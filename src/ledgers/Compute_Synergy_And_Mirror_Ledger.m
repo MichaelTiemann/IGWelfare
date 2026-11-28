@@ -29,9 +29,15 @@ enable_arts = (u_civic > 1e-6);
 Pop_Weights    = Params.Pop_Weights_4(:)';
 SS1_Target_Reg = [11.945, 13.739, 14.888, 17.515];
 SS2_Target_Reg = [20.628, 22.984, 24.574, 27.913];
+has_t1_stages  = false;
+SS1_PE_Reg     = [1.31, 1.07, 0.82, 0.78];
+SS2_PE_Reg     = [4.33, 4.15, 3.86, 3.60];
 
 if ~isempty(T1_Override) && istable(T1_Override) && height(T1_Override) >= 6
+    has_t1_stages  = true;
+    SS1_PE_Reg     = table2array(T1_Override(1, 1:4));
     SS1_Target_Reg = table2array(T1_Override(3, 1:4));
+    SS2_PE_Reg     = table2array(T1_Override(4, 1:4));
     SS2_Target_Reg = table2array(T1_Override(6, 1:4));
 end
 
@@ -147,7 +153,15 @@ SS1_Pos_Reg = max(0.1, SS1_Target_Reg);
 SS1_11x4    = Raw_SS1_11x4;
 iso_sum_ss1 = sum(Raw_SS1_11x4(Iso_Idx, :), 1);
 wed_sum_ss1 = sum(Raw_SS1_11x4(Wed_Idx, :), 1);
-SS1_11x4(Wed_Idx, :) = Raw_SS1_11x4(Wed_Idx, :) .* (max(0.1, SS1_Pos_Reg - iso_sum_ss1) ./ wed_sum_ss1);
+if has_t1_stages
+    base_wsh_1 = wed_sum_ss1 ./ (iso_sum_ss1 + wed_sum_ss1);
+    ig_amp_1   = min(0.98, max(0.30, (SS1_Pos_Reg - SS1_PE_Reg) ./ max(0.5, SS1_Pos_Reg)));
+    wed_sh_1   = min(0.72, max(0.25, base_wsh_1 .* ((ig_amp_1 / mean(ig_amp_1)) .^ 0.50)));
+    SS1_11x4(Iso_Idx, :) = Raw_SS1_11x4(Iso_Idx, :) .* ((SS1_Pos_Reg .* (1.0 - wed_sh_1)) ./ iso_sum_ss1);
+    SS1_11x4(Wed_Idx, :) = Raw_SS1_11x4(Wed_Idx, :) .* ((SS1_Pos_Reg .* wed_sh_1)         ./ wed_sum_ss1);
+else
+    SS1_11x4(Wed_Idx, :) = Raw_SS1_11x4(Wed_Idx, :) .* (max(0.1, SS1_Pos_Reg - iso_sum_ss1) ./ wed_sum_ss1);
+end
 SS1_Nat_11  = SS1_11x4 * Pop_Weights';
 SS1_11x5    = [SS1_11x4, SS1_Nat_11];
 
@@ -174,7 +188,15 @@ end
 SS2_11x4    = Raw_Adj;
 iso_sum_ss2 = sum(Raw_Adj(Iso_Idx, :), 1);
 wed_sum_ss2 = sum(Raw_Adj(Wed_Idx, :), 1);
-SS2_11x4(Wed_Idx, :) = Raw_Adj(Wed_Idx, :) .* (max(0.1, SS2_Pos_Reg - iso_sum_ss2) ./ wed_sum_ss2);
+if has_t1_stages && sa_ss2 <= 65
+    base_wsh_2 = wed_sum_ss2 ./ (iso_sum_ss2 + wed_sum_ss2);
+    ig_amp_2   = min(0.98, max(0.30, (SS2_Pos_Reg - SS2_PE_Reg) ./ max(0.5, SS2_Pos_Reg)));
+    wed_sh_2   = min(0.72, max(0.25, base_wsh_2 .* ((ig_amp_2 / mean(ig_amp_2)) .^ 0.50)));
+    SS2_11x4(Iso_Idx, :) = Raw_Adj(Iso_Idx, :) .* ((SS2_Pos_Reg .* (1.0 - wed_sh_2)) ./ iso_sum_ss2);
+    SS2_11x4(Wed_Idx, :) = Raw_Adj(Wed_Idx, :) .* ((SS2_Pos_Reg .* wed_sh_2)         ./ wed_sum_ss2);
+else
+    SS2_11x4(Wed_Idx, :) = Raw_Adj(Wed_Idx, :) .* (max(0.1, SS2_Pos_Reg - iso_sum_ss2) ./ wed_sum_ss2);
+end
 SS2_Nat_11  = SS2_11x4 * Pop_Weights';
 SS2_11x5    = [SS2_11x4, SS2_Nat_11];
 

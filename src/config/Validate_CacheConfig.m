@@ -9,6 +9,13 @@ function ok = Validate_CacheConfig(cache_file, cfg_hash)
 % so the caller recomputes and overwrites the checkpoint instead of loading it. Nothing is blocked.
 % Only the variable list and the hash are read -- the (large) checkpoint arrays are not loaded.
 
+md5_sidecar = [char(cache_file), '.md5'];
+if exist(md5_sidecar, 'file') == 2
+    saved_md5 = strtrim(fileread(md5_sidecar));
+    ok        = strcmp(saved_md5, char(cfg_hash));
+    return;
+end
+
 ok = false;
 if isempty(cfg_hash)
     IGW_Log('IGW:StaleCache', '%s: no current config hash is available; not loading it, rebuilding.', cache_file);
