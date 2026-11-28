@@ -44,6 +44,7 @@ scales = [0.50, 0.75, 1.00, 1.25, 1.50];
 nS     = numel(scales);
 
 % 2. Build 5D NZ & Finland Twin Workspaces for Exact Bellman Perturbations:
+t0_jac = tic;
 [BS_NZ, BS_FI] = init_nz_fi_twin_states(fast_smoke, verbose_log);
 Base_NZ        = solve_single_anchor(BS_NZ);
 Base_FI        = solve_single_anchor(BS_FI);
@@ -66,8 +67,10 @@ Col_Age64v70 = zeros(nRows, 1);
 Col_NZ_SS2   = zeros(nRows, 1);
 Col_FI_Twin  = zeros(nRows, 1);
 Col_TwinFlip = zeros(nRows, 1);
+Col_WallSec  = zeros(nRows, 1);
 
 for p = 1:nP
+    t0_p    = tic;
     p_name  = ParamSpecs{p, 1};
     p_base  = ParamSpecs{p, 2};
     p_field = ParamSpecs{p, 3};
@@ -116,6 +119,7 @@ for p = 1:nP
     ce_center = max(1e-6, abs(ce_vec_5(3)));
     loc_elast = ((ce_vec_5(4) - ce_vec_5(2)) / ce_center) / 0.50;
 
+    p_sec = toc(t0_p);
     for s_idx = 1:nS
         r = (p - 1) * nS + s_idx;
         Col_Param{r}     = p_name;
@@ -131,11 +135,12 @@ for p = 1:nP
         Col_NZ_SS2(r)    = ce_vec_5(s_idx);
         Col_FI_Twin(r)   = fi_vec_5(s_idx);
         Col_TwinFlip(r)  = flip_ok_5(s_idx);
+        Col_WallSec(r)   = p_sec / nS;
     end
 
     if verbose_log
-        fprintf('  [%2d/%2d] %-22s | Elast=%+6.3f | Morris mu*=%5.2f | Core=%2d/15 | Age*=%g (+%.2fpp vs 70) | TwinFlip=%d\n', ...
-            p, nP, p_name, loc_elast, Morris_Mu_Star(p), min(assem_5(2:4)), opt_age_5(3), min(gap_64_70_5), all(flip_ok_5));
+        fprintf('  [%2d/%2d] %-22s | Elast=%+6.3f | Morris mu*=%5.2f | Core=%2d/15 | Age*=%g (+%.2fpp vs 70) | TwinFlip=%d | %5.1fs\n', ...
+            p, nP, p_name, loc_elast, Morris_Mu_Star(p), min(assem_5(2:4)), opt_age_5(3), min(gap_64_70_5), all(flip_ok_5), p_sec);
     end
 end
 
@@ -143,13 +148,13 @@ JacobianTable = table( ...
     Col_Param, round(Col_BaseVal, 5), Col_Scale, ...
     round(Col_LocElast, 4), round(Col_MuStar, 3), round(Col_MorrisSig, 3), ...
     Col_AssemPass, Col_CoreNE, Col_OptAge, round(Col_Age64v70, 3), ...
-    round(Col_NZ_SS2, 3), round(Col_FI_Twin, 3), Col_TwinFlip, ...
+    round(Col_NZ_SS2, 3), round(Col_FI_Twin, 3), Col_TwinFlip, round(Col_WallSec, 2), ...
     'VariableNames', { ...
     'Param_Name', 'Baseline_Value', 'Scale_Factor', ...
     'Local_Normalized_Elasticity_SS2_CE', 'Morris_Mu_Star', 'Morris_Sigma', ...
     'Assembly_Contracts_Passed_Of_15', 'Assembly_Core_NonEmpty_Flag', ...
     'Optimal_Super_Age_Yrs', 'Super64_Minus_Super70_CE_pp', ...
-    'NZ_SS2_CE_Pct', 'FI_Twin_Focal_Delta_CE_Pct', 'Twin_Sign_Flip_Preserved'});
+    'NZ_SS2_CE_Pct', 'FI_Twin_Focal_Delta_CE_Pct', 'Twin_Sign_Flip_Preserved', 'Wall_Time_Sec'});
 
 mode_sfx = '';
 if fast_smoke, mode_sfx = '_FastSmoke'; end
@@ -165,12 +170,13 @@ Invariants = struct( ...
     'All_Super64_Beats_Super70',   all(Col_Age64v70 > 0), ...
     'All_NZ_FI_SignFlip_Held',     all(Col_TwinFlip == 1));
 
+total_jac_sec = toc(t0_jac);
 if verbose_log
-    fprintf('\n=== WAVE D STRUCTURAL INVARIANCE VERDICT (+/-25%% & +/-50%% SWEEP) ===\n');
+    fprintf('\n=== WAVE D STRUCTURAL INVARIANCE VERDICT (+/-25%% & +/-50%% SWEEP, Total Time=%.1fs) ===\n', total_jac_sec);
     disp(Invariants);
 end
 
-Out = struct('JacobianTable', JacobianTable, 'Invariants', Invariants, 'CSV_Path', csv_jac);
+Out = struct('JacobianTable', JacobianTable, 'Invariants', Invariants, 'Total_Wall_Sec', total_jac_sec, 'CSV_Path', csv_jac);
 end
 
 %% ========================================================================
