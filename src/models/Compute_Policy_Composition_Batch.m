@@ -28,6 +28,7 @@ if nargin < 3 || isempty(Opts)
 end
 
 verbose_log = ~isfield(Opts, 'Verbose') || logical(Opts.Verbose);
+skip_pe     = isfield(Opts, 'Skip_Stage1_PE') && logical(Opts.Skip_Stage1_PE);
 ltfm_offset = -16.21;
 if isfield(Opts, 'LTFM_Offset') && ~isempty(Opts.LTFM_Offset)
     ltfm_offset = Opts.LTFM_Offset;
@@ -38,15 +39,26 @@ Regions   = BaseState.Regions;
 N_reg     = numel(Regions);
 PopShare  = Params0.Pop_Weights_4(:)';
 
-% 1. Solve Baseline Anchor ('baseline_2023')
-if verbose_log
-    fprintf('\n=== SOLVING BASELINE ANCHOR (baseline_2023, dt=%g, J=%d) ===\n', Params0.dt, Params0.J);
-end
-[P_Base, piz_Base, Meta_Base, zg_Base] = Compose_Policy_Bundle( ...
-    Params0, BaseState.pi_z, 'baseline_2023', Opts, BaseState.z_grid);
+% 1. Solve Baseline Anchor ('baseline_2023') or reuse cached baseline when provided by batch benchmarks:
+if isfield(Opts, 'Precomputed_Baseline') && ~isempty(Opts.Precomputed_Baseline)
+    PB             = Opts.Precomputed_Baseline;
+    P_Base         = PB.Params;
+    piz_Base       = PB.piz;
+    Meta_Base      = PB.Meta;
+    zg_Base        = PB.zg;
+    V_Base         = PB.V;
+    jDist_Base     = PB.jDist;
+    IG_Base        = PB.IG_Diag;
+else
+    if verbose_log
+        fprintf('\n=== SOLVING BASELINE ANCHOR (baseline_2023, dt=%g, J=%d) ===\n', Params0.dt, Params0.J);
+    end
+    [P_Base, piz_Base, Meta_Base, zg_Base] = Compose_Policy_Bundle( ...
+        Params0, BaseState.pi_z, 'baseline_2023', Opts, BaseState.z_grid);
 
-[V_Base, Pol_Base, StatDist_Base, jDist_Base, IG_Base] = solve_intergen_equilibrium( ...
-    P_Base, piz_Base, zg_Base, BaseState.jequaloneDist, BaseState, Regions);
+    [V_Base, ~, ~, jDist_Base, IG_Base] = solve_intergen_equilibrium( ...
+        P_Base, piz_Base, zg_Base, BaseState.jequaloneDist, BaseState, Regions);
+end
 
 eta_c_val = 2.0;
 if isfield(P_Base, 'eta_c'), eta_c_val = P_Base.eta_c; end
@@ -89,21 +101,25 @@ for b = 1:nB
 
     [P_GE, piz_b, Meta_b, zg_b] = Compose_Policy_Bundle(P_Base, piz_Base, b_spec, Opts, zg_Base);
 
-    % Stage 1: Short-Run PE (direct commitment levers at P_Base prices, firm grids, hazards & jDist)
-    P_PE          = P_GE;
-    P_PE.r        = P_Base.r;
-    P_PE.w_reg    = P_Base.w_reg;
-    P_PE.Q_reg    = P_Base.Q_reg;
-    P_PE.K_whanau = P_Base.K_whanau;
-
-    [V_PE_b, ~] = Solve_VFI_PhaseSplit( ...
-        BaseState.n_d, BaseState.n_a, BaseState.n_z, BaseState.N_j, ...
-        BaseState.d_grid, BaseState.a_grid, zg_Base, piz_Base, ...
-        BaseState.ReturnFn, P_PE, BaseState.DiscountFactorParamNames, BaseState.vfoptions, Regions);
-
     % Stages 2 & 3: Long-Run GE + Endogenous 4x5 Intergenerational Fixed Point
     [V_GE_b, Pol_GE_b, StatDist_b, jDist_b, IG_b] = solve_intergen_equilibrium( ...
         P_GE, piz_b, zg_b, jDist_Base, BaseState, Regions);
+
+    % Stage 1: Short-Run PE (direct commitment levers at P_Base prices, firm grids, hazards & jDist)
+    if skip_pe
+        V_PE_b = V_GE_b; % Skip redundant Bellman sweep during pure Stage-2/3 Sobol sweeps
+    else
+        P_PE          = P_GE;
+        P_PE.r        = P_Base.r;
+        P_PE.w_reg    = P_Base.w_reg;
+        P_PE.Q_reg    = P_Base.Q_reg;
+        P_PE.K_whanau = P_Base.K_whanau;
+
+        [V_PE_b, ~] = Solve_VFI_PhaseSplit( ...
+            BaseState.n_d, BaseState.n_a, BaseState.n_z, BaseState.N_j, ...
+            BaseState.d_grid, BaseState.a_grid, zg_Base, piz_Base, ...
+            BaseState.ReturnFn, P_PE, BaseState.DiscountFactorParamNames, BaseState.vfoptions, Regions);
+    end
 
     CE_3x4  = compute_3stage_ce(V_Base, V_PE_b, V_GE_b, jDist_Base, jDist_b, Regions, exp_ce);
     Nat_3x1 = CE_3x4 * PopShare(:);
@@ -129,7 +145,7 @@ end
 VarNames = {sprintf('%s_CE_Pct', Regions{1}), sprintf('%s_CE_Pct', Regions{2}), ...
             sprintf('%s_CE_Pct', Regions{3}), sprintf('%s_CE_Pct', Regions{4}), 'National_CE_Pct'};
 Out = struct();
-Out.Baseline            = struct('Params', P_Base, 'Meta', Meta_Base, 'IG_Diag', IG_Base, 'V', V_Base, 'jDist', jDist_Base);
+Out.Baseline            = struct('Params', P_Base, 'piz', piz_Base, 'zg', zg_Base, 'Meta', Meta_Base, 'IG_Diag', IG_Base, 'V', V_Base, 'jDist', jDist_Base);
 Out.Bundles             = Results;
 Out.Opts_Used           = Opts;
 Out.Table_AllStages     = array2table(All_Rows_Raw,               'RowNames', All_Row_Names,     'VariableNames', VarNames);

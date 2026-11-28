@@ -129,7 +129,9 @@ for r_idx = 1:N_reg
     comp_load_2D = is_stress_2D + lam_psy_5d .* (1.0 + 0.65 .* is_stress_2D);
     stress_pen5d = 0.038 .* comp_load_2D .* unbuf_5d - 0.0159; % Zero-centered at SS0 baseline
 
-    kaiako_defl  = (max(0.50, Q_base) / max(0.50, Q_house)) ^ 0.35;
+    nu_k_5d      = 0.35;
+    if isfield(Params, 'nu_kaiako') && ~isempty(Params.nu_kaiako), nu_k_5d = Params.nu_kaiako; end
+    kaiako_defl  = (max(0.50, Q_base) / max(0.50, Q_house)) ^ nu_k_5d;
     G_ece1_eff   = g_ece_5d * kaiako_defl;
     ece_lift_5d  = 0.55 * (G_ece1_eff - Params.G_ece1_sched(1)) + 0.04 * (M_mentor_5d - 0.50) + 0.12 * dK_reg;
 
@@ -295,10 +297,12 @@ for r_orig = 1:N_reg
         v_abr_push = v_abr_push + Params.V_Abroad_Add.(orig_hh);
     end
 
+    mig_el_scale = 1.0;
+    if isfield(Params, 'sigma_mig_scale') && ~isempty(Params.sigma_mig_scale), mig_el_scale = double(Params.sigma_mig_scale); end
     u_row          = u_target_4x5(r_orig, :);
-    u_row(1:N_reg) = u_row(1:N_reg) + 0.18 * (V_norm' - V_norm(r_orig));
-    u_row(r_orig)  = u_row(r_orig)  + 0.65 * whanau_stay_pull;                      % Anchors youth in home region
-    u_row(N_reg+1) = u_row(N_reg+1) - reform_pull - whanau_stay_pull + v_abr_push;  % Brain drain closes when pull > 0
+    u_row(1:N_reg) = u_row(1:N_reg) + 0.18 * mig_el_scale * (V_norm' - V_norm(r_orig));
+    u_row(r_orig)  = u_row(r_orig)  + 0.65 * mig_el_scale * whanau_stay_pull;                      % Anchors youth in home region
+    u_row(N_reg+1) = u_row(N_reg+1) - mig_el_scale * (reform_pull + whanau_stay_pull - v_abr_push);% Brain drain closes when pull > 0
 
     exp_u = exp(u_row - max(u_row));
     Pi_mig_4x5(r_orig, :) = exp_u / sum(exp_u);
