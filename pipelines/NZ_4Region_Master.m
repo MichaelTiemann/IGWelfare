@@ -185,7 +185,9 @@ simoptions.d_grid = d_grid; simoptions.a_grid = a_grid;
 
 for r_idx = 1:N_reg
     hh_type = ['HH_', Regions{r_idx}];
-    jequaloneDist.(hh_type) = ones([n_a.(hh_type), n_z.(hh_type)]) / prod([n_a.(hh_type), n_z.(hh_type)]);
+    jd0 = zeros([n_a.(hh_type), n_z.(hh_type)]);
+    jd0(1, :, :, :) = 1.0 / prod([n_a.(hh_type)(2:end), n_z.(hh_type)]);
+    jequaloneDist.(hh_type) = jd0;
 end
 
 if ~exist('Skip_Baseline_Solve', 'var') || ~logical(Skip_Baseline_Solve)
@@ -219,7 +221,7 @@ HH_TransCache = Precompute_HH_StationaryCache( ...
     Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions);
 
 % 4. Fast Intergenerational Fixed-Point across all 4 regions (pure SpMV + tiny GEMM)
-for ig_iter = 1:12
+for ig_iter = 1:80
     StationaryDist = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
 
     [jequaloneDist_new, IG_Diagnostics] = Build_IntergenTransitionMatrix( ...
@@ -228,7 +230,7 @@ for ig_iter = 1:12
     diff_ig = 0;
     for r_idx = 1:N_reg
         hh_type = ['HH_', Regions{r_idx}];
-        diff_ig = max(diff_ig, max(abs(jequaloneDist_new.(hh_type)(:) - jequaloneDist.(hh_type)(:))));
+        diff_ig = max(diff_ig, sum(abs(jequaloneDist_new.(hh_type)(:) - jequaloneDist.(hh_type)(:))));
     end
     jequaloneDist = jequaloneDist_new;
     if diff_ig < 1e-5; break; end
