@@ -112,6 +112,14 @@ Params.Curr_Per_CE_Nat        = Params.CE_Monetary_Scale_Nat;
 Params.GDP_2026_BCurr         = Params.GDP_Base_Billions;
 Params.NZD_Per_CE_Nat         = Params.CE_Monetary_Scale_Nat;
 Params.GDP_2026_BNZD          = Params.GDP_Base_Billions;
+Params.tau_l_base_ss0         = DataSpec.Institutions.tau_l;
+
+Params.Debt0_PctGDP              = DataSpec.Fiscal_Baseline.Debt0_PctGDP;
+Params.Debt60_Delta_PctGDP       = DataSpec.Fiscal_Baseline.Debt60_Delta_PctGDP;
+Params.Debt_Curvature            = DataSpec.Fiscal_Baseline.Debt_Curvature;
+Params.Fiscal_Baseline_Label     = DataSpec.Fiscal_Baseline.Fiscal_Baseline_Label;
+Params.Actuarial_Framework_Label = DataSpec.Fiscal_Baseline.Actuarial_Framework_Label;
+Params.Joiner_Passport_Label     = DataSpec.Fiscal_Baseline.Joiner_Passport_Label;
 
 % Flat empirical vectors for firm grids, SMM targets, & transition paths (avoids nested non-PType structs!)
 Params.z_firm_low_vec          = RT_ds.z_firm_low(:)';
@@ -189,6 +197,21 @@ if isfield(DataSpec.Regime_Schedules, 'tau_k_firm_sched')
     Params.tau_k_firm_sched = DataSpec.Regime_Schedules.tau_k_firm_sched(:)';
 else
     Params.tau_k_firm_sched = [Params.tau_k, 0.120, 0.120];
+end
+if isfield(DataSpec.Regime_Schedules, 'lambda_col_sched')
+    Params.lambda_col_sched = DataSpec.Regime_Schedules.lambda_col_sched(:)';
+else
+    Params.lambda_col_sched = [1.850, 2.150, 2.500];
+end
+if isfield(DataSpec.Regime_Schedules, 'Frac_struggling_sched')
+    Params.Frac_struggling_sched = DataSpec.Regime_Schedules.Frac_struggling_sched(:)';
+else
+    Params.Frac_struggling_sched = [0.095, 0.045, 0.015];
+end
+if isfield(DataSpec.Regime_Schedules, 'G_bn_frontload_tilt')
+    Params.G_bn_frontload_tilt = DataSpec.Regime_Schedules.G_bn_frontload_tilt;
+else
+    Params.G_bn_frontload_tilt = (0.025 / 0.065) * (Params.G_ece1_sched(2) - Params.G_ece1_sched(1));
 end
 
 Params.w_mult_SS0        = ones(1, N_reg_ds);

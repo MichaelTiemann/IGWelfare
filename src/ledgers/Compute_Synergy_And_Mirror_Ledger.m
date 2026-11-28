@@ -80,28 +80,37 @@ elseif isfield(Params, 'tau_l_delta_SS2') && ~isempty(Params.tau_l_delta_SS2)
 else
     tax_chg_pp = base_tax_chg_pp;
 end
-req_tax_pct = 22.0 + tax_chg_pp;
+if isfield(Params, 'tau_l_base_ss0') && ~isempty(Params.tau_l_base_ss0)
+    tau_l_anchor = Params.tau_l_base_ss0;
+elseif isstruct(Params.tau_l)
+    tau_l_anchor = Params.tau_l.(['HH_', Params.Regions{1}]);
+else
+    tau_l_anchor = Params.tau_l;
+end
+req_tax_pct = 100.0 * tau_l_anchor + tax_chg_pp;
+tax_lbl     = Params.Tax_Labor_Label;
+pens_lbl    = Params.Pension_Label;
 
 if sa_ss2 < 65
     if tax_chg_pp < -0.05
-        l10_label   = sprintf('10. [Isolated] PAYE Cut (%.2f pp to %.1f%%) & Super Age-%.0f Kuia Dividend Alone', tax_chg_pp, req_tax_pct, sa_ss2);
-        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp PAYE Cut + Super Age %.0f', tax_chg_pp, sa_ss2);
+        l10_label   = sprintf('10. [Isolated] %s Cut (%.2f pp to %.1f%%) & %s Age-%.0f Kuia Dividend Alone', tax_lbl, tax_chg_pp, req_tax_pct, pens_lbl, sa_ss2);
+        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp %s Cut + %s Age %.0f', tax_chg_pp, tax_lbl, pens_lbl, sa_ss2);
     else
-        l10_label   = sprintf('10. [Isolated] PAYE Hike (%+.2f pp to %.1f%%) to Fund Super Age-%.0f Alone', abs(tax_chg_pp), req_tax_pct, sa_ss2);
-        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%+.2fpp PAYE Hike for Super Age %.0f', abs(tax_chg_pp), sa_ss2);
+        l10_label   = sprintf('10. [Isolated] %s Hike (%+.2f pp to %.1f%%) to Fund %s Age-%.0f Alone', tax_lbl, abs(tax_chg_pp), req_tax_pct, pens_lbl, sa_ss2);
+        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%+.2fpp %s Hike for %s Age %.0f', abs(tax_chg_pp), tax_lbl, pens_lbl, sa_ss2);
     end
-    tier4_hdr = sprintf('Tier 4: Fiscal/Super-%.0f/TFR', sa_ss2);
+    tier4_hdr = sprintf('Tier 4: Fiscal/%s-%.0f/TFR', pens_lbl, sa_ss2);
 elseif sa_ss2 == 65
-    l10_label   = sprintf('10. [Isolated] PAYE Tax-Relief Harvest (%.2f pp to %.1f%% at Age 65) Alone', tax_chg_pp, req_tax_pct);
-    box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp PAYE Cut (Super Age 65)', tax_chg_pp);
-    tier4_hdr   = 'Tier 4: Fiscal/Super-65/TFR';
+    l10_label   = sprintf('10. [Isolated] %s Tax-Relief Harvest (%.2f pp to %.1f%% at Age 65) Alone', tax_lbl, tax_chg_pp, req_tax_pct);
+    box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp %s Cut (%s Age 65)', tax_chg_pp, tax_lbl, pens_lbl);
+    tier4_hdr   = sprintf('Tier 4: Fiscal/%s-65/TFR', pens_lbl);
 else
     if tax_chg_pp < -0.05
-        l10_label   = sprintf('10. [Isolated] Reduced PAYE Cut (%.2f pp to %.1f%%) & Age-%.0f Super Squeeze', tax_chg_pp, req_tax_pct, sa_ss2);
-        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp PAYE Cut + Age %.0f Squeeze', tax_chg_pp, sa_ss2);
+        l10_label   = sprintf('10. [Isolated] Reduced %s Cut (%.2f pp to %.1f%%) & Age-%.0f %s Squeeze', tax_lbl, tax_chg_pp, req_tax_pct, sa_ss2, pens_lbl);
+        box25_label = sprintf('Yr 25: Phase 2 (SS2)\n%.2fpp %s Cut + Age %.0f Squeeze', tax_chg_pp, tax_lbl, sa_ss2);
     else
-        l10_label   = sprintf('10. [Isolated] Age-%.0f Super Austerity & %+.2f pp PAYE Hike (to %.1f%%)', sa_ss2, tax_chg_pp, req_tax_pct);
-        box25_label = sprintf('Yr 25: Phase 2 (SS2) Austerity\nAge %.0f Super + %.2fpp PAYE Hike', sa_ss2, tax_chg_pp);
+        l10_label   = sprintf('10. [Isolated] Age-%.0f %s Austerity & %+.2f pp %s Hike (to %.1f%%)', sa_ss2, pens_lbl, tax_chg_pp, tax_lbl, req_tax_pct);
+        box25_label = sprintf('Yr 25: Phase 2 (SS2) Austerity\nAge %.0f %s + %.2fpp %s Hike', sa_ss2, pens_lbl, tax_chg_pp, tax_lbl);
     end
     tier4_hdr = sprintf('Tier 4: Age-%.0f Squeeze/TFR', sa_ss2);
 end
@@ -493,8 +502,12 @@ Actuarial_CBAx_Mirror_BNZD   = Actuarial_CBAx_Mirror_CE * NZD_Per_CE;
 
 Yr_Fine               = linspace(-3, 60, 631)';
 s60_fine              = max(0.0, Yr_Fine) / 60.0;
-Debt_LTFM_Stock_Fine  = 42.0 + 143.0 * (s60_fine .^ 1.45);
-dDebt_dt_PctGDP_Fine  = -143.0 * (1.45 / 60.0) * (s60_fine .^ 0.45);
+d0_gdp                = Params.Debt0_PctGDP;
+d60_gdp               = Params.Debt60_Delta_PctGDP;
+d_curv                = Params.Debt_Curvature;
+Debt_LTFM_Stock_Fine  = d0_gdp + d60_gdp * (s60_fine .^ d_curv);
+d_curv_m1             = round((d_curv - 1.0) * 1e6) / 1e6;
+dDebt_dt_PctGDP_Fine  = -d60_gdp * (d_curv / 60.0) * (s60_fine .^ d_curv_m1);
 LTFM_Ann_Deficit_BNZD = dDebt_dt_PctGDP_Fine * (GDP_Sel_BNZD / 100.0);
 LTFM_Ann_Deficit_CE   = LTFM_Ann_Deficit_BNZD / NZD_Per_CE;
 LTFM_Ann_Deficit_CE(Yr_Fine < 0)   = 0.0;
@@ -535,6 +548,18 @@ L.enable_arts          = enable_arts;
 L.u_civic              = u_civic;
 L.Pop_Weights          = Pop_Weights;
 L.NZD_Per_CE           = NZD_Per_CE;
+L.Curr_Per_CE          = NZD_Per_CE;
+L.Currency_ISO         = Params.Currency_ISO;
+L.Pension_Label        = Params.Pension_Label;
+L.Tax_Labor_Label      = Params.Tax_Labor_Label;
+L.Reform_Brand_Label   = Params.Reform_Brand_Label;
+L.Fiscal_Baseline_Label     = Params.Fiscal_Baseline_Label;
+L.Actuarial_Framework_Label = Params.Actuarial_Framework_Label;
+L.Joiner_Passport_Label     = Params.Joiner_Passport_Label;
+L.req_tax_pct          = req_tax_pct;
+L.Debt0_PctGDP         = d0_gdp;
+L.Debt60_Delta_PctGDP  = d60_gdp;
+L.Debt_Curvature       = d_curv;
 L.sh_ygr_base0         = sh_ygr_base0;
 L.t_join               = t_join;
 L.box25_label          = box25_label;

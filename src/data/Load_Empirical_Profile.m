@@ -104,15 +104,16 @@ if isempty(rep_urb_ix), rep_urb_ix = max(1, N_reg - 1); end
 DataSpec.Representative_Urban_ID  = Regions{rep_urb_ix};
 DataSpec.Representative_Urban_Idx = rep_urb_ix;
 
-% Monetary, Institutional, Regime, and Actuarial sections (strictly validated; zero silent defaults!)
+% Monetary, Institutional, Fiscal_Baseline, Regime, and Actuarial sections (strictly validated; zero silent defaults)
 if ~isfield(cfg_yaml, 'Monetary') || ~isfield(cfg_yaml, 'Institutions') || ...
-   ~isfield(cfg_yaml, 'Regime_Schedules') || ~isfield(cfg_yaml, 'Actuarial')
+   ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ~isfield(cfg_yaml, 'Actuarial')
     error('IGWelfare:IncompleteProfileSchema', ...
-        'Profile "%s" must define Monetary, Institutions, Regime_Schedules, and Actuarial sections in profile.yaml.', ...
+        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, and Actuarial sections in profile.yaml.', ...
         DataSpec.Profile_ID);
 end
 DataSpec.Monetary         = cfg_yaml.Monetary;
 DataSpec.Institutions     = cfg_yaml.Institutions;
+DataSpec.Fiscal_Baseline  = cfg_yaml.Fiscal_Baseline;
 DataSpec.Regime_Schedules = cfg_yaml.Regime_Schedules;
 DataSpec.Actuarial        = cfg_yaml.Actuarial;
 validate_dataspec_schema(DataSpec);
@@ -261,15 +262,19 @@ end
 function validate_dataspec_schema(DS)
 req_mon = {'Currency_ISO', 'Currency_Symbol', 'Currency_Unit_Billions', 'Base_Year', ...
            'Currency_Base_Scale', 'CE_Monetary_Scale_Nat', 'GDP_Base_Billions'};
-req_ins = {'tau_l', 'tau_c', 'tau_k', 'tau_a', 'tau_b', 'p_super', 's_sub', ...
+req_ins = {'tau_l', 'tau_c', 'tau_k', 'tau_a', 'tau_b', 'p_super', 'p_super_whanau_ref', 's_sub', ...
            'Super_Age_Base', 'Super_Age_SS1', 'Super_Age_SS2', 'Dep_Ratio_Anchor', ...
-           'Estate_Exemption', 'Target_NetMig_Rate', 'w_External', 'Q_External'};
+           'Estate_Exemption', 'Target_NetMig_Rate', 'w_External', 'Q_External', ...
+           'Pension_Label', 'Tax_Labor_Label', 'Reform_Brand_Label'};
+req_fsc = {'Debt0_PctGDP', 'Debt60_Delta_PctGDP', 'Debt_Curvature', ...
+           'Fiscal_Baseline_Label', 'Actuarial_Framework_Label', 'Joiner_Passport_Label'};
 req_reg = {'G_ece1_sched', 'G_ece2_sched', 'YouthGrant_sched'};
 req_act = {'H_Window_Yrs', 'Attribution_Haircut', 'Real_Cost_Growth', ...
            'Discount_Central', 'Discount_Sensitivity', 'Sav_Multiplier', 'GDP_Wave_Multiplier'};
 
 assert_section_complete(DS.Monetary,         'Monetary',         req_mon, DS.Profile_ID);
 assert_section_complete(DS.Institutions,     'Institutions',     req_ins, DS.Profile_ID);
+assert_section_complete(DS.Fiscal_Baseline,  'Fiscal_Baseline',  req_fsc, DS.Profile_ID);
 assert_section_complete(DS.Regime_Schedules, 'Regime_Schedules', req_reg, DS.Profile_ID);
 assert_section_complete(DS.Actuarial,        'Actuarial',        req_act, DS.Profile_ID);
 end

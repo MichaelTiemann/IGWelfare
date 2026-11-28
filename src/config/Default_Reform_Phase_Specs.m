@@ -24,13 +24,13 @@ Reform_Phase_Specs(1).YouthGrant      = Params_SS0.YouthGrant_sched(2);
 Reform_Phase_Specs(1).tau_a           = Params_SS0.tau_a;
 Reform_Phase_Specs(1).tau_a_firm      = Params_SS0.tau_a_firm_sched(2);
 Reform_Phase_Specs(1).tau_k_firm      = Params_SS0.tau_k_firm_sched(2);
-Reform_Phase_Specs(1).lambda_col_firm = 2.150;
+Reform_Phase_Specs(1).lambda_col_firm = Params_SS0.lambda_col_sched(2);
 Reform_Phase_Specs(1).tau_b           = Params_SS0.tau_b_sched(2);
 Reform_Phase_Specs(1).tau_l_delta     = 0.000;
 Reform_Phase_Specs(1).r_delta         = -0.004;
 Reform_Phase_Specs(1).w_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
 Reform_Phase_Specs(1).Q_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
-Reform_Phase_Specs(1).Frac_struggling = 0.045;
+Reform_Phase_Specs(1).Frac_struggling = Params_SS0.Frac_struggling_sched(2);
 Reform_Phase_Specs(1).S_cohesion      = 112.0;
 
 % Endogenous Labrousse-Perdereau Income x Geography bridge indexed to regional energy & rent pressure:
@@ -59,12 +59,12 @@ if Enable_SS2_Phase
     Reform_Phase_Specs(2).tau_a           = Params_SS0.tau_a;
     Reform_Phase_Specs(2).tau_a_firm      = Params_SS0.tau_a_firm_sched(3);
     Reform_Phase_Specs(2).tau_k_firm      = Params_SS0.tau_k_firm_sched(3);
-    Reform_Phase_Specs(2).lambda_col_firm = 2.500;
+    Reform_Phase_Specs(2).lambda_col_firm = Params_SS0.lambda_col_sched(3);
     Reform_Phase_Specs(2).tau_b           = Params_SS0.tau_b_sched(3);
     Reform_Phase_Specs(2).r_delta         = -0.006;
     Reform_Phase_Specs(2).w_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
     Reform_Phase_Specs(2).Q_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
-    Reform_Phase_Specs(2).Frac_struggling = 0.015;
+    Reform_Phase_Specs(2).Frac_struggling = Params_SS0.Frac_struggling_sched(3);
     Reform_Phase_Specs(2).S_cohesion      = 126.0;
 
     psi_ret = Params_SS0.psi_retire_T;

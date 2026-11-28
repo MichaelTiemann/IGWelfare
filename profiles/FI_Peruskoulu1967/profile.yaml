@@ -23,6 +23,7 @@ Institutions:
   tau_a: 0.0020
   tau_b: 0.110
   p_super: 0.150
+  p_super_whanau_ref: 0.180
   s_sub: 0.050
   Super_Age_Base: 65.0
   Super_Age_SS1: 65.0
@@ -32,6 +33,18 @@ Institutions:
   Target_NetMig_Rate: 0.0086
   w_External: 1.26
   Q_External: 1.95
+  Pension_Label: "TyEL / Kansanelake"
+  Tax_Labor_Label: "Earned-Income Tax"
+  Reform_Brand_Label: "Peruskoulu-Neuvola Compact"
+
+Fiscal_Baseline:
+  # Historical pre-Peruskoulu Finnish general-government debt baseline & demographic drift
+  Debt0_PctGDP: 14.5
+  Debt60_Delta_PctGDP: 68.0
+  Debt_Curvature: 1.25
+  Fiscal_Baseline_Label: "VM S2"
+  Actuarial_Framework_Label: "THL / VM Actuarial"
+  Joiner_Passport_Label: "EUR 350/yr"
 
 Regime_Schedules:
   # Wave 0 (Neuvola 1949 + School Meals 1948) lifts baseline above NZ SS0;

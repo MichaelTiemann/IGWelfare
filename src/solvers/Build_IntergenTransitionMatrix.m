@@ -5,9 +5,9 @@ function [jequaloneDist_new, Diag] = Build_IntergenTransitionMatrix( ...
 % Canonical 5D Experience-Asset [a, h, theta_c, z, j] intergenerational & 4x5 migration operator.
 
 if nargin < 13 || isempty(Params_Mig)
-    if isfield(Params, 'w_External'),         w_ext_def = Params.w_External;         else, w_ext_def = 1.32;  end
-    if isfield(Params, 'Q_External'),         Q_ext_def = Params.Q_External;         else, Q_ext_def = 2.15;  end
-    if isfield(Params, 'Target_NetMig_Rate'), nmig_def  = Params.Target_NetMig_Rate; else, nmig_def  = 0.025; end
+    w_ext_def = Params.w_External;
+    Q_ext_def = Params.Q_External;
+    nmig_def  = Params.Target_NetMig_Rate;
     Params_Mig.w_Abroad         = w_ext_def; % External benchmark skill wage (from DataSpec)
     Params_Mig.Q_Abroad         = Q_ext_def; % External house price benchmark (from DataSpec)
     Params_Mig.kappa_emig       = 0.14;      % Fixed international moving cost
@@ -179,7 +179,7 @@ for r_idx = 1:N_reg
     dist_ret_cpu = Dist_Ret_cpu(:);
     beq_mass     = max(1e-12, sum(dist_ret_cpu));
     ap_val_flat  = a_vec(ap_flat_cpu);
-    if isfield(Params, 'Estate_Exemption'), a_exempt = Params.Estate_Exemption; else, a_exempt = 1.80; end % Homestead/working-farm exemption threshold before progressive estate tax tau_b
+    a_exempt     = Params.Estate_Exemption; % Homestead/working-farm exemption threshold before progressive estate tax tau_b
 
     s_ygr_k    = 1.0;
     if isfield(Params, 's_active_ygr_vec') && numel(Params.s_active_ygr_vec) >= r_idx

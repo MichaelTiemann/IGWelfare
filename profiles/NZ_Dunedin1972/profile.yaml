@@ -23,6 +23,7 @@ Institutions:
   tau_a: 0.0050
   tau_b: 0.150
   p_super: 0.180
+  p_super_whanau_ref: 0.180
   s_sub: 0.100
   Super_Age_Base: 65.0
   Super_Age_SS1: 65.0
@@ -32,6 +33,17 @@ Institutions:
   Target_NetMig_Rate: 0.025
   w_External: 1.32
   Q_External: 2.15
+  Pension_Label: "Super"
+  Tax_Labor_Label: "PAYE"
+  Reform_Brand_Label: "Te Kāhui Waka"
+
+Fiscal_Baseline:
+  Debt0_PctGDP: 42.0
+  Debt60_Delta_PctGDP: 143.0
+  Debt_Curvature: 1.45
+  Fiscal_Baseline_Label: "LTFM"
+  Actuarial_Framework_Label: "ACC / CBAx"
+  Joiner_Passport_Label: "NZD 500/yr"
 
 Regime_Schedules:
   G_ece1_sched: [0.045, 0.110, 0.130]

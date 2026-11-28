@@ -148,7 +148,7 @@ super_age_eff   = 20 + (Params.Jr - 1) * Params.dt;
 elder_time_mult = exp(-Params.eta_elder_whanau * max(0, super_age_eff - 65));
 for r_idx = 1:length(Regions)
     hh_type = ['HH_', Regions{r_idx}];
-    elder_home_mult = min(1.15, max(0.50, (Params.p_super / 0.18) * ((Params.Q_reg_base.(hh_type) / Params.Q_reg.(hh_type)) ^ 0.35)));
+    elder_home_mult = min(1.15, max(0.50, (Params.p_super / Params.p_super_whanau_ref) * ((Params.Q_reg_base.(hh_type) / Params.Q_reg.(hh_type)) ^ 0.35)));
     Params.K_whanau.(hh_type) = Params.K_whanau_base.(hh_type) * elder_time_mult * elder_home_mult;
 end
 Params = Apply_Policy_Regime(Params, '');

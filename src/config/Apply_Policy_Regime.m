@@ -70,13 +70,15 @@ if ischar(RegimeSpec) || isstring(RegimeSpec)
             Params.tau_l                = Params.tau_l + 0.008;
 
         case 'P1P2_Late_6to17'
-            Params.G_ece_stage2_base    = Params.G_ece2_sched(1) + 0.065;
+            dG_ece1_ss1                 = Params.G_ece1_sched(2) - Params.G_ece1_sched(1);
+            Params.G_ece_stage2_base    = Params.G_ece2_sched(1) + dG_ece1_ss1;
             Params.tau_l                = Params.tau_l + 0.008;
 
         case 'BN_FrontLoad'
-            Params.G_ece_stage1_base    = Params.G_ece1_sched(1) + 0.025;
+            dG_bn_tilt                  = Params.G_bn_frontload_tilt;
+            Params.G_ece_stage1_base    = Params.G_ece1_sched(1) + dG_bn_tilt;
             Params.G_ece_base           = Params.G_ece_stage1_base;
-            Params.G_ece_stage2_base    = max(0.010, Params.G_ece2_sched(1) - 0.025);
+            Params.G_ece_stage2_base    = max(0.010, Params.G_ece2_sched(1) - dG_bn_tilt);
 
         case 'P0_Plus_GrantE'
             Params.G_ece_stage1_base = Params.G_ece1_sched(2);
@@ -89,7 +91,7 @@ if ischar(RegimeSpec) || isstring(RegimeSpec)
             end
             Params.tau_b = tb_p0e;
             spec_p0e = struct('Code', 'SS1', 'tau_a_firm', Params.tau_a_firm_sched(2), ...
-                'tau_k_firm', Params.tau_k_firm_sched(2), 'lambda_col_firm', 2.150, ...
+                'tau_k_firm', Params.tau_k_firm_sched(2), 'lambda_col_firm', Params.lambda_col_sched(2), ...
                 'tau_b', tb_p0e, 'r_delta', -0.004);
             GE_p0e   = Solve_Spatial_GE_Loop(Params, spec_p0e, struct('PhaseIdx', 1));
             tau_a_hh = scalar_or_hh(Params.tau_a, Reg_Names{1});
@@ -289,7 +291,7 @@ for r_idx = 1:N_reg
     P_GE.w_reg.(hh_type)   = Params_SS0.w_reg.(hh_type)   * w_mult_use(r_idx);
     P_GE.w_reg.(firm_type) = Params_SS0.w_reg.(firm_type) * w_mult_use(r_idx);
     P_GE.Q_reg.(hh_type)   = Params_SS0.Q_reg.(hh_type)   * Q_mult_use(r_idx);
-    psup_mult_0            = min(1.15, max(0.50, P_GE.p_super / 0.18));
+    psup_mult_0            = min(1.15, max(0.50, P_GE.p_super / Params_SS0.p_super_whanau_ref));
     elder_home_mult        = min(1.35, max(0.50, psup_mult_0 * ((1.0 / Q_mult_use(r_idx)) ^ 0.35)));
     P_GE.K_whanau.(hh_type)= Params_SS0.K_whanau_base.(hh_type) * elder_home_mult * elder_time_mult;
 
@@ -306,7 +308,6 @@ for r_idx = 1:N_reg
     end
 end
 P_Out = P_GE;
-endP_Out = P_GE;
 end
 
 function Params = sync_regional_policy_structs(Params)
