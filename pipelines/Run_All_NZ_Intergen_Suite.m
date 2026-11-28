@@ -87,7 +87,8 @@ if Use_Saved_Cache && ~exist(CacheDir, 'dir')
     mkdir(CacheDir);
 end
 if Force_Recompute_All && exist(CacheDir, 'dir')
-    delete(fullfile(CacheDir, '*.mat'));
+    old_cf = dir(fullfile(CacheDir, '*.mat*'));
+    for k_cf = 1:numel(old_cf), delete(fullfile(CacheDir, old_cf(k_cf).name)); end
     fprintf('    [CLEAN STATE] Force_Recompute_All = true: Cleared all cached .mat files in %s\n', CacheDir);
 end
 Force_Recompute_All = false; % Auto-consume one-shot flag so subsequent/resumed runs never re-wipe cache
@@ -134,7 +135,7 @@ if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step1, 'file') && Vali
     load(Cache_Step1);
 else
     run(which('NZ_4Region_Master.m'));
-    save(Cache_Step1, 'Regions', 'N_reg', 'Names_i', 'N_j', 'PTypeDistParamNames', ...
+    IGW_Save_Cache(Cache_Step1, 'Regions', 'N_reg', 'Names_i', 'N_j', 'PTypeDistParamNames', ...
         'AgeWeightsParamNames', 'DiscountFactorParamNames', 'Reg_HH_Shares', 'Reg_Firm_Shares', ...
         'Reg_Pop_Shares', 'Params', 'V', 'Policy', 'StationaryDist', 'jequaloneDist', ...
         'n_d', 'n_a', 'n_z', 'd_grid', 'a_grid', 'z_grid', 'pi_z', 'ReturnFn', ...
@@ -181,7 +182,7 @@ if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp && exist('PolicyExperiment_LeeSe
         run(which('PolicyExperiment_LeeSeshadri_4Region.m'));
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
+        IGW_Save_Cache(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
             'VarExpl_h1', 'VarExpl_LFE', 'VarLogE', 'Ebar_SR', 'Ebar_LR', 'CE_LR', 'PolicyNames', 'Cache_CfgHash');
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 2 checkpoint to %s\n', Cache_Step2);
@@ -214,7 +215,7 @@ if Use_ExpAsset_Pipeline && Run_Fertility_Module && exist('FertilityBargaining_M
         Defer_Fertility_Plot = false;
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step3, 'FertOut', 'T_Fert1', 'T_Fert2', 'T_UCurve', 'TFR_mat', 'DiffFert_mat', ...
+        IGW_Save_Cache(Cache_Step3, 'FertOut', 'T_Fert1', 'T_Fert2', 'T_UCurve', 'TFR_mat', 'DiffFert_mat', ...
             'Struggling_mat', 'DepRatio_vec', 'ReqTax_vec', 'Cache_CfgHash');
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 3 checkpoint to %s\n', Cache_Step3);
@@ -271,7 +272,7 @@ if exist('WelfareDecomposition_4Region.m', 'file')
         end
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step6, vars_step6{:});
+        IGW_Save_Cache(Cache_Step6, vars_step6{:});
         Cache_CfgHash = ss0_hash_keep;
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 6 checkpoint to %s\n', Cache_Step6);

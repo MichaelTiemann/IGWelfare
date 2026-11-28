@@ -175,6 +175,21 @@ Params.G_ece1_sched     = DataSpec.Regime_Schedules.G_ece1_sched(:)';
 Params.G_ece2_sched     = DataSpec.Regime_Schedules.G_ece2_sched(:)';
 Params.YouthGrant_sched = DataSpec.Regime_Schedules.YouthGrant_sched(:)';
 if ~isfield(Params, 'YouthGrant'), Params.YouthGrant = Params.YouthGrant_sched(1); end
+if isfield(DataSpec.Regime_Schedules, 'tau_b_sched')
+    Params.tau_b_sched = DataSpec.Regime_Schedules.tau_b_sched(:)';
+else
+    Params.tau_b_sched = [Params.tau_b, 0.180, 0.180];
+end
+if isfield(DataSpec.Regime_Schedules, 'tau_a_firm_sched')
+    Params.tau_a_firm_sched = DataSpec.Regime_Schedules.tau_a_firm_sched(:)';
+else
+    Params.tau_a_firm_sched = [Params.tau_a, 0.015, 0.015];
+end
+if isfield(DataSpec.Regime_Schedules, 'tau_k_firm_sched')
+    Params.tau_k_firm_sched = DataSpec.Regime_Schedules.tau_k_firm_sched(:)';
+else
+    Params.tau_k_firm_sched = [Params.tau_k, 0.120, 0.120];
+end
 
 Params.w_mult_SS0        = ones(1, N_reg_ds);
 Params.w_mult_SS1        = RT_ds.w_mult_SS1(:)';

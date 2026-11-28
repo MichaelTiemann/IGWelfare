@@ -68,10 +68,36 @@ switch lower(strtrim(char(action)))
     case 'bar_xticks'
         ax   = varargin{1};
         lbls = varargin{2};
+        rot_deg = 0;
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            rot_deg = varargin{3};
+        elseif iscell(lbls) && numel(lbls) >= 4 && max(cellfun(@(s) numel(char(s)), lbls)) >= 11
+            rot_deg = 22;
+        end
         if is_oct
-            set(ax, 'XTick', 1:numel(lbls), 'XTickLabel', lbls);
+            n_l = numel(lbls);
+            if rot_deg ~= 0
+                set(ax, 'XTick', 1:n_l, 'XTickLabel', repmat({''}, 1, n_l));
+                yl  = ylim(ax);
+                y_t = yl(1) - 0.025 * (yl(2) - yl(1));
+                fn  = get(ax, 'FontName');
+                fs  = get(ax, 'FontSize');
+                delete(findall(ax, 'Tag', 'igw_rot_xtick'));
+                for k_l = 1:n_l
+                    text(ax, k_l + 0.08, y_t, char(lbls{k_l}), ...
+                        'Rotation', rot_deg, 'HorizontalAlignment', 'right', ...
+                        'VerticalAlignment', 'top', 'Interpreter', 'none', ...
+                        'FontName', fn, 'FontSize', fs, 'Clipping', 'off', ...
+                        'HandleVisibility', 'off', 'Tag', 'igw_rot_xtick');
+                end
+            else
+                set(ax, 'XTick', 1:n_l, 'XTickLabel', lbls);
+            end
         else
             set(ax, 'TickLabelInterpreter', 'none');
+            if rot_deg ~= 0
+                xtickangle(ax, rot_deg);
+            end
         end
 
     case 'sans_font'

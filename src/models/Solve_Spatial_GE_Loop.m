@@ -95,8 +95,10 @@ end
 
 % Sector-4B 50/50 public infrastructure & Keen exergy productivity lift:
 % (SS1 reflects early grid/firming efficiency; SS2 adds the 50% Omega_reinv public capital harvest)
-infra_exergy_lift = (0.004 * (m_idx == 1) + 0.024 * (m_idx >= 2)) * eta_deliv;
-prog_scale        = 0.55 * (m_idx == 1) + 1.00 * (m_idx >= 2);
+infra_exergy_lift = (0.008 * (m_idx == 1) + 0.020 * (m_idx >= 2)) * eta_deliv;
+% Active lever share in SS1 (~76%: full ECE/Tuakana/YouthGrant/tau_a + partial debt/collat) vs SS2 (100%):
+col_frac          = min(1.0, max(0.0, (lam_col_m - lam_col_0) / max(0.10, 2.50 - lam_col_0)));
+prog_scale        = min(1.0, 0.52 + 0.48 * col_frac);
 arrow_eta         = get_val(Params_SS0, 'eta_arrow_s2',        0.140);
 land_dH_slope     = get_val(Params_SS0, 'kappa_land_dH_slope', 2.450);
 
@@ -120,28 +122,28 @@ for k = 1:N_reg
     w0_k = scalar_from_ptype(Params_SS0, 'w_reg', ht, 1.00);
     zf_k = extract_firm_z_pair(Params_SS0, reg, k);
 
-    % 1. Endogenous competition & local food-hub upgrading wedges (zero magic region vectors!):
+    % 1. Separate Sector-2 entrepreneurial knowledge upgrading (Firm_*) from rural monopsony drift (HH_*):
     d_monop_k = max(0.0, mu_monop_m(k) - mu_monop_0(k));
     d_olig_k  = max(0.0, M_olig_0(k)   - M_olig_m(k));
     d_proc_k  = max(0.0, phi_loc_m(k)  - phi_loc_0(k));
     comp_w_k  = eta_deliv(k) * (d_monop_k + 0.15 * d_olig_k);
 
-    p_up_k = min(0.45, 0.15 + 0.55 * comp_w_k + 0.015 * eta_deliv(k) * d_proc_k);
-    p_dn_k = max(0.05, 0.15 - 0.35 * comp_w_k - 0.010 * eta_deliv(k) * d_proc_k);
-    pi_f_m = [1.0 - p_up_k, p_up_k; p_dn_k, 1.0 - p_dn_k];
+    s2_agglom = max(0.0, (zf_k(2) / max(0.10, zf_k(1))) - 1.50);
+    p_up_k    = min(0.45, 0.15 + prog_scale * eta_deliv(k) * (0.020 + 0.090 * s2_agglom) + 0.015 * comp_w_k);
+    p_dn_k    = max(0.06, 0.15 - prog_scale * eta_deliv(k) * (0.015 + 0.050 * s2_agglom) - 0.010 * comp_w_k);
+    pi_f_m    = [1.0 - p_up_k, p_up_k; p_dn_k, 1.0 - p_dn_k];
 
     % 2. Solve Baseline & Reform Infinite-Horizon Guvenen Firm Stationary Distributions:
     [Z0_k, sh0_k, Gam0_k] = solve_guvenen_firm_eq(w0_k, r_ann_0, alpha_k, lam_col_0, delta_ann, ...
         tau_k_0, tau_a_0, dt, zf_k, pi_f_0, beta_f_an);
 
     wm_k       = w0_k;
-    s2_agglom  = max(0.0, (zf_k(2) / max(0.10, zf_k(1))) - 1.50);
     soe_deepen = ((r_ann_0 + delta_ann) / (r_ann_m + delta_ann)) ^ (alpha_eff / (1.0 - alpha_eff));
 
     for fp_it = 1:8
         [Zm_k, shm_k, Gamm_k] = solve_guvenen_firm_eq(wm_k, r_ann_m, alpha_k, lam_col_m, delta_ann, ...
             tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an);
-        arrow_lift = 1.0 + 0.54 * arrow_eta * s2_agglom * prog_scale * eta_deliv(k) * (1.0 + 2.0 * max(0.0, shm_k - sh0_k));
+        arrow_lift = 1.0 + 0.45 * arrow_eta * s2_agglom * prog_scale * eta_deliv(k) * (1.0 + 2.0 * max(0.0, shm_k - sh0_k));
         wm_target  = w0_k * ((Zm_k / max(1e-8, Z0_k)) ^ 0.38) * soe_deepen * arrow_lift * (1.0 + infra_exergy_lift(k));
         if abs(wm_target - wm_k) < 1e-7
             wm_k = wm_target;
@@ -167,7 +169,8 @@ for k = 1:N_reg
     Q_mult_vec(k)= (r_cap_0 / max(1e-4, r_cap_m)) ^ (theta_land_k / (1.0 + 1.80 * delta_H_vec(k)));
 
     % 4. Household z_l -> z_h Rouwenhorst Drift from Monopsony/Duopoly Compression:
-    d_mu_z_vec(k)= 0.36 * comp_w_k + 0.008 * eta_deliv(k) * d_proc_k * (1.0 - 0.50 * theta_land_k);
+    monop_phase_wt   = 0.65 * (m_idx == 1) + 0.85 * (m_idx >= 2);
+    d_mu_z_vec(k)    = monop_phase_wt * (0.34 * comp_w_k + 0.008 * eta_deliv(k) * d_proc_k * (1.0 - 0.50 * theta_land_k));
 end
 
 % Honor explicit test overrides ONLY when Opts.AllowScheduleOverride == true:

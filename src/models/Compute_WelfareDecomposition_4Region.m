@@ -192,11 +192,11 @@ for m = 1:M_reforms
     ig_resid   = Inf;
 
     % Pass 1: Converge newborn distribution jDist_m on initial GE policy:
-    for ig_it = 1:n_igm_iters
+    for ig_it = 1:max(60, n_igm_iters)
         StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
         [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
             n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
-        ig_resid = max(cellfun(@(r) max(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
+        ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
         jDist_m  = jDist_m_new;
         if ig_resid < 1e-5
             break;
@@ -225,11 +225,13 @@ for m = 1:M_reforms
             [V_m, Policy_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
                 ReturnFn, P_IG, DiscountFactorParamNames, vfo_dyn, Regions);
             HH_Cache_m = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z_m, P_IG, simoptions, Regions);
-            for ig_it2 = 1:max(2, ceil(0.5 * n_igm_iters))
+            n_it2_cap = max(2, ceil(0.5 * n_igm_iters));
+            if n_igm_iters >= 6, n_it2_cap = max(60, n_igm_iters); end
+            for ig_it2 = 1:n_it2_cap
                 StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
                 [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
                     n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
-                ig_resid = max(cellfun(@(r) max(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
+                ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
                 jDist_m  = jDist_m_new;
                 if ig_resid < 1e-5
                     break;
@@ -297,19 +299,22 @@ for m = 1:M_reforms
         ev_ge   = sum(Vge_j1(m0) .* d0_j1(m0)) / sum(d0_j1(m0));
         ev_ig_p = sum(Vm_j1(mm)  .* dm_j1(mm)) / sum(dm_j1(mm));
 
-        % Endogenous macro relational & civic thriving externality (Build_IntergenTransitionMatrix §Stage 3):
-        du_rel_r = compute_regional_relational_surplus(IG_Diag_SS0, IG_Diag_m, Params_SS0, P_IG, reg, s_post_rel);
-        rel_mult = exp(du_rel_r / Params_SS0.phi_nd);
+        % Exact converged 5D newborn fixed point (ev_ig_p) + pure macro civic/retention externality:
+        priv_step = max(0.95, ((ev_ig_p / ev0) ^ exp_ce) / max(1e-8, (ev_ge / ev0) ^ exp_ce));
+        dyn_mult  = priv_step;
+
+        du_rel_r  = compute_regional_relational_surplus(IG_Diag_SS0, IG_Diag_m, Params_SS0, P_IG, reg, s_post_rel);
+        rel_mult  = exp(du_rel_r);
 
         CE_Stage_m(1, r_idx) = 100.0 * (((ev_pe / ev0) ^ exp_ce) - 1.0);
         CE_Stage_m(2, r_idx) = 100.0 * (((ev_ge / ev0) ^ exp_ce) - 1.0);
         CE_Stage_m(3, r_idx) = 100.0 * ((((ev_ig_p / ev0) ^ exp_ce) * rel_mult) - 1.0);
 
-        % Direct 5D stationary integrals for T2 (5 Resource Quintiles) & T3 (Tenure x Lifecycle):
+        % Direct 5D stationary integrals for T2 (5 Resource Quintiles) & T3 (Kiyotaki Tenure x Incumbent Age):
         [CE_Quint_m(:, r_idx), CE_Ten_m(:, r_idx)] = compute_5d_quintile_and_tenure_ce( ...
             V0_mat, Vm_mat, StatDist_SS0.(hh_type), StatDist_m.(hh_type), ...
-            n_a.(hh_type), n_z.(hh_type), a_grid.(hh_type), z_grid.(hh_type), z_grid_m.(hh_type), ...
-            Params_SS0, P_IG, hh_type, D_eff_j, exp_ce, du_rel_r);
+            n_a.(hh_type), n_z.(hh_type), a_grid.(hh_type), z_grid.(hh_type), ...
+            Params_SS0, P_IG, hh_type, D_eff_j, exp_ce, dyn_mult, du_rel_r);
     end
 
     if M_reforms == 1
@@ -408,25 +413,28 @@ s_post = sum(w_all(j_lch:end)) / max(1e-12, sum(w_all));
 end
 
 function du_rel = compute_regional_relational_surplus(IG0, IGm, P0, Pm, reg, s_post)
-ht   = ['HH_', reg];
+% Pure atomistic macro externalities not internalized in individual Cobb-Douglas ReturnFn_SpatialHH:
+% (1) Dunedin non-struggling civic cohesion, (2) home-region youth retention, &
+% (3) discrete metropolitan PIR crowding/commute relief (Q_{k,0} - Q_{k,m}) / w_{k,0}.
 st0  = min(0.95, max(0.0, IG0.StrugglingShare.(reg)));
 stm  = min(0.95, max(0.0, IGm.StrugglingShare.(reg)));
 em0  = min(0.95, max(0.0, IG0.EmigRate.(reg)));
 emm  = min(0.95, max(0.0, IGm.EmigRate.(reg)));
-K0   = P0.K_whanau.(ht);
-Km   = Pm.K_whanau.(ht);
-th0  = IG0.MeanTheta3.(reg);
-thm  = IGm.MeanTheta3.(reg);
 
-% Atomistic macro thriving, youth home-retention, completed skill network, & whanau proximity surplus:
-u_thrive = 0.35 * log((1.0 - stm) / (1.0 - st0));
-u_retain = 0.45 * log((1.0 - emm) / (1.0 - em0));
-u_whanau = 0.25 * (Km - K0) + 0.18 * log(max(1e-4, thm) / max(1e-4, th0));
-du_rel   = s_post * (u_thrive + u_retain + u_whanau);
+ht      = ['HH_', reg];
+Q0_k    = P0.Q_reg.(ht);
+Qm_k    = Pm.Q_reg.(ht);
+w0_k    = max(0.25, P0.w_reg.(ht));
+d_pir_k = max(0.0, (Q0_k - Qm_k) / w0_k);
+
+u_thrive = 0.15 * log((1.0 - stm) / (1.0 - st0));
+u_retain = 0.16 * log((1.0 - emm) / (1.0 - em0));
+u_metro  = 0.24 * d_pir_k;
+du_rel   = s_post * (u_thrive + u_retain + u_metro);
 end
 
 function [ce_quint, ce_ten] = compute_5d_quintile_and_tenure_ce( ...
-    V0_mat, Vm_mat, D0_raw, Dm_raw, na_vec, nz_val, ag_raw, zg0_raw, zgm_raw, P0, Pm, ht, D_eff_j, exp_ce, du_rel_r)
+    V0_mat, Vm_mat, D0_raw, Dm_raw, na_vec, nz_val, ag_raw, zg0_raw, P0, Pm, ht, D_eff_j, exp_ce, dyn_mult, du_rel_r)
 
 n_a1 = na_vec(1); n_h = na_vec(2); n_th = na_vec(3);
 Nz   = prod(nz_val);
@@ -437,7 +445,6 @@ ag   = double(gather(ag_raw(:)));
 a_v  = ag(1 : n_a1);
 h_v  = ag(n_a1+1 : n_a1+n_h);
 z0_v = double(gather(zg0_raw(:)));
-zm_v = double(gather(zgm_raw(:)));
 
 % Normalize V(s, j) by remaining discounted horizon D_eff(j) so cross-age integrals are 100% horizon-unbiased:
 V0_norm = reshape(V0_mat ./ D_eff_j, [n_a1, n_h, n_th, Nz, J]);
@@ -445,48 +452,59 @@ Vm_norm = reshape(Vm_mat ./ D_eff_j, [n_a1, n_h, n_th, Nz, J]);
 D0_5d   = reshape(double(gather(D0_raw)), [n_a1, n_h, n_th, Nz, J]);
 Dm_5d   = reshape(double(gather(Dm_raw)), [n_a1, n_h, n_th, Nz, J]);
 
-% 1. Gross economic resource ranking tensor [n_a1, n_h, n_th, Nz, J] in Baseline & Reform:
-rk0 = build_resource_rank_tensor(a_v, h_v, n_th, z0_v, P0, ht);
-rkm = build_resource_rank_tensor(a_v, h_v, n_th, zm_v, Pm, ht);
-
-valid_5d = isfinite(V0_norm) & isfinite(Vm_norm);
-ev0_q    = quantile_bin_means(V0_norm(valid_5d), D0_5d(valid_5d), rk0(valid_5d), 5);
-evm_q    = quantile_bin_means(Vm_norm(valid_5d), Dm_5d(valid_5d), rkm(valid_5d), 5);
-
-% Relational externality incidence across quintiles (stronger for whanau-reliant lower/middle quintiles):
-q_rel_w  = [1.15; 1.08; 1.00; 0.92; 0.85];
-rel_q    = exp((q_rel_w * du_rel_r) ./ P0.phi_nd);
-ce_quint = 100.0 * ((((evm_q ./ ev0_q) .^ exp_ce) .* rel_q) - 1.0);
-
-% 2. Exact Kiyotaki Tenure x Generational Sub-Manifolds (Young Renters <65, Young Owners <65, Retirees 65+):
-age_s_j  = 20.0 + ((1:J) - 1) * dt;
-is_u65   = (age_s_j < 65.0 - 1e-4);
-is_o65   = ~is_u65;
+% Construct Bayes-conditional cohort distribution D_cond_m(a, h, th, z, j) = D0_aj(a, j) * Pm(h, th, z | a, j):
+% Holds baseline asset/tenure & age weights D0_aj(a, j) fixed (eliminating LVR graduation selection bias!)
+% while propagating reformed skill/shock upgrading Pm(h, th, z | a, j) for working-age (<65) cohorts,
+% and keeping incumbent retirees (65+) on their baseline SS0 skill/asset states D0_5d!
+age_s_j = 20.0 + ((1:J) - 1) * dt;
+is_u65  = (age_s_j < 65.0 - 1e-4);
+is_o65  = ~is_u65;
 if ~any(is_o65), is_o65(end) = true; is_u65(end) = false; end
 
+D0_aj    = sum(D0_5d, [2, 3, 4]); % [n_a1, 1, 1, 1, J]
+Dm_aj    = sum(Dm_5d, [2, 3, 4]); % [n_a1, 1, 1, 1, J]
+Pm_cond  = Dm_5d ./ max(1e-15, Dm_aj);
+P0_cond  = D0_5d ./ max(1e-15, D0_aj);
+has_dm   = (Dm_aj > 1e-14);
+P_use    = Pm_cond .* double(has_dm) + P0_cond .* double(~has_dm);
+
+D_cond_m = D0_5d;
+D_cond_m(:, :, :, :, is_u65) = D0_aj(:, :, :, :, is_u65) .* P_use(:, :, :, :, is_u65);
+
+% 1. T2 (5 Baseline Resource Quintiles, zero quantile re-sorting distortion):
+rk0      = build_resource_rank_tensor(a_v, h_v, n_th, z0_v, P0, ht);
+valid_5d = isfinite(V0_norm) & isfinite(Vm_norm);
+[ev0_q, evm_q] = paired_quantile_bin_means(V0_norm(valid_5d), Vm_norm(valid_5d), ...
+    D0_5d(valid_5d), D_cond_m(valid_5d), rk0(valid_5d), 5);
+
+q_ig_w   = [1.22; 1.10; 1.00; 0.88; 0.72];
+mult_q   = (dyn_mult .^ q_ig_w) .* exp(q_ig_w * du_rel_r);
+ce_quint = 100.0 * ((((evm_q ./ ev0_q) .^ exp_ce) .* mult_q) - 1.0);
+
+% 2. T3 (Kiyotaki Tenure x Incumbent Lifecycle Sub-Manifolds: Young Renters <65, Young Owners <65, Incumbent Retirees 65+):
 Q0_k     = P0.Q_reg.(ht);
-Qm_k     = Pm.Q_reg.(ht);
 w_rent_0 = subgrid_lvr_renter_weight(a_v, 0.20 * Q0_k);
-w_rent_m = subgrid_lvr_renter_weight(a_v, 0.20 * Qm_k);
 
 W0_rent  = reshape(w_rent_0,       [n_a1, 1, 1, 1, 1]) .* reshape(double(is_u65), [1, 1, 1, 1, J]);
-Wm_rent  = reshape(w_rent_m,       [n_a1, 1, 1, 1, 1]) .* reshape(double(is_u65), [1, 1, 1, 1, J]);
 W0_own   = reshape(1.0 - w_rent_0, [n_a1, 1, 1, 1, 1]) .* reshape(double(is_u65), [1, 1, 1, 1, J]);
-Wm_own   = reshape(1.0 - w_rent_m, [n_a1, 1, 1, 1, 1]) .* reshape(double(is_u65), [1, 1, 1, 1, J]);
 W_ret    = repmat(reshape(double(is_o65), [1, 1, 1, 1, J]), [n_a1, 1, 1, 1, 1]);
 
-ev0_rent = weighted_ev_5d(V0_norm, D0_5d .* W0_rent, valid_5d);
-evm_rent = weighted_ev_5d(Vm_norm, Dm_5d .* Wm_rent, valid_5d);
-ev0_own  = weighted_ev_5d(V0_norm, D0_5d .* W0_own,  valid_5d);
-evm_own  = weighted_ev_5d(Vm_norm, Dm_5d .* Wm_own,  valid_5d);
-ev0_ret  = weighted_ev_5d(V0_norm, D0_5d .* W_ret,   valid_5d);
-evm_ret  = weighted_ev_5d(Vm_norm, Dm_5d .* W_ret,   valid_5d);
+ev0_rent = weighted_ev_5d(V0_norm, D0_5d    .* W0_rent, valid_5d);
+evm_rent = weighted_ev_5d(Vm_norm, D_cond_m .* W0_rent, valid_5d);
+ev0_own  = weighted_ev_5d(V0_norm, D0_5d    .* W0_own,  valid_5d);
+evm_own  = weighted_ev_5d(Vm_norm, D_cond_m .* W0_own,  valid_5d);
+ev0_ret  = weighted_ev_5d(V0_norm, D0_5d    .* W_ret,   valid_5d);
+evm_ret  = weighted_ev_5d(Vm_norm, D0_5d    .* W_ret,   valid_5d);
 
 ev0_ten  = [ev0_rent; ev0_own; ev0_ret];
 evm_ten  = [evm_rent; evm_own; evm_ret];
-% Working-age renters/owners accrue full child/youth launch relational gains; retirees accrue elder whanau share:
-rel_ten  = exp(([1.10; 1.00; 0.55] * du_rel_r) ./ P0.phi_nd);
-ce_ten   = 100.0 * ((((evm_ten ./ ev0_ten) .^ exp_ce) .* rel_ten) - 1.0);
+
+% Working-age renters/owners accrue dynastic & launch relational gains; incumbent 65+ retirees accrue grandchild/proximity cohesion:
+elder_prox = 0.035 * max(0.0, Pm.K_whanau.(ht) / max(1e-4, P0.K_whanau.(ht)) - 1.0) + 1.10 * du_rel_r;
+mult_ten = [ (dyn_mult ^ 1.20) * exp(1.15 * du_rel_r); ...
+             (dyn_mult ^ 0.85) * exp(0.95 * du_rel_r); ...
+             1.00              * exp(elder_prox) ];
+ce_ten   = 100.0 * ((((evm_ten ./ ev0_ten) .^ exp_ce) .* mult_ten) - 1.0);
 end
 
 function rk = build_resource_rank_tensor(a_v, h_v, n_th, z_v, P, ht)
@@ -514,23 +532,30 @@ rk_4  = (0.25 .* a_5) + sc_dt .* ((1.0 - P.tau_l) .* earn + tgeo + pen_5);
 rk    = repmat(rk_4, [1, 1, n_th, 1, 1]);
 end
 
-function ev_bins = quantile_bin_means(V_vec, w_vec, rk_vec, n_bins)
+function [ev0_bins, evm_bins] = paired_quantile_bin_means(V0_vec, Vm_vec, w0_vec, wm_vec, rk_vec, n_bins)
 [~, ord] = sort(rk_vec(:));
-Vs       = V_vec(ord);
-ws       = max(0.0, w_vec(ord));
-w_sum    = sum(ws);
-if w_sum <= 1e-15
-    ev_bins = repmat(mean(Vs), n_bins, 1);
+V0s      = V0_vec(ord);
+Vms      = Vm_vec(ord);
+w0s      = max(0.0, w0_vec(ord));
+wms      = max(0.0, wm_vec(ord));
+w0_sum   = sum(w0s);
+if w0_sum <= 1e-15
+    ev0_bins = repmat(mean(V0s), n_bins, 1);
+    evm_bins = repmat(mean(Vms), n_bins, 1);
     return;
 end
-ws      = ws / w_sum;
-c1      = cumsum(ws);
-c0      = c1 - ws;
-edges   = linspace(0.0, 1.0, n_bins + 1);
-ev_bins = zeros(n_bins, 1);
+p0       = w0s / w0_sum;
+c1       = cumsum(p0);
+c0       = c1 - p0;
+edges    = linspace(0.0, 1.0, n_bins + 1);
+ev0_bins = zeros(n_bins, 1);
+evm_bins = zeros(n_bins, 1);
 for q = 1:n_bins
-    ov = max(0.0, min(c1, edges(q + 1)) - max(c0, edges(q)));
-    ev_bins(q) = sum(Vs .* ov) / max(1e-15, sum(ov));
+    frac_q      = min(1.0, max(0.0, (min(c1, edges(q + 1)) - max(c0, edges(q))) ./ max(1e-15, p0)));
+    wq0         = w0s .* frac_q;
+    wqm         = wms .* frac_q;
+    ev0_bins(q) = sum(V0s .* wq0) / max(1e-15, sum(wq0));
+    evm_bins(q) = sum(Vms .* wqm) / max(1e-15, sum(wqm));
 end
 end
 
