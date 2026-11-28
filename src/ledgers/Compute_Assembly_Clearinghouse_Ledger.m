@@ -98,6 +98,9 @@ Years = (0:1:60)';
 
 Spec_Fixed = Load_Contingency_Policy(Params.Profile_ID, 'fixed_calendar_2050');
 Spec_Cont  = Load_Contingency_Policy(Params.Profile_ID, 'contingent_armada');
+if ~isfield(Opts, 'Debt0_PctGDP') || isempty(Opts.Debt0_PctGDP)
+    Opts.Debt0_PctGDP = Params.Debt0_PctGDP;
+end
 % Enforce 2-year sustained clearance on SS2 dividend unlock so transient spikes never unlock PAYE cuts early:
 for g = 1:numel(Spec_Cont.Gates)
     if strcmpi(Spec_Cont.Gates{g}.Target_Track, 'SS2_Transition')
@@ -259,16 +262,22 @@ yr_ss2_ada = min(42.0, GE_Ada.SS2_Unlock_Year);
 premature_gap = max(0.0, yr_ss2_ada - yr_ss2_fix);
 unhedged_shk  = 0.90*s_hc + 0.85*s_staff + 0.80*s_energy + 0.75*s_trade + 1.15*s_credit;
 
+if isfield(Opts, 'Debt0_PctGDP') && ~isempty(Opts.Debt0_PctGDP)
+    debt0_cl = double(Opts.Debt0_PctGDP);
+else
+    debt0_cl = 42.0;
+end
+
 % Net Core Crown Debt (% of SNA GDP) trajectories [N_t x 1]:
 m_fix_post25  = (y >= yr_ss2_fix);
-Debt_Fix_t    = 42.0 + 2.2 * sin(min(pi, y / 8.0)) ...
+Debt_Fix_t    = debt0_cl + 2.2 * sin(min(pi, y / 8.0)) ...
               + unhedged_shk * (5.5 * (1.0 - exp(-y / 8.0))) ...
               + m_fix_post25 .* ((0.55 * premature_gap + 4.8 * unhedged_shk) .* ((y - yr_ss2_fix) / 35.0) .^ 1.15 ...
               - (20.0 * max(0.0, 1.0 - 0.55 * unhedged_shk)) .* (1.0 - exp(-max(0, y - yr_ss2_fix) / 14.0)));
 
 % Adaptive Two-Key Compact: 70/30 debt-sinking shield caps peak debt & unlocks PAYE cut only once solvent:
 m_ada_post    = (y >= yr_ss2_ada);
-Debt_Ada_t    = 42.0 + 1.4 * sin(min(pi, y / 7.5)) ...
+Debt_Ada_t    = debt0_cl + 1.4 * sin(min(pi, y / 7.5)) ...
               + 2.1 * (energy_pulse + credit_pulse + 0.5 * trade_pulse) ...
               - m_ada_post .* (20.0 * (1.0 - exp(-max(0, y - yr_ss2_ada) / 12.5)));
 

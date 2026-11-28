@@ -65,6 +65,28 @@ assert(L_FI87.req_tax_pct > 28.0 && L_FI87.req_tax_pct < 30.0, ...
 assert(abs(L_FI87.Debt_LTFM_Stock_Fine(abs(L_FI87.Yr_Fine) < 1e-12) - 84.5) < 1e-12, ...
     'FI_FBC1987 Yr-0 debt stock must start at 84.5%% of GDP, not NZ 42.0%%.');
 
+% Sub-Wave E2 checks: Clearinghouse & Divergence ledgers respect profile Debt0_PctGDP and tau_l_base_ss0
+CL_NZ   = Compute_Assembly_Clearinghouse_Ledger(P_NZ);
+CL_FI87 = Compute_Assembly_Clearinghouse_Ledger(P_FI87);
+assert(abs(CL_NZ.Paths.S0_Baseline_OnTrack.Macro_Cont.Debt_PctGDP_t(1) - 42.0) == 0, ...
+    'NZ Clearinghouse Yr-0 debt must equal 42.0%% bit-for-bit.');
+assert(abs(CL_FI87.Paths.S0_Baseline_OnTrack.Macro_Cont.Debt_PctGDP_t(1) - 84.5) < 1e-12, ...
+    'FI_FBC1987 Clearinghouse Yr-0 debt must start at 84.5%% of GDP.');
+
+DV_NZ   = Compute_Divergence_Trajectory_Ledger(P_NZ);
+DV_FI87 = Compute_Divergence_Trajectory_Ledger(P_FI87);
+tau_n_dv = ((2024:3:2084)' - 2024) / 60.0;
+ref_ltfm = 22.0 + (28.20 - 22.0) .* (1 ./ (1 + exp(-8.5 .* (tau_n_dv - 0.48))));
+ref_ret  = 22.0 + (31.45 - 22.0) .* (1 ./ (1 + exp(-9.2 .* (tau_n_dv - 0.33))));
+ref_comp = 20.8 + (30.85 - 20.8) .* (1 ./ (1 + exp(-9.0 .* (tau_n_dv - 0.35))));
+ref_refm = 22.0 - (22.00 - 18.25) .* (1 ./ (1 + exp(-7.5 .* (tau_n_dv - 0.42))));
+assert(max(abs(DV_NZ.PAYE_LTFM_Path   - ref_ltfm)) == 0, 'NZ Divergence LTFM tax path drifted.');
+assert(max(abs(DV_NZ.PAYE_Ret_Path    - ref_ret))  == 0, 'NZ Divergence Ret tax path drifted.');
+assert(max(abs(DV_NZ.PAYE_Comp_Path   - ref_comp)) == 0, 'NZ Divergence Comp tax path drifted.');
+assert(max(abs(DV_NZ.PAYE_Reform_Path - ref_refm)) == 0, 'NZ Divergence Reform tax path drifted.');
+assert(DV_FI87.PAYE_LTFM_Path(1) > 32.5 && DV_FI87.PAYE_Reform_Path(1) > 32.0, ...
+    'FI_FBC1987 Divergence tax trajectories must anchor to 32.5%% baseline, not NZ 22.0%%.');
+
 % String hygiene audit across all human-readable labels on FI_FBC1987
 fi_strings = [L_FI87.Layer_Legend_Labels(:); {L_FI87.box25_label; L_FI87.tier4_hdr; ...
     L_FI87.Currency_ISO; L_FI87.Pension_Label; L_FI87.Tax_Labor_Label; ...

@@ -26,14 +26,26 @@ for r_idx = 1:N_reg
     g2_r       = G_ece2_s.(hh_t);
     g1_0       = Params.G_ece_stage1.(hh_t);
     g2_0       = Params.G_ece_stage2.(hh_t);
-    M_mentor_s = min(1.0, max(0.0, (g2_r - 0.045) / (0.085 - 0.045)));
-    M_mentor_0 = min(1.0, max(0.0, (g2_0 - 0.045) / (0.085 - 0.045)));
+    if isfield(Params, 'G_ece2_sched') && numel(Params.G_ece2_sched) >= 2
+        g2_floor = round((Params.G_ece2_sched(1) - 0.020) * 1e6) / 1e6;
+        g2_span  = max(0.020, round(((Params.G_ece2_sched(2) - Params.G_ece2_sched(1)) + 0.020) * 1e6) / 1e6);
+    else
+        g2_floor = 0.045;
+        g2_span  = 0.085 - 0.045;
+    end
+    M_mentor_s = min(1.0, max(0.0, (g2_r - g2_floor) / g2_span));
+    M_mentor_0 = min(1.0, max(0.0, (g2_0 - g2_floor) / g2_span));
 
     Dist_k = Dist_Reg_Cell{r_idx};
     w_k    = w_Reg_Vec(r_idx);
     Q_k    = Q_Base_Vec(r_idx) * Q_mult(r_idx);
 
-    elder_home_mult = min(1.20, max(0.50, (p_super_s / 0.18) * ((1.0 / Q_mult(r_idx)) ^ 0.35)));
+    if isfield(Params, 'p_super_whanau_ref') && ~isempty(Params.p_super_whanau_ref)
+        psup_ref_pt = Params.p_super_whanau_ref;
+    else
+        psup_ref_pt = 0.18;
+    end
+    elder_home_mult = min(1.20, max(0.50, (p_super_s / psup_ref_pt) * ((1.0 / Q_mult(r_idx)) ^ 0.35)));
     K_eff_r         = K_base_vec(r_idx) * elder_time_mult * elder_home_mult;
     dK_r            = K_eff_r - K_base_vec(r_idx);
 

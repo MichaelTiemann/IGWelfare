@@ -1040,7 +1040,8 @@ else
 end
 for k = 1:numel(Regions)
     hh_tp           = HH_Names{k};
-    elder_home_mult = min(1.15, max(0.50, (P.p_super / 0.18) * ((Q_base_row(k) / Q_vec(k)) ^ 0.35)));
+    psup_ref_b      = get_def(P, 'p_super_whanau_ref', 0.18);
+    elder_home_mult = min(1.15, max(0.50, (P.p_super / psup_ref_b) * ((Q_base_row(k) / Q_vec(k)) ^ 0.35)));
     club_mult       = 1.0;
     if ~is_reanchor
         club_mult = club_vec(k);

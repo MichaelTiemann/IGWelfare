@@ -56,7 +56,11 @@ lam_col_0 = get_val(Params_SS0, 'lambda_col', 1.800);
 tau_a_m   = get_val(spec, 'tau_a_firm', get_val(spec, 'tau_a', 0.015));
 tau_k_m   = get_val(spec, 'tau_k_firm', get_val(spec, 'tau_k', 0.120));
 tau_b_m   = get_val(spec, 'tau_b',      tau_b_0);
-lam_def   = 2.15 * (m_idx == 1) + 2.50 * (m_idx >= 2);
+if isfield(Params_SS0, 'lambda_col_sched') && numel(Params_SS0.lambda_col_sched) >= 3
+    lam_def = Params_SS0.lambda_col_sched(2) * (m_idx == 1) + Params_SS0.lambda_col_sched(3) * (m_idx >= 2);
+else
+    lam_def = 2.15 * (m_idx == 1) + 2.50 * (m_idx >= 2);
+end
 lam_col_m = get_val(spec, 'lambda_col_firm', lam_def);
 
 % Competition & local food-hub vectors from empirical profile (regions.csv):

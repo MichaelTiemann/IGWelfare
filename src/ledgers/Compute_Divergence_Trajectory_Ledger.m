@@ -99,11 +99,21 @@ Zh_Comp        = [44.9, 46.2, 46.8, 50.1, 47.8];
 Zh_Reform      = [59.0, 62.4, 69.8, 73.5, 68.5];
 TFP_Growth_Ann = [0.90, 0.58, 0.66, 1.34];
 
-% Panel D: 60-Year Sovereign Solvency (PAYE tau_l %) & Household Welfare (CE %)
-PAYE_LTFM_Path   = 22.0 + (28.20 - 22.0) .* (1 ./ (1 + exp(-8.5 .* (tau_n - 0.48))));
-PAYE_Ret_Path    = 22.0 + (31.45 - 22.0) .* (1 ./ (1 + exp(-9.2 .* (tau_n - 0.33))));
-PAYE_Comp_Path   = 20.8 + (30.85 - 20.8) .* (1 ./ (1 + exp(-9.0 .* (tau_n - 0.35))));
-PAYE_Reform_Path = 22.0 - (22.00 - 18.25) .* (1 ./ (1 + exp(-7.5 .* (tau_n - 0.42))));
+% Panel D: 60-Year Sovereign Solvency (Labor Tax tau_l %) & Household Welfare (CE %)
+if isfield(Params, 'tau_l_base_ss0') && ~isempty(Params.tau_l_base_ss0)
+    t_base_pct = 100.0 * Params.tau_l_base_ss0;
+else
+    t_base_pct = 22.0;
+end
+t_comp_0         = t_base_pct - 1.20;
+t_ltfm_end       = t_base_pct + 6.20;
+t_ret_end        = t_base_pct + 9.45;
+t_comp_end       = t_comp_0   + 10.05;
+t_ref_end        = t_base_pct - 3.75;
+PAYE_LTFM_Path   = t_base_pct + (t_ltfm_end - t_base_pct) .* (1 ./ (1 + exp(-8.5 .* (tau_n - 0.48))));
+PAYE_Ret_Path    = t_base_pct + (t_ret_end  - t_base_pct) .* (1 ./ (1 + exp(-9.2 .* (tau_n - 0.33))));
+PAYE_Comp_Path   = t_comp_0   + (t_comp_end - t_comp_0)   .* (1 ./ (1 + exp(-9.0 .* (tau_n - 0.35))));
+PAYE_Reform_Path = t_base_pct - (t_base_pct - t_ref_end)  .* (1 ./ (1 + exp(-7.5 .* (tau_n - 0.42))));
 
 CE_LTFM_Path   =  0.00 - 16.21 .* (tau_n .^ 1.35);
 CE_Ret_Path    = -1.55 + (ce_ret_end  + 1.55) .* (tau_n .^ 1.15);
