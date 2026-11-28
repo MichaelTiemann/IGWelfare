@@ -168,8 +168,12 @@ eC    = @(cn) get_eff_by_code(eff_u, c2pos, cn);
 debt_0    = get_def(Params_Out, 'Debt_to_GDP_Init',         0.405);
 tau_l_0   = get_def(Params_Out, 'tau_l',                    0.220);
 tau_k_0   = get_def(Params_Out, 'tau_k',                    0.250);
-tau_a_0   = get_def(Params_Out, 'tau_a',                    0.000);
+tau_a_0   = scalar_or_ptype_val(get_def(Params_Out, 'tau_a', 0.000), HH_Names_4{1}, 0.000);
+tau_af_0  = scalar_or_ptype_val(get_def(Params_Out, 'tau_a', 0.000), Firm_Names_4{1}, tau_a_0);
 tau_b_0   = get_def(Params_Out, 'tau_b',                    0.000);
+r_base_0  = get_def(Params_Out, 'r',                        0.035);
+sup_age_0 = get_def(Params_Out, 'super_age',                65.0);
+tgeo_0    = ptype_to_row(get_def(Params_Out, 'Transfer_Geo', struct()), HH_Names_4, [0.0, 0.0, 0.0, 0.0]);
 lam_col_0 = get_def(Params_Out, 'lambda_col',               1.800);
 v_abr_s_0 = get_def(Params_Out, 'V_Abroad_SkillPrem_Shift', 0.000);
 ups_h_0   = get_def(Params_Out, 'upsilon_h',                0.0095);
@@ -204,7 +208,9 @@ zf_L_0 = get_def(Params_Out, 'z_f_Large',    [0.83, 1.50]);
 zf_A_0 = get_def(Params_Out, zf4_field,      get_def(Params_Out, 'z_f_Auckland', [0.90, 1.75]));
 
 % Commutative sum & product accumulators:
-debt_add   = 0.0; tau_l_add  = 0.0; tau_k_add  = 0.0; tau_a_add = 0.0; tau_b_add = 0.0;
+debt_add   = 0.0; tau_l_add  = 0.0; tau_k_add  = 0.0; tau_af_add = 0.0; tau_b_add = 0.0;
+r_add      = 0.0; sup_age_add= 0.0; yg_add     = 0.0;
+tgeo_add   = [0.0, 0.0, 0.0, 0.0];
 lam_add    = 0.0; v_abr_s_add= 0.0; ups_h_add  = 0.0; zl_sub_add = 0.0;
 morb_add   = 0.0; coh_add    = 0.0; rspr_add   = 0.0; ndc_add    = 0.0; eps_e_add = 0.0;
 mu_wed_add = [0.0, 0.0, 0.0, 0.0];
@@ -478,23 +484,28 @@ if w1_syn > 0
     coh_add   = coh_add   + w1_syn * 5.40;
 end
 
-% C23 [SS1 Lane 2]: 1.5% Land & 25% Estate Tax Rebalance + Statutory Working-Age Base Floor
+% C23 [SS1 Lane 2]: 1.5% Commercial/Speculative Land & 18% Progressive Estate Rebalance + Base Floor
 if u23 > 0
-    tau_a_add = tau_a_add + u23 * 0.015;
-    tau_b_add = tau_b_add + u23 * 0.180;
-    Q_mult    = Q_mult   .* max(0.60, 1.0 - u23 * [0.020, 0.045, 0.075, 0.105]);
-    debt_add  = debt_add  - u23 * 0.012;
-    coh_add   = coh_add   + u23 * 3.20;
+    tau_af_add = tau_af_add + u23 * 0.015;
+    tau_b_add  = tau_b_add  + u23 * 0.180;
+    Q_mult     = Q_mult    .* max(0.60, 1.0 - u23 * [0.020, 0.045, 0.075, 0.105]);
+    tgeo_add   = tgeo_add   + u23 * [0.022, 0.020, 0.016, 0.014];
+    w_mult     = w_mult    .* (1.0 + u23 * [0.018, 0.016, 0.014, 0.012]);
+    debt_add   = debt_add   - u23 * 0.012;
+    coh_add    = coh_add    + u23 * 3.20;
 end
 
 % C24 [SS1 Lane 2]: Universal Age-20 Youth Capital Grant (E)
 if u24 > 0
-    yg_mult   = yg_mult   * (1.0 + u24 * 0.550);
+    yg_span   = max(0.22, get_sched_span(Params_Out, 'YouthGrant_sched', 0.25));
+    yg_add    = yg_add    + u24 * 0.72 * yg_span;
     alpI_mult = alpI_mult * (1.0 + u24 * 0.065);
 end
 
-% C25 [SS1 Lane 2]: Income x Geography Household Bridge (85% retired in SS2 when C26 active)
+% C25 [SS1 Lane 2]: Income x Geography Household Bridge (85% retired in SS2 when C26 & C28 active)
 if u25 > 0
+    retire_t_share = 0.85 * min(1.0, max(0.0, u26) * max(0.0, u28));
+    tgeo_add  = tgeo_add  + u25 * (1.0 - retire_t_share) * [0.042, 0.036, 0.024, 0.018];
     gbar_mult = gbar_mult * max(0.25, 1.0 - u25 * 0.120);
     adol_mult = adol_mult * max(0.40, 1.0 - u25 * 0.080);
     coh_add   = coh_add   + u25 * 2.20;
@@ -503,7 +514,8 @@ end
 % ★ WEDGE 2 (Intra-Lane 2: 20% Kiyotaki LVR Cliff Clearance & Whanau Anchoring, C23 x C24 [x C25])
 w2_syn = max(0.0, u23) * max(0.0, u24) * (1.0 + 0.25 * max(0.0, u25));
 if w2_syn > 0
-    yg_mult     = yg_mult     * (1.0 + w2_syn * 0.680);
+    yg_span     = max(0.22, get_sched_span(Params_Out, 'YouthGrant_sched', 0.25));
+    yg_add      = yg_add      + w2_syn * 0.28 * yg_span;
     v_abr_s_add = v_abr_s_add - w2_syn * 0.075;
     coh_add     = coh_add     + w2_syn * 4.80;
 end
@@ -513,6 +525,7 @@ if u26 > 0
     tau_k_add   = tau_k_add   - u26 * 0.038;
     lam_add     = lam_add     + u26 * 0.085;
     zh_reg_mult = zh_reg_mult .* (1.0 + u26 * [0.065, 0.068, 0.062, 0.058]);
+    w_mult      = w_mult      .* (1.0 + u26 * [0.028, 0.026, 0.022, 0.020]);
 end
 
 % ★ WEDGE 3 (Cross-Stack L1 x L2 x L3: Thriving Talent Pool x Land De-Hoarding x Regional z_h Builders)
@@ -527,6 +540,7 @@ end
 
 % C27 [SS2 Lane 4]: 2050 50/50 Sovereign Debt-Sinking (-60 bps) & 1.65x Infrastructure Pool
 if u27 > 0
+    r_add       = r_add       - u27 * 0.0060;
     debt_add    = debt_add    - u27 * 0.028;
     rspr_add    = rspr_add    - u27 * 0.0065;
     ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u27 * [0.105, 0.095, 0.082, 0.072]);
@@ -536,18 +550,20 @@ end
 % C28 [SS2 Lane 4]: -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Dividend vs u28 < 0 Solve-Debt-First Super-70 Trap
 if u28 > 0
     geo_ret_bonus = 0.0064 * max(0.0, u25) * max(0.0, u26);
-    tau_l_add     = tau_l_add - u28 * (0.0311 + geo_ret_bonus);
-    G1_mult       = G1_mult   * (1.0 + u28 * 0.120);
-    hosp_mult     = hosp_mult * max(0.55, 1.0 - u28 * 0.055);
-    sj_mult       = sj_mult   * ((1.0 + u28 * 0.006) ^ scale_dt);
-    coh_add       = coh_add   + u28 * 5.20;
+    tau_l_add     = tau_l_add   - u28 * (0.0311 + geo_ret_bonus);
+    sup_age_add   = sup_age_add - u28 * 1.0;
+    G1_mult       = G1_mult     * (1.0 + u28 * 0.120);
+    hosp_mult     = hosp_mult   * max(0.55, 1.0 - u28 * 0.055);
+    sj_mult       = sj_mult     * ((1.0 + u28 * 0.006) ^ scale_dt);
+    coh_add       = coh_add     + u28 * 5.20;
 elseif u28 < 0
-    q28       = -u28;
-    debt_add  = debt_add  + q28 * 0.012;
-    hosp_mult = hosp_mult * (1.0 + q28 * 0.185);
-    adol_mult = adol_mult * (1.0 + q28 * 0.280);
-    G1_mult   = G1_mult   * max(0.40, 1.0 - q28 * 0.200);
-    coh_add   = coh_add   - q28 * 8.40;
+    q28         = -u28;
+    sup_age_add = sup_age_add + q28 * 5.0;
+    debt_add    = debt_add    + q28 * 0.012;
+    hosp_mult   = hosp_mult   * (1.0 + q28 * 0.185);
+    adol_mult   = adol_mult   * (1.0 + q28 * 0.280);
+    G1_mult     = G1_mult     * max(0.40, 1.0 - q28 * 0.200);
+    coh_add     = coh_add     - q28 * 8.40;
 end
 
 % ★ WEDGE 4 (All-4-Coalition Solvency, Replacement TFR & 2nd-Gen Closure)
@@ -562,10 +578,21 @@ end
 %  SINGLE-PASS DOMAIN CLOSURE (ORDER-INVARIANT)
 %  ========================================================================
 Params_Out.Debt_to_GDP_Init         = debt_0 + debt_add;
+Params_Out.r                        = max(0.005, r_base_0 + r_add);
+Params_Out.super_age                = min(72.0, max(60.0, sup_age_0 + sup_age_add));
+Params_Out.Jr                       = 1 + (Params_Out.super_age - 20.0) / Params_Out.dt;
 Params_Out.tau_l                    = max(0.05, tau_l_0 + tau_l_add);
 Params_Out.tau_k                    = max(0.05, tau_k_0 + tau_k_add);
-Params_Out.tau_a                    = max(0.00, tau_a_0 + tau_a_add);
+if abs(tau_af_add) > 1e-12 || isstruct(Params_In.tau_a)
+    Params_Out.tau_a = row_to_ptype(repmat(max(0.0, tau_a_0), 1, 4), HH_Names_4);
+    for rr = 1:4
+        Params_Out.tau_a.(Firm_Names_4{rr}) = max(0.0, tau_af_0 + tau_af_add);
+    end
+else
+    Params_Out.tau_a = max(0.00, tau_a_0);
+end
 Params_Out.tau_b                    = max(0.00, tau_b_0 + tau_b_add);
+Params_Out.Transfer_Geo             = row_to_ptype(max(0.0, tgeo_0 + tgeo_add), HH_Names_4);
 Params_Out.lambda_col               = max(1.10, lam_col_0 + lam_add);
 Params_Out.V_Abroad_SkillPrem_Shift = v_abr_s_0 + v_abr_s_add;
 Params_Out.upsilon_h                = ups_h_0 + ups_h_add;
@@ -583,7 +610,7 @@ Params_Out.sj    = sj_new;
 Params_Out.G_ECE_1                  = G1_0   * G1_mult;
 Params_Out.G_ECE_2                  = G2_0   * G2_mult;
 Params_Out.gbar_ece                 = gbar_0 * gbar_mult;
-Params_Out.YouthGrant               = yg_0   * yg_mult;
+Params_Out.YouthGrant               = yg_0   * yg_mult + yg_add;
 Params_Out.M_mentor                 = ment_0 * ment_mult;
 Params_Out.alpha_I                  = alpI_0 * alpI_mult;
 Params_Out.delta_hc_mult            = dhc_0  * dhc_mult;
@@ -1005,8 +1032,12 @@ P.psi_club_buffer = row_to_ptype(club_vec,    HH_Names);
 hc_mult    = get_def(P, 'delta_hc_mult', 1.000);
 P.delta_hc = 1 - (1 - min(0.45, 0.087 * hc_mult)) ^ scale_dt;
 
-super_age_eff   = 20 + (P.Jr - 1) * P.dt;
-elder_time_mult = exp(-P.eta_elder_whanau * max(0, super_age_eff - 65));
+super_age_eff = get_def(P, 'super_age', 20 + (P.Jr - 1) * P.dt);
+if super_age_eff >= 65.0
+    elder_time_mult = exp(-P.eta_elder_whanau * (super_age_eff - 65.0));
+else
+    elder_time_mult = 1.0 + 0.16 * (P.eta_elder_whanau / max(0.01, 0.085)) * tanh((65.0 - super_age_eff) / 1.8);
+end
 for k = 1:numel(Regions)
     hh_tp           = HH_Names{k};
     elder_home_mult = min(1.15, max(0.50, (P.p_super / 0.18) * ((Q_base_row(k) / Q_vec(k)) ^ 0.35)));
@@ -1049,5 +1080,23 @@ if nargin >= 3 && ~isempty(SecondaryNames)
     for k = 1:numel(SecondaryNames)
         S.(SecondaryNames{k}) = row_vec(k);
     end
+end
+end
+
+function v = scalar_or_ptype_val(x, fld, def_v)
+if isstruct(x)
+    if isfield(x, fld), v = double(x.(fld)); else, v = def_v; end
+elseif ~isempty(x)
+    v = double(x(1));
+else
+    v = def_v;
+end
+end
+
+function sp = get_sched_span(P, fld, def_sp)
+if isfield(P, fld) && numel(P.(fld)) >= 2
+    sp = max(0.0, double(P.(fld)(2) - P.(fld)(1)));
+else
+    sp = def_sp;
 end
 end
