@@ -61,7 +61,7 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 * `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m`, `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
 * `pipelines/` — Top-level orchestration scripts (`Run_IGW_Spatial_Suite.m`, `Solve_IGW_Baseline_SteadyState.m`, `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`) and post-simulation sensitivity engines (`Audit_GUiNZ_vs_Dunedin_4Region.m`, `Run_WealthTax_Exemption_Sensitivity.m`)
 * `plots/` — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), and set-algebraic policy mirage modules (`Plot_*.m`, incl. `Plot_LTFM_Coalition_Shock_Mirage.m`)
-* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + 38 contract tests, including `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_wedge_additionality_ledger.m`, and `test_teacher_wage_intensity_ledger.m`)
+* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + 39 contract tests, including `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_wedge_additionality_ledger.m`, and `test_teacher_wage_intensity_ledger.m`)
 
 ---
 

@@ -221,17 +221,7 @@ pop_w   = P.Pop_Weights_4(:);
 P.G_ece = P.G_ece_stage1;
 P.PTypeWeights = [0.90 * pop_w; 0.10 * P.Firm_Weights_4(:)];
 
-T_demo = zeros(P.J, P.J);
-T_demo(1, :) = P.fj * 0.5;
-for jj = 1:(P.J - 1)
-    T_demo(jj+1, jj) = P.sj(jj);
-end
-N_pop = ones(P.J, 1) / P.J;
-for it = 1:160
-    N_pop = max(0, T_demo * N_pop + P.mig_rate_j' .* N_pop);
-    N_pop = N_pop / sum(N_pop);
-end
-P.mewj = N_pop';
+% P.mewj is populated directly by Apply_Empirical_Data alongside P.sj
 
 n_a_vec   = [15, 7, 7];
 a_assets  = 25 * (linspace(0, 1, n_a_vec(1)).^3)';

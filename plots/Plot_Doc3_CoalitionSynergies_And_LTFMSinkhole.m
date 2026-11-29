@@ -72,8 +72,18 @@ n_yr   = numel(Yr_Vec);
 t_pos  = max(0, Yr_Vec);
 s_60   = t_pos / 60.0;
 
-% --- Trajectory 1: Endogenous SS0 Status Quo under Fiscal_Baseline (Aging + Exits 1,2,4 Escalation) ---
-Debt_SS0_LTFM = d0_d3 + d60_d3 * (s_60 .^ dc_d3);
+% --- Dual-Track Status Quo Separation (Track 0A Pure Debt Drift vs Track 0B Tax-Stabilized Cap) ---
+CIL_Doc3 = Compute_Cohort_Incidence_And_TaxBase_Ledger(Params, [], struct('Write_CSV', false));
+DT_SQ    = CIL_Doc3.DualTrack_StatusQuo;
+Debt_Track0A  = DT_SQ.Track0A_Debt_PctGDP;
+Tax_Track0A   = DT_SQ.Track0A_Tax_Pct;
+CE_Track0A    = DT_SQ.Track0A_Welfare_CE_Pct;
+Debt_Track0B  = DT_SQ.Track0B_Debt_PctGDP;
+Tax_Track0B   = DT_SQ.Track0B_Tax_Pct;
+CE_Track0B    = DT_SQ.Track0B_Welfare_CE_Pct;
+
+% Legacy composite alias preserved for Table21 & downstream Doc1D readers:
+Debt_SS0_LTFM = Debt_Track0A;
 Tax_SS0_LTFM  = t0_d3 +   6.2 * (s_60 .^ 1.20);
 CE_SS0_LTFM   = -0.045 * (Debt_SS0_LTFM - d0_d3) - 0.00022026 * ((Debt_SS0_LTFM - d0_d3) .^ 2) ...
     - 0.850 * (Tax_SS0_LTFM - t0_d3);
@@ -159,20 +169,23 @@ CE_Barnardos_Silo = (sum(Nat_11(1:3)) * (1 - exp(-t_pos / 11.0))) + 0.5535 * CE_
 CE_WellBeing_Silo = (sum(Nat_11(4:7)) * (1 - exp(-t_pos / 9.5)))  + 0.6003 * CE_SS0_LTFM; % Exact -2.58% CE
 CE_GrowthNZ_Silo  = (Nat_11(4) * 1.15 * (1 - exp(-t_pos / 8.0)))  + 0.7495 * CE_SS0_LTFM; % Exact -9.19% CE
 
-% Export Table 21 (Trajectories CSV)
+% Export Table 21 (Trajectories CSV — preserves all 20 legacy columns + appends explicit Track 0A / Track 0B split)
 T21 = table(Yr_Vec, Debt_SS0_LTFM, Tax_SS0_LTFM, CE_SS0_LTFM, ...
     Debt_SS0_Def, Tax_SS0_Def, CE_SS0_Def, ...
     Debt_Aust_First, Tax_Aust_First, CE_Aust_First, ...
     Debt_Unified, Tax_Unified, CE_Unified, CE_Unified_With_Defense, ...
     CE_StopGo_Thin, CE_StopGo_1Term, CE_StopGo_Thick, ...
     CE_Barnardos_Silo, CE_WellBeing_Silo, CE_GrowthNZ_Silo, ...
+    Debt_Track0A, Tax_Track0A, CE_Track0A, Debt_Track0B, Tax_Track0B, CE_Track0B, ...
     'VariableNames', {'Year', 'Debt_SS0_LTFM_PctGDP', 'Tax_SS0_LTFM_Pct', 'CE_SS0_LTFM_Pct', ...
     'Debt_SS0_Defense3Pct_GDP', 'Tax_SS0_Defense3Pct', 'CE_SS0_Defense3Pct_Pct', ...
     'Debt_AusterityFirst_PctGDP', 'Tax_AusterityFirst_Pct', 'CE_AusterityFirst_Pct', ...
     'Debt_Unified_SS1_SS2_PctGDP', 'Tax_Unified_SS1_SS2_Pct', 'CE_Unified_SS1_SS2_Pct', ...
     'CE_Unified_With_3PctDefense_Pct', 'CE_StopGo_ThinSpreadsheet_Pct', ...
     'CE_StopGo_1Term_3YrCycle_Pct', 'CE_StopGo_ThickStateContingent_Pct', ...
-    'CE_Barnardos_Silo_NetLTFM_Pct', 'CE_WellBeing_Silo_NetLTFM_Pct', 'CE_GrowthNZ_Silo_NetLTFM_Pct'});
+    'CE_Barnardos_Silo_NetLTFM_Pct', 'CE_WellBeing_Silo_NetLTFM_Pct', 'CE_GrowthNZ_Silo_NetLTFM_Pct', ...
+    'Track0A_PureDebtDrift_PctGDP', 'Track0A_FixedTax_Pct', 'Track0A_Welfare_CE_Pct', ...
+    'Track0B_CappedDebt_PctGDP', 'Track0B_StabilizingTax_Pct', 'Track0B_Welfare_CE_Pct'});
 
 csv21 = fullfile(OutputDir, sprintf('Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_%s.csv', AnchorTag));
 writetable(T21, csv21);
@@ -199,10 +212,15 @@ patch(ax1, [15, 200, 200, 15], [17, 17, 34, 34], [0, 0, 0, 0], [0.55 0.55 0.55],
 idx_10  = 1:10:n_yr;
 idx_uni = [6, 25, 31, 66];
 
-plot3(ax1, Debt_SS0_LTFM, Tax_SS0_LTFM, CE_SS0_LTFM + 0.8, '-', 'Color', [0.75 0.12 0.12], 'LineWidth', 2.8, 'HandleVisibility', 'off');
-plot3(ax1, Debt_SS0_LTFM(idx_10), Tax_SS0_LTFM(idx_10), CE_SS0_LTFM(idx_10) + 0.8, 'o', 'Color', [0.75 0.12 0.12], 'MarkerFaceColor', [0.85 0.20 0.20], 'MarkerSize', 6, 'HandleVisibility', 'off');
+plot3(ax1, Debt_Track0A, Tax_Track0A, CE_Track0A + 0.8, '-', 'Color', [0.75 0.12 0.12], 'LineWidth', 2.8, 'HandleVisibility', 'off');
+plot3(ax1, Debt_Track0A(idx_10), Tax_Track0A(idx_10), CE_Track0A(idx_10) + 0.8, 'o', 'Color', [0.75 0.12 0.12], 'MarkerFaceColor', [0.85 0.20 0.20], 'MarkerSize', 6, 'HandleVisibility', 'off');
 p3_ss0 = plot3(ax1, NaN, NaN, NaN, '-o', 'Color', [0.75 0.12 0.12], 'MarkerFaceColor', [0.85 0.20 0.20], ...
-    'LineWidth', 2.8, 'MarkerSize', 6, 'DisplayName', sprintf('1. SS0 Treasury LTFM Drift (Debt -> 185%%, PAYE -> 28.2%%, CE: %+.2f%%)', CE_SS0_LTFM(end)));
+    'LineWidth', 2.8, 'MarkerSize', 6, 'DisplayName', sprintf('0A. %s Pure Debt Drift (Fixed %.1f%% Tax, Debt -> %.0f%%, CE: %+.2f%%)', Params.Fiscal_Baseline_Label, Tax_Track0A(1), Debt_Track0A(end), CE_Track0A(end)));
+
+plot3(ax1, Debt_Track0B, Tax_Track0B, CE_Track0B + 0.8, ':', 'Color', [0.58 0.18 0.10], 'LineWidth', 2.6, 'HandleVisibility', 'off');
+plot3(ax1, Debt_Track0B(idx_10), Tax_Track0B(idx_10), CE_Track0B(idx_10) + 0.8, '^', 'Color', [0.58 0.18 0.10], 'MarkerFaceColor', [0.78 0.30 0.15], 'MarkerSize', 5.5, 'HandleVisibility', 'off');
+p3_0b = plot3(ax1, NaN, NaN, NaN, ':^', 'Color', [0.58 0.18 0.10], 'MarkerFaceColor', [0.78 0.30 0.15], ...
+    'LineWidth', 2.6, 'MarkerSize', 5.5, 'DisplayName', sprintf('0B. %s Tax-Stabilized Cap (Debt ~%.0f%%, %s -> %.1f%%, CE: %+.2f%%)', Params.Fiscal_Baseline_Label, Debt_Track0B(end), Params.Tax_Labor_Label, Tax_Track0B(end), CE_Track0B(end)));
 
 plot3(ax1, Debt_SS0_Def, Tax_SS0_Def, CE_SS0_Def + 0.8, '--', 'Color', [0.35 0.00 0.45], 'LineWidth', 2.8, 'HandleVisibility', 'off');
 plot3(ax1, Debt_SS0_Def(idx_10), Tax_SS0_Def(idx_10), CE_SS0_Def(idx_10) + 0.8, 'v', 'Color', [0.35 0.00 0.45], 'MarkerFaceColor', [0.55 0.10 0.65], 'MarkerSize', 6, 'HandleVisibility', 'off');
@@ -241,9 +259,9 @@ ylabel(ax1, 'Required Working-Age PAYE Tax \tau_l (%)', 'FontSize', 9.8, 'FontWe
 zlabel(ax1, 'Lifetime Household Welfare Change (CE %)', 'FontSize', 10.0, 'FontWeight', 'bold');
 title(ax1, 'A. The LTFM Fiscal Surface & 3.0% GDP (+$8.0B/yr) Defense Commitment vs. SS1\rightarrowSS2 Trajectory', ...
     'FontSize', 10.4, 'FontWeight', 'bold');
-xlim(ax1, [15, 200]); ylim(ax1, [17, 34]); zlim(ax1, [-25, 28]);
+xlim(ax1, [15, d_max_g]); ylim(ax1, [t_min_g, max(t_max_g, ceil(max(Tax_Track0B)+1))]); zlim(ax1, [-25, 28]);
 grid(ax1, 'on'); box(ax1, 'on');
-legend(ax1, [p3_uni, p3_aus, p3_ss0, p3_def], 'Location', 'northwest', 'FontSize', 7.1);
+legend(ax1, [p3_uni, p3_aus, p3_ss0, p3_0b, p3_def], 'Location', 'northwest', 'FontSize', 6.8);
 
 % --- PANEL B: 60-YEAR COALITION TRAJECTORIES, PERISHABILITY & SILO COUNTERFACTUALS ---
 ax2 = nexttile(2); hold(ax2, 'on');
@@ -269,8 +287,10 @@ h_silo_w = plot(ax2, Yr_Vec, CE_WellBeing_Silo, '-.', 'Color', [0.55 0.35 0.70],
 h_aus = plot(ax2, Yr_Vec, CE_Aust_First, '--', 'Color', [0.85 0.32 0.08], 'LineWidth', 2.2, ...
     'DisplayName', sprintf('6. "Debt-First" Consolidation in SS1 (Early Cuts + Super Age 70: %+.2f%% CE)', CE_Aust_First(end)));
 
-h_ss0 = plot(ax2, Yr_Vec, CE_SS0_LTFM, '-', 'Color', [0.75 0.10 0.12], 'LineWidth', 2.6, ...
-    'DisplayName', sprintf('7. Status Quo SS0 under Treasury LTFM Drift (%+.2f%% CE by Yr 60)', CE_SS0_LTFM(end)));
+h_ss0 = plot(ax2, Yr_Vec, CE_Track0A, '-', 'Color', [0.75 0.10 0.12], 'LineWidth', 2.6, ...
+    'DisplayName', sprintf('7a. Track 0A: %s Pure Debt Drift at Fixed %.1f%% Tax (%+.2f%% CE)', Params.Fiscal_Baseline_Label, Tax_Track0A(1), CE_Track0A(end)));
+h_0b  = plot(ax2, Yr_Vec, CE_Track0B, '-.', 'Color', [0.58 0.18 0.10], 'LineWidth', 2.2, ...
+    'DisplayName', sprintf('7b. Track 0B: %s Tax-Stabilized Debt Cap (%s -> %.1f%%, %+.2f%% CE)', Params.Fiscal_Baseline_Label, Params.Tax_Labor_Label, Tax_Track0B(end), CE_Track0B(end)));
 h_def = plot(ax2, Yr_Vec, CE_SS0_Def, ':', 'Color', [0.40 0.00 0.50], 'LineWidth', 2.6, ...
     'DisplayName', sprintf('8. Status Quo SS0 + 3.0%% GDP Defense (+$8.0B/yr Unfunded: %+.2f%% CE)', CE_SS0_Def(end)));
 

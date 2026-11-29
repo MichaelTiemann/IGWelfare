@@ -40,19 +40,8 @@ for r_idx = 1:N_reg
     N_j.(['Firm_', reg]) = Inf;      % Infinite horizon collateral-constrained firms
 end
 
-%% 2. TREASURY OLG DEMOGRAPHIC TRANSITION MATRIX (SCALED TO Params.J)
-T_demo = zeros(Params.J, Params.J);
-T_demo(1, :) = Params.fj * 0.5;
-for jj = 1:(Params.J - 1)
-    T_demo(jj+1, jj) = Params.sj(jj);
-end
-N_pop = ones(Params.J, 1) / Params.J;
-for iter = 1:200
-    N_pop = T_demo * N_pop + Params.mig_rate_j' .* N_pop;
-    N_pop = max(0, N_pop) / sum(max(0, N_pop));
-end
+%% 2. STATIONARY AGE WEIGHTS (POPULATED BY APPLY_EMPIRICAL_DATA CONTRACT ALONGSIDE sj)
 AgeWeightsParamNames = {'mewj'};
-Params.mewj = N_pop';
 
 %% 3. CONFIGURE GRIDS & ENABLE VFI TOOLKIT EXPERIENCE ASSET ACROSS 4 REGIONS
 for r_idx = 1:N_reg
