@@ -1,5 +1,11 @@
 function test_helm_trimtabs()
 %% UNIT & INTEGRATION GATE: HELM PHYSICS, TRIM-TAB CASCADE & IN-CANVAS LEGEND CLEARANCE
+tmp_root = tempname;
+mkdir(tmp_root);
+old_root = getenv('IGWELFARE_OUTPUT_ROOT');
+setenv('IGWELFARE_OUTPUT_ROOT', tmp_root);
+c_tmp = onCleanup(@() cleanup_temp_output(tmp_root, old_root));
+
 P0    = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));
 figs0 = numel(findall(0, 'Type', 'figure'));
 
@@ -22,16 +28,16 @@ for k = 1:numel(all_meta)
     assert(lp(1) > ap(1) && lp(2) > ap(2) && ...
            (lp(1) + lp(3)) < (ap(1) + ap(3)) && ...
            (lp(2) + lp(4)) < (ap(2) + ap(4)), ...
-        sprintf('test_helm_trimtabs: Legend %d escaped its parent graph canvas!', k));
+        sprintf('test_helm_trimtabs: Legend %d escaped its parent graph canvas.', k));
     assert(all_meta(k).InterferenceFrac <= 0.18, ...
-        sprintf('test_helm_trimtabs: Legend %d exceeded 18%% 6x-halo interference (got %.3f)!', k, all_meta(k).InterferenceFrac));
+        sprintf('test_helm_trimtabs: Legend %d exceeded 18%% 6x-halo interference (got %.3f).', k, all_meta(k).InterferenceFrac));
 end
 exp_locs = {'northwest', 'north', 'custom_data', 'southeast'};
 for k = 1:4
     assert(strcmpi(OutH.LegendMeta(k).Location, exp_locs{k}), ...
         sprintf('test_helm_trimtabs: Helm Panel %d expected %s, got %s', k, exp_locs{k}, OutH.LegendMeta(k).Location));
     assert(OutH.LegendMeta(k).InterferenceFrac <= 0.05, ...
-        sprintf('test_helm_trimtabs: Helm Panel %d interference %.3f > 5%%!', k, OutH.LegendMeta(k).InterferenceFrac));
+        sprintf('test_helm_trimtabs: Helm Panel %d interference %.3f > 5%%.', k, OutH.LegendMeta(k).InterferenceFrac));
 end
 assert(numel(OutH.TopRowSharedY) == 2 && OutH.TopRowSharedY(2) > OutH.TopRowSharedY(1), ...
     'test_helm_trimtabs: Expected valid shared top-row YLim');
@@ -58,4 +64,11 @@ assert(all(JC(1, :) < 0) && all(JC(end, :) > 7.5), ...
 % 5. Breakeven lead time (>= 8 yrs):
 assert(OutH.Yr_Cash_Breakeven - OutH.Yr_True_Breakeven >= 8.0, ...
     'test_helm_trimtabs: Expected True FX+Waring breakeven to lead Cash OBEGAL by >= 8 years');
+end
+
+function cleanup_temp_output(tmp_root, old_root)
+setenv('IGWELFARE_OUTPUT_ROOT', old_root);
+if isfolder(tmp_root)
+    rmdir(tmp_root, 's');
+end
 end

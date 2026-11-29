@@ -40,9 +40,21 @@ Panel_Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 % 1. Resolve Baseline (SS0) Anchor first, then resolve Regions from P0.Regions / WorkspaceSnap
 [Dist0, Pol0, V0, jDist0, P0, Diag0] = Resolve_SS0_From_Snap(WorkspaceSnap);
-def_regs = {'Rural', 'Small', 'Large', 'Auckland'};
 if isstruct(P0) && isfield(P0, 'Regions') && ~isempty(P0.Regions)
     def_regs = P0.Regions;
+else
+    hh_fn = {};
+    if isstruct(Dist0)
+        hh_fn = fieldnames(Dist0);
+    end
+    if isempty(hh_fn) && isstruct(P0) && isfield(P0, 'Q_reg') && isstruct(P0.Q_reg)
+        hh_fn = fieldnames(P0.Q_reg);
+    end
+    if isempty(hh_fn) && isstruct(P0) && isfield(P0, 'w_reg') && isstruct(P0.w_reg)
+        hh_fn = fieldnames(P0.w_reg);
+    end
+    hh_fn    = hh_fn(strncmp(hh_fn, 'HH_', 3));
+    def_regs = reshape(regexprep(hh_fn, '^HH_', ''), 1, []);
 end
 Regions = snap_def(WorkspaceSnap, 'Regions', def_regs);
 
@@ -142,13 +154,15 @@ else
     Dist1 = Dist0; Pol1 = Pol0; V1 = V0; jDist1 = jDist0; P1 = P0;
     [P1.G_ece, G0_sc, G1_sc] = add_scalar_or_ptype(getfield_def(P0, 'G_ece', 0.05), 0.14);
     IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase SS1: stand-in G_ece = %.4f (SS0 G_ece %.4f%s + 0.14)', G1_sc, G0_sc, absent_note(P0, 'G_ece', '0.05 assumed'));
-    Q_mult   = struct('Rural', 0.990, 'Small', 0.975, 'Urban', 0.960, 'Large', 0.950, 'Auckland', 0.925);
+    Q_mult_pos = [0.990, 0.975, 0.950, 0.925];
     for r_i = 1:length(Regions)
         reg = Regions{r_i}; hk = ['HH_', reg];
         if isfield(P0, 'Q_mult_SS1') && numel(P0.Q_mult_SS1) >= r_i
             qm_val = P0.Q_mult_SS1(r_i);
-        elseif isfield(Q_mult, reg)
-            qm_val = Q_mult.(reg);
+        elseif strcmpi(reg, 'Urban')
+            qm_val = 0.960;
+        elseif r_i <= numel(Q_mult_pos)
+            qm_val = Q_mult_pos(r_i);
         else
             qm_val = 0.960;
         end

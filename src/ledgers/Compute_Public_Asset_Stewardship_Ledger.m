@@ -19,12 +19,8 @@ verbose_flag = isfield(Opts, 'Verbose') && logical(Opts.Verbose);
 SecSpec = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
 AS      = SecSpec.AssetStewardship;
 
-gdp_scale   = 1.0;
-curr_iso    = 'NZD';
-if isfield(Params, 'GDP_Base_Billions') && ~strncmpi(Params.Profile_ID, 'NZ_', 3)
-    gdp_scale = Params.GDP_Base_Billions / 430.0;
-    curr_iso  = Params.Currency_ISO;
-end
+gdp_scale   = Params.GDP_Base_Billions / 430.0;
+curr_iso    = Params.Currency_ISO;
 K_Book_BNZD = 50.0 * gdp_scale;
 t_col       = (0:1:35)';
 disc_2      = 1.020 .^ (-t_col);

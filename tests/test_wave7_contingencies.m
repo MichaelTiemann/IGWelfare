@@ -63,15 +63,15 @@ if has_base_od
     evalin('base', 'clear OutputDir');
     c_od = onCleanup(@() assignin('base', 'OutputDir', saved_od));
 end
-tmp_out = tempname;
+tmp_out  = tempname;
 mkdir(tmp_out);
-old_ov  = getenv('IGW_OUTPUT_DIR');
-c_env   = onCleanup(@() setenv('IGW_OUTPUT_DIR', old_ov));
-setenv('IGW_OUTPUT_DIR', tmp_out);
-old_vis = get(0, 'DefaultFigureVisible');
+old_root = getenv('IGWELFARE_OUTPUT_ROOT');
+setenv('IGWELFARE_OUTPUT_ROOT', tmp_out);
+c_env    = onCleanup(@() cleanup_wave7_tmp(tmp_out, old_root));
+old_vis  = get(0, 'DefaultFigureVisible');
 set(0, 'DefaultFigureVisible', 'off');
-Dash7   = Plot_Contingency_And_Assembly_Dashboard(P0);
-Dash7C  = Plot_SOE_Shock_Sensitivity_Dashboard(P0);
+Dash7    = Plot_Contingency_And_Assembly_Dashboard(P0);
+Dash7C   = Plot_SOE_Shock_Sensitivity_Dashboard(P0);
 close all;
 set(0, 'DefaultFigureVisible', old_vis);
 check(exist(Dash7.Fig_Path, 'file') == 2,  'Plot_Contingency_And_Assembly_Dashboard failed to export PNG');
@@ -92,6 +92,13 @@ check(all(SFT.Max_All15_Safe_Cont >= 1.00), ...
 check(all(SFT.Intact_1p5x_Cont > SFT.Intact_1p5x_Rigid), ...
     'Expected strictly more intact contracts at 1.5x shock under contingent remedies than rigid calendar');
 
+end
+
+function cleanup_wave7_tmp(tmp_out, old_root)
+setenv('IGWELFARE_OUTPUT_ROOT', old_root);
+if isfolder(tmp_out)
+    rmdir(tmp_out, 's');
+end
 end
 
 function check(cond, msg)

@@ -1,4 +1,4 @@
-# Empirical Target Moments for SMM Calibration (Calibrate_NZ_Moments.m)
+# Empirical Target Moments for SMM Calibration (Calibrate_Profile_Moments.m)
 Moment_ID,Target_Val,Weight,Description
 Struggling_Launch_Share,0.165,2.5,"National share of youth launching in bottom 2 human-capital bins (Dunedin/Stats NZ)"
 Zero_ChildInv_Share,0.220,1.5,"Share of fertile households constrained at zero private child investment"

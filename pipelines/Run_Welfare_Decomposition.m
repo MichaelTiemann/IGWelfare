@@ -1,7 +1,7 @@
-%% MULTIPHASE 4-REGION WELFARE & SPATIAL DECOMPOSITION (SS0 -> SS1 -> ... -> SSm)
-% File: pipelines/WelfareDecomposition_4Region.m
+%% MULTIPHASE SPATIAL WELFARE DECOMPOSITION (SS0 -> SS1 -> ... -> SSm)
+% File: pipelines/Run_Welfare_Decomposition.m
 % Pipeline orchestration script delegating 3-stage multiphase equilibrium & CE% math to
-% Compute_WelfareDecomposition_4Region.m, unpacking workspace checkpoints, and exporting Tables 1-3.
+% Compute_Spatial_Welfare_Decomposition.m, unpacking workspace checkpoints, and exporting Tables 1-3.
 
 wb_opts = struct('RequireToolkit', true);
 if exist('Regions', 'var') && ~isempty(Regions), wb_opts.Regions = Regions; end
@@ -40,7 +40,7 @@ if exist('V_5D_BM', 'var') && exist('Policy_5D_BM', 'var') && exist('StationaryD
 end
 
 %% 1. COMPUTE MULTIPHASE WELFARE DECOMPOSITION & PURE PHASE REGISTRY
-DecompOut = Compute_WelfareDecomposition_4Region(Params, Grids5D, jequaloneDist, wd_opts);
+DecompOut = Compute_Spatial_Welfare_Decomposition(Params, Grids5D, jequaloneDist, wd_opts);
 
 % Unpack SS0 & legacy baseline aliases into caller workspace:
 V_SS0          = DecompOut.V_SS0;

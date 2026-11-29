@@ -48,14 +48,9 @@ Crown_4_t = interp1(t_as_rel, AssetL.Crown_Flows_BNZD_Tx4,    t_rel, 'pchip', 'e
 Soc_4_t   = interp1(t_as_rel, AssetL.Societal_Flows_BNZD_Tx4, t_rel, 'pchip', 'extrap');
 
 % --- 1. Counter-Steering Signals & Tactical Turn Coordinates (BCurr/yr vs SS0) ---
-gdp_sc_helm = 1.0;
-curr_iso_h  = 'NZD';
-ce_sc_helm  = 2.38;
-if isfield(Params, 'GDP_Base_Billions') && ~strncmpi(Params.Profile_ID, 'NZ_', 3)
-    gdp_sc_helm = Params.GDP_Base_Billions / 430.0;
-    curr_iso_h  = Params.Currency_ISO;
-    ce_sc_helm  = Params.CE_Monetary_Scale_Nat * gdp_sc_helm;
-end
+gdp_sc_helm = Params.GDP_Base_Billions / 430.0;
+curr_iso_h  = Params.Currency_ISO;
+ce_sc_helm  = Params.CE_Monetary_Scale_Nat;
 dY_SNA_Market_t = Y_SNA_P2 - Y_SNA_SS0;
 dY_Rem_Shrink_t = Y_Rem_P2 - Y_Rem_SS0; % Negative as acute reactive firefighting contracts!
 

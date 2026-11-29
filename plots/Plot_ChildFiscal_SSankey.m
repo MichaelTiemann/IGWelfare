@@ -1,6 +1,6 @@
 %% PLOT_CHILDFISCAL_SSANKEY.M
 % 6-Gate (28-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
-% Units: Cohort-Weighted Annual NZD Thousands (kNZD/yr per child born in cohort)
+% Units: Cohort-Weighted Annual Profile-Currency Thousands (k<Currency_ISO>/yr per child born in cohort)
 %        + Explicit Population Share (% pop) on Gates 1-4 & Explicit 4-Lane Waring / Landlord Split:
 %   - Gate 1 (J = 1, Birth, Age 0 — 4 Nodes: 1..4):
 %       (1) Acute Hardship Tier 3 Support (DEP-17 9+), (2) Residual AHC Paper & Whanau Buffer,
@@ -58,6 +58,7 @@ end
 if ~exist('NZD_Base_Scale', 'var') || isempty(NZD_Base_Scale)
     NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % 1.0 model unit in base k-currency/yr
 end
+kcurr_yr_lbl = sprintf('k%s/yr', DS_sk.Monetary.Currency_ISO);
 if ~exist('Interactive_Hover_Mode', 'var') || isempty(Interactive_Hover_Mode)
     Interactive_Hover_Mode = true; % TRUE = keep live vector SSankey figure open for mouse-hover narratives
 end
@@ -100,9 +101,10 @@ for r_loop = 1:length(Target_Regions)
         % 2. If Interactive_Hover_Mode is enabled, wire up hover callbacks & keep figure open!
         if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
             fiscalNarrativeMap = getFiscalRibbonNarratives(p_code);
-            attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, '%.2f kNZD/yr per cohort birth');
+            hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
+            attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt);
             html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFiscal_%s_%s.html', p_code, Target_Region));
-            exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, '%.2f kNZD/yr per cohort birth', html_fname);
+            exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt, html_fname);
         else
             close(figP);
         end
@@ -174,7 +176,7 @@ if strcmpi(reg_choice, 'National')
     reg_list    = avail_r(:)';
     pop_weights = all_w;
 elseif strcmpi(reg_choice, 'Urban') && ~ismember('Urban', avail_r)
-    urb_mask    = ismember(avail_r, {'Small', 'Large', 'Auckland'});
+    urb_mask    = ~strcmpi(avail_r, avail_r{1});
     reg_list    = avail_r(urb_mask)';
     pop_weights = all_w(urb_mask) / sum(all_w(urb_mask));
 elseif strcmpi(reg_choice, 'ProvincialUrban') && ~ismember('ProvincialUrban', avail_r)
@@ -187,8 +189,18 @@ else
 end
 
 reg_pop_share = sum(all_w(ismember(avail_r, reg_list)));
+curr_iso_sk   = getfield_def(P_Sim, 'Currency_ISO', 'NZD');
+kcurr_sk      = sprintf('k%s', curr_iso_sk);
+kcurr_yr_sk   = sprintf('k%s/yr', curr_iso_sk);
+bcurr_yr_sk   = sprintf('B%s/yr', curr_iso_sk);
+pens_lbl_sk   = getfield_def(P_Sim, 'Pension_Label', 'NZ Super');
+tax_lbl_sk    = getfield_def(P_Sim, 'Tax_Labor_Label', 'PAYE');
 if strcmpi(reg_choice, 'National')
-    reg_tag = 'NZ';
+    if isfield(P_Sim, 'Profile_ID') && length(P_Sim.Profile_ID) >= 2
+        reg_tag = P_Sim.Profile_ID(1:2);
+    else
+        reg_tag = 'Nat';
+    end
 else
     reg_tag = reg_choice;
 end
@@ -239,7 +251,7 @@ else
     montessori_bank = +0.05;
 end
 
-% 6-Gate (28-Node) Accumulators (Cohort-Weighted kNZD/yr per birth + Exact Population Shares):
+% 6-Gate (28-Node) Accumulators (Cohort-Weighted k<Currency_ISO>/yr per birth + Exact Population Shares):
 %   Gate 1 (J = 1 Birth, 4 nodes -> Nodes 1..4):
 %     [1: Acute Hardship Tier 3 Support (DEP-17 9+, Deep Crimson);
 %      2: Residual AHC Paper Support & Waring Whanau Buffer (AS Landlord Capture + Unpaid Care, Burnt Rust);
@@ -272,9 +284,9 @@ Pop_S2_ECE    = zeros(1, 3); % [5: Corner ic=0 %, 6: Mod ECE %, 7: High ECE %]
 Pop_S3_Adol   = zeros(1, 4); % [9: HH Unemp Rem %, 10: Psychosocial CAMHS/ACC %, 11: Std School %, 12: Tuakana %]
 Pop_S4_Skill  = zeros(1, 3); % [14: Struggling h1-h2 %, 15: Core h3-h5 %, 16: Thriving h6-h7 %]
 
-ECE_Step_Dollars  = zeros(1, 3); % Cohort-weighted kNZD/yr at J=2-3 (Public/Remediation nodes 5, 6, 7)
-Adol_Step_Dollars = zeros(1, 4); % Cohort-weighted kNZD/yr at J=5   (Public/Remediation nodes 9, 10, 11, 12)
-Whanau_Care_G1_G2 = zeros(1, 2); % [Node 2 Waring Unpaid Whanau Care kNZD/yr, Node 2 AS Landlord Capture kNZD/yr]
+ECE_Step_Dollars  = zeros(1, 3); % Cohort-weighted k<Currency_ISO>/yr at J=2-3 (Public/Remediation nodes 5, 6, 7)
+Adol_Step_Dollars = zeros(1, 4); % Cohort-weighted k<Currency_ISO>/yr at J=5   (Public/Remediation nodes 9, 10, 11, 12)
+Whanau_Care_G1_G2 = zeros(1, 2); % [Node 2 Waring Unpaid Whanau Care k<Currency_ISO>/yr, Node 2 AS Landlord Capture k<Currency_ISO>/yr]
 
 % Solution 1: Gate 5 = 5 Human Adult Career Strata (Nodes 17..21); Gate 6 = 8 Fiscal Accounts (Nodes 22..29)
 %   Gate 5 Rows (1..5): [17: Chronic Adversity, 18: Core Workforce, 19: z_l Rent-Seekers, 20: z_h Builders, 21: Emigrated Abroad]
@@ -282,13 +294,20 @@ Whanau_Care_G1_G2 = zeros(1, 2); % [Node 2 Waring Unpaid Whanau Care kNZD/yr, No
 %                        26: GST/Cap/Estate, 27: PAYE Tax, 28: Exit 3 Lost Tax, 29: Abroad Lost Tax]
 Pop_S5_Career    = zeros(1, 5);
 Flow_S4_to_S5_P  = zeros(3, 5); % 3 Launch Skill Tiers -> 5 Adult Career & Enterprise Strata (Population shares)
-Adult_Fiscal_5x8 = zeros(5, 8); % 5 Adult Career Strata -> 8 Annualized Adult Fiscal Accounts (Exact kNZD/yr)
+Adult_Fiscal_5x8 = zeros(5, 8); % 5 Adult Career Strata -> 8 Annualized Adult Fiscal Accounts (Exact k<Currency_ISO>/yr)
 
-Q_base_Map   = struct('Rural', 1.05, 'Small', 1.40, 'Urban', 1.75, 'Large', 2.05, 'Auckland', 3.10);
-Q_mult_Map   = struct('Rural', 0.990, 'Small', 0.975, 'Urban', 0.960, 'Large', 0.950, 'Auckland', 0.925);
-K_whanau_Map = struct('Rural', 0.42, 'Small', 0.38, 'Urban', 0.34, 'Large', 0.32, 'Auckland', 0.28);
+Q_base_pos   = [1.05, 1.40, 2.05, 3.10];
+Q_mult_pos   = [0.990, 0.975, 0.950, 0.925];
+K_whanau_pos = [0.42, 0.38, 0.32, 0.28];
+Q_base_Map   = struct('Urban', 1.75);
+Q_mult_Map   = struct('Urban', 0.960);
+K_whanau_Map = struct('Urban', 0.34);
 for r_m = 1:N_reg
     rn_m = avail_r{r_m}; hk_m = ['HH_', rn_m];
+    idx_pos = min(r_m, 4);
+    Q_base_Map.(rn_m)   = Q_base_pos(idx_pos);
+    Q_mult_Map.(rn_m)   = Q_mult_pos(idx_pos);
+    K_whanau_Map.(rn_m) = K_whanau_pos(idx_pos);
     if isfield(P_Sim, 'Q_reg_base') && isfield(P_Sim.Q_reg_base, hk_m), Q_base_Map.(rn_m) = P_Sim.Q_reg_base.(hk_m); end
     if isfield(P_Sim, 'Q_mult_SS1') && numel(P_Sim.Q_mult_SS1) >= r_m,  Q_mult_Map.(rn_m) = P_Sim.Q_mult_SS1(r_m);   end
     if isfield(P_Sim, 'K_whanau_base') && isfield(P_Sim.K_whanau_base, hk_m), K_whanau_Map.(rn_m) = P_Sim.K_whanau_base.(hk_m); end
@@ -602,7 +621,7 @@ for r_i = 1:length(reg_list)
     %     Col 6 (Node 27): GST, Productive Cap & Estate Tax   [GOOD Revenue 1]
     %     Col 7 (Node 28): Working-Age PAYE Income Tax        [GOOD Revenue 2]
     %     Col 8 (Node 29): Abroad Brain-Drain Lost Tax        [Top — Emigration]
-    infra_sup_cond = NZD_Scale * (0.068 + 0.22 * p_super); % ~10.2 kNZD/yr annualized public health, roads & NZ Super per retained adult
+    infra_sup_cond = NZD_Scale * (0.068 + 0.22 * p_super); % ~10.2 k<Currency_ISO>/yr annualized public health, roads & NZ Super per retained adult
     reg_F56_kNZD   = zeros(5, 8);
 
     % Row 1: 17. Chronic Adversity & Benefit Trap
@@ -672,7 +691,7 @@ Exit_Pop_Pct = 100 * [ ...
     0.260 * Pop_S5_Career(1) + 0.080 * Pop_S5_Career(2), ... % Exit 3: Lower-Skill Lost Tax (% of cohort)
     0.385 * Pop_S5_Career(1) + 0.065 * Pop_S5_Career(2)];    % Exit 4: Benefit, LOPE & Justice (% of cohort)
 
-% NEVER suppress Exit 1..4 in SS1/SS2! Instead, enforce a 0.45 kNZD/yr visual height floor on Exit 1..4
+% NEVER suppress Exit 1..4 in SS1/SS2! Instead, enforce a 0.45 k<Currency_ISO>/yr visual height floor on Exit 1..4
 % so the block and ribbon always render at the bottom, and note "[ribbon not to scale]" on the label when floored:
 Fiscal_5x8_Plot  = max(Adult_Fiscal_5x8, 0);
 minExit_Vis_kNZD = 0.45;
@@ -680,8 +699,8 @@ is_floored_ex    = false(1, 4);
 Fiscal_5x8_Plot(:, is_floored_ex) = repmat([minExit_Vis_kNZD; zeros(4, 1)], 1, sum(is_floored_ex));
 
 Flow_S5_to_S6 = Fiscal_5x8_Plot;
-S6_Totals     = Fiscal_Col_Full8;       % [1 x 8] Exact unfloored Gate 6 kNZD/yr for labels & Table 14!
-S5_Totals     = sum(Flow_S5_to_S6, 2)'; % [1 x 5] Gate 5 Career Stratum Total Fiscal Footprint kNZD/yr
+S6_Totals     = Fiscal_Col_Full8;       % [1 x 8] Exact unfloored Gate 6 k<Currency_ISO>/yr for labels & Table 14!
+S5_Totals     = sum(Flow_S5_to_S6, 2)'; % [1 x 5] Gate 5 Career Stratum Total Fiscal Footprint k<Currency_ISO>/yr
 active_c6     = true(1, 8);             % All 8 Gate-6 nodes remain active across SS0, SS1, and SS2!
 
 % Build 3x5 Flow_S4_to_S5 (3 Launch Skill Tiers -> 5 Adult Career Strata) conserving S5_Totals:
@@ -689,7 +708,7 @@ P_into_G5     = Flow_S4_to_S5_P ./ max(1e-12, sum(Flow_S4_to_S5_P, 1));
 Flow_S4_to_S5 = P_into_G5 .* S5_Totals;
 S4_Totals     = sum(Flow_S4_to_S5, 2)';
 
-% Build Gates 1->2->3->4 scaled smoothly to match childhood kNZD/yr proportions while meeting S4_Totals:
+% Build Gates 1->2->3->4 scaled smoothly to match childhood k<Currency_ISO>/yr proportions while meeting S4_Totals:
 Flow_S1_to_S2(4, 1) = 0;
 Flow_S1_to_S2_4N = zeros(4, 4);
 for c2 = 1:3
@@ -779,61 +798,61 @@ Ledger.Public_Infra_Yield_Dividend_kNZD = mu_infra_div * [Reinvest_50, Reinvest_
 Ledger.Cum_2050_DebtReduction_MNZD      = 25 * Cohort_N * DebtSink_50 * (1 + 0.5 * 25 * r_gov_bond);
 Ledger.Cum_2050_ReinvestPool_MNZD       = 25 * Cohort_N * Reinvest_50;
 
-%% BUILD 29-NODE LABELS (EXITS 1, 2, 3, 4 ORDERED BOTTOM-TO-TOP AT GATE 6!)
-Nodes_S1 = {sprintf('1. Material & Severe Hardship\n     (%.1f%% pop | %.1f kNZD/yr)', 100*Pop_S1_Birth(1), S1_Totals(1)), ...
-    sprintf('2. Residual AHC Paper &\n     Whanau (%.1f%% pop | %.1f kNZD/yr)', 100*Pop_S1_Birth(2), S1_Totals(2)), ...
-    sprintf('3. Universal Birth Benefit\n     (100%% pop | %.1f kNZD/yr)',     S1_Totals(3)), ...
-    sprintf('4. Private Birth Out-of-Pocket\n     (%.1f%% pop | %.1f kNZD/yr)',100*Pop_S1_Birth(4), S1_Totals(4))};
+%% BUILD 29-NODE LABELS (EXITS 1, 2, 3, 4 ORDERED BOTTOM-TO-TOP AT GATE 6)
+Nodes_S1 = {sprintf('1. Material & Severe Hardship\n     (%.1f%% pop | %.1f %s)', 100*Pop_S1_Birth(1), S1_Totals(1), kcurr_yr_sk), ...
+    sprintf('2. Residual AHC Paper &\n     Whanau (%.1f%% pop | %.1f %s)', 100*Pop_S1_Birth(2), S1_Totals(2), kcurr_yr_sk), ...
+    sprintf('3. Universal Birth Benefit\n     (100%% pop | %.1f %s)',     S1_Totals(3), kcurr_yr_sk), ...
+    sprintf('4. Private Birth Out-of-Pocket\n     (%.1f%% pop | %.1f %s)',100*Pop_S1_Birth(4), S1_Totals(4), kcurr_yr_sk)};
 
-Nodes_S2 = {sprintf('5. ECE Corner + Benefit Need\n     (%.1f%% pop | %.1f kNZD/yr)',          100*Pop_S2_ECE_4Node(1), S2_ECE_4Node_kNZD(1)), ...
-    sprintf('6. Public ECE Wraparound\n     (%.1f%% pop | %.1f kNZD/yr)',              100*Pop_S2_ECE_4Node(2), S2_ECE_4Node_kNZD(2)), ...
-    sprintf('7. High-Intensity Public ECE\n     (%.1f%% pop | %.1f kNZD/yr)',          100*Pop_S2_ECE_4Node(3), S2_ECE_4Node_kNZD(3)), ...
-    sprintf('8. Private Parental ECE (Cash+Time)\n     (%.1f%% pop | %.1f kNZD/yr)',   100*Pop_S2_ECE_4Node(4), S2_ECE_4Node_kNZD(4))};
+Nodes_S2 = {sprintf('5. ECE Corner + Benefit Need\n     (%.1f%% pop | %.1f %s)',          100*Pop_S2_ECE_4Node(1), S2_ECE_4Node_kNZD(1), kcurr_yr_sk), ...
+    sprintf('6. Public ECE Wraparound\n     (%.1f%% pop | %.1f %s)',              100*Pop_S2_ECE_4Node(2), S2_ECE_4Node_kNZD(2), kcurr_yr_sk), ...
+    sprintf('7. High-Intensity Public ECE\n     (%.1f%% pop | %.1f %s)',          100*Pop_S2_ECE_4Node(3), S2_ECE_4Node_kNZD(3), kcurr_yr_sk), ...
+    sprintf('8. Private Parental ECE (Cash+Time)\n     (%.1f%% pop | %.1f %s)',   100*Pop_S2_ECE_4Node(4), S2_ECE_4Node_kNZD(4), kcurr_yr_sk)};
 
-Nodes_S3 = {sprintf('9. HH Unemp & Truancy Remed.\n     (%.1f%% pop | %.1f kNZD/yr)',          100*Pop_S3_Adol_5Node(1), S3_Adol_5Node_kNZD(1)), ...
-    sprintf('10. Psychosocial CAMHS &\n       ACC ISSC (%.1f%% pop | %.1f kNZD/yr)',   100*Pop_S3_Adol_5Node(2), S3_Adol_5Node_kNZD(2)), ...
-    sprintf('11. Public Schooling (d_2)\n       (%.1f%% pop | %.1f kNZD/yr)',          100*Pop_S3_Adol_5Node(3), S3_Adol_5Node_kNZD(3)), ...
-    sprintf('12. Montessori / Tuakana Mentoring\n       (%.1f%% pop | %.1f kNZD/yr)',  100*Pop_S3_Adol_5Node(4), S3_Adol_5Node_kNZD(4)), ...
-    sprintf('13. Private Adol. Commit (Cash+Time)\n       (%.1f%% pop | %.1f kNZD/yr)',100*Pop_S3_Adol_5Node(5), S3_Adol_5Node_kNZD(5))};
+Nodes_S3 = {sprintf('9. HH Unemp & Truancy Remed.\n     (%.1f%% pop | %.1f %s)',          100*Pop_S3_Adol_5Node(1), S3_Adol_5Node_kNZD(1), kcurr_yr_sk), ...
+    sprintf('10. Psychosocial CAMHS &\n       ACC ISSC (%.1f%% pop | %.1f %s)',   100*Pop_S3_Adol_5Node(2), S3_Adol_5Node_kNZD(2), kcurr_yr_sk), ...
+    sprintf('11. Public Schooling (d_2)\n       (%.1f%% pop | %.1f %s)',          100*Pop_S3_Adol_5Node(3), S3_Adol_5Node_kNZD(3), kcurr_yr_sk), ...
+    sprintf('12. Montessori / Tuakana Mentoring\n       (%.1f%% pop | %.1f %s)',  100*Pop_S3_Adol_5Node(4), S3_Adol_5Node_kNZD(4), kcurr_yr_sk), ...
+    sprintf('13. Private Adol. Commit (Cash+Time)\n       (%.1f%% pop | %.1f %s)',100*Pop_S3_Adol_5Node(5), S3_Adol_5Node_kNZD(5), kcurr_yr_sk)};
 
 Nodes_S4 = {sprintf('14. Struggling Tier h1-h2\n       (%.1f%% pop)', 100*Pop_S4_Skill(1)), ...
     sprintf('15. Core Skill Tier h3-h5\n       (%.1f%% pop)', 100*Pop_S4_Skill(2)), ...
     sprintf('16. Thriving Tier h6-h7\n       (%.1f%% pop)',   100*Pop_S4_Skill(3))};
 
-Nodes_S5 = {sprintf('17. Chronic Adversity & Benefit Trap\n       (%.1f%% pop | %.1f kNZD/yr)',  100*Pop_S5_Career(1), S5_Totals(1)), ...
-    sprintf('18. Domestic Core Workforce & Trades\n       (%.1f%% pop | %.1f kNZD/yr)',  100*Pop_S5_Career(2), S5_Totals(2)), ...
-    sprintf('19. Passive Land/Rent Speculation [z_l]\n       (%.1f%% pop | %.1f kNZD/yr)', 100*Pop_S5_Career(3), S5_Totals(3)), ...
-    sprintf('20. Productive Enterprise Builders [z_h]\n       (%.1f%% pop | %.1f kNZD/yr)',100*Pop_S5_Career(4), S5_Totals(4)), ...
-    sprintf('21. Emigrated Abroad [Brain Drain]\n       (%.1f%% pop | %.1f kNZD/yr)',    100*Pop_S5_Career(5), S5_Totals(5))};
+Nodes_S5 = {sprintf('17. Chronic Adversity & Benefit Trap\n       (%.1f%% pop | %.1f %s)',  100*Pop_S5_Career(1), S5_Totals(1), kcurr_yr_sk), ...
+    sprintf('18. Domestic Core Workforce & Trades\n       (%.1f%% pop | %.1f %s)',  100*Pop_S5_Career(2), S5_Totals(2), kcurr_yr_sk), ...
+    sprintf('19. Passive Land/Rent Speculation [z_l]\n       (%.1f%% pop | %.1f %s)', 100*Pop_S5_Career(3), S5_Totals(3), kcurr_yr_sk), ...
+    sprintf('20. Productive Enterprise Builders [z_h]\n       (%.1f%% pop | %.1f %s)',100*Pop_S5_Career(4), S5_Totals(4), kcurr_yr_sk), ...
+    sprintf('21. Emigrated Abroad [Brain Drain]\n       (%.1f%% pop | %.1f %s)',    100*Pop_S5_Career(5), S5_Totals(5), kcurr_yr_sk)};
 
 % Gate 6 (Nodes 22..29): Pure gross credit labels on Nodes 27 & 28 (no embedded 50/50 split text)
 ret_pop_pct = 100 * (1.0 - Pop_S5_Career(5));
 if is_reform_panel
-    lbl_27 = sprintf('27. GST, z_h Cap & Estate Tax\n       (%.1f%% pop | %.1f kNZD/yr)', ret_pop_pct, S6_Totals(6));
-    lbl_28 = sprintf('28. Working-Age Builder PAYE Tax\n       (%.1f%% pop | %.1f kNZD/yr)', ret_pop_pct, S6_Totals(7));
+    lbl_27 = sprintf('27. GST, z_h Cap & Estate Tax\n       (%.1f%% pop | %.1f %s)', ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_28 = sprintf('28. Working-Age Builder %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 else
-    lbl_27 = sprintf('27. GST, Cap & Estate Pool [z_l Skew]\n       (%.1f%% pop | %.1f kNZD/yr)', ret_pop_pct, S6_Totals(6));
-    lbl_28 = sprintf('28. Working-Age PAYE Income Tax\n       (%.1f%% pop | %.1f kNZD/yr)',       ret_pop_pct, S6_Totals(7));
+    lbl_27 = sprintf('27. GST, Cap & Estate Pool [z_l Skew]\n       (%.1f%% pop | %.1f %s)', ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_28 = sprintf('28. Working-Age %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 end
 
 scale_tag = {'', ' — not to scale'};
-Nodes_S6 = {sprintf('22. Exit 1: State Care Legacy (%.2f%% pop | %.2f kNZD/yr%s)', ...
-    Exit_Pop_Pct(1), S6_Totals(1), scale_tag{1 + is_floored_ex(1)}), ...
-    sprintf('23. Exit 2: Avoidable Hosp & CAMHS (%.1f%% pop | %.1f kNZD/yr%s)', ...
-    Exit_Pop_Pct(2), S6_Totals(2), scale_tag{1 + is_floored_ex(2)}), ...
-    sprintf('24. Exit 3: Lower-Skill Lost Tax (%.1f%% pop | %.1f kNZD/yr%s)', ...
-    Exit_Pop_Pct(3), S6_Totals(3), scale_tag{1 + is_floored_ex(3)}), ...
-    sprintf('25. Exit 4: Benefit, LOPE & Justice (%.1f%% pop | %.1f kNZD/yr%s)', ...
-    Exit_Pop_Pct(4), S6_Totals(4), scale_tag{1 + is_floored_ex(4)}), ...
-    sprintf('26. Base Infra, Health & NZ Super\n       (%.1f%% pop @ %.1fk/adult = %.1f kNZD/yr)\n       [Gross: %.2f BNZD/yr cohort | %.1f BNZD/yr %s]', ...
-    ret_pop_pct, S6_Totals(5) / max(1e-4, 1 - Pop_S5_Career(5)), S6_Totals(5), ...
-    0.060 * reg_pop_share * S6_Totals(5), 4.0 * reg_pop_share * S6_Totals(5), reg_tag), ...
+Nodes_S6 = {sprintf('22. Exit 1: State Care Legacy (%.2f%% pop | %.2f %s%s)', ...
+    Exit_Pop_Pct(1), S6_Totals(1), kcurr_yr_sk, scale_tag{1 + is_floored_ex(1)}), ...
+    sprintf('23. Exit 2: Avoidable Hosp & CAMHS (%.1f%% pop | %.1f %s%s)', ...
+    Exit_Pop_Pct(2), S6_Totals(2), kcurr_yr_sk, scale_tag{1 + is_floored_ex(2)}), ...
+    sprintf('24. Exit 3: Lower-Skill Lost Tax (%.1f%% pop | %.1f %s%s)', ...
+    Exit_Pop_Pct(3), S6_Totals(3), kcurr_yr_sk, scale_tag{1 + is_floored_ex(3)}), ...
+    sprintf('25. Exit 4: Benefit, LOPE & Justice (%.1f%% pop | %.1f %s%s)', ...
+    Exit_Pop_Pct(4), S6_Totals(4), kcurr_yr_sk, scale_tag{1 + is_floored_ex(4)}), ...
+    sprintf('26. Base Infra, Health & %s\n       (%.1f%% pop @ %.1fk/adult = %.1f %s)\n       [Gross: %.2f %s cohort | %.1f %s %s]', ...
+    pens_lbl_sk, ret_pop_pct, S6_Totals(5) / max(1e-4, 1 - Pop_S5_Career(5)), S6_Totals(5), kcurr_yr_sk, ...
+    0.060 * reg_pop_share * S6_Totals(5), bcurr_yr_sk, 4.0 * reg_pop_share * S6_Totals(5), bcurr_yr_sk, reg_tag), ...
     lbl_27, ...
     lbl_28, ...
-    sprintf('29. Abroad Brain-Drain Lost Tax\n       (%.1f%% pop | %.1f kNZD/yr)', ...
-    100*Pop_S5_Career(5), S6_Totals(8))};
+    sprintf('29. Abroad Brain-Drain Lost Tax\n       (%.1f%% pop | %.1f %s)', ...
+    100*Pop_S5_Career(5), S6_Totals(8), kcurr_yr_sk)};
 
-% Prune sub-threshold phantom ribbons (< 0.10 kNZD/yr), keeping Exit 1..4 visual floors intact:
+% Prune sub-threshold phantom ribbons (< 0.10 k<Currency_ISO>/yr), keeping Exit 1..4 visual floors intact:
 minFiscalRibbon_k = 0.10;
 Flow_S1_to_S2_4N = pruneAndBalanceFlowMatrix(Flow_S1_to_S2_4N, minFiscalRibbon_k);
 Flow_S2_to_S3_5N = pruneAndBalanceFlowMatrix(Flow_S2_to_S3_5N, minFiscalRibbon_k);
@@ -1028,12 +1047,12 @@ end
 plot(ax, [x_center_col(1), x_center_col(6)], [y_axis_line, y_axis_line], '-', ...
     'Color', [0.35, 0.35, 0.35], 'LineWidth', 1.4);
 
-J_Stage_Labels = {sprintf('J = 1 (Birth, Age 0)\n(Out-of-Pocket vs Public kNZD)');
+J_Stage_Labels = {sprintf('J = 1 (Birth, Age 0)\n(Out-of-Pocket vs Public %s)', kcurr_sk);
     sprintf('J = 2..3 (Ages 0-5)\n(First 2000 Days ECE Gate)');
     sprintf('J = 5 (Ages 12-14)\n(Adol. Gate + Crisis Remed.)');
     sprintf('J = 6..7 (Age 20)\n(Adult Skill Launch)');
     sprintf('J = 8..11 (Ages 30-54)\n(Career & z_l / z_h Sorting)');
-    sprintf('J = 10..16 (Adult Ledger)\n(Exits 1-4 & Super vs Tax kNZD)') };
+    sprintf('J = 10..16 (Adult Ledger)\n(Exits 1-4 & Pension vs Tax %s)', kcurr_sk) };
 
 for col_x = 1:6
     x_tick = x_center_col(col_x);
@@ -1154,16 +1173,16 @@ if size(col6_boxes, 1) >= (n_bad_vis + 2)
 
     if is_reform_panel && net_fisc > 0.5
         text(ax, x_badge_c6, y_badge_c6, ...
-            sprintf('Net Fiscal Surplus: +%.1f kNZD/yr\n  • 50%% 2050 Debt Sinking: +%.1f kNZD/yr\n  • 50%% Reinvest (Infra/NZSF): +%.1f kNZD/yr', ...
-            net_fisc, DebtSink_50, Reinvest_50), ...
+            sprintf('Net Fiscal Surplus: +%.1f %s\n  • 50%% 2050 Debt Sinking: +%.1f %s\n  • 50%% Reinvest (Infra/Fund): +%.1f %s', ...
+            net_fisc, kcurr_yr_sk, DebtSink_50, kcurr_yr_sk, Reinvest_50, kcurr_yr_sk), ...
             'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
             'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
             'Color', [0.08, 0.22, 0.18], 'BackgroundColor', [0.95, 1.00, 0.96], ...
             'EdgeColor', [0.15, 0.55, 0.45], 'Margin', 2.0);
     else
         text(ax, x_badge_c6, y_badge_c6, ...
-            sprintf('Net Fiscal Balance: %+.1f kNZD/yr\n  • Good Taxes (27+28): %.1f kNZD/yr\n  • Crown Outlays (22..26): %.1f kNZD/yr', ...
-            net_fisc, Good_Adult, Bad_Adult), ...
+            sprintf('Net Fiscal Balance: %+.1f %s\n  • Good Taxes (27+28): %.1f %s\n  • Public Outlays (22..26): %.1f %s', ...
+            net_fisc, kcurr_yr_sk, Good_Adult, kcurr_yr_sk, Bad_Adult, kcurr_yr_sk), ...
             'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
             'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
             'Color', [0.12, 0.12, 0.12], 'BackgroundColor', [1.0, 0.98, 0.90], ...
@@ -1181,11 +1200,11 @@ end
 n_sign = char('+' * (net_fisc >= 0) + '-' * (net_fisc < 0));
 
 if is_reform_panel && net_fisc > 0
-    t_str = sprintf('%s — %s | Builders [z_h]: %.1f%% | Net Fiscal Surplus: %s%.1f kNZD/yr (%.1fk Debt Sink + %.1fk Reinvest)', ...
-        Panel_Tag, disp_reg, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), DebtSink_50, Reinvest_50);
+    t_str = sprintf('%s — %s | Builders [z_h]: %.1f%% | Net Fiscal Surplus: %s%.1f %s (%.1fk Debt Sink + %.1fk Reinvest)', ...
+        Panel_Tag, disp_reg, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk, DebtSink_50, Reinvest_50);
 else
-    t_str = sprintf('%s — %s (Cohort-Weighted kNZD/yr per Birth) | Rent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%% | Net Balance: %s%.1f kNZD/yr', ...
-        Panel_Tag, disp_reg, 100*Pop_S5_Career(3), 100*Pop_S5_Career(4), n_sign, abs(net_fisc));
+    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth) | Rent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%% | Net Balance: %s%.1f %s', ...
+        Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(3), 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk);
 end
 t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 11.2, 'FontWeight', 'bold');
 set(t_obj, 'Units', 'normalized');

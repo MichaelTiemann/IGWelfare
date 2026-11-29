@@ -1,13 +1,13 @@
-%% NEW ZEALAND 4-REGION + ABROAD MASTER SCRIPT (EXPERIENCE-ASSET LIFECYCLE PIPELINE)
-% File: NZ_4Region_Master.m
-% Regions (k = 1, 2, 3, 4):
-%   1. 'Rural'    : Rural & Primary Districts (16.0% HH, 15.0% Firm)
-%   2. 'Small'    : Small/Medium Provincial Towns & Cities (24.0% HH, 23.0% Firm)
-%   3. 'Large'    : Major Regional Metros - Wgtn, Chch, Hamilton, Tauranga, Dunedin (25.9% HH, 26.9% Firm)
-%   4. 'Auckland' : Primate Metropolitan Agglomeration / "Paris" Analog (34.1% HH, 35.1% Firm)
+%% COUNTRY-AGNOSTIC SPATIAL + EXTERNAL BASELINE STEADY-STATE SOLVER (EXPERIENCE-ASSET LIFECYCLE PIPELINE)
+% File: pipelines/Solve_IGW_Baseline_SteadyState.m
+% Regions (k = 1 .. Params.N_reg): Loaded dynamically from Layer-1 DataSpec (Params.Regions):
+%   1. Rural & Primary Districts
+%   2. Small/Medium Provincial Towns & Cities
+%   3. Major Regional Metros (Representative_Urban_ID)
+%   4. Primate Metropolitan Agglomeration (Primate_Region_ID, e.g., Auckland in NZ, Helsinki in FI)
 % Horizons:
-%   - Households ('HH_Rural', 'HH_Small', 'HH_Large', 'HH_Auckland'): Finite Horizon (J = 80/dt)
-%   - Firms ('Firm_Rural', 'Firm_Small', 'Firm_Large', 'Firm_Auckland'): Infinite Horizon (N_j = Inf)
+%   - Households ('HH_<Region>'): Finite Horizon (J = 80/dt)
+%   - Firms ('Firm_<Region>'): Infinite Horizon (N_j = Inf)
 
 %% 0. TOOLKIT & GNU OCTAVE / UFHORZ ENVIRONMENT BOOTSTRAP
 if exist('Ensure_Workbench_Initialized', 'file') == 0
@@ -237,7 +237,7 @@ for ig_iter = 1:80
 end
 StationaryDist.ptweights = reshape(Params.PTypeWeights, [], 1);
 if ~(diff_ig < 1e-5)
-    IGW_Log('IGW:NoConvergence', 'NZ_4Region_Master intergenerational newborn-distribution fixed point: %d iterations, residual %.3g', ig_iter, double(gather(diff_ig)));
+    IGW_Log('IGW:NoConvergence', 'Solve_IGW_Baseline_SteadyState intergenerational newborn-distribution fixed point: %d iterations, residual %.3g', ig_iter, double(gather(diff_ig)));
 end
 
 fprintf('\n=== 4-REGION + ABROAD STEADY-STATE DIAGNOSTICS (dt = %d yr, J = %d) ===\n', Params.dt, Params.J);

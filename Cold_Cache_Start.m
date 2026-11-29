@@ -7,14 +7,14 @@ rehash; close all;
 delete(fullfile(pwd, 'cache', 'NZ_Dunedin1972', '*.mat'));
 delete(fullfile(pwd, 'cache', 'NZ_GUiNZ2009',  '*.mat'));
 
-% Store timers in root appdata so Run_All_NZ_Intergen_Suite's clearvars cannot wipe them:
+% Store timers in root appdata so Run_IGW_Spatial_Suite's clearvars cannot wipe them:
 setappdata(0, 'IGW_BENCH_T0', tic);
 setappdata(0, 'IGW_BENCH_TA', tic);
 
 % Stage A: Cold-Cache 4-Region + Abroad 5D/4D VFI, Decomposition & 60-Yr Transition
 Force_Recompute_All = true;
 Profile_Name        = 'NZ_Dunedin1972';
-run(which('Run_All_NZ_Intergen_Suite.m'));
+run(which('Run_IGW_Spatial_Suite.m'));
 sec_core_olg = toc(getappdata(0, 'IGW_BENCH_TA'));
 setappdata(0, 'IGW_BENCH_SEC_A', sec_core_olg);
 
@@ -32,7 +32,7 @@ setappdata(0, 'IGW_BENCH_SEC_B', sec_soe_gov);
 setappdata(0, 'IGW_BENCH_TC', tic);
 addpath(fullfile(pwd, 'src', 'utils'), fullfile(pwd, 'tools'));
 OutputDir = fullfile(pwd, 'output', 'NZ_Dunedin1972');
-chk_mat   = fullfile(OutputDir, 'NZ_4Region_Intergen_Complete_Results.mat');
+chk_mat   = fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat');
 if (~exist('n_d', 'var') || ~exist('StationaryDist', 'var')) && isfile(chk_mat)
     load(chk_mat);
 end

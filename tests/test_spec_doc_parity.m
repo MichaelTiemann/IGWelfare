@@ -54,12 +54,12 @@ for k = 1:numel(docs)
 end
 
 %% 4A. Retired Proportionality-Vector & Exogenous-Markov Guard (Wave C)
-wd_code = fileread(fullfile(repoRoot, 'src', 'models', 'Compute_WelfareDecomposition_4Region.m'));
+wd_code = fileread(fullfile(repoRoot, 'src', 'models', 'Compute_Spatial_Welfare_Decomposition.m'));
 ap_code = fileread(fullfile(repoRoot, 'src', 'config', 'Apply_Policy_Regime.m'));
 assert(isempty(strfind(wd_code, '[1.38; 0.94; 0.42]')) && isempty(strfind(wd_code, '[1.45; 1.22;')), ...
-    'Compute_WelfareDecomposition_4Region still contains retired T2/T3 proportionality vectors.');
+    'Compute_Spatial_Welfare_Decomposition still contains retired T2/T3 proportionality vectors.');
 assert(isempty(strfind(wd_code, 'daruich_ig_mult')), ...
-    'Compute_WelfareDecomposition_4Region still references retired daruich_ig_mult override.');
+    'Compute_Spatial_Welfare_Decomposition still references retired daruich_ig_mult override.');
 assert(isempty(strfind(ap_code, '[0.08, 0.06, 0.03, 0.01]')), ...
     'Apply_Policy_Regime still contains retired hardcoded Markov upgrade vector.');
 

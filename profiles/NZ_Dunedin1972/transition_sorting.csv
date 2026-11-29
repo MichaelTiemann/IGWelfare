@@ -1,4 +1,4 @@
-# Macro Transition Law-of-Motion Anchors (TransPath_4Region_Master.m)
+# Macro Transition Law-of-Motion Anchors (Solve_IGW_Transition_Path.m)
 Origin_ID,Pi_SS1_Rural,Pi_SS1_Small,Pi_SS1_Large,Pi_SS1_Auckland,Pi_SS2_Rural,Pi_SS2_Small,Pi_SS2_Large,Pi_SS2_Auckland,Intl_Inflow_Share,Q_init_trans,Emig_0,Emig_SS1,Emig_SS2
 Rural,0.82,0.08,0.06,0.04,0.85,0.07,0.05,0.03,0.08,1.00,0.068,0.032,0.021
 Small,0.05,0.80,0.09,0.06,0.04,0.83,0.08,0.05,0.14,1.40,0.082,0.038,0.025

@@ -7,7 +7,7 @@ function Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, RegionOptio
 %
 % USAGE EXAMPLES:
 %   Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, 'National');
-%   Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, 'Auckland');
+%   Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, Params.Primate_Region_ID);
 %   Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, 'Large');
 %   Out = Plot_ActuarialContinuationValuation(Out_Cash, Params, 'All4');
 %   Out = Plot_ActuarialContinuationValuation([], [], 'All4'); % Standalone test mode!
@@ -34,8 +34,8 @@ N_reg   = numel(regions);
 OutputDir  = Resolve_IGW_OutputDir('', Out.Profile_ID);
 AnchorTag  = Out.Calibration_Anchor;
 opt_clean  = lower(regexprep(strtrim(char(RegionOption)), '^hh_', ''));
-if strcmp(opt_clean, 'akl') && ismember('Auckland', regions)
-    opt_clean = 'auckland';
+if ismember(opt_clean, {'akl', 'primate'}) && numel(regions) >= 4
+    opt_clean = lower(regions{4});
 end
 reg_match_idx = find(strcmpi(regions, opt_clean), 1, 'first');
 
@@ -57,30 +57,10 @@ end
 %  HELPER 1: 2-PANEL & STANDALONE SINGLE-PANEL PUBLICATION PLOTTER
 %  ========================================================================
 function plot_two_panel_ledger(L, TitleLabel, ShortTag, AnchorTag, OutputDir, MetaCurr)
-curr_iso_act = 'NZD'; curr_sym_act = '$'; curr_yr_act = 2025;
-if nargin >= 6 && isstruct(MetaCurr) && isfield(MetaCurr, 'Currency_ISO')
-    curr_iso_act = MetaCurr.Currency_ISO; curr_sym_act = MetaCurr.Currency_Symbol; curr_yr_act = MetaCurr.Currency_Base_Year;
-end
-if nargin < 4 || isempty(AnchorTag)
-    if isfield(L, 'Calibration_Anchor')
-        AnchorTag = L.Calibration_Anchor;
-    else
-        AnchorTag = 'Dunedin_22';
-    end
-end
-if nargin < 5 || isempty(OutputDir)
-    prof_id = 'NZ_Dunedin1972';
-    if isstruct(Params) && isfield(Params, 'Profile_ID') && ~isempty(Params.Profile_ID)
-        prof_id = Params.Profile_ID;
-    elseif isstruct(Params) && isfield(Params, 'Profile_Name') && ~isempty(Params.Profile_Name)
-        prof_id = Params.Profile_Name;
-    elseif isstruct(Params) && isfield(Params, 'Calibration_Anchor') && ~isempty(Params.Calibration_Anchor)
-        ds_act  = Load_Empirical_Profile(Params.Calibration_Anchor);
-        prof_id = ds_act.Profile_ID;
-    end
-    OutputDir = Resolve_IGW_OutputDir('', prof_id);
-end
-if ~exist(OutputDir, 'dir'), mkdir(OutputDir); end
+curr_iso_act  = MetaCurr.Currency_ISO;
+curr_sym_act  = MetaCurr.Currency_Symbol;
+curr_yr_act   = MetaCurr.Currency_Base_Year;
+curr_unit_act = MetaCurr.Currency_Unit;
 
 years = L.years;
 idx_y5 = find(years == 5, 1);
@@ -135,7 +115,7 @@ text(ax1, years(idx_y5) + 2.0, 0.57 * y_max_A, msg_A, ...
 
 grid(ax1, 'on'); box(ax1, 'on');
 xlabel(ax1, 'Transition Horizon (Years from Policy Introduction)', 'FontSize', 10.5, 'FontWeight', 'bold');
-ylabel(ax1, sprintf('Cumulative / Recognised %s (Billions, Real %d%s)', curr_iso_act, curr_yr_act, curr_sym_act), 'FontSize', 10.5, 'FontWeight', 'bold');
+ylabel(ax1, sprintf('Cumulative / Recognised %s (Real %d%s)', curr_unit_act, curr_yr_act, curr_sym_act), 'FontSize', 10.5, 'FontWeight', 'bold');
 title(ax1, ['A. Fiscal Ledger: ', TitleLabel], 'FontSize', 10.5, 'FontWeight', 'bold');
 lgd1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.8);
 IGW_UI_Style('legend_alpha', lgd1, 0.92);
@@ -177,7 +157,7 @@ text(ax2, years(idx_y5) + 1.8, 0.63 * y_max_B, msg_B, ...
 
 grid(ax2, 'on'); box(ax2, 'on');
 xlabel(ax2, 'Transition Horizon (Years from Policy Introduction)', 'FontSize', 10.5, 'FontWeight', 'bold');
-ylabel(ax2, sprintf('Cumulative / Recognised %s (Billions, Real %d%s)', curr_iso_act, curr_yr_act, curr_sym_act), 'FontSize', 10.5, 'FontWeight', 'bold');
+ylabel(ax2, sprintf('Cumulative / Recognised %s (Real %d%s)', curr_unit_act, curr_yr_act, curr_sym_act), 'FontSize', 10.5, 'FontWeight', 'bold');
 title(ax2, ['B. Economy-Wide GDP Prize: ', TitleLabel], 'FontSize', 10.5, 'FontWeight', 'bold');
 lgd2 = legend(ax2, 'Location', 'northwest', 'FontSize', 7.9);
 IGW_UI_Style('legend_alpha', lgd2, 0.92);
@@ -242,7 +222,7 @@ for r = 1:n_r
     xline(years(idx_y5), '--', 'Color', [0.4 0.4 0.4]);
 
     title(sprintf('%s (%s): Fiscal Ledger', reg, pop_labels{r}), 'FontSize', 10, 'FontWeight', 'bold');
-    ylabel(sprintf('%s (%sB, Real)', Out.Currency_ISO, Out.Currency_Symbol)); grid on; box on;
+    ylabel(sprintf('%s (Real %d%s)', Out.Currency_Unit, Out.Currency_Base_Year, Out.Currency_Symbol)); grid on; box on;
     text(years(idx_y5)+2, 0.62*max(L.Booked_Fisc_2pct), ...
         sprintf('Yr 5 Audit:\nInv: %s%.2fB\nBooked (2%%): %s%.2fB\nCost Avoid: %s%.2fB', ...
         Out.Currency_Symbol, L.Cum_Inv(idx_y5), Out.Currency_Symbol, L.Booked_Fisc_2pct(idx_y5), Out.Currency_Symbol, L.Booked_Sav_2pct(idx_y5)), ...
@@ -263,7 +243,7 @@ for r = 1:n_r
     xline(years(idx_y5), '--', 'Color', [0.4 0.4 0.4]);
 
     title(sprintf('%s: Economy-Wide GDP Prize', reg), 'FontSize', 10, 'FontWeight', 'bold');
-    xlabel('Transition Years'); ylabel(sprintf('%s (%sB, Real)', Out.Currency_ISO, Out.Currency_Symbol)); grid on; box on;
+    xlabel('Transition Years'); ylabel(sprintf('%s (Real %d%s)', Out.Currency_Unit, Out.Currency_Base_Year, Out.Currency_Symbol)); grid on; box on;
     text(years(idx_y5)+2, 0.65*max(L.Booked_GDP_2pct), ...
         sprintf('Yr 5 GDP Prize:\nCash: %s%.2fB\nBooked (2%%): %s%.2fB\nBooked (8%%): %s%.2fB', ...
         Out.Currency_Symbol, L.Cum_dGDP(idx_y5), Out.Currency_Symbol, L.Booked_GDP_2pct(idx_y5), Out.Currency_Symbol, L.Booked_GDP_8pct(idx_y5)), ...

@@ -102,6 +102,52 @@ for b = 1:numel(banned_tokens)
     end
 end
 
-fprintf('  [PASS] test_profile_baseline_isolation: NZ_Dunedin1972 bit-for-bit identical; FI_FBC1987 isolated (%.1f%% tax, %.1f%% Yr0 debt, EUR).\n', ...
+%% 3. Wave F Currency & Primate-Region Isolation Across Actuarial, Helm, Public Asset, Divergence, Phase Registry & Sankey Source
+Act_NZ   = Compute_Actuarial_Ledger([], P_NZ, struct('Verbose', false));
+Act_FI87 = Compute_Actuarial_Ledger([], P_FI87, struct('Verbose', false));
+assert(strcmp(Act_FI87.Currency_ISO, 'EUR') && strcmp(Act_FI87.Currency_Symbol, '€'), 'FI_FBC1987 Actuarial currency mismatch.');
+assert(ismember('Helsinki', Act_FI87.Regions) && ~ismember('Auckland', Act_FI87.Regions), 'FI_FBC1987 Actuarial regions leaked Auckland.');
+assert(abs(Act_NZ.Year5Table.Cum_Outlay_B(5) - 9.1904) < 0.02, 'NZ_Dunedin1972 Actuarial Yr-5 outlay drifted.');
+
+PA_NZ    = Compute_Public_Asset_Stewardship_Ledger(P_NZ, struct('Verbose', false));
+PA_FI87  = Compute_Public_Asset_Stewardship_Ledger(P_FI87, struct('Verbose', false));
+assert(PA_NZ.Asset_Book_Value_BCurr == 50.0 && strcmp(PA_NZ.Currency_ISO, 'NZD'), 'NZ Public Asset 0-ULP book value drifted.');
+assert(strcmp(PA_FI87.Currency_ISO, 'EUR') && abs(PA_FI87.Asset_Book_Value_BCurr - 50.0 * (P_FI87.GDP_Base_Billions / 430.0)) < 1e-12, ...
+    'FI_FBC1987 Public Asset ledger failed unconditional EUR/GDP scaling.');
+
+H_NZ     = Compute_Helm_TrimTab_Ledger(P_NZ, struct('Verbose', false));
+H_FI87   = Compute_Helm_TrimTab_Ledger(P_FI87, struct('Verbose', false));
+assert(isequal(H_NZ.TrimTabTable.Seed_Input_BNZD, [0.33; 1.45; 0.85; 0.25]), 'NZ Helm Trim-Tab seed inputs drifted from 0-ULP baseline.');
+assert(abs(H_FI87.TrimTabTable.CE_Lift_Pct(1) - H_FI87.TrimTabTable.Rudder_Swing_BNZD(1) / P_FI87.CE_Monetary_Scale_Nat) < 1e-12, ...
+    'FI_FBC1987 Helm Trim-Tab CE_Lift_Pct failed unconditional CE_Monetary_Scale_Nat scaling.');
+
+mech_fi  = H_FI87.TrimTabTable.Main_Rudder_Mechanism(:);
+div_lbls = DV_FI87.Reg_Labels(:);
+assert(any(strcmp(div_lbls, 'Helsinki')), 'FI_FBC1987 Divergence Reg_Labels missing Helsinki.');
+wave_f_strs = [mech_fi; div_lbls; Act_FI87.Year5Table.Region(:); {Act_FI87.Currency_ISO; Act_FI87.Currency_Unit; PA_FI87.Currency_ISO}];
+for s = 1:numel(wave_f_strs)
+    assert(isempty(strfind(wave_f_strs{s}, 'NZD')) && isempty(strfind(wave_f_strs{s}, 'Auckland')) && isempty(strfind(wave_f_strs{s}, 'kNZD')), ...
+        sprintf('FI_FBC1987 Wave F output "%s" leaked NZD/Auckland.', wave_f_strs{s}));
+end
+
+% Verify Build_Phase_Registry stand-in works on FI_FBC1987 with Helsinki (zero Auckland dependency)
+dummy_dist = struct();
+for r_fi = 1:numel(P_FI87.Regions)
+    dummy_dist.(['HH_', P_FI87.Regions{r_fi}]) = ones(2, 2);
+end
+Snap_FI = struct('StatDist_SS0', dummy_dist, 'Params_SS0', P_FI87, 'Regions', {P_FI87.Regions});
+Ph_FI   = Build_Phase_Registry({'SS0', 'SS1'}, Snap_FI);
+assert(isfield(Ph_FI(2).Params.Q_reg, 'HH_Helsinki') && ~isfield(Ph_FI(2).Params.Q_reg, 'HH_Auckland'), ...
+    'Build_Phase_Registry leaked HH_Auckland on FI_FBC1987.');
+
+% Verify Sankey plotters contain zero hardcoded 'Auckland' or 'kNZD/yr' string literals
+repo_root = fileparts(fileparts(mfilename('fullpath')));
+sk_fates  = fileread(fullfile(repo_root, 'plots', 'Plot_ChildFates_SSankey.m'));
+sk_fiscal = fileread(fullfile(repo_root, 'plots', 'Plot_ChildFiscal_SSankey.m'));
+assert(isempty(strfind(sk_fates, 'Auckland')), 'Plot_ChildFates_SSankey.m still contains hardcoded Auckland.');
+assert(isempty(strfind(sk_fiscal, 'Auckland')) && isempty(strfind(sk_fiscal, 'kNZD/yr')), ...
+    'Plot_ChildFiscal_SSankey.m still contains hardcoded Auckland or kNZD/yr.');
+
+fprintf('  [PASS] test_profile_baseline_isolation: NZ_Dunedin1972 bit-for-bit identical; FI_FBC1987 isolated (%.1f%% tax, %.1f%% Yr0 debt, EUR, Helsinki).\n', ...
     L_FI87.req_tax_pct, L_FI87.Debt0_PctGDP);
 end

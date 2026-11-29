@@ -11,7 +11,7 @@ function Out = Benchmark_Surrogate_Fidelity(Opts)
 %
 % Modes:
 %   Benchmark_Surrogate_Fidelity(struct('FastSmoke', true))   % ~20s compact 5D verification (N = 12)
-%   Benchmark_Surrogate_Fidelity()                            % Full dt=3 NZ_4Region_Master referee audit (N = 48)
+%   Benchmark_Surrogate_Fidelity()                            % Full dt=3 Solve_IGW_Baseline_SteadyState referee audit (N = 48)
 
 if nargin < 1 || isempty(Opts), Opts = struct(); end
 fast_smoke  = isfield(Opts, 'FastSmoke') && logical(Opts.FastSmoke);
@@ -410,7 +410,7 @@ else
     OutputDir  = Resolve_IGW_OutputDir('', Params.Profile_ID);
     AnchorTag  = Params.Calibration_Anchor;
     Skip_Baseline_Solve = true;
-    run(which('NZ_4Region_Master.m'));
+    run(which('Solve_IGW_Baseline_SteadyState.m'));
     BaseState = struct( ...
         'Params', Params, 'Regions', {Regions}, ...
         'n_d', n_d, 'n_a', n_a, 'n_z', n_z, 'N_j', N_j, ...

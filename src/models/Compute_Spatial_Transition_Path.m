@@ -1,6 +1,6 @@
-function TransOut = Compute_TransitionPath_4Region(Params, WelfareResults, T1, Opts)
+function TransOut = Compute_Spatial_Transition_Path(Params, WelfareResults, T1, Opts)
 %% PURE MATHEMATICAL CONTRACT: 60-YEAR NON-LINEAR MULTIPHASE TRANSITION PATH (SS0 -> SS1 -> SS2+)
-% File: src/models/Compute_TransitionPath_4Region.m
+% File: src/models/Compute_Spatial_Transition_Path.m
 % Pure, idempotent state-to-value transformation computing:
 %   1. Dynamic regional population law of motion (s_HH_path: domestic sorting + intl inflows)
 %   2. Layer-3 Contingency gate evaluation (GateEval_Trans, T_phase2_yr, Phase2_Announcement_Mode)
@@ -85,7 +85,7 @@ if isstruct(WelfareResults) && isfield(WelfareResults, 'SS1')
 elseif istable(T1) && height(T1) >= 3
     T1_SS1 = T1(1:3, :);
 else
-    error('IGWelfare:MissingWelfareAnchors', 'Compute_TransitionPath_4Region requires WelfareResults.SS1 or T1.');
+    error('IGWelfare:MissingWelfareAnchors', 'Compute_Spatial_Transition_Path requires WelfareResults.SS1 or T1.');
 end
 
 if has_SS2 && isstruct(WelfareResults) && isfield(WelfareResults, 'SS2')
@@ -104,7 +104,7 @@ CE_Cohort_MIT = zeros(N_coh, N_reg); % Counterfactual unannounced MIT trajectory
 
 % Regional mean wave arrival center (yrs) under the 13-Wave Te Kāhui Waka:
 % Rural+Small lead in Waves 1, 4, 7 (plus consecutive Waves 1-3 Electrification);
-% Large follows in Waves 2, 5, 8; Auckland follows in Waves 3, 6, 9:
+% Large follows in Waves 2, 5, 8; Primate Metro (Regions{4}) follows in Waves 3, 6, 9:
 is_kahui_mode = ~isfield(Params, 'Rollout_Mode') || any(strcmpi(Params.Rollout_Mode, {'TeKahuiWaka', 'Armada'}));
 t_kahui_lag   = Params.kahui_lag_yrs(:)'; % Regional mean wave arrival center (yrs) from DataSpec
 

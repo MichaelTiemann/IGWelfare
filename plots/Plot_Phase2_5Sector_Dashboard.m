@@ -5,14 +5,13 @@ if nargin < 1 || isempty(Params) || ~isfield(Params, 'Profile_ID')
     Params = Configure_Model_Params(struct('dt', 3));
 end
 
-OutputDir  = Resolve_IGW_OutputDir('', Params.Profile_ID);
-AnchorTag  = Params.Calibration_Anchor;
-curr_iso_d = 'NZD'; curr_sym_d = '$'; curr_yr_d = 2026;
-if isfield(Params, 'Currency_ISO') && ~strncmpi(Params.Profile_ID, 'NZ_', 3)
-    curr_iso_d = Params.Currency_ISO;
-    curr_sym_d = Params.Currency_Symbol;
-end
-def_font   = get(0, 'DefaultAxesFontName');
+OutputDir   = Resolve_IGW_OutputDir('', Params.Profile_ID);
+AnchorTag   = Params.Calibration_Anchor;
+curr_iso_d  = Params.Currency_ISO;
+curr_sym_d  = Params.Currency_Symbol;
+curr_yr_d   = Params.Currency_Base_Year;
+curr_unit_d = Params.Currency_Unit_Billions;
+def_font    = get(0, 'DefaultAxesFontName');
 
 L_3T  = Compute_ThreeTier_NationalAccounts_Ledger(Params);
 L_AS  = Compute_Public_Asset_Stewardship_Ledger(Params);
@@ -69,11 +68,8 @@ yyaxis(ax2, 'left'); hold(ax2, 'on'); grid(ax2, 'on'); box(ax2, 'on');
 plot(ax2, Eq_SS0.Years, Eq_SS0.Fossil_Import_BNZD_t, '--', 'Color', [0.72 0.16 0.18], 'LineWidth', 2.3);
 plot(ax2, Eq_Ref.Years, Eq_Ref.Fossil_Import_BNZD_t, '-',  'Color', [0.06 0.56 0.40], 'LineWidth', 2.7);
 plot(ax2, Eq_Def.Years, Eq_Def.Def_Imports_BNZD_t,   '-.', 'Color', [0.18 0.36 0.72], 'LineWidth', 2.3);
-ylabel(ax2, sprintf('Annual FX Import Outflow (%d %s B/yr)', curr_yr_d, curr_iso_d), 'FontSize', 9.4, 'FontWeight', 'bold');
-y2_top = 35.0;
-if ~strncmpi(Params.Profile_ID, 'NZ_', 3)
-    y2_top = max(12.0, ceil(max([Eq_SS0.Fossil_Import_BCurr_t(:); Eq_Def.Def_Imports_BCurr_t(:)]) * 1.35 / 5.0) * 5.0);
-end
+ylabel(ax2, sprintf('Annual FX Import Outflow (Real %d %s/yr)', curr_yr_d, curr_unit_d), 'FontSize', 9.4, 'FontWeight', 'bold');
+y2_top = max(12.0, ceil(max([Eq_SS0.Fossil_Import_BCurr_t(:); Eq_Def.Def_Imports_BCurr_t(:)]) * 1.35 / 5.0) * 5.0);
 ylim(ax2, [0, y2_top]);
 set(vfi_active_ax(ax2), 'YColor', [0.15 0.15 0.15]);
 
@@ -118,7 +114,7 @@ items3 = { ...
     'bar', [0.05 0.58 0.38], 1.0, 'none', 'Tier 2: Atkinson-Waring Output (+Care/Vol - Y_rem)'};
 meta3 = igw_smart_incanvas_legend(ax3, items3, struct('FontSize', 6.9, 'MarginPt', 4.0, 'PreferLocs', {{'northwest'}}, 'AutoExpandY', false));
 
-ylabel(ax3, sprintf('2050 Real Annual Output (%d %s B/yr)', curr_yr_d, curr_iso_d), 'FontSize', 9.6, 'FontWeight', 'bold');
+ylabel(ax3, sprintf('2050 Real Annual Output (Real %d %s/yr)', curr_yr_d, curr_unit_d), 'FontSize', 9.6, 'FontWeight', 'bold');
 title(ax3, 'C. Three-Tier Scorecard: SNA GDP vs. Atkinson-Waring Satellite Account', ...
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.3, 'FontWeight', 'bold');
 
@@ -146,17 +142,14 @@ items4 = { ...
 meta4 = igw_smart_incanvas_legend(ax4, items4, struct('FontSize', 6.8, 'MarginPt', 4.0, 'PreferLocs', {{'southwest'}}, 'AutoExpandY', false));
 
 yl4_cur  = ylim(ax4);
-y_txt_d4 = -435;
-if ~strncmpi(Params.Profile_ID, 'NZ_', 3)
-    y_txt_d4 = yl4_cur(1) + 0.32 * (yl4_cur(2) - yl4_cur(1));
-end
+y_txt_d4 = yl4_cur(1) + 0.32 * (yl4_cur(2) - yl4_cur(1));
 text(ax4, 2027.4, y_txt_d4, sprintf('Privatization Loss: -%s %.1fB (2%% SRTP)\nYr-10 Buyback Cost: %s %.1fB', ...
     curr_iso_d, L_AS.Opportunity_Loss_2pct_B, curr_iso_d, L_AS.Buyback_Cost_Yr10_BCurr), ...
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 7.5, 'FontWeight', 'bold', ...
     'Color', [0.65 0.05 0.10], 'BackgroundColor', [1.0 0.97 0.97], 'EdgeColor', [0.78 0.12 0.16], 'Margin', 2.2, 'Clipping', 'on');
 
 xlabel(ax4, sprintf('Horizon Year (%s %.0fB Network/Grid Asset Block)', curr_iso_d, L_AS.Asset_Book_Value_BCurr), 'FontSize', 9.6, 'FontWeight', 'bold');
-ylabel(ax4, sprintf('Cumulative Net Societal Value (%s B)', curr_iso_d), 'FontSize', 9.6, 'FontWeight', 'bold');
+ylabel(ax4, sprintf('Cumulative Net Societal Value (%s)', curr_unit_d), 'FontSize', 9.6, 'FontWeight', 'bold');
 title(ax4, 'D. Public Assets on the Block: Privatization Mirage vs. Governance Reform', ...
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.3, 'FontWeight', 'bold');
 

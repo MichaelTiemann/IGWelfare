@@ -1,5 +1,6 @@
-%% CALIBRATE_NZ_MOMENTS.M
-% Top-level script procedure for SMM calibration of the NZ 4-Region Intergenerational Model.
+%% CALIBRATE_PROFILE_MOMENTS.M
+% File: src/calibration/Calibrate_Profile_Moments.m
+% Top-level script procedure for SMM calibration of the Spatial Intergenerational Model across empirical profiles.
 % Implements multiple subfunctions locally so it runs natively as a script in both MATLAB and GNU Octave.
 
 if ~exist('Params', 'var'), Params = struct(); end

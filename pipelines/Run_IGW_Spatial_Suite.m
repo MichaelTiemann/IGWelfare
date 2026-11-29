@@ -1,15 +1,15 @@
-%% MASTER RUNNER: NEW ZEALAND 4-REGION INTERGENERATIONAL WELFARE SUITE (5D TWO-EXPERIENCE-ASSET MODEL)
-% File: Run_All_NZ_Intergen_Suite.m
-% Regions (N_reg = 4): {'Rural' (16.0%), 'Small' (24.0%), 'Large' (25.9%), 'Auckland' (34.1%)} + Abroad
+%% MASTER RUNNER: COUNTRY-AGNOSTIC SPATIAL INTERGENERATIONAL WELFARE SUITE (5D TWO-EXPERIENCE-ASSET MODEL)
+% File: pipelines/Run_IGW_Spatial_Suite.m
+% Regions (N_reg = Params.N_reg): Loaded dynamically from Params.Regions + Params.External_Dest_Label
 % Supports arbitrary model period length Params.dt (5-yr, 3-yr, or 2-yr periods).
 % Orchestrates the unified 5D Two-Experience-Asset (h, theta_c) VFI Toolkit Mixed-Horizon pipeline:
-%   Step 1: Baseline 4-Region Steady State (NZ_4Region_Master.m)
-%   Step 2: Multi-Stage Childhood Counterfactuals (PolicyExperiment_LeeSeshadri_4Region.m)
+%   Step 1: Baseline Spatial Steady State (Solve_IGW_Baseline_SteadyState.m)
+%   Step 2: Multi-Stage Childhood Counterfactuals (Run_LeeSeshadri_Counterfactuals.m)
 %   Step 3: Endogenous Fertility & Bargaining Module (FertilityBargaining_Module.m)
 %   Step 4: Canonical 5D Workspace Restore for Downstream Modules (Compact4D Retired)
-%   Step 5: Optional SMM Calibration & In-Kind Imputation Check (Calibrate_NZ_Moments.m)
-%   Step 6: 4-Region Welfare Decomposition (WelfareDecomposition_4Region.m)
-%   Step 7: 60-Year Non-Linear Transition Path (TransPath_4Region_Master.m) and other trans path plots (Opportunity Index, Actuarial Continuation Valuation)
+%   Step 5: Optional SMM Calibration & In-Kind Imputation Check (Calibrate_Profile_Moments.m)
+%   Step 6: Spatial Welfare Decomposition (Run_Welfare_Decomposition.m)
+%   Step 7: 60-Year Non-Linear Transition Path (Solve_IGW_Transition_Path.m) and other trans path plots (Opportunity Index, Actuarial Continuation Valuation)
 
 % Preserve optional command-line overrides across workspace clear:
 if exist('Force_Recompute_All', 'var'), cmd_Force_Recompute = Force_Recompute_All; end
@@ -59,7 +59,7 @@ Use_ExpAsset_Pipeline  = true;  % true = Full 5D Experience-Asset Lifecycle Huma
 Run_SMM_Calibration    = false; % true = Run Sobol global pre-screening + local fminsearch SMM
 Run_LeeSeshadri_Exp    = true;  % true = Run P0 vs P1/P2 & Budget-Neutral Front-Loading (Step 2)
 Run_Fertility_Module   = true;  % true = Run Intra-Household Bargaining & Differential Fertility (Step 3)
-Run_Transition_Path    = true;  % true = Run 60-year shooting algorithm (TransPath_4Region_Master.m)
+Run_Transition_Path    = true;  % true = Run 60-year shooting algorithm (Solve_IGW_Transition_Path.m)
 Export_Tables_Figures  = true;  % true = Save all CSV tables, 300-DPI PNGs, .fig, and .mat workspace
 
 Active_Phases    = {'SS0', 'SS1', 'SS2'};
@@ -125,8 +125,8 @@ else
     fprintf('Compute Backend: %s (%s)\n\n', SuiteBackend.Mode, SuiteBackend.DeviceName);
 end
 
-%% STEP 1: SOLVE BASELINE 4-REGION STEADY STATE (SS0) & LIFECYCLE EXPERIENCE ASSET
-fprintf('>>> [STEP 1/7] Solving Baseline 4-Region Steady State (NZ_4Region_Master.m)...\n');
+%% STEP 1: SOLVE BASELINE SPATIAL STEADY STATE (SS0) & LIFECYCLE EXPERIENCE ASSET
+fprintf('>>> [STEP 1/7] Solving Baseline Spatial Steady State (Solve_IGW_Baseline_SteadyState.m)...\n');
 step1_timer = tic;
 Cache_Step1 = fullfile(CacheDir, sprintf('Cache_Step1_Baseline5D_dt%d_nz%d.mat', Params.dt, Params.n_z_pts));
 
@@ -134,7 +134,7 @@ if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step1, 'file') && Vali
     fprintf('    [CACHE HIT] Loading Step 1 Baseline 5D Steady State from %s...\n', Cache_Step1);
     load(Cache_Step1);
 else
-    run(which('NZ_4Region_Master.m'));
+    run(which('Solve_IGW_Baseline_SteadyState.m'));
     IGW_Save_Cache(Cache_Step1, 'Regions', 'N_reg', 'Names_i', 'N_j', 'PTypeDistParamNames', ...
         'AgeWeightsParamNames', 'DiscountFactorParamNames', 'Reg_HH_Shares', 'Reg_Firm_Shares', ...
         'Reg_Pop_Shares', 'Params', 'V', 'Policy', 'StationaryDist', 'jequaloneDist', ...
@@ -170,8 +170,8 @@ IG_Diag_5D_BM           = IG_Diagnostics;
 fprintf('    Step 1 completed in %.2f seconds.\n\n', toc(step1_timer));
 
 %% STEP 2: MULTI-STAGE CHILDHOOD COUNTERFACTUALS (LEE & SESHADRI 2019 / CUNHA ET AL. 2010)
-if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp && exist('PolicyExperiment_LeeSeshadri_4Region.m', 'file')
-    fprintf('>>> [STEP 2/7] Running PolicyExperiment_LeeSeshadri_4Region.m across 4 Regions...\n');
+if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp
+    fprintf('>>> [STEP 2/7] Running Run_LeeSeshadri_Counterfactuals.m across %d Regions...\n', N_reg);
     step2_timer = tic;
     Cache_Step2 = fullfile(CacheDir, sprintf('Cache_Step2_LeeSeshadri_dt%d.mat', Params.dt));
     if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step2, 'file') && Validate_CacheConfig(Cache_Step2, Cache_CfgHash)
@@ -179,7 +179,7 @@ if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp && exist('PolicyExperiment_LeeSe
         load(Cache_Step2);
         [T_IGE, T_VarExpl, T_Out] = IGW_Restore_Tables(T_IGE, T_VarExpl, T_Out);
     else
-        run(which('PolicyExperiment_LeeSeshadri_4Region.m'));
+        run(which('Run_LeeSeshadri_Counterfactuals.m'));
         old_warn = warning('query', 'all');
         warning('off', 'all');
         IGW_Save_Cache(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
@@ -240,19 +240,19 @@ IG_Diagnostics = IG_Diag_5D_BM;
 Params.G_ece   = Params.G_ece_stage1;
 
 %% STEP 5: OPTIONAL SMM CALIBRATION & FERRIERE ET AL. IMPUTATION WEIGHTS
-if Run_SMM_Calibration && exist('Calibrate_NZ_Moments.m', 'file')
-    fprintf('>>> [STEP 5/7] Running Calibrate_NZ_Moments.m...\n');
+if Run_SMM_Calibration
+    fprintf('>>> [STEP 5/7] Running Calibrate_Profile_Moments.m...\n');
     step5_timer = tic;
-    run(which('Calibrate_NZ_Moments.m'));
+    run(which('Calibrate_Profile_Moments.m'));
     Params = Params_Calibrated;
     fprintf('    Step 5 completed in %.2f seconds.\n\n', toc(step5_timer));
 else
     fprintf('>>> [STEP 5/7] Skipping SMM Re-Calibration.\n\n');
 end
 
-%% STEP 6: 4-REGION POLICY REFORM STEADY STATE (SS1) & WELFARE DECOMPOSITION TABLES
-if exist('WelfareDecomposition_4Region.m', 'file')
-    fprintf('>>> [STEP 6/7] Running WelfareDecomposition_4Region.m...\n');
+%% STEP 6: SPATIAL POLICY REFORM STEADY STATE (SS1) & WELFARE DECOMPOSITION TABLES
+if true
+    fprintf('>>> [STEP 6/7] Running Run_Welfare_Decomposition.m...\n');
     step6_timer = tic;
     Cache_Step6 = fullfile(CacheDir, sprintf('Cache_Step6_Decomposition5D_%s_dt%d.mat', Params.Rollout_Mode, Params.dt));
     if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step6, 'file') && Validate_CacheConfig(Cache_Step6, Cache_ReformCfgHash)
@@ -261,7 +261,7 @@ if exist('WelfareDecomposition_4Region.m', 'file')
         Cache_CfgHash = regexp(Get_ModelConfigHash('SS0_RunAll_Params', Params, [], [], [], []), '[0-9a-f]{32}(?=\.mat$)', 'match', 'once');
         [T1, T2, T3, WelfareResults] = IGW_Restore_Tables(T1, T2, T3, WelfareResults);
     else
-        run(which('WelfareDecomposition_4Region.m'));
+        run(which('Run_Welfare_Decomposition.m'));
         ss0_hash_keep = Cache_CfgHash;
         Cache_CfgHash = Cache_ReformCfgHash;
         vars_step6 = {'T1', 'T2', 'T3', 'CE_Stage', 'CE_Quint', 'CE_Ten', ...
@@ -280,12 +280,12 @@ if exist('WelfareDecomposition_4Region.m', 'file')
     fprintf('    Step 6 completed in %.2f seconds.\n\n', toc(step6_timer));
 end
 
-%% STEP 7: 60-YEAR 4-REGION + ABROAD TRANSITION PATH ($1.6T TRANSFER & CHILD WAVE)
-if Run_Transition_Path && exist('TransPath_4Region_Master.m', 'file')
-    fprintf('>>> [STEP 7/7] Running TransPath_4Region_Master.m (%d-Year Transition, %d Steps)...\n', ...
+%% STEP 7: 60-YEAR SPATIAL + EXTERNAL TRANSITION PATH
+if Run_Transition_Path
+    fprintf('>>> [STEP 7/7] Running Solve_IGW_Transition_Path.m (%d-Year Transition, %d Steps)...\n', ...
         Params.T_trans_years, Params.T_trans);
     step7_timer = tic;
-    run(which('TransPath_4Region_Master.m'));
+    run(which('Solve_IGW_Transition_Path.m'));
     fprintf('    Step 7 completed in %.2f seconds.\n\n', toc(step7_timer));
 end
 
@@ -344,7 +344,7 @@ Out_National_Active = Plot_ActuarialContinuationValuation([], Params, 'National'
 % 2. Cross-Cohort Sensitivity Comparison (GUiNZ 2009 if running Dunedin, or Dunedin 1972 if running GUiNZ):
 if strcmpi(Params.Profile_ID, 'NZ_Dunedin1972')
     alt_prof = struct('Profile_Name', 'NZ_GUiNZ2009');
-    Out_Auckland_GUiNZ = Plot_ActuarialContinuationValuation([], alt_prof, Params.Primate_Region_ID);
+    Out_Primate_GUiNZ  = Plot_ActuarialContinuationValuation([], alt_prof, Params.Primate_Region_ID);
     Out_National_GUiNZ = Plot_ActuarialContinuationValuation([], alt_prof, 'National');
 end
 
@@ -400,11 +400,11 @@ if Export_Tables_Figures
     end
     old_warn = warning('query', 'all');
     warning('off', 'all');
-    save(fullfile(OutputDir, 'NZ_4Region_Intergen_Complete_Results.mat'));
+    save(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'));
     warning(old_warn);
-    fprintf('  Saved Full Workspace Checkpoint: NZ_4Region_Intergen_Complete_Results.mat\n');
+    fprintf('  Saved Full Workspace Checkpoint: IGW_Spatial_Complete_Results.mat\n');
 end
 
 fprintf('\n=========================================================================================\n');
-fprintf('  4-REGION + ABROAD SUITE EXECUTION COMPLETE! Total Runtime: %.2f minutes.\n', toc(suite_timer)/60);
+fprintf('  SPATIAL SUITE EXECUTION COMPLETE. Total Runtime: %.2f minutes.\n', toc(suite_timer)/60);
 fprintf('=========================================================================================\n');

@@ -38,7 +38,7 @@ Every strategic claim, welfare percentage, fertility shift, migration flow, weal
 | Methodological Pillar | Primary MATLAB Script(s) & Operators | *SS0* Status Quo Baseline | *SS1* Foundation & Incubation (Phase 1) | *SS2* Solvency & Dividend Harvest (Phase 2 — 2050) | Primary Output CSV / Figure |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. Dual-Gate Capability** *(First 2000 Days + Montessori / Tuakana)* | `HumanCapital_Lifecycle_aprimeFn.m`, `Build_IntergenTransitionMatrix.m` ($`\varphi_1 = 0.35, \varphi_2 = -0.95, \Delta_{\mathrm{Tuakana}} = +0.11`$) | 22.0%–28.5% Struggling; 23.5% Thriving; 17.3% Mentored | **4.0%–4.5% Struggling; 57.3%–61.0% Thriving; 57.3% Mentored** | **1.5% Struggling; 65.0% Thriving; 65.0%+ Mentored** (-33.4% IGE) | `Table12A–12C`, `Table15`, `Fig_ChildFates_5Stage_*` |
-| **2. Coupled Markets** *(Property-to-Enterprise Tax Shift)* | `ReturnFn_Firm.m`, `WelfareDecomposition_4Region.m` ($`\tau_a = 1.5\%, \tau_b = 25\% \to 18\%, E = 0.065 \to 0.080`$) | +0.0% Wage; 28.0% Young Own; 10.93% Nat. Emig ($`S_t = 100`$) | **+3.2% to +5.5% Wage; 38.2% Own; 8.56% Emig** ($`S_t = 112.0\text{--}118.4`$) | **+6.8% to +9.6% Wage; 41.2%–41.5% Own; 7.60% Emig** ($`S_t = 126.0`$) | `Table1`, `Table3`, `Fig2_Kiyotaki_*`, `Fig3_BrainDrain_*` |
+| **2. Coupled Markets** *(Property-to-Enterprise Tax Shift)* | `ReturnFn_Firm.m`, `Run_Welfare_Decomposition.m` ($`\tau_a = 1.5\%, \tau_b = 25\% \to 18\%, E = 0.065 \to 0.080`$) | +0.0% Wage; 28.0% Young Own; 10.93% Nat. Emig ($`S_t = 100`$) | **+3.2% to +5.5% Wage; 38.2% Own; 8.56% Emig** ($`S_t = 112.0\text{--}118.4`$) | **+6.8% to +9.6% Wage; 41.2%–41.5% Own; 7.60% Emig** ($`S_t = 126.0`$) | `Table1`, `Table3`, `Fig2_Kiyotaki_*`, `Fig3_BrainDrain_*` |
 | **3. Sankey Fiscal Ledger** *(18-Node Pop & 29-Node Fiscal)* | `Plot_ChildFates_SSankey.m`, `Plot_ChildFiscal_SSankey.m` ( Ω fiscal ) | 14.0%–14.6% $z_l$ Rent-Seekers vs. 6.8%–7.1% $z_h$ Builders; +2.1 to +3.2 kNZD/yr Base Balance (NZD 17.7B/yr Exits) | *39.9% *z*<sub>h</sub> Builders (7.7% *z*<sub>l</sub>); +27.0 to +28.0 kNZD/yr Net Surplus (+13.5k–14.0k Debt Sink + Reinvest)* | *52.0% $z_h$ Builders (3.6% $z_l$); +29.9 to +31.2 kNZD/yr Net Surplus (+15.0k–15.6k Debt Sink + Reinvest)* | Table14 , Table15 , Fig_ChildFiscal_6Gate_* |
 | **4. Actuarial Valuation** *(ACC-Style Continuation Value)* | `Plot_ActuarialContinuationValuation.m` ($`\mathcal{V}_{k,t_0}^{(L)}, r_{\mathrm{disc}} = 0.02`$) | Cash breakeven takes **18.8 yrs** (46.4 yrs direct savings) | **Yr 5: NZD 35.25B Fiscal (3.84x) / NZD 85.40B GDP** (1.16x cost avoidance alone) | **60-Yr Cash: NZD 702.3B Fiscal / NZD 1,510.7B GDP (6.86x)** | `Table16_Actuarial_*`, `Fig_Actuarial_*` |
 | **5. The *SS2* Dividend Harvest** *(2050 50/50 Debt & Infra + Super U-Curve)* | `FertilityBargaining_Module.m`, `Plot_Counterfactuals_And_MirrorInvestments.m` ($`\Omega_{\mathrm{debt}}, \Omega_{\mathrm{infra}}`$) | 1.66 TFR; **23.60%–28.20% PAYE req.**; 22.0% actual PAYE | 1.85–1.93 TFR; **20.84% PAYE req.** (at 22.0% actual → Sinks Debt) | **Super Age 64 (+24.70% CE Peak, 18.25% PAYE) or Age 65 (17.97% PAYE Min)**; NZD 21.85B Debt + 14.90B Infra/Wave | `Table7`, `Table8`, `Table8B`, `Table19`, `Table20`, `FigFert_*` |
@@ -83,7 +83,7 @@ Every strategic claim, welfare percentage, fertility shift, migration flow, weal
 
 5\. **Audience 5 — Creatives, Storytellers, & Artists: Building the Future as a Creative Act (Doc 1A Part I.5):**
    * *Parametric & Economic Channels Empowering the Creative Sector:*
-     * **1. Narrative & Civic Credibility ($\lambda_{\text{cred}}(t)$ in `TransPath_4Region_Master.m`):** Translating the 18 nodes of the Population Sankey and 29 nodes of the Fiscal Sankey into living *pūrākau* accelerates public and youth belief convergence ($\lambda_{\text{cred}}(t) \to 1$), pulling forward brain-drain reversal (`Regime B/C`).
+     * **1. Narrative & Civic Credibility ($\lambda_{\text{cred}}(t)$ in `Solve_IGW_Transition_Path.m`):** Translating the 18 nodes of the Population Sankey and 29 nodes of the Fiscal Sankey into living *pūrākau* accelerates public and youth belief convergence ($\lambda_{\text{cred}}(t) \to 1$), pulling forward brain-drain reversal (`Regime B/C`).
      * **2. Creative Agency at Gate 2 ($`\Delta_{\mathrm{Tuakana}} = +0.11 \to +0.14`$ in `Build_IntergenTransitionMatrix.m`):** Music, storytelling, *kapa haka*, design, and maker micro-economies are the active non-cognitive inputs inside *Montessori / Tuakana–Teina* and *Stars / Project K* adolescent communities at ages 12–14.
      * **3. The Creative Endowment & Urban Rent Relief ($`E = 0.065 \to 0.080`$, $`Q_{\mathrm{Akl}} -7.5\% \to -10.5\%`$, $`\tau_l: 22.0\% \to 18.25\%`$):** Cooling metropolitan rental user costs ($`rr_k`$) in Auckland and Large regional cities (Wellington, Christchurch, Hamilton, Tauranga, Dunedin) while providing every 20-year-old with the universal **Youth Capital Grant** (*E*) gives young artists, game developers, filmmakers, and cultural founders the economic runway to stay and build IP in Aotearoa rather than emigrating to Melbourne, Sydney, London, or Los Angeles.
 
@@ -181,7 +181,7 @@ Putting this all together, we construct Gates 1-3 with the following constraints
 ### 2.3 Aspect 2 & Aspect 3: Spatial Sorting, Enterprise Reallocation, & Historical Crisis Comparison (`Ages 20–99`)
 
 * **8-PType Regional Household & Firm Architecture (A3 Two-Column Reference Comparison):**
-  * Initialized in `NZ_4Region_Master.m` via `Params.PTypeWeights(1:4)` (Stats NZ June 2025 Subnational Population Estimates) and `Params.PTypeWeights(5:8)` (Stats NZ Feb 2025 Business Demography):
+  * Initialized in `Solve_IGW_Baseline_SteadyState.m` via `Params.PTypeWeights(1:4)` (Stats NZ June 2025 Subnational Population Estimates) and `Params.PTypeWeights(5:8)` (Stats NZ Feb 2025 Business Demography):
 
 | Regional Tier (*k*) | Household PType (`Names_i(1:4)`) | Base HH Pop Share | House Price *Q_k* (`SS0` → `SS1` → `SS2`) | Transport Floor $`\bar{e}_k`$ |Geo Transfer *T_k* (`SS0` → `SS1` → `SS2`) | Firm PType (`Names_i(5:8)`) | Base Firm Share | Firm Prod Grid $`[z_{\ell,k}, z_{h,k}]`$ | Annual Trend $`G_{k,\mathrm{ann}}`$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -190,7 +190,7 @@ Putting this all together, we construct Gates 1-3 with the following constraints
 | **3. Large (>100k)** | `HH_Large` | **25.9%** | `2.05` → `1.95` → `1.90` | `0.022` (1.4x) | `0.005` → `0.025` → `0.008` (85% retired) | `Firm_Large` | **26.9%** | `[0.83, 1.50]` | `1.018` (+1.8%/yr) |
 | **4. Auckland** | `HH_Auckland` | **34.1%** | `3.10` → `2.87` → `2.77` | `0.016` (1.0x base) | `0.000` → `0.028` → `0.004` (85% retired) | `Firm_Auckland` | **35.1%** | `[0.90, 1.75]` | `1.025` (+2.5%/yr) |
 
-* **Guvenen et al. (2023) Tax Shift & Wage / House Price Multipliers (`WelfareDecomposition_4Region.m`):**
+* **Guvenen et al. (2023) Tax Shift & Wage / House Price Multipliers (`Run_Welfare_Decomposition.m`):**
   * Shifting from corporate/capital income tax $`\tau_k`$ to a book-value wealth/land levy (*τ_a* = 0.015 (1.5%)) and estate levy ($`\tau_b = 25\%`$ in `SS1`, `18%` in `SS2`) on the NZD 1.6T property transfer wave yields `SS1` general-equilibrium wage multipliers `w_mult_GE = [1.032, 1.038, 1.048, 1.055]` (**+3.2% to +5.5%**, rising to **+6.8% to +9.6%** in `SS2`) and house-price cooling multipliers `Q_mult_GE = [0.990, 0.975, 0.950, 0.925]` (**-1.0% to -7.5%** in `SS1`, and **-7.5% to -10.5%** in `SS2`).
 
 * **Aspect 3 Historical Crisis Comparison — Top-1% Net Worth Adjustment vs. Once-a-Decade Market Shocks (Doc 1A Part II, Aspect 3):**
@@ -232,7 +232,7 @@ $$
 #### 2.4.3 Calibrating the Social Cohesion Index ($`S_t: 100.0 \to 112.0\text{–}118.4 \to 126.0`$) to Transparency International's CPI ("Social Credit Rating")
 
 * **Document 1A Claim (Part II Synthesis):** New Zealand's slide on Transparency International's Corruption Perceptions Index (CPI) from **#1 globally** (peaking at **96/100** in 2004 and still **88/100** as #1-equal in 2021) down to a 30-year low of **81/100** (**#4 equal** in the 2025/2026 index, behind **#1 Denmark at 89, #2 Finland at 88, and #3 Singapore at 84**) reflects the institutional and civic cost of child material deprivation, high replacement-migration turnover (`Churn_Rate`), and opaque property-wealth shelters.
-- **Code & Literature Mapping:** In `WelfareDecomposition_4Region.m`, `TransPath_4Region_Master.m`, and `Plot_Counterfactuals_And_MirrorInvestments.m`, the macro Social Cohesion Index $`S_t`$ enters relational utility $`u_{\text{rel}}(S_t, \text{RetainedYouth}_t)`$ as a decreasing function of the struggling cohort share ($`h_1\text{–}h_2`$) and skilled demographic churn (`Churn_Rate`).
+- **Code & Literature Mapping:** In `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`, and `Plot_Counterfactuals_And_MirrorInvestments.m`, the macro Social Cohesion Index $`S_t`$ enters relational utility $`u_{\text{rel}}(S_t, \text{RetainedYouth}_t)`$ as a decreasing function of the struggling cohort share ($`h_1\text{–}h_2`$) and skilled demographic churn (`Churn_Rate`).
 - **Literature Anchor on Values-Based Framing & Epistemic Resilience:** Benchmarked to Dr. Jess Berentson-Shaw (*A Matter of Fact: Talking Truth in a Post-Truth World*, Bridget Williams Books, 2018) and Finland's national cross-curricular multiliteracy framework (*Monilukutaito*, Finnish National Agency for Education, 2024; #1 on the European Media Literacy Index and #2 globally on the 2025/2026 Transparency International CPI at 88/100). Demonstrates empirically why leading with shared intergenerational values (*manaakitanga*, *kaitiakitanga*) and causal system metaphors ("getting Aotearoa up on foils" / *Te Waka Hourua*) paired with early executive-function and adolescent *Tuakana–Teina* critical-thinking development accelerates credibility convergence ($`\lambda_{\mathrm{cred}}(t) \to 1`$) and insulates long-horizon policy compacts against polarization drag.
 
 ---
@@ -438,7 +438,7 @@ $$
 
 #### 3.4.6 Named Calibration Parameters for NZ Superannuation Eligibility Age, Senescence, & Extended Whānau Elasticities (`Configure_TimeGrid_Params.m`)
 
-Every behavioral, demographic, and fiscal elasticity governing the statutory retirement age $`A_{\mathrm{super}} \in [60, 75]`$ in `ReturnFn_SpatialHH_Compact4D.m`, `WelfareDecomposition_4Region.m`, and `FertilityBargaining_Module.m` is stored as a named parameter on `Params`:
+Every behavioral, demographic, and fiscal elasticity governing the statutory retirement age $`A_{\mathrm{super}} \in [60, 75]`$ in `ReturnFn_SpatialHH_Compact4D.m`, `Run_Welfare_Decomposition.m`, and `FertilityBargaining_Module.m` is stored as a named parameter on `Params`:
 
 | `Params` Field Identifier | Mathematical Symbol | Calibrated Value | Structural Role & Empirical / Literature Anchor |
 | :--- | :---: | :---: | :--- |
@@ -568,7 +568,7 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 ### 4.1 Table 1: Multiphase 4-Region Daruich (2018) & Lee-Seshadri (2019) Welfare Decomposition ($`SS0 \to SS1 \to SS2`$)
 
-*Source Files:* [`Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv`](output/NZ_Dunedin1972/Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv) *(Generated by `WelfareDecomposition_4Region.m` with `Active_Phases = {'SS0', 'SS1', 'SS2'}`)* and cohort transition trajectory [`Table_Trans1_Daruich_Cohort_Welfare_4Region.csv`](output/NZ_Dunedin1972/Table_Trans1_Daruich_Cohort_Welfare_4Region.csv) *(Generated by `TransPath_4Region_Master.m`; Figure: `Fig1_Daruich_Cohort_Welfare_4Region.png`)*
+*Source Files:* [`Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv`](output/NZ_Dunedin1972/Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv) *(Generated by `Run_Welfare_Decomposition.m` with `Active_Phases = {'SS0', 'SS1', 'SS2'}`)* and cohort transition trajectory [`Table_Trans1_Daruich_Cohort_Welfare_4Region.csv`](output/NZ_Dunedin1972/Table_Trans1_Daruich_Cohort_Welfare_4Region.csv) *(Generated by `Solve_IGW_Transition_Path.m`; Figure: `Fig1_Daruich_Cohort_Welfare_4Region.png`)*
 
 <img src="./output/NZ_Dunedin1972/Fig1_Daruich_Cohort_Welfare_4Region.png" alt="Cohort Welfare Transition Path Across 4 Regions" width="68%" style="display: block; width: 68%; margin: 1.2rem auto; break-inside: avoid; page-break-inside: avoid;" />
 
@@ -713,7 +713,7 @@ Across the bottom 90% of households (`Tiers 1–5`), net welfare gains are uncon
 
 ### 4.6 Tables 9 & 10: Dynamic Regional Population Shares & Three-Wave Brain-Drain Closure (60-Year Path)
 
-*Source Files:* [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (dual-aliased as [`Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv`](output/NZ_Dunedin1972/Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv) matching `Fig2_Kiyotaki_Housing_Estates_4Region.png`) and [`Table10_4Region_Abroad_BrainDrain_Cohesion.csv`](output/NZ_Dunedin1972/Table10_4Region_Abroad_BrainDrain_Cohesion.csv) (dual-aliased as [`Table_Trans3_BrainDrain_Cohesion_4Region.csv`](output/NZ_Dunedin1972/Table_Trans3_BrainDrain_Cohesion_4Region.csv) matching `Fig3_BrainDrain_Cohesion_4Region.png`; generated by `TransPath_4Region_Master.m` and `Run_All_NZ_Intergen_Suite.m`)
+*Source Files:* [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (dual-aliased as [`Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv`](output/NZ_Dunedin1972/Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv) matching `Fig2_Kiyotaki_Housing_Estates_4Region.png`) and [`Table10_4Region_Abroad_BrainDrain_Cohesion.csv`](output/NZ_Dunedin1972/Table10_4Region_Abroad_BrainDrain_Cohesion.csv) (dual-aliased as [`Table_Trans3_BrainDrain_Cohesion_4Region.csv`](output/NZ_Dunedin1972/Table_Trans3_BrainDrain_Cohesion_4Region.csv) matching `Fig3_BrainDrain_Cohesion_4Region.png`; generated by `Solve_IGW_Transition_Path.m` and `Run_IGW_Spatial_Suite.m`)
 
 <img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 1rem 1.5rem; break-inside: avoid; page-break-inside: avoid;" />
 
@@ -843,7 +843,7 @@ Table 16 below disaggregates the Year 5 Parliamentary Audit (*t* = 1) across all
 
 ---
 
-### 5.5 Credibility-Weighted Belief Blending & Multiphase Policy Announcement Answer Key (`TransPath_4Region_Master.m`)
+### 5.5 Credibility-Weighted Belief Blending & Multiphase Policy Announcement Answer Key (`Solve_IGW_Transition_Path.m`)
 
 * **The Credibility Weight $`\lambda_{\mathrm{cred}}(t) \in [0, 1]`$ and Perceived Continuation Value $`\tilde{V}_{k,t+1}`$:** Let $`V_{k,t+1}^{\mathrm{perm,SS1}}`$ denote the backward-induction continuation value if agents believe Phase 1 (`SS1`) parameters remain frozen forever, and let $`V_{k,t+1}^{\mathrm{full,SS2}}`$ denote the continuation value under perfect foresight of the Phase 2 (`SS2`) **-3.75 pp PAYE tax-relief and infrastructure dividend** at transition seam $`T_1`$ (Year 25). At every transition period $`t < T_1`$, households and firms evaluate the credibility-weighted continuation value:
 
@@ -857,7 +857,7 @@ where the time-*t* credibility weight $`\lambda_{\mathrm{cred}}(t)`$ evolves bet
 \lambda_{\mathrm{cred}}(t) = \begin{cases} 0 & \text{if } t < t_{\mathrm{ann}} \\ \bar{\lambda}_0 + (1 - \bar{\lambda}_0) \left(\dfrac{t - t_{\mathrm{ann}}}{T_1 - t_{\mathrm{ann}}}\right)^{\kappa_{\mathrm{cred}}} & \text{if } t_{\mathrm{ann}} \le t < T_1 \\ 1 & \text{if } t \ge T_1 \end{cases}
 ```
 
-* **Three Nested Policy Announcement Regimes in `TransPath_4Region_Master.m`:**
+* **Three Nested Policy Announcement Regimes in `Solve_IGW_Transition_Path.m`:**
   1. **Regime A — Unanticipated Sequential Reform (MIT Shock at $`T_1`$, $`\lambda_{\mathrm{cred}}(t) = 0`$ for $`t < T_1`$):** Agents solve Phase 1 believing `SS1` is permanent. At $`t = T_1`$ (Year 25), the Crown observes the realized cash surplus ($`\Omega_{\mathrm{reform}} > 0`$) and enacts `SS2` as an unanticipated fiscal dividend.
   2. **Regime B — Fully Credible Pre-Announced Multiphase Plan ($`t_{\mathrm{ann}} = 1, \bar{\lambda}_0 = 1.0`$):** Full commitment from Day 1 maximizes immediate youth retention ($`P_{\mathrm{emig},t} \downarrow`$ at $`t = 1`$) as 20-to-35-year-old graduates price in future career PAYE tax relief ($`\tau_l = 18.25\%`$).
   3. **Regime C — Earned Fiscal Credibility via the Year 5 Actuarial Audit ($`\bar{\lambda}_0 = 0.25, \kappa_{\mathrm{cred}} > 0`$):** Private agents initially discount the Phase-2 tax-cut promise ($`\bar{\lambda}_0 = 0.25`$). However, when the **Year 5 Parliamentary Actuarial Audit (`Plot_ActuarialContinuationValuation.m`)** verifies **NZD 35.25B** in recognised fiscal returns (**3.84x** cumulative outlays) and **NZD 10.68B** in direct cost avoidance alone (**1.16x**), $`\lambda_{\mathrm{cred}}(t)`$ surges upward—accelerating skilled youth retention (`Emig_Large_Pct`: `23.41%` down to `18.26%`; `Nat_Emig_Abroad_Pct`: `10.93%` down to `8.56%`) and parental Stage-2 engagement fifteen years before the cash tax cut takes effect.
