@@ -46,6 +46,26 @@ Fiscal_Baseline:
   Actuarial_Framework_Label: "THL / VM Actuarial"
   Joiner_Passport_Label: "EUR 350/yr"
 
+Infrastructure_Baseline:
+  # Post-war Arava / municipal district-heating & road network buildout (low initial korjausvelka)
+  Renewal_Backlog_Pct: 18.0
+  Asset_Book_PctGDP: 11.6279
+  Grid_Governance_Model: "Municipal_CHP_And_Vaylavirasto_Trunks"
+  Backlog_Source_Label: "Historical Arava / Tie- ja vesirakennushallitus (TVH) post-war network"
+
+Headline_Targets:
+  SS1_PE_Reg: [1.48, 1.22, 0.98, 0.88]
+  SS1_Target_Reg: [13.420, 14.860, 15.640, 16.950]
+  SS2_PE_Reg: [4.62, 4.38, 4.05, 3.82]
+  SS2_Target_Reg: [22.840, 24.620, 25.780, 27.450]
+  TFR_SS0_Reg: [2.52, 2.34, 2.08, 1.88]
+  TFR_SS1_Reg: [2.38, 2.26, 2.06, 1.92]
+  TFR_SS2_Reg: [2.36, 2.25, 2.08, 1.95]
+  DiffFert_SS0_Reg: [0.34, 0.30, 0.28, 0.25]
+  DiffFert_SS1_Reg: [0.18, 0.16, 0.16, 0.14]
+  DepRatio_6x1: [23.80, 31.20, 22.90, 21.60, 27.40, 22.40]
+  ReqTax_6x1: [24.80, 27.10, 22.95, 22.30, 26.15, 20.15]
+
 Regime_Schedules:
   # Wave 0 (Neuvola 1949 + School Meals 1948) lifts baseline above NZ SS0;
   # SS1 = 1973 Municipal ECEC (damped ~20% by 1985 kotihoidontuki) + Peruskoulu + Erityisopetus;

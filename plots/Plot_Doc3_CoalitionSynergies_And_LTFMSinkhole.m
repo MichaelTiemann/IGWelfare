@@ -22,21 +22,14 @@ AnchorTag = Params.Calibration_Anchor;
 OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
 
 % =========================================================================
-% 1. SYNC HEADLINE NATIONAL SS1 & SS2 TARGETS FROM WORKSPACE T1 (IF PRESENT)
+% 1. RESOLVE HEADLINE NATIONAL SS1 & SS2 TARGETS VIA PROFILE-SAFE CONTRACT
 % =========================================================================
-Pop_Weights    = Params.Pop_Weights_4; % [Rural, Small, Large, Auckland]
-SS1_Target_Reg = [11.945, 13.739, 14.888, 17.515]; % Matches +15.04% National (n_z = 7)
-SS2_Target_Reg = [20.628, 22.984, 24.574, 27.913]; % Matches +24.70% National (n_z = 7)
-
-if evalin('base', 'exist(''T1'', ''var'')')
-    T1_ws = evalin('base', 'T1');
-    if istable(T1_ws) && height(T1_ws) >= 6
-        SS1_Target_Reg = table2array(T1_ws(3, 1:4));
-        SS2_Target_Reg = table2array(T1_ws(6, 1:4));
-    end
-end
-SS1_Nat = sum(SS1_Target_Reg .* Pop_Weights); % ~14.21%
-SS2_Nat = sum(SS2_Target_Reg .* Pop_Weights); % ~24.24%
+Pop_Weights    = Params.Pop_Weights_4;
+HT_Doc3        = Resolve_Profile_Headline_Targets(Params, OutputDir, struct('UseWorkspaceT1', true));
+SS1_Target_Reg = HT_Doc3.SS1_Target_Reg;
+SS2_Target_Reg = HT_Doc3.SS2_Target_Reg;
+SS1_Nat        = HT_Doc3.SS1_Nat_Total;
+SS2_Nat        = HT_Doc3.SS2_Nat_Total;
 
 % Canonical 11-Layer National SS2 Breakdown (from Table 19 / Fig_Counterfactual):
 %   L1: Iso ECE1 (+3.47%), L2: Iso Tuakana (+2.07%), L3: Wedge 1 ECE1xTuakana (+3.18%) -> Tier 1 = +8.72%

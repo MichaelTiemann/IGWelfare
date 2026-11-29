@@ -27,19 +27,12 @@ end
 enable_arts = (u_civic > 1e-6);
 
 Pop_Weights    = Params.Pop_Weights_4(:)';
-SS1_Target_Reg = [11.945, 13.739, 14.888, 17.515];
-SS2_Target_Reg = [20.628, 22.984, 24.574, 27.913];
-has_t1_stages  = false;
-SS1_PE_Reg     = [1.31, 1.07, 0.82, 0.78];
-SS2_PE_Reg     = [4.33, 4.15, 3.86, 3.60];
-
-if ~isempty(T1_Override) && istable(T1_Override) && height(T1_Override) >= 6
-    has_t1_stages  = true;
-    SS1_PE_Reg     = table2array(T1_Override(1, 1:4));
-    SS1_Target_Reg = table2array(T1_Override(3, 1:4));
-    SS2_PE_Reg     = table2array(T1_Override(4, 1:4));
-    SS2_Target_Reg = table2array(T1_Override(6, 1:4));
-end
+HT_Res         = Resolve_Profile_Headline_Targets(Params, '', struct('T1', T1_Override));
+has_t1_stages  = HT_Res.has_t1_stages;
+SS1_PE_Reg     = HT_Res.SS1_PE_Reg;
+SS1_Target_Reg = HT_Res.SS1_Target_Reg;
+SS2_PE_Reg     = HT_Res.SS2_PE_Reg;
+SS2_Target_Reg = HT_Res.SS2_Target_Reg;
 
 SS1_Nat_Total = sum(SS1_Target_Reg .* Pop_Weights);
 SS2_Nat_Total = sum(SS2_Target_Reg .* Pop_Weights);
@@ -569,6 +562,9 @@ L.Layer_Legend_Labels  = Layer_Legend_Labels;
 L.Is_Wedge             = Is_Wedge;
 L.Iso_Idx              = Iso_Idx;
 L.Wed_Idx              = Wed_Idx;
+L.SS1_Target_Reg       = SS1_Target_Reg;
+L.SS2_Target_Reg       = SS2_Target_Reg;
+L.T1_Source            = HT_Res.T1_Source;
 L.SS1_11x5             = SS1_11x5;
 L.SS2_11x5             = SS2_11x5;
 L.SS2_Nat_11           = SS2_Nat_11;

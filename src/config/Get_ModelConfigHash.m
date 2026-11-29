@@ -25,6 +25,14 @@ end
 %   - 'Trans_*'    (Step 7+ Transition): hashes the full 3-layer stack
 Params_for_hash = Params;
 if isstruct(Params_for_hash)
+    infra_meta_fn = {'Infra_Renewal_Backlog_Pct', 'Infra_Asset_Book_PctGDP', 'Infra_Governance_Model', 'Infra_Backlog_Source'};
+    for k_im = 1:numel(infra_meta_fn)
+        if isfield(Params_for_hash, infra_meta_fn{k_im})
+            Params_for_hash = rmfield(Params_for_hash, infra_meta_fn{k_im});
+        end
+    end
+end
+if isstruct(Params_for_hash)
     runtime_only = {'Cache_Dir', 'n_workers', 'Profile_Name'};
     present_rt   = runtime_only(isfield(Params_for_hash, runtime_only));
     if ~isempty(present_rt)

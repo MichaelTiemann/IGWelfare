@@ -136,7 +136,10 @@ for r_fi = 1:numel(P_FI87.Regions)
     dummy_dist.(['HH_', P_FI87.Regions{r_fi}]) = ones(2, 2);
 end
 Snap_FI = struct('StatDist_SS0', dummy_dist, 'Params_SS0', P_FI87, 'Regions', {P_FI87.Regions});
+w_st    = warning('query', 'IGW:PhaseStandIn');
+warning('off', 'IGW:PhaseStandIn');
 Ph_FI   = Build_Phase_Registry({'SS0', 'SS1'}, Snap_FI);
+warning(w_st.state, 'IGW:PhaseStandIn');
 assert(isfield(Ph_FI(2).Params.Q_reg, 'HH_Helsinki') && ~isfield(Ph_FI(2).Params.Q_reg, 'HH_Auckland'), ...
     'Build_Phase_Registry leaked HH_Auckland on FI_FBC1987.');
 

@@ -45,6 +45,25 @@ Fiscal_Baseline:
   Actuarial_Framework_Label: "ACC / CBAx"
   Joiner_Passport_Label: "NZD 500/yr"
 
+Infrastructure_Baseline:
+  Renewal_Backlog_Pct: 60.0
+  Asset_Book_PctGDP: 11.6279
+  Grid_Governance_Model: "Crown_Gentailer_ThreeWaters_Trunks"
+  Backlog_Source_Label: "NZ Infrastructure Commission Rautaki Hanganga (~60% renewal backlog)"
+
+Headline_Targets:
+  SS1_PE_Reg: [1.31, 1.07, 0.82, 0.78]
+  SS1_Target_Reg: [11.945, 13.739, 14.888, 17.515]
+  SS2_PE_Reg: [4.33, 4.15, 3.86, 3.60]
+  SS2_Target_Reg: [20.628, 22.984, 24.574, 27.913]
+  TFR_SS0_Reg: [1.90, 1.85, 1.60, 1.47]
+  TFR_SS1_Reg: [2.06, 2.03, 1.78, 1.64]
+  TFR_SS2_Reg: [2.09, 2.06, 1.81, 1.67]
+  DiffFert_SS0_Reg: [0.22, 0.20, 0.28, 0.27]
+  DiffFert_SS1_Reg: [0.13, 0.12, 0.18, 0.17]
+  DepRatio_6x1: [31.78, 41.44, 30.52, 28.33, 35.15, 29.66]
+  ReqTax_6x1: [23.60, 25.99, 21.37, 20.84, 25.00, 18.85]
+
 Regime_Schedules:
   G_ece1_sched: [0.045, 0.110, 0.130]
   G_ece2_sched: [0.065, 0.085, 0.105]
