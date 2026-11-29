@@ -612,8 +612,9 @@ set(vfi_active_ax(ax1), 'YColor', [0.10 0.28 0.16]);
 ylabel(ax1, sprintf('Real %d B%s/yr', curr_yr_seq, curr_iso_seq), 'FontSize', 10.8, 'FontWeight', 'bold', 'Color', [0.10 0.28 0.16]);
 yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
 
-title(ax1, 'A. 13-Wave Te Kāhui Waka + Dual-Speed Tax Ramps (3-Yr CGT/Estate, 10-Yr LVT) vs. Single-Shot Step & LTFM Annual Flows', ...
-    'FontSize', 11.4, 'FontWeight', 'bold');
+title(ax1, {'A. 13-Wave Te Kāhui Waka + Dual-Speed Tax Ramps (3-Yr CGT/Estate, 10-Yr LVT) vs. Single-Shot Step & LTFM Annual Flows', ...
+    '[Endpoints Solved in 5D Spatial OLG-GE; Transition Interpolated via Cohort-Stock Surrogate]'}, ...
+    'FontSize', 10.6, 'FontWeight', 'bold');
 legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
 
 % --- PANEL B: SOVEREIGN DEBT-TO-GDP TRAJECTORY (TE KĀHUI WAKA VS. SINGLE-SHOT, 100% FACT-DRIVEN) ---

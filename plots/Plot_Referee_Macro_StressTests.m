@@ -131,13 +131,14 @@ yyaxis(axC, 'left'); hold(axC, 'on'); grid(axC, 'on'); box(axC, 'on');
 
 ET = S.Efficacy_Sweep_Table;
 yline(axC, 1.0, 'k--', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-xline(axC, 0.50, ':', 'Color', c_amber, 'LineWidth', 1.5, 'HandleVisibility', 'off');
-xline(axC, S.psi_breakeven_2pct, '-.', 'Color', c_teal, 'LineWidth', 1.5, 'HandleVisibility', 'off');
+xline(axC, 50.0, ':', 'Color', c_amber, 'LineWidth', 1.5, 'HandleVisibility', 'off');
+xline(axC, 100*S.psi_breakeven_2pct, '-.', 'Color', c_teal, 'LineWidth', 1.5, 'HandleVisibility', 'off');
 
+plot(axC, 100*ET.Psi_Efficacy, ET.WholeCompact_Fiscal_Ratio_2pct, ':', 'Color', c_amber, 'LineWidth', 2.2);
 plot(axC, 100*ET.Psi_Efficacy, ET.Fiscal_BCR_2pct, '-',  'Color', c_teal, 'LineWidth', 2.9);
 plot(axC, 100*ET.Psi_Efficacy, ET.Fiscal_BCR_8pct, '--', 'Color', c_navy, 'LineWidth', 2.4);
 plot(axC, 100*S.psi_breakeven_2pct, 1.0, 'o', 'Color', c_teal, 'MarkerFaceColor', 'w', 'MarkerSize', 7.5, 'LineWidth', 1.8, 'HandleVisibility', 'off');
-ylim(axC, [0, max(ET.Fiscal_BCR_2pct) * 1.22]);
+ylim(axC, [0, max(ET.WholeCompact_Fiscal_Ratio_2pct) * 1.24]);
 ylabel(axC, 'Year-5 Recognised Fiscal BCR (x Outlay)', 'FontSize', 9.5, 'FontWeight', 'bold');
 set(vfi_active_ax(axC), 'YColor', [0.12, 0.12, 0.12]);
 
@@ -149,14 +150,15 @@ set(vfi_active_ax(axC), 'YColor', c_purple, 'Color', 'none');
 
 xlim(axC, [10, 100]);
 itemsC = { ...
-    '-',  c_teal,   2.9, 'none', sprintf('Yr-5 Fiscal BCR @ 2%% SRTP (psi* = %.0f%%)', 100*S.psi_breakeven_2pct); ...
-    '--', c_navy,   2.4, 'none', sprintf('Yr-5 Fiscal BCR @ 8%% Hurdle (psi* = %.0f%%)', 100*S.psi_breakeven_8pct); ...
+    '-',  c_teal,   2.9, 'none', sprintf('Pure Stack-1 ECE BCR @ 2%% SRTP (psi* = %.0f%%)', 100*S.psi_breakeven_2pct); ...
+    '--', c_navy,   2.4, 'none', sprintf('Pure Stack-1 ECE BCR @ 8%% Hurdle (%.2fx @ 100%%)', ET.Fiscal_BCR_8pct(end)); ...
+    ':',  c_amber,  2.2, 'none', sprintf('Whole-Compact Ratio Memo (%.2fx @ 100%%)', ET.WholeCompact_Fiscal_Ratio_2pct(end)); ...
     '-.', c_purple, 2.5, 'none', 'SS2 National Welfare Gain (CE %, Right)'};
-metaC = igw_smart_incanvas_legend(axC, itemsC, struct('FontSize', 6.8, 'PreferLocs', {{'northwest'}}, 'AutoExpandY', false));
+metaC = igw_smart_incanvas_legend(axC, itemsC, struct('FontSize', 6.6, 'PreferLocs', {{'northwest'}}, 'AutoExpandY', false));
 
 xlabel(axC, 'Public ECE & Mentoring Scale-Up Efficacy psi (%) [50% = Quebec Haircut]', 'FontSize', 9.4, 'FontWeight', 'bold');
-title(axC, sprintf('C. Scale-Up Attenuation: Even at 50%% Quebec Haircut, 2%% BCR = %.2fx', ...
-    interp1(ET.Psi_Efficacy, ET.Fiscal_BCR_2pct, 0.50)), ...
+title(axC, sprintf('C. Pure Stack-1 CBAx BCR (eng_A=0): %.2fx @ 100%%, %.2fx @ 50%% Haircut', ...
+    ET.Fiscal_BCR_2pct(end), interp1(ET.Psi_Efficacy, ET.Fiscal_BCR_2pct, 0.50)), ...
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.2, 'FontWeight', 'bold');
 
 % =========================================================================

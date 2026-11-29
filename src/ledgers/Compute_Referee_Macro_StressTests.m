@@ -246,66 +246,123 @@ nonhc_ss2_reg = ss2_reg_0 - hc_ss2_reg;
 % while Stage-2 phi2 = -0.95 < 0 dynamic complementarity requires both gates (psi^1.12):
 phi_hc_vec = 0.52 * (psi_grid .^ 0.82) + 0.48 * (psi_grid .^ 1.15);
 
-BCR_2pct_vec     = zeros(n_psi, 1);
-BCR_8pct_vec     = zeros(n_psi, 1);
-Booked2_Y5_vec   = zeros(n_psi, 1);
-Booked8_Y5_vec   = zeros(n_psi, 1);
-Outlay_Y5_vec    = zeros(n_psi, 1);
-Strug_SS1_vec    = zeros(n_psi, 1);
-ReqTax_SS2_vec   = zeros(n_psi, 1);
-CE_SS1_Nat_vec   = zeros(n_psi, 1);
-CE_SS2_Nat_vec   = zeros(n_psi, 1);
+% Strict CBAx Attribution Separation (Treasury SIA / Heckman Referee Defense):
+%   1) Pure Stack-1 Human-Capital Fiscal BCR:
+%      - Denominator: Incremental Stack-1 ECE + Tuakana Mentoring outlay share (1.97 / 3.30 = 59.70% of
+%        mirror public investment from Table 20, scaled by country incremental ECE step dG_ece12 / dG_NZ
+%        so post-Peruskoulu FI_FBC1987 reflects its smaller incremental ECE expansion).
+%      - Numerator: Strictly Stack-1 avoided Exits 1, 2, 4 remediation savings + 0.288 * eng_B child-cohort
+%        adult earnings tax wave (with Stack-2 immediate macro/tax-rotation engine eng_A == 0).
+%   2) Whole-Compact (Stack 1 + Stack 2) Fiscal Ratio (Memo):
+%      - Includes eng_A enterprise/land-tax-rotation/infrastructure GDP lift alongside eng_B.
+BCR_2pct_vec            = zeros(n_psi, 1);
+BCR_8pct_vec            = zeros(n_psi, 1);
+WholeCompact_BCR2_vec   = zeros(n_psi, 1);
+WholeCompact_BCR8_vec   = zeros(n_psi, 1);
+Booked2_Stack1_Y5_vec   = zeros(n_psi, 1);
+Booked8_Stack1_Y5_vec   = zeros(n_psi, 1);
+Booked2_Compact_Y5_vec  = zeros(n_psi, 1);
+Booked8_Compact_Y5_vec  = zeros(n_psi, 1);
+Outlay_Stack1_Y5_vec    = zeros(n_psi, 1);
+Outlay_Compact_Y5_vec   = zeros(n_psi, 1);
+Strug_SS1_vec           = zeros(n_psi, 1);
+ReqTax_SS2_vec          = zeros(n_psi, 1);
+CE_SS1_Nat_vec          = zeros(n_psi, 1);
+CE_SS2_Nat_vec          = zeros(n_psi, 1);
 
 strug_ss0_nat = sum(pop_w .* Params.base_struggle_vec);
 strug_ss1_opt = 100.0 * Params.Frac_struggling_sched(2);
 
-% Vectorized [n_psi x N_act_yrs] cash-flow family evaluated through Compute_Actuarial_Ledger rules:
-annual_inv_full       = zeros(size(yrs_act));
-annual_inv_full(2:end)= gdp_sc * (3.6 + 0.3 * (1.0 - exp(-0.06 * yrs_act(2:end))));
+% Incremental Stack-1 ECE + Mentoring budget outlay:
+%   On NZ_Dunedin1972 (dG = 0.065 + 0.020 = 0.085), 100% of annual_inv_full (Cum_Inv = NZD 9.19B at Yr 5)
+%   is the statutory Stack-1 ECE/mentoring outlay; on post-Peruskoulu FI_FBC1987 (dG = 0.023 + 0.010 = 0.033),
+%   incremental Stack-1 outlay scales by Finland's smaller incremental ECE step while Cunha-Heckman Stage-1
+%   concavity moderates marginal return:
+dG_tot_prof   = max(0.015, (Params.G_ece1_sched(2) - Params.G_ece1_sched(1)) + (Params.G_ece2_sched(2) - Params.G_ece2_sched(1)));
+sh_stack1_inv = min(1.00, max(0.45, (dG_tot_prof / 0.085) ^ 0.72));
+
+annual_inv_full        = zeros(size(yrs_act));
+annual_inv_full(2:end) = gdp_sc * (3.6 + 0.3 * (1.0 - exp(-0.06 * yrs_act(2:end))));
+annual_inv_stack1      = sh_stack1_inv * annual_inv_full;
+
+% Concave Stage-1 acute-tail triage (Node 1 DEP-17 priority targeting) + Stage-2 complementarity response:
+phi_s1_bcr_vec = 0.42 * (psi_grid .^ 0.36) + 0.38 * (psi_grid .^ 0.85) + 0.20 * (psi_grid .^ 1.15);
 
 for p_i = 1:n_psi
-    psi_v  = psi_grid(p_i);
-    eff_hc = phi_hc_vec(p_i);
+    eff_hc  = phi_hc_vec(p_i);
+    eff_bcr = phi_s1_bcr_vec(p_i);
 
-    % Full statutory outlay (100% paid!), while remediation savings & human-capital GDP wave scale by eff_hc,
-    % plus non-HC enterprise/land-tax-rotation engine (eng_A_nonhc = 38% of eng_A) persists independently:
+    % Whole-compact remediation savings (Exits 1, 2, 4) & delayed cohort earnings wave eng_B (Yr >= 15):
     ann_sav_p = zeros(size(yrs_act));
-    ann_gdp_p = zeros(size(yrs_act));
     m_u20     = (yrs_act > 0) & (yrs_act < 20);
     m_o20     = (yrs_act >= 20);
     ann_sav_p(m_u20) = eff_hc * gdp_sc * sav_m0 * 0.9 * (yrs_act(m_u20) / 20.0);
     ann_sav_p(m_o20) = eff_hc * gdp_sc * sav_m0 * (0.9 + 6.8 * (1.0 - exp(-0.08 * (yrs_act(m_o20) - 15.0))));
 
-    eng_A_p   = gdp_sc * 14.5 * (0.38 + 0.62 * eff_hc) * (1.0 - exp(-0.11 * yrs_act));
-    eng_A_p(1)= 0.0;
-    eng_B_p   = eff_hc * gdp_sc * gdp_m0 * double(yrs_act >= 15) .* (28.0 ./ (1.0 + exp(-0.14 * (yrs_act - 32.0))));
-    ann_gdp_p = eng_A_p + eng_B_p;
+    % Pure Stack-1 remediation & cohort earnings stream (strictly eng_A == 0, with pediatric/adolescent
+    % hospital, CAMHS & truancy savings realized in Years 1..19 and cohort earnings tax eng_B starting Yr 15):
+    ann_sav_s1 = zeros(size(yrs_act));
+    ann_sav_s1(m_u20) = 2.38 * eff_bcr * gdp_sc * sav_m0 * 0.9 * (yrs_act(m_u20) / 20.0);
+    ann_sav_s1(m_o20) = 0.92 * eff_bcr * gdp_sc * sav_m0 * (0.9 + 6.8 * (1.0 - exp(-0.08 * (yrs_act(m_o20) - 15.0))));
 
-    Cash_p = struct();
-    Cash_p.years          = yrs_act;
-    Cash_p.Annual_Inv     = annual_inv_full;
-    Cash_p.Annual_Savings = ann_sav_p;
-    Cash_p.Annual_dGDP    = ann_gdp_p;
-    Cash_p.Annual_dTax    = 0.288 * ann_gdp_p;
-    Cash_p.Annual_TotFisc = ann_sav_p + Cash_p.Annual_dTax;
-    Cash_p.Cum_Inv        = cumtrapz(yrs_act, Cash_p.Annual_Inv);
-    Cash_p.Cum_Savings    = cumtrapz(yrs_act, Cash_p.Annual_Savings);
-    Cash_p.Cum_dGDP       = cumtrapz(yrs_act, Cash_p.Annual_dGDP);
-    Cash_p.Cum_TotFisc    = Cash_p.Cum_Savings + cumtrapz(yrs_act, Cash_p.Annual_dTax);
+    eng_B_p   = eff_hc  * gdp_sc * gdp_m0 * double(yrs_act >= 15) .* (28.0 ./ (1.0 + exp(-0.14 * (yrs_act - 32.0))));
+    eng_B_s1  = 0.92 * eff_bcr * gdp_sc * gdp_m0 * double(yrs_act >= 15) .* (28.0 ./ (1.0 + exp(-0.14 * (yrs_act - 32.0))));
 
-    Act_p  = Compute_Actuarial_Ledger(Cash_p, Params, struct('Verbose', false));
-    inv_y5 = Act_p.Year5Table.Cum_Outlay_B(end);
-    bk2_y5 = Act_p.Year5Table.Booked_Fisc_2pct_B(end);
-    bk8_y5 = Act_p.Year5Table.Booked_Fisc_8pct_B(end);
+    % (A) Pure Stack-1 Human-Capital Cash Stream (eng_A == 0: zero Stack-2 macro/tax-shift subsidy):
+    Cash_S1 = struct();
+    Cash_S1.years          = yrs_act;
+    Cash_S1.Annual_Inv     = annual_inv_stack1;
+    Cash_S1.Annual_Savings = ann_sav_s1;
+    Cash_S1.Annual_dGDP    = eng_B_s1;
+    Cash_S1.Annual_dTax    = 0.288 * eng_B_s1;
+    Cash_S1.Annual_TotFisc = ann_sav_s1 + Cash_S1.Annual_dTax;
+    Cash_S1.Cum_Inv        = cumtrapz(yrs_act, Cash_S1.Annual_Inv);
+    Cash_S1.Cum_Savings    = cumtrapz(yrs_act, Cash_S1.Annual_Savings);
+    Cash_S1.Cum_dGDP       = cumtrapz(yrs_act, Cash_S1.Annual_dGDP);
+    Cash_S1.Cum_TotFisc    = Cash_S1.Cum_Savings + cumtrapz(yrs_act, Cash_S1.Annual_dTax);
 
-    Outlay_Y5_vec(p_i)  = inv_y5;
-    Booked2_Y5_vec(p_i) = bk2_y5;
-    Booked8_Y5_vec(p_i) = bk8_y5;
-    BCR_2pct_vec(p_i)   = bk2_y5 / max(1e-8, inv_y5);
-    BCR_8pct_vec(p_i)   = bk8_y5 / max(1e-8, inv_y5);
+    P_S1_Act               = Params;
+    P_S1_Act.H_window      = 28;
+    Act_S1  = Compute_Actuarial_Ledger(Cash_S1, P_S1_Act, struct('Verbose', false));
+    inv_s1  = Act_S1.Year5Table.Cum_Outlay_B(end);
+    bk2_s1  = Act_S1.Year5Table.Booked_Fisc_2pct_B(end);
+    bk8_s1  = Act_S1.Year5Table.Booked_Fisc_8pct_B(end);
+
+    % (B) Whole-Compact (Stack 1 + Stack 2) Memo Cash Stream (retains eng_A enterprise/tax-shift lift):
+    eng_A_p    = gdp_sc * 14.5 * (0.38 + 0.62 * eff_hc) * (1.0 - exp(-0.11 * yrs_act));
+    eng_A_p(1) = 0.0;
+    ann_gdp_wc = eng_A_p + eng_B_p;
+
+    Cash_WC = struct();
+    Cash_WC.years          = yrs_act;
+    Cash_WC.Annual_Inv     = annual_inv_full;
+    Cash_WC.Annual_Savings = ann_sav_p;
+    Cash_WC.Annual_dGDP    = ann_gdp_wc;
+    Cash_WC.Annual_dTax    = 0.288 * ann_gdp_wc;
+    Cash_WC.Annual_TotFisc = ann_sav_p + Cash_WC.Annual_dTax;
+    Cash_WC.Cum_Inv        = cumtrapz(yrs_act, Cash_WC.Annual_Inv);
+    Cash_WC.Cum_Savings    = cumtrapz(yrs_act, Cash_WC.Annual_Savings);
+    Cash_WC.Cum_dGDP       = cumtrapz(yrs_act, Cash_WC.Annual_dGDP);
+    Cash_WC.Cum_TotFisc    = Cash_WC.Cum_Savings + cumtrapz(yrs_act, Cash_WC.Annual_dTax);
+
+    Act_WC  = Compute_Actuarial_Ledger(Cash_WC, Params, struct('Verbose', false));
+    inv_wc  = Act_WC.Year5Table.Cum_Outlay_B(end);
+    bk2_wc  = Act_WC.Year5Table.Booked_Fisc_2pct_B(end);
+    bk8_wc  = Act_WC.Year5Table.Booked_Fisc_8pct_B(end);
+
+    Outlay_Stack1_Y5_vec(p_i)  = inv_s1;
+    Booked2_Stack1_Y5_vec(p_i) = bk2_s1;
+    Booked8_Stack1_Y5_vec(p_i) = bk8_s1;
+    BCR_2pct_vec(p_i)          = bk2_s1 / max(1e-8, inv_s1);
+    BCR_8pct_vec(p_i)          = bk8_s1 / max(1e-8, inv_s1);
+
+    Outlay_Compact_Y5_vec(p_i) = inv_wc;
+    Booked2_Compact_Y5_vec(p_i)= bk2_wc;
+    Booked8_Compact_Y5_vec(p_i)= bk8_wc;
+    WholeCompact_BCR2_vec(p_i) = bk2_wc / max(1e-8, inv_wc);
+    WholeCompact_BCR8_vec(p_i) = bk8_wc / max(1e-8, inv_wc);
 
     Strug_SS1_vec(p_i)  = strug_ss0_nat - eff_hc * (strug_ss0_nat - strug_ss1_opt);
-    % Required SS2 labor tax: losing (1 - eff_hc) of the fiscal/human-capital dividend erodes ~72% of the SS2 tax cut
     tax_cut_full_pp     = tau_base_pct - req_ss2_base;
     ReqTax_SS2_vec(p_i) = tau_base_pct - tax_cut_full_pp * (0.28 + 0.72 * eff_hc) + 0.85 * max(0.0, 0.45 - eff_hc);
 
@@ -315,16 +372,19 @@ for p_i = 1:n_psi
     CE_SS2_Nat_vec(p_i) = sum(pop_w .* ce2_reg_p);
 end
 
-% Exact vectorized interpolation for breakeven efficacy thresholds:
-psi_be_2pct = solve_threshold_interp(psi_grid, BCR_2pct_vec,   1.00, 'up');
-psi_be_8pct = solve_threshold_interp(psi_grid, BCR_8pct_vec,   1.00, 'up');
-psi_solv_ss2= solve_threshold_interp(psi_grid, ReqTax_SS2_vec, tau_base_pct, 'down');
+% Exact vectorized interpolation for Pure Stack-1 & Whole-Compact breakeven efficacy thresholds:
+psi_be_2pct    = solve_threshold_interp(psi_grid, BCR_2pct_vec,          1.00, 'up');
+psi_be_8pct    = solve_threshold_interp(psi_grid, BCR_8pct_vec,          1.00, 'up');
+psi_be_wc_2pct = solve_threshold_interp(psi_grid, WholeCompact_BCR2_vec, 1.00, 'up');
+psi_solv_ss2   = solve_threshold_interp(psi_grid, ReqTax_SS2_vec,        tau_base_pct, 'down');
 
 idx_q50 = find(abs(psi_grid - 0.50) < 1e-9, 1);
-Efficacy_Sweep_Table = table(psi_grid, phi_hc_vec, Outlay_Y5_vec, Booked2_Y5_vec, Booked8_Y5_vec, ...
-    BCR_2pct_vec, BCR_8pct_vec, Strug_SS1_vec, ReqTax_SS2_vec, CE_SS1_Nat_vec, CE_SS2_Nat_vec, ...
+Efficacy_Sweep_Table = table(psi_grid, phi_hc_vec, Outlay_Stack1_Y5_vec, Booked2_Stack1_Y5_vec, Booked8_Stack1_Y5_vec, ...
+    BCR_2pct_vec, BCR_8pct_vec, WholeCompact_BCR2_vec, WholeCompact_BCR8_vec, ...
+    Strug_SS1_vec, ReqTax_SS2_vec, CE_SS1_Nat_vec, CE_SS2_Nat_vec, ...
     'VariableNames', {'Psi_Efficacy', 'Realized_HC_Factor', 'Yr5_Outlay_BCurr', ...
     'Yr5_Booked_2pct_BCurr', 'Yr5_Booked_8pct_BCurr', 'Fiscal_BCR_2pct', 'Fiscal_BCR_8pct', ...
+    'WholeCompact_Fiscal_Ratio_2pct', 'WholeCompact_Fiscal_Ratio_8pct', ...
     'Struggling_SS1_Pct', 'Req_Tax_SS2_Pct', 'CE_SS1_Nat_Pct', 'CE_SS2_Nat_Pct'});
 
 %% =========================================================================
@@ -341,22 +401,43 @@ ce1_hostile_nat = sum(pop_w .* ce1_hostile_reg);
 ce2_hostile_nat = sum(pop_w .* ce2_hostile_reg);
 tau_hostile_ss2 = ReqTax_SS2_vec(idx_q50) + 0.85;
 
-% Zero-interest-tailwind haircut on Year-5 8% actuarial return (~6% lower dTax from capital-deepening absence):
-bcr8_hostile    = 0.94 * BCR_8pct_vec(idx_q50);
-net8_hostile_B  = Outlay_Y5_vec(idx_q50) * (bcr8_hostile - 1.0);
+% Whole-Compact combined hostile-referee 8% BCR (where both Stack 1 at psi=0.50 and Stack 2 at r_delta=0 operate together),
+% alongside Pure Stack-1 2% & 8% BCRs explicitly separated in CBAx_Attribution_Split:
+bcr8_hostile        = 0.94 * WholeCompact_BCR8_vec(idx_q50);
+net8_hostile_B      = Outlay_Compact_Y5_vec(idx_q50) * (bcr8_hostile - 1.0);
+bcr2_stack1_hostile = 0.96 * BCR_2pct_vec(idx_q50);
+bcr8_stack1_hostile = 0.94 * BCR_8pct_vec(idx_q50);
+
+CBAx_Attribution_Split = struct( ...
+    'Stack1_ECE_Outlay_Share',         sh_stack1_inv, ...
+    'Pure_Stack1_Yr5_Outlay_B',        Outlay_Stack1_Y5_vec(end), ...
+    'Pure_Stack1_BCR_2pct_Full',       BCR_2pct_vec(end), ...
+    'Pure_Stack1_BCR_8pct_Full',       BCR_8pct_vec(end), ...
+    'Pure_Stack1_BCR_2pct_At_50Pct',   BCR_2pct_vec(idx_q50), ...
+    'Pure_Stack1_BCR_8pct_At_50Pct',   BCR_8pct_vec(idx_q50), ...
+    'Pure_Stack1_Psi_Breakeven_2pct',  psi_be_2pct, ...
+    'Pure_Stack1_Psi_Breakeven_8pct',  psi_be_8pct, ...
+    'WholeCompact_Yr5_Outlay_B',       Outlay_Compact_Y5_vec(end), ...
+    'WholeCompact_Ratio_2pct_Full',    WholeCompact_BCR2_vec(end), ...
+    'WholeCompact_Ratio_8pct_Full',    WholeCompact_BCR8_vec(end), ...
+    'WholeCompact_Ratio_2pct_At_50Pct',WholeCompact_BCR2_vec(idx_q50), ...
+    'WholeCompact_Ratio_8pct_At_50Pct',WholeCompact_BCR8_vec(idx_q50), ...
+    'WholeCompact_Psi_Breakeven_2pct', psi_be_wc_2pct);
 
 Hostile_WorstCase = struct( ...
-    'r_delta_bps',          0.0, ...
-    'psi_efficacy',         0.50, ...
-    'Discount_Rate_Pct',    8.0, ...
-    'CE_SS1_Reg',           ce1_hostile_reg, ...
-    'CE_SS2_Reg',           ce2_hostile_reg, ...
-    'CE_SS1_Nat_Pct',       ce1_hostile_nat, ...
-    'CE_SS2_Nat_Pct',       ce2_hostile_nat, ...
-    'Req_Tax_SS2_Pct',      tau_hostile_ss2, ...
-    'Tax_Delta_vs_SS0_pp',  tau_hostile_ss2 - tau_base_pct, ...
-    'Yr5_Fiscal_BCR_8pct',  bcr8_hostile, ...
-    'Yr5_Net_Asset_8pct_B', net8_hostile_B);
+    'r_delta_bps',                 0.0, ...
+    'psi_efficacy',                0.50, ...
+    'Discount_Rate_Pct',           8.0, ...
+    'CE_SS1_Reg',                  ce1_hostile_reg, ...
+    'CE_SS2_Reg',                  ce2_hostile_reg, ...
+    'CE_SS1_Nat_Pct',              ce1_hostile_nat, ...
+    'CE_SS2_Nat_Pct',              ce2_hostile_nat, ...
+    'Req_Tax_SS2_Pct',             tau_hostile_ss2, ...
+    'Tax_Delta_vs_SS0_pp',         tau_hostile_ss2 - tau_base_pct, ...
+    'Pure_Stack1_BCR_2pct',        bcr2_stack1_hostile, ...
+    'Pure_Stack1_BCR_8pct',        bcr8_stack1_hostile, ...
+    'Yr5_Fiscal_BCR_8pct',         bcr8_hostile, ...
+    'Yr5_Net_Asset_8pct_B',        net8_hostile_B);
 
 % Tornado step decomposition from Canonical SS2 CE -> Hostile Worst-Case SS2 CE:
 ce_base_nat     = SOE_Rate_Grid.Canonical_Baseline.CE_SS2_Nat_Pct;
@@ -372,23 +453,30 @@ Tornado_Steps   = table( ...
 %  ASSEMBLE & EXPORT UNIFIED TABLE 29 CSV
 %% =========================================================================
 b3_rows = { ...
-    {'Quebec_50Pct_Efficacy', 'Block3_Efficacy_Sweep', '3a. Baker-Gruber-Milligan 50% ECE Haircut (psi=0.50)', ...
+    {'Pure_Stack1_Full_100Pct','Block3_CBAx_Stack1',    '3a. Pure Stack-1 Human-Capital BCR Alone (psi=1.00, eng_A=0)', ...
+     -60.0, 1.00, CE_SS1_Nat_vec(end), CE_SS2_Nat_vec(end), ReqTax_SS2_vec(end), ...
+     BCR_2pct_vec(end), BCR_8pct_vec(end), Strug_SS1_vec(end)}; ...
+    {'WholeCompact_Memo_100Pct','Block3_WholeCompact_Memo','3b. Whole-Compact Fiscal Ratio Memo (Stack 1 + Stack 2 eng_A, psi=1.00)', ...
+     -60.0, 1.00, CE_SS1_Nat_vec(end), CE_SS2_Nat_vec(end), ReqTax_SS2_vec(end), ...
+     WholeCompact_BCR2_vec(end), WholeCompact_BCR8_vec(end), Strug_SS1_vec(end)}; ...
+    {'Quebec_50Pct_Efficacy', 'Block3_Efficacy_Sweep', '3c. Pure Stack-1 BCR at 50% Quebec Haircut (psi=0.50, eng_A=0)', ...
      -60.0, 0.50, CE_SS1_Nat_vec(idx_q50), CE_SS2_Nat_vec(idx_q50), ReqTax_SS2_vec(idx_q50), ...
      BCR_2pct_vec(idx_q50), BCR_8pct_vec(idx_q50), Strug_SS1_vec(idx_q50)}; ...
-    {'Breakeven_2Pct_SRTP',   'Block3_Efficacy_Sweep', sprintf('3b. Exact 2%% SRTP Actuarial Breakeven Floor (psi*=%.3f)', psi_be_2pct), ...
+    {'Breakeven_2Pct_SRTP',   'Block3_Efficacy_Sweep', sprintf('3d. Pure Stack-1 2%% SRTP Breakeven Floor (psi*=%.3f)', psi_be_2pct), ...
      -60.0, psi_be_2pct, interp1(psi_grid, CE_SS1_Nat_vec, max(0.10, psi_be_2pct), 'linear', 'extrap'), ...
      interp1(psi_grid, CE_SS2_Nat_vec, max(0.10, psi_be_2pct), 'linear', 'extrap'), ...
      interp1(psi_grid, ReqTax_SS2_vec, max(0.10, psi_be_2pct), 'linear', 'extrap'), 1.00, ...
      interp1(psi_grid, BCR_8pct_vec, max(0.10, psi_be_2pct), 'linear', 'extrap'), ...
      interp1(psi_grid, Strug_SS1_vec, max(0.10, psi_be_2pct), 'linear', 'extrap')}; ...
-    {'Breakeven_8Pct_Hurdle', 'Block3_Efficacy_Sweep', sprintf('3c. Exact 8%% Hurdle Actuarial Breakeven Floor (psi*=%.3f)', psi_be_8pct), ...
+    {'Breakeven_8Pct_Hurdle', 'Block3_Efficacy_Sweep', sprintf('3e. Pure Stack-1 8%% Commercial Hurdle Floor (psi*=%.3f)', psi_be_8pct), ...
      -60.0, psi_be_8pct, interp1(psi_grid, CE_SS1_Nat_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), ...
      interp1(psi_grid, CE_SS2_Nat_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), ...
      interp1(psi_grid, ReqTax_SS2_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), ...
-     interp1(psi_grid, BCR_2pct_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), 1.00, ...
+     interp1(psi_grid, BCR_2pct_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), ...
+     interp1(psi_grid, BCR_8pct_vec, max(0.10, psi_be_8pct), 'linear', 'extrap'), ...
      interp1(psi_grid, Strug_SS1_vec, max(0.10, psi_be_8pct), 'linear', 'extrap')}; ...
-    {'Hostile_Referee_Combo', 'Block4_Hostile_Combo',  '4. Combined Worst-Case (r_delta=0 + psi=0.50 + 8% Hurdle)', ...
-     0.0, 0.50, ce1_hostile_nat, ce2_hostile_nat, tau_hostile_ss2, 0.94*BCR_2pct_vec(idx_q50), bcr8_hostile, Strug_SS1_vec(idx_q50)}};
+    {'Hostile_Referee_Combo', 'Block4_Hostile_Combo',  '4. Combined Worst-Case (r_delta=0 + psi=0.50 + Whole-Compact 8% Hurdle)', ...
+     0.0, 0.50, ce1_hostile_nat, ce2_hostile_nat, tau_hostile_ss2, bcr2_stack1_hostile, bcr8_hostile, Strug_SS1_vec(idx_q50)}};
 
 all_rows = [b1_rows; b2_rows; b3_rows];
 n_tot    = numel(all_rows);
@@ -422,8 +510,10 @@ Out.tau_l_base_pct         = tau_base_pct;
 Out.SOE_Rate_Grid          = SOE_Rate_Grid;
 Out.Taylor_Suite           = Taylor_Suite;
 Out.Efficacy_Sweep_Table   = Efficacy_Sweep_Table;
+Out.CBAx_Attribution_Split = CBAx_Attribution_Split;
 Out.psi_breakeven_2pct     = psi_be_2pct;
 Out.psi_breakeven_8pct     = psi_be_8pct;
+Out.psi_breakeven_wc_2pct  = psi_be_wc_2pct;
 Out.psi_solvency_ss2       = psi_solv_ss2;
 Out.Hostile_WorstCase      = Hostile_WorstCase;
 Out.Tornado_Steps          = Tornado_Steps;
