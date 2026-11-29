@@ -46,6 +46,14 @@ Fiscal_Baseline:
   Joiner_Passport_Label: "NZD 500/yr"
 
 Infrastructure_Baseline:
+  Public_Capital_Stock_PctGDP: 91.4
+  Deferred_Maint_Share: 0.60
+  Hist_Infra_Spend_PctGDP: 5.8
+  Sustainable_Envelope_Max_PctGDP: 7.0
+  Unconstrained_WishList_PctGDP: 9.6
+  Delivery_Efficiency_Base: 0.72
+  Delivery_Efficiency_Reform: 0.95
+  eta_G_pub_capital: 0.10
   Renewal_Backlog_Pct: 60.0
   Asset_Book_PctGDP: 11.6279
   Grid_Governance_Model: "Crown_Gentailer_ThreeWaters_Trunks"

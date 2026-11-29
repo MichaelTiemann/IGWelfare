@@ -135,10 +135,18 @@ Params.Actuarial_Framework_Label = DataSpec.Fiscal_Baseline.Actuarial_Framework_
 Params.Joiner_Passport_Label     = DataSpec.Fiscal_Baseline.Joiner_Passport_Label;
 if isfield(DataSpec, 'Infrastructure_Baseline') && isstruct(DataSpec.Infrastructure_Baseline)
     ib = DataSpec.Infrastructure_Baseline;
-    if isfield(ib, 'Renewal_Backlog_Pct'),   Params.Infra_Renewal_Backlog_Pct = ib.Renewal_Backlog_Pct;   end
-    if isfield(ib, 'Asset_Book_PctGDP'),     Params.Infra_Asset_Book_PctGDP   = ib.Asset_Book_PctGDP;     end
-    if isfield(ib, 'Grid_Governance_Model'), Params.Infra_Governance_Model    = ib.Grid_Governance_Model; end
-    if isfield(ib, 'Backlog_Source_Label'),  Params.Infra_Backlog_Source      = ib.Backlog_Source_Label;  end
+    if isfield(ib, 'Renewal_Backlog_Pct'),             Params.Infra_Renewal_Backlog_Pct     = ib.Renewal_Backlog_Pct;             end
+    if isfield(ib, 'Asset_Book_PctGDP'),               Params.Infra_Asset_Book_PctGDP       = ib.Asset_Book_PctGDP;               end
+    if isfield(ib, 'Grid_Governance_Model'),           Params.Infra_Governance_Model        = ib.Grid_Governance_Model;           end
+    if isfield(ib, 'Backlog_Source_Label'),            Params.Infra_Backlog_Source          = ib.Backlog_Source_Label;            end
+    if isfield(ib, 'Public_Capital_Stock_PctGDP'),     Params.Public_Capital_Stock_PctGDP   = ib.Public_Capital_Stock_PctGDP;     end
+    if isfield(ib, 'Deferred_Maint_Share'),            Params.Deferred_Maint_Share          = ib.Deferred_Maint_Share;            end
+    if isfield(ib, 'Hist_Infra_Spend_PctGDP'),         Params.Hist_Infra_Spend_PctGDP       = ib.Hist_Infra_Spend_PctGDP;         end
+    if isfield(ib, 'Sustainable_Envelope_Max_PctGDP'), Params.Sustainable_Envelope_PctGDP   = ib.Sustainable_Envelope_Max_PctGDP; end
+    if isfield(ib, 'Unconstrained_WishList_PctGDP'),   Params.Unconstrained_WishList_PctGDP = ib.Unconstrained_WishList_PctGDP;   end
+    if isfield(ib, 'Delivery_Efficiency_Base'),        Params.Delivery_Efficiency_Base      = ib.Delivery_Efficiency_Base;        end
+    if isfield(ib, 'Delivery_Efficiency_Reform'),      Params.Delivery_Efficiency_Reform    = ib.Delivery_Efficiency_Reform;      end
+    if isfield(ib, 'eta_G_pub_capital'),               Params.eta_G_pub_capital             = ib.eta_G_pub_capital;               end
 end
 
 % Flat empirical vectors for firm grids, SMM targets, & transition paths (avoids nested non-PType structs!)
