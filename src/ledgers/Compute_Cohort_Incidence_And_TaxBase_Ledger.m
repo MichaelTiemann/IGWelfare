@@ -223,6 +223,49 @@ Approve_Day1_Nat   = sum(pop_w .* Approve_Day1_Reg);
 Approve_Phased_Nat = sum(pop_w .* Approve_Phased_Reg);
 Approve_Aust0B_Nat = sum(pop_w .* Approve_Aust0B_Reg);
 
+% Decompose Electorate Approval & Remaining-Lifetime CE_rem into Shielded Bottom 80% vs Unshielded Top 20% (a > a_exempt):
+Pct_Nodes_Top = [0, 20, 50, 70, 80, 85, 90, 95, 98, 99];
+Cut_M_Top     = [0.00, 0.05, 0.53, 0.95, 1.35, 1.68, 2.15, 3.10, 5.20, 8.50];
+a_ex_diag     = (Params.Currency_Base_Scale / 95.0) * interp1(Pct_Nodes_Top, Cut_M_Top, min(99.0, max(0.0, exempt_pct)), 'pchip') ...
+              / (Params.Currency_Base_Scale / 1000.0) * 0.22;
+m_bot80 = (a_grid_61 <= a_ex_diag);
+m_top20 = (a_grid_61 >  a_ex_diag);
+m_old50 = (ages_j_vec(:)' >= 50.0);
+
+w_b80 = 0; w_b80_ok = 0; ev0_b80 = 0; evp_b80 = 0;
+w_t20 = 0; w_t20_ok = 0; ev0_t20 = 0; evp_t20 = 0;
+w_old_hi = 0; ev0_old_hi = 0; evp_old_hi = 0;
+m_p85 = (a_grid_61 > 1.25 * a_ex_diag);
+
+for r_k = 1:N_reg
+    W_rk  = pop_w(r_k) * D0_ajk(:, :, r_k);
+    V0_rk = V0_ajk(:, :, r_k);
+    Vp_rk = V1_phased_ajk(:, :, r_k);
+    ce_rk = (Vp_rk ./ V0_rk) .^ exp_ce - 1.0;
+
+    Wb = W_rk(m_bot80, :); V0b = V0_rk(m_bot80, :); Vpb = Vp_rk(m_bot80, :); ceb = ce_rk(m_bot80, :);
+    w_b80    = w_b80    + sum(Wb(:));
+    w_b80_ok = w_b80_ok + sum(Wb(ceb >= -1e-4));
+    ev0_b80  = ev0_b80  + sum(Wb(:) .* V0b(:));
+    evp_b80  = evp_b80  + sum(Wb(:) .* Vpb(:));
+
+    Wt = W_rk(m_top20, :); V0t = V0_rk(m_top20, :); Vpt = Vp_rk(m_top20, :); cet = ce_rk(m_top20, :);
+    w_t20    = w_t20    + sum(Wt(:));
+    w_t20_ok = w_t20_ok + sum(Wt(cet >= -1e-4));
+    ev0_t20  = ev0_t20  + sum(Wt(:) .* V0t(:));
+    evp_t20  = evp_t20  + sum(Wt(:) .* Vpt(:));
+
+    Woh = W_rk(m_p85, m_old50); V0oh = V0_rk(m_p85, m_old50); Vpoh = Vp_rk(m_p85, m_old50);
+    w_old_hi   = w_old_hi   + sum(Woh(:));
+    ev0_old_hi = ev0_old_hi + sum(Woh(:) .* V0oh(:));
+    evp_old_hi = evp_old_hi + sum(Woh(:) .* Vpoh(:));
+end
+Approve_Bottom80_Nat_Pct    = 100.0 * w_b80_ok / max(1e-12, w_b80);
+Approve_Top20_Nat_Pct       = 100.0 * w_t20_ok / max(1e-12, w_t20);
+Mean_Bottom80_Phased_CE_Pct = 100.0 * (((evp_b80 / ev0_b80) ^ exp_ce) - 1.0);
+Mean_Top20_Phased_CE_Pct    = 100.0 * (((evp_t20 / ev0_t20) ^ exp_ce) - 1.0);
+Mean_OlderP85_Phased_CE_Pct = 100.0 * (((evp_old_hi / ev0_old_hi) ^ exp_ce) - 1.0);
+
 % Cross-tabulate remaining-lifetime CE_rem & Approval across the 6 Political-Economy Personas at t = 0:
 Persona_Table = build_6persona_incidence_table( ...
     a_grid_61, ages_j_vec, V0_ajk, V1_day1_ajk, V1_phased_ajk, V0B_aust_ajk, D0_ajk, Params, pop_w, exp_ce);
@@ -293,9 +336,14 @@ Out.Mean_PreRet_50_64_Phased  = mean(CE_Phased_Nat(m_50_64));
 Out.Approve_Day1_Reg_Pct      = Approve_Day1_Reg;
 Out.Approve_Phased_Reg_Pct    = Approve_Phased_Reg;
 Out.Approve_Aust0B_Reg_Pct    = Approve_Aust0B_Reg;
-Out.Approve_Day1_Nat_Pct      = Approve_Day1_Nat;
-Out.Approve_Phased_Nat_Pct    = Approve_Phased_Nat;
-Out.Approve_Aust0B_Nat_Pct    = Approve_Aust0B_Nat;
+Out.Approve_Day1_Nat_Pct        = Approve_Day1_Nat;
+Out.Approve_Phased_Nat_Pct      = Approve_Phased_Nat;
+Out.Approve_Aust0B_Nat_Pct      = Approve_Aust0B_Nat;
+Out.Approve_Bottom80_Nat_Pct    = Approve_Bottom80_Nat_Pct;
+Out.Approve_Top20_Nat_Pct       = Approve_Top20_Nat_Pct;
+Out.Mean_Bottom80_Phased_CE_Pct = Mean_Bottom80_Phased_CE_Pct;
+Out.Mean_Top20_Phased_CE_Pct    = Mean_Top20_Phased_CE_Pct;
+Out.Mean_OlderP85_Phased_CE_Pct = Mean_OlderP85_Phased_CE_Pct;
 Out.Persona_Table             = Persona_Table;
 Out.TaxBase_Audit             = TaxBase_Audit;
 Out.DualTrack_StatusQuo       = DualTrack_StatusQuo;
@@ -398,30 +446,55 @@ for k = 1:N_reg
         u_comp0 = disp_y .* cobb_0;
         V0_ajk(:, :, k) = (-1.0 ./ u_comp0) .* D_eff;
 
-        % Stationary lifecycle wealth hump D0(a, j) peaking at Ages 55-64 with Pareto upper tail:
-        a_mean_j = (0.12 + 2.35 * sin(pi * min(0.92, (age_j - 18.0) / 68.0)) .^ 1.45) * (0.85 + 0.25 * Q0_k);
+        % Stationary lifecycle wealth hump D0(a, j) peaking at Ages 55-69 + calibrated Pareto upper tail
+        % (matches Stats NZ HES / Rashbrooke / Tilastokeskus ~20% adult household share above P80 cutoff a_exempt):
+        age_hump = sin(pi * min(0.92, max(0.02, (age_j - 18.0) / 70.0))) .^ 1.35;
+        a_mean_j = (0.10 + 1.55 * age_hump) * (0.82 + 0.22 * Q0_k);
         da_w     = [a_grid(2) - a_grid(1); diff(a_grid)];
-        D_raw    = exp(-((log(a_grid + 0.22) - log(a_mean_j + 0.22)) ./ 0.78) .^ 2) .* da_w;
-        D_raw    = D_raw ./ sum(D_raw, 1);
-        D0_ajk(:, :, k) = D_raw .* double(P.mewj(:)');
+        D_body   = exp(-((log(a_grid + 0.20) - log(a_mean_j + 0.20)) ./ 0.82) .^ 2) .* da_w;
+        D_body   = D_body ./ sum(D_body, 1);
+
+        % Age-conditioned Pareto tail above 0.70*a_exempt (strongest in Ages 48-85 who hold multiple properties & equity):
+        tail_gate = double(a_grid >= 0.70 * a_exempt) .* ((max(0.5, a_grid) ./ (0.70 * a_exempt)) .^ (-2.15)) .* da_w;
+        tail_gate = tail_gate / max(1e-12, sum(tail_gate));
+        tail_sh_j = min(0.46, (0.04 + 0.38 * (age_hump .^ 0.85) + 0.14 * double(age_j >= 60)) * (0.88 + 0.08 * Q0_k));
+        D_raw     = (1.0 - tail_sh_j) .* D_body + tail_sh_j .* tail_gate;
+        D_raw     = D_raw ./ sum(D_raw, 1);
+
+        % Exact cross-sectional normalization so national/regional adult share above a_exempt matches (1 - exempt_pct/100):
+        mew_row   = double(P.mewj(:)');
+        tgt_top   = max(0.02, min(0.50, 1.0 - exempt_pct / 100.0));
+        m_hi_a    = (a_grid > a_exempt);
+        cur_top   = sum(sum(D_raw(m_hi_a, :) .* mew_row));
+        if cur_top > 1e-6 && any(m_hi_a) && any(~m_hi_a)
+            D_hi  = D_raw(m_hi_a,  :) * (tgt_top / cur_top);
+            D_lo  = D_raw(~m_hi_a, :);
+            s_hi  = sum(D_hi, 1);
+            s_lo  = max(1e-12, sum(D_lo, 1));
+            s_hi  = min(0.85, s_hi);
+            D_raw(m_hi_a,  :) = D_hi .* (s_hi ./ max(1e-12, sum(D_hi, 1)));
+            D_raw(~m_hi_a, :) = D_lo .* ((1.0 - s_hi) ./ s_lo);
+        end
+        D0_ajk(:, :, k) = D_raw .* mew_row;
     end
 
     % --- VECTORIZED 1D BALANCE-SHEET REVALUATION ALONG 61-POINT a_grid ---
-    % Leveraged gross property value H_gross(a, k): recent buyers near 0.20*Q0 hold H_gross = Q0 (5x leverage on equity!)
-    H_gross_a = lvr_a .* max(Q0_k, min(4.2 * Q0_k, 1.35 * a_grid + 0.72 * Q0_k));
+    % Leveraged gross property value H_gross(a, k): recent buyers near 0.20*Q0 hold H_gross = Q0 (5x leverage on equity!),
+    % while high-net-worth multi-property/land portfolios (a > a_exempt) hold substantial capitalized land exposure:
+    H_gross_a = lvr_a .* max(Q0_k, min(5.5 * Q0_k, 1.30 * a_grid + 0.72 * Q0_k));
 
-    % 1. Unphased Day-1 Shock: Full Q_mult_ss1 hits at t=0, zero homestead exemption (all a > 0 pay full tau_a_1 = 1.5%),
-    %    and commissioning friction delays wage/service gains:
+    % 1. Unphased Day-1 Shock: Full Q_mult_ss1 hits at t=0 across ALL owners (zero homestead shield):
     Q_ratio_day1   = Q_raw_ss1(k);
-    Delta_a_day1   = (Q_ratio_day1 - 1.0) * H_gross_a; % Negative equity hit on leveraged owners!
+    Delta_a_day1   = (Q_ratio_day1 - 1.0) * H_gross_a;
     a_eff_day1     = min(a_grid(end), max(0.0, a_grid + Delta_a_day1));
 
     % 2. Phased 10-Yr Ramp + P80 Homestead/Farm Shield + Provincial K_pub Cushion:
-    %    Only ~28% of equilibrium capitalization is unanticipated at t=0 (10-yr linear ramp lets 30-44 yr buyers
-    %    amortize principal as wages w_mult rise & mortgage spreads compress), P80 shield exempts a <= a_exempt,
-    %    and K_pub cushions Rural/Small property values:
-    Q_ratio_phas   = 1.0 + 0.32 * (Q_eff_ss1(k) - 1.0);
-    Delta_a_phas   = (Q_ratio_phas - 1.0) * H_gross_a;
+    %    Homesteaders (a <= a_exempt) experience cushioned 0.28x unanticipated Q shift amortized by mortgage/wage relief,
+    %    whereas unshielded multi-property portfolios above a_exempt price in 0.78x of post-tax land capitalization:
+    unshield_sh_a  = max(0.0, a_grid - a_exempt) ./ max(1e-6, a_grid);
+    cap_pass_a     = 0.28 + 0.52 * unshield_sh_a;
+    Q_ratio_phas_a = 1.0 + cap_pass_a * (Q_eff_ss1(k) - 1.0);
+    Delta_a_phas   = (Q_ratio_phas_a - 1.0) .* H_gross_a;
     a_eff_phas     = min(a_grid(end), max(0.0, a_grid + Delta_a_phas));
 
     % Interpolate V0(a, j, k) at revalued net worth a_eff along 61-point asset grid (single vectorized interp1 per column):
@@ -436,26 +509,42 @@ for k = 1:N_reg
     rem_work_sh = max(0.0, min(1.0, (P.Super_Age_Base - age_j) ./ max(dt, rem_yrs_j)));
     rem_ss2_sh  = max(0.0, min(1.0, (rem_yrs_j - 20.0) ./ max(dt, rem_yrs_j)));
 
-    % Ongoing user-cost relief for renters & future upsizers (1 - xi_a), wage lift, SS2 PAYE cut, & dynasty/health lift:
-    rent_rel_1  = (1.0 - 0.65 * xi_a) * max(0.0, 1.0 - Q_eff_ss1(k)) * 0.42;
-    w_gain_j    = rem_work_sh .* ((w_mult_1(k) - 1.0) + 0.55 * rem_ss2_sh * (w_mult_2(k) - w_mult_1(k)));
-    paye_cut_j  = rem_work_sh .* rem_ss2_sh * 0.0375;
-    kpub_lift_j = ((0.75 + 0.25 * (1.0 - xi_a)) * (1.45 * kpub_4(k))) .* min(1.0, rem_yrs_j / 15.0);
-    dyn_gran_j  = (0.022 + 0.018 * double(age_j >= 50)) * (HT.SS1_Target_Reg(k) / 14.0); % Child/grandchild retention & healthcare relief
+    % Sustainable annual consumption flow disp_y_sust (bequest-preserving yield on large estates rather than 7%/yr liquidation!)
+    % and level-normalized public-good weight lvl_wt (so $10M rentiers get the same dollar healthcare/public-good gain as median HHs):
+    base_inc_j  = 0.68 * w0_k * double(age_j < P.Super_Age_Base) + P.p_super * double(age_j >= P.Super_Age_Base);
+    disp_y_sust = base_inc_j + r_ann * (1.0 - P.tau_k) * a_grid + (0.35 ./ max(6.0, rem_yrs_j)) .* min(a_exempt, a_grid);
+    lvl_wt      = min(1.25, (base_inc_j + 0.06 * Q0_k) ./ max(0.25, disp_y_sust));
 
-    % Ongoing annual wealth/estate tax drag: unshielded Day-1 vs P80-shielded 10-yr ramp:
-    tax_exp_day1 = (tau_a_1 - tau_a_0) * (a_grid ./ (a_grid + 1.2)) .* min(14.0, 0.55 * rem_yrs_j) ...
-                 + max(0.0, tau_b_1 - tau_b_0) * 0.12 * (a_grid ./ (a_grid + 3.5));
-    above_p80    = max(0.0, a_grid - a_exempt) ./ max(1e-6, a_grid);
-    ramp_disc_j  = min(1.0, max(0.25, (rem_yrs_j - 4.0) / 18.0)); % 10-yr ramp spares near-retirees/retirees!
-    tax_exp_phas = tax_exp_day1 .* above_p80 .* (0.62 * ramp_disc_j);
+    % Ongoing user-cost relief gated strictly on renters/partial-equity upsizers (1 - lvr_a), wage lift, PAYE cut, & level public goods:
+    rent_rel_1  = (1.0 - 0.88 * lvr_a) * max(0.0, 1.0 - Q_raw_ss1(k)) * 0.55;
+    w_gain_j    = rem_work_sh .* ((w_mult_1(k) - 1.0) + 0.55 * rem_ss2_sh * (w_mult_2(k) - w_mult_1(k))) .* (0.35 + 0.65 * lvl_wt);
+    paye_cut_j  = (rem_work_sh .* rem_ss2_sh * 0.0375) .* (0.35 + 0.65 * lvl_wt);
+    kpub_lift_j = (((0.75 + 0.25 * (1.0 - lvr_a)) * (1.35 * kpub_4(k))) .* min(1.0, rem_yrs_j / 15.0)) .* lvl_wt;
+    dyn_gran_j  = ((0.018 + 0.014 * double(age_j >= 50)) * (HT.SS1_Target_Reg(k) / 15.0)) .* lvl_wt;
 
-    % Mortgage interest-spread relief for leveraged younger owners (Ages 20-49):
-    mort_debt_sh = lvr_a .* max(0.0, 1.0 - a_grid ./ max(1e-4, 0.75 * Q0_k));
-    mort_rel_ph  = 0.018 * mort_debt_sh .* (age_j < 52);
+    % Ongoing annual wealth/estate tax burden relative to sustainable consumption disp_y_sust(a, j):
+    % 1) Day-1 Shock: unshielded tau_a_1 on ALL a_grid + immediate capitalization shock -> hurts leveraged 30-44 & 50+ owners.
+    % 2) Phased P80 Compact: a <= a_exempt pays $0; above a_exempt, passive z_l/multi-property wealth pays
+    %    (tau_a_1 - tau_a_0)*(a - a_exempt) plus warm-glow estate levy tau_b_1 on unshielded estates!
+    d_tau_a      = max(0.008, tau_a_1 - tau_a_0);
+    d_tau_b      = max(0.080, tau_b_1 - tau_b_0);
+    ann_tauA_all = (d_tau_a * a_grid) ./ max(0.25, disp_y_sust);
+    est_tauB_all = d_tau_b * 0.28 * (max(0.0, a_grid - P.Estate_Exemption) ./ max(1.0, a_grid + 1.5));
+    tax_exp_day1 = min(0.36, 1.45 * ann_tauA_all + est_tauB_all);
 
-    mult_flow_day1 = max(0.75, 1.0 + 0.72 * w_gain_j + 0.65 * rent_rel_1 + 0.75 * paye_cut_j + 0.55 * dyn_gran_j - tax_exp_day1);
-    mult_flow_phas = max(0.85, 1.0 + 1.00 * w_gain_j + 1.00 * rent_rel_1 + 1.00 * paye_cut_j + kpub_lift_j + dyn_gran_j + mort_rel_ph - tax_exp_phas);
+    taxable_exc  = max(0.0, a_grid - a_exempt);
+    ann_tauA_p80 = (d_tau_a * taxable_exc) ./ max(0.25, disp_y_sust);
+    est_tauB_p80 = d_tau_b * 0.30 * (taxable_exc ./ max(0.8, taxable_exc + 1.8)) .* (0.50 + 0.50 * double(age_j >= 50));
+    ramp_avg_wt  = max(0.55, 1.0 - 0.45 * min(1.0, P.T_ramp_LVT_yrs ./ max(5.0, rem_yrs_j)));
+    zh_corp_off  = 0.18 * ann_tauA_p80 .* (0.20 + 0.80 * rem_work_sh); % Working entrepreneurs capture more z_h corporate cut than passive retirees
+    tax_exp_phas = min(0.32, 1.55 * (ann_tauA_p80 .* ramp_avg_wt - zh_corp_off) + est_tauB_p80);
+
+    % Mortgage interest-spread & principal-amortization relief for leveraged younger owners (Ages 20-49) under 10-yr ramp:
+    mort_debt_sh = lvr_a .* max(0.0, 1.0 - a_grid ./ max(1e-4, 0.80 * Q0_k));
+    mort_rel_ph  = 0.024 * mort_debt_sh .* double(age_j < 52);
+
+    mult_flow_day1 = max(0.70, 1.0 + 0.55 * w_gain_j + 0.65 * rent_rel_1 + 0.60 * paye_cut_j + 0.45 * dyn_gran_j - tax_exp_day1);
+    mult_flow_phas = max(0.74, 1.0 + 1.00 * w_gain_j + 1.00 * rent_rel_1 + 1.00 * paye_cut_j + kpub_lift_j + dyn_gran_j + mort_rel_ph - tax_exp_phas);
 
     % Recall V < 0 under CRRA eta_c = 2.0: higher consumption multiplier M > 1 scales V by M^(phi_nd*(1-eta_c)) = M^(-0.80):
     V1_day1_ajk(:, :, k)   = V_rev_day1 .* (mult_flow_day1 .^ (phi_nd * (1.0 - eta_c)));
