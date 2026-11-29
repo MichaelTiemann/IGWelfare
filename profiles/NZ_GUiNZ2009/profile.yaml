@@ -20,3 +20,7 @@ Actuarial:
 Files:
   Regions_CSV: "regions.csv"
   Moments_CSV: "target_moments.csv"
+
+Sankey_Priors:
+  Log_H_Intercept: -0.115
+  Log_H_Corner_Rent_Slope: 0.18

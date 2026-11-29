@@ -1,10 +1,15 @@
-function T_Fiscal = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, Phase_Codes)
+function T_Fiscal = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, Phase_Codes, DS_in)
 %% BUILD_CUSTOM_TABLE14_FISCAL_CSV
-% Builds the 29-Node, 6-Gate Monetary & 4-Lane Fiscal Decomposition Table (Solution 1):
-%   - Gates 1..4 (Nodes 1..16): Childhood & Age-20 Launch
-%   - Gate 5 (Nodes 17..21):    Prime Career & Enterprise Sorting (Adversity, Core, z_l Rent, z_h Builder, Abroad)
-%   - Gate 6 (Nodes 22..29):    Annualized Adult Fiscal Ledger (Exits 1, 2, 4, Infra/Super, GST/Cap/Estate, PAYE, Exit 3, Abroad)
-N_p = numel(Phase_Ledgers);
+% Builds the 29-Node, 6-Gate Monetary & 4-Lane Fiscal Decomposition Table (Solution 1).
+% Preserves 0-ULP byte-identical column and row names on NZ_Dunedin1972 / NZ_GUiNZ2009
+% while localizing currency tags (kEUR) and institutional labels on non-NZ profiles.
+if nargin < 3 || isempty(DS_in)
+    SP = Resolve_Sankey_Priors('NZ_Dunedin1972');
+else
+    SP = Resolve_Sankey_Priors(DS_in);
+end
+k_tag = SP.kCurr;
+N_p   = numel(Phase_Ledgers);
 
 Gate_Labels = { ...
     'Gate1_J1_Birth_Age0';           'Gate1_J1_Birth_Age0';           'Gate1_J1_Birth_Age0';           'Gate1_J1_Birth_Age0'; ...
@@ -15,14 +20,27 @@ Gate_Labels = { ...
     'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger'; ...
     'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger';'Gate6_J10_16_AdultFiscalLedger'};
 
-Node_Names = { ...
-    '1_Material_And_Severe_Hardship';      '2_Residual_AHC_Paper_And_Whanau';     '3_Universal_Birth_Benefit';           '4_Private_Birth_OutOfPocket'; ...
-    '5_ECE_Corner_Benefit_Need';           '6_Public_ECE_Wraparound';             '7_High_Intensity_Public_ECE';         '8_Private_Parental_ECE_CashTime'; ...
-    '9_HH_Unemp_And_Truancy_Remed';        '10_Psychosocial_CAMHS_ACC_ISSC';      '11_Public_Secondary_Schooling';       '12_Montessori_Tuakana_Public';        '13_Private_Adol_Commit_CashTime'; ...
-    '14_Struggling_Tier_h1_h2_Launch';     '15_Core_Skill_Tier_h3_h5_Launch';     '16_Thriving_Tier_h6_h7_Launch'; ...
-    '17_Career_Chronic_Adversity_Trap';    '18_Career_Domestic_Core_Workforce';   '19_Career_Passive_Land_Rent_zl';      '20_Career_Productive_Builders_zh';    '21_Career_Emigrated_Abroad'; ...
-    '22_Fiscal_Exit1_State_Care_Legacy';   '23_Fiscal_Exit2_Avoidable_Hosp_CAMHS';'24_Fiscal_Exit3_LowerSkill_LostTax';  '25_Fiscal_Exit4_Benefit_LOPE_Justice'; ...
-    '26_Fiscal_Infra_Health_NZSuper';      '27_Fiscal_GST_Cap_Estate_Tax';        '28_Fiscal_WorkingAge_PAYE_Tax';       '29_Fiscal_Abroad_BrainDrain_LostTax'};
+if strcmpi(SP.Country_Short, 'FI')
+    Node_Names = { ...
+        '1_Material_And_Severe_Hardship';       '2_Residual_AHC_Paper_And_Neuvola';     '3_Universal_Birth_Benefit';            '4_Private_Birth_OutOfPocket'; ...
+        '5_ECE_Corner_Kotihoidontuki_Need';     '6_Public_Varhaiskasvatus_Wraparound';  '7_High_Intensity_Public_ECE';          '8_Private_Parental_ECE_CashTime'; ...
+        '9_HH_Unemp_And_Truancy_Remed';         '10_Psychosocial_HILMO_Kela_Nuotti';    '11_Public_Peruskoulu_Schooling';       '12_Oppilashuolto_KiVa_Public';         '13_Private_Adol_Commit_CashTime'; ...
+        '14_Struggling_Tier_h1_h2_Launch';      '15_Core_Skill_Tier_h3_h5_Launch';      '16_Thriving_Tier_h6_h7_Launch'; ...
+        '17_Career_Chronic_Adversity_Trap';     '18_Career_Domestic_Core_Workforce';    '19_Career_ScaleUp_Wedge_Drag_zl';      '20_Career_Productive_Builders_zh';     '21_Career_Emigrated_Abroad'; ...
+        '22_Fiscal_Exit1_Lastensuojelu_Care';   '23_Fiscal_Exit2_Avoidable_Hosp_Psych'; '24_Fiscal_Exit3_LowerSkill_LostTax';   '25_Fiscal_Exit4_Toimeentulotuki_Rehab'; ...
+        '26_Fiscal_Infra_Health_TyEL_Pension';  '27_Fiscal_VAT_Cap_Estate_Tax';         '28_Fiscal_WorkingAge_EarnedInc_Tax';   '29_Fiscal_Abroad_BrainDrain_LostTax'};
+    laneB_stem = 'LaneB_KinTime';
+else
+    Node_Names = { ...
+        '1_Material_And_Severe_Hardship';      '2_Residual_AHC_Paper_And_Whanau';     '3_Universal_Birth_Benefit';           '4_Private_Birth_OutOfPocket'; ...
+        '5_ECE_Corner_Benefit_Need';           '6_Public_ECE_Wraparound';             '7_High_Intensity_Public_ECE';         '8_Private_Parental_ECE_CashTime'; ...
+        '9_HH_Unemp_And_Truancy_Remed';        '10_Psychosocial_CAMHS_ACC_ISSC';      '11_Public_Secondary_Schooling';       '12_Montessori_Tuakana_Public';        '13_Private_Adol_Commit_CashTime'; ...
+        '14_Struggling_Tier_h1_h2_Launch';     '15_Core_Skill_Tier_h3_h5_Launch';     '16_Thriving_Tier_h6_h7_Launch'; ...
+        '17_Career_Chronic_Adversity_Trap';    '18_Career_Domestic_Core_Workforce';   '19_Career_Passive_Land_Rent_zl';      '20_Career_Productive_Builders_zh';    '21_Career_Emigrated_Abroad'; ...
+        '22_Fiscal_Exit1_State_Care_Legacy';   '23_Fiscal_Exit2_Avoidable_Hosp_CAMHS';'24_Fiscal_Exit3_LowerSkill_LostTax';  '25_Fiscal_Exit4_Benefit_LOPE_Justice'; ...
+        '26_Fiscal_Infra_Health_NZSuper';      '27_Fiscal_GST_Cap_Estate_Tax';        '28_Fiscal_WorkingAge_PAYE_Tax';       '29_Fiscal_Abroad_BrainDrain_LostTax'};
+    laneB_stem = 'LaneB_WhanauTime';
+end
 
 T_Fiscal = table(Gate_Labels, Node_Names, 'VariableNames', {'Gate', 'Node_Name'});
 Flow_Mat = zeros(29, N_p);
@@ -48,7 +66,7 @@ for p = 1:N_p
         L.S6_Fiscal_kNZD(:)];
 
     Cond_29 = Flow_29 ./ max(1e-9, Pop_29 / 100);
-    Cond_29(Pop_29 == 0) = 0;   % guard: a zero-population node must not print Flow x 1e9
+    Cond_29(Pop_29 == 0) = 0;
     Flow_Mat(:, p) = Flow_29;
 
     LaneA = zeros(29, 1); LaneB = zeros(29, 1); LaneC = zeros(29, 1); LaneD = zeros(29, 1);
@@ -68,27 +86,26 @@ for p = 1:N_p
     LaneA(15) = 0.29 * Flow_29(15); LaneB(15) = 0.12 * Flow_29(15); LaneC(15) = 0.53 * Flow_29(15); LaneD(15) = 0.06 * Flow_29(15);
     LaneA(16) = 0.37 * Flow_29(16); LaneB(16) = 0.13 * Flow_29(16); LaneC(16) = 0.50 * Flow_29(16);
 
-    % Gate 5 Career Strata (17..21) & Gate 6 Fiscal Accounts (22..29: Exits 1..4 = 22..25, Infra = 26, GST = 27, PAYE = 28, Abroad = 29)
     LaneD([17, 19, 21, 22, 23, 24, 25, 29]) = Flow_29([17, 19, 21, 22, 23, 24, 25, 29]);
     LaneC([18, 20, 26, 27, 28])             = Flow_29([18, 20, 26, 27, 28]);
 
-    T_Fiscal.(sprintf('%s_Pop_Pct', c))               = round(Pop_29, 2);
-    T_Fiscal.(sprintf('%s_CohortFlow_kNZD', c))       = round(Flow_29, 2);
-    T_Fiscal.(sprintf('%s_CondPerChild_kNZD', c))     = round(Cond_29, 2);
-    T_Fiscal.(sprintf('%s_LaneA_PrivCash_kNZD', c))   = round(LaneA, 2);
-    T_Fiscal.(sprintf('%s_LaneB_WhanauTime_kNZD', c)) = round(LaneB, 2);
-    T_Fiscal.(sprintf('%s_LaneC_PubDev_kNZD', c))     = round(LaneC, 2);
-    T_Fiscal.(sprintf('%s_LaneD_RemedRent_kNZD', c))  = round(LaneD, 2);
+    T_Fiscal.(sprintf('%s_Pop_Pct', c))                   = round(Pop_29, 2);
+    T_Fiscal.(sprintf('%s_CohortFlow_%s', c, k_tag))      = round(Flow_29, 2);
+    T_Fiscal.(sprintf('%s_CondPerChild_%s', c, k_tag))    = round(Cond_29, 2);
+    T_Fiscal.(sprintf('%s_LaneA_PrivCash_%s', c, k_tag))  = round(LaneA, 2);
+    T_Fiscal.(sprintf('%s_%s_%s', c, laneB_stem, k_tag))  = round(LaneB, 2);
+    T_Fiscal.(sprintf('%s_LaneC_PubDev_%s', c, k_tag))    = round(LaneC, 2);
+    T_Fiscal.(sprintf('%s_LaneD_RemedRent_%s', c, k_tag)) = round(LaneD, 2);
 end
 
 if N_p == 2
-    T_Fiscal.Reform_Delta_Flow_kNZD = round(Flow_Mat(:, 2) - Flow_Mat(:, 1), 2);
+    T_Fiscal.(sprintf('Reform_Delta_Flow_%s', k_tag)) = round(Flow_Mat(:, 2) - Flow_Mat(:, 1), 2);
 elseif N_p >= 3
     for p = 2:N_p
-        d_col = sprintf('Delta_%s_vs_%s_kNZD', Phase_Codes{p}, Phase_Codes{p-1});
+        d_col = sprintf('Delta_%s_vs_%s_%s', Phase_Codes{p}, Phase_Codes{p-1}, k_tag);
         T_Fiscal.(d_col) = round(Flow_Mat(:, p) - Flow_Mat(:, p-1), 2);
     end
-    cum_col = sprintf('Cumul_%s_vs_%s_kNZD', Phase_Codes{N_p}, Phase_Codes{1});
+    cum_col = sprintf('Cumul_%s_vs_%s_%s', Phase_Codes{N_p}, Phase_Codes{1}, k_tag);
     T_Fiscal.(cum_col) = round(Flow_Mat(:, N_p) - Flow_Mat(:, 1), 2);
 end
 end

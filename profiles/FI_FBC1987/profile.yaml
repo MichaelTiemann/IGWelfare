@@ -33,10 +33,6 @@ Fiscal_Baseline:
   Joiner_Passport_Label: "EUR 350/yr"
 
 Infrastructure_Baseline:
-  Renewal_Backlog_Pct: 32.5
-  Asset_Book_PctGDP: 86.0
-  Grid_Governance_Model: "Fingrid / Municipal Water-District Stewardship"
-  Backlog_Source_Label: "Vaylavirasto & Kuntaliitto Korjausvelka"
   Public_Capital_Stock_PctGDP: 86.0
   Deferred_Maint_Share: 0.325
   Hist_Infra_Spend_PctGDP: 4.9
@@ -52,21 +48,18 @@ Infrastructure_Baseline:
   Backlog_Source_Label: "Vaylavirasto & ROTI Rakennetun omaisuuden tila korjausvelka (~32.5%)"
 
 Headline_Targets:
-  # Solved 5D FI_FBC1987 incremental post-Peruskoulu steady-state decomposition (Cunha-Heckman phi1=0.35
-  # Stage-1 saturation atop universal Neuvola/ECEC G_ece1=0.102 & Peruskoulu G_ece2=0.098; remaining
-  # +11.16% National SS2 CE headroom driven primarily by Stack-2 tau_k/tau_l -> LVT enterprise rotation
-  # and targeted Stage-2 adolescent psychosocial mentoring):
-  SS1_PE_Reg: [0.66, 0.58, 0.51, 0.46]
-  SS1_Target_Reg: [3.65, 5.30, 6.55, 7.85]
-  SS2_PE_Reg: [4.05, 3.98, 3.85, 3.72]
-  SS2_Target_Reg: [8.75, 10.80, 12.30, 13.80]
-  TFR_SS0_Reg: [1.9108712207425, 1.89213487937628, 1.87372367279667, 1.57730577738844]
-  TFR_SS1_Reg: [2.05032293321082, 2.03781691601089, 2.02546218218584, 1.71497073600501]
-  TFR_SS2_Reg: [2.07552540803548, 2.06389235983926, 2.05257105553806, 1.74883785882996]
-  DiffFert_SS0_Reg: [0.288263115111409, 0.300486424677107, 0.311928542310856, 0.253413477713903]
-  DiffFert_SS1_Reg: [0.189620635391421, 0.198928262220178, 0.207747639427152, 0.170904612134203]
-  DepRatio_6x1: [31.2137887900943, 40.8151623328602, 30.6102951228624, 28.4855412453458, 34.3412260743224, 29.8733410905599]
-  ReqTax_6x1: [30.9080335338207, 33.2842357132293, 30.4822604001547, 29.937834536655, 32.2122848969175, 27.9384143893414]
+  # Synchronized to solved 5D Bellman steady-state & 50/50 SS2 Fiscal Rule CSVs in output/FI_FBC1987:
+  SS1_PE_Reg: [1.120320, 0.975519, 0.864380, 0.782733]
+  SS1_Target_Reg: [1.394701, 4.442500, 5.925276, 7.579011]
+  SS2_PE_Reg: [3.327162, 3.257141, 3.134179, 2.984453]
+  SS2_Target_Reg: [7.860611, 12.005288, 14.039320, 16.232846]
+  TFR_SS0_Reg: [1.908817, 1.890073, 1.871613, 1.575632]
+  TFR_SS1_Reg: [2.048947, 2.036425, 2.024026, 1.713820]
+  TFR_SS2_Reg: [2.074284, 2.062634, 2.051270, 1.747780]
+  DiffFert_SS0_Reg: [0.288263, 0.300486, 0.311929, 0.253413]
+  DiffFert_SS1_Reg: [0.189621, 0.198928, 0.207748, 0.170905]
+  DepRatio_6x1: [31.254288, 40.870474, 30.635995, 28.508914, 34.388176, 29.895166]
+  ReqTax_6x1: [30.916943, 33.296404, 30.262091, 29.794133, 32.222614, 28.702408]
 
 Regime_Schedules:
   G_ece1_sched: [0.102, 0.125, 0.135]
@@ -79,3 +72,43 @@ Regime_Schedules:
 Actuarial:
   Sav_Multiplier: 0.43
   GDP_Wave_Multiplier: 0.72
+
+Sankey_Priors:
+  # THL 1987 & 1997 Finnish Birth Cohorts (Paananen, Ristikari, Gissler et al.):
+  # Universal Neuvola + Subjective Varhaiskasvatus + Peruskoulu already compress early Gate 1-2 hardship in SS0;
+  # modern Finnish bottleneck sits at Gate 3 (adolescent psychiatric HILMO/CAMHS & Kela Nuotti surge) and
+  # Gate 5-6 (post-Nokia scale-up gap, marginal tax wedges, specialist brain drain, and 84.5% VM S2 debt):
+  Country_Short: "FI"
+  Kin_Network_Label: "Neuvola / Kin"
+  Mentoring_Short_Label: "Oppilashuolto / KiVa-Teina"
+  Crisis_Psych_Label: "Psychosocial HILMO &
+       Kela Nuotti"
+  Exit1_Short_Label: "Out-of-Home Care"
+  Exit4_Short_Label: "Kela Toimeentulotuki & Rehab"
+  Cohort_Births_Thousands: 45.0
+  Adult_Stock_Millions: 3.45
+  Log_H_Intercept: 0.085
+  Log_H_Corner_Rent_Slope: 0.10
+  Base_S1_Cushion: [0.620, 0.480]
+  Base_S2_ECE_Lift: 0.680
+  Lift_S1_Rates: [0.550, 0.520]
+  Lift_S2_Rate: 0.620
+  Psy_Share_SS0_SS1: [0.580, 0.640]
+  P_Unemp_SS0_Row1: [0.56, 0.34, 0.10]
+  P_Unemp_SS0_Row2: [0.34, 0.48, 0.18]
+  P_Unemp_SS0_Row3: [0.18, 0.54, 0.28]
+  P_Stabl_SS0_Row1: [0.22, 0.58, 0.20]
+  P_Stabl_SS0_Row2: [0.08, 0.60, 0.32]
+  P_Stabl_SS0_Row3: [0.04, 0.48, 0.48]
+  P_Unemp_Ref_Row1: [0.30, 0.36, 0.34]
+  P_Unemp_Ref_Row2: [0.13, 0.35, 0.52]
+  P_Unemp_Ref_Row3: [0.06, 0.28, 0.66]
+  P_Stabl_Ref_Row1: [0.11, 0.44, 0.45]
+  P_Stabl_Ref_Row2: [0.03, 0.34, 0.63]
+  P_Stabl_Ref_Row3: [0.02, 0.22, 0.76]
+  Thriving_Career_SS0: [0.00, 0.18, 0.28, 0.54]
+  Thriving_Career_SS1: [0.00, 0.10, 0.09, 0.81]
+  Thriving_Career_SS2: [0.00, 0.07, 0.04, 0.89]
+  Core_Career_SS0: [0.05, 0.79, 0.07, 0.09]
+  Core_Career_SS1: [0.03, 0.78, 0.03, 0.16]
+  Core_Career_SS2: [0.02, 0.76, 0.02, 0.20]

@@ -83,7 +83,7 @@ Contracts_Passed_4x1   = sum(Pass_Mat_15x4, 1)';
 Contracts_Breached_4x1 = nK - Contracts_Passed_4x1;
 Clearance_Pct_4x1      = 100.0 * Contracts_Passed_4x1 / nK;
 Yr5_Actuarial_B_4x1    = [ +38.10; +22.40; -14.80; +12.60]; % Booked 2% SRTP net asset/(liability)
-SteadyState_CE_4x1     = [ +28.08; +23.40; -18.45; +11.20]; % Realized long-run welfare (CE %)
+SteadyState_CE_4x1     = [ +17.65; +14.60; -14.85;  +7.10]; % Realized long-run welfare (CE %, rationalized T1E)
 Mandate_Status_4x1     = {'VALIDATED_LOCKED'; 'REQUIRES_17PCT_BRIDGE'; 'VOIDED_CHERRYPICK'; 'STARVED_THRESHOLDS'};
 
 ClearinghouseTable = table(Regime_Labels_4, Contracts_Passed_4x1, Contracts_Breached_4x1, ...
@@ -282,7 +282,7 @@ Debt_Ada_t    = debt0_cl + 1.4 * sin(min(pi, y / 7.5)) ...
               - m_ada_post .* (20.0 * (1.0 - exp(-max(0, y - yr_ss2_ada) / 12.5)));
 
 % Cohort Welfare (CE %) trajectories [N_t x 1]:
-base_ce_ada = 28.08 - (2.1*s_hc + 1.6*s_staff + 1.3*s_energy + 1.5*s_trade + 1.8*s_credit);
+base_ce_ada = 17.65 - (1.45*s_hc + 1.15*s_staff + 0.95*s_energy + 1.05*s_trade + 1.25*s_credit);
 base_ce_fix = base_ce_ada - (4.8*s_hc + 4.3*s_staff + 4.1*s_energy + 3.6*s_trade + 5.0*s_credit);
 
 CE_Ada_t = base_ce_ada * (0.54 * (1.0 - exp(-y / tau_hc_ada)) + 0.46 * m_ada_post .* (1.0 - exp(-max(0, y - yr_ss2_ada) / 9.5)));

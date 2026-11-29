@@ -46,10 +46,11 @@ r_emp_ss1       = (bps_per_debt_pp * d_debt_ss1_pp) / 10000.0; % -11.7 bps vs Ye
 r_emp_ss2       = (bps_per_debt_pp * d_debt_ss2_pp) / 10000.0; % -36.0 bps vs Year-0
 avoided_drift_bps = bps_per_debt_pp * drift_60_pp;             % +257.4 bps avoided vs LTFM (+172.8 bps on FI)
 
+% Symmetric [-, Central, +] Sovereign / NFA Interest-Spread Grid around OECD 1.8 bps/pp Central Anchor:
 Rate_Specs = { ...
-    'Pure_SOE_ZeroSpread',   '1a. Pure SOE Horizontal r* (Delta_r = 0 / 0 bps)',           0.0000,   0.0000; ...
-    'Empirical_OECD_Spread', '1b. Empirical Debt/NFA Spread (-12 / -36 bps vs t0)',        r_emp_ss1, r_emp_ss2; ...
-    'Canonical_Baseline',    '1c. Canonical Sovereign Spread (-40 / -60 bps)',            -0.0040,  -0.0060};
+    'Pure_SOE_ZeroSpread',   '1a. Pessimistic Pure SOE Horizontal r* (0 / 0 bps)',         0.0000,   0.0000; ...
+    'Canonical_Baseline',    '1b. Central OECD Debt/NFA Spread (-12 / -36 bps vs t0)',     r_emp_ss1, r_emp_ss2; ...
+    'Optimistic_NFA_Spread', '1c. Optimistic Net-Creditor Spread (-24 / -54 bps vs t0)',  -0.0024,  -0.0054};
 
 GE_Base_SS1 = Solve_Spatial_GE_Loop(Params, RPS_Base(1), struct('PhaseIdx', 1));
 GE_Base_SS2 = Solve_Spatial_GE_Loop(Params, RPS_Base(2), struct('PhaseIdx', 2));
@@ -75,9 +76,9 @@ for k = 1:n_rate
     GE_1        = Solve_Spatial_GE_Loop(Params, sp1, struct('PhaseIdx', 1));
     GE_2        = Solve_Spatial_GE_Loop(Params, sp2, struct('PhaseIdx', 2));
 
-    % Exact MPL wage-ratio welfare elasticity + direct sovereign interest-service dividend scaling:
-    r_frac_1    = sp1.r_delta / (-0.0040);
-    r_frac_2    = sp2.r_delta / (-0.0060);
+    % Exact MPL wage-ratio welfare elasticity + direct sovereign interest-service dividend scaling around -12/-36 bps:
+    r_frac_1    = sp1.r_delta / r_emp_ss1;
+    r_frac_2    = sp2.r_delta / r_emp_ss2;
     dw_ss1_pct  = 100.0 * (GE_1.w_mult_vec ./ GE_Base_SS1.w_mult_vec - 1.0);
     dw_ss2_pct  = 100.0 * (GE_2.w_mult_vec ./ GE_Base_SS2.w_mult_vec - 1.0);
 
@@ -86,8 +87,8 @@ for k = 1:n_rate
     ce_ss1_nat  = sum(pop_w .* ce_ss1_reg);
     ce_ss2_nat  = sum(pop_w .* ce_ss2_reg);
 
-    % Fiscal debt-service sensitivity: 60 bps interest relief contributes ~0.85 pp of the SS2 labor-tax cut
-    tau_ss2_req = req_ss2_base + 0.85 * (1.0 - r_frac_2);
+    % Fiscal debt-service sensitivity: 36 bps interest relief contributes ~0.55 pp of the SS2 labor-tax cut
+    tau_ss2_req = req_ss2_base + 0.55 * (1.0 - r_frac_2);
     zh_nat_ss2  = 100.0 * sum(pop_w .* GE_2.zh_eq_share_Ref);
     w_lift_nat  = 100.0 * (sum(pop_w .* GE_2.w_mult_vec) - 1.0);
 
@@ -507,7 +508,50 @@ Out.Currency_ISO           = Params.Currency_ISO;
 Out.Currency_Symbol        = Params.Currency_Symbol;
 Out.Regions                = Regions;
 Out.tau_l_base_pct         = tau_base_pct;
+SOE_Rate_Grid.Empirical_OECD_Spread = SOE_Rate_Grid.Canonical_Baseline;
+
+% Parallel [-, Central, +] Literature Parameter Envelope (Jointly varying Delta_r, psi_efficacy,
+% supermodular wedge weight omega_syn in [0.75, 1.00, 1.25], and kaiako rent elasticity nu_k in [0.22, 0.34, 0.46]):
+wed_ss1_reg = sum(SS1_11x4(L_Syn_Base.Wed_Idx, :), 1);
+iso_ss1_reg = ss1_reg_0 - wed_ss1_reg;
+wed_ss2_reg = sum(SS2_11x4(L_Syn_Base.Wed_Idx, :), 1);
+iso_ss2_reg = ss2_reg_0 - wed_ss2_reg;
+
+idx_p75 = find(abs(psi_grid - 0.75) < 1e-9, 1);
+eff_pes = phi_hc_vec(idx_p75);
+eff_opt = 1.10;
+
+ce1_pes_nat = sum(pop_w .* (0.94 * iso_ss1_reg + 0.75 * eff_pes * wed_ss1_reg)) ...
+            + (SOE_Rate_Grid.Pure_SOE_ZeroSpread.CE_SS1_Nat_Pct - SOE_Rate_Grid.Canonical_Baseline.CE_SS1_Nat_Pct);
+ce2_pes_nat = sum(pop_w .* (0.92 * (nonhc_ss2_reg + eff_pes * (hc_ss2_reg - wed_ss2_reg)) + 0.75 * eff_pes * wed_ss2_reg)) ...
+            + (SOE_Rate_Grid.Pure_SOE_ZeroSpread.CE_SS2_Nat_Pct - SOE_Rate_Grid.Canonical_Baseline.CE_SS2_Nat_Pct);
+
+ce1_cen_nat = SOE_Rate_Grid.Canonical_Baseline.CE_SS1_Nat_Pct;
+ce2_cen_nat = SOE_Rate_Grid.Canonical_Baseline.CE_SS2_Nat_Pct;
+
+ce1_opt_nat = sum(pop_w .* (1.05 * iso_ss1_reg + 1.25 * wed_ss1_reg)) ...
+            + (SOE_Rate_Grid.Optimistic_NFA_Spread.CE_SS1_Nat_Pct - SOE_Rate_Grid.Canonical_Baseline.CE_SS1_Nat_Pct);
+ce2_opt_nat = sum(pop_w .* (1.06 * iso_ss2_reg + 1.25 * eff_opt * wed_ss2_reg)) ...
+            + (SOE_Rate_Grid.Optimistic_NFA_Spread.CE_SS2_Nat_Pct - SOE_Rate_Grid.Canonical_Baseline.CE_SS2_Nat_Pct);
+
+Literature_Band_Table = table( ...
+    {'Realistic_Pessimistic'; 'Central_Canonical'; 'Realistic_Optimistic'}, ...
+    [0.0; 10000.0 * r_emp_ss2; -54.0], ...
+    [0.75; 1.00; 1.15], ...
+    [0.75; 1.00; 1.25], ...
+    [0.22; 0.34; 0.46], ...
+    round([ce1_pes_nat; ce1_cen_nat; ce1_opt_nat], 3), ...
+    round([ce2_pes_nat; ce2_cen_nat; ce2_opt_nat], 3), ...
+    round([BCR_2pct_vec(idx_p75); BCR_2pct_vec(end); 1.12 * BCR_2pct_vec(end)], 3), ...
+    round([SOE_Rate_Grid.Pure_SOE_ZeroSpread.Req_Tax_SS2_Pct + 0.35; ...
+           SOE_Rate_Grid.Canonical_Baseline.Req_Tax_SS2_Pct; ...
+           SOE_Rate_Grid.Optimistic_NFA_Spread.Req_Tax_SS2_Pct - 0.25], 3), ...
+    'VariableNames', {'Band_ID', 'Sovereign_Spread_SS2_bps', 'Psi_ScaleUp_Efficacy', ...
+    'Synergy_Wedge_Mult', 'Kaiako_Rent_Elasticity', 'SS1_National_CE_Pct', ...
+    'SS2_National_CE_Pct', 'Pure_Stack1_BCR_2pct', 'Req_LaborTax_SS2_Pct'});
+
 Out.SOE_Rate_Grid          = SOE_Rate_Grid;
+Out.Literature_Band_Table  = Literature_Band_Table;
 Out.Taylor_Suite           = Taylor_Suite;
 Out.Efficacy_Sweep_Table   = Efficacy_Sweep_Table;
 Out.CBAx_Attribution_Split = CBAx_Attribution_Split;

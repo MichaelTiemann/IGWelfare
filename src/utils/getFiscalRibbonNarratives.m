@@ -1,4 +1,6 @@
-function narrativeMap = getFiscalRibbonNarratives(phase_code)
+function narrativeMap = getFiscalRibbonNarratives(phase_code, profileID)
+if nargin < 2 || isempty(profileID), profileID = 'NZ_Dunedin1972'; end
+SP = Resolve_Sankey_Priors(profileID);
 %% GETFISCALRIBBONNARRATIVES
 % Returns containers.Map keyed by 'NODE_num' (1..28) and 'srcNum->dstNum' for the
 % 6-Gate (28-Node) Lifecycle Fiscal Sankey (Option 2: Gate 1 4-Node Split + Gate 3 5-Node Split).
@@ -132,5 +134,54 @@ narrativeMap('20->25') = 'Per-capita attribution of public infrastructure, healt
 narrativeMap('20->26') = 'Guvenen/MSV Builder Capital & GST Dividend (Node 20 -> Node 26): Productive Enterprise Builders (z_h) generate surging GST, corporate/capital, and estate tax receipts, funding the 50% Public Infrastructure Reinvestment Pool (Omega_reinv) [Ref 2, 7, 36].';
 narrativeMap('20->27') = 'High-Wage Builder PAYE Surplus Engine (Node 20 -> Node 27): Productive Enterprise Builders (z_h) generate high-wage PAYE surpluses and replace 85% of the SS1 geographic transfer, funding the 50% Sovereign Debt-Sinking Fund (Omega_debt) and unlocking the -3.75 pp (18.25%) PAYE tax cut in SS2 [Ref 1, 2, 31, 35, 49, 56].';
 narrativeMap('21->29') = '100% Exact Mapping of Emigrated Abroad Stratum (Node 21 -> Node 29): Every dollar of foregone domestic PAYE, GST, and estate tax from emigrated young adults flows directly into Abroad Brain-Drain Lost Tax [Ref 23, 24, 25].';
+
+if strcmpi(SP.Country_Short, 'FI')
+    ks_f = narrativeMap.keys();
+    reps_f = {
+        'Oranga Tamariki',       'THL Lastensuojelu (Out-of-Home Care)';
+        'Royal Commission abuse-in-care', 'municipal institutional child-welfare';
+        'CAMHS & ACC ISSC',      'HILMO Specialist Psych & Kela Nuotti';
+        'CAMHS and ACC ISSC',    'HILMO Specialist Psych and Kela Nuotti';
+        'CAMHS / ACC ISSC',      'HILMO Psych / Kela Nuotti';
+        'ACC ISSC',              'Kela Nuotti';
+        'ACC Loss of Potential Earnings (LOPE at 80% min wage)', 'Kela Youth Rehabilitation & Disability Allowance (Kuntoutustuki)';
+        'ACC Loss of Potential Earnings (LOPE at 80% adult minimum wage)', 'Kela Kuntoutustuki / Sairauspaivaraha';
+        'ACC LOPE',              'Kela Kuntoutustuki';
+        'DEP-17 9+',             'Eurostat AROPE / Kela Toimeentulotuki';
+        'Accommodation Supplement', 'Kela General Housing Allowance (Yleinen asumistuki)';
+        'Working for Families',  'Kela Child Benefit & Kotihoidontuki';
+        'Paid Parental Leave (PPL), Best Start universal first-year tax credit, Lead Maternity Carer (LMC), and Well Child / Tamariki Ora', 'Kela Parental Allowance, Universal Neuvola Maternity/Child Clinics, and Maternity Package (Aitiyspakkaus)';
+        'Whanau Ora / Barnardos','Neuvola / Perhekeskus';
+        'Whanau Ora / Te Korowai Mokopuna', 'Subjective Varhaiskasvatus & Neuvola';
+        'Tuakana-Teina',         'Oppilashuolto / KiVa Peer-Mentoring';
+        'Tuakana',               'Oppilashuolto';
+        'whanau',                'kin / family';
+        'Whanau',                'Neuvola / Kin';
+        'NZ Superannuation',     SP.Pension_Label;
+        'NZ Super',              SP.Pension_Label;
+        'Dunedin Study 22.0%',   'THL FBC-1987 / FBC-1997';
+        'Dunedin 22%',           'THL FBC-1987';
+        'Dunedin 78%',           'THL FBC-1987 NEET';
+        'Australia/OECD',        'Sweden / EU / US Tech Hubs';
+        'Australia',             'Sweden / EU / US';
+        'Trans-Tasman',          'Nordic / EU Specialist';
+        'Auckland',              'Greater Helsinki';
+        'Stats NZ HES',          'Statistics Finland';
+        'NZ Treasury LTFS & He Tirohanga Mokopuna', 'Finnish Ministry of Finance (VM) S2 & VATT';
+        'kNZD',                  SP.kCurr;
+        'NZD',                   SP.Currency_ISO;
+        'PAYE',                  SP.Tax_Labor_Label;
+        'GST',                   'VAT';
+        'in NZ',                 'in Finland'
+    };
+    for i_k = 1:numel(ks_f)
+        kk_f = ks_f{i_k};
+        vv_f = narrativeMap(kk_f);
+        for r_j = 1:size(reps_f, 1)
+            vv_f = strrep(vv_f, reps_f{r_j, 1}, reps_f{r_j, 2});
+        end
+        narrativeMap(kk_f) = vv_f;
+    end
+end
 
 end

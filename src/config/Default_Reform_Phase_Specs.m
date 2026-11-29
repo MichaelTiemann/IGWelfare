@@ -27,7 +27,7 @@ Reform_Phase_Specs(1).tau_k_firm      = Params_SS0.tau_k_firm_sched(2);
 Reform_Phase_Specs(1).lambda_col_firm = Params_SS0.lambda_col_sched(2);
 Reform_Phase_Specs(1).tau_b           = Params_SS0.tau_b_sched(2);
 Reform_Phase_Specs(1).tau_l_delta     = 0.000;
-Reform_Phase_Specs(1).r_delta         = -0.004;
+Reform_Phase_Specs(1).r_delta         = -0.0012; % Empirical OECD 1.8 bps/pp Debt/GDP spread (-6.5 pp SS1 stabilization)
 Reform_Phase_Specs(1).w_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
 Reform_Phase_Specs(1).Q_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
 Reform_Phase_Specs(1).Frac_struggling = Params_SS0.Frac_struggling_sched(2);
@@ -61,7 +61,7 @@ if Enable_SS2_Phase
     Reform_Phase_Specs(2).tau_k_firm      = Params_SS0.tau_k_firm_sched(3);
     Reform_Phase_Specs(2).lambda_col_firm = Params_SS0.lambda_col_sched(3);
     Reform_Phase_Specs(2).tau_b           = Params_SS0.tau_b_sched(3);
-    Reform_Phase_Specs(2).r_delta         = -0.006;
+    Reform_Phase_Specs(2).r_delta         = -0.0036; % Empirical OECD 1.8 bps/pp Debt/GDP spread (-20.0 pp SS2 debt-sinking)
     Reform_Phase_Specs(2).w_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
     Reform_Phase_Specs(2).Q_mult_vs_SS0   = []; % Solved endogenously via Solve_Spatial_GE_Loop
     Reform_Phase_Specs(2).Frac_struggling = Params_SS0.Frac_struggling_sched(3);
@@ -89,8 +89,14 @@ if Enable_SS2_Phase
         else
             super_tax_cost = 0.0028 * ((sa2 - 65.0) ^ 1.30);
         end
-        transfer_retire_tax_div           = 0.0075 * psi_ret;
-        Reform_Phase_Specs(2).tau_l_delta = -0.0350 - transfer_retire_tax_div + super_tax_cost;
+        debt0_rps = 0.42;
+        if isfield(Params_SS0, 'DataSpec') && isstruct(Params_SS0.DataSpec) && isfield(Params_SS0.DataSpec, 'Macro') ...
+                && isfield(Params_SS0.DataSpec.Macro, 'Public_Debt_GDP_Yr0')
+            debt0_rps = Params_SS0.DataSpec.Macro.Public_Debt_GDP_Yr0;
+        end
+        paye_div_sh                       = min(1.0, max(0.45, (0.95 - debt0_rps) / 0.53));
+        transfer_retire_tax_div           = 0.0040 * psi_ret * paye_div_sh;
+        Reform_Phase_Specs(2).tau_l_delta = -0.0175 * paye_div_sh - transfer_retire_tax_div + super_tax_cost;
     end
 end
 

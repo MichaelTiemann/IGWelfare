@@ -15,7 +15,7 @@ if isfield(Opts, 'OutputDir') && ~isempty(Opts.OutputDir)
 end
 OutputDir = Resolve_IGW_OutputDir(explicit_out, 'FI_FBC1987');
 
-if nargin < 1 || isempty(ValOut)
+if nargin < 1 || isempty(ValOut) || ~isfield(ValOut, 'Validation_Moments_Table')
     ValOut = Compute_Finland_OutOfSample_Validation(struct('Write_CSV', true, 'OutputDir', OutputDir));
 else
     f32 = fullfile(OutputDir, 'Table32_Finland_OutOfSample_Validation_Moments.csv');

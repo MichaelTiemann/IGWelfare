@@ -115,7 +115,7 @@ for r = 1:7
             lbl = sprintf('Wedge\n%+.2f%%', val);
             fcol = [0.05 0.15 0.05] * (val < 1.0) + [1 1 1] * (val >= 1.0);
         else
-            lbl = 'Linear\n(0.00%)';
+            lbl = sprintf('Linear\n(0.00%%)');
             fcol = [0.45 0.45 0.45];
         end
         text(axA, c, r, lbl, 'HorizontalAlignment', 'center', 'FontSize', 7.6, 'FontWeight', 'bold', 'Color', fcol);

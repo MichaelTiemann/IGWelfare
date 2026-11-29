@@ -1,8 +1,12 @@
-function narrativeMap = getFatesRibbonNarratives(phaseCode)
+function narrativeMap = getFatesRibbonNarratives(phaseCode, profileID)
 if nargin < 1 || isempty(phaseCode)
     phaseCode = 'SS1';
 end
-phaseKey = matlab.lang.makeValidName(upper(char(phaseCode)));
+if nargin < 2 || isempty(profileID)
+    profileID = 'NZ_Dunedin1972';
+end
+SP = Resolve_Sankey_Priors(profileID);
+phaseKey = matlab.lang.makeValidName(sprintf('%s_%s', upper(char(SP.Profile_ID)), upper(char(phaseCode))));
 
 persistent cachedFatesMaps
 if isempty(cachedFatesMaps)
@@ -315,10 +319,10 @@ elseif strcmpi(phaseCode, 'SS1')
         'citation',  'Kennan & Walker (2011) [Ref 23]; Murphy, Shleifer & Vishny (1991) [Ref 7]; CEFS FYI [Ref 56]');
 else % SS2 (2050 Harvest)
     narrativeMap('12->17') = struct( ...
-        'direction', 'Phase 2 Abundance: Positive-Sum Builders & 85% Transfer Retirement (+24.70% Nat CE)', ...
+        'direction', 'Phase 2 Abundance: Positive-Sum Builders & 85% Transfer Retirement (+15.80% Nat CE)', ...
         'mechanism', ['In SS2 (65.0% Launch -> 85.7% Retained), upgraded regional z_h enterprises (+4.08% Rural z shift) ', ...
-                      'retire 85% of the SS1 geographic transfer top-up, combining with -60 bps debt-sinking to fund a -3.75 pp ', ...
-                      'PAYE cut (to 18.25% at Super Age 64) and lifting Rural welfare to +20.63% CE and National to +24.70% CE.'], ...
+                      'retire 85% of the SS1 geographic transfer top-up, combining with -36 bps OECD debt-sinking to fund a -3.75 pp ', ...
+                      'PAYE cut (to 18.25% at Super Age 64) and lifting Rural welfare to +13.15% CE and National to +15.80% CE.'], ...
         'citation',  'Murphy, Shleifer & Vishny (1991, QJE Table V) [Ref 7]; Guvenen et al. (2023) [Ref 2]; Duffy [Ref 49]; CEFS [Ref 56]');
     narrativeMap('12->18') = struct( ...
         'direction', 'Healthy Two-Way Global Circulation (Brain Drain Permanently Closed at 7.6%)', ...
@@ -327,7 +331,77 @@ else % SS2 (2050 Harvest)
         'citation',  'Kennan & Walker (2011) [Ref 23]; Stillman & Velamuri (2016) [Ref 25]');
 end
 
+if strcmpi(SP.Country_Short, 'FI')
+    narrativeMap = adapt_fates_narratives_for_finland(narrativeMap, SP);
+end
 cachedFatesMaps.(phaseKey) = narrativeMap;
 
 
 end
+
+function M_out = adapt_fates_narratives_for_finland(M_in, SP)
+M_out = containers.Map('KeyType', 'char', 'ValueType', 'any');
+ks = M_in.keys();
+for k_i = 1:numel(ks)
+    kk  = ks{k_i};
+    ent = M_in(kk);
+    ent.direction = localize_fi_text(ent.direction, SP);
+    ent.mechanism = localize_fi_text(ent.mechanism, SP);
+    ent.citation  = localize_fi_cite(ent.citation);
+    M_out(kk)     = ent;
+end
+end
+
+function s = localize_fi_text(s, SP)
+reps = {
+    'Retained NZ Secure/Thriving Adult', 'Retained FI Secure/Thriving Adult';
+    'Retained NZ Secure Adult',          'Retained FI Secure Adult';
+    'Oranga Tamariki / State Care',      'Lastensuojelu / Out-of-Home Care';
+    'State Care (Oranga Tamariki)',      'Out-of-Home Care (THL Lastensuojelu)';
+    'Oranga Tamariki',                   'THL Lastensuojelu';
+    'CAMHS & ACC ISSC',                  'HILMO Specialist Psych & Kela Nuotti';
+    'CAMHS / ACC ISSC',                  'HILMO Psych / Kela Nuotti';
+    'ACC ISSC',                          'Kela Nuotti / HILMO Psych';
+    'ACC Loss of Potential Earnings (LOPE at 80% min wage)', 'Kela Youth Disability & Rehabilitation Allowance (Kuntoutustuki)';
+    'ACC LOPE (80% min wage)',           'Kela Kuntoutustuki / Sairauspaivaraha';
+    'ACC LOPE',                          'Kela Kuntoutustuki';
+    'DEP-17 9+',                         'Eurostat AROPE / Kela Toimeentulotuki';
+    'WfF/AS/BestStart',                  'Kela Asumistuki / Lapsilisa / Kotihoidontuki';
+    'Whanau Ora / Barnardos',            'Neuvola / Perhekeskus';
+    'Montessori Erdkinder / Tuakana-Teina', 'Oppilashuolto / Erityinen Tuki & KiVa';
+    'Tuakana-Teina',                     'Oppilashuolto / KiVa Peer-Mentoring';
+    'Tuakana',                           'Oppilashuolto';
+    'whanau',                            'kin / municipal family';
+    'Whanau',                            'Neuvola / Kin';
+    'Dunedin Study 22.0%',               'THL FBC-1987 / FBC-1997';
+    'Dunedin 22%',                       'THL FBC-1987';
+    'Australia/OECD',                    'Sweden / EU / US Tech Hubs';
+    'across the Tasman',                 'to Nordic/EU/US hubs';
+    'Trans-Tasman',                      'Nordic / EU Specialist';
+    'Auckland',                          'Greater Helsinki';
+    'kNZD',                              SP.kCurr;
+    'NZD',                               SP.Currency_ISO;
+    'PAYE',                              SP.Tax_Labor_Label;
+    'NZ Super',                          SP.Pension_Label;
+    'remain in NZ',                      'remain in Finland';
+    'in NZ',                             'in Finland'
+};
+for r_i = 1:size(reps, 1)
+    s = strrep(s, reps{r_i, 1}, reps{r_i, 2});
+end
+end
+
+function c = localize_fi_cite(c)
+reps = {
+    'Perry / MSD (2022) [Ref 48]; NZ Treasury IDI Risk Study (2018) [Ref 37]', 'Paananen & Gissler THL FBC-1987 (2012); Ristikari et al. FBC-1997 (2018)';
+    'Barnardos NZ & Royal Commission on Abuse in Care (2024) [Ref 37]',        'THL Child Welfare Register (Lastensuojelu) & Kääriälä et al. (2020)';
+    'SIA & ACC Actuarial Valuation (2023) [Ref 38]',                           'THL Care Register HILMO & Kela Nuotti / Psychiatric Actuarial Ledger';
+    'SIA & ACC ISSC/LOPE Valuation (2023) [Ref 38]',                           'THL HILMO Adolescent Psychiatric Cohort & Kela Kuntoutustuki Register';
+    'NZ Treasury Long-Term Fiscal Statement (2025) [Ref 31]',                  'Finnish Ministry of Finance (VM) S2 Sustainability Report & VATT';
+    'NZ Treasury LTFS [Ref 31]',                                               'Finnish Ministry of Finance (VM) S2 & Statistics Finland'
+};
+for r_i = 1:size(reps, 1)
+    c = strrep(c, reps{r_i, 1}, reps{r_i, 2});
+end
+end
+

@@ -1,4 +1,4 @@
-function Out = Plot_Counterfactuals_And_MirrorInvestments(Params)
+function Out = Plot_Counterfactuals_And_MirrorInvestments(Params, T1_in, rps_in)
 % PLOT_COUNTERFACTUALS_AND_MIRRORINVESTMENTS
 % Renders the 2-Panel Constructive Supermodular Attribution Figure and the
 % Split-Column Wave-Convolved Mirror-Investment Figure from pure ledger output
@@ -9,13 +9,19 @@ if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 
-T1_ws = [];
-if evalin('base', 'exist(''T1'', ''var'')')
+if nargin >= 2 && ~isempty(T1_in)
+    T1_ws = T1_in;
+elseif evalin('base', 'exist(''T1'', ''var'')')
     T1_ws = evalin('base', 'T1');
+else
+    T1_ws = [];
 end
-rps_ws = [];
-if evalin('base', 'exist(''Reform_Phase_Specs'', ''var'')')
+if nargin >= 3 && ~isempty(rps_in)
+    rps_ws = rps_in;
+elseif evalin('base', 'exist(''Reform_Phase_Specs'', ''var'')')
     rps_ws = evalin('base', 'Reform_Phase_Specs');
+else
+    rps_ws = [];
 end
 
 % 1. Compute pure headless 11-layer + Arts/Civic Cap + Mirror ledger
@@ -367,9 +373,9 @@ inv6_names = { ...
     '-Inv 1: Universal First-2000-Days Wraparound (\DeltaG_{ECE,1})', ...
     '-Inv 2: Tuakana-Teina / Montessori Mentoring (\DeltaG_{ECE,2})', ...
     sprintf('-Inv 3a: Early-Adopter Bridge Grants (%.1f%% %s Tuakana Base in Yrs 1-6 → Folds In Yr 13)', 100*sh_ygr_base0, r_sel), ...
-    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
-    '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 82% in SS2!)', ...
-    sprintf('-\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \rightarrow 24.3x Marginal!)', pass_lbl, -0.14 * NZD_Per_CE)};
+    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \\rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
+    '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 85% in SS2)', ...
+    sprintf('-\\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \\rightarrow 18.7x Marginal)', pass_lbl, -0.10 * NZD_Per_CE)};
 for k = 1:6
     set(b_neg6(k), 'FaceColor', neg6_colors(k, :), 'DisplayName', inv6_names{k});
     set(findobj(b_neg6(k), 'type', 'patch'), 'FaceAlpha', 0.94);

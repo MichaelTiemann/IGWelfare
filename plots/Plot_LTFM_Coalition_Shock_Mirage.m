@@ -1009,6 +1009,13 @@ v_ret10 = bundle_to_vec(B.retrenchment_and_tenure_10, CIDs);
 v_dom15 = bundle_to_vec(B.domestic_15_bundle, CIDs);
 v_ful16 = bundle_to_vec(B.full_16_commitments, CIDs);
 ref_dir = [-1;-1;-1;-1;-1;-1;-1;-1; +1;+1;+1; -1;-1;-1;-1;-1;-1;+1];
+if nC > size(def, 1)
+    n_extra = nC - size(def, 1);
+    def     = [def; repmat({'Catalog Commitment', 'Positive Counter-Reform', 1.00, 0.50, 0.50, 1.00, -1.00, 6.5, 7.0, 0, 1}, n_extra, 1)];
+end
+if nC > numel(ref_dir)
+    ref_dir = [ref_dir; -ones(nC - numel(ref_dir), 1)];
+end
 
 if isstruct(T), cols = fieldnames(T); else, cols = T.Properties.VariableNames; end
 codes = regexp(CIDs, '^C\d+', 'match', 'once');
@@ -1026,11 +1033,17 @@ CM.TauPos           = get_num_col(T, cols, 'Tau_Pos_Yrs',          def(1:nC, 9))
 CM.IsCapSeed        = get_num_col(T, cols, 'Is_Cap_Seed',          def(1:nC, 10));
 CM.Category         = get_num_col(T, cols, 'Mirage_Category',      def(1:nC, 11));
 
-CM.RefDir        = ref_dir(1:nC);
+CM.RefDir        = get_num_col(T, cols, 'Ref_Dir', num2cell(ref_dir(1:nC)));
 CM.CoalitionDial = v_ful16 + double(v_ful16 == 0) .* CM.RefDir;
 CM.InFull16      = abs(v_ful16) > 0;
 CM.Vec_Ret10     = v_ret10; CM.Vec_Dom15 = v_dom15; CM.Vec_Full16 = v_ful16;
-CM.Lane          = [2;3;3;3;1;1;1;1;4;3;3;1;2;2;2;3;3;4];
+lane_base        = [2;3;3;3;1;1;1;1;4;3;3;1;2;2;2;3;3;4];
+if nC > numel(lane_base)
+    lane_def = [lane_base; min(4, max(1, round(CM.Category(numel(lane_base)+1:nC))))];
+else
+    lane_def = lane_base(1:nC);
+end
+CM.Lane          = get_num_col(T, cols, 'Mirage_Lane', num2cell(lane_def));
 end
 
 function c_out = get_str_col(T, cols, fn, def_cell)

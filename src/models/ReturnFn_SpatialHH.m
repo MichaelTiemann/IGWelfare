@@ -65,9 +65,9 @@ is_distress_z = double(z < 0.80) .* double(a < 0.12 * Q_reg);
 K_whanau_net  = K_whanau - 0.28 .* is_super_cut .* is_distress_z;
 sandwich_drag = max(0.0, -K_whanau_net) .* 0.035;
 
+% Single metropolitan cost-of-living educator deflator (zero double-counted Q_reg_base/Q_reg exponent):
 kaiako_spatial = (1.65 ./ max(0.80, Q_reg)) .^ 0.34;
-kaiako_cooling = (max(0.50, Q_reg_base) ./ max(0.50, Q_reg)) .^ 0.35;
-kaiako_prod    = kaiako_spatial .* kaiako_cooling;
+kaiako_prod    = kaiako_spatial;
 G_ece1_eff     = G_ece_stage1 .* kaiako_prod;
 G_ece2_eff     = G_ece_stage2 .* kaiako_prod;
 M_mentor       = min(1.0, max(0.0, 0.173 + 20.0 * (G_ece2_eff - 0.065)));

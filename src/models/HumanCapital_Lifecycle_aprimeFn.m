@@ -16,11 +16,10 @@ thetac_safe = max(thetac, 1e-4);
 hp_safe     = max(h_par_mean, 1e-4);
 
 % 1. PRICE-MANIFOLD CONDITIONED KAIAKO WORKFORCE SUPPLY DEFLATOR:
-%    Combines cross-regional metropolitan rent drag `kaiako_spatial` and
-%    intertemporal reform housing cooling `kaiako_cooling`:
+%    Evaluates single cross-regional & intertemporal rent drag `kaiako_spatial` (exponent 0.34,
+%    avoiding duplicate intertemporal Q_reg_base/Q_reg multiplication):
 kaiako_spatial = (1.65 / max(0.80, Q_reg)) ^ 0.34;
-kaiako_cooling = (max(0.50, Q_reg_base) / max(0.50, Q_reg)) ^ 0.35;
-kaiako_prod    = kaiako_spatial * kaiako_cooling;
+kaiako_prod    = kaiako_spatial;
 
 % 2. ACTIVE MONTESSORI / TUAKANA-TEINA / GRAEME DINGLE MENTORING INTENSITY:
 G_ece2_real = G_ece_stage2 * kaiako_prod;

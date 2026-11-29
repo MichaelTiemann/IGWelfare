@@ -36,10 +36,12 @@ else
     DS_sk = Load_Empirical_Profile('NZ_Dunedin1972');
 end
 
+dom_regs_sk = reshape(DS_sk.Regions(~strcmpi(DS_sk.Regions, 'Abroad')), 1, []);
 if ~exist('Target_Regions', 'var') || isempty(Target_Regions)
-    Target_Regions = [{'National'}, fliplr(DS_sk.Regions), {'Urban'}];
+    Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
 else
     if ischar(Target_Regions) || isstring(Target_Regions), Target_Regions = cellstr(Target_Regions); end
+    Target_Regions = Target_Regions(~strcmpi(Target_Regions, 'Abroad'));
 end
 % Specify any 1, 2, 3, or N phases: e.g. {'SS0'}, {'SS0','SS1'}, or {'SS0','SS1','SS2'}
 if ~exist('Active_Phases', 'var') || isempty(Active_Phases)
@@ -49,6 +51,7 @@ else
 end
 
 Calibration_Anchor = DS_sk.Legacy_Alias;
+SP_sk              = Resolve_Sankey_Priors(DS_sk);
 if ~exist('Merge_Orientation', 'var') || isempty(Merge_Orientation)
     Merge_Orientation = 'Vertical'; % 'Vertical' (Stacked Top/Bottom for A3) or 'Horizontal'
 end
@@ -65,7 +68,20 @@ if ~exist('OutputDir', 'var') || isempty(OutputDir) || ~isfolder(OutputDir) || i
 end
 
 %% 2. ASSEMBLE N-PHASE REGISTRY (SUPPORTS 1, 2, 3, ... N PHASES)
-Phases   = Build_Phase_Registry(Active_Phases);
+if exist('WorkspaceSnap', 'var') && isstruct(WorkspaceSnap) && ~isempty(fieldnames(WorkspaceSnap))
+    Phases = Build_Phase_Registry(Active_Phases, WorkspaceSnap);
+elseif exist(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'), 'file') == 2
+    Snap_Disk = load(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'));
+    n_d       = Snap_Disk.n_d;
+    if isfield(Snap_Disk, 'n_a_5D'), n_a = Snap_Disk.n_a_5D; else, n_a = Snap_Disk.n_a; end
+    n_z       = Snap_Disk.n_z;
+    d_grid    = Snap_Disk.d_grid;
+    if isfield(Snap_Disk, 'a_grid_5D'), a_grid = Snap_Disk.a_grid_5D; else, a_grid = Snap_Disk.a_grid; end
+    z_grid    = Snap_Disk.z_grid;
+    Phases    = Build_Phase_Registry(Active_Phases, Snap_Disk);
+else
+    Phases = Build_Phase_Registry(Active_Phases);
+end
 N_phases = numel(Phases);
 
 %% 3. RENDER 1..N PANELS ON A3 CANVASES, STITCH, AND EXPORT N-PHASE TABLE 15 CSVs
@@ -79,13 +95,23 @@ Fate_Gates = { ...
     'Gate5_J10_AdultFates_Age30';    'Gate5_J10_AdultFates_Age30';    'Gate5_J10_AdultFates_Age30'; ...
     'Gate5_J10_AdultFates_Age30';    'Gate5_J10_AdultFates_Age30';    'Gate5_J10_AdultFates_Age30'};
 
-Fate_Node_Names = { ...
-    '1_Severe_Material_Hardship_DEP17';    '2_Residual_AHC_Squeeze_Paper_Support'; '3_Secure_Parental_Asset_Buffer'; ...
-    '4_Unmitigated_Corner_ic0';            '5_Public_ECE_Moderate_Inv';            '6_High_Wraparound_Whanau_Inv'; ...
-    '7_Compounded_HH_Psychosocial_Stress'; '8_Standard_Public_Schooling';          '9_Montessori_Tuakana_Mentoring'; ...
-    '10_Struggling_Tier_h1_h2';            '11_Core_Skill_Tier_h3_h5';             '12_Thriving_Tier_h6_h7'; ...
-    '13_Exit1_State_Care';                 '14_Exit2_Avoidable_Hospitalisation';   '15_Exit3_Lower_Lifetime_Income'; ...
-    '16_Exit4_Benefit_Justice_Burden';     '17_Retained_NZ_Secure_Thriving';       '18_Emigrated_Abroad_BrainDrain'};
+if strcmpi(SP_sk.Country_Short, 'FI')
+    Fate_Node_Names = { ...
+        '1_Severe_Material_Hardship_AROPE';    '2_Residual_AHC_Kotihoidontuki_Squeeze'; '3_Secure_Parental_Asset_Buffer'; ...
+        '4_HomeCare_Corner_ic0';               '5_Public_Varhaiskasvatus_Mod_Inv';      '6_High_Wraparound_Neuvola_Inv'; ...
+        '7_Compounded_HH_Psychosocial_Stress'; '8_Standard_Peruskoulu_Schooling';       '9_Oppilashuolto_KiVa_Mentoring'; ...
+        '10_Struggling_Tier_h1_h2';            '11_Core_Skill_Tier_h3_h5';              '12_Thriving_Tier_h6_h7'; ...
+        '13_Exit1_OutOfHome_Care';             '14_Exit2_Avoidable_Hosp_Psych';         '15_Exit3_Lower_Lifetime_Income'; ...
+        '16_Exit4_Toimeentulotuki_Rehab';      '17_Retained_FI_Secure_Thriving';        '18_Emigrated_Abroad_BrainDrain'};
+else
+    Fate_Node_Names = { ...
+        '1_Severe_Material_Hardship_DEP17';    '2_Residual_AHC_Squeeze_Paper_Support'; '3_Secure_Parental_Asset_Buffer'; ...
+        '4_Unmitigated_Corner_ic0';            '5_Public_ECE_Moderate_Inv';            '6_High_Wraparound_Whanau_Inv'; ...
+        '7_Compounded_HH_Psychosocial_Stress'; '8_Standard_Public_Schooling';          '9_Montessori_Tuakana_Mentoring'; ...
+        '10_Struggling_Tier_h1_h2';            '11_Core_Skill_Tier_h3_h5';             '12_Thriving_Tier_h6_h7'; ...
+        '13_Exit1_State_Care';                 '14_Exit2_Avoidable_Hospitalisation';   '15_Exit3_Lower_Lifetime_Income'; ...
+        '16_Exit4_Benefit_Justice_Burden';     '17_Retained_NZ_Secure_Thriving';       '18_Emigrated_Abroad_BrainDrain'};
+end
 
 for r_loop = 1:length(Target_Regions)
     Target_Region = Target_Regions{r_loop};
@@ -106,7 +132,7 @@ for r_loop = 1:length(Target_Regions)
         [F_p, SK_p, links_p] = Build_And_Render_Fates_Panel(axP, Target_Region, ...
             Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
             n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
-            Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity);
+            Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
         drawnow;
 
         % 1. Capture high-res raster image BEFORE attaching interactive hover UI
@@ -114,10 +140,11 @@ for r_loop = 1:length(Target_Regions)
 
         % 2. If Interactive_Hover_Mode is enabled, wire up hover callbacks & keep figure open!
         if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
-            fatesNarrativeMap = getFatesRibbonNarratives(p_code);
+            fatesNarrativeMap = getFatesRibbonNarratives(p_code, DS_sk.Profile_ID);
             attachSankeyHoverNarratives(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort');
             html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFates_%s_%s.html', p_code, Target_Region));
             exportSankeyToHTML(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort', html_fname);
+            if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
         else
             close(figP);
         end
@@ -159,11 +186,13 @@ for r_loop = 1:length(Target_Regions)
     FatesLedger.(Target_Region).Table15_Decomp = T_FatesCSV;
     fprintf('  -> Exported %d-Phase (18-Node) Child Fates CSV to: %s\n', N_phases, fates_csv_fname);
 
-    fig_Merged = figure('Name', sprintf('%d-Panel 5-Stage Child Fates Sankey: %s', N_phases, Target_Region), ...
-        'Color', 'w', 'Position', fig_pos);
-    ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
-    imshow(img_Merged, 'Parent', ax_M, 'Border', 'tight');
-    axis(ax_M, 'off');
+    if ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
+        fig_Merged = figure('Name', sprintf('%d-Panel 5-Stage Child Fates Sankey: %s', N_phases, Target_Region), ...
+            'Color', 'w', 'Position', fig_pos);
+        ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
+        imshow(img_Merged, 'Parent', ax_M, 'Border', 'tight');
+        axis(ax_M, 'off');
+    end
 end
 
 %% ========================================================================
@@ -175,7 +204,7 @@ end
 %  ========================================================================
 function [Ledger, SK, links] = Build_And_Render_Fates_Panel(ax, reg_choice, Dist_Sim, Pol_Sim, ...
     P_Sim, Diag_Sim, n_d, n_a, n_z, d_grid, a_grid, z_grid, Panel_Tag, ...
-    Calibration_Anchor, NZD_Scale, reform_intensity)
+    Calibration_Anchor, NZD_Scale, reform_intensity, SP_sk)
 
 f_all   = fieldnames(Dist_Sim);
 hh_f    = f_all(strncmp(f_all, 'HH_', 3));
@@ -265,14 +294,22 @@ tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Har
 Tier_Map = [ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)', 6:7)]; % [7 x 3]
 
 if ~is_reform_panel
-    P_unemp = [0.82, 0.16, 0.02; 0.55, 0.37, 0.08; 0.28, 0.54, 0.18];
-    P_stabl = [0.35, 0.58, 0.07; 0.12, 0.68, 0.20; 0.05, 0.55, 0.40];
+    P_unemp = SP_sk.P_Unemp_SS0;
+    P_stabl = SP_sk.P_Stabl_SS0;
 else
-    P_unemp = [0.38, 0.34, 0.28; 0.16, 0.36, 0.48; 0.08, 0.30, 0.62];
-    P_stabl = [0.14, 0.46, 0.40; 0.04, 0.38, 0.58; 0.02, 0.26, 0.72];
+    P_unemp = SP_sk.P_Unemp_Ref;
+    P_stabl = SP_sk.P_Stabl_Ref;
 end
-lift_s1   = min([0.88, 0.82], [0.735, 0.638] * eta_ref); % [Severe Node 1 lift, AHC Node 2 lift]
-lift_s2   = min(0.92, 0.78 * eta_ref);
+if all(SP_sk.Base_S1_Cushion == 0)
+    lift_s1 = min([0.88, 0.82], SP_sk.Lift_S1_Rates * eta_ref);
+else
+    lift_s1 = min([0.88, 0.82], SP_sk.Base_S1_Cushion + (1.0 - SP_sk.Base_S1_Cushion) .* (SP_sk.Lift_S1_Rates * eta_ref));
+end
+if SP_sk.Base_S2_ECE_Lift == 0
+    lift_s2 = min(0.92, SP_sk.Lift_S2_Rate * eta_ref);
+else
+    lift_s2 = min(0.92, SP_sk.Base_S2_ECE_Lift + (1.0 - SP_sk.Base_S2_ECE_Lift) * (SP_sk.Lift_S2_Rate * eta_ref));
+end
 s3_shifts = reshape([-0.22, 0.00, montessori_bank], [1, 1, 1, 1, 1, 3]);
 
 Backend_Fates = Resolve_Compute_Backend();
@@ -307,6 +344,8 @@ for r_i = 1:length(reg_list)
         G_ece_k = G_ece_base(r_i);
     elseif isfield(P_Sim, 'G_ece_reg') && isnumeric(P_Sim.G_ece_reg) && numel(P_Sim.G_ece_reg) >= length(reg_list)
         G_ece_k = P_Sim.G_ece_reg(r_i);
+    elseif isstruct(G_ece_base)
+        G_ece_k = mean(structfun(@double, G_ece_base));
     else
         G_ece_k = double(G_ece_base(1));
         if is_reform_panel && G_ece_k <= 0.06
@@ -390,11 +429,8 @@ for r_i = 1:length(reg_list)
     % --- STAGE 3 (3 Nodes) & STAGE 4 (3 Nodes) VECTORIZED CONTRACTION ---
     ic_eff_4D  = (1.0 - m_corner) .* max(ic_4D, 0.185) + m_corner .* (lift_s2 * 0.145);
     inv_gap_4D = log(ic_eff_4D + G_ece_eff_k + 0.02) - log(0.27);
-    if strcmpi(Calibration_Anchor, 'Dunedin_22')
-        base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D - 0.14 * log(max(1.0, Q_house)) .* m_corner - 0.035;
-    else
-        base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D - 0.18 * log(max(1.0, Q_house)) .* m_corner - 0.115;
-    end
+    base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D ...
+        - SP_sk.Log_H_Corner_Rent_Slope * log(max(1.0, Q_house)) .* m_corner + SP_sk.Log_H_Intercept;
 
     % Broadcast across all 7 h-points (dim 5) and all 3 Gate-3 shifts (dim 6) at once:
     pdf_6D    = exp(-0.5 .* ((log_h_5D - (base_log_h + s3_shifts)) ./ sig_hc).^2);
@@ -449,21 +485,28 @@ Nodes_S1 = {sprintf('1. Material & Severe\n     Hardship (%.1f%%)',        S1_Pc
 
 Nodes_S2 = {sprintf('4. Unmitigated Corner ic=0 (%.1f%%)',      S2_Pct(1)), ...
     sprintf('5. Public ECE + Moderate Inv (%.1f%%)',    S2_Pct(2)), ...
-    sprintf('6. High Wraparound + Whanau Inv (%.1f%%)', S2_Pct(3))};
+    sprintf('6. High Wraparound + %s Inv (%.1f%%)',     SP_sk.Kin_Network_Label, S2_Pct(3))};
 
 Nodes_S3 = {sprintf('7. Compounded HH &\n     Psychosocial Stress (%.1f%%)', S3_Pct(1)), ...
     sprintf('8. Standard Schooling (%.1f%%)',                        S3_Pct(2)), ...
-    sprintf('9. Montessori / Tuakana Mentoring (%.1f%%)',            S3_Pct(3))};
+    sprintf('9. %s Mentoring (%.1f%%)',                              SP_sk.Mentoring_Short_Label, S3_Pct(3))};
 
+if strcmpi(SP_sk.Country_Short, 'FI')
+    zl_tag_12 = '[Scale-Up / Wedge Drag]';
+    zl_tag_17 = '[Post-Nokia Wedge Drag]';
+else
+    zl_tag_12 = '[Rent-Seeking Skew]';
+    zl_tag_17 = '[z_l Land-Rent Heavy]';
+end
 if reform_intensity <= 0
-    lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [Rent-Seeking Skew]',  S4_Pct(3));
-    lbl_17 = sprintf('17. Retained NZ Adult (%.1f%%)\n       [z_l Land-Rent Heavy]',  S5_Pct(5));
+    lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       %s',  S4_Pct(3), zl_tag_12);
+    lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       %s',    SP_sk.Country_Short, S5_Pct(5), zl_tag_17);
 elseif reform_intensity <= 1.0
     lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [Pivot to Builders]',  S4_Pct(3));
-    lbl_17 = sprintf('17. Retained NZ Adult (%.1f%%)\n       [z_l -> z_h Rebalance]', S5_Pct(5));
+    lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       [z_l -> z_h Rebalance]', SP_sk.Country_Short, S5_Pct(5));
 else
     lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [High-Wage Builders]', S4_Pct(3));
-    lbl_17 = sprintf('17. Retained NZ Builder (%.1f%%)\n       [z_h High-Wage]',      S5_Pct(5));
+    lbl_17 = sprintf('17. Retained %s Builder (%.1f%%)\n       [z_h High-Wage]',      SP_sk.Country_Short, S5_Pct(5));
 end
 
 Nodes_S4 = {sprintf('10. Struggling Tier h1-h2 (%.1f%%)', S4_Pct(1)), ...
@@ -474,15 +517,20 @@ Nodes_S4 = {sprintf('10. Struggling Tier h1-h2 (%.1f%%)', S4_Pct(1)), ...
 % plus a visual-legibility floor (0.50% plot height) and "[ribbon not to scale]" note when compressed:
 minExit_Vis_Pct = 0.50;
 if S5_Pct(1) < minExit_Vis_Pct
-    lbl_13 = sprintf('13. Exit 1: State Care (%.2f%% — not to scale)', S5_Pct(1));
+    lbl_13 = sprintf('13. Exit 1: %s (%.2f%% — not to scale)', SP_sk.Exit1_Short_Label, S5_Pct(1));
 else
-    lbl_13 = sprintf('13. Exit 1: State Care (%.1f%%)', S5_Pct(1));
+    lbl_13 = sprintf('13. Exit 1: %s (%.1f%%)', SP_sk.Exit1_Short_Label, S5_Pct(1));
+end
+if strcmpi(SP_sk.Country_Short, 'FI')
+    ex4_fates_lbl = SP_sk.Exit4_Short_Label;
+else
+    ex4_fates_lbl = 'Benefit & Justice Burden';
 end
 
 Nodes_S5 = {lbl_13, ...
     sprintf('14. Exit 2: Avoidable Hospitalisation (%.1f%%)', S5_Pct(2)), ...
     sprintf('15. Exit 3: Lower Lifetime Income (%.1f%%)',     S5_Pct(3)), ...
-    sprintf('16. Exit 4: Benefit & Justice Burden (%.1f%%)',  S5_Pct(4)), ...
+    sprintf('16. Exit 4: %s (%.1f%%)',                        ex4_fates_lbl, S5_Pct(4)), ...
     lbl_17, ...
     sprintf('18. Emigrated Abroad (%.1f%%)\n       [Age 20-35 Brain Drain]', S5_Pct(6))};
 

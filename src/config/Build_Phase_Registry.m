@@ -114,6 +114,13 @@ if has_snap_var(S, 'StatDist_SS0')
     jDist0 = snap_def(S, 'jDist_SS0',  snap_def(S, 'jequaloneDist', struct()));
     P0     = snap_def(S, 'Params_SS0', snap_def(S, 'Params', struct()));
     Diag0  = snap_def(S, 'IG_Diag_SS0',snap_def(S, 'IG_Diagnostics', struct()));
+elseif has_snap_var(S, 'StationaryDist_5D_BM')
+    Dist0  = S.StationaryDist_5D_BM;
+    Pol0   = snap_def(S, 'Policy_5D_BM', snap_def(S, 'Policy', struct()));
+    V0     = snap_def(S, 'V_5D_BM',      snap_def(S, 'V', struct()));
+    jDist0 = snap_def(S, 'jequaloneDist_5D_BM', snap_def(S, 'jequaloneDist', struct()));
+    P0     = snap_def(S, 'Params_SS0',   snap_def(S, 'Params', struct()));
+    Diag0  = snap_def(S, 'IG_Diag_5D_BM',snap_def(S, 'IG_Diagnostics', struct()));
 elseif has_snap_var(S, 'StatDist_Base')
     Dist0  = S.StatDist_Base;
     Pol0   = snap_def(S, 'Policy_Base', struct());
@@ -224,7 +231,7 @@ function Snap = snapshot_base_workspace()
 % Captures only phase-relevant checkpoint variables from 'base' when caller omits WorkspaceSnap
 Snap = struct();
 ws_names = evalin('base', 'who');
-prefixes = {'StatDist_', 'Policy_', 'V_', 'jDist_', 'Params_', 'IG_Diag_', 'jequalone_'};
+prefixes = {'StatDist_', 'StationaryDist_', 'Policy_', 'V_', 'jDist_', 'Params_', 'IG_Diag_', 'jequalone_', 'jequaloneDist_'};
 exact    = {'Regions', 'StationaryDist', 'Policy', 'V', 'jequaloneDist', 'Params', 'IG_Diagnostics'};
 for i = 1:numel(ws_names)
     nm = ws_names{i};

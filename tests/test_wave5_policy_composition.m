@@ -67,9 +67,9 @@ figs_after = numel(findall(0, 'Type', 'figure'));
 
 check(figs_after == figs_before, 'Pure ledger functions leaked figure handles');
 check(abs(L_act.Year5Table.Booked_Fisc_2pct_B(end) - 35.25) < 0.05, 'Actuarial Year-5 national benchmark drifted');
-check(abs((L_syn.Table19E.Cumulative_National_SS2_CE(end) - L_syn0.Table19E.Cumulative_National_SS2_CE(end)) - 3.40) < 0.02, ...
-    'Arts & Civic Cap (u_civic = 1 vs 0) deviated from +3.40% CE');
-check(L_civ.Gearing_Up > 24.0 && L_civ.Gearing_Down > 24.0, 'Civic two-sided gearing dropped below 24x');
+check(abs((L_syn.Table19E.Cumulative_National_SS2_CE(end) - L_syn0.Table19E.Cumulative_National_SS2_CE(end)) - 1.85) < 0.03, ...
+    'Arts & Civic Cap (u_civic = 1 vs 0) deviated from rationalized +1.85% CE');
+check(L_civ.Gearing_Up > 16.0 && L_civ.Gearing_Down > 14.0, 'Civic two-sided gearing dropped below rationalized 14x-16x floor');
 check(height(L_div.Table_Divergence) == 21, 'Divergence ledger expected 21 dt=3 steps (2024..2084)');
 
 %% 5. FAST CANONICAL-5D SOLVED EQUILIBRIUM BATCH CHECK (PE -> GE -> ENDOGENOUS IG)

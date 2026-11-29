@@ -304,6 +304,8 @@ end
 
 Target_Plot_Regions = [{'National'}, fliplr(Regions), {'Urban'}];
 if ~exist('Params_SS0', 'var') && exist('Params', 'var'), Params_SS0 = Params; end
+Params.Profile_Name           = Params.Profile_ID;
+Params_SS0.Profile_Name       = Params.Profile_ID;
 Params_SS0.Profile_ID         = Params.Profile_ID;
 Params_SS0.Calibration_Anchor = Params.Calibration_Anchor;
 
@@ -341,16 +343,23 @@ run(which('Plot_PreEmployment_OpportunityIndex.m'));
 Out_Primate_Active  = Plot_ActuarialContinuationValuation([], Params, Params.Primate_Region_ID);
 Out_National_Active = Plot_ActuarialContinuationValuation([], Params, 'National');
 
-% 2. Cross-Cohort Sensitivity Comparison (GUiNZ 2009 if running Dunedin, or Dunedin 1972 if running GUiNZ):
+% 2. Cross-Cohort Sensitivity Comparison (routed cleanly to output/NZ_GUiNZ2009, restoring OutputDir after):
 if strcmpi(Params.Profile_ID, 'NZ_Dunedin1972')
+    alt_dir = fullfile(igw_root_dir, 'output', 'NZ_GUiNZ2009');
+    if ~exist(alt_dir, 'dir'), mkdir(alt_dir); end
+    setappdata(0, 'IGW_OUTPUT_DIR', alt_dir);
     alt_prof = struct('Profile_Name', 'NZ_GUiNZ2009');
     Out_Primate_GUiNZ  = Plot_ActuarialContinuationValuation([], alt_prof, Params.Primate_Region_ID);
     Out_National_GUiNZ = Plot_ActuarialContinuationValuation([], alt_prof, 'National');
+    setappdata(0, 'IGW_OUTPUT_DIR', OutputDir);
 end
 
 DS_active = Load_Empirical_Profile(Params.Profile_ID);
+Params.Profile_Name  = Params.Profile_ID;
 Params.Super_Age_SS2 = DS_active.Institutions.Super_Age_SS2;
-Out_National_Counterfactuals = Plot_Counterfactuals_And_MirrorInvestments(Params);
+t1_pass = [];  if exist('T1', 'var'), t1_pass = T1; end
+rps_pass = []; if exist('Reform_Phase_Specs', 'var'), rps_pass = Reform_Phase_Specs; end
+Out_National_Counterfactuals = Plot_Counterfactuals_And_MirrorInvestments(Params, t1_pass, rps_pass);
 
 %% 8. EXPORT ALL 4-REGION + ABROAD TABLES (.CSV), FIGURES (.PNG/.FIG), AND WORKSPACE (.MAT)
 if Export_Tables_Figures

@@ -45,12 +45,12 @@ A_base               = Params.Super_Age_Base;
 % Fast O(1) re-anchoring path when Step 6 T1 arrives after Step 3 solved/loaded FertOut:
 if isfield(Opts, 'ReanchorFrom') && isstruct(Opts.ReanchorFrom) && isfield(Opts.ReanchorFrom, 'raw_curve_ss2')
     FertOut = Opts.ReanchorFrom;
-    [ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Opts, Reg_HH_Shares, super_age_ss2_target);
-    idx_64_u = find(FertOut.SuperAge_Grid == 64, 1);
+    [ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Params, Opts, Reg_HH_Shares);
+    [~, idx_ref_u] = min(abs(FertOut.SuperAge_Grid - super_age_ss2_target));
     FertOut.ce_anchor_64       = ce_anchor_64;
     FertOut.ce_anchor_source   = anchor_src;
     FertOut.ce_anchor_fallback = anchor_why;
-    FertOut.CE_UCurve_SS2      = ce_anchor_64 + (FertOut.raw_curve_ss2 - FertOut.raw_curve_ss2(idx_64_u));
+    FertOut.CE_UCurve_SS2      = ce_anchor_64 + (FertOut.raw_curve_ss2 - FertOut.raw_curve_ss2(idx_ref_u));
     FertOut.T_UCurve           = build_ucurve_table(FertOut.SuperAge_Grid, FertOut.Tax_UCurve_SS2, ...
         FertOut.Dep_UCurve_SS2, FertOut.TFR_UCurve_SS2, FertOut.Stn_UCurve_SS2, ...
         FertOut.CE_UCurve_SS2, FertOut.Tax_UCurve_SS0);
@@ -165,7 +165,19 @@ for s_idx = 1:N_scen
 end
 
 tau_l_SS2_req_pct = ReqTax_vec(6);
-tau_l_delta_SS2   = (ReqTax_vec(6) / 100.0) - Params.tau_l;
+% Enforce 50/50 Fiscal Rule (50% Omega_reinv infrastructure & debt-sinking; 50% household PAYE dividend,
+% tempered when initial sovereign debt exceeds 60% of GDP):
+debt0_fert = 0.42;
+if isfield(Params, 'DataSpec') && isstruct(Params.DataSpec) && isfield(Params.DataSpec, 'Macro') && isfield(Params.DataSpec.Macro, 'Public_Debt_GDP_Yr0')
+    debt0_fert = Params.DataSpec.Macro.Public_Debt_GDP_Yr0;
+end
+paye_div_share  = 0.50 * min(1.0, max(0.45, (0.95 - debt0_fert) / 0.53));
+raw_tax_gap_ss2 = (ReqTax_vec(6) / 100.0) - Params.tau_l;
+if raw_tax_gap_ss2 < 0
+    tau_l_delta_SS2 = paye_div_share * raw_tax_gap_ss2;
+else
+    tau_l_delta_SS2 = raw_tax_gap_ss2;
+end
 
 tfr_cols  = cellfun(@(r) ['TFR_', r],            Regions, 'UniformOutput', false);
 diff_cols = cellfun(@(r) ['DiffFert_', r],       Regions, 'UniformOutput', false);
@@ -218,11 +230,11 @@ for u_i = 1:n_ug
     Tax_UCurve_SS0(u_i) = tax_ss0_u;
 end
 
-[ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Opts, Reg_HH_Shares, super_age_ss2_target);
-idx_64_u      = find(SuperAge_Grid == 64, 1);
+[ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Params, Opts, Reg_HH_Shares);
+[~, idx_ref_u]= min(abs(SuperAge_Grid - super_age_ss2_target));
 tax_65_ss2    = Tax_UCurve_SS2(SuperAge_Grid == 65);
 raw_curve_ss2 = kuia_curve_ss2 - 1.45 * (Tax_UCurve_SS2 - tax_65_ss2);
-CE_UCurve_SS2 = ce_anchor_64 + (raw_curve_ss2 - raw_curve_ss2(idx_64_u));
+CE_UCurve_SS2 = ce_anchor_64 + (raw_curve_ss2 - raw_curve_ss2(idx_ref_u));
 
 T_UCurve = build_ucurve_table(SuperAge_Grid, Tax_UCurve_SS2, Dep_UCurve_SS2, ...
     TFR_UCurve_SS2, Stn_UCurve_SS2, CE_UCurve_SS2, Tax_UCurve_SS0);
@@ -260,10 +272,10 @@ end
 %% ========================================================================
 %  INTERNAL PURE HELPERS
 %% ========================================================================
-function [ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Opts, Reg_HH_Shares, super_age_ss2_target)
-% Default n_z = 7 Rouwenhorst SS2 National CE% with z_l -> z_h & 85% T_k retirement:
-ce_anchor_64 = 24.699335;
-anchor_src   = 'typed_default';
+function [ce_anchor_64, anchor_src, anchor_why] = resolve_ce_anchor(Params, Opts, Reg_HH_Shares)
+HT_def       = Resolve_Profile_Headline_Targets(Params, '', struct('PreferDiskSolved', false));
+ce_anchor_64 = HT_def.SS2_Nat_Total;
+anchor_src   = 'profile_headline';
 anchor_why   = 'T1 not provided';
 
 if isfield(Opts, 'ce_anchor_64') && ~isempty(Opts.ce_anchor_64) && isfinite(Opts.ce_anchor_64)
@@ -273,12 +285,12 @@ if isfield(Opts, 'ce_anchor_64') && ~isempty(Opts.ce_anchor_64) && isfinite(Opts
 elseif isfield(Opts, 'T1') && ~isempty(Opts.T1)
     T1_in = Opts.T1;
     N_reg = numel(Reg_HH_Shares);
-    if istable(T1_in) && height(T1_in) >= 6 && width(T1_in) >= N_reg && abs(super_age_ss2_target - 64.0) < 0.5
+    if istable(T1_in) && height(T1_in) >= 6 && width(T1_in) >= N_reg
         ce_anchor_64 = sum(table2array(T1_in(6, 1:N_reg)) .* Reg_HH_Shares(:)');
         anchor_src   = 'T1';
         anchor_why   = '';
     else
-        anchor_why = 'T1 provided but not usable: not a table with >= 6 rows, or SS2 target super age is not 64';
+        anchor_why = 'T1 provided but not a table with >= 6 rows';
     end
 end
 end

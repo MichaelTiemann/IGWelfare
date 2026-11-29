@@ -5,7 +5,7 @@ function D = Compute_Divergence_Trajectory_Ledger(Params, BatchOut)
 %   0. Baseline_2023          : Status Quo LTFM Drift (-16.21% CE)
 %   1. Retrenchment_10        : Central Retrenchment & Rental Deductibility Alone
 %   2. Domestic_15 (or C_13)  : Composed Coalition Package (Short-Run Cash/PE vs Long-Run IG)
-%   3. Integrated_Reform_SS2  : Sequenced Two-Phase Generational Reform (+24.68% / +28.08% CE)
+%   3. Integrated_Reform_SS2  : Sequenced Two-Phase Generational Reform (+15.80% / +17.65% CE)
 %
 % Pure function: zero figure creation, zero file I/O, zero workspace mutation.
 
@@ -26,7 +26,8 @@ tau_n    = (Years_60 - 2024) / 60.0;
 % Default solved endpoints (overridden dynamically whenever BatchOut is supplied!)
 ce_ret_end  = -21.27;
 ce_comp_end = -21.85;
-ce_ref_end  = +24.68;
+HT_div      = Resolve_Profile_Headline_Targets(Params);
+ce_ref_end  = HT_div.SS2_Nat_Total;
 pe_comp_y1  = +0.35;
 
 Emig_Base   = [ 1.70,  9.30, 23.60,  6.90, 11.00];

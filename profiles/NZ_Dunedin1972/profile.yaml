@@ -60,17 +60,18 @@ Infrastructure_Baseline:
   Backlog_Source_Label: "NZ Infrastructure Commission Rautaki Hanganga (~60% renewal backlog)"
 
 Headline_Targets:
-  SS1_PE_Reg: [1.31, 1.07, 0.82, 0.78]
-  SS1_Target_Reg: [11.945, 13.739, 14.888, 17.515]
-  SS2_PE_Reg: [4.33, 4.15, 3.86, 3.60]
-  SS2_Target_Reg: [20.628, 22.984, 24.574, 27.913]
-  TFR_SS0_Reg: [1.90, 1.85, 1.60, 1.47]
-  TFR_SS1_Reg: [2.06, 2.03, 1.78, 1.64]
-  TFR_SS2_Reg: [2.09, 2.06, 1.81, 1.67]
-  DiffFert_SS0_Reg: [0.22, 0.20, 0.28, 0.27]
-  DiffFert_SS1_Reg: [0.13, 0.12, 0.18, 0.17]
-  DepRatio_6x1: [31.78, 41.44, 30.52, 28.33, 35.15, 29.66]
-  ReqTax_6x1: [23.60, 25.99, 21.37, 20.84, 25.00, 18.85]
+  # Synchronized to solved 5D Bellman steady-state & 50/50 SS2 Fiscal Rule CSVs in output/NZ_Dunedin1972:
+  SS1_PE_Reg: [1.331976, 1.035823, 0.814530, 0.692283]
+  SS1_Target_Reg: [7.149193, 9.593188, 9.683337, 10.297341]
+  SS2_PE_Reg: [2.895210, 2.748848, 2.522547, 2.301126]
+  SS2_Target_Reg: [15.769249, 18.492971, 18.238443, 18.484866]
+  TFR_SS0_Reg: [1.882810, 1.850309, 1.604070, 1.475410]
+  TFR_SS1_Reg: [2.050510, 2.030122, 1.773730, 1.643275]
+  TFR_SS2_Reg: [2.079224, 2.060871, 1.805296, 1.675348]
+  DiffFert_SS0_Reg: [0.314041, 0.333450, 0.283223, 0.269763]
+  DiffFert_SS1_Reg: [0.194966, 0.209435, 0.180246, 0.173726]
+  DepRatio_6x1: [31.840752, 41.518612, 30.611535, 28.370858, 35.154841, 29.729611]
+  ReqTax_6x1: [23.614965, 26.007995, 21.427474, 20.896362, 25.015314, 18.878128]
 
 Regime_Schedules:
   G_ece1_sched: [0.045, 0.110, 0.130]
@@ -85,6 +86,41 @@ Actuarial:
   Real_Cost_Growth: 0.015
   Discount_Central: 0.020
   Discount_Sensitivity: 0.080
+
+Sankey_Priors:
+  Country_Short: "NZ"
+  Kin_Network_Label: "Whanau"
+  Mentoring_Short_Label: "Montessori / Tuakana"
+  Crisis_Psych_Label: "Psychosocial CAMHS &\n       ACC ISSC"
+  Exit1_Short_Label: "State Care"
+  Exit4_Short_Label: "Benefit, LOPE & Justice"
+  Cohort_Births_Thousands: 60.0
+  Adult_Stock_Millions: 4.0
+  Log_H_Intercept: -0.035
+  Log_H_Corner_Rent_Slope: 0.14
+  Base_S1_Cushion: [0.000, 0.000]
+  Base_S2_ECE_Lift: 0.000
+  Lift_S1_Rates: [0.735, 0.638]
+  Lift_S2_Rate: 0.780
+  Psy_Share_SS0_SS1: [0.346, 0.560]
+  P_Unemp_SS0_Row1: [0.82, 0.16, 0.02]
+  P_Unemp_SS0_Row2: [0.55, 0.37, 0.08]
+  P_Unemp_SS0_Row3: [0.28, 0.54, 0.18]
+  P_Stabl_SS0_Row1: [0.35, 0.58, 0.07]
+  P_Stabl_SS0_Row2: [0.12, 0.68, 0.20]
+  P_Stabl_SS0_Row3: [0.05, 0.55, 0.40]
+  P_Unemp_Ref_Row1: [0.38, 0.34, 0.28]
+  P_Unemp_Ref_Row2: [0.16, 0.36, 0.48]
+  P_Unemp_Ref_Row3: [0.08, 0.30, 0.62]
+  P_Stabl_Ref_Row1: [0.14, 0.46, 0.40]
+  P_Stabl_Ref_Row2: [0.04, 0.38, 0.58]
+  P_Stabl_Ref_Row3: [0.02, 0.26, 0.72]
+  Thriving_Career_SS0: [0.01, 0.09, 0.61, 0.29]
+  Thriving_Career_SS1: [0.00, 0.08, 0.14, 0.78]
+  Thriving_Career_SS2: [0.00, 0.06, 0.06, 0.88]
+  Core_Career_SS0: [0.09, 0.73, 0.12, 0.06]
+  Core_Career_SS1: [0.04, 0.76, 0.04, 0.16]
+  Core_Career_SS2: [0.03, 0.75, 0.02, 0.20]
 
 Files:
   Regions_CSV: "regions.csv"

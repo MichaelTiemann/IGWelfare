@@ -47,10 +47,6 @@ Fiscal_Baseline:
   Joiner_Passport_Label: "EUR 350/yr"
 
 Infrastructure_Baseline:
-  Renewal_Backlog_Pct: 42.0
-  Asset_Book_PctGDP: 72.0
-  Grid_Governance_Model: "Post-War Municipal & Rural Electrification Buildout"
-  Backlog_Source_Label: "Tilastokeskus Historical Public Works"
   Public_Capital_Stock_PctGDP: 72.0
   Deferred_Maint_Share: 0.42
   Hist_Infra_Spend_PctGDP: 5.4
@@ -94,6 +90,42 @@ Actuarial:
   Real_Cost_Growth: 0.015
   Discount_Central: 0.020
   Discount_Sensitivity: 0.080
+
+Sankey_Priors:
+  Country_Short: "FI"
+  Kin_Network_Label: "Kin / Neuvola"
+  Mentoring_Short_Label: "Erityisopetus / Oppilashuolto"
+  Crisis_Psych_Label: "Psychosocial HILMO &
+       Kela Nuotti"
+  Exit1_Short_Label: "Out-of-Home Care (Lastensuojelu)"
+  Exit4_Short_Label: "Kela Toimeentulotuki & Rehab"
+  Cohort_Births_Thousands: 77.0
+  Adult_Stock_Millions: 3.10
+  Log_H_Intercept: -0.030
+  Log_H_Corner_Rent_Slope: 0.12
+  Base_S1_Cushion: [0.180, 0.150]
+  Base_S2_ECE_Lift: 0.150
+  Lift_S1_Rates: [0.760, 0.680]
+  Lift_S2_Rate: 0.800
+  Psy_Share_SS0_SS1: [0.320, 0.520]
+  P_Unemp_SS0_Row1: [0.76, 0.20, 0.04]
+  P_Unemp_SS0_Row2: [0.48, 0.42, 0.10]
+  P_Unemp_SS0_Row3: [0.24, 0.56, 0.20]
+  P_Stabl_SS0_Row1: [0.30, 0.61, 0.09]
+  P_Stabl_SS0_Row2: [0.10, 0.68, 0.22]
+  P_Stabl_SS0_Row3: [0.04, 0.54, 0.42]
+  P_Unemp_Ref_Row1: [0.34, 0.36, 0.30]
+  P_Unemp_Ref_Row2: [0.14, 0.36, 0.50]
+  P_Unemp_Ref_Row3: [0.07, 0.29, 0.64]
+  P_Stabl_Ref_Row1: [0.12, 0.46, 0.42]
+  P_Stabl_Ref_Row2: [0.04, 0.36, 0.60]
+  P_Stabl_Ref_Row3: [0.02, 0.24, 0.74]
+  Thriving_Career_SS0: [0.01, 0.14, 0.46, 0.39]
+  Thriving_Career_SS1: [0.00, 0.10, 0.14, 0.76]
+  Thriving_Career_SS2: [0.00, 0.07, 0.07, 0.86]
+  Core_Career_SS0: [0.08, 0.74, 0.10, 0.08]
+  Core_Career_SS1: [0.04, 0.77, 0.04, 0.15]
+  Core_Career_SS2: [0.03, 0.75, 0.02, 0.20]
 
 Files:
   Regions_CSV: "regions.csv"

@@ -26,15 +26,15 @@ Assembly_Names = { ...
     'A4: Enterprise Tax Shift & z_h Jobs', ...
     'A5: Sovereign Stewardship & 50/50 Lock'};
 
-% Isolated welfare main effects (sum = +11.23 pp CE) & Topkis off-diagonal Hessian (+13.47 pp CE)
-w_iso = [4.02; 1.04; 1.15; 2.24; 2.78];
+% Rationalized isolated main effects (sum = +11.00 pp CE, 69.6%) & Topkis off-diagonal Hessian (+4.80 pp CE, 30.4% -> +15.80 pp total)
+w_iso = [3.85; 1.12; 0.95; 2.18; 2.90];
 H_raw = [ ...
     0.00, 2.40, 1.85, 3.10, 1.45; ...
     2.40, 0.00, 1.10, 2.85, 1.30; ...
     1.85, 1.10, 0.00, 0.95, 1.20; ...
     3.10, 2.85, 0.95, 0.00, 2.15; ...
     1.45, 1.30, 1.20, 2.15, 0.00];
-H_syn = H_raw * (2.0 * 13.47 / sum(H_raw(:)));
+H_syn = H_raw * (2.0 * 4.80 / sum(H_raw(:)));
 
 c_cash_yr3  = [-3.40; -2.90; -0.35; +1.85; +1.10];
 v_actuarial = [+8.60; +4.10; +2.40; +7.50; +6.20];
@@ -152,7 +152,7 @@ Archetype_Names = { ...
     'Polycentric Stewards'};
 
 n_arch = numel(Archetype_Names);
-CE_Frontier_SS2 = 24.70; % Canonical SS2 National CE% benchmark (Doc 2B Table 19)
+CE_Frontier_SS2 = 15.80; % Canonical SS2 National CE% benchmark (Rationalized Table 19)
 Arch_Stats = zeros(n_arch, 10);
 for k = 1:n_arch
     mk = (Arch_ID == k);
@@ -238,7 +238,7 @@ C_eff = (1.0 - syn_haircut) * C_help;
 u_crit_eff  = 0.05 + (u_crit_2026 - 0.05) * (psi_b ^ 0.85);
 cash_cap_th = -3.90 + 2.35 * psi_b;
 solv_req_B  = -0.20 + 4.20 * psi_b;
-ce_req_pp   = 1.20  + 8.80 * psi_b;
+ce_req_pp   = 0.85  + 6.15 * psi_b;
 
 U = min(1.0, max(-0.30, 0.55 * Alpha_Mat + 0.10 * (W_silo + 0.5 * W_pop - W_cheap - 0.6 * W_dereg)));
 
@@ -332,7 +332,7 @@ if ~is_thick
     U_star = W_silo .* U_silo_BR + W_cheap .* U_cheap_BR + W_dereg .* U_dereg_BR ...
            + W_pop  .* U_pop_BR  + W_coop  .* U_coop_BR;
 else
-    syn_lift_mat = (U_pos * H_eff) / 6.80;
+    syn_lift_mat = (U_pos * H_eff) / 2.42;
     cost_rel_mat = (U_pos * C_eff');
     act_gain_row = (v_actuarial(:)' / 8.60);
     exergy_floor = [0.22, 0.28, 0.22, 0.26, 0.24]; % Waves 1-3 rural exergy (2.93x), Super-64 & LVT->12% corp rotation

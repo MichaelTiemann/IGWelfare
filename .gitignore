@@ -17,3 +17,4 @@ output/**/*.mat
 # Test scratch & binary workspace artifacts
 tests/output/**/*.png
 output/**/*.fig
+*.mexmaca64
