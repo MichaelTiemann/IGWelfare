@@ -65,6 +65,10 @@ Total_1Shot_Grid     = L.Total_1Shot_Grid;
 sh_ygr_base0         = L.sh_ygr_base0;
 NZD_Per_CE           = L.NZD_Per_CE;
 t_join               = L.t_join;
+brand_lbl            = L.Reform_Brand_Label;
+fisc_lbl             = L.Fiscal_Baseline_Label;
+act_lbl              = L.Actuarial_Framework_Label;
+pass_lbl             = L.Joiner_Passport_Label;
 
 c_pale_purple_pos = [0.88, 0.76, 0.94];
 c_pale_purple_neg = [0.84, 0.68, 0.90];
@@ -155,7 +159,7 @@ text(axA, 50.5, 0.5*(y_iso_52 + y_tot_52), ...
     'HorizontalAlignment', 'right', 'FontSize', 8.0, 'FontWeight', 'bold', ...
     'Color', [0.65 0.05 0.10], 'BackgroundColor', [1.0 0.96 0.94], 'EdgeColor', [0.75 0.15 0.20], 'Margin', 3.5);
 
-text(axA, 0.6, 5.2, sprintf('Yrs 1-6: %.1f%% Early-Adopter\nGrants (Pale Purple) →\nTe Kāhui Waka Expansion @ Yr 7+', 100*sh_ygr_base0), ...
+text(axA, 0.6, 5.2, sprintf('Yrs 1-6: %.1f%% Early-Adopter\nGrants (Pale Purple) →\n%s Expansion @ Yr 7+', 100*sh_ygr_base0, brand_lbl), ...
     'Interpreter', 'none', 'FontName', get(0, 'DefaultAxesFontName'), ...
     'FontSize', 7.5, 'FontWeight', 'bold', 'BackgroundColor', 'w', 'EdgeColor', [0.45 0.18 0.52], 'Margin', 2.5);
 text(axA, 25.6, 16.0, sprintf('%s\n(Wave-Convolved SS2 Echo)', L.box25_label), 'FontSize', 7.8, 'FontWeight', 'bold', ...
@@ -163,7 +167,7 @@ text(axA, 25.6, 16.0, sprintf('%s\n(Wave-Convolved SS2 Echo)', L.box25_label), '
 
 title(axA, sprintf('A. Constructive Attribution (%s): Default Stack + Hatched Arts & Civic Cap (Doc 1E)', r_sel), ...
     'FontSize', 10.6, 'FontWeight', 'bold');
-xlabel(axA, 'Cohort Entry Year Relative to 2026 Reform Introduction (13-Wave Te Kāhui Waka S-Curve)', 'FontSize', 10.2, 'FontWeight', 'bold');
+xlabel(axA, sprintf('Cohort Entry Year Relative to %d Reform Introduction (13-Wave %s S-Curve)', L.Params.Currency_Base_Year + 1, brand_lbl), 'FontSize', 10.2, 'FontWeight', 'bold');
 ylabel(axA, 'Lifetime Consumption-Equivalent Welfare Gain (CE %)', 'FontSize', 10.2, 'FontWeight', 'bold');
 xlim(axA, [-3, 63]); xticks(axA, 0:10:60); ylim(axA, [y_bot_lim, y_top_lim]);
 grid(axA, 'on'); box(axA, 'on');
@@ -344,7 +348,7 @@ b_pos16 = bar(axM, Yr_Mir(m_join), Pos_16_Kh(m_join, :), 'stacked', 'BarWidth', 
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55);
 pos12_labels = [Layer_Legend_Labels(1:4), ...
     {sprintf('5a. [Early-Adopter Bridge] Youth Grants for %.1f%% %s Tuakana Base (Yrs 1-12 → Folds In by Yr 14!)', 100*sh_ygr_base0, r_sel)}, ...
-    {'5b. [Universal Te Kāhui Waka] Youth Grants Across Mentored Waves (100% Universal Yr 13+!)'}, ...
+    {sprintf('5b. [Universal %s] Youth Grants Across Mentored Waves (100%% Universal Yr 13+!)', brand_lbl)}, ...
     Layer_Legend_Labels(6:11)];
 for k = 1:12
     set(b_pos16(k), 'FaceColor', pos16_colors(k, :), 'DisplayName', pos12_labels{k});
@@ -363,9 +367,9 @@ inv6_names = { ...
     '-Inv 1: Universal First-2000-Days Wraparound (\DeltaG_{ECE,1})', ...
     '-Inv 2: Tuakana-Teina / Montessori Mentoring (\DeltaG_{ECE,2})', ...
     sprintf('-Inv 3a: Early-Adopter Bridge Grants (%.1f%% %s Tuakana Base in Yrs 1-6 → Folds In Yr 13)', 100*sh_ygr_base0, r_sel), ...
-    '-Inv 3b: Universal Te Kāhui Waka Youth Grants (Waves 7-13 \rightarrow 100% Universal Yr 13+, Vivid Orchid)', ...
+    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
     '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 82% in SS2!)', ...
-    '-\DeltaInv 2E: Universal NZD 500/yr Joiner Passport & Residencies (-0.33B/yr \rightarrow 24.3x Marginal!)'};
+    sprintf('-\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \rightarrow 24.3x Marginal!)', pass_lbl, -0.14 * NZD_Per_CE)};
 for k = 1:6
     set(b_neg6(k), 'FaceColor', neg6_colors(k, :), 'DisplayName', inv6_names{k});
     set(findobj(b_neg6(k), 'type', 'patch'), 'FaceAlpha', 0.94);
@@ -396,7 +400,7 @@ h_ov1 = plot(axM, x_1s_env, L.Total_Mir_CE(m_sp_inc), '--', 'Color', [0.18 0.38 
     'DisplayName', 'Yrs 0-14 Left Half-Bar: Single-Phase Step (4-Yr System Learning \rightarrow Joins Unified Path at Yr 16!)');
 h_ov2 = plot(axM, x_kh_env, L.Total_Kahui_CE, '-o', 'Color', [0.08 0.08 0.08], 'MarkerFaceColor', [0.24 0.24 0.24], ...
     'LineWidth', 2.5, 'MarkerSize', 4.2, ...
-    'DisplayName', sprintf('DEFAULT DIVIDER BAR (Te Kāhui Waka): %+.2f%% Base SS2', L.Total_Kahui_CE(end)));
+    'DisplayName', sprintf('DEFAULT DIVIDER BAR (%s): %+.2f%% Base SS2', brand_lbl, L.Total_Kahui_CE(end)));
 
 if enable_arts
     h_ov2E = plot(axM, x_kh_env, L.Total_Arts_Kahui_CE, '-^', 'Color', [0.00 0.36 0.14], 'MarkerFaceColor', [0.00 0.64 0.26], ...
@@ -412,7 +416,7 @@ end
 cbax_yr5 = interp1(Yr_Mir, act_kh, 5.0, 'linear');
 h_ov3 = plot(axM, x_kh_env, act_kh, '-.s', 'Color', [0.00 0.72 0.78], 'MarkerFaceColor', [0.15 0.92 0.95], ...
     'MarkerEdgeColor', [0.00 0.38 0.44], 'LineWidth', 2.4, 'MarkerSize', 4.8, ...
-    'DisplayName', sprintf('Te Kāhui Waka ACC / CBAx Actuarial Valuation (0%% Yr 0 → %+.2f%% CE [%+.1fB/yr] at Yr 5)', cbax_yr5, cbax_yr5*NZD_Per_CE));
+    'DisplayName', sprintf('%s %s Valuation (0%% Yr 0 → %+.2f%% CE [%+.1fB/yr] at Yr 5)', brand_lbl, act_lbl, cbax_yr5, cbax_yr5*NZD_Per_CE));
 
 trough_1s = min(L.Net_Fiscal_Outlay_Mirror_CE);
 trough_kh = min(cash_kh);
@@ -423,15 +427,17 @@ h_ov4 = plot(axM, x_1s_cash, L.Net_Fiscal_Outlay_Mirror_CE(m_c1s), ':v', 'Color'
     'DisplayName', sprintf('Single-Phase Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough → Breakeven Yr 18.8)', trough_1s, trough_1s*NZD_Per_CE));
 h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFaceColor', [0.95 0.82 0.15], ...
     'MarkerEdgeColor', [0.25 0.20 0.00], 'LineWidth', 2.4, 'MarkerSize', 4.6, ...
-    'DisplayName', sprintf('Te Kāhui Waka Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', trough_kh, trough_kh*NZD_Per_CE));
+    'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
 y_mir_top = max(39.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
 y_mir_bot = -8.8;
 
-m_pos_f = L.Yr_Fine >= 0;
+m_pos_f   = L.Yr_Fine >= 0;
+def_30_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 30.0, 'linear');
+def_60_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 60.0, 'linear');
 h_ov6 = plot(axM, L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), '-', 'Color', [0.76 0.04 0.12], 'LineWidth', 3.4, ...
-    'DisplayName', sprintf('Status Quo LTFM Annual Incremental Debt Sinking (-dDebt/dt: -4.57%% CE [%.1fB/yr] @ Yr 30 → -6.24%% CE [%.1fB/yr] @ Yr 60!)', ...
-    -4.57*NZD_Per_CE, -6.24*NZD_Per_CE));
+    'DisplayName', sprintf('Status Quo %s Annual Incremental Debt Sinking (-dDebt/dt: %.2f%% CE [%.1fB/yr] @ Yr 30 → %.2f%% CE [%.1fB/yr] @ Yr 60)', ...
+    fisc_lbl, def_30_ce, def_30_ce*NZD_Per_CE, def_60_ce, def_60_ce*NZD_Per_CE));
 
 yline(axM, 0, 'k-', 'LineWidth', 1.8, 'HandleVisibility', 'off');
 xline(axM, 0,    'k:',  'LineWidth', 1.4, 'HandleVisibility', 'off');
@@ -441,18 +447,18 @@ xline(axM, 15.0, ':',   'Color', [0.25 0.25 0.25], 'LineWidth', 1.3, 'HandleVisi
 xline(axM, 16.8, '--',  'Color', [0.00 0.52 0.22], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 xline(axM, 25.0, 'b-.', 'LineWidth', 1.7, 'HandleVisibility', 'off');
 
-ylabel(axM, 'Annual Welfare Flow (+CE %/yr) Above 0  |  Annual Public Outlay & LTFM Deficit (-CE %/yr) Below 0', 'FontSize', 10.0, 'FontWeight', 'bold');
+ylabel(axM, sprintf('Annual Welfare Flow (+CE %%/yr) Above 0  |  Annual Public Outlay & %s Deficit (-CE %%/yr) Below 0', fisc_lbl), 'FontSize', 10.0, 'FontWeight', 'bold');
 ylim(axM, [y_mir_bot, y_mir_top]);
 
 yyaxis(axM, 'right');
 ylim(axM, [y_mir_bot * NZD_Per_CE, y_mir_top * NZD_Per_CE]);
-ylabel(axM, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & LTFM Deficit (-%s B/yr)', r_sel, L.Params.Currency_ISO, L.Params.Currency_ISO), 'FontSize', 10.0, 'FontWeight', 'bold');
+ylabel(axM, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & %s Deficit (-%s B/yr)', r_sel, L.Params.Currency_ISO, fisc_lbl, L.Params.Currency_ISO), 'FontSize', 10.0, 'FontWeight', 'bold');
 set(vfi_active_ax(axM), 'YColor', [0.15 0.15 0.15]);
 yyaxis(axM, 'left');
 
-title(axM, sprintf('Apples-to-Apples Annual Flows (%s): Default 11-Layer + Hatched Arts Cap vs. Mirror Outlays & LTFM Deficit', r_sel), ...
+title(axM, sprintf('Apples-to-Apples Annual Flows (%s): Default 11-Layer + Hatched Arts Cap vs. Mirror Outlays & %s Deficit', r_sel, fisc_lbl), ...
     'FontSize', 10.6, 'FontWeight', 'bold');
-xlabel(axM, 'Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. Te Kāhui Waka Right | Yr 16+ Unified Trajectory)', 'FontSize', 10.2, 'FontWeight', 'bold');
+xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 16+ Unified Trajectory)', brand_lbl), 'FontSize', 10.2, 'FontWeight', 'bold');
 xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
 
 bp16_r = b_pos16(:)'; bpsp_r = b_pos_sp(:)'; bn6_r = b_neg6(:)'; bnsp_r = b_neg_sp(:)';

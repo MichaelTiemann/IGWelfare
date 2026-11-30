@@ -69,23 +69,16 @@ else
 end
 
 %% 2. STATUTORY TAX, PENSION, RETURN & INSTITUTIONAL BASELINES
-if ~isfield(Params, 'r'),      Params.r      = (1 + 0.20)^scale_dt - 1; end
-if ~isfield(Params, 'tau_l'),  Params.tau_l  = 0.22;  end % Statutory working-age PAYE tax rate
-if ~isfield(Params, 'tau_c'),  Params.tau_c  = 0.15;  end % Statutory GST consumption tax rate
-if ~isfield(Params, 'tau_k'),  Params.tau_k  = 0.20;  end % Baseline capital/profit tax rate
-if ~isfield(Params, 'tau_a'),  Params.tau_a  = 0.005; end % Baseline asset/holding levy
-if ~isfield(Params, 'tau_b'),  Params.tau_b  = 0.15;  end % Baseline estate/bequest tax rate
-if ~isfield(Params, 'p_super'),Params.p_super= 0.18;  end % NZ Superannuation replacement rate
-if ~isfield(Params, 's_sub'),  Params.s_sub  = 0.100; end % Private childcare co-payment subsidy rate
-
-if ~isfield(Params, 'super_age_base'),        Params.super_age_base        = DataSpec.Institutions.Super_Age_Base;   end
-if ~isfield(Params, 'super_age_SS1'),         Params.super_age_SS1         = DataSpec.Institutions.Super_Age_SS1;    end
-if ~isfield(Params, 'super_age_SS2'),         Params.super_age_SS2         = DataSpec.Institutions.Super_Age_SS2;    end
-if ~isfield(Params, 'dep_ratio_2026_anchor'), Params.dep_ratio_2026_anchor = DataSpec.Institutions.Dep_Ratio_Anchor; end
-Params.Estate_Exemption   = DataSpec.Institutions.Estate_Exemption;
-Params.Target_NetMig_Rate = DataSpec.Institutions.Target_NetMig_Rate;
-Params.w_External         = DataSpec.Institutions.w_External;
-Params.Q_External         = DataSpec.Institutions.Q_External;
+% Strict 1-to-1 schema binding from DataSpec.Institutions (validated complete by Load_Empirical_Profile;
+% zero case-translation maps and zero silent defaults; respects explicit caller overrides on Params):
+if ~isfield(Params, 'r'), Params.r = (1 + 0.20)^scale_dt - 1; end
+inst_fields = fieldnames(DataSpec.Institutions);
+for k = 1:numel(inst_fields)
+    fn = inst_fields{k};
+    if ~isfield(Params, fn)
+        Params.(fn) = DataSpec.Institutions.(fn);
+    end
+end
 
 %% 3. SPATIAL TOPOLOGY, MONETARY REPORTING ANCHORS & PTYPE BASELINE GRIDS
 N_reg_ds                    = DataSpec.N_reg;
@@ -115,8 +108,18 @@ Params.Currency_Base_Year     = DataSpec.Monetary.Base_Year;
 Params.Currency_Base_Scale    = DataSpec.Monetary.Currency_Base_Scale;
 Params.CE_Monetary_Scale_Nat  = DataSpec.Monetary.CE_Monetary_Scale_Nat;
 Params.GDP_Base_Billions      = DataSpec.Monetary.GDP_Base_Billions;
+Params.Curr_Per_CE_Nat        = Params.CE_Monetary_Scale_Nat;
+Params.GDP_2026_BCurr         = Params.GDP_Base_Billions;
 Params.NZD_Per_CE_Nat         = Params.CE_Monetary_Scale_Nat;
 Params.GDP_2026_BNZD          = Params.GDP_Base_Billions;
+Params.tau_l_base_ss0         = DataSpec.Institutions.tau_l;
+
+Params.Debt0_PctGDP              = DataSpec.Fiscal_Baseline.Debt0_PctGDP;
+Params.Debt60_Delta_PctGDP       = DataSpec.Fiscal_Baseline.Debt60_Delta_PctGDP;
+Params.Debt_Curvature            = DataSpec.Fiscal_Baseline.Debt_Curvature;
+Params.Fiscal_Baseline_Label     = DataSpec.Fiscal_Baseline.Fiscal_Baseline_Label;
+Params.Actuarial_Framework_Label = DataSpec.Fiscal_Baseline.Actuarial_Framework_Label;
+Params.Joiner_Passport_Label     = DataSpec.Fiscal_Baseline.Joiner_Passport_Label;
 
 % Flat empirical vectors for firm grids, SMM targets, & transition paths (avoids nested non-PType structs!)
 Params.z_firm_low_vec          = RT_ds.z_firm_low(:)';
@@ -180,6 +183,36 @@ Params.G_ece1_sched     = DataSpec.Regime_Schedules.G_ece1_sched(:)';
 Params.G_ece2_sched     = DataSpec.Regime_Schedules.G_ece2_sched(:)';
 Params.YouthGrant_sched = DataSpec.Regime_Schedules.YouthGrant_sched(:)';
 if ~isfield(Params, 'YouthGrant'), Params.YouthGrant = Params.YouthGrant_sched(1); end
+if isfield(DataSpec.Regime_Schedules, 'tau_b_sched')
+    Params.tau_b_sched = DataSpec.Regime_Schedules.tau_b_sched(:)';
+else
+    Params.tau_b_sched = [Params.tau_b, 0.180, 0.180];
+end
+if isfield(DataSpec.Regime_Schedules, 'tau_a_firm_sched')
+    Params.tau_a_firm_sched = DataSpec.Regime_Schedules.tau_a_firm_sched(:)';
+else
+    Params.tau_a_firm_sched = [Params.tau_a, 0.015, 0.015];
+end
+if isfield(DataSpec.Regime_Schedules, 'tau_k_firm_sched')
+    Params.tau_k_firm_sched = DataSpec.Regime_Schedules.tau_k_firm_sched(:)';
+else
+    Params.tau_k_firm_sched = [Params.tau_k, 0.120, 0.120];
+end
+if isfield(DataSpec.Regime_Schedules, 'lambda_col_sched')
+    Params.lambda_col_sched = DataSpec.Regime_Schedules.lambda_col_sched(:)';
+else
+    Params.lambda_col_sched = [1.850, 2.150, 2.500];
+end
+if isfield(DataSpec.Regime_Schedules, 'Frac_struggling_sched')
+    Params.Frac_struggling_sched = DataSpec.Regime_Schedules.Frac_struggling_sched(:)';
+else
+    Params.Frac_struggling_sched = [0.095, 0.045, 0.015];
+end
+if isfield(DataSpec.Regime_Schedules, 'G_bn_frontload_tilt')
+    Params.G_bn_frontload_tilt = DataSpec.Regime_Schedules.G_bn_frontload_tilt;
+else
+    Params.G_bn_frontload_tilt = (0.025 / 0.065) * (Params.G_ece1_sched(2) - Params.G_ece1_sched(1));
+end
 
 Params.w_mult_SS0        = ones(1, N_reg_ds);
 Params.w_mult_SS1        = RT_ds.w_mult_SS1(:)';

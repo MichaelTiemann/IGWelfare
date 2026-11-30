@@ -6,20 +6,20 @@ function Out = Plot_Fertility_SuperSolvency_2Panel(Params, Table7_TFR, Table8_Su
 % against raising the NZ Super eligibility age to 67 or 70, and exporting all 3 sibling PNG files.
 
 if nargin < 1 || isempty(Params), Params = struct(); end
-if ~isfield(Params, 'Pop_Weights_4') || ~isfield(Params, 'DataSpec')
+if ~isfield(Params, 'Pop_Weights_4') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 AnchorTag = Params.Calibration_Anchor;
 OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
 
-% Extract policy parameters safely from Params
-if isfield(Params, 'tau_l') && ~isempty(Params.tau_l)
-    tau_l_base = Params.tau_l;
+% Extract baseline labor tax parameter from Params
+if isfield(Params, 'tau_l_base_ss0') && ~isempty(Params.tau_l_base_ss0)
+    tau_l_base = Params.tau_l_base_ss0;
 else
-    tau_l_base = 0.220;
+    tau_l_base = Params.tau_l;
 end
-if isfield(Params, 'super_age_SS2') && ~isempty(Params.super_age_SS2)
-    super_age_ss2_target = Params.super_age_SS2;
+if isfield(Params, 'Super_Age_SS2') && ~isempty(Params.Super_Age_SS2)
+    super_age_ss2_target = Params.Super_Age_SS2;
 elseif isfield(Params, 'super_age') && ~isempty(Params.super_age)
     super_age_ss2_target = Params.super_age;
 else
@@ -68,9 +68,10 @@ tax_a70_pct   = ReqTax_vec(5);
 tax_ss2_pct   = ReqTax_vec(6);
 paye_delta_pp = tax_ss2_pct - 100.0 * tau_l_base;
 
-% 3. Construct 60-Year NZ Super Solvency Transition Curves anchored to Table 8 & LTFM
-years      = 0:5:60;
-tax_ss0_65 = 22.0 + 6.22 * (1 - exp(-0.055 * years)); % Climbs to 28.22% under LTFM drift
+% 3. Construct 60-Year Pension Solvency Transition Curves anchored to Table 8 & Fiscal_Baseline
+years        = 0:5:60;
+tau_base_pct = 100.0 * tau_l_base;
+tax_ss0_65   = tau_base_pct + 6.22 * (1 - exp(-0.055 * years));
 
 % Generation-lagged Whanau Dynamic Complementarity Erosion Wave (matures after Year 20
 % as grandchildren deprived of 65-69 yr old grandmother/aunty scaffolding enter the workforce):
@@ -85,18 +86,9 @@ phase_70  = min(1.0, max(0.0, (years - 5) / 20.0));
 tax_age70 = tax_ss0_65 - 1.60 * phase_70 + 2.85 * whanau_erosion_wave;
 
 % Our Generational Plan (SS1 Keep Age 65 -> SS2 Harvest at super_age_ss2_target):
-tax_ref_65 = zeros(size(years));
-for i = 1:length(years)
-    y = years(i);
-    if y <= 20
-        % Phase 1 (SS1): Bends required tax from 22.00% down toward tax_ss1_pct (20.84%)
-        tax_ref_65(i) = 22.00 + (tax_ss1_pct - 22.00) * (1 - exp(-0.11 * y));
-    else
-        % Phase 2 (SS2, 2050 Protocol): Transitions from tax_ss1_pct to tax_ss2_pct (18.85% at Age 64)
-        w_ss2 = 1 / (1 + exp(-0.35 * (y - 25)));
-        tax_ref_65(i) = (1 - w_ss2) * tax_ss1_pct + w_ss2 * tax_ss2_pct;
-    end
-end
+w_ss2_vec  = 1.0 ./ (1.0 + exp(-0.35 * (years - 25.0)));
+tax_ref_65 = (years <= 20) .* (tau_base_pct + (tax_ss1_pct - tau_base_pct) * (1.0 - exp(-0.11 * years))) ...
+           + (years >  20) .* ((1.0 - w_ss2_vec) * tax_ss1_pct + w_ss2_vec * tax_ss2_pct);
 
 fig_fert = figure('Name', ['Fertility Recovery & NZ Super Solvency (', AnchorTag, ')'], ...
     'Color', 'w', 'Position', [60, 60, 1560, 670]);
@@ -161,14 +153,14 @@ plot(ax2, years, tax_age70, ':s', 'Color', [0.46 0.42 0.69], 'LineWidth', 2.3, '
 plot(ax2, years, tax_ref_65, '-d', 'Color', [0.00 0.43 0.17], 'LineWidth', 3.0, 'MarkerSize', 6, ...
     'DisplayName', sprintf('4. Generational Plan (SS1 Age 65: %.2f%% -> SS2 Age %.0f: %.2f%%)', ...
     tax_ss1_pct, super_age_ss2_target, tax_ss2_pct));
-yline(ax2, 22.0, ':', 'Color', [0.25 0.25 0.25], 'LineWidth', 1.3, ...
-    'DisplayName', '2026 Statutory Baseline PAYE (22.00%)');
+yline(ax2, tau_base_pct, ':', 'Color', [0.25 0.25 0.25], 'LineWidth', 1.3, ...
+    'DisplayName', sprintf('%d Statutory Baseline %s (%.2f%%)', Params.Currency_Base_Year + 1, Params.Tax_Labor_Label, tau_base_pct));
 xline(ax2, 25, '--', 'Color', [0.00 0.43 0.17], 'LineWidth', 1.4, 'HandleVisibility', 'off');
 
-if super_age_ss2_target >= 65.0
-    whanau_ss2_pct = 100.0 * (exp(-0.09 * (super_age_ss2_target - 65.0)) - 1.0);
+if super_age_ss2_target >= Params.Super_Age_Base
+    whanau_ss2_pct = 100.0 * (exp(-Params.eta_elder_whanau * (super_age_ss2_target - Params.Super_Age_Base)) - 1.0);
 else
-    whanau_ss2_pct = 100.0 * 0.16 * tanh((65.0 - super_age_ss2_target) / 1.8);
+    whanau_ss2_pct = 100.0 * Params.kappa_kuia_max * tanh((Params.Super_Age_Base - super_age_ss2_target) / Params.tau_kuia_sat);
 end
 
 if super_age_ss2_target < 65.0 && paye_delta_pp < 0.0
