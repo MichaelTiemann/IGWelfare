@@ -105,7 +105,12 @@ if isempty(req_workers)
         n_active = pool_st.ncores;
         return;
     end
-    req_workers = min(10, max(1, nproc() - 2));
+    env_w = str2double(strtrim(getenv('IGW_OCTAVE_WORKERS')));
+    if ~isnan(env_w) && env_w >= 1
+        req_workers = round(env_w);
+    else
+        req_workers = min(8, max(2, nproc('current') - 2));
+    end
 end
 if req_workers > 1
     ram_dir = vfi_ramdisk('mount', 2048);

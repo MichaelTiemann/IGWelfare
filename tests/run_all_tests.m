@@ -17,7 +17,12 @@ if Backend.IsOctave
         debug_on_error(0);
         debug_on_interrupt(0);
     end
-    n_w = min(8, max(2, nproc() - 2));
+    env_w = str2double(strtrim(getenv('IGW_OCTAVE_WORKERS')));
+    if ~isnan(env_w) && env_w >= 1
+        n_w = round(env_w);
+    else
+        n_w = min(8, max(2, nproc('current') - 2));
+    end
     Backend = Resolve_Compute_Backend(struct('EnsureWorkerPool', true, 'n_workers', n_w));
 end
 

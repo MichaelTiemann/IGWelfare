@@ -18,3 +18,9 @@ output/**/*.mat
 tests/output/**/*.png
 output/**/*.fig
 *.mexmaca64
+
+# Compiled MATLAB MEX & GNU Octave OCT binaries
+*.mexw64
+*.mexa64
+*.mexmaci64
+*.oct

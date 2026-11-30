@@ -1,4 +1,5 @@
-%% MASTER RUNNER: COUNTRY-AGNOSTIC SPATIAL INTERGENERATIONAL WELFARE SUITE (5D TWO-EXPERIENCE-ASSET MODEL)
+function SuiteOut = Run_IGW_Spatial_Suite(SuiteOpts)
+%% MASTER RUNNER: COUNTRY-AGNOSTIC SPATIAL INTERGENERATIONAL WELFARE SUITE (REENTRANT FUNCTION)
 % File: pipelines/Run_IGW_Spatial_Suite.m
 % Regions (N_reg = Params.N_reg): Loaded dynamically from Params.Regions + Params.External_Dest_Label
 % Supports arbitrary model period length Params.dt (5-yr, 3-yr, or 2-yr periods).
@@ -10,60 +11,66 @@
 %   Step 5: Optional SMM Calibration & In-Kind Imputation Check (Calibrate_Profile_Moments.m)
 %   Step 6: Spatial Welfare Decomposition (Run_Welfare_Decomposition.m)
 %   Step 7: 60-Year Non-Linear Transition Path (Solve_IGW_Transition_Path.m) and other trans path plots (Opportunity Index, Actuarial Continuation Valuation)
+%
+% Reentrancy & Isolation Contract:
+%   - Executes strictly in an isolated function workspace (ZERO clearvars, ZERO clc, ZERO global close all).
+%   - Safe to compose inside multi-profile loops, test harnesses, and interactive sessions.
+%   - Restores DefaultFigureVisible and IGW_OUTPUT_DIR appdata automatically via onCleanup.
 
-% Preserve optional command-line overrides across workspace clear:
-if exist('Force_Recompute_All', 'var'), cmd_Force_Recompute = Force_Recompute_All; end
-if exist('Use_Saved_Cache', 'var'),     cmd_Use_Cache       = Use_Saved_Cache;     end
-if exist('Profile_Name', 'var'),        cmd_Profile_Name    = Profile_Name;        end
-if exist('Params', 'var') && isstruct(Params)
-    if isfield(Params, 'Enable_Duopoly_Kai'), cmd_Enable_Duopoly_Kai = Params.Enable_Duopoly_Kai; end
-    if isfield(Params, 'dt'),                 cmd_dt                 = Params.dt;                 end
-    if isfield(Params, 'n_workers'),          cmd_n_workers          = Params.n_workers;          end
-    if isfield(Params, 'Profile_Name'),       cmd_Profile_Name       = Params.Profile_Name;       end
-    if ~exist('cmd_Profile_Name', 'var') && isfield(Params, 'Calibration_Anchor')
-        cmd_Profile_Name = Params.Calibration_Anchor;
-    end
-    if isfield(Params, 'Rollout_Mode'),       cmd_Rollout_Mode       = Params.Rollout_Mode;       end
-    if isfield(Params, 'Contingency_Policy'), cmd_Contingency_Policy = Params.Contingency_Policy; end
+if nargin < 1 || isempty(SuiteOpts)
+    SuiteOpts = resolve_legacy_caller_opts();
+elseif ischar(SuiteOpts) || isstring(SuiteOpts)
+    SuiteOpts = struct('Profile_Name', char(SuiteOpts));
 end
 
-clearvars -except cmd_Force_Recompute cmd_Use_Cache cmd_Enable_Duopoly_Kai cmd_dt cmd_n_workers ...
-                  cmd_Profile_Name cmd_Rollout_Mode cmd_Contingency_Policy;
-clc; close all;
 suite_timer = tic;
+figs_before = findall(0, 'Type', 'figure');
+old_vis     = get(0, 'DefaultFigureVisible');
+had_app_od  = isappdata(0, 'IGW_OUTPUT_DIR');
+old_app_od  = '';
+if had_app_od, old_app_od = getappdata(0, 'IGW_OUTPUT_DIR'); end
 
-% Initialize modular IGWelfare paths regardless of working directory
-this_suite_dir = fileparts(mfilename('fullpath'));
-if exist(fullfile(this_suite_dir, 'setup_igw_paths.m'), 'file') == 2
-    igw_root_dir = setup_igw_paths(true);
-elseif exist(fullfile(this_suite_dir, '..', 'setup_igw_paths.m'), 'file') == 2
-    addpath(fullfile(this_suite_dir, '..'));
-    igw_root_dir = setup_igw_paths(true);
-else
-    igw_root_dir = pwd;
+Headless_Batch = get_suite_opt(SuiteOpts, 'Headless_Batch', false);
+if Headless_Batch
+    set(0, 'DefaultFigureVisible', 'off');
 end
+c_suite_guard = onCleanup(@() restore_suite_env(old_vis, had_app_od, old_app_od, figs_before, Headless_Batch));
+
+% Initialize modular IGWelfare paths without wiping caller paths (force_reset = false)
+this_suite_dir = fileparts(mfilename('fullpath'));
+igw_root_cand  = fileparts(this_suite_dir);
+if exist('setup_igw_paths', 'file') ~= 2 && exist(fullfile(igw_root_cand, 'setup_igw_paths.m'), 'file') == 2
+    addpath(igw_root_cand);
+end
+igw_root_dir = setup_igw_paths(false);
 
 %% 0. THREE-LAYER DATA/POLICY CONFIGURATION, CACHING, & OUTPUT DIRECTORY SETUP
-if exist('cmd_Profile_Name', 'var'),       Params.Profile_Name = cmd_Profile_Name;   else, Params.Profile_Name = 'NZ_Dunedin1972'; end
-if exist('cmd_Rollout_Mode', 'var'),       Params.Rollout_Mode = cmd_Rollout_Mode;   else, Params.Rollout_Mode = 'TeKahuiWaka';    end
-if exist('cmd_Contingency_Policy', 'var'), Params.Contingency_Policy = cmd_Contingency_Policy; else, Params.Contingency_Policy = 'fixed_calendar_2050'; end
-if exist('cmd_dt', 'var'),                 Params.dt = cmd_dt;                       else, Params.dt = 3;                          end
-if exist('cmd_n_workers', 'var'),          Params.n_workers = cmd_n_workers;         end
-if exist('cmd_Enable_Duopoly_Kai', 'var'), Params.Enable_Duopoly_Kai = cmd_Enable_Duopoly_Kai;                                     end
-if exist('cmd_Use_Cache', 'var'),          Use_Saved_Cache = cmd_Use_Cache;          else, Use_Saved_Cache = true;                 end
-if exist('cmd_Force_Recompute', 'var'),    Force_Recompute_All = cmd_Force_Recompute; else, Force_Recompute_All = false;           end
-clear cmd_Force_Recompute cmd_Use_Cache cmd_Enable_Duopoly_Kai cmd_dt cmd_n_workers ...
-      cmd_Profile_Name cmd_Rollout_Mode cmd_Contingency_Policy;
+Params = get_suite_opt(SuiteOpts, 'Params', struct());
+Params.Profile_Name       = get_suite_opt(SuiteOpts, 'Profile_Name',       get_suite_opt(Params, 'Profile_Name', 'NZ_Dunedin1972'));
+Params.Rollout_Mode       = get_suite_opt(SuiteOpts, 'Rollout_Mode',       get_suite_opt(Params, 'Rollout_Mode', 'TeKahuiWaka'));
+Params.Contingency_Policy = get_suite_opt(SuiteOpts, 'Contingency_Policy', get_suite_opt(Params, 'Contingency_Policy', 'fixed_calendar_2050'));
+Params.dt                 = get_suite_opt(SuiteOpts, 'dt',                 get_suite_opt(Params, 'dt', 3));
+if isfield(SuiteOpts, 'n_workers') && ~isempty(SuiteOpts.n_workers)
+    Params.n_workers = SuiteOpts.n_workers;
+end
+if isfield(SuiteOpts, 'Enable_Duopoly_Kai') && ~isempty(SuiteOpts.Enable_Duopoly_Kai)
+    Params.Enable_Duopoly_Kai = SuiteOpts.Enable_Duopoly_Kai;
+end
 
-Use_ExpAsset_Pipeline  = true;  % true = Full 5D Experience-Asset Lifecycle Human Capital Pipeline
-Run_SMM_Calibration    = false; % true = Run Sobol global pre-screening + local fminsearch SMM
-Run_LeeSeshadri_Exp    = true;  % true = Run P0 vs P1/P2 & Budget-Neutral Front-Loading (Step 2)
-Run_Fertility_Module   = true;  % true = Run Intra-Household Bargaining & Differential Fertility (Step 3)
-Run_Transition_Path    = true;  % true = Run 60-year shooting algorithm (Solve_IGW_Transition_Path.m)
-Export_Tables_Figures  = true;  % true = Save all CSV tables, 300-DPI PNGs, .fig, and .mat workspace
+Use_Saved_Cache       = logical(get_suite_opt(SuiteOpts, 'Use_Saved_Cache',       true));
+Force_Recompute_All   = logical(get_suite_opt(SuiteOpts, 'Force_Recompute_All',   false));
+Use_ExpAsset_Pipeline = logical(get_suite_opt(SuiteOpts, 'Use_ExpAsset_Pipeline', true));
+Run_SMM_Calibration   = logical(get_suite_opt(SuiteOpts, 'Run_SMM_Calibration',   false));
+Run_LeeSeshadri_Exp   = logical(get_suite_opt(SuiteOpts, 'Run_LeeSeshadri_Exp',   true));
+Run_Fertility_Module  = logical(get_suite_opt(SuiteOpts, 'Run_Fertility_Module',  true));
+Run_Transition_Path   = logical(get_suite_opt(SuiteOpts, 'Run_Transition_Path',   true));
+Run_Core_Steps        = logical(get_suite_opt(SuiteOpts, 'Run_Core_Steps',        true));
+Export_Tables_Figures = logical(get_suite_opt(SuiteOpts, 'Export_Tables_Figures', true));
+Save_Complete_Mat     = logical(get_suite_opt(SuiteOpts, 'Save_Complete_Mat',     true));
+Export_To_Caller      = logical(get_suite_opt(SuiteOpts, 'Export_To_Caller',      false));
 
-Active_Phases    = {'SS0', 'SS1', 'SS2'};
-Enable_SS2_Phase = true;
+Active_Phases    = get_suite_opt(SuiteOpts, 'Active_Phases', {'SS0', 'SS1', 'SS2'});
+Enable_SS2_Phase = logical(get_suite_opt(SuiteOpts, 'Enable_SS2_Phase', true));
 
 Params = Configure_Model_Params(Params, Params.dt);
 
@@ -75,11 +82,26 @@ if SuiteBackend.IsOctave
     Params.n_workers = SuiteBackend.n_workers;
 end
 
-OutputDir = fullfile(igw_root_dir, 'output', Params.Profile_ID);
-if Export_Tables_Figures && ~exist(OutputDir, 'dir')
+OutputDir_Override = get_suite_opt(SuiteOpts, 'OutputDir', '');
+if ~isempty(OutputDir_Override)
+    OutputDir = char(OutputDir_Override);
+else
+    OutputDir = fullfile(igw_root_dir, 'output', Params.Profile_ID);
+end
+if (Export_Tables_Figures || Save_Complete_Mat) && ~exist(OutputDir, 'dir')
     mkdir(OutputDir);
 end
 setappdata(0, 'IGW_OUTPUT_DIR', OutputDir);
+
+if ~Run_Core_Steps
+    SuiteOut = struct('Profile_ID', Params.Profile_ID, 'OutputDir', OutputDir, ...
+        'Params', Params, 'Elapsed_Sec', toc(suite_timer), 'DryRun', true);
+    if Save_Complete_Mat
+        MatPayload = struct('Params', Params, 'Profile_ID', Params.Profile_ID);
+        SuiteOut.Complete_Mat_Path = save_atomic_results_mat(OutputDir, MatPayload);
+    end
+    return;
+end
 
 CacheDir = fullfile(igw_root_dir, 'cache', Params.Profile_ID);
 Params.Cache_Dir = CacheDir;
@@ -343,9 +365,9 @@ run(which('Plot_PreEmployment_OpportunityIndex.m'));
 Out_Primate_Active  = Plot_ActuarialContinuationValuation([], Params, Params.Primate_Region_ID);
 Out_National_Active = Plot_ActuarialContinuationValuation([], Params, 'National');
 
-% 2. Cross-Cohort Sensitivity Comparison (routed cleanly to output/NZ_GUiNZ2009, restoring OutputDir after):
+% 2. Cross-Cohort Sensitivity Comparison (routed cleanly to sibling NZ_GUiNZ2009 dir, restoring OutputDir after):
 if strcmpi(Params.Profile_ID, 'NZ_Dunedin1972')
-    alt_dir = fullfile(igw_root_dir, 'output', 'NZ_GUiNZ2009');
+    alt_dir = fullfile(fileparts(OutputDir), 'NZ_GUiNZ2009');
     if ~exist(alt_dir, 'dir'), mkdir(alt_dir); end
     setappdata(0, 'IGW_OUTPUT_DIR', alt_dir);
     alt_prof = struct('Profile_Name', 'NZ_GUiNZ2009');
@@ -407,13 +429,142 @@ if Export_Tables_Figures
             'VariableNames', [{'Year'}, emig_reg_cols, {nat_emig_col, 'Social_Cohesion_Index_St'}]);
         writetable(T_BrainDrain, fullfile(OutputDir, 'Table10_4Region_Abroad_BrainDrain_Cohesion.csv'));
     end
-    old_warn = warning('query', 'all');
-    warning('off', 'all');
-    save(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'));
-    warning(old_warn);
-    fprintf('  Saved Full Workspace Checkpoint: IGW_Spatial_Complete_Results.mat\n');
+    if Save_Complete_Mat
+        % Save ONLY pure data arrays/tables/structs (NEVER live Figure handles or duplicate _5D_BM tensors):
+        keep_vars = {'Params', 'Params_SS0', 'Params_SS1', 'Params_SS2', 'Regions', 'N_reg', ...
+            'Reg_HH_Shares', 'Reg_Firm_Shares', 'Reg_Pop_Shares', ...
+            'n_d', 'n_a', 'n_z', 'd_grid', 'a_grid', 'z_grid', 'pi_z', ...
+            'V', 'V_SS1', 'V_SS2', 'Policy', 'Policy_SS1', 'Policy_SS2', ...
+            'StationaryDist', 'StatDist_SS1', 'StatDist_SS2', 'jequaloneDist', 'jDist_SS1', 'jDist_SS2', ...
+            'Phases', 'Active_Phases', 'Reform_Phase_Specs', 'IG_Diagnostics', 'IG_Diag_5D_BM', ...
+            'IG_Diag_SS1', 'IG_Diag_SS2', 'WelfareResults', 'FertOut', ...
+            'T1', 'T2', 'T3', 'T_IGE', 'T_Out', 'T_VarExpl', 'T_Fert1', 'T_Fert2', 'T_UCurve', ...
+            'T_CohortWelfare', 'T_PopShares', 'Years_grid', 'Emig_path', 'Nat_Emig_path', 'Cohesion_St'};
+        MatPayload = struct();
+        for kv_i = 1:numel(keep_vars)
+            vn = keep_vars{kv_i};
+            if exist(vn, 'var')
+                MatPayload.(vn) = eval(vn);
+            end
+        end
+        save_atomic_results_mat(OutputDir, MatPayload);
+    end
+end
+
+elapsed_sec = toc(suite_timer);
+SuiteOut = struct( ...
+    'Profile_ID',  Params.Profile_ID, ...
+    'OutputDir',   OutputDir, ...
+    'Params',      Params, ...
+    'Elapsed_Sec', elapsed_sec);
+opt_out_fields = {'T1', 'T2', 'T3', 'T_IGE', 'T_Out', 'T_VarExpl', 'T_Fert1', 'T_Fert2', ...
+    'T_UCurve', 'T_CohortWelfare', 'T_PopShares', 'WelfareResults', 'FertOut', ...
+    'Phases', 'Reform_Phase_Specs', 'StationaryDist', 'StatDist_SS1', 'StatDist_SS2', ...
+    'n_d', 'n_a', 'n_z', 'd_grid', 'a_grid', 'z_grid', 'pi_z'};
+for f_i = 1:numel(opt_out_fields)
+    fn = opt_out_fields{f_i};
+    if exist(fn, 'var')
+        SuiteOut.(fn) = eval(fn);
+    end
+end
+
+if Export_To_Caller
+    out_fns = fieldnames(SuiteOut);
+    for f_i = 1:numel(out_fns)
+        assignin('caller', out_fns{f_i}, SuiteOut.(out_fns{f_i}));
+    end
 end
 
 fprintf('\n=========================================================================================\n');
-fprintf('  SPATIAL SUITE EXECUTION COMPLETE. Total Runtime: %.2f minutes.\n', toc(suite_timer)/60);
+fprintf('  SPATIAL SUITE EXECUTION COMPLETE [%s]. Total Runtime: %.2f minutes.\n', Params.Profile_ID, elapsed_sec/60);
 fprintf('=========================================================================================\n');
+end
+
+%% ---- INTERNAL REENTRANCY & ATOMIC CHECKPOINT HELPERS ----
+function Opts = resolve_legacy_caller_opts()
+Opts = struct();
+legacy_keys = {'Force_Recompute_All', 'Use_Saved_Cache', 'Profile_Name', 'Params'};
+for k = 1:numel(legacy_keys)
+    lk = legacy_keys{k};
+    if evalin('caller', sprintf('exist(''%s'', ''var'')', lk))
+        Opts.(lk) = evalin('caller', lk);
+    end
+end
+end
+
+function val = get_suite_opt(S, fn, def_val)
+if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
+    val = S.(fn);
+else
+    val = def_val;
+end
+end
+
+function restore_suite_env(old_vis, had_app_od, old_app_od, figs_before, close_new_figs)
+if close_new_figs
+    figs_now = findall(0, 'Type', 'figure');
+    figs_new = setdiff(figs_now, figs_before);
+    if ~isempty(figs_new)
+        close(figs_new);
+    end
+end
+if had_app_od
+    setappdata(0, 'IGW_OUTPUT_DIR', old_app_od);
+elseif isappdata(0, 'IGW_OUTPUT_DIR')
+    rmappdata(0, 'IGW_OUTPUT_DIR');
+end
+set(0, 'DefaultFigureVisible', old_vis);
+end
+
+function mat_target = save_atomic_results_mat(OutputDir, MatPayload)
+mat_target = fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat');
+mat_tmp    = [tempname, '.mat'];
+B_plat     = Resolve_Compute_Backend();
+is_oct     = B_plat.IsOctave;
+
+old_warn = warning('query', 'all');
+warning('off', 'all');
+c_warn = onCleanup(@() warning(old_warn));
+
+% Strip or serialize MATLAB classdef tables when running under GNU Octave so -v7 stays clean:
+if is_oct
+    fns = fieldnames(MatPayload);
+    for i = 1:numel(fns)
+        v = MatPayload.(fns{i});
+        if isobject(v)
+            MatPayload = rmfield(MatPayload, fns{i});
+        end
+    end
+end
+
+for attempt = 1:3
+    try
+        if exist(mat_tmp, 'file') == 2
+            delete(mat_tmp);
+        end
+        save(mat_tmp, '-struct', 'MatPayload', '-v7');
+        if exist(mat_target, 'file') == 2
+            delete(mat_target);
+        end
+        movefile(mat_tmp, mat_target, 'f');
+        info_d = dir(mat_target);
+        mb_sz  = 0;
+        if ~isempty(info_d), mb_sz = info_d(1).bytes / (1024^2); end
+        fprintf('  Saved Handle-Free Workspace Checkpoint: %s (%.2f MB)\n', mat_target, mb_sz);
+        return;
+    catch ME_save
+        if exist(mat_tmp, 'file') == 2
+            try %#ok<TRYNC>
+                delete(mat_tmp);
+            end
+        end
+        if attempt < 3
+            pause(0.5 * attempt);
+        else
+            warning('IGWelfare:MatSaveFailed', ...
+                'Could not finalize %s after %d attempts (%s). Continuing.', ...
+                mat_target, attempt, ME_save.message);
+        end
+    end
+end
+end

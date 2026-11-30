@@ -18,7 +18,7 @@ igw_root = fileparts(mfilename('fullpath'));
 if isempty(igw_root), igw_root = pwd; end
 
 is_oct = (exist('OCTAVE_VERSION', 'builtin') ~= 0);
-oct_precedence_ok = (~is_oct) || ~isempty(strfind(which('ValueFnIter_InfHorz'), 'VFIToolkit-octave'));
+oct_precedence_ok = (~is_oct) || (~isempty(strfind(which('ValueFnIter_InfHorz'), 'VFIToolkit-octave')) && isempty(strfind(which('vfi_active_ax'), 'VFIToolkit-octave')));
 if ~force_reinit && oct_precedence_ok && isappdata(0, 'IGW_PATHS_READY') ...
         && isequal(getappdata(0, 'IGW_ROOT_DIR'), igw_root) ...
         && exist('Load_Empirical_Profile', 'file') == 2 ...
@@ -80,6 +80,7 @@ if is_oct
     end
     % Keep IGWelfare/src/utils ahead of VFIToolkit-octave/shims/matlab so unified vfi_active_ax is used
     addpath(fullfile(igw_root, 'src', 'utils'), '-begin');
+    rehash;
 
     if exist('graphics_toolkit', 'file') ~= 0
         try
