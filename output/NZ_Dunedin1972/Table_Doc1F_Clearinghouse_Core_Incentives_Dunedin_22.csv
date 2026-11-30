@@ -1,0 +1,6 @@
+Assembly_ID,Focal_Contract_ID,Baseline_Slack_Units,Vickrey_Marginal_Contribution_BNZD,Core_Payoff_Share_BNZD,Max_Gain_Naive_Rule_BNZD,Max_Gain_Pivot_Core_Rule_BNZD,Optimal_Shading_Delta_Core,Blocking_Coalitions_Count_Of_30
+A1_EarlyPotential,K04_MetroRent_Cooling,2.7,24.24,7.63,1.056,0,0,0
+A2_Housing_Whanau,K01_StrugglingLaunch_SS1,4,24.24,7.63,1.526,0,0,0
+A3_Civic_Mycelium,K11_VacantSpace_Offset,15,21.31,6.71,1.056,0,0,0
+A4_Enterprise_Tax,K08_SocialCohesion_Lift,12.5,24.24,7.63,1.212,0,0,0
+A5_Sovereign_Infra,K12_BuilderShare_Surge,12.9,26.98,8.49,1.131,0,0,0

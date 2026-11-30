@@ -1,11 +1,11 @@
 Decomposition_Step,PV_Welfare_Delta_BNZD
 Silo 1: Health/ECE,-47.57
 Silo 2: Rent/KS/Civic,-60.83
-Silo 3: Sci/Infra/NDC,-60.41
+Silo 3: Sci/Infra/NDC,-37.28
 Silo 4: Tax/Defence,-56.8
-SILO SUM (-6.34x),-225.61
-Wedge 1: Intra-Lane,-7.42
+SILO SUM (-5.69x),-202.48
+Wedge 1: Intra-Lane,-7.28
 Wedge 2: (L1)xL2 Rent/Civic,-21.21
-Wedge 3: (L1+L2)xL3 Sci/Infra,-22.85
-Wedge 4: (L1+L2+L3)xL4 Debt & PAYE,-17.31
-FULL GE (-8.27x),-294.4
+Wedge 3: (L1+L2)xL3 Sci/Infra,-17.24
+Wedge 4: (L1+L2+L3)xL4 Debt & PAYE,-14.94
+FULL GE (-7.39x),-263.15

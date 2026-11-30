@@ -3,7 +3,7 @@ if nargin < 2 || isempty(profileID), profileID = 'NZ_Dunedin1972'; end
 SP = Resolve_Sankey_Priors(profileID);
 %% GETFISCALRIBBONNARRATIVES
 % Returns containers.Map keyed by 'NODE_num' (1..28) and 'srcNum->dstNum' for the
-% 6-Gate (28-Node) Lifecycle Fiscal Sankey (Option 2: Gate 1 4-Node Split + Gate 3 5-Node Split).
+% 6-Gate (29-Node) Lifecycle Fiscal Sankey (Option 2: Gate 1 4-Node Split + Gate 3 5-Node Split).
 % Enforces strict suffix-unit formatting (kNZD/yr) and explicit 4-Lane Waring / Landlord attribution.
 narrativeMap = containers.Map('KeyType', 'char', 'ValueType', 'char');
 is_ref = ~strcmpi(phase_code, 'SS0');
