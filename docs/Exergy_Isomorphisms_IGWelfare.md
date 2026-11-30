@@ -149,18 +149,18 @@ The exported Lee–Seshadri counterfactual matrix (`Table5_4Region_LeeSeshadri_O
 
 Computing the ratio of realized `SS2` steady-state welfare gains (`Table19E`) to Year-60 steady-state gross mirror-investment outlays $`s_{B,k}`$ (`Table20`, via `src/ledgers/Compute_Wedge_Additionality_Table.m`) quantifies how conversion efficiency and complementarity govern leverage across both twins:
 
-#### Table 4.2: Empirical Hulten Leverage Ratios ($`\Lambda_k = \mathrm{Realized\ SS2\ CE\%} / s_{B,k}`$)
+#### Table 4.2: Empirical Hulten Leverage Ratios ($`\Lambda_k = \mathrm{Realized\ SS2\ CE\%} / s_{B,k}`$, Rationalized 50/50 `Table 19E` & `Table 20`)
 
 | Policy Lever / Constructive Stack | Gross Outlay $`s_{B,k}`$ (% CE) | NZ `SS2` Gain (% CE) | FI `SS2` Gain (% CE) | NZ Leverage ($`\Lambda_{\mathrm{NZ}}`$) | FI Leverage ($`\Lambda_{\mathrm{FI}}`$) | Structural Conversion Mechanism |
 |---|---:|---:|---:|---:|---:|---|
-| `L03E–L11E` Arts & Civic Seed Cap (`JoinerPassport`) | `0.140%` | `+3.401%` | `+3.366%` | **`24.29x`** | **`24.04x`** | **Extreme Civic Conversion ($`\varepsilon_{\mathrm{civic}} \gg 1`$):** Tiny seed outlay mobilizes `76–79 kFTE` volunteer scaffolding across all 4 synergy gates; net unrecovered outlay reaches `0%` by Year 16. |
-| `L02` Tuakana Mentoring (Isolated) | `0.550%` | `+1.562%` | `+1.535%` | **`2.84x`** | **`2.79x`** | Direct relational mentoring prevents adolescent skill loss with minimal overhead dissipation. |
-| `L01` Universal ECE — First 2000d (Isolated) | `1.350%` | `+2.457%` | `+2.406%` | **`1.82x`** | **`1.78x`** | Relieves early developmental plasticity bottleneck; beats Hulten `1.0x` cost-share bound standalone. |
-| `L01 + L02 + L03_WEDGE1` Dual-Gate HC Stack | `1.900%` | `+7.520%` | `+7.490%` | **`3.96x`** | **`3.94x`** | Cunha–Heckman dynamic complementarity ($`\varphi_2 = -0.95`$): early readiness (`L01`) preserved by adolescent mentoring (`L02`) adds `+3.50%` NZ / `+3.55%` FI pure synergy wedge. |
-| `L05` Age-20 Youth Grant (Isolated) | `0.600%` | `+0.893%` | `+0.872%` | **`1.49x`** | **`1.45x`** | Relieves $`a \ge 0`$ borrowing constraint at adulthood launch; unlocks `+2.46%` `L07_WEDGE2` when paired with LVR/whānau housing reform. |
-| `L06` Passive Geo Income Transfer (vs. Yr 0 $`s_B`$) | `0.417%` | `+0.146%` | `+0.149%` | **`0.35x`** | **`0.36x`** | **Zero Structural Conversion ($`\Delta \ln \varepsilon = 0`$):** Cushions `SS1` hardship (`+0.81%`), but decays in `SS2` (`0.57%` of total package; `1.22x` vs. shrunken `0.12%` Yr-60 outlay). |
-| **Full 7-Segment Package (Base `Table19`/`20`)** | `2.620%` | `+25.449%` | `+25.479%` | **`9.71x`** | **`9.72x`** | **55.9% (NZ) & 56.9% (FI)** of steady-state gain arises strictly from non-linear synergy wedges (`14.22%` vs. `11.23%` isolated sum in NZ). |
-| **Full Arts-Enabled Package (`Table19E`/`20`)** | `2.760%` | `+28.824%` | `+28.820%` | **`10.44x`** | **`10.44x`** | Self-financing in actuarial `CBAx` by **Year 4** (`+1.19%` NZ / `+1.06%` FI); arrests baseline `LTFM` deficit drift (`-6.24%` NZ vs. `-3.48%` FI at Year 60). |
+| `L03E–L11E` Arts & Civic Seed Cap (`JoinerPassport`) | `0.140%` | `+1.890%` | `+1.849%` | **`13.50x`** *(`24.29x` gross)* | **`13.21x`** *(`24.04x` gross)* | **Extreme Civic Conversion ($`\varepsilon_{\mathrm{civic}} \gg 1`$):** Tiny seed outlay mobilizes `76–79 kFTE` volunteer scaffolding across all 4 synergy gates; net unrecovered outlay reaches `0%` by Year 16–17.4. |
+| `L02` Tuakana Mentoring (Isolated) | `0.550%` | `+1.690%` | `+1.184%` | **`3.07x`** | **`2.15x`** | Direct relational mentoring prevents adolescent skill loss with minimal overhead dissipation. |
+| `L01` Universal ECE — First 2000d (Isolated) | `1.350%` | `+2.647%` | `+1.854%` | **`1.96x`** | **`1.37x`** | Relieves early developmental plasticity bottleneck (`0.70x` FI/NZ diminishing returns above universal Nordic baseline). |
+| `L01 + L02 + L03_WEDGE1` Dual-Gate HC Stack | `1.900%` | `+5.851%` | `+4.117%` | **`3.08x`** | **`2.17x`** | Cunha–Heckman dynamic complementarity ($`\varphi_2 = -0.95`$): early readiness (`L01`) preserved by adolescent mentoring (`L02`) adds `+1.51%` NZ / `+1.08%` FI pure synergy wedge (`BCR_2 = 2.26x` at `eng_A = 0`). |
+| `L05` Age-20 Youth Grant (Isolated) | `0.600%` | `+0.991%` | `+0.694%` | **`1.65x`** | **`1.16x`** | Relieves $`a \ge 0`$ borrowing constraint at adulthood launch; unlocks `+1.03%` NZ / `+0.73%` FI `L07_WEDGE2` when paired with LVR/whānau housing reform. |
+| `L06` Passive Geo Income Transfer (vs. Yr 0 $`s_B`$) | `0.417%` | `+0.164%` | `+0.115%` | **`0.39x`** | **`0.28x`** | **Zero Structural Conversion ($`\Delta \ln \varepsilon = 0`$):** Cushions `SS1` hardship (`+0.68%` NZ), but decays in `SS2` as regional `z_h` jobs (`+319.7 kFTE` NZ / `+180.2 kFTE` FI) replace transfer dependency. |
+| **Core 50/50 7-Segment Package (`Table 19`/`20`)** | `2.620%` | **`+17.988%`** | **`+12.660%`** | **`6.87x`** | **`4.83x`** | **31.7% (NZ: `+5.71%`) & 32.1% (FI: `+4.06%`)** of core 50/50 steady-state gain arises strictly from non-linear synergy wedges with zero double-counting. |
+| **Arts-Enabled 50/50 Package (`Table 19E`/`20`)** | `2.760%` | **`+19.878%`** | **`+14.509%`** | **`7.20x`** | **`5.26x`** | Self-financing in actuarial `CBAx` inside one parliamentary term; arrests baseline `LTFM` deficit drift (`s_infra* = 55.2%` NZ vs. `s_debt* = 81.0%` FI in `Table 36`). |
 
 ---
 
@@ -188,13 +188,13 @@ Low-asset and present-biased ($`\beta_{\mathrm{hyp}} = 0.72`$, borrowing-constra
 In `IGWelfare`'s cohort and fiscal Sankey visualizations (`Plot_ChildFates_SSankey.m`, `Plot_ChildFiscal_SSankey.m`, `Table14`, and `Table15`), separating conserved population mass from productive human-capital potential explains why timing dominates fiscal solvency:
 
 * **Population Headcount Conservation:** Cohort mass $`\sum_{i} p_{g,i} = 1`$ is conserved across lifecycle gates.
-* **Non-Conserved Human-Capital & Fiscal Potential:** Because Cunha–Heckman skill formation exhibits declining plasticity with age and strong cross-stage complementarity (`L03_WEDGE1` + `L08_WEDGE3` = `9.01%` CE in NZ, `9.22%` CE in Finland), allowing children to slip into struggling/skill-loss trajectories forfeits compounding skill gains permanently. Downstream spending in acute remediation gates (`Exits 1, 2, & 4`: Care, Avoidable Hospitalization/CAMHS, Benefit/LOPE/Justice) acts as high-cost containment rather than human-capital creation—driving the baseline `LTFM_Annual_Deficit_Flow` sinkhole (`-6.24%` CE in NZ vs. `-3.48%` CE in Finland by Year 60) while distorting `Tier 1` input-cost `SNA` GDP (**Document 2A**, Section `2.5.1`, Proposition `[2A-Prop-Civic1]`).
+* **Non-Conserved Human-Capital & Fiscal Potential:** Because Cunha–Heckman skill formation exhibits declining plasticity with age and strong cross-stage complementarity (`L03_WEDGE1` + `L08_WEDGE3` = `+3.67%` CE core / `+4.80%` CE w/ Arts in NZ, `+2.61%` CE core in Finland), allowing children to slip into struggling/skill-loss trajectories forfeits compounding skill gains permanently. Downstream spending in acute remediation gates (`Exits 1, 2, & 4`: Care, Avoidable Hospitalization/CAMHS, Benefit/LOPE/Justice) acts as high-cost containment rather than human-capital creation—driving the baseline `LTFM_Annual_Deficit_Flow` sinkhole (`-6.24%` CE in NZ vs. `-3.48%` CE in Finland by Year 60) while distorting `Tier 1` input-cost `SNA` GDP (**Document 2A**, Section `2.5.1`, Proposition `[2A-Prop-Civic1]`).
 
 ---
 
 ## 6. Non-Invasive Implementation Architecture
 
-In keeping with `IGWelfare` and `VFIToolkit-matlab` (`MixHorz` / `UFHorz`) design standards, every factor-vs.-outlay decomposition is implemented **without adding endogenous state variables to the 4D/5D household Bellman array**:
+In keeping with `IGWelfare` and `VFIToolkit-matlab` (`MixHorz` / `UFHorz`) design standards, every factor-vs.-outlay decomposition is implemented **without adding endogenous state variables to the canonical 5D household Bellman array**:
 
 1. **Diagnostic Audit Layer (`src/ledgers/Compute_Wedge_Additionality_Table.m`):** Post-processes exported `Table19E`, `Table20`, and `Table5` CSVs across `NZ_Dunedin1972` and `FI_FBC1987` in `<0.2 s` to report scale-free Hulten Leverage Ratios ($`\Lambda_k`$) and regional conversion contrasts.
 2. **Profile & Ledger Teacher-Wage Split (`regions.csv` & `Apply_Policy_Regime.m`):** Decomposes `G_ece_s` into a regional cost-of-living educator wage index ($`W_{\mathrm{teach},k}(Q_k)`$, linked to `nu_col_index`) and real converted mentoring intensity (`fte_intensity_mult`), passing only real converted intensity into `HumanCapital_Lifecycle_aprimeFn.m` / `daruich_mult` while reporting the wage/overhead split in the actuarial tables.
@@ -212,7 +212,7 @@ In keeping with `IGWelfare` and `VFIToolkit-matlab` (`MixHorz` / `UFHorz`) desig
 
 ### 7.2 Routed to **[Document 2B](../Document%202B.md)** (Coupled General-Equilibrium Synthesis, Calibration, & Attribution)
 
-* **Section `7.4.1` — Proposition `[2B-Prop-Wedge1]` (Breakdown of Hulten Cost-Share Sufficiency and the Wedge Additionality Identity):** Master derivation of $`\Lambda_k^Y = (\eta_k / s_{B,k})\lbrack 1 + (d\ln\varepsilon_k - d\ln P_k)/d\ln B_k \rbrack`$ and off-diagonal Topkis Hessian positivity ($`\propto 1/\sigma`$), explaining why Constructive Synergy Wedges generate `>54%` of steady-state welfare across both `NZ_Dunedin1972` and `FI_FBC1987`.
+* **Section `7.4.1` — Proposition `[2B-Prop-Wedge1]` (Breakdown of Hulten Cost-Share Sufficiency and the Wedge Additionality Identity):** Master derivation of $`\Lambda_k^Y = (\eta_k / s_{B,k})\lbrack 1 + (d\ln\varepsilon_k - d\ln P_k)/d\ln B_k \rbrack`$ and off-diagonal Topkis Hessian positivity ($`\propto 1/\sigma`$), explaining why Constructive Synergy Wedges generate `31.7%–38.2%` of rationalized 50/50 steady-state welfare across both `NZ_Dunedin1972` (`+17.99%` Core / `+19.88%` Arts) and `FI_FBC1987` (`+12.66%` Core / `+14.51%` Arts).
 * **Section `9` (`[Ref 9]` & `[Ref 33]`) — Master Reference Anchors:** Integrates Hulten (1978) and Baqaee & Farhi (2019) alongside Keen, Ayres, & Standish (2019) in `[Ref 9]`, and Hendren & Sprung-Keyser (2020) alongside NZ Treasury `CBAx` Circular 2024/15 guidance in `[Ref 33]`.
 * **Queued Calibration Extension `[2B-Spec-Edu1]`:** Non-invasive profile/ledger schema splitting `G_ece_s` into regional educator wage indexation (`nu_col_index` / `Q_k`) versus converted instructional `FTE` across `profiles/*/regions.csv` and `Apply_Policy_Regime.m`.
 

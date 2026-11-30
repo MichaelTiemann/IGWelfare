@@ -55,13 +55,13 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`
 * `src/config/` — 4-tier epistemic parameter pipeline (`Configure_Model_Params.m`, `Apply_Empirical_Data.m`, `Apply_Calibrated_Params.m`, `Apply_Policy_Regime.m`, `Configure_Grid_And_Prefs.m`, `Describe_Params_Provenance.m`, `Configure_TimeGrid_Params.m`), `Compose_Policy_Bundle.m`, `Ensure_Workbench_Initialized.m`, `Build_Phase_Registry.m`, `Default_Reform_Phase_Specs.m`, `Get_ModelConfigHash.m`, `Validate_CacheConfig.m`
 * `src/models/` — Pure, side-effect-free Bellman kernels (`ReturnFn_SpatialHH.m`, `ReturnFn_Firm.m`, `HumanCapital_Lifecycle_aprimeFn.m`) and general-equilibrium counterfactual/composition solvers (`Solve_Spatial_GE_Loop.m`, `Compute_Policy_Composition_Batch.m`, `Compute_FiscalSolvency_And_Fertility.m`, `Compute_LeeSeshadri_Counterfactuals.m`, `Compute_Spatial_Welfare_Decomposition.m`, `Compute_Spatial_Transition_Path.m`, `Eval_SOE_TaylorRule_Impulse.m`)
-* `src/ledgers/` — Pure, headless accounting & attribution ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_NDC_Compliance_Ledger.m`, `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`)
+* `src/ledgers/` — Pure, headless accounting, attribution, & referee-defense ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_NDC_Compliance_Ledger.m`, `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`, `Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Compute_Referee_Macro_StressTests.m`, `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Compute_Finland_OutOfSample_Validation.m`, `Eval_Policy_Surrogate_Surface.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`)
 * `src/solvers/` — `Solve_VFI_PhaseSplit.m`, `Precompute_HH_StationaryCache.m`, `PushForward_HH_Dist.m`, `Build_IntergenTransitionMatrix.m` (converged under $`L_1`$ total variation from zero-asset newborn initialization)
 * `src/calibration/` — `Calibrate_Profile_Moments.m`
 * `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m`, `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
-* `pipelines/` — Top-level orchestration scripts (`Run_IGW_Spatial_Suite.m`, `Solve_IGW_Baseline_SteadyState.m`, `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`) and post-simulation sensitivity engines (`Audit_GUiNZ_vs_Dunedin_4Region.m`, `Run_WealthTax_Exemption_Sensitivity.m`)
-* `plots/` — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), and set-algebraic policy mirage modules (`Plot_*.m`, incl. `Plot_LTFM_Coalition_Shock_Mirage.m`)
-* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + 40 contract tests, including `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_wedge_additionality_ledger.m`, and `test_teacher_wage_intensity_ledger.m`)
+* `pipelines/` — Reentrant top-level function drivers (`Run_IGW_Spatial_Suite.m`, `Run_MATLAB_Test_And_Regen.m`), modular step orchestrators (`Solve_IGW_Baseline_SteadyState.m`, `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`), and post-simulation sensitivity engines (`Audit_GUiNZ_vs_Dunedin_4Region.m`, `Run_WealthTax_Exemption_Sensitivity.m`)
+* `plots/` — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), set-algebraic policy mirage (`Plot_LTFM_Coalition_Shock_Mirage.m`), and referee-defense dashboard modules (`Plot_JobCreation_And_SkillAbsorption.m`, `Plot_Referee_Macro_StressTests.m`, `Plot_TransitionCohort_Welfare_ByAge.m`, `Plot_Finland_OutOfSample_Validation.m`, `Plot_Structural_Vs_Surrogate_Fidelity.m`, `Plot_Dynamic_Surplus_Portfolio_GE.m`)
+* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + `43` contract tests, including `test_spatial_suite_reentrancy.m`, `test_spec_doc_parity.m`, `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_wedge_additionality_ledger.m`, and `test_teacher_wage_intensity_ledger.m`)
 
 ---
 
@@ -96,7 +96,7 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
     [P_Mix, pi_Mix, Meta] = Compose_Policy_Bundle(P_Base, pi_Base, ...
         {'tax_visa_expensing_3', 'civic_commons_expansion_doc1e'});
 
-    % For interactive exploration & CSV downloads, prefer opening igwelfare_policy_mirage_explorer.html!
+    % For interactive exploration & CSV downloads, prefer opening igwelfare_policy_mirage_explorer.html.
     % To regenerate the 3 canonical Document 3 PNGs (or render a specific signed CLI set on demand):
     Plot_LTFM_Coalition_Shock_Mirage('all');                     % Canonical Multipliers + 4-Wedge Bridge PNGs
     Plot_LTFM_Coalition_Shock_Mirage('lenses');                  % Canonical 5-Lens Accounting Translator PNG
@@ -112,12 +112,23 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
     % Run the Document 1F Five-Assembly Clearinghouse & 5-Risk Contingency Stress-Test suite:
     run(which('Run_Contingency_Suite.m'));
 
-To run the full suite from the command line with overrides:
+### Running the Reentrant Spatial Suite & Two-Stage Verification Driver
+`Run_IGW_Spatial_Suite(SuiteOpts)` executes strictly inside an isolated function workspace (zero `clearvars`, zero `clc`, zero global `close all`), restores `DefaultFigureVisible` and `IGW_OUTPUT_DIR` automatically via `onCleanup`, and stages an atomic handle-free `IGW_Spatial_Complete_Results.mat` checkpoint:
 
     setup_igw_paths();
-    Profile_Name = 'NZ_GUiNZ2009';
-    Params = struct('dt', 3, 'Rollout_Mode', 'SingleShot');
-    run(which('Run_IGW_Spatial_Suite.m'));
+
+    % Run a profile with custom SuiteOpts (or shorthand Run_IGW_Spatial_Suite('NZ_GUiNZ2009')):
+    SuiteOut = Run_IGW_Spatial_Suite(struct( ...
+        'Profile_Name',       'NZ_GUiNZ2009', ...
+        'Rollout_Mode',       'SingleShot', ...
+        'Contingency_Policy', 'fixed_calendar_2050', ...
+        'dt',                 3, ...
+        'Use_Saved_Cache',    true, ...
+        'Headless_Batch',     true));
+
+    % Canonical two-stage verification (43/43 tests) + multi-profile referee ledger regeneration:
+    Summary = Run_MATLAB_Test_And_Regen();
+    Summary = Run_MATLAB_Test_And_Regen(struct('SkipSpatialSuite', true)); % Fast tests + Tables 27-36 plots
 
 ---
 
@@ -129,12 +140,14 @@ The repository root includes both **`.octaverc`** (for GNU Octave) and **`startu
 * **Interactive GNU Octave Terminal (with `qt` offscreen plotting support):**
       octave --no-gui
 * **Batch / One-Liner GNU Octave Execution:**
-      octave --no-gui --eval "run(which('Run_IGW_Spatial_Suite.m'));"
+      octave --no-gui --eval "Run_IGW_Spatial_Suite(struct('Profile_Name','NZ_Dunedin1972','Headless_Batch',true));"
+      octave --no-gui --eval "Run_MATLAB_Test_And_Regen(struct('SkipSpatialSuite',true));"
       octave --no-gui --eval "Plot_ActuarialContinuationValuation([], struct('Profile_Name','NZ_GUiNZ2009'), 'National');"
 * **Pure Compute-Only CLI (no Qt library overhead when no plots are exported):**
       octave-cli
 * **Batch MATLAB Execution:**
-      matlab -batch "run(which('Run_IGW_Spatial_Suite.m'));"
+      matlab -batch "Run_IGW_Spatial_Suite(struct('Profile_Name','NZ_Dunedin1972','Headless_Batch',true));"
+      matlab -batch "Run_MATLAB_Test_And_Regen();"
 
 ### Critical Don'ts
 1. **Do NOT pass `--norc` or `-f` to Octave without calling `setup_igw_paths()`:** Passing `--norc` suppresses `.octaverc`, leaving `src/**` and `VFIToolkit_Octave_Setup` unloaded unless your `--eval` string starts with `setup_igw_paths(true);`.
@@ -142,4 +155,4 @@ The repository root includes both **`.octaverc`** (for GNU Octave) and **`startu
 3. **Do NOT scatter manual `OCTAVE_VERSION`, `gpuDeviceCount`, or `fltk` checks in model, config, or plotting code:** Place platform I/O helpers in `src/utils/` (`Resolve_Compute_Backend()`, `IGW_Save_Cache()`), and route figure visibility, grouped bar tick rotation, and PNG export through `IGW_UI_Style` (`'headless_vis'`, `'legend_alpha'`, `'bar_xticks'`, and `'export_png'`) so angled tick labels and wide figure aspect ratios render identically across MATLAB HG2, Octave Qt, and Octave FLTK (`test_wave4_platform_contracts` enforces this boundary automatically).
 4. **Do NOT hardcode relative paths like `run('Solve_IGW_Baseline_SteadyState.m')` when calling across subfolders:** Use `run(which('Solve_IGW_Baseline_SteadyState.m'))` so both MATLAB and GNU Octave resolve pipeline scripts cleanly from any working directory.
 5. **Do NOT invoke `run(which('run_all_tests.m'))`:** `setup_igw_paths()` intentionally excludes `tests/` from the runtime search path; invoke `run('tests/run_all_tests.m')` directly from the repository root.
-6. **Do NOT chain multiple profiles across script-based pipelines without clearing workspace state:** Run `clear Params OutputDir Regions; if isappdata(0, 'IGW_OUTPUT_DIR'), rmappdata(0, 'IGW_OUTPUT_DIR'); end` between profile runs.
+6. **Prefer reentrant `Run_IGW_Spatial_Suite(SuiteOpts)` or `Run_MATLAB_Test_And_Regen(Opts)` when looping across multiple profiles:** `Run_IGW_Spatial_Suite(SuiteOpts)` isolates workspace state and restores `IGW_OUTPUT_DIR` automatically (`test_spatial_suite_reentrancy.m`). Only clear caller state (`clear Params OutputDir Regions; if isappdata(0, 'IGW_OUTPUT_DIR'), rmappdata(0, 'IGW_OUTPUT_DIR'); end`) when manually invoking low-level step scripts (`Solve_IGW_*.m`) directly in the base workspace.

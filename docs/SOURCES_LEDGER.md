@@ -29,6 +29,17 @@ Notes on reading the tables:
 
 This ledger is an aid for the author in locating and tightening citations. It is not a judgement of the model, its structure or its results.
 
+### 1.1 Empirical Rationalization & Referee Defense Addendum (`b6ccdd1a7d68`, November 2026)
+
+Following the 2026-11-09 baseline citation pass recorded in Section 2 (pinned to `c23787e`), the `refactor/empirical-magnitude-rationalization` commit (`b6ccdd1a7d68`, `43/43` regression tests passing) synchronized model-derived steady-state headlines and added six referee-defense and out-of-sample validation ledgers (`Tables 27–36`):
+
+* **Updated Internal Model-Output Anchors (Replacing Pre-Rationalization `c23787e` Model Figures in Docs `1A–1E`, `2A–2B`, & `3`):** Under the statutory `50/50` debt-sinking and public-infrastructure protocol with cross-stack double-counting removed, solved 5D Bellman national `SS2` welfare is **`+17.99% CE`** in `NZ_Dunedin1972` (`+12.28%` isolated + `+5.71%` synergy wedges; `+19.88% CE` with Arts & Civic `Table 19E`; `+319.7 kFTE` net domestic jobs in `Table 27`; `86.1%` living-cohort approval in `Table 30`; pure Stack-1 `BCR_2 = 2.26x` and breakeven efficacy `psi*_2pct = 0.28` in `Table 29`; optimal dynamic portfolio share `s_infra* = 55.2%` / `s_debt* = 44.8%` within `+0.098 pp` CE of `50/50` in `Table 36`) and **`+12.66% CE`** in `FI_FBC1987` (`+180.2 kFTE` net jobs; optimal `s_debt* = 81.0%` driving Year-60 debt from `84.5%` to `56.8%` GDP).
+* **Primary Empirical Register Sources Added for Out-of-Sample Finland Validation (`Tables 32–33` & `Finland_Twin_Validation.md`):**
+  * **Pekkarinen, T., Uusitalo, R., & Kerr, S. (2009),** *"School Tracking and Intergenerational Income Mobility: Evidence from the Finnish Comprehensive School Reform,"* *Journal of Public Economics*, 93(7–8), 965–973 (`doi:10.1016/j.jpubeco.2009.04.006`) — empirical `23%` drop in father-son earnings elasticity (`95% CI [-34%, -12%]` vs. untuned 5D model `-27.72%`, `M1_Delta_IGE_Pct`).
+  * **Paananen, R., Ristikari, T., Merikukka, M., Rämö, A., & Gissler, M. (2012),** *Children's and Youth's Well-being in Light of the 1987 Finnish Birth Cohort (`FBC 1987`)*, Finnish Institute for Health and Welfare (`THL` Report 52/2012) & Statistics Finland (`Tilastokeskus`) NEET/Tertiary registers — empirical post-reform struggling/NEET launch share `7.2%` (`[5.5%, 9.2%]` vs. model `5.56%`, `M3`) and tertiary launch lift `+15.0 pp` (`[+11.0, +19.5]` vs. model `+16.55 pp`, `M4`).
+  * **OECD *PISA* & *Education at a Glance* / Finnish National Agency for Education (`OPH`) / Tilastokeskus** — skill variance compression `-24.0%` (`[-33%, -15%]` vs. model `-18.69%`, `M2`) and public `ECEC` + *peruskoulu* expenditure `5.8%` of GDP (`[5.2%, 6.4%]` vs. model `5.54%`, `M5`).
+  * **Barro, R. J. (1990),** *JPE* 98(5, Pt. 2), S103–S125; **Aschauer, D. A. (1989),** *JME* 23(2), 177–200; and **Katz, L. F., & Murphy, K. M. (1992),** *QJE* 107(1), 35–78 — theoretical anchors for the `K_pub^eta_G` public-capital frontier, dynamic surplus portfolio FOC (`Table 36`), and 3-tier CES skill absorption (`Tables 27–28B`).
+
 ## 2. Ledger by document
 
 ### Document 1A
