@@ -55,7 +55,7 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`
 * `src/config/` — 4-tier epistemic parameter pipeline (`Configure_Model_Params.m`, `Apply_Empirical_Data.m`, `Apply_Calibrated_Params.m`, `Apply_Policy_Regime.m`, `Configure_Grid_And_Prefs.m`, `Describe_Params_Provenance.m`, `Configure_TimeGrid_Params.m`), `Compose_Policy_Bundle.m`, `Ensure_Workbench_Initialized.m`, `Build_Phase_Registry.m`, `Default_Reform_Phase_Specs.m`, `Get_ModelConfigHash.m`, `Validate_CacheConfig.m`
 * `src/models/` — Pure, side-effect-free Bellman kernels (`ReturnFn_SpatialHH.m`, `ReturnFn_Firm.m`, `HumanCapital_Lifecycle_aprimeFn.m`) and general-equilibrium counterfactual/composition solvers (`Solve_Spatial_GE_Loop.m`, `Compute_Policy_Composition_Batch.m`, `Compute_FiscalSolvency_And_Fertility.m`, `Compute_LeeSeshadri_Counterfactuals.m`, `Compute_Spatial_Welfare_Decomposition.m`, `Compute_Spatial_Transition_Path.m`, `Eval_SOE_TaylorRule_Impulse.m`)
-* `src/ledgers/` — Pure, headless accounting, attribution, & referee-defense ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_NDC_Compliance_Ledger.m`, `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`, `Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Compute_Referee_Macro_StressTests.m`, `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Compute_Finland_OutOfSample_Validation.m`, `Eval_Policy_Surrogate_Surface.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`)
+* `src/ledgers/` — Pure, headless accounting, attribution, & referee-defense ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_NDC_Compliance_Ledger.m` [opt-in via `Enable_NDC = true`], `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`, `Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Compute_Referee_Macro_StressTests.m`, `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Compute_Finland_OutOfSample_Validation.m`, `Eval_Policy_Surrogate_Surface.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`)
 * `src/solvers/` — `Solve_VFI_PhaseSplit.m`, `Precompute_HH_StationaryCache.m`, `PushForward_HH_Dist.m`, `Build_IntergenTransitionMatrix.m` (converged under $`L_1`$ total variation from zero-asset newborn initialization)
 * `src/calibration/` — `Calibrate_Profile_Moments.m`
 * `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m`, `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
@@ -93,8 +93,11 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
     [P_Base, pi_Base] = Compose_Policy_Bundle(P0, struct(), 'baseline_2023');
 
     % Compose named bundles or pass custom signed dials directly:
+    % Note: By default (Opts.Enable_NDC = false), C16 isolates pure domestic EV / clean-exergy
+    % elasticity and oil-import exposure; pass struct('Enable_NDC', true) to add Paris NDC / CBAM accounting.
     [P_Mix, pi_Mix, Meta] = Compose_Policy_Bundle(P_Base, pi_Base, ...
         {'tax_visa_expensing_3', 'civic_commons_expansion_doc1e'});
+    [P_NDC, pi_NDC] = Compose_Policy_Bundle(P_Base, pi_Base, 'full_16_commitments', struct('Enable_NDC', true));
 
     % For interactive exploration & CSV downloads, prefer opening igwelfare_policy_mirage_explorer.html.
     % To regenerate the 3 canonical Document 3 PNGs (or render a specific signed CLI set on demand):
@@ -105,8 +108,11 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
     % Or run the full 5D solved composition & additionality suite:
     run(which('Run_Policy_Composition_Suite.m'));
 
-    % Run the 5-Sector SOE, Exergy, Atkinson-Waring, Public-Asset Stewardship & Trim-Tab suite:
+    % Run the 5-Sector SOE, Exergy, Atkinson-Waring, Public-Asset Stewardship & Trim-Tab suite
+    % (default Params.Enable_NDC = false isolates domestic exergy & fossil-FX; set true to export Paris NDC CSV):
     run(which('Run_Phase2_5Sector_Suite.m'));
+    Params_NDC = Configure_Model_Params(struct('Enable_NDC', true)); % Optional: include Paris NDC1/NDC2 & CBAM ledger
+    NDCOut     = Compute_NDC_Compliance_Ledger(Params_NDC, struct('Verbose', true));
     Plot_HelmPhysics_TrimTabs_And_CounterSteering(Configure_Model_Params());
 
     % Run the Document 1F Five-Assembly Clearinghouse & 5-Risk Contingency Stress-Test suite:

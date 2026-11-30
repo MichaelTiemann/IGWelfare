@@ -279,8 +279,10 @@ kappa_pine_path = max(0.0, 1.00 - 0.75 * w_q1_col - 0.25 * w_p2_col);
 S_pine_path     = 0.18 * kappa_pine_path .* exp(-0.085 * max(0.0, yr_col - T_phase2_yr));
 S_native_path   = 0.14 * (1.0 - kappa_pine_path) .* min(1.0, yr_col / max(1.0, T_phase2_yr));
 E_gross_path    = 1.00 - 0.28 * w_q1_col - 0.40 * w_p2_col;
+enable_ndc_tp   = (isfield(Opts, 'Enable_NDC') && logical(Opts.Enable_NDC)) || ...
+                  (isfield(Params, 'Enable_NDC') && logical(Params.Enable_NDC));
 E_net_dom_path  = max(0.15, E_gross_path - (S_pine_path + S_native_path));
-ndc_gap_path    = max(0.0, (E_net_dom_path - E_NDC_cap_path) ./ max(0.10, E_NDC_cap_path));
+ndc_gap_path    = double(enable_ndc_tp) * max(0.0, (E_net_dom_path - E_NDC_cap_path) ./ max(0.10, E_NDC_cap_path));
 Pi_trade_path   = 1.0 + theta_ag_path * NDC_TP.pi_green_reg - ndc_gap_path * NDC_TP.chi_CBAM_reg;
 r_bond_path     = 0.042 + 0.0045 * ndc_gap_path - 0.0036 * w_p2_col;
 

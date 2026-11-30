@@ -50,7 +50,7 @@ $$
 
 ### 2.3 Empirical Macro-Sector & `NDC` Validation in `NZ_Dunedin1972`
 
-`IGWelfare`'s Phase 2 five-sector baseline (`Table_Phase2_5Sector_Baseline_Dunedin_22.csv`, anchored to Marilyn Waring's unpaid/volunteer accounting alongside `SNA` capital and foreign-exchange shares) and Nationally Determined Contribution compliance ledger (`Table_Phase2_NDC_Exergy_Compliance_Dunedin_22.csv`) quantify the macroeconomic divergence between price/rollback regimes and physical exergy conversion:
+`IGWelfare`'s Phase 2 five-sector baseline (`Table_Phase2_5Sector_Baseline_Dunedin_22.csv`, anchored to Marilyn Waring's unpaid/volunteer accounting alongside `SNA` capital and foreign-exchange shares) and opt-in Nationally Determined Contribution compliance ledger (`Table_Phase2_NDC_Exergy_Compliance_Dunedin_22.csv`, exported when `Params.Enable_NDC = true` or via `Compute_NDC_Compliance_Ledger(Params)`) quantify the macroeconomic divergence between price/rollback regimes and physical exergy conversion (while default runs keep `Enable_NDC = false` to isolate domestic exergy and oil-shock `FX` physics):
 
 #### Table 2.1: Phase 2 Five-Sector Capital, Volunteer Conversion, and Import-FX Structure (`NZ_Dunedin1972`)
 

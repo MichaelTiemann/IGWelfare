@@ -29,6 +29,12 @@ Eq_Ref = Compute_5Sector_Exergy_Equilibrium(P0, 'Phase2_Reform');
 Eq_Def0= Compute_5Sector_Exergy_Equilibrium(P0, 'SS0_Defence_3Pct');
 Eq_DefR= Compute_5Sector_Exergy_Equilibrium(P0, 'Phase2_Defence_3Pct');
 
+check(all(Eq_SS0.NDC_Outflow_BNZD_t == 0) && ~Eq_SS0.Enable_NDC, ...
+    'Expected Paris NDC outflows to be disabled by default when Enable_NDC is false');
+Eq_SS0_NDC = Compute_5Sector_Exergy_Equilibrium(P0, 'SS0_LTFM', struct('Enable_NDC', true));
+check(Eq_SS0_NDC.Enable_NDC && any(Eq_SS0_NDC.NDC_Outflow_BNZD_t > 0), ...
+    'Expected Paris NDC outflows to activate when Enable_NDC is true');
+
 idx50 = find(Eq_Ref.Years == 2050, 1);
 check(Eq_Ref.L_S4A_Released_kFTE(idx50) > 60.0 && Eq_Ref.L_S4A_Released_kFTE(end) > 95.0, ...
     'Expected >60k FTE internal S4A reactive labor release by 2050 and >95k FTE (>70%) by SS2');

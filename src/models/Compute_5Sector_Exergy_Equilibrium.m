@@ -37,7 +37,8 @@ s_hydro  = max(0.0, get_val(Shk, 'Dry_Hydro_Shock',      0.0)); % 1.0 = multi-ye
 s_tot    = max(0.0, get_val(Shk, 'Export_ToT_Hit',       0.0)); % 1.0 = -12% Sector 1 commodity / CBAM terms-of-trade hit
 s_rbps   = max(0.0, get_val(Shk, 'World_Rate_Shock_bps', 0.0)); % e.g. 180 = +180 bps world interest rate shock
 
-stab_on  = logical(get_val(Opts, 'Enable_Contingent_Stabilizers', 0.0));
+stab_on    = logical(get_val(Opts, 'Enable_Contingent_Stabilizers', 0.0));
+enable_ndc = logical(get_val(Opts, 'Enable_NDC', get_val(Params, 'Enable_NDC', 0.0)));
 
 % Automatic stabilizer attenuation factors when Two-Key + K01..K15 remedies are active:
 eff_hc    = s_hc    * (1.0 - 0.42 * stab_on); % K02/K07 Tuakana & Joiner coaching surge
@@ -105,7 +106,7 @@ S_pine_t    = 0.18 * kappa_pine .* exp(-0.085 * max(0.0, t_col - 25.0));
 S_native_t  = (0.14 * min(1.0, w_clean) + 0.06 * max(0, civic_s) * w_p1) .* min(1.0, t_col / 22.0);
 E_gross_t   = 1.00 * (0.35 + 0.65 * fossil_mult_t) .* (1.0 - 0.22 * min(1.0, w_clean)) + 0.05 * hydro_pulse;
 E_net_t     = max(0.10, E_gross_t - S_pine_t - S_native_t);
-ndc_gap_t   = max(0.0, E_net_t - E_NDC_cap_t);
+ndc_gap_t   = double(enable_ndc) * max(0.0, E_net_t - E_NDC_cap_t);
 
 theta_ag_t   = min(1.0, w_clean);
 Pi_trade_Tx4 = max(0.68, 1.0 + theta_ag_t * NDC.pi_green_reg - ndc_gap_t * NDC.chi_CBAM_reg ...
@@ -113,7 +114,7 @@ Pi_trade_Tx4 = max(0.68, 1.0 + theta_ag_t * NDC.pi_green_reg - ndc_gap_t * NDC.c
 Pi_trade_S1  = Pi_trade_Tx4 * [0.46; 0.30; 0.14; 0.10];
 
 mt_base_tot        = sum(NDC.MtCO2e_2025_reg);
-NDC_Outflow_BNZD_t = mt_base_tot * ndc_gap_t .* (NDC.p_NDC_intl_BCurr_per_Mt * (1.012 .^ t_col));
+NDC_Outflow_BNZD_t = double(enable_ndc) * mt_base_tot * ndc_gap_t .* (NDC.p_NDC_intl_BCurr_per_Mt * (1.012 .^ t_col));
 
 % 3. Five-Sector Labor Reallocation (Internal Sector 4A Reactive -> Capacitating Release!) & Output [T x 6]
 L0_row = MT.Paid_kFTE(:)';
@@ -231,6 +232,7 @@ Out.Pi_Trade_Tx4         = Pi_trade_Tx4;
 Out.E_Net_Norm_t         = E_net_t;
 Out.E_NDC_Cap_Norm_t     = E_NDC_cap_t;
 Out.Wage_Index_t         = wage_idx_t;
+Out.Enable_NDC           = enable_ndc;
 Out.SecSpec              = SecSpec;
 end
 
