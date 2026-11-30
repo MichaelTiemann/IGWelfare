@@ -70,8 +70,8 @@ Before running the code, consult the six companion documents in the repository r
 
 All declarative calibration data, rollout schedules, policy commitments, and sectoral specs live under `profiles/<Profile_ID>/` (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_Peruskoulu1967`, `FI_FBC1987`, `TEMPLATE_Profile`), while pure models, ledgers, plots, and top-level orchestrators live in `src/`, `plots/`, and `pipelines/` (see **Section 8 of [Document 2B.md](Document%202B.md)** and **[USER_GUIDE.md](USER_GUIDE.md)**):
 
-* **Core OLG Equilibrium, Welfare & Transition Suite (`pipelines/Run_All_NZ_Intergen_Suite.m`):**
-  * Orchestrates `NZ_4Region_Master.m` ($`L_1`$-converged 5D baseline), `PolicyExperiment_LeeSeshadri_4Region.m`, `FertilityBargaining_Module.m`, `WelfareDecomposition_4Region.m`, `TransPath_4Region_Master.m`, and the lifecycle Sankey, actuarial continuation (`Table 16`), 10-tier wealth resilience (`Table 17`), 11-layer synergy/mirror (`Tables 19–20`), exergy/wedge additionality (`Tables 25–26`), and *Te Kāhui Waka* sequencing suites, exporting to `output/<Profile_ID>/` with `.mat` checkpoints in `cache/<Profile_ID>/`.
+* **Core OLG Equilibrium, Welfare & Transition Suite (`pipelines/Run_IGW_Spatial_Suite.m`):**
+  * Orchestrates `Solve_IGW_Baseline_SteadyState.m` ($`L_1`$-converged 5D baseline), `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`, and the lifecycle Sankey, actuarial continuation (`Table 16`), 10-tier wealth resilience (`Table 17`), 11-layer synergy/mirror (`Tables 19–20`), exergy/wedge additionality (`Tables 25–26`), and *Te Kāhui Waka* sequencing suites, exporting to `output/<Profile_ID>/` with `.mat` checkpoints in `cache/<Profile_ID>/`.
 * **18-Commitment Policy Composition & Additionality Suite (`pipelines/Run_Policy_Composition_Suite.m`):**
   * Solves the Convention-2 signed policy algebra (`Compose_Policy_Bundle.m`) across constructive reforms, grassroots civic/arts catalysts ([Document 1E](Document%201E.md)), and retrenchment stress tests ([Document 1B §3.5](Document%201B.md)).
 * **5-Sector SOE, Exergy, Waring, Public-Asset & Trim-Tab Suite (`pipelines/Run_Phase2_5Sector_Suite.m` & `plots/Plot_HelmPhysics_TrimTabs_And_CounterSteering.m`):**
@@ -79,13 +79,13 @@ All declarative calibration data, rollout schedules, policy commitments, and sec
 * **Five-Assembly Clearinghouse & Comonotonic SOE Shock-Frontier Suite (`pipelines/Run_Contingency_Suite.m`):**
   * Reconciles all 15 bilateral Citizens' Assembly contracts (`K01`–`K15`), Two-Key `Sustain_Steps` gates, and continuous comonotonic SOE shock breaking-point frontiers ([Document 1F](Document%201F.md)).
 
-### Reference Benchmarks & Running the Automated Test Suite (`34` Tests)
+### Reference Benchmarks & Running the Automated Test Suite (`37` Tests)
 
 Measured cold-cache end-to-end wall-clock benchmarks (`beta_hh = 0.980^dt`, `beta_firm = 0.9815^dt`, `dt = 3`, NVIDIA RTX 5090 GPU; `~4.8–5.0 min` on 10-worker Apple M5 Max GNU Octave CPU pool):
-* **Core 4-Region + `Abroad` 5D/4D OLG Equilibrium, Decomposition & 60-Year Transition (`Run_All_NZ_Intergen_Suite.m`):** `73.93 s` (`1.23 min`) from cold cache.
-* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` & Finland Twins + `34/34` Tests):** `~4 min` total cold-start GPU wall time.
+* **Core 4-Region + `Abroad` 5D/4D OLG Equilibrium, Decomposition & 60-Year Transition (`Run_IGW_Spatial_Suite.m`):** `73.93 s` (`1.23 min`) from cold cache.
+* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` & Finland Twins + `37/37` Tests):** `~4 min` total cold-start GPU wall time.
 
-Fast, hermetic unit and wave-integration gates (`34` tests—covering cross-national Finland profiles, endogenous spatial GE, Wave 4 platform isolation, wedge additionality, teacher wage intensity, sortition resilience, and thick-vs-thin clearinghouse auctions) live in `tests/` and run in `~40s` across MATLAB or GNU Octave:
+Fast, hermetic unit and wave-integration gates (`37` tests—covering cross-national Finland profiles, endogenous spatial GE, Wave 4 platform isolation, wedge additionality, teacher wage intensity, sortition resilience, and thick-vs-thin clearinghouse auctions) live in `tests/` and run in `~40s` across MATLAB or GNU Octave:
 
 * **GNU Octave:** `octave --no-gui --eval "run('tests/run_all_tests.m');"`
 * **MATLAB:** `matlab -batch "run('tests/run_all_tests.m');"`

@@ -24,7 +24,7 @@ In 1967, Finland operated a parallel tracked school system (*kansakoulu* vs. sel
 * **Waves 2–4 (`1973–1976`):** Eastern, Central, and Western provincial towns (`Small`) and regional university poles (`Large`: Oulu, Kuopio, Joensuu, Jyväskylä, Tampere, Turku), paired with the 1972 Primary Health Care Act (*terveyskeskus*) and 1973 Act on Children's Day Care (`ECEC`).
 * **Wave 5 (`1977`):** Greater Helsinki (`Primate_Region_ID = 'Helsinki'`), followed by 1979 university Master's-level teacher education.
 
-Solving the 5D Bellman lifecycle steady state (`NZ_4Region_Master.m`, canonical `dt = 3`, `J = 27`, statutory Finnish fiscal wedge `tau_l = 0.325`, `tau_c = 0.220`, `s_sub = 0.480`) across `FI_Peruskoulu1967` and `FI_FBC1987` reproduces four core empirical regularities without target-fitting:
+Solving the 5D Bellman lifecycle steady state (`Solve_IGW_Baseline_SteadyState.m`, canonical `dt = 3`, `J = 27`, statutory Finnish fiscal wedge `tau_l = 0.325`, `tau_c = 0.220`, `s_sub = 0.480`) across `FI_Peruskoulu1967` and `FI_FBC1987` reproduces four core empirical regularities without target-fitting:
 
 | 5D / 4D Bellman & Empirical Metric (`dt = 3`, `J = 27`) | `FI_Peruskoulu1967` ($`t_0 = 1967`$) | `FI_FBC1987` (`2025` Base) | Structural Mechanism Verified |
 | :--- | :---: | :---: | :--- |
@@ -71,7 +71,7 @@ Our incremental `FI_FBC1987` policy decomposition proves why:
 
 ### Proof 6: Full Multi-Regime (`SS0 -> SS1 -> SS2`) General-Equilibrium Solve (`dt = 3`, `J = 27`)
 
-Running the complete 7-step `Run_All_NZ_Intergen_Suite.m` pipeline on `FI_FBC1987` (`dt = 3`, `J = 27`, `T_trans = 20` steps over 60 years; Grid-sensitivity vs. `dt = 5` `< 0.55 pp` across all headline metrics) establishes four decisive out-of-sample results:
+Running the complete 7-step `Run_IGW_Spatial_Suite.m` pipeline on `FI_FBC1987` (`dt = 3`, `J = 27`, `T_trans = 20` steps over 60 years; Grid-sensitivity vs. `dt = 5` `< 0.55 pp` across all headline metrics) establishes four decisive out-of-sample results:
 
 | Multi-Regime Equilibrium Metric (`FI_FBC1987`, `dt = 3`) | `SS0` (`2025/2026` Status Quo) | `SS1` (`Aspects 1–3` Active Compact) | `SS2` (`2050` Dividend & Age-64 Harvest) |
 | :--- | :---: | :---: | :---: |

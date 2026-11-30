@@ -1,8 +1,8 @@
 function ok = Validate_CacheConfig(cache_file, cfg_hash)
 %% CACHE CONFIG-HASH VALIDATOR (IGW:StaleCache)
 % File: Validate_CacheConfig.m
-% Used by Run_All_NZ_Intergen_Suite.m before loading a per-step checkpoint. Each checkpoint stores the variable
-% Cache_CfgHash (the Get_ModelConfigHash digest of the configured Params, computed once in Run_All_NZ_Intergen_Suite.m
+% Used by Run_IGW_Spatial_Suite.m before loading a per-step checkpoint. Each checkpoint stores the variable
+% Cache_CfgHash (the Get_ModelConfigHash digest of the configured Params, computed once in Run_IGW_Spatial_Suite.m
 % right after Configure_TimeGrid_Params). Returns true only if the file holds a Cache_CfgHash equal to cfg_hash.
 % A missing or different hash, an empty current hash (Get_ModelConfigHash had no MD5 -- IGW:NoMD5), or an unreadable
 % file is logged with IGW_Log('IGW:StaleCache', ...) (warning + igw_run.log line, naming the file) and returns false,

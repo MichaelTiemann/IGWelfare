@@ -153,10 +153,7 @@ function Out_Cash = build_default_4region_cash_flows(regions, DataSpec)
 years     = 0:5:60;
 sav_mult  = DataSpec.Actuarial.Sav_Multiplier;
 gdp_mult  = DataSpec.Actuarial.GDP_Wave_Multiplier;
-gdp_scale = 1.0;
-if ~strncmpi(DataSpec.Profile_ID, 'NZ_', 3)
-    gdp_scale = DataSpec.Monetary.GDP_Base_Billions / 430.0;
-end
+gdp_scale = DataSpec.Monetary.GDP_Base_Billions / 430.0;
 
 annual_inv = zeros(size(years));
 annual_inv(2:end) = gdp_scale * (3.6 + 0.3 * (1 - exp(-0.06 * years(2:end))));
@@ -215,8 +212,8 @@ idx_y5 = find(Out.years == 5, 1);
 if isempty(idx_y5), idx_y5 = 2; end
 
 fprintf('\n========================================================================================================\n');
-fprintf(' YEAR %d PARLIAMENTARY AUDIT: 4-REGION ACTUARIAL CONTINUATION VALUATION (%s BILLIONS, REAL %d%s)\n', ...
-    Out.years(idx_y5), Out.Currency_ISO, Out.Currency_Base_Year, Out.Currency_Symbol);
+fprintf(' YEAR %d PARLIAMENTARY AUDIT: %d-REGION ACTUARIAL CONTINUATION VALUATION — %s\n', ...
+    Out.years(idx_y5), numel(regions), upper(Out.Currency_Unit));
 fprintf('========================================================================================================\n');
 fprintf('%-10s | %8s | %9s | %15s | %17s | %17s | %15s\n', ...
     'Region', 'Outlay', 'Cash Fisc', 'Booked Sav (2%)', 'Booked Fisc (2%)', 'Booked Fisc (8%)', 'Booked GDP (2%)');

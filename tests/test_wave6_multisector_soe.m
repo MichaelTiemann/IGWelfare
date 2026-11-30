@@ -6,7 +6,7 @@ function test_wave6_multisector_soe()
 %   2. Outer-loop 5-sector exergy activation, internal S4A reactive->capacitating release & BoP NFA/Y.
 %   3. Three-Tier Scorecard (Y_SNA vs Atkinson-Waring Y_AW with 79k FTE volunteers & -Y_rem anti-bads).
 %   4. Public-Asset Stewardship Ledger (Crown cash mirage vs negative 2%/8% societal PV & buyback cliff).
-%   5. Vectorized T_NDC_Path in Compute_TransitionPath_4Region & headless dashboard export.
+%   5. Vectorized T_NDC_Path in Compute_Spatial_Transition_Path & headless dashboard export.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -61,24 +61,31 @@ check(L_NDC.SummaryTable.PV_Offshore_2pct_BNZD(2) < 0.30 * L_NDC.SummaryTable.PV
 %% 4. VECTORIZED T_NDC_PATH IN COMPUTE_TRANSITIONPATH_4REGION & HEADLESS DASHBOARD
 T1_mock = array2table([2,2,2,3; 6,6,7,8; 12,14,15,17; 5,6,6,7; 13,13,14,15; 21,23,25,28], ...
     'VariableNames', {'Rural_CE_Pct','Small_CE_Pct','Large_CE_Pct','Auckland_CE_Pct'});
-TP = Compute_TransitionPath_4Region(P0, struct(), T1_mock, struct('Phases', {struct('Code', {'SS0','SS1','SS2'})}));
+TP = Compute_Spatial_Transition_Path(P0, struct(), T1_mock, struct('Phases', {struct('Code', {'SS0','SS1','SS2'})}));
 check(isfield(TP, 'T_NDC_Path') && istable(TP.T_NDC_Path) && height(TP.T_NDC_Path) == TP.T_trans, ...
-    'Compute_TransitionPath_4Region failed to populate T_NDC_Path');
+    'Compute_Spatial_Transition_Path failed to populate T_NDC_Path');
 check(TP.S_pine_path(end) < TP.S_pine_path(2) && TP.S_native_path(end) > TP.S_native_path(2), ...
     'Exotic pine saturation vs native taiao sink trajectory failed');
 
-tmp_out = tempname;
+tmp_out  = tempname;
 mkdir(tmp_out);
-old_ov  = getenv('IGW_OUTPUT_DIR');
-cleanup = onCleanup(@() setenv('IGW_OUTPUT_DIR', old_ov));
-setenv('IGW_OUTPUT_DIR', tmp_out);
-old_vis = get(0, 'DefaultFigureVisible');
+old_root = getenv('IGWELFARE_OUTPUT_ROOT');
+setenv('IGWELFARE_OUTPUT_ROOT', tmp_out);
+cleanup  = onCleanup(@() cleanup_wave6_tmp(tmp_out, old_root));
+old_vis  = get(0, 'DefaultFigureVisible');
 set(0, 'DefaultFigureVisible', 'off');
 Dash = Plot_Phase2_5Sector_Dashboard(P0);
 close all;
 set(0, 'DefaultFigureVisible', old_vis);
 check(exist(Dash.Fig_Path, 'file') == 2, 'Plot_Phase2_5Sector_Dashboard failed to export PNG');
 
+end
+
+function cleanup_wave6_tmp(tmp_out, old_root)
+setenv('IGWELFARE_OUTPUT_ROOT', old_root);
+if isfolder(tmp_out)
+    rmdir(tmp_out, 's');
+end
 end
 
 function check(cond, msg)

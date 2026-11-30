@@ -1,6 +1,6 @@
-function DecompOut = Compute_WelfareDecomposition_4Region(Params, Grids5D, jDist_Init, Opts)
-%% PURE MATHEMATICAL CONTRACT: MULTIPHASE 4-REGION WELFARE & SPATIAL DECOMPOSITION (SS0 -> SS1 -> ... -> SSm)
-% File: src/models/Compute_WelfareDecomposition_4Region.m
+function DecompOut = Compute_Spatial_Welfare_Decomposition(Params, Grids5D, jDist_Init, Opts)
+%% PURE MATHEMATICAL CONTRACT: MULTIPHASE SPATIAL WELFARE DECOMPOSITION (SS0 -> SS1 -> ... -> SSm)
+% File: src/models/Compute_Spatial_Welfare_Decomposition.m
 % Dynamically solves M >= 1 reform phases relative to Baseline SS0 on the canonical 5D grid:
 %   - Stage 1: Short-Run PE (policy levers of Phase m, prior prices & jDist)
 %   - Stage 2: Long-Run GE with Exogenous Skills (price shifts of Phase m, prior jDist)
@@ -92,7 +92,7 @@ else
         fprintf('  [DIAG Step6] SS0 IG Loop (%d iters): %.2fs\n', ig0_it, toc(t_w0));
     end
     if ~(ig0_resid < 1e-5) && n_ig0_iters >= 6
-        IGW_Log('IGW:NoConvergence', 'Compute_WelfareDecomposition_4Region SS0 intergenerational fixed point: %d iterations, residual %.3g', ...
+        IGW_Log('IGW:NoConvergence', 'Compute_Spatial_Welfare_Decomposition SS0 intergenerational fixed point: %d iterations, residual %.3g', ...
             ig0_it, double(gather(ig0_resid)));
     end
 end
@@ -244,7 +244,7 @@ for m = 1:M_reforms
     end
 
     if ~(ig_resid < 1e-5) && n_igm_iters >= 6
-        IGW_Log('IGW:NoConvergence', 'Compute_WelfareDecomposition_4Region phase %s intergenerational fixed point: residual %.3g', ...
+        IGW_Log('IGW:NoConvergence', 'Compute_Spatial_Welfare_Decomposition phase %s intergenerational fixed point: residual %.3g', ...
             p_code, double(gather(ig_resid)));
     end
 

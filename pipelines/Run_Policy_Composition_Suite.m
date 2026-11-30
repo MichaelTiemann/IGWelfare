@@ -13,7 +13,7 @@ end
 [Params, Regions] = Ensure_Workbench_Initialized(Params, struct('RequireWorkerPool', true));
 OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
 Skip_Baseline_Solve = true;
-run(which('NZ_4Region_Master.m'));
+run(which('Solve_IGW_Baseline_SteadyState.m'));
 
 BaseState = struct( ...
     'Params', Params, 'Regions', {Regions}, ...

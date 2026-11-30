@@ -5,8 +5,8 @@ function test_wave3_model_boundaries()
 %   2. Ensure_Workbench_Initialized idempotency and region/share resolution.
 %   3. Build_Phase_Registry explicit WorkspaceSnap mode (zero base-workspace dependence).
 %   4. Compute_FiscalSolvency_And_Fertility purity + O(1) Step 6 T1 re-anchoring + Default_Reform_Phase_Specs sync.
-%   5. Compute_TransitionPath_4Region pure multiphase transition & MIT credibility wedge.
-%   6. Compute_WelfareDecomposition_4Region pure 3-stage solver on a miniature 5D grid (zero base-workspace pollution).
+%   5. Compute_Spatial_Transition_Path pure multiphase transition & MIT credibility wedge.
+%   6. Compute_Spatial_Welfare_Decomposition pure 3-stage solver on a miniature 5D grid (zero base-workspace pollution).
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -81,9 +81,9 @@ check(strcmp(Fert1.ce_anchor_source, 'T1') && abs(Fert1.CE_UCurve_SS2(idx64) - e
     'O(1) T1 re-anchoring failed to match weighted National SS2 CE%');
 
 %% 5. COMPUTE_TRANSITIONPATH_4REGION PURE CONTRACT
-TransOut = Compute_TransitionPath_4Region(P0, struct(), T1_mock, struct('Phases', Ph));
+TransOut = Compute_Spatial_Transition_Path(P0, struct(), T1_mock, struct('Phases', Ph));
 check(TransOut.has_SS2 && istable(TransOut.T_CohortWelfare) && istable(TransOut.T_PopShares), ...
-    'Compute_TransitionPath_4Region failed table contract');
+    'Compute_Spatial_Transition_Path failed table contract');
 check(all( abs(sum(TransOut.s_HH_path, 2) - 1.0) < 1e-12 ), ...
     'Dynamic regional household population shares s_HH_path failed to sum to 1');
 
@@ -168,13 +168,13 @@ if exist('ValueFnIter_MixHorz_PType', 'file') ~= 0
         'PTypeDistParamNames', {{'PTypeWeights'}}, 'vfoptions', vfoptions, 'simoptions', simoptions);
 
     base_vars_pre = evalin('base', 'who');
-    Decomp = Compute_WelfareDecomposition_4Region(P_mini, Grids5D, jDist_init, ...
+    Decomp = Compute_Spatial_Welfare_Decomposition(P_mini, Grids5D, jDist_init, ...
         struct('Enable_SS2_Phase', false, 'Verbose', false, 'MaxIGIter_SS0', 2, 'MaxIGIter_SSm', 2));
     base_vars_post = evalin('base', 'who');
 
-    check(isequal(base_vars_pre, base_vars_post), 'Compute_WelfareDecomposition_4Region leaked variables into base workspace');
+    check(isequal(base_vars_pre, base_vars_post), 'Compute_Spatial_Welfare_Decomposition leaked variables into base workspace');
     check(istable(Decomp.T1) && height(Decomp.T1) == 3 && numel(Decomp.Phases) == 2, ...
-        'Compute_WelfareDecomposition_4Region returned unexpected T1 or Phases dimensions');
+        'Compute_Spatial_Welfare_Decomposition returned unexpected T1 or Phases dimensions');
 end
 
 end

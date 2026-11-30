@@ -146,9 +146,9 @@ Alongside the Three-Tier Scorecard, `Compute_Public_Asset_Stewardship_Ledger.m` 
 
 ---
 
-### 5.7 Horizon-Normalized 5D Distributional Welfare Integrals (`T2`, `T3`) & Endogenous Dynastic Stage-3 Closure (`Compute_WelfareDecomposition_4Region.m`)
+### 5.7 Horizon-Normalized 5D Distributional Welfare Integrals (`T2`, `T3`) & Endogenous Dynastic Stage-3 Closure (`Compute_Spatial_Welfare_Decomposition.m`)
 
-Rather than scaling regional headline welfare by fixed proportionality vectors or exogenous second-generation multipliers, `Compute_WelfareDecomposition_4Region.m` integrates solved 5D value tensors $`V_k(a, h, \theta_c, z, j)`$ directly against stationary household distributions $`\mu_k(a, h, \theta_c, z, j)`$:
+Rather than scaling regional headline welfare by fixed proportionality vectors or exogenous second-generation multipliers, `Compute_Spatial_Welfare_Decomposition.m` integrates solved 5D value tensors $`V_k(a, h, \theta_c, z, j)`$ directly against stationary household distributions $`\mu_k(a, h, \theta_c, z, j)`$:
 
 1. **Endogenous Dynastic Parental Skill Fixed Point ($`\bar{h}_{p,k}`$ in Stage 3C):** In `HumanCapital_Lifecycle_aprimeFn.m`, child skill production depends on regional parental skill $`\bar{h}_{p,k}`$ (`h_par_mean`). During Stage 3C of reform phase $`m`$, once the initial intergenerational fixed point $`\mu_{k,m}^{(1)}`$ converges under `Policy_GE_Exo`, fertile-cohort mean skill $`\bar{h}_{\mathrm{fert},k,m} = \mathbb{E}_{\mu_{k,m}}\lbrack h \mid j \in \mathcal{J}_{c,1} \cup \mathcal{J}_{c,2} \rbrack`$ updates `P_IG.h_par_mean.(hh_type)` relative to the `SS0` baseline anchor $`\bar{h}_{\mathrm{fert},k,0}`$:
 
@@ -167,7 +167,7 @@ $$
 
 ---
 
-## 6. Calibration & Two-Stage SMM Identification (`Calibrate_NZ_Moments.m`)
+## 6. Calibration & Two-Stage SMM Identification (`Calibrate_Profile_Moments.m`)
 
 ### 6.1 Exact SMM Parameter Identification Matrix (15 Parameters <-> 15 NZ Empirical Moments)
 
@@ -191,9 +191,9 @@ $$
 
 ---
 
-### 6.2 Two-Stage Sobol + Nelder-Mead SMM Optimization & Welfare-Based In-Kind Imputation (`Calibrate_NZ_Moments.m`)
+### 6.2 Two-Stage Sobol + Nelder-Mead SMM Optimization & Welfare-Based In-Kind Imputation (`Calibrate_Profile_Moments.m`)
 
-To discipline the structural parameter vector $`\theta`$ against the 15 empirical New Zealand moments in Table 6.1 without getting trapped in local minima on the multi-region general-equilibrium surface, `Calibrate_NZ_Moments.m` executes a two-stage Simulated Method of Moments (SMM) procedure:
+To discipline the structural parameter vector $`\theta`$ against the 15 empirical New Zealand moments in Table 6.1 without getting trapped in local minima on the multi-region general-equilibrium surface, `Calibrate_Profile_Moments.m` executes a two-stage Simulated Method of Moments (SMM) procedure:
 
 **1. Stage 1 — Sobol Quasi-Random Global Hypercube Pre-Screening:** Following Daruich (2018, Appendix C, Fig. C1), we draw $`N_{\mathrm{sobol}}`$ low-discrepancy Sobol sequence points across the bounded parameter hypercube $`\lbrack \underline{\theta}, \overline{\theta} \rbrack`$ and evaluate the weighted percentage-squared SMM objective function:
 
@@ -207,7 +207,7 @@ $$
 - `'Dunedin_22'` *(Default Conservative Anchor):* Calibrates the baseline struggling launch tier ($`h_1\text{--}h_2`$) to the **22.0%** high-cost cohort segment identified at age 3 in the Dunedin Multidisciplinary Health and Development Study (Caspi et al., 2016, where 22% of the cohort drives 57%–81% of adult Exits 1, 2, and 4; model fit = **74.1%**), using housing-crowding penalty $`\psi_{\mathrm{crowd}} = 0.14`$ and grid anchor `+0.265`.
 - `'MetroSqueeze_GUiNZ'` *(After-Housing-Cost Metropolitan Squeeze Sensitivity):* Incorporates the full metropolitan housing-cost and dampness/crowding penalty documented in *Growing Up in New Zealand* (Morton et al., 2020: 37% damp/mould exposure) and Child Poverty Related Indicators (29.9% AHC60 child poverty; 34%–37% of children in households spending >30% of income on housing), using $`\psi_{\mathrm{crowd}} = 0.18`$ and grid anchor `+0.105` (expanding Auckland's baseline vulnerable trajectory to 34.0%–36.6%).
 
-**4. Welfare-Based In-Kind ECE Imputation Weights ($`\omega_i`$, Ferriere et al., 2025, Eq. 3):** Because early childhood education and preventative health exhibit a Stone-Geary luxury threshold ($`\bar{g}_{\mathrm{ECE}} = 0.032 > 0`$, macro income elasticity $`\theta \in \lbrack 1.15, 1.38 \rbrack > 1`$), liquidity-constrained parents at the private corner solution (`i_c = 0`, share $`S = \Pr(i_c = 0) \approx 0.258`$) have a high marginal utility of liquid cash ($`\partial u_i / \partial y_i`$) to cover immediate rent (*Q_k*) and transport ($`\bar{e}_k`$). Standard static benefit-incidence studies that value public in-kind spending $`G_{\mathrm{ECE}}`$ at 1-for-1 cash equivalence overstate static redistributive compression by up to 50%. `Calibrate_NZ_Moments.m` computes Ferriere et al.'s exact marginal-rate-of-substitution imputation weight across income quintiles:
+**4. Welfare-Based In-Kind ECE Imputation Weights ($`\omega_i`$, Ferriere et al., 2025, Eq. 3):** Because early childhood education and preventative health exhibit a Stone-Geary luxury threshold ($`\bar{g}_{\mathrm{ECE}} = 0.032 > 0`$, macro income elasticity $`\theta \in \lbrack 1.15, 1.38 \rbrack > 1`$), liquidity-constrained parents at the private corner solution (`i_c = 0`, share $`S = \Pr(i_c = 0) \approx 0.258`$) have a high marginal utility of liquid cash ($`\partial u_i / \partial y_i`$) to cover immediate rent (*Q_k*) and transport ($`\bar{e}_k`$). Standard static benefit-incidence studies that value public in-kind spending $`G_{\mathrm{ECE}}`$ at 1-for-1 cash equivalence overstate static redistributive compression by up to 50%. `Calibrate_Profile_Moments.m` computes Ferriere et al.'s exact marginal-rate-of-substitution imputation weight across income quintiles:
 
 $$
 \omega_i = \frac{\partial u_i / \partial G_{\mathrm{ECE}}}{\partial u_i / \partial y_i} = \min\left\lbrace \frac{y_i / \bar{y}}{F^{-1}(S)}, 1 \right\rbrace
@@ -219,7 +219,7 @@ Even after strictly discounting direct static utility for cash-poor households (
 
 ## 7. Multiphase Transition Path, Actuarial Continuation Valuation, Credibility Blending, & Web SVG Architecture
 
-### 7.1 Exact Multiphase Parameter Vector (`SS0 -> SS1 -> SS2` in `WelfareDecomposition_4Region.m`)
+### 7.1 Exact Multiphase Parameter Vector (`SS0 -> SS1 -> SS2` in `Run_Welfare_Decomposition.m`)
 
 | Parameter Field | Symbol | *SS0* (Status Quo) | *SS1* (Incubation & Reallocation) | *SS2* (2050 Actuarial & Super-64 Harvest) | Structural Role in `ReturnFn_SpatialHH` & `Build_IntergenTransitionMatrix` |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -274,7 +274,7 @@ Inside the unified policy explorer (`igwelfare_policy_mirage_explorer.html`) and
 | **`Lens 6`: ACC Actuarial Crown Fiscal** (`Circular 2024/15`) | Realized cash to audit year $`t_0`$ (`2028`, `2038`, or `2065`) + rolling $`H = 25`$-yr continuation $`\mathcal{V}_{t_0}^{(\mathrm{Fisc})}`$ | 2.0% real central (8.0% sensitivity; 30% haircut) | **Yes** | Books verified forward remediation cost avoidance plus endogenous tax-base expansion (`+NZD 38.6B` at Year-5 `2028` audit on Clean `SS2` vs. `-NZD 47.4B` on Full-16 Shocks) |
 | **`Lens 7`: ACC Economy-Wide `WideGDP`** | Realized output to audit year $`t_0`$ + rolling $`H = 25`$-yr output continuation $`\mathcal{V}_{t_0}^{(\mathrm{GDP})}`$ | 2.0% real central (8.0% sensitivity; 30% haircut) | **Yes** | Quantifies the economy-wide productive output prize net of the 30% causal attribution haircut (`+NZD 108.4B` at Year-5 `2028` audit on Clean `SS2` vs. `-NZD 86.2B` on Full-16 Shocks) |
 
-### 7.3 Multiphase Policy Announcements, Credibility-Weighted Belief Blending, and Logistic Seam Smoothing (`TransPath_4Region_Master.m`)
+### 7.3 Multiphase Policy Announcements, Credibility-Weighted Belief Blending, and Logistic Seam Smoothing (`Solve_IGW_Transition_Path.m`)
 
 At each transition period $`t \in \{1, \dots, T_1 - 1\}`$ prior to the Phase-2 (*SS2*) enactment date `T_1` (Year 25), households and firms evaluate the **credibility-blended continuation value** $`\tilde{V}_{k,t+1}`$ inside the backward-induction Bellman operator:
 
@@ -481,13 +481,13 @@ To evaluate realistic implementation constraints alongside the Decadal Orbital L
 2. **Lucas (1967) / Hayashi (1982) Quadratic Workforce Bottleneck Penalty ($`\phi_{\mathrm{adj}} = 0.18`$):** Attempting to hire and certify $`\Delta s_{k,m}(t)`$ of a region's *kaiako* and *Tuakana* mentoring workforce in a single year against an inelastic 3-year tertiary training pipeline imposes a quadratic surge penalty $`\phi_{\mathrm{adj}}(\Delta s_{k,m}(t))^2`$.
 3. **Consecutive Front-Loading of Electrification Grants (`ebar_elec_relief_share = [0.28, 0.25, 0.18, 0.14]`):** Because `Rural` ($`\bar{e}_k = 0.048`$) and `Small` ($`\bar{e}_k = 0.036`$) households face mandatory transport and energy subsistence floors 2.25x to 3.00x higher than `Auckland` ($`\bar{e}_k = 0.016`$) while `Large` and `Auckland` possess deep private home-equity capital for early adopters to self-fund electrification, public *Rewiring Aotearoa* grants [Ref 46] are deployed in **three consecutive waves to `Rural + Small` first (`Waves 1–3`, reaching 100% provincial coverage at Year 3)**, then **`Large` (`Waves 4–6`)**, and finally **`Auckland` (`Waves 7–9`)**.
 
-Combining local adoption maturation $`(1 - \delta_{\mathrm{adopt}} \exp(-\lambda_{\mathrm{adopt}}(t - t_{k,m}^0)))`$, inter-wave learning, and quadratic bottleneck relief yields the **Effective Delivery Multiplier** $`\eta_{k,m}(t) \in (0, 1\rbrack`$ applied to the statutory reform increments in `Configure_TimeGrid_Params.m` and `WelfareDecomposition_4Region.m`:
+Combining local adoption maturation $`(1 - \delta_{\mathrm{adopt}} \exp(-\lambda_{\mathrm{adopt}}(t - t_{k,m}^0)))`$, inter-wave learning, and quadratic bottleneck relief yields the **Effective Delivery Multiplier** $`\eta_{k,m}(t) \in (0, 1\rbrack`$ applied to the statutory reform increments in `Configure_TimeGrid_Params.m` and `Run_Welfare_Decomposition.m`:
 
 $$
 \eta_{k,m}\left(t\right) = \left(1 - \delta_{\mathrm{adopt}} e^{-\lambda_{\mathrm{adopt}}\left(t - t_{k,m}^0\right)}\right) \cdot \left\lbrack 1 - \tau_{\mathrm{fric},\min} - \left(\tau_{\mathrm{fric},0} - \tau_{\mathrm{fric},\min}\right) e^{-\gamma_{\mathrm{learn}} \mathcal{L}_m\left(t-1\right)} \right\rbrack \cdot \left\lbrack 1 - \phi_{\mathrm{adj}} \left(\Delta s_{k,m}\left(t\right)\right)^2 \right\rbrack
 $$
 
-| **`Params` Field Name** | **Symbol** | **Calibrated Value** | **Structural Role in `Configure_TimeGrid_Params.m` & `WelfareDecomposition_4Region.m`** |
+| **`Params` Field Name** | **Symbol** | **Calibrated Value** | **Structural Role in `Configure_TimeGrid_Params.m` & `Run_Welfare_Decomposition.m`** |
 | :--- | :---: | :---: | :--- |
 | `Params.Rollout_Mode` | — | `'TeKahuiWaka'` | Toggles `'TeKahuiWaka'` (13-Wave phased rollout), `'SingleShot'` (penalized Day-1 step shock), or `'Frictionless_Textbook'`. |
 | `Params.tau_friction_0` | $`\tau_{\mathrm{fric},0}`$ | `0.280` | Day-1 uncalibrated commissioning overhead before inter-wave PDSA learning (`Document 1B, Section 2.4.1`). |

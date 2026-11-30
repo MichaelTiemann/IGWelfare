@@ -42,7 +42,7 @@ $$
 U_k = \varepsilon_k E_k
 $$
 
-The unrecovered fraction $`(1 - \varepsilon_k) E_k`$ dissipates as waste heat or friction without generating economic value. In `IGWelfare`'s regional general-equilibrium production block (`NZ_4Region_Master.m` and `Compute_5Sector_Exergy_Equilibrium.m`), useful exergy activates the regional capital-labor bundle inside a nested putty-clay CES composite with tight complementarity ($`\sigma_{KL,X} \ll 1`$, proved formally in **Document 2A**, Section `2.4.1`, Proposition `[2A-Prop-Factor1]`):
+The unrecovered fraction $`(1 - \varepsilon_k) E_k`$ dissipates as waste heat or friction without generating economic value. In `IGWelfare`'s regional general-equilibrium production block (`Solve_IGW_Baseline_SteadyState.m` and `Compute_5Sector_Exergy_Equilibrium.m`), useful exergy activates the regional capital-labor bundle inside a nested putty-clay CES composite with tight complementarity ($`\sigma_{KL,X} \ll 1`$, proved formally in **Document 2A**, Section `2.4.1`, Proposition `[2A-Prop-Factor1]`):
 
 $$
 Y_{s,k} = Z_{s,k} \left\lbrack \left(1 - \omega_{X,s}\right) \left( K_{s,k}^{\alpha_k} H_{s,k}^{1-\alpha_k} \right)^{\frac{\sigma_{KL,X} - 1}{\sigma_{KL,X}}} + \omega_{X,s} X_{s,k}^{\frac{\sigma_{KL,X} - 1}{\sigma_{KL,X}}} \right\rbrack^{\frac{\sigma_{KL,X}}{\sigma_{KL,X} - 1}}

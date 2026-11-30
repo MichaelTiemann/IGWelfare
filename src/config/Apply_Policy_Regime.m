@@ -8,7 +8,7 @@ function [Params, z_grid_out, pi_z_out] = Apply_Policy_Regime(Params, RegimeSpec
 %   [P_GE, z_grid_m, pi_z_m] = Apply_Policy_Regime(Params_SS0, spec, struct('Stage','GE','z_grid',z_grid,'pi_z',pi_z));
 %
 % Centralizes all regime perturbations across FertilityBargaining_Module,
-% PolicyExperiment_LeeSeshadri_4Region, WelfareDecomposition_4Region, and Build_Phase_Registry.
+% Run_LeeSeshadri_Counterfactuals, Run_Welfare_Decomposition, and Build_Phase_Registry.
 
 if nargin < 1 || isempty(Params)
     Params = Configure_Model_Params(struct());
@@ -125,7 +125,7 @@ if ischar(RegimeSpec) || isstring(RegimeSpec)
 
         case 'SS2'
             % Note: Default 'SYNC' mode keeps Params.eta_deliv_vec (matching FertilityBargaining_Module
-            % P_SS2 benchmark unless Stage = 'PE' or 'GE' is requested by WelfareDecomposition_4Region)
+            % P_SS2 benchmark unless Stage = 'PE' or 'GE' is requested by Run_Welfare_Decomposition)
             Params.G_ece_stage1_base    = Params.G_ece1_sched(3);
             Params.G_ece_stage2_base    = Params.G_ece2_sched(3);
             Params.G_ece_base           = Params.G_ece1_sched(3);

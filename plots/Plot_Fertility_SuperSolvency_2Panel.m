@@ -30,37 +30,18 @@ w_pop   = Params.Pop_Weights_4;
 regions = cellfun(@(n, w) sprintf('%s (%.1f%%)', n, 100*w), Params.Reg_Names_5, num2cell(Params.Pop_Weights_5), 'UniformOutput', false);
 x_cats  = categorical(regions, regions);
 
-% 1. Extract Table 7 (TFR & Differential Fertility Gap) dynamically if provided
-if nargin >= 2 && istable(Table7_TFR) && height(Table7_TFR) >= 4
-    T7_num  = Table7_TFR{:, 1:8};
-    r_ss0   = 1;
-    r_ss1   = 4;
-    r_ss2   = min(6, height(Table7_TFR));
-    tfr_4_0 = T7_num(r_ss0, 1:4); tfr_ss0 = [tfr_4_0, sum(w_pop .* tfr_4_0)];
-    tfr_4_1 = T7_num(r_ss1, 1:4); tfr_ss1 = [tfr_4_1, sum(w_pop .* tfr_4_1)];
-    tfr_4_2 = T7_num(r_ss2, 1:4); tfr_ss2 = [tfr_4_2, sum(w_pop .* tfr_4_2)];
-    gap_4_0 = T7_num(r_ss0, 5:8); gap_ss0 = [gap_4_0, sum(w_pop .* gap_4_0)];
-    gap_4_1 = T7_num(r_ss1, 5:8); gap_ss1 = [gap_4_1, sum(w_pop .* gap_4_1)];
-else
-    tfr_ss0 = [1.90, 1.85, 1.60, 1.47, 1.66];
-    tfr_ss1 = [2.06, 2.03, 1.78, 1.64, 1.84];
-    tfr_ss2 = [2.09, 2.06, 1.81, 1.67, 1.87];
-    gap_ss0 = [0.22, 0.20, 0.28, 0.27, 0.25];
-    gap_ss1 = [0.13, 0.12, 0.18, 0.17, 0.15];
-end
-
-% 2. Extract Table 8 (Dependency Ratio & Required PAYE Tax) dynamically if provided
-if nargin >= 3 && istable(Table8_Super) && height(Table8_Super) >= 5
-    DepRatio_vec = Table8_Super{:, end-1};
-    ReqTax_vec   = Table8_Super{:, end};
-    if numel(ReqTax_vec) < 6
-        ReqTax_vec(6)   = 18.85;
-        DepRatio_vec(6) = 29.66;
-    end
-else
-    DepRatio_vec = [31.78; 41.44; 30.52; 28.33; 35.15; 29.66];
-    ReqTax_vec   = [23.60; 25.99; 21.37; 20.84; 25.00; 18.85];
-end
+% 1. Resolve Table 7 (TFR & Differential Fertility) and Table 8 (Dependency & Solvency Tax) via profile-safe contract
+ht_opts = struct();
+if nargin >= 2 && ~isempty(Table7_TFR),   ht_opts.Table7_TFR   = Table7_TFR;   end
+if nargin >= 3 && ~isempty(Table8_Super), ht_opts.Table8_Super = Table8_Super; end
+HT_Fert      = Resolve_Profile_Headline_Targets(Params, OutputDir, ht_opts);
+tfr_ss0      = HT_Fert.tfr_ss0;
+tfr_ss1      = HT_Fert.tfr_ss1;
+tfr_ss2      = HT_Fert.tfr_ss2;
+gap_ss0      = HT_Fert.gap_ss0;
+gap_ss1      = HT_Fert.gap_ss1;
+DepRatio_vec = HT_Fert.DepRatio_vec;
+ReqTax_vec   = HT_Fert.ReqTax_vec;
 
 tax_sq_pct    = ReqTax_vec(1);
 tax_ss1_pct   = ReqTax_vec(4);
@@ -207,10 +188,11 @@ msg_B = sprintf(['Why Protecting Whanau & Growing Potential Beats Raising Super 
 text(ax2, 9.5, 23.3, msg_B, 'FontSize', 7.9, 'FontWeight', 'bold', 'Color', box_fg, ...
     'BackgroundColor', box_bg, 'EdgeColor', box_ec, 'Margin', 4);
 
-ylabel(ax2, 'Required Working-Age PAYE Tax Rate for Solvency (%)', 'FontSize', 10.5, 'FontWeight', 'bold');
-xlabel(ax2, 'Transition Horizon (Years from 2026 Reform Introduction)', 'FontSize', 10.5, 'FontWeight', 'bold');
-ylim(ax2, [17.8, 31.2]);
-title(ax2, sprintf('B. NZ Super Solvency: Generational Plan (SS2 Age %.0f) vs. Raising Age to 67 or 70', super_age_ss2_target), ...
+ylabel(ax2, sprintf('Required Working-Age %s Rate for Solvency (%%)', Params.Tax_Labor_Label), 'FontSize', 10.5, 'FontWeight', 'bold');
+xlabel(ax2, sprintf('Transition Horizon (Years from %d Reform Introduction)', Params.Currency_Base_Year + 1), 'FontSize', 10.5, 'FontWeight', 'bold');
+all_tax_y = [tax_ss0_65(:); tax_age67(:); tax_age70(:); tax_ref_65(:)];
+ylim(ax2, [min(17.8, floor(min(all_tax_y) - 1.0)), max(31.2, ceil(max(all_tax_y) + 2.5))]);
+title(ax2, sprintf('B. %s Solvency: Generational Plan (SS2 Age %.0f) vs. Raising Age to 67 or 70', Params.Pension_Label, super_age_ss2_target), ...
     'FontSize', 11.0, 'FontWeight', 'bold');
 grid(ax2, 'on'); box(ax2, 'on');
 legend(ax2, 'Location', 'northwest', 'FontSize', 7.5);

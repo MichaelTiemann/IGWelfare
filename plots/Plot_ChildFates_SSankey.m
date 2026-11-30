@@ -195,7 +195,7 @@ if strcmpi(reg_choice, 'National')
     reg_list    = avail_r(:)';
     pop_weights = all_w;
 elseif strcmpi(reg_choice, 'Urban') && ~ismember('Urban', avail_r)
-    urb_mask    = ismember(avail_r, {'Small', 'Large', 'Auckland'});
+    urb_mask    = ~strcmpi(avail_r, avail_r{1});
     reg_list    = avail_r(urb_mask)';
     pop_weights = all_w(urb_mask) / sum(all_w(urb_mask));
 elseif strcmpi(reg_choice, 'ProvincialUrban') && ~ismember('ProvincialUrban', avail_r)
@@ -239,11 +239,18 @@ Flow_S2_to_S3 = zeros(3, 3);
 Flow_S3_to_S4 = zeros(3, 3);
 Flow_S4_to_S5 = zeros(3, 6);
 
-Q_base_Map   = struct('Rural', 1.05, 'Small', 1.40, 'Urban', 1.75, 'Large', 2.05, 'Auckland', 3.10);
-Q_mult_Map   = struct('Rural', 0.990, 'Small', 0.975, 'Urban', 0.960, 'Large', 0.950, 'Auckland', 0.925);
-K_whanau_Map = struct('Rural', 0.42, 'Small', 0.38, 'Urban', 0.34, 'Large', 0.32, 'Auckland', 0.28);
+Q_base_pos   = [1.05, 1.40, 2.05, 3.10];
+Q_mult_pos   = [0.990, 0.975, 0.950, 0.925];
+K_whanau_pos = [0.42, 0.38, 0.32, 0.28];
+Q_base_Map   = struct('Urban', 1.75);
+Q_mult_Map   = struct('Urban', 0.960);
+K_whanau_Map = struct('Urban', 0.34);
 for r_m = 1:N_reg
     rn_m = avail_r{r_m}; hk_m = ['HH_', rn_m];
+    idx_pos = min(r_m, 4);
+    Q_base_Map.(rn_m)   = Q_base_pos(idx_pos);
+    Q_mult_Map.(rn_m)   = Q_mult_pos(idx_pos);
+    K_whanau_Map.(rn_m) = K_whanau_pos(idx_pos);
     if isfield(P_Sim, 'Q_reg_base') && isfield(P_Sim.Q_reg_base, hk_m), Q_base_Map.(rn_m) = P_Sim.Q_reg_base.(hk_m); end
     if isfield(P_Sim, 'Q_mult_SS1') && numel(P_Sim.Q_mult_SS1) >= r_m,  Q_mult_Map.(rn_m) = P_Sim.Q_mult_SS1(r_m);   end
     if isfield(P_Sim, 'K_whanau_base') && isfield(P_Sim.K_whanau_base, hk_m), K_whanau_Map.(rn_m) = P_Sim.K_whanau_base.(hk_m); end
@@ -641,7 +648,7 @@ end
 if strcmpi(reg_choice, 'National')
     disp_reg = 'National (All Regions)';
 elseif strcmpi(reg_choice, 'Urban') && length(reg_list) > 1
-    disp_reg = 'Urban (Small + Large + Auckland)';
+    disp_reg = sprintf('Urban (%s)', strjoin(reg_list, ' + '));
 else
     disp_reg = reg_choice;
 end

@@ -64,7 +64,7 @@ if isstruct(BatchOut) && isfield(BatchOut, 'Table_Stage3_LTFM')
     end
 end
 
-% Panel A: Years 1-15 Cash OBEGAL vs. ACC Actuarial Valuation (NZD Billions, 2% SRTP)
+% Panel A: Years 1-15 Cash OBEGAL vs. Actuarial Valuation (Profile Currency Billions, 2% SRTP)
 Ret_Cash_OBEGAL_B    =  1.90 .* exp(-0.18 .* max(0, t_15 - 2)) - 0.34 .* max(0, t_15 - 4).^1.25;
 Ret_Actuarial_Val_B  = -2.62 .* t_15.^0.92 - 0.19 .* t_15.^1.45;
 Ret_Cash_OBEGAL_B(1) = 0; Ret_Actuarial_Val_B(1) = 0;
@@ -135,7 +135,7 @@ D = struct();
 D.Profile_ID             = Params.Profile_ID;
 D.Years_60               = Years_60;
 D.Years_15               = Years_15;
-D.Reg_Labels             = {'Rural', 'Small Towns', 'Large Metros', 'Auckland', 'National (20-35)'};
+D.Reg_Labels             = {Params.Regions{1}, sprintf('%s Towns', Params.Regions{2}), sprintf('%s Metros', Params.Regions{3}), Params.Regions{4}, 'National (20-35)'};
 D.Ret_Cash_OBEGAL_B      = Ret_Cash_OBEGAL_B;
 D.Ret_Actuarial_Val_B    = Ret_Actuarial_Val_B;
 D.Comp_Cash_OBEGAL_B     = Comp_Cash_OBEGAL_B;

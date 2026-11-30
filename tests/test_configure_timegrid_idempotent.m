@@ -1,7 +1,7 @@
 function test_configure_timegrid_idempotent()
 %% TEST_CONFIGURE_TIMEGRID_IDEMPOTENT
 % Regression test for the idempotency made upstream in 9e03acd ("Atomic Idempotent Contract Fixes").
-% Run_All_NZ_Intergen_Suite.m, NZ_4Region_Master.m and WelfareDecomposition_4Region.m each call
+% Run_IGW_Spatial_Suite.m, Solve_IGW_Baseline_SteadyState.m and Run_Welfare_Decomposition.m each call
 % Configure_TimeGrid_Params on an already-configured Params, so repeated calls must leave Params unchanged.
 % This test only asserts that, plus the PType-keyed struct convention, against upstream's function.
 % Throws on failure, silent on success. No toolboxes, no GPU; runs under MATLAB and GNU Octave.

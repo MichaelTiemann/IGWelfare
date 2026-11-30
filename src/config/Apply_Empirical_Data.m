@@ -120,6 +120,13 @@ Params.Debt_Curvature            = DataSpec.Fiscal_Baseline.Debt_Curvature;
 Params.Fiscal_Baseline_Label     = DataSpec.Fiscal_Baseline.Fiscal_Baseline_Label;
 Params.Actuarial_Framework_Label = DataSpec.Fiscal_Baseline.Actuarial_Framework_Label;
 Params.Joiner_Passport_Label     = DataSpec.Fiscal_Baseline.Joiner_Passport_Label;
+if isfield(DataSpec, 'Infrastructure_Baseline') && isstruct(DataSpec.Infrastructure_Baseline)
+    ib = DataSpec.Infrastructure_Baseline;
+    if isfield(ib, 'Renewal_Backlog_Pct'),   Params.Infra_Renewal_Backlog_Pct = ib.Renewal_Backlog_Pct;   end
+    if isfield(ib, 'Asset_Book_PctGDP'),     Params.Infra_Asset_Book_PctGDP   = ib.Asset_Book_PctGDP;     end
+    if isfield(ib, 'Grid_Governance_Model'), Params.Infra_Governance_Model    = ib.Grid_Governance_Model; end
+    if isfield(ib, 'Backlog_Source_Label'),  Params.Infra_Backlog_Source      = ib.Backlog_Source_Label;  end
+end
 
 % Flat empirical vectors for firm grids, SMM targets, & transition paths (avoids nested non-PType structs!)
 Params.z_firm_low_vec          = RT_ds.z_firm_low(:)';

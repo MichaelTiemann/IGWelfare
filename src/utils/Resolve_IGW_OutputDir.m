@@ -11,8 +11,15 @@ if isempty(igw_root)
     igw_root = fileparts(fileparts(here));
 end
 
+env_root = getenv('IGWELFARE_OUTPUT_ROOT');
+env_dir  = getenv('IGW_OUTPUT_DIR');
+
 if ~isempty(ExplicitDir)
     OutputDir = char(ExplicitDir);
+elseif ~isempty(env_root)
+    OutputDir = fullfile(char(env_root), char(Profile_ID));
+elseif ~isempty(env_dir)
+    OutputDir = char(env_dir);
 elseif evalin('base', 'exist(''OutputDir'', ''var'')') && ~isempty(evalin('base', 'OutputDir'))
     OutputDir = evalin('base', 'OutputDir');
 elseif ~isempty(getappdata(0, 'IGW_OUTPUT_DIR'))

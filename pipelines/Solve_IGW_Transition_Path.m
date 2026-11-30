@@ -1,7 +1,7 @@
 %% 60-YEAR NON-LINEAR TRANSITION PATH & DYNAMIC PTYPEWEIGHTS (MULTIPHASE: SS0 -> SS1 -> SS2+)
-% File: pipelines/TransPath_4Region_Master.m
+% File: pipelines/Solve_IGW_Transition_Path.m
 % Pipeline orchestration & rendering script delegating transition trajectory math to
-% Compute_TransitionPath_4Region.m and rendering Figures 1, 2, and 3.
+% Compute_Spatial_Transition_Path.m and rendering Figures 1, 2, and 3.
 % Automatically adapts to the active number of reform phases in WelfareResults / Phases:
 %   - If 1 Reform Phase (SS0 -> SS1): Reproduces the exact 2-phase Daruich, Kiyotaki, and
 %     Brain-Drain / Social Cohesion trajectories.
@@ -25,7 +25,7 @@ if exist('WelfareResults', 'var'), wr_in = WelfareResults; else, wr_in = struct(
 if exist('T1', 'var'),             t1_in = T1;             else, t1_in = [];       end
 
 %% 1. COMPUTE PURE 60-YEAR TRANSITION TRAJECTORIES & TABLES
-TransOut = Compute_TransitionPath_4Region(Params, wr_in, t1_in, tp_opts);
+TransOut = Compute_Spatial_Transition_Path(Params, wr_in, t1_in, tp_opts);
 
 % Unpack canonical workspace variables for downstream plotters & checkpoint exports:
 dt                       = TransOut.dt;

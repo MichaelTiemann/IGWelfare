@@ -57,7 +57,7 @@ text(ax1, 2029.2, 26.5, sprintf('Yr 5 Sequenced Reform:\n+$35.25B Net Asset (3.8
     'Color', Col_Reform, 'FontSize', 8.3, 'FontWeight', 'bold');
 
 xlabel(ax1, 'Calendar Year (Wave 1 & Wave 2 Horizon)', 'FontSize', 10, 'FontWeight', 'bold');
-ylabel(ax1, 'Cumulative Fiscal / Actuarial Impact (NZD Billions)', 'FontSize', 10, 'FontWeight', 'bold');
+ylabel(ax1, sprintf('Cumulative Fiscal / Actuarial Impact (%s)', Params.Currency_Unit_Billions), 'FontSize', 10, 'FontWeight', 'bold');
 title(ax1, 'A. Short-Term Cash OBEGAL vs. 25-Yr ACC Actuarial Valuation (2% SRTP)', 'FontSize', 10.8, 'FontWeight', 'bold');
 lgd1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.6);
 IGW_UI_Style('legend_alpha', lgd1, 0.92);
@@ -116,7 +116,7 @@ zh_names = { ...
 for k_b = 1:4
     set(b_zh(k_b), 'FaceColor', emig_cols{k_b}, 'DisplayName', zh_names{k_b});
 end
-set(ax3, 'XTick', 1:5, 'XTickLabel', {'Firm Rural', 'Firm Small', 'Firm Large', 'Firm Auckland', 'National Equity'}, ...
+set(ax3, 'XTick', 1:5, 'XTickLabel', [reshape(strcat('Firm ', Params.Regions), 1, []), {'National Equity'}], ...
     'FontSize', 9.0, 'FontWeight', 'bold');
 ylabel(ax3, 'Capital Share in High-Complexity Operating Firms z_h (%)', 'FontSize', 10, 'FontWeight', 'bold');
 title(ax3, 'C. Productive Enterprise (z_h) vs. Passive Property Allocation (z_l)', 'FontSize', 10.8, 'FontWeight', 'bold');

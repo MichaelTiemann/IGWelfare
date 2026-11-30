@@ -1,5 +1,5 @@
-%% MULTI-STAGE CHILDHOOD COUNTERFACTUALS ACROSS 4 REGIONS (INTEGRATED WITH Params.dt)
-% File: pipelines/PolicyExperiment_LeeSeshadri_4Region.m
+%% MULTI-STAGE CHILDHOOD COUNTERFACTUALS ACROSS SPATIAL REGIONS (INTEGRATED WITH Params.dt)
+% File: pipelines/Run_LeeSeshadri_Counterfactuals.m
 % Pipeline orchestration & rendering script delegating counterfactual VFI/IGE math to
 % Compute_LeeSeshadri_Counterfactuals.m and rendering Figure E8 + Tables 4/5/6 & 12A/12B/12C.
 
