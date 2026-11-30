@@ -24,13 +24,18 @@ ThreeTierOut = Compute_ThreeTier_NationalAccounts_Ledger(Params, struct('Verbose
 fprintf('\n=== 3. PUBLIC-ASSET PRIVATIZATION VS. STEWARDSHIP TURNAROUND LEDGER ===\n');
 AssetOut = Compute_Public_Asset_Stewardship_Ledger(Params, struct('Verbose', true));
 
-fprintf('\n=== 4. PARIS NDC, PINE SATURATION & EXERGY ABATEMENT LEDGER ===\n');
-NDCOut = Compute_NDC_Compliance_Ledger(Params, struct('Verbose', true));
-
 writetable(SecSpec.MacroSector_Table, fullfile(OutputDir, sprintf('Table_Phase2_5Sector_Baseline_%s.csv', AnchorTag)));
 writetable(ThreeTierOut.SummaryTable, fullfile(OutputDir, sprintf('Table_Phase2_ThreeTier_Scorecard_%s.csv', AnchorTag)));
 writetable(AssetOut.SummaryTable,     fullfile(OutputDir, sprintf('Table_Phase2_PublicAsset_Stewardship_%s.csv', AnchorTag)));
-writetable(NDCOut.SummaryTable,       fullfile(OutputDir, sprintf('Table_Phase2_NDC_Exergy_Compliance_%s.csv', AnchorTag)));
+
+if isfield(Params, 'Enable_NDC') && logical(Params.Enable_NDC)
+    fprintf('\n=== 4. PARIS NDC, PINE SATURATION & EXERGY ABATEMENT LEDGER ===\n');
+    NDCOut = Compute_NDC_Compliance_Ledger(Params, struct('Verbose', true));
+    writetable(NDCOut.SummaryTable, fullfile(OutputDir, sprintf('Table_Phase2_NDC_Exergy_Compliance_%s.csv', AnchorTag)));
+else
+    fprintf('\n=== 4. PARIS NDC ACCOUNTING SKIPPED (Params.Enable_NDC = false; domestic exergy active) ===\n');
+    NDCOut = struct('Enabled', false);
+end
 
 fprintf('\n=== 5. NAVAL HELM PHYSICS: COUNTER-STEERING & FOUR HYDRODYNAMIC TRIM-TABS ===\n');
 HelmOut = Plot_HelmPhysics_TrimTabs_And_CounterSteering(Params, struct('Verbose', true));

@@ -15,7 +15,11 @@ def_font    = get(0, 'DefaultAxesFontName');
 
 L_3T  = Compute_ThreeTier_NationalAccounts_Ledger(Params);
 L_AS  = Compute_Public_Asset_Stewardship_Ledger(Params);
-L_NDC = Compute_NDC_Compliance_Ledger(Params);
+if isfield(Params, 'Enable_NDC') && logical(Params.Enable_NDC)
+    L_NDC = Compute_NDC_Compliance_Ledger(Params);
+else
+    L_NDC = struct('Enabled', false);
+end
 
 Eq_SS0 = L_3T.Trajectories.SS0_LTFM;
 Eq_Ref = L_3T.Trajectories.Phase2_Reform;

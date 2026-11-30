@@ -329,13 +329,14 @@ if ~isReanchor
     end
     u16 = eC(16);
     cleanExergy = max(0.0, u16);
+    enableNdc16 = double(logical(get_opt(Opts, 'Enable_NDC', false)));
     if u16 < 0
         q       = -u16;
         epsEAdd = epsEAdd - q * 0.120;
         ebarMult  = ebarMult  .* (1.0 + q * [0.065; 0.052; 0.030; 0.022]);
-        zhRegMult = zhRegMult .* max(0.60, 1.0 - q * 0.5 * [0.034; 0.024; 0.008; 0.006]);
-        ndcQ    = q * 0.5 * 1.45; rsprQ = q * 0.5 * 0.0022;
-        debtAdd = debtAdd + q * 0.5 * 0.0185;
+        zhRegMult = zhRegMult .* max(0.60, 1.0 - q * 0.5 * enableNdc16 * [0.034; 0.024; 0.008; 0.006]);
+        ndcQ    = q * 0.5 * 1.45 * enableNdc16; rsprQ = q * 0.5 * 0.0022 * enableNdc16;
+        debtAdd = debtAdd + q * 0.5 * 0.0185 * enableNdc16;
         ndcAdd  = ndcAdd  + ndcQ;
         rsprAdd = rsprAdd + rsprQ;
         tauLAdd = tauLAdd + 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;

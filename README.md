@@ -77,7 +77,7 @@ All declarative calibration data, rollout schedules, policy commitments, and sec
 * **18-Commitment Policy Composition & Additionality Suite (`pipelines/Run_Policy_Composition_Suite.m`):**
   * Solves the Convention-2 signed policy algebra (`Compose_Policy_Bundle.m`) across constructive reforms, grassroots civic/arts catalysts ([Document 1E](Document%201E.md)), and retrenchment stress tests ([Document 1B §3.5](Document%201B.md)).
 * **5-Sector SOE, Exergy, Waring, Public-Asset & Trim-Tab Suite (`pipelines/Run_Phase2_5Sector_Suite.m` & `plots/Plot_HelmPhysics_TrimTabs_And_CounterSteering.m`):**
-  * Executes `Compute_5Sector_Exergy_Equilibrium.m`, the Three-Tier `SNA` / Atkinson–Waring Scorecard, the `NZD 50B` Public-Asset Privatization vs. Turnaround ledger, Paris `NDC` compliance, and the Non-Minimum-Phase Trim-Tab & Panic-Window counter-steering ledger ([Document 2A §2.3–2.5](Document%202A.md), [Document 2B §5.6 & §7.7](Document%202B.md)).
+  * Executes `Compute_5Sector_Exergy_Equilibrium.m`, the Three-Tier `SNA` / Atkinson–Waring Scorecard, the `NZD 50B` Public-Asset Privatization vs. Turnaround ledger, opt-in Paris `NDC` compliance (`Params.Enable_NDC = true`; default `false` isolates domestic exergy & oil-shock `FX`), and the Non-Minimum-Phase Trim-Tab & Panic-Window counter-steering ledger ([Document 2A §2.3–2.5](Document%202A.md), [Document 2B §5.6 & §7.7](Document%202B.md)).
 * **Five-Assembly Clearinghouse & Comonotonic SOE Shock-Frontier Suite (`pipelines/Run_Contingency_Suite.m`):**
   * Reconciles all 15 bilateral Citizens' Assembly contracts (`K01`–`K15`), Two-Key `Sustain_Steps` gates, and continuous comonotonic SOE shock breaking-point frontiers ([Document 1F](Document%201F.md)).
 

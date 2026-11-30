@@ -386,14 +386,20 @@ elseif u15 > 0
     coh_add      = coh_add + u15 * 8.50;
 end
 
-% C16: Paris NDC & Clean Exergy Transition (TWO-SIDED — unchanged outside ndc branch!)
+% C16: Domestic Clean Exergy / EV Transition (+ optional Paris NDC when Enable_NDC == true)
 u16 = eC(16);
 clean_exergy_scale = max(0.0, u16);
+enable_ndc_c16 = logical(get_opt(Opts, 'Enable_NDC', get_def(Params_Out, 'Enable_NDC', false)));
 if u16 < 0
     q_ndc    = -u16;
-    ndc_mode = lower(strtrim(char(get_opt(Opts, 'NDC_Settlement_Mode', 'hybrid'))));
-    w_pay    = double(strcmp(ndc_mode, 'offshore_pay')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
-    w_def    = double(strcmp(ndc_mode, 'default_fta_penalty')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
+    if enable_ndc_c16
+        ndc_mode = lower(strtrim(char(get_opt(Opts, 'NDC_Settlement_Mode', 'hybrid'))));
+        w_pay    = double(strcmp(ndc_mode, 'offshore_pay')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
+        w_def    = double(strcmp(ndc_mode, 'default_fta_penalty')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
+    else
+        w_pay    = 0.0;
+        w_def    = 0.0;
+    end
 
     eps_e_add   = eps_e_add - q_ndc * 0.120;
     ebar_mult   = ebar_mult .* (1.0 + q_ndc * [0.065, 0.052, 0.030, 0.022]);

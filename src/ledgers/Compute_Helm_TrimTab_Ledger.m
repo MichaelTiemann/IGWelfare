@@ -16,12 +16,15 @@ if nargin < 2 || isempty(Opts)
     Opts = struct();
 end
 verbose_flag = isfield(Opts, 'Verbose') && logical(Opts.Verbose);
+enable_ndc_h = (isfield(Opts, 'Enable_NDC') && logical(Opts.Enable_NDC)) || ...
+               (isfield(Params, 'Enable_NDC') && logical(Params.Enable_NDC));
+eq_opts_h    = struct('Enable_NDC', enable_ndc_h);
 
 % Solve live Phase II 5-Sector SOE & Stewardship trajectories on a fine 1-year diagnostic
 % interpolation grid (2026:1:2060) so turning-circle curves & J-curves render smoothly!
-Eq_SS0   = Compute_5Sector_Exergy_Equilibrium(Params, 'SS0_LTFM');
-Eq_Dom15 = Compute_5Sector_Exergy_Equilibrium(Params, 'Domestic_15');
-Eq_P2Civ = Compute_5Sector_Exergy_Equilibrium(Params, 'Phase2_Civic_Doc1E');
+Eq_SS0   = Compute_5Sector_Exergy_Equilibrium(Params, 'SS0_LTFM', eq_opts_h);
+Eq_Dom15 = Compute_5Sector_Exergy_Equilibrium(Params, 'Domestic_15', eq_opts_h);
+Eq_P2Civ = Compute_5Sector_Exergy_Equilibrium(Params, 'Phase2_Civic_Doc1E', eq_opts_h);
 AssetL   = Compute_Public_Asset_Stewardship_Ledger(Params, struct('Verbose', false));
 
 yr_raw   = Eq_P2Civ.Years(:);
@@ -123,9 +126,11 @@ Rudder_Swing_BNZD = round([TT1_JCurve_t(end); TT2_JCurve_t(end); TT3_JCurve_t(en
 Gearing_Ratio_x   = Rudder_Swing_BNZD ./ Seed_Input_BNZD;
 CE_Lift_Pct       = Rudder_Swing_BNZD / BNZD_per_CE;
 
+fx_drain_lbls = {'fossil', 'fossil+NDC'};
+fx_drain_lbl  = fx_drain_lbls{double(enable_ndc_h) + 1};
 Main_Rudder_Mechanism = { ...
     sprintf('Mobilizes %.0fk FTE volunteers & frees %.0fk reactive S4A staff', Vol_kFTE_end, S4A_Free_end); ...
-    sprintf('2.93x work yield cuts fossil+NDC FX drain (%s %.1fB/yr) & -%.0f bps spread', curr_iso_h, FX_Save_t(end), Spread_bps_end); ...
+    sprintf('2.93x work yield cuts %s FX drain (%s %.1fB/yr) & -%.0f bps spread', fx_drain_lbl, curr_iso_h, FX_Save_t(end), Spread_bps_end); ...
     sprintf('Avoids +24%% private monopoly markup & saves %s %.1fB (2%% PV)', curr_iso_h, abs(AssetL.Opportunity_Loss_2pct_B)); ...
     'Flips top talent 61% z_l -> 88% z_h exports & locks out 6-yr Stop-Go'};
 
