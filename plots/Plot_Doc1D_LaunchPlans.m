@@ -252,8 +252,9 @@ set(vfi_active_ax(ax1), 'YColor', [0.10, 0.28, 0.16]);
 ylabel(ax1, sprintf('%s Annual Equivalent Flow (Real 2025 BNZD/yr)', r_sel), 'FontSize', 11, 'FontWeight', 'bold', 'Color', [0.10, 0.28, 0.16]);
 yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
 
-title(ax1, sprintf('A. Orbital Mechanics of Te Kāhui Waka (%s): Three SS2 Launch Windows (Yr 15, Yr 20, Yr 25) vs. CBAx, Cash & LTFM Flows', r_sel), ...
-    'FontSize', 11.6, 'FontWeight', 'bold');
+title(ax1, {sprintf('A. Orbital Mechanics of Te Kāhui Waka (%s): Three SS2 Launch Windows (Yr 15, Yr 20, Yr 25) vs. CBAx, Cash & LTFM Flows', r_sel), ...
+    '[Endpoints Solved in 5D Spatial OLG-GE; Transition Interpolated via Cohort-Stock Surrogate]'}, ...
+    'FontSize', 10.8, 'FontWeight', 'bold');
 legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
 
 % --- BOTTOM PANEL: CORE CROWN DEBT (% OF GDP) ORBITAL ALIGNMENT ---
