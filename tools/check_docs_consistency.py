@@ -56,8 +56,6 @@ KNOWN_AUTHOR_DECISIONS = [
      "File was deleted in e48aada (2026-10-19); 1B:162 and 1B:956 still name it beside HumanCapital_Lifecycle_aprimeFn.m; for the author to decide: drop or restore."),
     ("LINK", "SSankey.m",
      "Third-party MATLAB function (Document 2B.md:367), not in the repo; for the author to decide: state source and version."),
-    ("LINK", "Solve_Spatial_GE_Loop.m",
-     "Not on upstream/main; the danalytics/ge-scaffold branch supplies it; re-run the checker after it merges."),
     ("LINK", "Table16_Actuarial_Continuation_Audit_Dunedin_22.csv",
      "Not committed and no .m file names it; for the author to decide: commit the output or reword 1B:34, 1B:789."),
     # --- Sankey comments in .m files (no .m edits in this PR) ---
@@ -346,14 +344,13 @@ Q("IGE_reduction_FullPackage_pct",
   "National IGE reduction from the full package (P0_Plus_GrantE / SS2) (%)",
   [("Document 1B.md", r"`P0_Plus_GrantE`\*\* \*\(Full Package\)\* \| \*\*`0\.218` \(-" + NUM + r"%\)"),
    ("Document 1B.md", r"65\.0%\+ Mentored\*\* \(-" + NUM + r"% IGE\)"),
-   ("Document 2B.md", r"\*\*-" + NUM + r"% IGE reduction\*\*"),
-   ("Document 2B.md", r"and -" + NUM + r"% IGE reduction")])
+   ("Document 2C.md", r"\*\*-" + NUM + r"% IGE reduction\*\*")])
 
 Q("PSI_sandwich",
   "psi_sandwich (sandwich-generation elder-care drag) as written in the text",
   [("Document 1B.md", r"Params\.psi_sandwich_wrk_drag` \| [^|]*\| `(0\.\d+)`"),
    ("Document 2B.md", r"\\psi_\{\\mathrm\{sandwich\}\} = (0\.\d+)"),
-   ("Document 2B.md", r"psi_sandwich_wrk_drag = (0\.\d+)`"),
+   ("Document 2C.md", r"psi_sandwich_wrk_drag = (0\.\d+)`"),
    ("Document 2T.md", r"\\psi_\{\\mathrm\{sandwich\}\} = (0\.\d+)"),
    ("Document 3.md", r"\\psi_\{\\mathrm\{sandwich\}\} = (0\.\d+)")])
 
@@ -388,7 +385,7 @@ Q("SS0_Hardship_Node1_pct",
   [("Document 1B.md", br(_SH1, 0)),
    ("Document 1B.md", br_flow(r"`1_Material_And_Severe_Hardship`", 0)),
    ("Document 1A.md", r"\*\*" + NUM + r"% in Material & Severe Material Hardship"),
-   ("Document 2B.md", r"~" + NUM + r"% of births at Gate 1 Node 1")],
+   ("Document 2C.md", r"~" + NUM + r"% of births at Gate 1 Node 1")],
   [(T15N, "Table15 National SS0_Pop_Pct Node 1", lambda: cell(T15N, "Node_Name", "1_Severe_Material_Hardship_DEP17", "SS0_Pop_Pct")),
    (T14N, "Table14 National SS0_Pop_Pct Node 1", lambda: cell(T14N, "Node_Name", "1_Material_And_Severe_Hardship", "SS0_Pop_Pct"))])
 
@@ -467,7 +464,7 @@ Q("CE_SS2_WedgeShare_pct",
   [(None, r"(54\.5|47\.3)% \(\+(?:13\.47|11\.46)% CE\)"),
    ("Document 1A.md", r"\*\*(54\.5)%\*\* of which is generated"),
    ("Document 1A.md", r"\((54\.5)% Wedges\)"),
-   ("Document 2B.md", r"\+13\.47 pp, (54\.5) pct share"),
+   ("Document 2B.md", r"\+13\.47\\ pp,\\ (54\.5)\\%\\ share"),
    ("Document 3.md", r"`\+13\.47%`, `(54\.5)%`")],
   [(T19, "Table19 wedge sum / total * 100",
     lambda: 100.0 * sum(float(r["SS2_National_CE"]) for r in rows(T19) if r["Component_Type"] != "Isolated_Factor")
@@ -477,7 +474,7 @@ Q("CE_SS1_National_Total_pct",
   "SS1 national long-run welfare gain (CE %)",
   [("Document 1A.md", r"\*\*\+(15\.04)%\*\* \| \*\*54% to 62%"),
    ("Document 1A.md", r"4 Wedges \(`\+13\.47%`\)\*\* \| \*\*\+(15\.04)%\*\*"),
-   ("Document 2B.md", r"\[\+(15\.04)% National\]")],
+   ("Document 2C.md", r"\[\+(15\.04)% National\]")],
   [(T19, "Table19 sum of SS1_National_CE over 11 layers", lambda: sum(col_vals(T19, "SS1_National_CE")))])
 
 _REG = ["Rural", "Small", "Large", "Auckland"]
@@ -516,7 +513,7 @@ SANKEY_STATED = [
     (None, r"Under the (\d+)-Node Solution 1", "fiscal_nodes"),
     (None, r"our (\d+)-Node Fiscal Sankey", "fiscal_nodes"),
     (None, r"Cohort-Weighted Ribbon Width Identity Across (\d+) Nodes", "fiscal_nodes"),
-    (None, r"i \\in \\\{1, \\dots, (\d+)\\\}\$ across Gates", "fiscal_nodes"),
+    (None, r"i \\in \\lbrace 1, \\dots, (\d+) \\rbrace`\$ across Gates", "fiscal_nodes"),
     (None, r"(\d+)[- ]Stages?,? \(?\d+[- ]Nodes?", "fates_stages"),
     (None, r"(\d+)[- ]Gates?,? \(?\d+[- ]Nodes?", "fiscal_gates"),
     (None, r"Nodes across (\d+) Gates", "fiscal_gates"),

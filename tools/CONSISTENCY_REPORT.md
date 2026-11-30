@@ -8,22 +8,22 @@ Reasons given under a *known author decision* were written against c23787e; numb
 
 | Category | Findings | Known author decisions | Unresolved |
 | :--- | ---: | ---: | ---: |
-| LINK | 17 | 5 | 12 |
+| LINK | 31 | 4 | 27 |
 | SANKEY | 2 | 1 | 1 |
 | DOC_VS_DOC | 17 | 17 | 0 |
-| DOC_VS_CSV | 32 | 23 | 9 |
+| DOC_VS_CSV | 32 | 22 | 10 |
 | CSV_VS_CSV | 6 | 6 | 0 |
 | REGISTRY | 0 | 0 | 0 |
-| **Total** | **74** | **52** | **22** |
+| **Total** | **88** | **50** | **38** |
 
-Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
+Registry: 40 named quantities, 28 Sankey count patterns; 14 documents scanned.
 
 ## Sankey ground truth
 
 | Diagram | Nodes | Gates/stages | Sources |
 | :--- | ---: | ---: | :--- |
-| Child fates | 18 | 5 | 6 Table15 CSVs; 3 HTML explorers |
-| Child fiscal | 29 | 6 | 6 Table14 CSVs; 3 HTML explorers |
+| Child fates | 18 | 5 | 1 Table15 CSVs; 3 HTML explorers |
+| Child fiscal | 29 | 6 | 1 Table14 CSVs; 3 HTML explorers |
 
 ## LINK: Unresolved links and file references
 
@@ -31,36 +31,44 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
   - anchor does not match any heading in the target file
   - Reason: Document 1B.md has no such heading; the author picks the target (candidates: 1B section 2.2.2 at line 111, or 2.2.1 at line 96).
   - Cites: Document 1A.md:319
+- **./output/NZ_Dunedin1972/Table_Doc1F_Clearinghouse_Core_Incentives_Dunedin_22.csv**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 1F.md:238
 - **ChildCES_aprimeFn.m** *(known author decision)*
   - referenced file is not in the repository
   - Reason: File was deleted in e48aada (2026-10-19); 1B:162 and 1B:956 still name it beside HumanCapital_Lifecycle_aprimeFn.m; for the author to decide: drop or restore.
   - Cites: Document 1B.md:162, Document 1B.md:1007
 - **Compute_Counterfactuals_4Region.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:501
+  - Cites: Document 2C.md:220
 - **Compute_Fertility_And_Super.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:501
+  - Cites: Document 2C.md:220
 - **Compute_Welfare_And_Stats.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:501
+  - Cites: Document 2C.md:220
+- **Fig_Doc3_Accounting_Lens_Translator_Dunedin_22.png**
+  - referenced file is not in the repository
+  - Cites: Document 3.md:126
+- **Fig_Doc3_Coalition_Negative_Additionality_Wedges_Dunedin_22.png**
+  - referenced file is not in the repository
+  - Cites: Document 3.md:115
 - **IGW_Pool_Manager.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:503
+  - Cites: Document 2C.md:222
 - **Load_Policy_Commitments.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:500
+  - Cites: Document 2C.md:219
 - **Plot_Policy_Composition_Dashboard.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:504
+  - Cites: Document 2C.md:223
+- **ReturnFn_SpatialHH_Compact4D.m**
+  - referenced file is not in the repository
+  - Cites: Document 1B.md:392, Document 1B.md:394, Document 1B.md:441, Document 1E.md:45
 - **SSankey.m** *(known author decision)*
   - referenced file is not in the repository
   - Reason: Third-party MATLAB function (Document 2B.md:367), not in the repo; for the author to decide: state source and version.
-  - Cites: Document 2B.md:384, Document 2B.md:504
-- **Solve_Spatial_GE_Loop.m** *(known author decision)*
-  - referenced file is not in the repository
-  - Reason: Not on upstream/main; the danalytics/ge-scaffold branch supplies it; re-run the checker after it merges.
-  - Cites: Document 2B.md:369, Document 2B.md:501
+  - Cites: Document 2B.md:466, Document 2C.md:223
 - **Table16_Actuarial_Continuation_Audit_Dunedin_22.csv** *(known author decision)*
   - referenced file is not in the repository
   - Reason: Not committed and no .m file names it; for the author to decide: commit the output or reword 1B:34, 1B:789.
@@ -70,19 +78,52 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
   - Cites: GLOSSARY.md:32
 - **Table_Doc1F_Clearinghouse_15Contracts_*.csv**
   - referenced file is not in the repository
-  - Cites: GLOSSARY.md:39
+  - Cites: GLOSSARY.md:41
+- **Table_Doc1F_Clearinghouse_Core_Incentives_Dunedin_22.csv**
+  - referenced file is not in the repository
+  - Cites: Document 1F.md:238
 - **Table_Doc1F_RiskScenarios_*.csv**
   - referenced file is not in the repository
-  - Cites: GLOSSARY.md:39
+  - Cites: GLOSSARY.md:41
 - **Table_Doc1F_ShockFrontiers_*.csv**
   - referenced file is not in the repository
-  - Cites: GLOSSARY.md:40
+  - Cites: GLOSSARY.md:42
 - **Table_Phase2_Helm_TrimTab_*.csv**
   - referenced file is not in the repository
-  - Cites: GLOSSARY.md:37
+  - Cites: GLOSSARY.md:39
+- **Table_Teacher_Wage_Intensity_*.csv**
+  - referenced file is not in the repository
+  - Cites: GLOSSARY.md:35
+- **Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv**
+  - referenced file is not in the repository
+  - Cites: Document 1B.md:599, Document 1B.md:716
+- **Table_Trans3_BrainDrain_Cohesion_4Region.csv**
+  - referenced file is not in the repository
+  - Cites: Document 1B.md:716
+- **Table_WaveD_SubManifold_Jacobian_Dunedin_22.csv**
+  - referenced file is not in the repository
+  - Cites: Document 2B.md:518
 - **Validate_Cache_Config.m**
   - referenced file is not in the repository
-  - Cites: Document 2B.md:499
+  - Cites: Document 2C.md:218
+- **igwelfare_policy_mirage_explorer.html**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 3.md:109
+- **output/NZ_Dunedin1972/Fig_Doc3_Accounting_Lens_Translator_Dunedin_22.png**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 3.md:128
+- **output/NZ_Dunedin1972/Fig_Doc3_Coalition_Negative_Additionality_Wedges_Dunedin_22.png**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 3.md:117
+- **output/NZ_Dunedin1972/Fig_Doc3_Coalition_ShockByShock_Mirage_Multiplier_Dunedin_22.png**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 3.md:111
+- **output/NZ_Dunedin1972/Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 1B.md:599, Document 1B.md:716
+- **output/NZ_Dunedin1972/Table_Trans3_BrainDrain_Cohesion_4Region.csv**
+  - link target does not exist (case-sensitive)
+  - Cites: Document 1B.md:716
 
 ## SANKEY: Sankey node / gate counts: stated vs actual
 
@@ -92,24 +133,24 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
 - **fiscal_nodes=28** *(known author decision)*
   - stated 28, actual 29 (CSV rows/gates and HTML blocks)
   - Reason: Comment-only: plots/Plot_ChildFiscal_SSankey.m lines 2, 137 (a printed message) and 241 and src/utils/getFiscalRibbonNarratives.m:4 say 28; the code, CSVs and HTML have 29.
-  - Cites: plots/Plot_ChildFiscal_SSankey.m:137, plots/Plot_ChildFiscal_SSankey.m:2, plots/Plot_ChildFiscal_SSankey.m:241, src/utils/getFiscalRibbonNarratives.m:4
+  - Cites: plots/Plot_ChildFiscal_SSankey.m:138, plots/Plot_ChildFiscal_SSankey.m:2, plots/Plot_ChildFiscal_SSankey.m:242, src/utils/getFiscalRibbonNarratives.m:4
 
 ## DOC_VS_DOC: Documents disagree with each other
 
 - **CE_SS2_National_Total_pct** *(known author decision)*
   - SS2 national long-run welfare gain (CE %): documents state 24.24; 24.70
   - Reason: README.md:9 (24.24) was not refreshed in the 8 Nov update; all Documents say 24.70.
-  - Cites: README.md:9 (24.24), Document 1A.md:43 (24.70), Document 1A.md:336 (24.70), Document 1A.md:460 (24.70), Document 1A.md:470 (24.70), Document 1A.md:472 (24.70), Document 1A.md:554 (24.70), Document 1A.md:559 (24.70), Document 1A.md:573 (24.70), Document 1A.md:592 (24.70), Document 1A.md:593 (24.70), Document 1A.md:595 (24.70), Document 1B.md:44 (24.70), Document 1B.md:470 (24.70), Document 1B.md:478 (24.70), Document 1B.md:585 (24.70), Document 1C.md:67 (24.70), Document 2B.md:155 (24.70), Document 2B.md:239 (24.70), Document 2B.md:381 (24.70), Document 3.md:21 (24.70), Document 3.md:76 (24.70), Document 3.md:90 (24.70), Document 3.md:94 (24.70), Document 3.md:103 (24.70), Document 3.md:105 (24.70), Document 3.md:186 (24.70), Document 3.md:194 (24.70), Document 3.md:229 (24.70), Document 3.md:245 (24.70), Document 3.md:261 (24.70), Document 3.md:274 (24.70), Document 3.md:288 (24.70)
+  - Cites: README.md:9 (24.24), Document 1A.md:43 (24.70), Document 1A.md:336 (24.70), Document 1A.md:460 (24.70), Document 1A.md:470 (24.70), Document 1A.md:472 (24.70), Document 1A.md:554 (24.70), Document 1A.md:559 (24.70), Document 1A.md:573 (24.70), Document 1A.md:592 (24.70), Document 1A.md:593 (24.70), Document 1A.md:595 (24.70), Document 1B.md:44 (24.70), Document 1B.md:470 (24.70), Document 1B.md:478 (24.70), Document 1B.md:585 (24.70), Document 1C.md:67 (24.70), Document 2B.md:118 (24.70), Document 2B.md:463 (24.70), Document 2C.md:180 (24.70), Document 3.md:21 (24.70), Document 3.md:76 (24.70), Document 3.md:90 (24.70), Document 3.md:94 (24.70), Document 3.md:103 (24.70), Document 3.md:105 (24.70), Document 3.md:224 (24.70), Document 3.md:232 (24.70), Document 3.md:267 (24.70), Document 3.md:283 (24.70), Document 3.md:299 (24.70), Document 3.md:312 (24.70), Document 3.md:326 (24.70)
 - **CE_SS2_WedgeShare_pct** *(known author decision)*
-  - Wedge share of the SS2 national gain (%): documents state 47.3; 54.5
+  - Wedge share of the SS2 national gain (%): documents state 47.3; 54.5 [matches CSV: Table19]
   - Reason: README.md:9 (47.3%) was not refreshed; Documents say 54.5% and Table19 gives 54.52%.
-  - Cites: README.md:9 (47.3), Document 1A.md:43 (54.5), Document 1A.md:472 (54.5), Document 1A.md:593 (54.5), Document 1A.md:595 (54.5), Document 2B.md:344 (54.5), Document 3.md:21 (54.5), Document 3.md:103 (54.5), Document 3.md:261 (54.5)
+  - Cites: README.md:9 (47.3), Document 1A.md:43 (54.5), Document 1A.md:472 (54.5), Document 1A.md:593 (54.5), Document 1A.md:595 (54.5), Document 2B.md:322 (54.5), Document 3.md:21 (54.5), Document 3.md:103 (54.5), Document 3.md:299 (54.5)
 - **CE_SS2_WedgeSum_pct** *(known author decision)*
   - SS2 national CE from the 4 synergy wedges (%): documents state 11.46; 13.47
   - Reason: README.md:9 (+11.46) was not refreshed; Documents say +13.47 and Table19 sums to 13.467.
-  - Cites: README.md:9 (11.46), GLOSSARY.md:33 (13.47), Document 1A.md:472 (13.47), Document 1A.md:593 (13.47), Document 1A.md:595 (13.47), Document 2B.md:344 (13.47), Document 2B.md:381 (13.47), Document 3.md:21 (13.47), Document 3.md:103 (13.47), Document 3.md:261 (13.47), Document 3.md:275 (13.47)
+  - Cites: README.md:9 (11.46), GLOSSARY.md:33 (13.47), Document 1A.md:472 (13.47), Document 1A.md:593 (13.47), Document 1A.md:595 (13.47), Document 2B.md:463 (13.47), Document 2C.md:318 (13.47), Document 2T.md:182 (13.47), Document 2T.md:201 (13.47), Document 3.md:21 (13.47), Document 3.md:103 (13.47), Document 3.md:115 (13.47), Document 3.md:299 (13.47), Document 3.md:313 (13.47)
 - **DepRatio_SS0_Baseline_pct** *(known author decision)*
-  - SS0 baseline 65+ dependency ratio (%): documents state 31.80 [matches CSV: Table8]; 31.78
+  - SS0 baseline 65+ dependency ratio (%): documents state 31.80; 31.78
   - Reason: 31.80 (1A:464) and 31.78 (1B:725) both differ from Table8 (31.8329); Table 4.7A mirrors typed fallbacks; for the author to decide whether to refresh.
   - Cites: Document 1A.md:464 (31.80), Document 1B.md:761 (31.78)
 - **DepRatio_SS2_SuperAge64_pct** *(known author decision)*
@@ -119,27 +160,27 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
 - **IGE_reduction_FullPackage_pct** *(known author decision)*
   - National IGE reduction from the full package (P0_Plus_GrantE / SS2) (%): documents state 33.4; 37.7
   - Reason: -33.4% is the First-2000-Days lever alone (1A:352, 1B:596); 1B:40, 1C:58, 2B:222/225 attribute it to the package, 1B:599 gives -37.7%. No CSV carries national IGE.
-  - Cites: Document 1B.md:40 (33.4), Document 2B.md:239 (33.4), Document 2B.md:242 (33.4), Document 1B.md:635 (37.7)
+  - Cites: Document 1B.md:40 (33.4), Document 2C.md:180 (33.4), Document 1B.md:635 (37.7)
 - **PAYE_CUT_PP_SuperAge64** *(known author decision)*
   - SS2 PAYE cut below the 22.0% statutory rate at age 64 (percentage points): documents state 3.32; 3.75 [matches CSV: Table21]
   - Reason: 1A:96 still says 3.32 pp; every other mention (and Table21) says 3.75 pp. 3.32 differs from them; for the author to decide whether to update.
-  - Cites: Document 1A.md:96 (3.32), Document 1A.md:334 (3.75), Document 1A.md:460 (3.75), Document 1A.md:470 (3.75), Document 1B.md:478 (3.75), Document 1B.md:576 (3.75), Document 1B.md:583 (3.75), Document 1B.md:766 (3.75), Document 1C.md:67 (3.75), Document 3.md:217 (3.75), Document 3.md:228 (3.75), Document 3.md:288 (3.75)
+  - Cites: Document 1A.md:96 (3.32), Document 1A.md:334 (3.75), Document 1A.md:460 (3.75), Document 1A.md:470 (3.75), Document 1B.md:478 (3.75), Document 1B.md:576 (3.75), Document 1B.md:583 (3.75), Document 1B.md:766 (3.75), Document 1C.md:67 (3.75), Document 3.md:255 (3.75), Document 3.md:266 (3.75), Document 3.md:326 (3.75)
 - **PAYE_SS0_Drift_pp** *(known author decision)*
-  - SS0 PAYE drift above 22.0% (percentage points): documents state 1.61 [matches CSV: Table8]; 1.60
+  - SS0 PAYE drift above 22.0% (percentage points): documents state 1.61; 1.60
   - Reason: 1B:725 (+1.60 pp) is part of Table 4.7A, see PAYE_SS0_StatusQuo_Drift_pct.
   - Cites: Document 1A.md:464 (1.61), Document 1B.md:761 (1.60)
 - **PAYE_SS0_StatusQuo_Drift_pct** *(known author decision)*
-  - SS0 status-quo required PAYE rate at NZ Super age 65 (%): documents state 23.61 [matches CSV: Table8, Table8B]; 23.60
+  - SS0 status-quo required PAYE rate at NZ Super age 65 (%): documents state 23.60; 23.61
   - Reason: Remaining 23.60 is 1B:725 inside Table 4.7A, which mirrors typed fallbacks in Plot_Fertility_SuperSolvency_2Panel.m:50-67; refresh the whole table or leave.
-  - Cites: Document 1A.md:459 (23.61), Document 1A.md:464 (23.61), Document 1B.md:44 (23.61), Document 1B.md:479 (23.61), Document 1B.md:761 (23.60)
+  - Cites: Document 1A.md:459 (23.60), Document 1B.md:44 (23.60), Document 1B.md:761 (23.60), Document 1A.md:464 (23.61), Document 1B.md:479 (23.61)
 - **PAYE_SS2_SuperAge65_pct** *(known author decision)*
   - SS2 required working-age PAYE rate at NZ Super age 65 (%): documents state 17.97; 18.57
   - Reason: 1A:456 still says 18.57% at Age 65; 1A:459 and every other document say 17.97% (CSV Table8B gives 18.5628, which matches neither); for the author to decide which to use.
-  - Cites: Document 1A.md:72 (17.97), Document 1A.md:327 (17.97), Document 1A.md:342 (17.97), Document 1A.md:459 (17.97), Document 1A.md:469 (17.97), Document 1B.md:44 (17.97), Document 1B.md:66 (17.97), Document 1B.md:470 (17.97), Document 1B.md:479 (17.97), Document 2B.md:155 (17.97), Document 1A.md:456 (18.57)
+  - Cites: Document 1A.md:72 (17.97), Document 1A.md:327 (17.97), Document 1A.md:342 (17.97), Document 1A.md:459 (17.97), Document 1A.md:469 (17.97), Document 1B.md:44 (17.97), Document 1B.md:66 (17.97), Document 1B.md:470 (17.97), Document 1B.md:479 (17.97), Document 2B.md:118 (17.97), Document 1A.md:456 (18.57)
 - **PSI_sandwich** *(known author decision)*
   - psi_sandwich (sandwich-generation elder-care drag) as written in the text: documents state 0.350; 0.35; 0.28
   - Reason: Two parameters share one symbol: 0.35 = Params.psi_sandwich_wrk_drag (Configure_TimeGrid_Params.m:121); 0.28 = literal in HumanCapital_Lifecycle_aprimeFn.m:38 (2T:73). For the author to decide: rename one or the other.
-  - Cites: Document 1B.md:458 (0.350), Document 2B.md:545 (0.350), Document 2B.md:148 (0.35), Document 3.md:102 (0.35), Document 2T.md:73 (0.28)
+  - Cites: Document 1B.md:458 (0.350), Document 2C.md:267 (0.350), Document 2B.md:111 (0.35), Document 3.md:102 (0.35), Document 2T.md:77 (0.28)
 - **SS0_Corner_ic0_pct** *(known author decision)*
   - National SS0 share in the unmitigated i_c = 0 corner (%): documents state 23.2; 24.00
   - Reason: 1A:270, 1B:280 (23.2) and 1B:254 (24.00) disagree; neither matches Table14/15 (21.29), which were regenerated after the doc tables were written; re-sync is the author's call.
@@ -147,7 +188,7 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
 - **SS0_Hardship_Node1_pct** *(known author decision)*
   - National SS0 birth share in material and severe hardship (Node 1) (%): documents state 9.5; 9.80; 9.8
   - Reason: Same as SS0_Corner_ic0_pct.
-  - Cites: Document 1A.md:270 (9.5), Document 1B.md:279 (9.5), Document 1B.md:253 (9.80), Document 2B.md:570 (9.8)
+  - Cites: Document 1A.md:270 (9.5), Document 1B.md:279 (9.5), Document 1B.md:253 (9.80), Document 2C.md:292 (9.8)
 - **SS0_LaunchTier_Core_pct** *(known author decision)*
   - National SS0 adult-launch tier share, Core skill (h3-h5) (%): documents state 54.50; 61.1
   - Reason: 1B:256 (54.5) vs 1B:282 (61.1); neither matches Table14/15 (63.98).
@@ -170,58 +211,61 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
 - **CE_FiscalStewards_Standalone_Low_pct** *(known author decision)*
   - Fiscal Stewards standalone CE lower bound (%, magnitude); cited column is Table 21: Table21 min CE_AusterityFirst_Pct (magnitude) = 6.8000 vs documents 10.55
   - Reason: 3.md:228 cites -10.55% as the low end beside Table 21 (min -6.80); -10.55 is Table22 Net_In_Sinking_LTFM_CE, and Table A.3 (3.md:277 onward) has no -10.55 row.
-  - Cites: Document 3.md:228 (10.55)
+  - Cites: Document 3.md:266 (10.55)
 - **CE_SS1_National_Total_pct**
-  - SS1 national long-run welfare gain (CE %): Table19 sum of SS1_National_CE over 11 layers = 15.2311 vs documents 15.04
-  - Cites: Document 1A.md:333 (15.04), Document 1A.md:593 (15.04), Document 2B.md:239 (15.04)
+  - SS1 national long-run welfare gain (CE %): Table19 sum of SS1_National_CE over 11 layers = 13.5322 vs documents 15.04
+  - Cites: Document 1A.md:333 (15.04), Document 1A.md:593 (15.04), Document 2C.md:180 (15.04)
+- **CE_SS2_IsolatedSum_pct**
+  - SS2 national CE from the 7 isolated factors (%): Table19 sum of SS2_National_CE over Isolated_Factor rows = 11.9884 vs documents 11.23
+  - Cites: GLOSSARY.md:33 (11.23), Document 1A.md:593 (11.23), Document 1B.md:889 (11.23), Document 1D.md:30 (11.23), Document 1D.md:33 (11.23), Document 1E.md:174 (11.23), Document 1E.md:193 (11.23), Document 2T.md:182 (11.23), Document 3.md:224 (11.23), Document 3.md:299 (11.23), Document 3.md:313 (11.23)
 - **CE_SS2_National_Total_pct** *(known author decision)*
-  - SS2 national long-run welfare gain (CE %): Table8B age 64 SS2_National_Welfare_CE_Pct = 25.4695 vs documents 24.24, 24.70; Table21 Year 60 CE_Unified_SS1_SS2_Pct = 25.4695 vs documents 24.24, 24.70; Table19 sum of SS2_National_CE over 11 layers = 24.8172 vs documents 24.24, 24.70
+  - SS2 national long-run welfare gain (CE %): Table8B age 64 SS2_National_Welfare_CE_Pct = 26.3668 vs documents 24.24, 24.70; Table21 Year 60 CE_Unified_SS1_SS2_Pct = 25.4695 vs documents 24.24, 24.70; Table19 sum of SS2_National_CE over 11 layers = 26.3668 vs documents 24.24, 24.70
   - Reason: Documents (24.70) agree with Table19 and Table21 Year 60 (24.6995); Table8B age 64 (24.54) is written by FertilityBargaining_Module.m, see PAYE_SS2_SuperAge64_pct; README.md:9 says 24.24.
-  - Cites: README.md:9 (24.24), Document 1A.md:43 (24.70), Document 1A.md:336 (24.70), Document 1A.md:460 (24.70), Document 1A.md:470 (24.70), Document 1A.md:472 (24.70), Document 1A.md:554 (24.70), Document 1A.md:559 (24.70), Document 1A.md:573 (24.70), Document 1A.md:592 (24.70), Document 1A.md:593 (24.70), Document 1A.md:595 (24.70), Document 1B.md:44 (24.70), Document 1B.md:470 (24.70), Document 1B.md:478 (24.70), Document 1B.md:585 (24.70), Document 1C.md:67 (24.70), Document 2B.md:155 (24.70), Document 2B.md:239 (24.70), Document 2B.md:381 (24.70), Document 3.md:21 (24.70), Document 3.md:76 (24.70), Document 3.md:90 (24.70), Document 3.md:94 (24.70), Document 3.md:103 (24.70), Document 3.md:105 (24.70), Document 3.md:186 (24.70), Document 3.md:194 (24.70), Document 3.md:229 (24.70), Document 3.md:245 (24.70), Document 3.md:261 (24.70), Document 3.md:274 (24.70), Document 3.md:288 (24.70)
+  - Cites: README.md:9 (24.24), Document 1A.md:43 (24.70), Document 1A.md:336 (24.70), Document 1A.md:460 (24.70), Document 1A.md:470 (24.70), Document 1A.md:472 (24.70), Document 1A.md:554 (24.70), Document 1A.md:559 (24.70), Document 1A.md:573 (24.70), Document 1A.md:592 (24.70), Document 1A.md:593 (24.70), Document 1A.md:595 (24.70), Document 1B.md:44 (24.70), Document 1B.md:470 (24.70), Document 1B.md:478 (24.70), Document 1B.md:585 (24.70), Document 1C.md:67 (24.70), Document 2B.md:118 (24.70), Document 2B.md:463 (24.70), Document 2C.md:180 (24.70), Document 3.md:21 (24.70), Document 3.md:76 (24.70), Document 3.md:90 (24.70), Document 3.md:94 (24.70), Document 3.md:103 (24.70), Document 3.md:105 (24.70), Document 3.md:224 (24.70), Document 3.md:232 (24.70), Document 3.md:267 (24.70), Document 3.md:283 (24.70), Document 3.md:299 (24.70), Document 3.md:312 (24.70), Document 3.md:326 (24.70)
 - **CE_SS2_WedgeShare_pct** *(known author decision)*
-  - Wedge share of the SS2 national gain (%): Table19 wedge sum / total * 100 = 54.7391 vs documents 47.3, 54.5
+  - Wedge share of the SS2 national gain (%): Table19 wedge sum / total * 100 = 54.5322 vs documents 47.3
   - Reason: README.md:9 only (see above).
-  - Cites: README.md:9 (47.3), Document 1A.md:43 (54.5), Document 1A.md:472 (54.5), Document 1A.md:593 (54.5), Document 1A.md:595 (54.5), Document 2B.md:344 (54.5), Document 3.md:21 (54.5), Document 3.md:103 (54.5), Document 3.md:261 (54.5)
+  - Cites: README.md:9 (47.3)
 - **CE_SS2_WedgeSum_pct** *(known author decision)*
-  - SS2 national CE from the 4 synergy wedges (%): Table19 sum of SS2_National_CE over SYNERGY_WEDGE rows = 13.5847 vs documents 11.46, 13.47
+  - SS2 national CE from the 4 synergy wedges (%): Table19 sum of SS2_National_CE over SYNERGY_WEDGE rows = 14.3784 vs documents 11.46, 13.47
   - Reason: README.md:9 only (see above).
-  - Cites: README.md:9 (11.46), GLOSSARY.md:33 (13.47), Document 1A.md:472 (13.47), Document 1A.md:593 (13.47), Document 1A.md:595 (13.47), Document 2B.md:344 (13.47), Document 2B.md:381 (13.47), Document 3.md:21 (13.47), Document 3.md:103 (13.47), Document 3.md:261 (13.47), Document 3.md:275 (13.47)
+  - Cites: README.md:9 (11.46), GLOSSARY.md:33 (13.47), Document 1A.md:472 (13.47), Document 1A.md:593 (13.47), Document 1A.md:595 (13.47), Document 2B.md:463 (13.47), Document 2C.md:318 (13.47), Document 2T.md:182 (13.47), Document 2T.md:201 (13.47), Document 3.md:21 (13.47), Document 3.md:103 (13.47), Document 3.md:115 (13.47), Document 3.md:299 (13.47), Document 3.md:313 (13.47)
 - **DepRatio_SS0_Baseline_pct** *(known author decision)*
-  - SS0 baseline 65+ dependency ratio (%): Table8 row 1 DepRatio_65Plus_Pct = 31.8042 vs documents 31.78
+  - SS0 baseline 65+ dependency ratio (%): Table8 row 1 DepRatio_65Plus_Pct = 31.8534 vs documents 31.80, 31.78
   - Reason: Same as above.
-  - Cites: Document 1B.md:761 (31.78)
+  - Cites: Document 1A.md:464 (31.80), Document 1B.md:761 (31.78)
 - **DepRatio_SS2_SuperAge64_pct** *(known author decision)*
-  - SS2 effective fiscal dependency ratio at NZ Super age 64 (%): Table8B age 64 SS2_Effective_DepRatio_Pct = 29.6921 vs documents 29.68, 29.66; Table8 row 6 DepRatio_65Plus_Pct = 29.6921 vs documents 29.68, 29.66
+  - SS2 effective fiscal dependency ratio at NZ Super age 64 (%): Table8B age 64 SS2_Effective_DepRatio_Pct = 29.7356 vs documents 29.68, 29.66; Table8 row 6 DepRatio_65Plus_Pct = 29.7356 vs documents 29.68, 29.66
   - Reason: Same as above.
   - Cites: Document 1A.md:470 (29.68), Document 1B.md:478 (29.68), Document 1B.md:766 (29.66)
 - **PAYE_CUT_PP_SuperAge64** *(known author decision)*
-  - SS2 PAYE cut below the 22.0% statutory rate at age 64 (percentage points): 22.0 - Table8B age 64 SS2_Required_PAYE_Pct = 3.1302 vs documents 3.32, 3.75; 22.0 - Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 3.7500 vs documents 3.32
+  - SS2 PAYE cut below the 22.0% statutory rate at age 64 (percentage points): 22.0 - Table8B age 64 SS2_Required_PAYE_Pct = 3.1205 vs documents 3.32, 3.75; 22.0 - Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 3.7500 vs documents 3.32
   - Reason: Documents (3.75) agree with Table21 Year 60; Table8B gives 3.1567 for the same reason as PAYE_SS2_SuperAge64_pct; 1A:96 (3.32) matches no CSV value.
-  - Cites: Document 1A.md:96 (3.32), Document 1A.md:334 (3.75), Document 1A.md:460 (3.75), Document 1A.md:470 (3.75), Document 1B.md:478 (3.75), Document 1B.md:576 (3.75), Document 1B.md:583 (3.75), Document 1B.md:766 (3.75), Document 1C.md:67 (3.75), Document 3.md:217 (3.75), Document 3.md:228 (3.75), Document 3.md:288 (3.75)
+  - Cites: Document 1A.md:96 (3.32), Document 1A.md:334 (3.75), Document 1A.md:460 (3.75), Document 1A.md:470 (3.75), Document 1B.md:478 (3.75), Document 1B.md:576 (3.75), Document 1B.md:583 (3.75), Document 1B.md:766 (3.75), Document 1C.md:67 (3.75), Document 3.md:255 (3.75), Document 3.md:266 (3.75), Document 3.md:326 (3.75)
 - **PAYE_CUT_PP_SuperAge65** *(known author decision)*
-  - SS2 PAYE cut below the 22.0% statutory rate at age 65 (percentage points): 22.0 - Table8B age 65 SS2_Required_PAYE_Pct = 3.4108 vs documents 4.03
+  - SS2 PAYE cut below the 22.0% statutory rate at age 65 (percentage points): 22.0 - Table8B age 65 SS2_Required_PAYE_Pct = 3.4017 vs documents 4.03
   - Reason: Follows PAYE_SS2_SuperAge65_pct (4.03 vs 22.0 - 18.5628 = 3.4372).
   - Cites: Document 1A.md:459 (4.03), Document 1A.md:469 (4.03), Document 1B.md:479 (4.03)
 - **PAYE_SS0_Drift_pp** *(known author decision)*
-  - SS0 PAYE drift above 22.0% (percentage points): Table8 row 1 Required_LaborTax_Pct - 22.0 = 1.6069 vs documents 1.60
+  - SS0 PAYE drift above 22.0% (percentage points): Table8 row 1 Required_LaborTax_Pct - 22.0 = 1.6177 vs documents 1.61, 1.60
   - Reason: 1B:725 (+1.60 pp) is part of Table 4.7A, see PAYE_SS0_StatusQuo_Drift_pct.
-  - Cites: Document 1B.md:761 (1.60)
+  - Cites: Document 1A.md:464 (1.61), Document 1B.md:761 (1.60)
 - **PAYE_SS0_StatusQuo_Drift_pct** *(known author decision)*
-  - SS0 status-quo required PAYE rate at NZ Super age 65 (%): Table8 row 1 Required_LaborTax_Pct = 23.6069 vs documents 23.60; Table8B age 65 SS0_StatusQuo_Required_PAYE_Pct = 23.6069 vs documents 23.60
+  - SS0 status-quo required PAYE rate at NZ Super age 65 (%): Table8 row 1 Required_LaborTax_Pct = 23.6177 vs documents 23.60, 23.61; Table8B age 65 SS0_StatusQuo_Required_PAYE_Pct = 23.6177 vs documents 23.60, 23.61
   - Reason: Same as above (1B:725 only).
-  - Cites: Document 1B.md:761 (23.60)
+  - Cites: Document 1A.md:459 (23.60), Document 1B.md:44 (23.60), Document 1B.md:761 (23.60), Document 1A.md:464 (23.61), Document 1B.md:479 (23.61)
 - **PAYE_SS2_SuperAge64_pct** *(known author decision)*
-  - SS2 required working-age PAYE rate at NZ Super age 64 (%): Table8B age 64 SS2_Required_PAYE_Pct = 18.8698 vs documents 18.25; Table8 row 6 Required_LaborTax_Pct = 18.8698 vs documents 18.25
+  - SS2 required working-age PAYE rate at NZ Super age 64 (%): Table8B age 64 SS2_Required_PAYE_Pct = 18.8795 vs documents 18.25; Table8 row 6 Required_LaborTax_Pct = 18.8795 vs documents 18.25
   - Reason: Documents (18.25) agree with Table21 Year 60 (18.25); Table8/Table8B (18.8433) are written by FertilityBargaining_Module.m:324-325, which does not apply psi_retire_T (the -0.64 pp is applied in WelfareDecomposition_4Region.m:109-110). For the author to decide whether to align the generators.
-  - Cites: Document 1A.md:72 (18.25), Document 1A.md:327 (18.25), Document 1A.md:334 (18.25), Document 1A.md:342 (18.25), Document 1A.md:460 (18.25), Document 1A.md:470 (18.25), Document 1B.md:44 (18.25), Document 1B.md:66 (18.25), Document 1B.md:88 (18.25), Document 1B.md:470 (18.25), Document 1B.md:478 (18.25), Document 1B.md:576 (18.25), Document 1B.md:583 (18.25), Document 1B.md:766 (18.25), Document 1C.md:67 (18.25), Document 2B.md:155 (18.25), Document 2B.md:274 (18.25), Document 3.md:90 (18.25), Document 3.md:137 (18.25), Document 3.md:217 (18.25), Document 3.md:228 (18.25), Document 3.md:258 (18.25), Document 3.md:288 (18.25)
+  - Cites: Document 1A.md:72 (18.25), Document 1A.md:327 (18.25), Document 1A.md:334 (18.25), Document 1A.md:342 (18.25), Document 1A.md:460 (18.25), Document 1A.md:470 (18.25), Document 1B.md:44 (18.25), Document 1B.md:66 (18.25), Document 1B.md:88 (18.25), Document 1B.md:470 (18.25), Document 1B.md:478 (18.25), Document 1B.md:576 (18.25), Document 1B.md:583 (18.25), Document 1B.md:766 (18.25), Document 1C.md:67 (18.25), Document 2B.md:118 (18.25), Document 2B.md:230 (18.25), Document 3.md:90 (18.25), Document 3.md:175 (18.25), Document 3.md:255 (18.25), Document 3.md:266 (18.25), Document 3.md:296 (18.25), Document 3.md:326 (18.25)
 - **PAYE_SS2_SuperAge65_pct** *(known author decision)*
-  - SS2 required working-age PAYE rate at NZ Super age 65 (%): Table8B age 65 SS2_Required_PAYE_Pct = 18.5892 vs documents 17.97, 18.57
+  - SS2 required working-age PAYE rate at NZ Super age 65 (%): Table8B age 65 SS2_Required_PAYE_Pct = 18.5983 vs documents 17.97, 18.57
   - Reason: Documents (17.97) include the -0.64 pp transfer retirement; Table8B (18.5628, FertilityBargaining_Module.m) does not. Same split as PAYE_SS2_SuperAge64_pct.
-  - Cites: Document 1A.md:72 (17.97), Document 1A.md:327 (17.97), Document 1A.md:342 (17.97), Document 1A.md:459 (17.97), Document 1A.md:469 (17.97), Document 1B.md:44 (17.97), Document 1B.md:66 (17.97), Document 1B.md:470 (17.97), Document 1B.md:479 (17.97), Document 2B.md:155 (17.97), Document 1A.md:456 (18.57)
+  - Cites: Document 1A.md:72 (17.97), Document 1A.md:327 (17.97), Document 1A.md:342 (17.97), Document 1A.md:459 (17.97), Document 1A.md:469 (17.97), Document 1B.md:44 (17.97), Document 1B.md:66 (17.97), Document 1B.md:470 (17.97), Document 1B.md:479 (17.97), Document 2B.md:118 (17.97), Document 1A.md:456 (18.57)
 - **PAYE_SuperAge65_below_SS0_Drift_pp** *(known author decision)*
-  - SS2 age-65 PAYE minimum below the SS0 status-quo drift (percentage points): Table8B age 65 SS0 - SS2 Required PAYE = 5.0178 vs documents 5.64
+  - SS2 age-65 PAYE minimum below the SS0 status-quo drift (percentage points): Table8B age 65 SS0 - SS2 Required PAYE = 5.0194 vs documents 5.63
   - Reason: Follows PAYE_SS2_SuperAge65_pct (23.61 - 17.97 = 5.64 vs Table8B 5.0505).
-  - Cites: Document 1A.md:459 (5.64)
+  - Cites: Document 1A.md:459 (5.63)
 - **SS0_Corner_ic0_pct** *(known author decision)*
   - National SS0 share in the unmitigated i_c = 0 corner (%): Table15 National SS0_Pop_Pct Node 4 = 22.3900 vs documents 23.2, 24.00; Table14 National SS0_Pop_Pct Node 5 = 22.3900 vs documents 23.2, 24.00
   - Reason: Same as above (CSV 21.29).
@@ -229,7 +273,7 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
 - **SS0_Hardship_Node1_pct** *(known author decision)*
   - National SS0 birth share in material and severe hardship (Node 1) (%): Table15 National SS0_Pop_Pct Node 1 = 9.4200 vs documents 9.5, 9.80, 9.8; Table14 National SS0_Pop_Pct Node 1 = 9.4200 vs documents 9.5, 9.80, 9.8
   - Reason: Same as above (CSV 8.97).
-  - Cites: Document 1A.md:270 (9.5), Document 1B.md:279 (9.5), Document 1B.md:253 (9.80), Document 2B.md:570 (9.8)
+  - Cites: Document 1A.md:270 (9.5), Document 1B.md:279 (9.5), Document 1B.md:253 (9.80), Document 2C.md:292 (9.8)
 - **SS0_LaunchTier_Core_pct** *(known author decision)*
   - National SS0 adult-launch tier share, Core skill (h3-h5) (%): Table15 National SS0_Pop_Pct 11_Core_Skill_Tier_h3_h5 = 62.3500 vs documents 54.50, 61.1; Table14 National SS0_Pop_Pct 15_Core_Skill_Tier_h3_h5_Launch = 62.3500 vs documents 54.50, 61.1
   - Reason: Same as above.
@@ -247,43 +291,39 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
   - Reason: Same as above.
   - Cites: Document 1B.md:762 (21.4)
 - **T1_SS1_3_Auckland_CE_pct**
-  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Auckland CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Auckland_CE_Pct = 17.5814 vs documents 17.52, 17.515
+  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Auckland CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Auckland_CE_Pct = 15.5050 vs documents 17.52, 17.515
   - Cites: Document 1A.md:333 (17.52), Document 1B.md:582 (17.52), Document 1B.md:582 (17.515)
 - **T1_SS1_3_Large_CE_pct**
-  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Large CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Large_CE_Pct = 15.1503 vs documents 14.89, 14.888
+  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Large CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Large_CE_Pct = 13.9142 vs documents 14.89, 14.888
   - Cites: Document 1A.md:333 (14.89), Document 1B.md:582 (14.89), Document 1B.md:582 (14.888)
 - **T1_SS1_3_Rural_CE_pct**
-  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Rural CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Rural_CE_Pct = 13.4225 vs documents 11.95, 11.945
+  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Rural CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Rural_CE_Pct = 9.9144 vs documents 11.95, 11.945
   - Cites: Document 1A.md:333 (11.95), Document 1B.md:582 (11.95), Document 1B.md:582 (11.945)
 - **T1_SS1_3_Small_CE_pct**
-  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Small CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Small_CE_Pct = 14.5929 vs documents 13.74, 13.739
+  - Table 1 row SS1_3_LongRun_GE_EndoIntergen, Small CE (%): Table1 SS1_3_LongRun_GE_EndoIntergen Small_CE_Pct = 12.7287 vs documents 13.74, 13.739
   - Cites: Document 1A.md:333 (13.74), Document 1B.md:582 (13.74), Document 1B.md:582 (13.739)
 - **T1_SS2_3_Auckland_CE_pct**
-  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Auckland CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Auckland_CE_Pct = 28.2050 vs documents 27.91, 27.913
+  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Auckland CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Auckland_CE_Pct = 28.3645 vs documents 27.91, 27.913
   - Cites: Document 1A.md:336 (27.91), Document 1B.md:585 (27.91), Document 1B.md:585 (27.913)
 - **T1_SS2_3_Large_CE_pct**
-  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Large CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Large_CE_Pct = 25.0421 vs documents 24.57, 24.574
+  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Large CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Large_CE_Pct = 26.9863 vs documents 24.57, 24.574
   - Cites: Document 1A.md:336 (24.57), Document 1B.md:585 (24.57), Document 1B.md:585 (24.574)
 - **T1_SS2_3_Rural_CE_pct**
-  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Rural CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Rural_CE_Pct = 22.4058 vs documents 20.63, 20.628
+  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Rural CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Rural_CE_Pct = 22.2741 vs documents 20.63, 20.628
   - Cites: Document 1A.md:336 (20.63), Document 1B.md:585 (20.63), Document 1B.md:585 (20.628)
 - **T1_SS2_3_Small_CE_pct**
-  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Small CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Small_CE_Pct = 24.0867 vs documents 22.98, 22.984
+  - Table 1 row SS2_3_LongRun_GE_EndoIntergen, Small CE (%): Table1 SS2_3_LongRun_GE_EndoIntergen Small_CE_Pct = 25.5885 vs documents 22.98, 22.984
   - Cites: Document 1A.md:336 (22.98), Document 1B.md:585 (22.98), Document 1B.md:585 (22.984)
-- **TFR_Baseline_Auckland** *(known author decision)*
-  - Baseline TFR, Auckland: Table7 baseline TFR_Auckland = 1.4802 vs documents 1.47
-  - Reason: Same as TFR_Baseline_Rural.
-  - Cites: Document 1B.md:761 (1.47)
 - **TFR_Baseline_Rural** *(known author decision)*
-  - Baseline TFR, Rural: Table7 baseline TFR_Rural = 1.8813 vs documents 1.90
+  - Baseline TFR, Rural: Table7 baseline TFR_Rural = 1.8822 vs documents 1.90
   - Reason: Table 4.7A TFRs equal typed fallbacks in Plot_Fertility_SuperSolvency_2Panel.m:50-54; Table7 differs by 0.01-0.02.
   - Cites: Document 1B.md:761 (1.90)
 - **TFR_SS2Age64_Auckland** *(known author decision)*
-  - SS2 (Super age 64) TFR, Auckland: Table7 SS2 age 64 TFR_Auckland = 1.6793 vs documents 1.67
+  - SS2 (Super age 64) TFR, Auckland: Table7 SS2 age 64 TFR_Auckland = 1.6750 vs documents 1.67
   - Reason: Same as TFR_Baseline_Rural.
   - Cites: Document 1B.md:766 (1.67)
 - **TFR_SS2Age64_Rural** *(known author decision)*
-  - SS2 (Super age 64) TFR, Rural: Table7 SS2 age 64 TFR_Rural = 2.0784 vs documents 2.09
+  - SS2 (Super age 64) TFR, Rural: Table7 SS2 age 64 TFR_Rural = 2.0789 vs documents 2.09
   - Reason: Same as TFR_Baseline_Rural.
   - Cites: Document 1B.md:766 (2.09)
 
@@ -293,21 +333,25 @@ Registry: 40 named quantities, 28 Sankey count patterns; 13 documents scanned.
   - Table21 min CE_AusterityFirst_Pct (magnitude) = 6.8000  vs  Table22 row 4 Net_In_Sinking_LTFM_CE (magnitude) = 10.5500
   - Reason: Same as above.
 - **CE_SS2_National_Total_pct** *(known author decision)*
-  - Table21 Year 60 CE_Unified_SS1_SS2_Pct = 25.4695  vs  Table19 sum of SS2_National_CE over 11 layers = 24.8172
+  - Table21 Year 60 CE_Unified_SS1_SS2_Pct = 25.4695  vs  Table19 sum of SS2_National_CE over 11 layers = 26.3668
   - Reason: Table8B (24.54) vs Table19/Table21 (24.6995): same generator split as PAYE_SS2_SuperAge64_pct.
 - **CE_SS2_National_Total_pct** *(known author decision)*
-  - Table8B age 64 SS2_National_Welfare_CE_Pct = 25.4695  vs  Table19 sum of SS2_National_CE over 11 layers = 24.8172
+  - Table8B age 64 SS2_National_Welfare_CE_Pct = 26.3668  vs  Table21 Year 60 CE_Unified_SS1_SS2_Pct = 25.4695
   - Reason: Table8B (24.54) vs Table19/Table21 (24.6995): same generator split as PAYE_SS2_SuperAge64_pct.
 - **PAYE_CUT_PP_SuperAge64** *(known author decision)*
-  - 22.0 - Table8B age 64 SS2_Required_PAYE_Pct = 3.1302  vs  22.0 - Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 3.7500
+  - 22.0 - Table8B age 64 SS2_Required_PAYE_Pct = 3.1205  vs  22.0 - Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 3.7500
   - Reason: Follows the Table21 vs Table8B split for PAYE_SS2_SuperAge64_pct.
 - **PAYE_SS2_SuperAge64_pct** *(known author decision)*
-  - Table8 row 6 Required_LaborTax_Pct = 18.8698  vs  Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 18.2500
+  - Table8 row 6 Required_LaborTax_Pct = 18.8795  vs  Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 18.2500
   - Reason: Table21 Year 60 (18.25) vs Table8/Table8B (18.8433): generator inconsistency, see DOC_VS_CSV entry.
 - **PAYE_SS2_SuperAge64_pct** *(known author decision)*
-  - Table8B age 64 SS2_Required_PAYE_Pct = 18.8698  vs  Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 18.2500
+  - Table8B age 64 SS2_Required_PAYE_Pct = 18.8795  vs  Table21 Year 60 Tax_Unified_SS1_SS2_Pct = 18.2500
   - Reason: Table21 Year 60 (18.25) vs Table8/Table8B (18.8433): generator inconsistency, see DOC_VS_CSV entry.
 
 ## REGISTRY: Registry health (patterns that match nothing, extractor errors)
 
 No findings.
+
+## Resolved (no longer observed)
+
+- DOC_VS_CSV / TFR_Baseline_Auckland (known entry with no matching finding; not a strict failure, can be removed from the list)
