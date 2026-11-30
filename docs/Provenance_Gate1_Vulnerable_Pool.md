@@ -1,6 +1,6 @@
 # Provenance: the Gate-1 "vulnerable newborn pool" (25.1%)
 
-**Purpose.** This sheet records where the Gate-1 share quoted as 25.1% comes from, what it measures, and how it relates to published child-poverty measures. Citations of the form `Doc:line` (for example `1B:279`) refer to the repository documents (`1A` = `Document 1A.md`, and so on) at commit `1848bbc` (main, 29 Nov 2026); the one code citation gives a file name and line at the same commit. An expected rename of files will change the file names cited.
+**Purpose.** This sheet records where the Gate-1 share quoted as 25.1% comes from, what it measures, and how it relates to published child-poverty measures. Citations of the form `Doc:line` (for example `1B:279`) refer to the repository documents (`1A` = `Document 1A.md`, and so on) at commit `1848bbc` (main, 29 Nov 2026); the one code citation gives a file name and line at the same commit. File names are those of that commit.
 
 ## 1. Three different objects
 
@@ -51,7 +51,7 @@ One option is to show both anchors as a range (22.0% / 28.5%; Year-5 return 3.84
 |---|---|---|---|
 | Struggling launch share, age 20 | 22.0% | 28.5% | `1B:256`; `1A:304` |
 | Year-5 actuarial return | 3.84x (NZD 35.25B) | 4.26x (NZD 39.14B) | `1A:304`; `1B:522`; `1B:837-838` |
-| 2050 remediation burden (Exits 1, 2, 4) | NZD 17.7B/yr | NZD 28.5B/yr | `1B:522`; `1C:21` |
+| 2050 remediation burden (Exits 1, 2, 4) | NZD 17.7B/yr | NZD 28.5B/yr | `1B:522`; `1A:304` |
 
 ## 6. Two notes on comparability
 
