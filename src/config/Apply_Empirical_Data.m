@@ -68,6 +68,19 @@ else
     Params.mig_rate_j = interp1(age_5yr_mid, mig_5yr, age_dt_mid, 'linear', 0) * scale_dt;
 end
 
+% Stationary age-cohort weights mewj from demographic Leslie/survival + migration operator (same contract as sj):
+if ~isfield(Params, 'mewj') || numel(Params.mewj) ~= Params.J
+    T_demo       = diag(Params.sj(1:end-1), -1);
+    T_demo(1, :) = Params.fj * 0.5;
+    N_pop        = ones(Params.J, 1) / Params.J;
+    mig_col      = Params.mig_rate_j(:);
+    for it_d = 1:200
+        N_pop = max(0, T_demo * N_pop + mig_col .* N_pop);
+        N_pop = N_pop / sum(N_pop);
+    end
+    Params.mewj = N_pop';
+end
+
 %% 2. STATUTORY TAX, PENSION, RETURN & INSTITUTIONAL BASELINES
 % Strict 1-to-1 schema binding from DataSpec.Institutions (validated complete by Load_Empirical_Profile;
 % zero case-translation maps and zero silent defaults; respects explicit caller overrides on Params):

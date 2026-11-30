@@ -1,20 +1,25 @@
-function x_pts = vfi_bar_xep(b_h, k)
-%VFI_BAR_XEP Return horizontal center coordinates of grouped bar series k (MATLAB & Octave).
-if iscell(b_h), bh = b_h{k}; else, bh = b_h(k); end
-if isprop(bh, 'XEndPoints') && ~isempty(bh.XEndPoints)
-    x_pts = reshape(bh.XEndPoints, 1, []);
+function x = vfi_bar_xep(b, k)
+M = numel(b);
+if nargin < 2, k = 1; end
+bk = b(k);
+if ~isnumeric(bk) && isprop(bk, 'XEndPoints')
+    x = double(bk.XEndPoints(:)');
     return;
 end
-if isprop(bh, 'XData') && isprop(bh, 'XOffset')
-    x_pts = reshape(bh.XData, 1, []) + double(bh.XOffset);
-    return;
+ch = findobj(bk, 'type', 'patch');
+if ~isempty(ch)
+    xd = get(ch(1), 'XData');
+    if size(xd, 1) == 4 && size(xd, 2) > 1
+        x = mean(xd, 1);
+        return;
+    end
 end
-p = findobj(bh, 'Type', 'patch');
-if isempty(p), p = bh; end
-xd = get(p(1), 'XData');
-if size(xd, 1) == 4
-    x_pts = mean(xd, 1);
+xd_base = double(get(bk, 'XData'));
+xd_base = xd_base(:)';
+if M > 1
+    gw = min(0.8, M / (M + 1.5));
+    x  = xd_base - gw/2 + (2*k - 1) * gw / (2*M);
 else
-    x_pts = mean(xd(:))';
+    x  = xd_base;
 end
 end

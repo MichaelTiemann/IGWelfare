@@ -79,13 +79,13 @@ All declarative calibration data, rollout schedules, policy commitments, and sec
 * **Five-Assembly Clearinghouse & Comonotonic SOE Shock-Frontier Suite (`pipelines/Run_Contingency_Suite.m`):**
   * Reconciles all 15 bilateral Citizens' Assembly contracts (`K01`–`K15`), Two-Key `Sustain_Steps` gates, and continuous comonotonic SOE shock breaking-point frontiers ([Document 1F](Document%201F.md)).
 
-### Reference Benchmarks & Running the Automated Test Suite (`38` Tests)
+### Reference Benchmarks & Running the Automated Test Suite (`39` Tests)
 
 Measured cold-cache end-to-end wall-clock benchmarks (`beta_hh = 0.980^dt`, `beta_firm = 0.9815^dt`, `dt = 3`, NVIDIA RTX 5090 GPU; `~4.8–5.0 min` on 10-worker Apple M5 Max GNU Octave CPU pool):
 * **Core 4-Region + `Abroad` 5D/4D OLG Equilibrium, Decomposition & 60-Year Transition (`Run_IGW_Spatial_Suite.m`):** `73.93 s` (`1.23 min`) from cold cache.
-* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` & Finland Twins + `38/38` Tests):** `~4 min` total cold-start GPU wall time.
+* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` & Finland Twins + `39/39` Tests):** `~4 min` total cold-start GPU wall time.
 
-Fast, hermetic unit and wave-integration gates (`38` tests—covering cross-national Finland profiles, endogenous spatial GE, Wave 4 platform isolation, wedge additionality, teacher wage intensity, sortition resilience, and thick-vs-thin clearinghouse auctions) live in `tests/` and run in `~40s` across MATLAB or GNU Octave:
+Fast, hermetic unit and wave-integration gates (`39` tests—covering cross-national Finland profiles, endogenous spatial GE, Wave 4 platform isolation, wedge additionality, teacher wage intensity, sortition resilience, and thick-vs-thin clearinghouse auctions) live in `tests/` and run in `~40s` across MATLAB or GNU Octave:
 
 * **GNU Octave:** `octave --no-gui --eval "run('tests/run_all_tests.m');"`
 * **MATLAB:** `matlab -batch "run('tests/run_all_tests.m');"`
