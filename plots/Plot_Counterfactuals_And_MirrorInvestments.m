@@ -102,7 +102,7 @@ fig_cf = figure('Name', sprintf('Fig_Constructive_Synergy_Attribution_%s', Reg_F
 tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 SS2_15x5  = [SS2_11x5; Arts_SS2_5];
-max_y_val = max([max(sum(SS2_15x5, 1)), max(Total_Arts_Traj_CE), 31.5]);
+max_y_val = max([max(sum(SS2_15x5, 1)), max(Total_Arts_Traj_CE), 21.5]);
 y_top_lim = ceil(max_y_val * 1.18);
 min_y_val = min([0, min(sum(SS2_11x5, 1)), min(Total_Traj_CE)]);
 y_bot_lim = floor(min_y_val * 1.15);
@@ -435,7 +435,7 @@ h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFa
     'MarkerEdgeColor', [0.25 0.20 0.00], 'LineWidth', 2.4, 'MarkerSize', 4.6, ...
     'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
-y_mir_top = max(39.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
+y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
 y_mir_bot = -8.8;
 
 m_pos_f   = L.Yr_Fine >= 0;
