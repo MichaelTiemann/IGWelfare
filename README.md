@@ -1,6 +1,6 @@
 # IGWelfare: Intergenerational Welfare, Capital Allocation, & Human Potential in New Zealand
 
-This repository contains the quantitative general-equilibrium model, replication suite, and monograph series for evaluating intergenerational welfare, spatial housing dynamics, human capability formation, and long-run fiscal solvency across four regions in Aotearoa New Zealand (plus an endogenous international emigration margin) using a GPU-accelerated Overlapping Generations (OLG) framework.
+This repository contains the quantitative general-equilibrium model, zero-install HTML5 interactive policy explorers (`igwelfare_policy_mirage_explorer.html`, `igwelfare_clearinghouse_explorer.html`), replication suite, and monograph series for evaluating intergenerational welfare, spatial housing dynamics, human capability formation, and long-run fiscal solvency across four domestic regions plus an endogenous international emigration margin using a GPU- and multi-core-accelerated Overlapping Generations (OLG) framework. Anchored in Aotearoa New Zealand (`NZ_Dunedin1972`, `NZ_GUiNZ2009`), the country-agnostic data and policy stack also ships with calibrated empirical twins for Finland (`FI_Peruskoulu1967`, `FI_FBC1987`) and `TEMPLATE_Profile` for custom jurisdictions.
 
 ---
 
@@ -20,7 +20,7 @@ Every ribbon in our lifecycle Sankey diagrams traces 60,000 newborn lives—and 
 
 Click the preview charts below to view the high-resolution comparisons, or open the **Interactive HTML5 + SVG Sankey Explorers** in [`output/NZ_Dunedin1972/`](output/NZ_Dunedin1972/) to click on any node or ribbon and inspect the underlying equations, empirical data, and literature:
 
-| **Population Cohort Fates (5 Stages, 18 Nodes)** | **Lifecycle Fiscal Ledger (6 Gates, 29 Nodes)** |
+| **Population Cohort Fates (5 Stages, 17 Nodes)** | **Lifecycle Fiscal Ledger (6 Gates, 26 Nodes)** |
 | :---: | :---: |
 | [![5-Stage Population Cohort Fates Sankey](output/NZ_Dunedin1972/Fig_ChildFates_5Stage_2Panel_National_Dunedin_22.png)](output/NZ_Dunedin1972/Fig_ChildFates_5Stage_2Panel_National_Dunedin_22.png) | [![6-Gate Lifecycle Fiscal Ledger Sankey](output/NZ_Dunedin1972/Fig_ChildFiscal_6Gate_2Panel_National_Dunedin_22.png)](output/NZ_Dunedin1972/Fig_ChildFiscal_6Gate_2Panel_National_Dunedin_22.png) |
 | **Interactive Fates Explorers (Download/Open HTML):**<br>[`SS0` Status Quo](output/NZ_Dunedin1972/Interactive_ChildFates_SS0_National.html) · [`SS1` Phase 1](output/NZ_Dunedin1972/Interactive_ChildFates_SS1_National.html) · [`SS2` Phase 2](output/NZ_Dunedin1972/Interactive_ChildFates_SS2_National.html) | **Interactive Fiscal Explorers (Download/Open HTML):**<br>[`SS0` Status Quo](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS0_National.html) · [`SS1` Phase 1](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS1_National.html) · [`SS2` Phase 2](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS2_National.html) |
@@ -57,7 +57,7 @@ Before running the code, consult the six companion documents in the repository r
 `IGWelfare` runs natively on **both MATLAB (GPU or multi-core CPU) and GNU Octave (headless multi-core CPU)** using a unified workspace bootstrap (`setup_igw_paths.m`; see **[USER_GUIDE.md](USER_GUIDE.md)** for full details):
 
 * **Option A — MATLAB:** R2025b or later (optional NVIDIA GPU with 16GB+ VRAM for full-grid 5D GPU shooting, or multi-core CPU via phase-split dynamic programming).
-* **Option B — GNU Octave:** Octave 8.x/9.x+ on macOS or Linux (multi-core CPU with `Solve_VFI_PhaseSplit.m` and Qt headless graphics).
+* **Option B — GNU Octave:** Octave 8.x–11.x+ on macOS or Linux (multi-core CPU with `Solve_VFI_PhaseSplit.m`, optional persistent RAMDisk worker pool, and Qt headless graphics).
 * **Dependencies:** [VFI Toolkit](https://github.com/vfitoolkit/VFIToolkit-matlab) by Robert Kirkby (or `VFIToolkit-octave` compatibility branch on GNU Octave).
 * **Initialize Paths (One Line from Repo Root):**
   ```matlab
@@ -68,10 +68,10 @@ Before running the code, consult the six companion documents in the repository r
 
 ## 🚀 Key Modular Entry Points (`pipelines/`)
 
-All declarative calibration data, rollout schedules, policy commitments, and sectoral specs live under `profiles/<Profile_ID>/` (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `TEMPLATE_Profile`), while pure models, ledgers, plots, and top-level orchestrators live in `src/`, `plots/`, and `pipelines/` (see **Section 8 of [Document 2B.md](Document%202B.md)** and **[USER_GUIDE.md](USER_GUIDE.md)**):
+All declarative calibration data, rollout schedules, policy commitments, and sectoral specs live under `profiles/<Profile_ID>/` (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_Peruskoulu1967`, `FI_FBC1987`, `TEMPLATE_Profile`), while pure models, ledgers, plots, and top-level orchestrators live in `src/`, `plots/`, and `pipelines/` (see **Section 8 of [Document 2B.md](Document%202B.md)** and **[USER_GUIDE.md](USER_GUIDE.md)**):
 
 * **Core OLG Equilibrium, Welfare & Transition Suite (`pipelines/Run_All_NZ_Intergen_Suite.m`):**
-  * Orchestrates `NZ_4Region_Master.m`, `WelfareDecomposition_4Region.m`, `PolicyExperiment_LeeSeshadri_4Region.m`, `FertilityBargaining_Module.m`, `TransPath_4Region_Master.m`, and the lifecycle Sankey, actuarial continuation (`Table 16`), 10-tier wealth resilience (`Table 17`), 11-layer synergy/mirror (`Tables 19–20`), and *Te Kāhui Waka* sequencing suites, exporting to `output/<Profile_ID>/` with `.mat` checkpoints in `cache/<Profile_ID>/`.
+  * Orchestrates `NZ_4Region_Master.m` ($`L_1`$-converged 5D baseline), `PolicyExperiment_LeeSeshadri_4Region.m`, `FertilityBargaining_Module.m`, `WelfareDecomposition_4Region.m`, `TransPath_4Region_Master.m`, and the lifecycle Sankey, actuarial continuation (`Table 16`), 10-tier wealth resilience (`Table 17`), 11-layer synergy/mirror (`Tables 19–20`), exergy/wedge additionality (`Tables 25–26`), and *Te Kāhui Waka* sequencing suites, exporting to `output/<Profile_ID>/` with `.mat` checkpoints in `cache/<Profile_ID>/`.
 * **18-Commitment Policy Composition & Additionality Suite (`pipelines/Run_Policy_Composition_Suite.m`):**
   * Solves the Convention-2 signed policy algebra (`Compose_Policy_Bundle.m`) across constructive reforms, grassroots civic/arts catalysts ([Document 1E](Document%201E.md)), and retrenchment stress tests ([Document 1B §3.5](Document%201B.md)).
 * **5-Sector SOE, Exergy, Waring, Public-Asset & Trim-Tab Suite (`pipelines/Run_Phase2_5Sector_Suite.m` & `plots/Plot_HelmPhysics_TrimTabs_And_CounterSteering.m`):**
@@ -79,22 +79,22 @@ All declarative calibration data, rollout schedules, policy commitments, and sec
 * **Five-Assembly Clearinghouse & Comonotonic SOE Shock-Frontier Suite (`pipelines/Run_Contingency_Suite.m`):**
   * Reconciles all 15 bilateral Citizens' Assembly contracts (`K01`–`K15`), Two-Key `Sustain_Steps` gates, and continuous comonotonic SOE shock breaking-point frontiers ([Document 1F](Document%201F.md)).
 
-### Reference Benchmarks & Running the Automated Test Suite (`27` Tests)
+### Reference Benchmarks & Running the Automated Test Suite (`34` Tests)
 
-Measured cold-cache end-to-end wall-clock benchmarks (`beta_hh = 0.980^dt`, `beta_firm = 0.9815^dt`, `dt = 3`, NVIDIA RTX 5090 GPU):
+Measured cold-cache end-to-end wall-clock benchmarks (`beta_hh = 0.980^dt`, `beta_firm = 0.9815^dt`, `dt = 3`, NVIDIA RTX 5090 GPU; `~4.8–5.0 min` on 10-worker Apple M5 Max GNU Octave CPU pool):
 * **Core 4-Region + `Abroad` 5D/4D OLG Equilibrium, Decomposition & 60-Year Transition (`Run_All_NZ_Intergen_Suite.m`):** `73.93 s` (`1.23 min`) from cold cache.
-* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` Sensitivity + `27/27` Tests):** `234.07 s` (`3.90 min`) total cold-start wall time.
+* **Full Publication Suite (Core OLG + 5-Sector SOE/Exergy/Trim-Tabs + Five-Assembly Clearinghouse + 42-Panel Sankeys/HTMLs + `GUiNZ` & Finland Twins + `34/34` Tests):** `~4 min` total cold-start GPU wall time.
 
-Fast, hermetic unit and wave-integration gates (`27` tests) live in `tests/` and run in `~30s` across MATLAB or GNU Octave:
+Fast, hermetic unit and wave-integration gates (`34` tests—covering cross-national Finland profiles, endogenous spatial GE, Wave 4 platform isolation, wedge additionality, teacher wage intensity, sortition resilience, and thick-vs-thin clearinghouse auctions) live in `tests/` and run in `~40s` across MATLAB or GNU Octave:
 
-* **GNU Octave:** `octave --no-gui --eval "setup_igw_paths(true, true); addpath('tests'); assert(run_all_tests() == 0);"`
-* **MATLAB:** `matlab -batch "setup_igw_paths(true, true); addpath('tests'); assert(run_all_tests() == 0);"`
+* **GNU Octave:** `octave --no-gui --eval "run('tests/run_all_tests.m');"`
+* **MATLAB:** `matlab -batch "run('tests/run_all_tests.m');"`
 
 ---
 
 ## 📂 Outputs & Interactive Explorers (`output/<Profile_ID>/`)
 
-Profile-scoped pipeline runs export figures and CSV tables cleanly to **`output/NZ_Dunedin1972/`** and **`output/NZ_GUiNZ2009/`** (preserving legacy precomputed interactive HTML5 Sankey explorers and baseline snapshots in **[`output/NZ_Dunedin1972/`](output/NZ_Dunedin1972/)**):
+Profile-scoped pipeline runs export figures and CSV tables cleanly to **`output/NZ_Dunedin1972/`**, **`output/NZ_GUiNZ2009/`**, **`output/FI_Peruskoulu1967/`**, and **`output/FI_FBC1987/`** (alongside the root zero-install HTML5 Policy Mirage and Citizens' Assembly Clearinghouse workbenches, and precomputed interactive HTML5 Sankey explorers in **[`output/NZ_Dunedin1972/`](output/NZ_Dunedin1972/)**):
 
 * **Interactive HTML5 + SVG Sankey Explorers:** Zero-dependency web diagrams (`Interactive_ChildFates_*.html`, `Interactive_ChildFiscal_*.html`) featuring clickable node/ribbon dialogs and embedded empirical/theoretical narratives.
 * **Publication Figures (`.png`):** High-resolution multi-panel charts covering cohort transition paths, housing tenure cleavages, brain-drain closure, the NZ Super Age 60–75 U-Curve, Year-5 ACC actuarial audits, 10-tier wealth resilience, 11-layer + Arts/Civic synergy attributions, 5-Sector Exergy/Waring/Asset & Trim-Tab Counter-Steering dashboards, and Five-Assembly Clearinghouse / SOE Shock-Frontier surfaces.

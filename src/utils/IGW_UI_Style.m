@@ -68,10 +68,68 @@ switch lower(strtrim(char(action)))
     case 'bar_xticks'
         ax   = varargin{1};
         lbls = varargin{2};
+        rot_deg = 0;
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            rot_deg = varargin{3};
+        elseif iscell(lbls) && numel(lbls) >= 4 && max(cellfun(@(s) numel(char(s)), lbls)) >= 11
+            rot_deg = 22;
+        end
         if is_oct
-            set(ax, 'XTick', 1:numel(lbls), 'XTickLabel', lbls);
+            n_l = numel(lbls);
+            if rot_deg ~= 0
+                set(ax, 'XTick', 1:n_l, 'XTickLabel', repmat({''}, 1, n_l));
+                yl  = ylim(ax);
+                y_t = yl(1) - 0.025 * (yl(2) - yl(1));
+                fn  = get(ax, 'FontName');
+                fs  = get(ax, 'FontSize');
+                delete(findall(ax, 'Tag', 'igw_rot_xtick'));
+                for k_l = 1:n_l
+                    text(ax, k_l + 0.08, y_t, char(lbls{k_l}), ...
+                        'Rotation', rot_deg, 'HorizontalAlignment', 'right', ...
+                        'VerticalAlignment', 'top', 'Interpreter', 'none', ...
+                        'FontName', fn, 'FontSize', fs, 'Clipping', 'off', ...
+                        'HandleVisibility', 'off', 'Tag', 'igw_rot_xtick');
+                end
+            else
+                set(ax, 'XTick', 1:n_l, 'XTickLabel', lbls);
+            end
         else
             set(ax, 'TickLabelInterpreter', 'none');
+            if rot_deg ~= 0
+                xtickangle(ax, rot_deg);
+            end
+        end
+
+    case 'sans_font'
+        font_name = 'Helvetica';
+        if ~is_oct
+            avail = listfonts();
+            if any(strcmpi(avail, 'Inter'))
+                font_name = 'Inter';
+            elseif any(strcmpi(avail, 'Arial'))
+                font_name = 'Arial';
+            end
+        end
+        varargout{1} = font_name;
+
+    case 'export_png'
+        fig     = varargin{1};
+        out_png = varargin{2};
+        dpi_val = 220;
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            dpi_val = varargin{3};
+        end
+        if ~is_oct
+            exportgraphics(fig, out_png, 'Resolution', dpi_val, 'BackgroundColor', 'white');
+        else
+            if ishandle(fig) && exist('graphics_toolkit', 'file') ~= 0 && strcmp(graphics_toolkit(), 'fltk')
+                set(fig, 'Visible', 'on');
+                drawnow();
+            end
+            pos = get(fig, 'Position');
+            set(fig, 'PaperUnits', 'inches', 'PaperSize', [pos(3)/110, pos(4)/110], ...
+                'PaperPosition', [0, 0, pos(3)/110, pos(4)/110]);
+            print(fig, out_png, '-dpng', sprintf('-r%d', dpi_val));
         end
 
     otherwise

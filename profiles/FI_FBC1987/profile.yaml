@@ -1,0 +1,45 @@
+# Derived Empirical Profile: Modern Finland (THL FBC-1987 / FBC-1997 & 2025 Observed Steady State)
+Profile_ID: FI_FBC1987
+Inherits_From: FI_Peruskoulu1967
+Legacy_Alias: Finland_2025
+Cohort_Label: "THL 1987 & 1997 Finnish Birth Cohorts (Observed Post-Peruskoulu Steady State, 28.7% Greater Helsinki)"
+Country_Name: "Finland"
+Primate_Region_ID: "Helsinki"
+
+Institutions:
+  tau_l: 0.325
+  tau_c: 0.220
+  tau_k: 0.200
+  tau_a: 0.0035
+  tau_b: 0.130
+  p_super: 0.215
+  p_super_whanau_ref: 0.180
+  s_sub: 0.480
+  Super_Age_Base: 65.0
+  Super_Age_SS1: 65.0
+  Super_Age_SS2: 64.0
+  Dep_Ratio_Anchor: 38.45
+  Pension_Label: "TyEL / Kansanelake"
+  Tax_Labor_Label: "Earned-Income Tax"
+  Reform_Brand_Label: "Nordic Lifecycle Compact"
+
+Fiscal_Baseline:
+  # Finnish Ministry of Finance (VM) general-government EDP debt & S2 sustainability gap (~3% GDP)
+  Debt0_PctGDP: 84.5
+  Debt60_Delta_PctGDP: 96.0
+  Debt_Curvature: 1.32
+  Fiscal_Baseline_Label: "VM S2"
+  Actuarial_Framework_Label: "THL / VM Actuarial"
+  Joiner_Passport_Label: "EUR 350/yr"
+
+Regime_Schedules:
+  G_ece1_sched: [0.102, 0.125, 0.135]
+  G_ece2_sched: [0.098, 0.108, 0.115]
+  YouthGrant_sched: [0.035, 0.065, 0.080]
+  tau_b_sched: [0.130, 0.120, 0.120]
+  tau_a_firm_sched: [0.0035, 0.010, 0.012]
+  tau_k_firm_sched: [0.200, 0.180, 0.150]
+
+Actuarial:
+  Sav_Multiplier: 0.43
+  GDP_Wave_Multiplier: 0.72

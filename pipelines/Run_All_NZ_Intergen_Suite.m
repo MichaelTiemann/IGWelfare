@@ -6,7 +6,7 @@
 %   Step 1: Baseline 4-Region Steady State (NZ_4Region_Master.m)
 %   Step 2: Multi-Stage Childhood Counterfactuals (PolicyExperiment_LeeSeshadri_4Region.m)
 %   Step 3: Endogenous Fertility & Bargaining Module (FertilityBargaining_Module.m)
-%   Step 4: 5D -> 4D Compact Projection across 4 Regions
+%   Step 4: Canonical 5D Workspace Restore for Downstream Modules (Compact4D Retired)
 %   Step 5: Optional SMM Calibration & In-Kind Imputation Check (Calibrate_NZ_Moments.m)
 %   Step 6: 4-Region Welfare Decomposition (WelfareDecomposition_4Region.m)
 %   Step 7: 60-Year Non-Linear Transition Path (TransPath_4Region_Master.m) and other trans path plots (Opportunity Index, Actuarial Continuation Valuation)
@@ -87,7 +87,8 @@ if Use_Saved_Cache && ~exist(CacheDir, 'dir')
     mkdir(CacheDir);
 end
 if Force_Recompute_All && exist(CacheDir, 'dir')
-    delete(fullfile(CacheDir, '*.mat'));
+    old_cf = dir(fullfile(CacheDir, '*.mat*'));
+    for k_cf = 1:numel(old_cf), delete(fullfile(CacheDir, old_cf(k_cf).name)); end
     fprintf('    [CLEAN STATE] Force_Recompute_All = true: Cleared all cached .mat files in %s\n', CacheDir);
 end
 Force_Recompute_All = false; % Auto-consume one-shot flag so subsequent/resumed runs never re-wipe cache
@@ -114,7 +115,7 @@ fprintf('  STARTING INTERGENERATIONAL WELFARE SUITE [%s | %s | %s]\n', ...
     Params.Profile_ID, Params.Rollout_Mode, Params.Contingency_Policy_ID);
 fprintf('  Regions: %s + %s\n', strjoin(reg_summary_parts, ' | '), Params.External_Dest_Label);
 fprintf('  Time Grid: dt = %d yrs | Horizon J = %d (Ages 20-99) | Retirement Jr = %d (Age %.0f)\n', ...
-    Params.dt, Params.J, Params.Jr, Params.super_age_base);
+    Params.dt, Params.J, Params.Jr, Params.Super_Age_Base);
 fprintf('=========================================================================================\n');
 
 if SuiteBackend.UseGPU
@@ -134,7 +135,7 @@ if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step1, 'file') && Vali
     load(Cache_Step1);
 else
     run(which('NZ_4Region_Master.m'));
-    save(Cache_Step1, 'Regions', 'N_reg', 'Names_i', 'N_j', 'PTypeDistParamNames', ...
+    IGW_Save_Cache(Cache_Step1, 'Regions', 'N_reg', 'Names_i', 'N_j', 'PTypeDistParamNames', ...
         'AgeWeightsParamNames', 'DiscountFactorParamNames', 'Reg_HH_Shares', 'Reg_Firm_Shares', ...
         'Reg_Pop_Shares', 'Params', 'V', 'Policy', 'StationaryDist', 'jequaloneDist', ...
         'n_d', 'n_a', 'n_z', 'd_grid', 'a_grid', 'z_grid', 'pi_z', 'ReturnFn', ...
@@ -145,10 +146,10 @@ end
 % Ensure Regional Extended Whanau Network K_whanau(k) and Section 7 structs are synchronized with Single Source of Truth:
 Params = Configure_Model_Params(Params, Params.dt);
 super_age_eff   = 20 + (Params.Jr - 1) * Params.dt;
-elder_time_mult = exp(-0.09 * max(0, super_age_eff - 65)); % -9%/yr loss of grandparent time when Super age > 65
+elder_time_mult = exp(-Params.eta_elder_whanau * max(0, super_age_eff - Params.Super_Age_Base));
 for r_idx = 1:length(Regions)
     hh_type = ['HH_', Regions{r_idx}];
-    elder_home_mult = min(1.15, max(0.50, (Params.p_super / 0.18) * ((Params.Q_reg_base.(hh_type) / Params.Q_reg.(hh_type)) ^ 0.35)));
+    elder_home_mult = min(1.15, max(0.50, (Params.p_super / Params.p_super_whanau_ref) * ((Params.Q_reg_base.(hh_type) / Params.Q_reg.(hh_type)) ^ 0.35)));
     Params.K_whanau.(hh_type) = Params.K_whanau_base.(hh_type) * elder_time_mult * elder_home_mult;
 end
 
@@ -181,7 +182,7 @@ if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp && exist('PolicyExperiment_LeeSe
         run(which('PolicyExperiment_LeeSeshadri_4Region.m'));
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
+        IGW_Save_Cache(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
             'VarExpl_h1', 'VarExpl_LFE', 'VarLogE', 'Ebar_SR', 'Ebar_LR', 'CE_LR', 'PolicyNames', 'Cache_CfgHash');
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 2 checkpoint to %s\n', Cache_Step2);
@@ -214,7 +215,7 @@ if Use_ExpAsset_Pipeline && Run_Fertility_Module && exist('FertilityBargaining_M
         Defer_Fertility_Plot = false;
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step3, 'FertOut', 'T_Fert1', 'T_Fert2', 'T_UCurve', 'TFR_mat', 'DiffFert_mat', ...
+        IGW_Save_Cache(Cache_Step3, 'FertOut', 'T_Fert1', 'T_Fert2', 'T_UCurve', 'TFR_mat', 'DiffFert_mat', ...
             'Struggling_mat', 'DepRatio_vec', 'ReqTax_vec', 'Cache_CfgHash');
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 3 checkpoint to %s\n', Cache_Step3);
@@ -222,69 +223,21 @@ if Use_ExpAsset_Pipeline && Run_Fertility_Module && exist('FertilityBargaining_M
     fprintf('    Step 3 completed in %.2f seconds.\n\n', toc(step3_timer));
 end
 
-%% STEP 4: 5D -> 4D COMPACT PROJECTION ACROSS ALL 4 REGIONS (FOR DECOMPOSITION & TRANSITION)
-if Use_ExpAsset_Pipeline && exist('ReturnFn_SpatialHH_Compact4D.m', 'file')
-    fprintf('>>> [STEP 4/7] Projecting 5D Experience-Asset State Space to Compact 4D across %d Regions...\n', N_reg);
-    step4_timer = tic;
-    Cache_Step4 = fullfile(CacheDir, sprintf('Cache_Step4_Compact4D_dt%d.mat', Params.dt));
-
-    if isfield(vfoptions, 'aprimeFn');  vfoptions  = rmfield(vfoptions, 'aprimeFn');  end
-    if isfield(simoptions, 'aprimeFn'); simoptions = rmfield(simoptions, 'aprimeFn'); end
-
-    for r_idx = 1:N_reg
-        hh_type = ['HH_', Regions{r_idx}];
-        vfoptions.experienceasset.(hh_type)  = 0;
-        vfoptions.vectorized                 = 1;
-        simoptions.experienceasset.(hh_type) = 0;
-
-        n_d.(hh_type)    = [4, 3, 7];
-        d_grid.(hh_type) = [[0; 0.5; 0.8; 1.0]; linspace(0, 0.30, 3)'; linspace(0, 0.50, 7)'];
-        n_a.(hh_type)    = [n_a_5D.(hh_type)(1), n_a_5D.(hh_type)(2)];
-        a_grid.(hh_type) = a_grid_5D.(hh_type)(1 : sum(n_a.(hh_type)));
-
-        ReturnFn.(hh_type) = @(l, Ih, ic, aprime, hprime, a, h, z, ...
-            w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
-            Transfer_Geo, p_super, c_floor, G_ece, gbar_ece, K_whanau, omega_ic, ...
-            delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
-            tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
-            j_s1_start, j_s2_end) ...
-            ReturnFn_SpatialHH_Compact4D(l, Ih, ic, aprime, hprime, a, h, z, ...
-            w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
-            Transfer_Geo, p_super, c_floor, G_ece, gbar_ece, K_whanau, omega_ic, ...
-            delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
-            tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
-            j_s1_start, j_s2_end);
-
-        jequaloneDist.(hh_type) = squeeze(sum(jequaloneDist_5D_BM.(hh_type), 3));
-        jequaloneDist.(hh_type) = jequaloneDist.(hh_type) / sum(jequaloneDist.(hh_type)(:));
-    end
-
-    Params.G_ece     = Params.G_ece_stage1;
-    Params.rho_hc_ig = 0.40;
-    Params.gamma_ic  = 0.35;
-
-    simoptions.d_grid = d_grid;
-    simoptions.a_grid = a_grid;
-
-    if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step4, 'file') && Validate_CacheConfig(Cache_Step4, Cache_CfgHash)
-        fprintf('    [CACHE HIT] Loading Step 4 Compact 4D Baseline from %s...\n', Cache_Step4);
-        load(Cache_Step4, 'V', 'Policy', 'StationaryDist', 'jequaloneDist', 'IG_Diagnostics');
-    else
-        [V, Policy] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, N_j, Names_i, ...
-            d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfoptions);
-        StationaryDist = StationaryDist_MixHorz_PType(jequaloneDist, AgeWeightsParamNames, ...
-            PTypeDistParamNames, Policy, n_d, n_a, n_z, N_j, Names_i, ...
-            pi_z, Params, simoptions);
-        [jequaloneDist, IG_Diagnostics] = Build_IntergenTransitionMatrix( ...
-            StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions);
-        old_warn = warning('query', 'all');
-        warning('off', 'all');
-        save(Cache_Step4, 'V', 'Policy', 'StationaryDist', 'jequaloneDist', 'IG_Diagnostics', 'Cache_CfgHash');
-        warning(old_warn);
-        fprintf('    [CACHE SAVED] Saved Step 4 checkpoint to %s\n', Cache_Step4);
-    end
-    fprintf('    Step 4 completed in %.2f seconds.\n\n', toc(step4_timer));
-end
+%% STEP 4: RESTORE CANONICAL 5D WORKSPACE FOR DECOMPOSITION & TRANSITION (COMPACT4D RETIRED)
+fprintf('>>> [STEP 4/7] Restoring Canonical 5D Experience-Asset State Space across %d Regions...\n\n', N_reg);
+V              = V_5D_BM;
+Policy         = Policy_5D_BM;
+StationaryDist = StationaryDist_5D_BM;
+jequaloneDist  = jequaloneDist_5D_BM;
+n_d            = n_d_5D;
+n_a            = n_a_5D;
+d_grid         = d_grid_5D;
+a_grid         = a_grid_5D;
+ReturnFn       = ReturnFn_5D;
+vfoptions      = vfoptions_5D;
+simoptions     = simoptions_5D;
+IG_Diagnostics = IG_Diag_5D_BM;
+Params.G_ece   = Params.G_ece_stage1;
 
 %% STEP 5: OPTIONAL SMM CALIBRATION & FERRIERE ET AL. IMPUTATION WEIGHTS
 if Run_SMM_Calibration && exist('Calibrate_NZ_Moments.m', 'file')
@@ -301,7 +254,7 @@ end
 if exist('WelfareDecomposition_4Region.m', 'file')
     fprintf('>>> [STEP 6/7] Running WelfareDecomposition_4Region.m...\n');
     step6_timer = tic;
-    Cache_Step6 = fullfile(CacheDir, sprintf('Cache_Step6_Decomposition_%s_dt%d.mat', Params.Rollout_Mode, Params.dt));
+    Cache_Step6 = fullfile(CacheDir, sprintf('Cache_Step6_Decomposition5D_%s_dt%d.mat', Params.Rollout_Mode, Params.dt));
     if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step6, 'file') && Validate_CacheConfig(Cache_Step6, Cache_ReformCfgHash)
         fprintf('    [CACHE HIT] Loading Step 6 Welfare Decomposition from %s...\n', Cache_Step6);
         load(Cache_Step6);
@@ -319,7 +272,7 @@ if exist('WelfareDecomposition_4Region.m', 'file')
         end
         old_warn = warning('query', 'all');
         warning('off', 'all');
-        save(Cache_Step6, vars_step6{:});
+        IGW_Save_Cache(Cache_Step6, vars_step6{:});
         Cache_CfgHash = ss0_hash_keep;
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 6 checkpoint to %s\n', Cache_Step6);
@@ -396,7 +349,7 @@ if strcmpi(Params.Profile_ID, 'NZ_Dunedin1972')
 end
 
 DS_active = Load_Empirical_Profile(Params.Profile_ID);
-Params.super_age_SS2 = DS_active.Institutions.Super_Age_SS2;
+Params.Super_Age_SS2 = DS_active.Institutions.Super_Age_SS2;
 Out_National_Counterfactuals = Plot_Counterfactuals_And_MirrorInvestments(Params);
 
 %% 8. EXPORT ALL 4-REGION + ABROAD TABLES (.CSV), FIGURES (.PNG/.FIG), AND WORKSPACE (.MAT)
@@ -427,22 +380,16 @@ if Export_Tables_Figures
         writetable(T_IGE,     fullfile(OutputDir, 'Table4_4Region_LeeSeshadri_IGE.csv'), 'WriteRowNames', true);
         writetable(T_Out,     fullfile(OutputDir, 'Table5_4Region_LeeSeshadri_Output_Welfare.csv'), 'WriteRowNames', true);
         writetable(T_VarExpl, fullfile(OutputDir, 'Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv'), 'WriteRowNames', true);
-        writetable(T_IGE,     fullfile(OutputDir, 'Table12A_LeeSeshadri_4Region_IGE.csv'), 'WriteRowNames', true);
-        writetable(T_VarExpl, fullfile(OutputDir, 'Table12B_LeeSeshadri_4Region_VarExpl.csv'), 'WriteRowNames', true);
-        writetable(T_Out,     fullfile(OutputDir, 'Table12C_LeeSeshadri_4Region_Welfare.csv'), 'WriteRowNames', true);
     end
     if exist('T_Fert1', 'var')
-        writetable(T_Fert1, fullfile(OutputDir, 'Table7_4Region_Endogenous_TFR_DiffFertility.csv'), 'WriteRowNames', true);
+        writetable(T_Fert1, fullfile(OutputDir, 'Table7_4Region_Fertility_Bargaining_TFR.csv'), 'WriteRowNames', true);
         writetable(T_Fert2, fullfile(OutputDir, 'Table8_4Region_Fertility_Struggling_NZSuperTax.csv'), 'WriteRowNames', true);
-        writetable(T_Fert1, fullfile(OutputDir, 'Table_Fert1_4Region_TFR_DiffFertility.csv'), 'WriteRowNames', true);
-        writetable(T_Fert2, fullfile(OutputDir, 'Table_Fert2_4Region_Hardship_NZSuper.csv'), 'WriteRowNames', true);
     end
     if exist('T_CohortWelfare', 'var')
         writetable(T_CohortWelfare, fullfile(OutputDir, 'Table_Trans1_Daruich_Cohort_Welfare_4Region.csv'));
     end
     if exist('T_PopShares', 'var')
         writetable(T_PopShares, fullfile(OutputDir, 'Table9_4Region_Dynamic_Population_Shares.csv'));
-        writetable(T_PopShares, fullfile(OutputDir, 'Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv'));
     end
     if exist('Emig_path', 'var') && exist('Years_grid', 'var')
         emig_reg_cols = cellfun(@(r) ['Emig_', r, '_Pct'], Regions, 'UniformOutput', false);
@@ -450,7 +397,6 @@ if Export_Tables_Figures
         T_BrainDrain  = array2table([Years_grid, Emig_path, Nat_Emig_path, Cohesion_St], ...
             'VariableNames', [{'Year'}, emig_reg_cols, {nat_emig_col, 'Social_Cohesion_Index_St'}]);
         writetable(T_BrainDrain, fullfile(OutputDir, 'Table10_4Region_Abroad_BrainDrain_Cohesion.csv'));
-        writetable(T_BrainDrain, fullfile(OutputDir, 'Table_Trans3_BrainDrain_Cohesion_4Region.csv'));
     end
     old_warn = warning('query', 'all');
     warning('off', 'all');

@@ -10,7 +10,7 @@ if nargin < 3 || isempty(Params), Params = struct(); end
 if nargin >= 2 && ~isempty(AnchorTag) && ~isfield(Params, 'Profile_Name') && ~isfield(Params, 'Calibration_Anchor')
     Params.Calibration_Anchor = AnchorTag;
 end
-if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'DataSpec')
+if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 if nargin < 2 || isempty(AnchorTag)
@@ -139,10 +139,14 @@ roi_vec       = [cum60_b(1) / max(0.1, jcurve_tot_b), cum60_b(2) / max(0.1, jcur
 y_sub_pk    = y_all(y_all >= 0 & y_all <= 15.0);
 yr_debt_pk  = y_sub_pk(idx_pk);
 
+d0_lp       = Params.Debt0_PctGDP;
+d60_lp      = Params.Debt60_Delta_PctGDP;
+dcurv_lp    = Params.Debt_Curvature;
+dcurv_lp_m1 = round((dcurv_lp - 1.0) * 1e6) / 1e6;
 m_post_pk   = (y_all >= yr_debt_pk) & (y_all <= 30.0);
-yr_cross_42 = interp1(debt_s2(m_post_pk), y_all(m_post_pk), 42.0, 'linear');
+yr_cross_42 = interp1(debt_s2(m_post_pk), y_all(m_post_pk), d0_lp, 'linear');
 m_post_c    = (y_all >= 15.0) & (y_all <= 30.0);
-yr_cross_c  = interp1(debt_s3(m_post_c),  y_all(m_post_c),  42.0, 'linear');
+yr_cross_c  = interp1(debt_s3(m_post_c),  y_all(m_post_c),  d0_lp, 'linear');
 
 m_15_60     = y_all >= 15.0;
 t_c_hit60   = interp1(w3(m_15_60), y_all(m_15_60), w_s1_60, 'pchip');
@@ -213,9 +217,9 @@ plot(ax1, y_all, u1, '--', 'Color', c_cash, 'LineWidth', 2.2, ...
 plot(ax1, y_all(m_ge15), u3(m_ge15), ':', 'Color', c_s3, 'LineWidth', 2.1, ...
     'DisplayName', sprintf('Plan A Early-Launch Transitional Bridge (-%.2fB Tail + %.1fB PAYE Deferral, Cleared by Yr 20.8)', tail15_b, bridge_c_b));
 
-% Apples-to-Apples Status Quo LTFM Annual Incremental Deficit Flow (-dDebt/dt):
+% Apples-to-Apples Status Quo Fiscal_Baseline Annual Incremental Deficit Flow (-dDebt/dt):
 s60_lp          = max(0.0, y_all) / 60.0;
-ltfm_ann_def_ce = -(143.0 * (1.45 / 60.0) * (s60_lp .^ 0.45)) * ((GDP_Sel_BNZD / 100.0) / NZD_Per_CE);
+ltfm_ann_def_ce = -(d60_lp * (dcurv_lp / 60.0) * (s60_lp .^ dcurv_lp_m1)) * ((GDP_Sel_BNZD / 100.0) / NZD_Per_CE);
 ltfm_ann_def_ce(~m_pos) = 0.0;
 plot(ax1, y_pos, ltfm_ann_def_ce(m_pos), ':', 'Color', c_ss0, 'LineWidth', 2.3, ...
     'DisplayName', sprintf('Status Quo LTFM Annual Incremental Deficit (-dDebt/dt: %.1fB/yr @ Yr 30 -> %.1fB/yr @ Yr 60)', -4.57*NZD_Per_CE, -6.24*NZD_Per_CE));
@@ -264,7 +268,7 @@ d15_s2 = interp1(y_all, debt_s2, 15.0);
 d20_s2 = interp1(y_all, debt_s2, 20.0);
 d25_s1 = interp1(y_all, debt_s1, 25.0);
 
-yline(ax2, 42.0, 'k:', 'LineWidth', 1.4, 'DisplayName', 'Initial Core Crown Debt Anchor (42.0% of GDP at Year 0)');
+yline(ax2, d0_lp, 'k:', 'LineWidth', 1.4, 'DisplayName', sprintf('Initial Core Crown Debt Anchor (%.1f%% of GDP at Year 0)', d0_lp));
 plot(ax2, y_all, debt_ss0, '--', 'Color', c_ss0, 'LineWidth', 2.4, ...
     'DisplayName', 'Status Quo Baseline (SS0 LTFM Sinkhole: Debt Explodes to 61.2% @ Yr 15, 71.1% @ Yr 20, 185.0% @ Yr 60)');
 plot(ax2, y_all, debt_s3,  '-',  'Color', c_s3,  'LineWidth', 2.6, ...
@@ -274,7 +278,7 @@ plot(ax2, y_all, debt_s2,  '-',  'Color', c_s2,  'LineWidth', 2.8, ...
 plot(ax2, y_all, debt_s1,  '--', 'Color', c_s1,  'LineWidth', 2.3, ...
     'DisplayName', sprintf('Plan C (Conservative Yr 25 Launch): Debt Peaks @ Yr %.0f (%.1f%%), <42%% @ Yr %.1f, %.1f%% @ Yr 25 -> 22.0%% @ Yr 60', yr_debt_pk, debt_pk_val, yr_cross_42, d25_s1));
 
-pts_D = [yr_debt_pk, debt_pk_val; 15.0, d15_s2; yr_cross_42, 42.0; 20.0, d20_s2; 25.0, d25_s1];
+pts_D = [yr_debt_pk, debt_pk_val; 15.0, d15_s2; yr_cross_42, d0_lp; 20.0, d20_s2; 25.0, d25_s1];
 cols_D = [0 0 0; c_s3; c_s2; c_s2; c_s1];
 for k_sc = 1:5
     plot(ax2, pts_D(k_sc,1), pts_D(k_sc,2), 'o', 'MarkerSize', 7.8, 'MarkerFaceColor', cols_D(k_sc,:), 'MarkerEdgeColor', 'k', 'HandleVisibility', 'off');

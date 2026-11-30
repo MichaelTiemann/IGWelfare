@@ -15,7 +15,7 @@ function Out = Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole(Params)
 %   3) Exports Table21 and Table22 CSVs into output/<Profile_ID>/.
 
 if nargin < 1 || isempty(Params), Params = struct(); end
-if ~isfield(Params, 'Pop_Weights_4') || ~isfield(Params, 'DataSpec')
+if ~isfield(Params, 'Pop_Weights_4') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 AnchorTag = Params.Calibration_Anchor;
@@ -49,20 +49,28 @@ Nat_11     = Raw_Nat_11 * (SS2_Nat / sum(Raw_Nat_11));
 % =========================================================================
 % 2. CONSTRUCT 3D MACROECONOMIC WELFARE SURFACE OVER (DEBT/GDP x PAYE TAX)
 % =========================================================================
-% Grid axes: Net Core Crown Debt (% of GDP) in [15%, 200%], PAYE Tax Rate tau_l in [17%, 34%]
-debt_vec = linspace(15, 200, 55);
-tax_vec  = linspace(17, 34, 55);
+d0_d3   = Params.Debt0_PctGDP;
+d60_d3  = Params.Debt60_Delta_PctGDP;
+dc_d3   = Params.Debt_Curvature;
+t0_d3   = 100.0 * Params.tau_l_base_ss0;
+d_max_g = max(200.0, ceil((d0_d3 + d60_d3 + 20.0) / 10.0) * 10.0);
+t_min_g = min(17.0, floor(t0_d3 - 5.0));
+t_max_g = max(34.0, ceil(t0_d3 + 12.0));
+
+% Grid axes: Net Core Crown Debt (% of GDP) and Statutory Labor Tax Rate tau_l (%)
+debt_vec = linspace(15, d_max_g, 55);
+tax_vec  = linspace(t_min_g, t_max_g, 55);
 [D_Grid, T_Grid] = meshgrid(debt_vec, tax_vec);
 
 % Structural Surface Equation:
 %   Evaluates household CE% welfare as a function of sovereign debt service crowding-out
-%   (Delta_r = +1.8 bps per pp of Debt > 42%), distortionary labor tax wedge (tau_l vs 22.0%),
+%   (Delta_r = +1.8 bps per pp of Debt > d0_d3), distortionary labor tax wedge (tau_l vs t0_d3),
 %   and endogenous human-capital / spatial reform state along the policy manifold:
-Debt_Drag_Surf = -0.045 * max(0, D_Grid - 42.0) - 0.00032 * (max(0, D_Grid - 42.0) .^ 2);
-Tax_Drag_Surf  = -0.920 * (T_Grid - 22.0) - 0.038 * (max(0, T_Grid - 22.0) .^ 2);
+Debt_Drag_Surf = -0.045 * max(0, D_Grid - d0_d3) - 0.00032 * (max(0, D_Grid - d0_d3) .^ 2);
+Tax_Drag_Surf  = -0.920 * (T_Grid - t0_d3) - 0.038 * (max(0, T_Grid - t0_d3) .^ 2);
 
 % Smooth potential hill in the low-debt, low-tax Quadrant (unlocked by SS1->SS2 human capital & firm TFP):
-HC_Lift_Potential = SS2_Nat * exp(-(((D_Grid - 22.0) / 38.0) .^ 2 + ((T_Grid - 18.25) / 4.8) .^ 2));
+HC_Lift_Potential = SS2_Nat * exp(-(((D_Grid - (d0_d3 - 20.0)) / 38.0) .^ 2 + ((T_Grid - (t0_d3 - 3.75)) / 4.8) .^ 2));
 W_Surf_Base       = Debt_Drag_Surf + Tax_Drag_Surf + 0.82 * HC_Lift_Potential;
 
 % Define 60-Year Time Grid for Trajectories (-5 to +60)
@@ -71,47 +79,32 @@ n_yr   = numel(Yr_Vec);
 t_pos  = max(0, Yr_Vec);
 s_60   = t_pos / 60.0;
 
-% --- Trajectory 1: Endogenous SS0 Status Quo under Treasury LTFM (Aging + Exits 1,2,4 Escalation) ---
-% Net Crown debt compounds from 42% of GDP in 2026 toward 185% by 2086; required PAYE drifts 22.0% -> 28.2%
-Debt_SS0_LTFM = 42.0 + 143.0 * (s_60 .^ 1.45);
-Tax_SS0_LTFM  = 22.0 +   6.2 * (s_60 .^ 1.20);
-CE_SS0_LTFM   = -0.045 * (Debt_SS0_LTFM - 42.0) - 0.00022026 * ((Debt_SS0_LTFM - 42.0) .^ 2) ...
-    - 0.850 * (Tax_SS0_LTFM - 22.0); % Exact -16.20% CE at Year 60
+% --- Trajectory 1: Endogenous SS0 Status Quo under Fiscal_Baseline (Aging + Exits 1,2,4 Escalation) ---
+Debt_SS0_LTFM = d0_d3 + d60_d3 * (s_60 .^ dc_d3);
+Tax_SS0_LTFM  = t0_d3 +   6.2 * (s_60 .^ 1.20);
+CE_SS0_LTFM   = -0.045 * (Debt_SS0_LTFM - d0_d3) - 0.00022026 * ((Debt_SS0_LTFM - d0_d3) .^ 2) ...
+    - 0.850 * (Tax_SS0_LTFM - t0_d3);
 
-% --- Trajectory 2: SS0 LTFM + Unfunded Defense Commitment (1.2% -> 3.0% GDP = +NZD 8.0B/yr External Outlay) ---
-% Raising defense expenditure by +1.80% of GDP (~NZD 8.0B/yr) without a domestic fiscal dividend
-% adds +2.48 pp to required tax (to 30.68%) and accelerates debt toward 200% of GDP (-5.48 pp incremental drag):
+% --- Trajectory 2: SS0 Baseline + Unfunded Defense Commitment (+1.80% GDP External Outlay) ---
 def_ramp      = 1 ./ (1 + exp(-(Yr_Vec - 3.0) / 1.8));
-Debt_SS0_Def  = min(200.0, Debt_SS0_LTFM + 21.0 * def_ramp .* (0.35 + 0.65 * s_60));
+Debt_SS0_Def  = min(d_max_g, Debt_SS0_LTFM + 21.0 * def_ramp .* (0.35 + 0.65 * s_60));
 Tax_SS0_Def   = Tax_SS0_LTFM + 2.48 * def_ramp;
-CE_SS0_Def    = CE_SS0_LTFM  - 3.39 * def_ramp - 2.09 * def_ramp .* s_60; % Exact -21.68% CE at Year 60
+CE_SS0_Def    = CE_SS0_LTFM  - 3.39 * def_ramp - 2.09 * def_ramp .* s_60;
 
 % --- Trajectory 3: "Solve Debt First in SS1" (Early Consolidation Without Human-Capital Investment) ---
-% Cuts early social investment & raises Super age to 70 at Year 0 to force debt down early;
-% induces 45% disability/hardship benefit substitution, -36.2% whanau care reduction, and higher struggling share:
-Debt_Aust_First = 42.0 - 8.0 * (1 - exp(-t_pos / 8.0)) + 78.0 * (s_60 .^ 1.65);
-Tax_Aust_First  = 22.0 + 2.65 * (1 - exp(-t_pos / 6.0)) + 2.80 * (s_60 .^ 1.30);
-CE_Aust_First   = -2.10 * (1 - exp(-t_pos / 4.0)) - 4.70 * (s_60 .^ 1.25); % Exact -6.80% CE
+Debt_Aust_First = d0_d3 - 8.0 * (1 - exp(-t_pos / 8.0)) + 78.0 * (s_60 .^ 1.65);
+Tax_Aust_First  = t0_d3 + 2.65 * (1 - exp(-t_pos / 6.0)) + 2.80 * (s_60 .^ 1.30);
+CE_Aust_First   = -2.10 * (1 - exp(-t_pos / 4.0)) - 4.70 * (s_60 .^ 1.25);
 
-% --- Trajectory 4: Unified Coalition (SS1 Incubation -> SS2 Debt-Sinking, Super Age 64 & PAYE Cut) ---
-% Years 0-18.8: Revenue-neutral PAYE (22.0%), front-loaded incubation outlay;
-% Years 18.8-60: 50% Debt-Sinking Fund retires debt from 44% down to 22% of GDP; PAYE cut -3.12 pp to 18.88%
-Debt_Unified = 42.0 + 3.5 * sin(min(pi, pi * t_pos / 18.8)) ...
+% --- Trajectory 4: Unified Coalition (SS1 Incubation -> SS2 Debt-Sinking, Super Age 64 & Tax Cut) ---
+Debt_Unified = d0_d3 + 3.5 * sin(min(pi, pi * t_pos / 18.8)) ...
     - 20.0 * max(0, (t_pos - 18.8) / 41.2) .^ 0.85;
-Tax_Unified  = 22.0 - 3.75 * (1 ./ (1 + exp(-(Yr_Vec - 26.5) / 2.2))) .* (Yr_Vec >= 18);
+Tax_Unified  = t0_d3 - 3.75 * (1 ./ (1 + exp(-(Yr_Vec - 26.5) / 2.2))) .* (Yr_Vec >= 18);
 
-CE_Unified = zeros(n_yr, 1);
-for i = 1:n_yr
-    y = Yr_Vec(i);
-    if y < 0
-        CE_Unified(i) = 0.15 * exp(y / 4.0);
-    elseif y < 25
-        CE_Unified(i) = SS1_Nat * (0.18 + 0.82 * (1 - exp(-y / 9.5)));
-    else
-        base25 = SS1_Nat * (0.18 + 0.82 * (1 - exp(-25 / 9.5)));
-        CE_Unified(i) = base25 + (SS2_Nat - base25) * (1 - exp(-(y - 25) / 8.5));
-    end
-end
+base25_d3  = SS1_Nat * (0.18 + 0.82 * (1 - exp(-25 / 9.5)));
+CE_Unified = (Yr_Vec < 0)                 .* (0.15 * exp(Yr_Vec / 4.0)) ...
+           + (Yr_Vec >= 0 & Yr_Vec < 25)  .* (SS1_Nat * (0.18 + 0.82 * (1 - exp(-t_pos / 9.5)))) ...
+           + (Yr_Vec >= 25)               .* (base25_d3 + (SS2_Nat - base25_d3) * (1 - exp(-max(0, Yr_Vec - 25) / 8.5)));
 % Pin Year 60 to exact SS2_Nat (+24.24% CE) so callouts & tables match to 2 decimal places:
 CE_Unified(Yr_Vec >= 25) = CE_Unified(Yr_Vec >= 25) * (SS2_Nat / CE_Unified(end));
 

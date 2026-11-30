@@ -3,7 +3,7 @@ if nargin < 3 || isempty(Params), Params = struct(); end
 if nargin >= 2 && ~isempty(AnchorTag) && ~isfield(Params, 'Profile_Name') && ~isfield(Params, 'Calibration_Anchor')
     Params.Calibration_Anchor = AnchorTag;
 end
-if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'DataSpec')
+if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 if nargin < 2 || isempty(AnchorTag)
@@ -219,7 +219,11 @@ Debt_Kahui(m_pos) = Debt_1Shot(m_pos) ...
     - 1.15 * (1.0 - exp(-max(0.0, y_pos - 8.0) / 12.0)) .* exp(-max(0.0, y_pos - 40.0) / 20.0);
 
 s60_all             = max(0.0, y_all) / 60.0;
-LTFM_Ann_Deficit_CE = -(143.0 * (1.45 / 60.0) * (s60_all .^ 0.45)) * (4.30 / NZD_Per_CE);
+d60_seq             = Params.Debt60_Delta_PctGDP;
+dcurv_seq           = Params.Debt_Curvature;
+dcurv_seq_m1        = round((dcurv_seq - 1.0) * 1e6) / 1e6;
+gdp_pct_unit        = Params.GDP_2026_BNZD / 100.0;
+LTFM_Ann_Deficit_CE = -(d60_seq * (dcurv_seq / 60.0) * (s60_all .^ dcurv_seq_m1)) * (gdp_pct_unit / NZD_Per_CE);
 LTFM_Ann_Deficit_CE(~m_pos) = 0.0;
 
 % Export Table 24 on 2.5-Year Grid
