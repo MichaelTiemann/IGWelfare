@@ -1,5 +1,5 @@
 %% PLOT_CHILDFISCAL_SSANKEY.M
-% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
+% 6-Gate (28-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
 % Units: Cohort-Weighted Annual Profile-Currency Thousands (k<Currency_ISO>/yr per child born in cohort)
 %        + Explicit Population Share (% pop) on Gates 1-4 & Explicit 4-Lane Waring / Landlord Split:
 %   - Gate 1 (J = 1, Birth, Age 0 — 4 Nodes: 1..4):
@@ -157,7 +157,7 @@ for r_loop = 1:length(Target_Regions)
         raw_lf = strrep(fileread(fiscal_csv_fname), sprintf('\r\n'), sprintf('\n'));
         fid_lf = fopen(fiscal_csv_fname, 'wb'); fwrite(fid_lf, raw_lf, 'char'); fclose(fid_lf);
     end
-    fprintf('  -> Exported %d-Phase 6-Gate (29-Node) Fiscal CSV to: %s\n', N_phases, fiscal_csv_fname);
+    fprintf('  -> Exported %d-Phase 6-Gate (28-Node) Fiscal CSV to: %s\n', N_phases, fiscal_csv_fname);
 
     if has_ssankey && ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
         fig_Merged = figure('Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
@@ -277,7 +277,7 @@ else
     montessori_bank = +0.05;
 end
 
-% 6-Gate (29-Node) Accumulators (Cohort-Weighted k<Currency_ISO>/yr per birth + Exact Population Shares):
+% 6-Gate (28-Node) Accumulators (Cohort-Weighted k<Currency_ISO>/yr per birth + Exact Population Shares):
 %   Gate 1 (J = 1 Birth, 4 nodes -> Nodes 1..4):
 %     [1: Acute Hardship Tier 3 Support (DEP-17 9+, Deep Crimson);
 %      2: Residual AHC Paper Support & Waring Whanau Buffer (AS Landlord Capture + Unpaid Care, Burnt Rust);

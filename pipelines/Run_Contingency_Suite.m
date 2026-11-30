@@ -19,7 +19,6 @@ ContingencyOut   = Compute_Assembly_Clearinghouse_Ledger(Params, struct('Verbose
 ShockFrontierOut = Compute_Contract_Shock_Sensitivity_Ledger(Params, struct('Verbose', true));
 
 writetable(ContingencyOut.ClearinghouseTable,       fullfile(OutputDir, sprintf('Table_Doc1F_Assembly_Clearinghouse_%s.csv', AnchorTag)));
-writetable(ContingencyOut.CoreShadingTable,         fullfile(OutputDir, sprintf('Table_Doc1F_Clearinghouse_Core_Incentives_%s.csv', AnchorTag)));
 writetable(ContingencyOut.StressTestTable,          fullfile(OutputDir, sprintf('Table_Doc1F_Contingency_5Risk_StressTest_%s.csv', AnchorTag)));
 writetable(ShockFrontierOut.ContractSecurityTable,  fullfile(OutputDir, sprintf('Table_Doc1F_Contract_BreakingPoints_%s.csv', AnchorTag)));
 writetable(ShockFrontierOut.ShockFrontierTable,     fullfile(OutputDir, sprintf('Table_Doc1F_SOE_Shock_Frontiers_%s.csv', AnchorTag)));
