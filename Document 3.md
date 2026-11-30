@@ -106,7 +106,7 @@ $$
 
 ### 2.4 The 2024–2026 Policy Mirage Stress-Test: Negative Additionality Wedges, Asymmetric Reform Mirrors, and Why the 4-Year `OBEGALx` Window Hides a -NZD 294.7B Sinkhole
 
-To test our 4-coalition framework against concrete fiscal decisions enacted between 2024 and 2026, `Plot_LTFM_Coalition_Shock_Mirage.m` and the standalone interactive browser workbench ([`igwelfare_policy_mirage_explorer.html`](igwelfare_policy_mirage_explorer.html)) evaluate 18 statutory policy commitments (`C01`–`C18` in `commitment_catalog.csv`) over the New Zealand Treasury's 2023–2065 Long-Term Fiscal Statement horizon.
+To test our 4-coalition framework against concrete fiscal decisions enacted between 2024 and 2026, `Plot_LTFM_Coalition_Shock_Mirage.m` and the standalone interactive browser workbench ([`docs/igwelfare_policy_mirage_explorer.html`](docs/igwelfare_policy_mirage_explorer.html)) evaluate 18 statutory policy commitments (`C01`–`C18` in `commitment_catalog.csv`) over the New Zealand Treasury's 2023–2065 Long-Term Fiscal Statement horizon.
 
 ![Shock-by-Shock Degradation Multipliers and Combined GE Sinkhole](output/NZ_Dunedin1972/Fig_Doc3_Coalition_ShockByShock_Mirage_Multiplier_Dunedin_22.png)
 

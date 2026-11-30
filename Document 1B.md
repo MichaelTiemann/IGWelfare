@@ -31,7 +31,7 @@ Every strategic claim, welfare percentage, fertility shift, migration flow, weal
   * *Empirical & Literature Anchor:* New Zealand Treasury (*He Tirohanga Mokopuna: The Treasury's Combined Statement on the Long-term Fiscal Position*, Sept 2025); New Zealand Treasury *Analytical Note 26/01* (*Long-term Fiscal Model: 2025 Update*, Feb/March 2026, Table 2, downgrading long-run annual labour productivity growth from 1.0% to 0.9%/yr); and New Zealand Treasury *Working Paper 26/01* (March 2026, OLG general-equilibrium simulations of demographic ageing). Modeled in `Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` (`Table 21`).
 * **Preventative vs. Reactive Infrastructure Stewardship (The 2026 Moa Point Lesson & The 2050 50/50 Protocol — Doc 1A Part I.3 & Part V.1):**
   * *Document 1A Claim:* Underfunding preventative social and physical infrastructure forces ballooning reactive remediation costs—mirrored physically in the February 2026 Moa Point wastewater failure—whereas locking 50% of post-breakeven fiscal surpluses (*SS1* Foundation & Incubation → *SS2* 2050 Solvency & Dividend Harvest) into the **Sovereign Debt Reduction Sinking Fund** ($`\Omega_{\mathrm{debt}}`$) and 50% into the **Public Infrastructure Reinvestment Pool** ($`\Omega_{\mathrm{infra}}`$, at multiplier $`\mu_{\mathrm{infra}} = 1.65`$) retires **NZD 17.50B–17.82B (*SS1*) to NZD 21.85B (*SS2*)** of sovereign debt per cohort wave and mobilizes **NZD 11.52B–12.16B (*SS1*) to NZD 14.90B (*SS2*)** per wave for core public infrastructure.
-  * *Code & Empirical Anchor:* Computed in `Plot_ChildFiscal_SSankey.m` (`FiscalLedger.Protocol_2050_Summary`) and `Plot_ActuarialContinuationValuation.m` (`Table16_Actuarial_Continuation_Audit_Dunedin_22.csv`). Physical infrastructure benchmarked to the *Independent Crown Review into the Moa Point Wastewater Treatment Plant Failure* (Jaduram et al., Sept 2026) and New Zealand Infrastructure Commission / *Te Waihanga* (*Rautaki Hanganga o Aotearoa — New Zealand Infrastructure Strategy 2022–2052* and *National Infrastructure Plan*, 2025/2026).
+  * *Code & Empirical Anchor:* Computed in `Plot_ChildFiscal_SSankey.m` (`FiscalLedger.Protocol_2050_Summary`), `Compute_Actuarial_Ledger.m`, and `Plot_ActuarialContinuationValuation.m` (`Fig_Actuarial_2Panel_National_Dunedin_22.png`). Physical infrastructure benchmarked to the *Independent Crown Review into the Moa Point Wastewater Treatment Plant Failure* (Jaduram et al., Sept 2026) and New Zealand Infrastructure Commission / *Te Waihanga* (*Rautaki Hanganga o Aotearoa — New Zealand Infrastructure Strategy 2022–2052* and *National Infrastructure Plan*, 2025/2026).
 
 * **1-to-1 Master Mapping Across the Five Methodological Pillars ($`SS0 \to SS1 \to SS2`$):**
 
@@ -159,7 +159,7 @@ Putting this all together, we construct Gates 1-3 with the following constraints
   * *Code & Math Mapping:* In `ReturnFn_SpatialHH.m`, parents during active child-rearing windows $`j \in \mathcal{J}_{c,1} \cup \mathcal{J}_{c,2}`$ cannot borrow against the child's future adult human capital $`h'_1`$ ($`a' \ge 0`$ on `a_grid_assets`). When regional house prices *Q_k* (`Params.Q_reg`: Rural = `1.05`, Small = `1.40`, Large = `2.05`, Auckland = `3.10`) inflate user costs $`rr_k, rh_k`$ or mandatory transport subsistence $`\bar{e}_k`$ (`Params.ebar_energy`: Rural = `0.048`, Small = `0.036`, Large = `0.022`, Auckland = `0.016`) binds, optimal private enrichment investment $`d_3 = i_c \in [0, 0.50]`$ hits `d_grid_ic(1) = 0` alongside asset/income hardship (**24.00%** of the national cohort in Baseline `SS0`, falling to **5.67%** in `SS1` and **2.06%** in `SS2`).
 
 * **Gate 1 — Two-Stage CES Skill Technology ($`\theta_c`$ Experience Asset, Ages 0–5 vs. Ages 6–17):**
-  * *Code & Math Mapping:* Implemented in `ChildCES_aprimeFn.m` and `HumanCapital_Lifecycle_aprimeFn.m` with `vfoptions.experienceasset = 1` over the 9-point grid `a_grid_thetac`:
+  * *Code & Math Mapping:* Implemented in `HumanCapital_Lifecycle_aprimeFn.m` with `vfoptions.experienceasset = 1` over the 9-point grid `a_grid_thetac`:
 
 * **Gate 2 (Sankey Gate 3, $`J = 5`$, Ages 12–14) — Cultural & Pedagogical Synthesis: Montessori *Erdkinder* Meets *Tuakana–Teina* and the Graeme Dingle Foundation:**
   * *Why Early-Childhood Gains Can Erode at Ages 12–14:* When a parent experiences an unbuffered unemployment or severe low-income shock (`is_unemp_stress = (iz == 1) || (n_z1 >= 5 && iz == 2 && is_hardship)`), adolescent skill formation suffers a structural erosion penalty $`\Delta \ln(h_{\mathrm{mean}}) = -0.22`$.
@@ -596,7 +596,7 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 ### 
 ### 4.3 Table 3 & Table 3B: Kiyotaki et al. (2024) Housing Tenure Cleavage & Steady-State Summary
 
-*Source Files:* [`Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv`](output/NZ_Dunedin1972/Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv), [`Table3B_4Region_Abroad_SteadyState_Summary.csv`](output/NZ_Dunedin1972/Table3B_4Region_Abroad_SteadyState_Summary.csv), and 60-year transition path [`Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv`](output/NZ_Dunedin1972/Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv) / [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) *(Figure: `Fig2_Kiyotaki_Housing_Estates_4Region.png`)*
+*Source Files:* [`Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv`](output/NZ_Dunedin1972/Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv), [`Table3B_4Region_Abroad_SteadyState_Summary.csv`](output/NZ_Dunedin1972/Table3B_4Region_Abroad_SteadyState_Summary.csv), and 60-year transition path [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (`TransOut.T_PopShares`; *Figure: `Fig2_Kiyotaki_Housing_Estates_4Region.png`*)
 
 <img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Housing Prices, Homeownership, and Estate Flows" width="92%" style="display: block; width: 92%; margin: 1.0rem auto; break-inside: avoid; page-break-inside: avoid;" />
 
@@ -715,7 +715,7 @@ Across the bottom 90% of households (`Tiers 1–5`), net welfare gains are uncon
 
 ### 4.6 Tables 9 & 10: Dynamic Regional Population Shares & Three-Wave Brain-Drain Closure (60-Year Path)
 
-*Source Files:* [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (dual-aliased as [`Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv`](output/NZ_Dunedin1972/Table_Trans2_Kiyotaki_Housing_PopShares_4Region.csv) matching `Fig2_Kiyotaki_Housing_Estates_4Region.png`) and [`Table10_4Region_Abroad_BrainDrain_Cohesion.csv`](output/NZ_Dunedin1972/Table10_4Region_Abroad_BrainDrain_Cohesion.csv) (dual-aliased as [`Table_Trans3_BrainDrain_Cohesion_4Region.csv`](output/NZ_Dunedin1972/Table_Trans3_BrainDrain_Cohesion_4Region.csv) matching `Fig3_BrainDrain_Cohesion_4Region.png`; generated by `Solve_IGW_Transition_Path.m` and `Run_IGW_Spatial_Suite.m`)
+*Source Files:* [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (`TransOut.T_PopShares`, matching `Fig2_Kiyotaki_Housing_Estates_4Region.png`) and [`Table10_4Region_Abroad_BrainDrain_Cohesion.csv`](output/NZ_Dunedin1972/Table10_4Region_Abroad_BrainDrain_Cohesion.csv) (`TransOut.T_BrainDrain_Path`, matching `Fig3_BrainDrain_Cohesion_4Region.png`; generated by `Solve_IGW_Transition_Path.m` and `Run_IGW_Spatial_Suite.m`)
 
 <img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 1rem 1.5rem; break-inside: avoid; page-break-inside: avoid;" />
 
@@ -824,7 +824,7 @@ where:
 
 ---
 
-### 5.4 Year 5 Parliamentary Audit (*t* = 1) & Milestones Through Year 60 (`Table16_Actuarial_Continuation_Audit_Dunedin_22.csv`)
+### 5.4 Year 5 Parliamentary Audit (*t* = 1) & Milestones Through Year 60 (`Compute_Actuarial_Ledger.m` & `Plot_ActuarialContinuationValuation.m`)
 
 *Source Script:* `Plot_ActuarialContinuationValuation.m` *(Companion 2-Panel National Figure shown in Section 5.2 above; regional sibling plots exported as `Fig_Actuarial_2Panel_<Region>_<Anchor>.png`)*
 
@@ -1019,7 +1019,7 @@ V_{F,k}(a_f, z_f) = \max_{a'_f \in [0, R_k(z_f; \Delta t) a_f]} \left\{ \ln\bigl
 R_k(z_f; \Delta t) = (1 - \tau_a)\Delta t + (1 - \tau_k) \left\{ r + \max\left(0,  \alpha_k \left(\frac{1 - \alpha_k}{w_k}\right)^{\frac{1-\alpha_k}{\alpha_k}} z_f - \bigl(r + \delta_k(\Delta t)\bigr)\right) \lambda_{\mathrm{col}} \right\}
 ```
 
-* **4. Two-Stage Childhood CES Skill Law of Motion & Adult Ben-Porath Dynamics (`ChildCES_aprimeFn.m` / `HumanCapital_Lifecycle_aprimeFn.m`):** With step weight $`\omega_s = 1 / n_s`$ across Stage 1 ($`\mathcal{J}_{c,1}, \varphi_1 = 0.35`$) and Stage 2 ($`\mathcal{J}_{c,2}, \varphi_2 = -0.95`$):
+* **4. Two-Stage Childhood CES Skill Law of Motion & Adult Ben-Porath Dynamics (`HumanCapital_Lifecycle_aprimeFn.m`):** With step weight $`\omega_s = 1 / n_s`$ across Stage 1 ($`\mathcal{J}_{c,1}, \varphi_1 = 0.35`$) and Stage 2 ($`\mathcal{J}_{c,2}, \varphi_2 = -0.95`$):
 
 ```math
 \theta_{\mathrm{step}}(\theta_c, i_c, G_{\mathrm{ECE},s}, \varphi_s) = \left[ \gamma_{s,\mathrm{self}} \theta_c^{\varphi_s} + \gamma_{s,\mathrm{inv}} (i_c + G_{\mathrm{ECE},s} + \bar{g}_{\mathrm{ECE}})^{\varphi_s} + \gamma_{s,\mathrm{par}} \bar{h}_p^{\varphi_s} \right]^{1/\varphi_s}
