@@ -19,20 +19,16 @@
 %       Exit 3 Foregone Tax + Emigrated Abroad Lost Tax at Top (BEYOND), with Net-Zero Breakeven & 50/50 Split.
 
 %% 0. OPTIONAL DEPENDENCY CHECK (MATLAB FILE EXCHANGE 'SSankey')
-if exist('SSankey', 'file') == 0 && exist('SSankey', 'class') == 0
-    if exist('IGW_Log', 'file') ~= 0
-        IGW_Log('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    else
-        warning('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    end
-    return;
+has_ssankey = (exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0);
+if ~has_ssankey
+    IGW_Log('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey not found; exporting Table 14 CSVs headlessly without figure rendering.');
 end
 
 %% 1. CONFIGURATION SWITCHES (DATASPEC-DRIVEN & N-PHASE COMPATIBLE)
-if exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
-    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
-elseif exist('Profile_Name', 'var') && ~isempty(Profile_Name)
+if exist('Profile_Name', 'var') && ~isempty(Profile_Name)
     DS_sk = Load_Empirical_Profile(Profile_Name);
+elseif exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
+    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
 elseif exist('Calibration_Anchor', 'var') && ~isempty(Calibration_Anchor)
     DS_sk = Load_Empirical_Profile(Calibration_Anchor);
 else
@@ -40,7 +36,7 @@ else
 end
 
 dom_regs_sk = reshape(DS_sk.Regions(~strcmpi(DS_sk.Regions, 'Abroad')), 1, []);
-if ~exist('Target_Regions', 'var') || isempty(Target_Regions)
+if ~exist('Target_Regions', 'var') || isempty(Target_Regions) || ~all(ismember(dom_regs_sk, Target_Regions))
     Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
 else
     if ischar(Target_Regions) || isstring(Target_Regions), Target_Regions = cellstr(Target_Regions); end
@@ -58,9 +54,7 @@ SP_sk              = Resolve_Sankey_Priors(DS_sk);
 if ~exist('Merge_Orientation', 'var') || isempty(Merge_Orientation)
     Merge_Orientation = 'Vertical'; % 'Vertical' (Stacked Top/Bottom for A3) or 'Horizontal'
 end
-if ~exist('NZD_Base_Scale', 'var') || isempty(NZD_Base_Scale)
-    NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % 1.0 model unit in base k-currency/yr
-end
+NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % Always match active profile currency scale
 kcurr_yr_lbl = sprintf('k%s/yr', DS_sk.Monetary.Currency_ISO);
 if ~exist('Interactive_Hover_Mode', 'var') || isempty(Interactive_Hover_Mode)
     Interactive_Hover_Mode = true; % TRUE = keep live vector SSankey figure open for mouse-hover narratives
@@ -101,29 +95,31 @@ for r_loop = 1:length(Target_Regions)
 
     for p = 1:N_phases
         p_code = Phases(p).Code;
-        figP   = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
-            'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
-        axP    = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        axP = []; figP = [];
+        if has_ssankey
+            figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
+                'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
+            axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        end
 
         [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
             Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
             n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
             Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
-        drawnow;
 
-        % 1. Capture high-res raster image BEFORE attaching interactive hover UI
-        Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
-
-        % 2. If Interactive_Hover_Mode is enabled, wire up hover callbacks & keep figure open!
-        if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
-            fiscalNarrativeMap = getFiscalRibbonNarratives(p_code, DS_sk.Profile_ID);
-            hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
-            attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt);
-            html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFiscal_%s_%s.html', p_code, Target_Region));
-            exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt, html_fname);
-            if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
-        else
-            close(figP);
+        if has_ssankey
+            drawnow;
+            Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
+            if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
+                fiscalNarrativeMap = getFiscalRibbonNarratives(p_code, DS_sk.Profile_ID);
+                hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
+                attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt);
+                html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFiscal_%s_%s.html', p_code, Target_Region));
+                exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt, html_fname);
+                if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
+            else
+                close(figP);
+            end
         end
 
         Phase_Ledgers{p}                        = L_p;
@@ -131,16 +127,19 @@ for r_loop = 1:length(Target_Regions)
         FiscalLedger.(p_code)                   = L_p;
     end
 
-    %% 3.1 STITCH 1..N PANELS CLEANLY
-    [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
-
-    imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
-    fprintf('\nSaved %d-panel 6-gate Fiscal Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    %% 3.1 STITCH 1..N PANELS CLEANLY (WHEN SSANKEY PRESENT)
+    if has_ssankey
+        [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
+        imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
+        fprintf('\nSaved %d-panel 6-gate Fiscal Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    end
 
     %% 3.2 MULTIPHASE 2050 DEBT-SINKING FUND & PUBLIC REINVESTMENT PROTOCOL SUMMARY
-    if N_phases >= 2
+    ss_mask = ~strcmpi({Phases.Code}, 'T0');
+    if sum(ss_mask) >= 2
+        ph_codes_all = {Phases.Code};
         FiscalLedger.(Target_Region).Protocol_2050_Summary = ...
-            Build_Multiphase_2050_Protocol_Table(Phase_Ledgers, {Phases.Code}, Target_Region, DS_sk);
+            Build_Multiphase_2050_Protocol_Table(Phase_Ledgers(ss_mask), ph_codes_all(ss_mask), Target_Region, DS_sk);
         FiscalLedger.Protocol_2050_Summary = FiscalLedger.(Target_Region).Protocol_2050_Summary;
     end
 
@@ -148,7 +147,11 @@ for r_loop = 1:length(Target_Regions)
     T_FiscalCSV = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, {Phases.Code}, DS_sk);
     FiscalLedger.(Target_Region).Table14_Decomp = T_FiscalCSV;
 
-    fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    if any(strcmpi({Phases.Code}, 'T0'))
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    else
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    end
     writetable(T_FiscalCSV, fiscal_csv_fname);
     if ispc
         raw_lf = strrep(fileread(fiscal_csv_fname), sprintf('\r\n'), sprintf('\n'));
@@ -156,7 +159,7 @@ for r_loop = 1:length(Target_Regions)
     end
     fprintf('  -> Exported %d-Phase 6-Gate (28-Node) Fiscal CSV to: %s\n', N_phases, fiscal_csv_fname);
 
-    if ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
+    if has_ssankey && ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
         fig_Merged = figure('Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
             'Color', 'w', 'Position', fig_pos);
         ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
@@ -239,7 +242,10 @@ l_vec  = d_grid.(ref_type)(1:n_l);
 Ih_vec = d_grid.(ref_type)(n_l+1 : n_l+n_Ih);
 ic_vec = d_grid.(ref_type)(n_l+n_Ih+1 : end);
 
-fertile_j = [3, 4];
+j_launch_sk = round(getfield_def(P_Sim, 'j_child_launch', 5));
+n_s1_sk     = round(getfield_def(P_Sim, 'n_stage1_steps', 1));
+n_s2_sk     = round(getfield_def(P_Sim, 'n_stage2_steps', 1));
+fertile_j   = max(1, j_launch_sk - n_s1_sk - n_s2_sk) : max(1, j_launch_sk - 1);
 Jr        = round(getfield_def(P_Sim, 'Jr',          10));
 J_tot     = getfield_def(P_Sim, 'J',           16);
 rho_hc    = getfield_def(P_Sim, 'rho_hc_ig',   0.40);
@@ -257,6 +263,7 @@ p_super   = scalar_field_sk(P_Sim, 'p_super', 0.18);
 c_floor   = scalar_field_sk(P_Sim, 'c_floor', 0.04);
 
 % Define boolean flag for legacy if/else blocks below
+is_t0_panel     = (reform_intensity < -0.5);
 is_reform_panel = (reform_intensity > 0);
 % Clamp incoming scalar/boolean reform_intensity (0.0 = SS0, 1.0 = SS1, >1.0 = SS2+)
 eta_ref         = min(1.18, max(0.0, double(reform_intensity)));
@@ -339,7 +346,11 @@ a_prev   = a_dbl - da_span;
 tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Hardship, 4: AHC-50]
 Tier_Map = double([ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)', 6:7)]); % [7 x 3]
 
-if ~is_reform_panel
+if is_t0_panel
+    P_unemp   = SP_sk.P_Unemp_T0;
+    P_stabl   = SP_sk.P_Stabl_T0;
+    psy_share = SP_sk.Psy_Share_T0;
+elseif ~is_reform_panel
     P_unemp   = SP_sk.P_Unemp_SS0;
     P_stabl   = SP_sk.P_Stabl_SS0;
     psy_share = SP_sk.Psy_Share_SS0_SS1(1);
@@ -470,14 +481,16 @@ for r_i = 1:length(reg_list)
     N_st        = numel(Dist_Fert);
     p_flat      = Dist_Fert(:) / max(1e-12, sum(Dist_Fert, 'all'));
     pwage_4D    = w_mkt .* z_G .* h_G + 0 .* ic_4D;
+    ic_r1_tol   = 0.50 * double(ic_vec(min(2, numel(ic_vec))));
+    ic_mod_cut  = 1.05 * double(ic_vec(min(2, numel(ic_vec))));
     is_hard_4D  = W_G(:, :, :, :, 3);
     is_unemp_4D = (z_idx_3D <= 2) | ((z_idx_3D == 3) & (is_hard_4D > 0.25));
-    m_cash_low  = double(ic_4D <= 0.025) .* max(is_hard_4D, double(z_idx_3D <= 3));
+    m_cash_low  = double(ic_4D <= ic_r1_tol) .* max(is_hard_4D, double(z_idx_3D <= 2));
 
     w_sev_4D = max(is_hard_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 2), ...
-        double(ic_4D <= 1e-5) .* max(double(z_idx_3D <= 2), 0.75 .* double(h_G <= 0.65) .* double(z_idx_3D <= 4))));
+        double(ic_4D <= ic_r1_tol) .* max(0.45 .* double(z_idx_3D <= 2), 0.55 .* double(h_G <= 0.65) .* double(z_idx_3D <= 3))));
     w_tot_4D = max(w_sev_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 4), ...
-        max(m_cash_low, 0.65 .* double(ic_4D <= 0.025) .* double(h_G <= 0.85))));
+        max(m_cash_low, 0.42 .* double(ic_4D <= ic_r1_tol) .* double(h_G <= 0.85))));
     w_ahc_4D = max(0.0, w_tot_4D - w_sev_4D);
 
     s1_W1_sev = (1.0 - lift_s1(1)) .* w_sev_4D;
@@ -486,7 +499,8 @@ for r_i = 1:length(reg_list)
 
     whanau_rescue_k = min(0.45, 0.35 * K_whanau_k * ((Q_base / max(0.5, Q_house)) ^ 0.25));
     m_corner = min(1.0, max(0.0, w_sev_4D + (1.0 - whanau_rescue_k) .* w_ahc_4D));
-    m_mod    = max(0.0, (1.0 - m_corner) .* double(ic_4D <= 0.35 * max(ic_vec)));
+    m_hi_buf = 0.32 .* (1.0 - W_G(:, :, :, :, 4)) .* double(z_idx_3D >= 4);
+    m_mod    = max(0.0, (1.0 - m_corner) .* (1.0 - max(double(ic_4D > ic_mod_cut), m_hi_buf)));
     S2_W     = reshape(cat(5, (1.0 - lift_s2) .* m_corner, lift_s2 .* m_corner + m_mod, max(0.0, 1.0 - m_corner - m_mod)), N_st, 3);
 
     univ_rate = 0.142 + 0.045 * eta_ref * double(is_reform_panel);
@@ -568,7 +582,9 @@ for r_i = 1:length(reg_list)
     ret_t = 1.0 - emig_t;
 
     % Guvenen / Murphy-Shleifer-Vishny Occupational Allocation (z_l Rent-Seekers vs z_h Builders):
-    if reform_intensity <= 0
+    if is_t0_panel
+        P_Ret_3x4 = SP_sk.P_Ret_T0;
+    elseif reform_intensity <= 0
         P_Ret_3x4 = SP_sk.P_Ret_SS0;
     elseif reform_intensity <= 1.0
         P_Ret_3x4 = SP_sk.P_Ret_SS1;
@@ -929,6 +945,10 @@ for j = 1:8
     end
 end
 
+if isempty(ax)
+    SK = [];
+    return;
+end
 axes(ax);
 hold(ax, 'on');
 
@@ -1032,7 +1052,13 @@ for c_col = 1:6
         % Allow bottom label to sit slightly below the bottom bar edge so thin Exit 1..4 labels fan out cleanly:
         c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1) - 0.018 * y_span * (c_col == 6));
         for j_t = 2:numel(c_txts)
+            s_prev = char(get(c_txts(j_t-1), 'String'));
+            s_curr = char(get(c_txts(j_t),   'String'));
+            is_27_28_gap = (c_col == 6) && strncmp(strtrim(s_prev(1,:)), '27.', 3) && strncmp(strtrim(s_curr(1,:)), '28.', 3);
             min_gap = (0.024 + 0.013 * (0.5 * (c_nlin(j_t-1) + c_nlin(j_t)) - 1)) * y_span;
+            if is_27_28_gap
+                min_gap = max(min_gap, 0.115 * y_span);
+            end
             if c_ypos(j_t) - c_ypos(j_t-1) < min_gap
                 c_ypos(j_t) = c_ypos(j_t-1) + min_gap;
             end
@@ -1184,8 +1210,19 @@ if size(col6_boxes, 1) >= (n_bad_vis + 2)
     plot(ax, x_cent_c6, y_zero_c6, 'o', 'MarkerSize', 6.5, ...
         'MarkerFaceColor', [0.98, 0.82, 0.18], 'MarkerEdgeColor', [0.10, 0.10, 0.10]);
 
-    % 3. Center the 3-line summary callout in the open gap between max(Node 27) and min(Node 28):
-    if size(good_boxes, 1) >= 2
+    % 3. Float the 3-line summary callout dead-center between rendered Label 27 (blue) and Label 28 (green):
+    y_lbl27 = NaN; y_lbl28 = NaN;
+    for k_t = 1:numel(txt_all)
+        s_t = char(get(txt_all(k_t), 'String'));
+        if ~isempty(s_t)
+            p_t = get(txt_all(k_t), 'Position');
+            if strncmp(strtrim(s_t(1,:)), '27.', 3), y_lbl27 = p_t(2); end
+            if strncmp(strtrim(s_t(1,:)), '28.', 3), y_lbl28 = p_t(2); end
+        end
+    end
+    if isfinite(y_lbl27) && isfinite(y_lbl28)
+        y_badge_c6 = 0.5 * (y_lbl27 + y_lbl28);
+    elseif size(good_boxes, 1) >= 2
         y_badge_c6 = 0.5 * (good_boxes(1, 4) + good_boxes(2, 3));
     else
         y_badge_c6 = good_boxes(1, 4);

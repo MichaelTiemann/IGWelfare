@@ -30,10 +30,10 @@ if ~isempty(ExplicitDir)
     OutputDir = char(ExplicitDir);
 elseif ~isempty(env_root)
     OutputDir = fullfile(char(env_root), char(Profile_ID));
-elseif ~isempty(env_dir)
+elseif ~isempty(env_dir) && is_compatible_override(env_dir, igw_root, Profile_ID, nargin >= 2)
     OutputDir = char(env_dir);
-elseif ~isempty(getappdata(0, 'IGW_OUTPUT_DIR'))
-    OutputDir = getappdata(0, 'IGW_OUTPUT_DIR');
+elseif ~isempty(getappdata(0, 'IGW_OUTPUT_DIR')) && is_compatible_override(getappdata(0, 'IGW_OUTPUT_DIR'), igw_root, Profile_ID, nargin >= 2)
+    OutputDir = char(getappdata(0, 'IGW_OUTPUT_DIR'));
 elseif ~isempty(base_out)
     OutputDir = base_out;
 elseif exist(fullfile(pwd, 'output'), 'dir') == 7 && ~strcmp(pwd, igw_root)
@@ -45,4 +45,12 @@ end
 if ~exist(OutputDir, 'dir')
     mkdir(OutputDir);
 end
+end
+
+function ok = is_compatible_override(cand_dir, igw_root, Profile_ID, has_explicit_prof)
+cand_str = char(cand_dir);
+[~, leaf] = fileparts(cand_str);
+in_std_out = strncmpi(cand_str, fullfile(igw_root, 'output'), numel(fullfile(igw_root, 'output')));
+% Allow non-standard test/temp overrides, or matching profile leaf, or 0/1-arg default calls:
+ok = ~has_explicit_prof || isempty(Profile_ID) || ~in_std_out || strcmpi(leaf, char(Profile_ID));
 end

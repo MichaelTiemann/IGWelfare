@@ -81,6 +81,59 @@ SP.P_Ret_SS2 = [ ...
     0.62, 0.38, 0.00, 0.00; ...
     sp_row(raw, 'Core_Career_SS2',     [0.03, 0.75, 0.02, 0.20], 4); ...
     sp_row(raw, 'Thriving_Career_SS2', [0.00, 0.06, 0.06, 0.88], 4)];
+
+% --- T0: Historical Cohort-Study Inception Priors (1972 Dunedin | 2009 GUiNZ | 1987 Finland) ---
+if strcmpi(DS.Profile_ID, 'FI_FBC1987') || strcmpi(SP.Country_Short, 'FI')
+    def_t0_lbl  = 'T0 (1987 THL Birth Cohort Inception)';
+    def_t0_btn  = 'T0: 1987 Finland Inception';
+    def_q_t0    = [0.95, 1.10, 1.28, 1.48];
+    def_tau_l   = 0.305; def_tau_c = 0.160; def_tau_k = 0.280; def_tau_b = 0.120;
+    def_gece_t0 = 0.082; def_kwh_m = 1.22;  def_psy_t0 = 0.180;
+    def_emig_t0 = [0.015, 0.035, 0.065];
+    def_core_t0 = [0.04, 0.82, 0.04, 0.10];
+    def_thrv_t0 = [0.00, 0.16, 0.16, 0.68];
+elseif strcmpi(DS.Profile_ID, 'NZ_GUiNZ2009')
+    def_t0_lbl  = 'T0 (2009 GUiNZ Cohort Inception)';
+    def_t0_btn  = 'T0: 2009 GUiNZ Inception';
+    def_q_t0    = [1.02, 1.28, 1.72, 2.32];
+    def_tau_l   = 0.210; def_tau_c = 0.125; def_tau_k = 0.300; def_tau_b = 0.000;
+    def_gece_t0 = 0.042; def_kwh_m = 1.12;  def_psy_t0 = 0.260;
+    def_emig_t0 = [0.030, 0.095, 0.185];
+    def_core_t0 = [0.08, 0.75, 0.10, 0.07];
+    def_thrv_t0 = [0.01, 0.11, 0.52, 0.36];
+else % NZ_Dunedin1972 (1972-73 Birth Cohort Inception)
+    def_t0_lbl  = 'T0 (1972 Dunedin Study Inception)';
+    def_t0_btn  = 'T0: 1972 Dunedin Inception';
+    def_q_t0    = [0.92, 1.02, 1.15, 1.28]; % ~2.5-3.0x house-price-to-income before metro LVR cliff
+    def_tau_l   = 0.235; def_tau_c = 0.000; def_tau_k = 0.350; def_tau_b = 0.180; % Pre-1986 GST + Estate Duty
+    def_gece_t0 = 0.022; def_kwh_m = 1.38;  def_psy_t0 = 0.140; % High single-earner/whanau time, pre-2012 youth psyche
+    def_emig_t0 = [0.015, 0.045, 0.095];
+    def_core_t0 = [0.04, 0.83, 0.04, 0.09];
+    def_thrv_t0 = [0.00, 0.18, 0.20, 0.62];
+end
+SP.T0_Label          = sp_str(raw, 'T0_Label',          def_t0_lbl);
+SP.T0_Button_Label   = sp_str(raw, 'T0_Button_Label',   def_t0_btn);
+SP.Q_T0_Vec          = sp_row(raw, 'Q_T0_Vec',          def_q_t0, 4);
+SP.tau_l_T0          = sp_num(raw, 'tau_l_T0',          def_tau_l);
+SP.tau_c_T0          = sp_num(raw, 'tau_c_T0',          def_tau_c);
+SP.tau_k_T0          = sp_num(raw, 'tau_k_T0',          def_tau_k);
+SP.tau_b_T0          = sp_num(raw, 'tau_b_T0',          def_tau_b);
+SP.G_ece_T0          = sp_num(raw, 'G_ece_T0',          def_gece_t0);
+SP.K_whanau_T0_Mult  = sp_num(raw, 'K_whanau_T0_Mult',  def_kwh_m);
+SP.Psy_Share_T0      = sp_num(raw, 'Psy_Share_T0',      def_psy_t0);
+SP.Emig_T0_3         = sp_row(raw, 'Emig_T0_3',         def_emig_t0, 3);
+SP.P_Unemp_T0 = [ ...
+    sp_row(raw, 'P_Unemp_T0_Row1', [0.58, 0.34, 0.08], 3); ...
+    sp_row(raw, 'P_Unemp_T0_Row2', [0.30, 0.54, 0.16], 3); ...
+    sp_row(raw, 'P_Unemp_T0_Row3', [0.14, 0.58, 0.28], 3)];
+SP.P_Stabl_T0 = [ ...
+    sp_row(raw, 'P_Stabl_T0_Row1', [0.22, 0.66, 0.12], 3); ...
+    sp_row(raw, 'P_Stabl_T0_Row2', [0.07, 0.71, 0.22], 3); ...
+    sp_row(raw, 'P_Stabl_T0_Row3', [0.03, 0.57, 0.40], 3)];
+SP.P_Ret_T0 = [ ...
+    0.70, 0.30, 0.00, 0.00; ...
+    sp_row(raw, 'Core_Career_T0',     def_core_t0, 4); ...
+    sp_row(raw, 'Thriving_Career_T0', def_thrv_t0, 4)];
 end
 
 function v = sp_str(S, fn, def_v)

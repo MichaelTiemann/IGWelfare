@@ -65,7 +65,20 @@ for p = 1:N_phases
     code = upper(strtrim(Requested_Codes{p}));
     let  = Panel_Chars(min(p, length(Panel_Chars)));
 
-    if strcmp(code, 'SS0')
+    if strcmp(code, 'T0')
+        [DistT0, PolT0, VT0, jDistT0, PT0, DiagT0, lbl_t0] = ...
+            Resolve_T0_From_Snap(WorkspaceSnap, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions);
+        Phases(p).Code      = 'T0';
+        Phases(p).Label     = lbl_t0;
+        Phases(p).Dist      = DistT0;
+        Phases(p).Pol       = PolT0;
+        Phases(p).V         = VT0;
+        Phases(p).jDist     = jDistT0;
+        Phases(p).Params    = PT0;
+        Phases(p).Diag      = DiagT0;
+        Phases(p).Intensity = -1.0;
+
+    elseif strcmp(code, 'SS0')
         Phases(p).Code      = 'SS0';
         Phases(p).Label     = sprintf('%c. Status Quo Baseline (SS0)', let);
         Phases(p).Dist      = Dist0;
@@ -224,6 +237,39 @@ else
 end
 intensity_k = getfield_def(PK, 'Reform_Intensity', PrevPhase.Intensity + 0.25);
 label_k     = getfield_def(PK, 'Phase_Label', sprintf('%c. Multiphase Dividend & Harvest (%s)', let, code));
+end
+
+function [DistT0, PolT0, VT0, jDistT0, PT0, DiagT0, lbl_t0] = Resolve_T0_From_Snap(S, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions)
+prof_id = getfield_def(P0, 'Profile_ID', 'NZ_Dunedin1972');
+SP      = Resolve_Sankey_Priors(prof_id);
+if has_snap_var(S, 'StatDist_T0')
+    DistT0  = S.StatDist_T0;
+    PolT0   = snap_def(S, 'Policy_T0', Pol0);
+    VT0     = snap_def(S, 'V_T0',      V0);
+    jDistT0 = snap_def(S, 'jDist_T0',  jDist0);
+    PT0     = snap_def(S, 'Params_T0', P0);
+    DiagT0  = snap_def(S, 'IG_Diag_T0',Diag0);
+else
+    DistT0 = Dist0; PolT0 = Pol0; VT0 = V0; jDistT0 = jDist0; PT0 = P0;
+    PT0.tau_l = SP.tau_l_T0;
+    PT0.tau_c = SP.tau_c_T0;
+    PT0.tau_k = SP.tau_k_T0;
+    PT0.tau_a = 0.000;
+    PT0.tau_b = SP.tau_b_T0;
+    PT0.G_ece = SP.G_ece_T0;
+    dom_r = Regions(~strcmpi(Regions, 'Abroad'));
+    for r_i = 1:min(4, numel(dom_r))
+        hk = ['HH_', dom_r{r_i}];
+        PT0.Q_reg.(hk) = SP.Q_T0_Vec(r_i);
+        if isfield(P0, 'K_whanau_base') && isfield(P0.K_whanau_base, hk)
+            PT0.K_whanau.(hk) = P0.K_whanau_base.(hk) * SP.K_whanau_T0_Mult;
+        end
+    end
+    DiagT0 = Diag0;
+    e3 = SP.Emig_T0_3;
+    DiagT0.Emig_By_SkillTier = [e3(1), e3(1), e3(2), e3(2), e3(2), e3(3), e3(3)];
+end
+lbl_t0 = sprintf('%c. %s', let, SP.T0_Label);
 end
 
 %% --- BOUNDARY SNAPSHOT & SMALL HELPERS ---

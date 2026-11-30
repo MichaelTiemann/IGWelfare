@@ -16,20 +16,16 @@
 %       (16) Exit 4: Benefit & Justice Burden, (17) Retained NZ Secure/Thriving Adult, (18) Emigrated Abroad (20-35 Brain Drain)
 
 %% 0. OPTIONAL DEPENDENCY CHECK (MATLAB FILE EXCHANGE 'SSankey')
-if exist('SSankey', 'file') == 0 && exist('SSankey', 'class') == 0
-    if exist('IGW_Log', 'file') ~= 0
-        IGW_Log('IGW:MissingSSankey', 'Plot_ChildFates_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    else
-        warning('IGW:MissingSSankey', 'Plot_ChildFates_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    end
-    return;
+has_ssankey = (exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0);
+if ~has_ssankey
+    IGW_Log('IGW:MissingSSankey', 'Plot_ChildFates_SSankey.m: SSankey not found; exporting Table 15 CSVs headlessly without figure rendering.');
 end
 
 %% 1. CONFIGURATION SWITCHES (DATASPEC-DRIVEN & N-PHASE COMPATIBLE)
-if exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
-    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
-elseif exist('Profile_Name', 'var') && ~isempty(Profile_Name)
+if exist('Profile_Name', 'var') && ~isempty(Profile_Name)
     DS_sk = Load_Empirical_Profile(Profile_Name);
+elseif exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
+    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
 elseif exist('Calibration_Anchor', 'var') && ~isempty(Calibration_Anchor)
     DS_sk = Load_Empirical_Profile(Calibration_Anchor);
 else
@@ -37,7 +33,7 @@ else
 end
 
 dom_regs_sk = reshape(DS_sk.Regions(~strcmpi(DS_sk.Regions, 'Abroad')), 1, []);
-if ~exist('Target_Regions', 'var') || isempty(Target_Regions)
+if ~exist('Target_Regions', 'var') || isempty(Target_Regions) || ~all(ismember(dom_regs_sk, Target_Regions))
     Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
 else
     if ischar(Target_Regions) || isstring(Target_Regions), Target_Regions = cellstr(Target_Regions); end
@@ -55,9 +51,7 @@ SP_sk              = Resolve_Sankey_Priors(DS_sk);
 if ~exist('Merge_Orientation', 'var') || isempty(Merge_Orientation)
     Merge_Orientation = 'Vertical'; % 'Vertical' (Stacked Top/Bottom for A3) or 'Horizontal'
 end
-if ~exist('NZD_Base_Scale', 'var') || isempty(NZD_Base_Scale)
-    NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % 1.0 model unit in base k-currency/yr
-end
+NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % Always match active profile currency scale
 if ~exist('Interactive_Hover_Mode', 'var') || isempty(Interactive_Hover_Mode)
     Interactive_Hover_Mode = true; % TRUE = keep live vector SSankey figure open for mouse-hover narratives
 end
@@ -125,28 +119,30 @@ for r_loop = 1:length(Target_Regions)
 
     for p = 1:N_phases
         p_code = Phases(p).Code;
-        figP   = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
-            'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
-        axP    = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        axP = []; figP = [];
+        if has_ssankey
+            figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
+                'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
+            axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        end
 
         [F_p, SK_p, links_p] = Build_And_Render_Fates_Panel(axP, Target_Region, ...
             Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
             n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
             Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
-        drawnow;
 
-        % 1. Capture high-res raster image BEFORE attaching interactive hover UI
-        Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
-
-        % 2. If Interactive_Hover_Mode is enabled, wire up hover callbacks & keep figure open!
-        if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
-            fatesNarrativeMap = getFatesRibbonNarratives(p_code, DS_sk.Profile_ID);
-            attachSankeyHoverNarratives(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort');
-            html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFates_%s_%s.html', p_code, Target_Region));
-            exportSankeyToHTML(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort', html_fname);
-            if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
-        else
-            close(figP);
+        if has_ssankey
+            drawnow;
+            Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
+            if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
+                fatesNarrativeMap = getFatesRibbonNarratives(p_code, DS_sk.Profile_ID);
+                attachSankeyHoverNarratives(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort');
+                html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFates_%s_%s.html', p_code, Target_Region));
+                exportSankeyToHTML(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort', html_fname);
+                if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
+            else
+                close(figP);
+            end
         end
 
         Phase_Ledgers{p}                        = F_p;
@@ -155,11 +151,12 @@ for r_loop = 1:length(Target_Regions)
         Pop_Mat(:, p) = reshape(F_p.Pop_18Nodes_Pct, 18, 1);
     end
 
-    %% 3.2 STITCH 1..N PANELS CLEANLY
-    [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
-
-    imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
-    fprintf('\nSaved %d-panel 5-stage Child Fates Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    %% 3.2 STITCH 1..N PANELS CLEANLY (WHEN SSANKEY PRESENT)
+    if has_ssankey
+        [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
+        imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
+        fprintf('\nSaved %d-panel 5-stage Child Fates Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    end
 
     %% 3.3 BUILD CUSTOM 18-NODE TABLE 15 CSV FOR 1, 2, 3, ... N PHASES
     T_FatesCSV = table(Fate_Gates, Fate_Node_Names, 'VariableNames', {'Gate', 'Node_Name'});
@@ -177,7 +174,12 @@ for r_loop = 1:length(Target_Regions)
         T_FatesCSV.(col_cum) = round(Pop_Mat(:, N_phases) - Pop_Mat(:, 1), 2);
     end
 
-    fates_csv_fname = fullfile(OutputDir, sprintf('Table15_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
+    has_t0_ph = any(strcmpi({Phases.Code}, 'T0'));
+    if has_t0_ph
+        fates_csv_fname = fullfile(OutputDir, sprintf('Table15_4Phase_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
+    else
+        fates_csv_fname = fullfile(OutputDir, sprintf('Table15_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
+    end
     writetable(T_FatesCSV, fates_csv_fname);
     if ispc
         raw_lf = strrep(fileread(fates_csv_fname), sprintf('\r\n'), sprintf('\n'));
@@ -186,7 +188,7 @@ for r_loop = 1:length(Target_Regions)
     FatesLedger.(Target_Region).Table15_Decomp = T_FatesCSV;
     fprintf('  -> Exported %d-Phase (18-Node) Child Fates CSV to: %s\n', N_phases, fates_csv_fname);
 
-    if ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
+    if has_ssankey && ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
         fig_Merged = figure('Name', sprintf('%d-Panel 5-Stage Child Fates Sankey: %s', N_phases, Target_Region), ...
             'Color', 'w', 'Position', fig_pos);
         ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
@@ -247,13 +249,17 @@ n_l    = n_d.(ref_type)(1);
 n_Ih   = n_d.(ref_type)(2);
 ic_vec = d_grid.(ref_type)(n_l+n_Ih+1 : end);
 
-fertile_j = [3, 4];
+j_launch_sk = round(getfield_def(P_Sim, 'j_child_launch', 5));
+n_s1_sk     = round(getfield_def(P_Sim, 'n_stage1_steps', 1));
+n_s2_sk     = round(getfield_def(P_Sim, 'n_stage2_steps', 1));
+fertile_j   = max(1, j_launch_sk - n_s1_sk - n_s2_sk) : max(1, j_launch_sk - 1);
 rho_hc    = getfield_def(P_Sim, 'rho_hc_ig',   0.40);
 gamma_ic  = getfield_def(P_Sim, 'gamma_ic',    0.35);
 G_ece     = getfield_def(P_Sim, 'G_ece',       0.05);
 sig_hc    = getfield_def(P_Sim, 'sigma_hc_ig', 0.18);
 
 % Map boolean or scalar reform_intensity (0.0 = SS0, 1.0 = SS1, >1.0 = SS2+):
+is_t0_panel     = (reform_intensity < -0.5);
 is_reform_panel = (reform_intensity > 0);
 eta_ref         = min(1.18, max(0.0, double(reform_intensity)));
 
@@ -293,7 +299,10 @@ a_prev   = a_dbl - da_span;
 tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Hardship, 4: AHC-50]
 Tier_Map = [ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)', 6:7)]; % [7 x 3]
 
-if ~is_reform_panel
+if is_t0_panel
+    P_unemp = SP_sk.P_Unemp_T0;
+    P_stabl = SP_sk.P_Stabl_T0;
+elseif ~is_reform_panel
     P_unemp = SP_sk.P_Unemp_SS0;
     P_stabl = SP_sk.P_Stabl_SS0;
 else
@@ -401,18 +410,17 @@ for r_i = 1:length(reg_list)
 
     N_st        = numel(Dist_Fert);
     p_flat      = Dist_Fert(:) / max(1e-12, sum(Dist_Fert, 'all')); % [N_st x 1] normalized probability vector
+    ic_r1_tol   = 0.50 * double(ic_vec(min(2, numel(ic_vec))));      % True ic == 0 corner below interior Rung 2
+    ic_mod_cut  = 1.05 * double(ic_vec(min(2, numel(ic_vec))));      % Rung 2 = Mod Inv; Rung >= 3 / Secure = High Wraparound
     is_hard_4D  = W_G(:, :, :, :, 3);                               % a < 0.08 * Q_house
     is_unemp_4D = (z_idx_3D <= 2) | ((z_idx_3D == 3) & (is_hard_4D > 0.25));
-    m_cash_low  = double(ic_4D <= 0.025) .* max(is_hard_4D, double(z_idx_3D <= 3));
+    m_cash_low  = double(ic_4D <= ic_r1_tol) .* max(is_hard_4D, double(z_idx_3D <= 2));
 
-    % --- STAGE 1 (3 Nodes): COMBINED MATERIAL & SEVERE HARDSHIP (~11-12%) + RESIDUAL AHC SQUEEZE (~13-14%) ---
-    % Node 1 (Deep Crimson): Material & Severe Hardship (DEP-17 6+ & 9+):
-    %   Captures acute asset floor (a < 0.08*Q_house), low-z AHC distress, AND ic=0 corner at low skill (h <= 0.65) or low z (z <= 2)
+    % --- STAGE 1 (3 Nodes): COMBINED MATERIAL & SEVERE HARDSHIP (~9.5-11%) + RESIDUAL AHC SQUEEZE (~14%) ---
     w_sev_4D = max(is_hard_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 2), ...
-        double(ic_4D <= 1e-5) .* max(double(z_idx_3D <= 2), 0.75 .* double(h_G <= 0.65) .* double(z_idx_3D <= 4))));
-    % Node 1 + Node 2 Total Vulnerability Pool (~25.2% in SS0): includes AHC-50 squeeze & working cash-corner families
+        double(ic_4D <= ic_r1_tol) .* max(0.45 .* double(z_idx_3D <= 2), 0.55 .* double(h_G <= 0.65) .* double(z_idx_3D <= 3))));
     w_tot_4D = max(w_sev_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 4), ...
-        max(m_cash_low, 0.65 .* double(ic_4D <= 0.025) .* double(h_G <= 0.85))));
+        max(m_cash_low, 0.42 .* double(ic_4D <= ic_r1_tol) .* double(h_G <= 0.85))));
     w_ahc_4D = max(0.0, w_tot_4D - w_sev_4D);
 
     S1_W = reshape(cat(5, (1 - lift_s1(1)) .* w_sev_4D, (1 - lift_s1(2)) .* w_ahc_4D, ...
@@ -421,7 +429,8 @@ for r_i = 1:length(reg_list)
     % --- STAGE 2 (3 Nodes): MARILYN WARING WHANAU CARE BUFFER ON NODE 2 ---
     whanau_rescue_k = min(0.45, 0.35 * K_whanau_k * ((Q_base / max(0.5, Q_house)) ^ 0.25));
     m_corner = min(1.0, max(0.0, w_sev_4D + (1.0 - whanau_rescue_k) .* w_ahc_4D));
-    m_mod    = max(0.0, (1.0 - m_corner) .* double(ic_4D <= 0.35 * max(ic_vec)));
+    m_hi_buf = 0.32 .* (1.0 - W_G(:, :, :, :, 4)) .* double(z_idx_3D >= 4);
+    m_mod    = max(0.0, (1.0 - m_corner) .* (1.0 - max(double(ic_4D > ic_mod_cut), m_hi_buf)));
     S2_W     = reshape(cat(5, (1 - lift_s2) .* m_corner, lift_s2 .* m_corner + m_mod, max(0.0, 1.0 - m_corner - m_mod)), N_st, 3);
 
     reg_F12 = gather(S1_W' * (p_flat .* S2_W)); % Single [3 x 3] matrix multiply!
@@ -498,7 +507,10 @@ else
     zl_tag_12 = '[Rent-Seeking Skew]';
     zl_tag_17 = '[z_l Land-Rent Heavy]';
 end
-if reform_intensity <= 0
+if is_t0_panel
+    lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [T0 Cohort Inception]', S4_Pct(3));
+    lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       [T0 Real-Economy Base]',  SP_sk.Country_Short, S5_Pct(5));
+elseif reform_intensity <= 0
     lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       %s',  S4_Pct(3), zl_tag_12);
     lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       %s',    SP_sk.Country_Short, S5_Pct(5), zl_tag_17);
 elseif reform_intensity <= 1.0
@@ -582,6 +594,10 @@ for j = 1:6
     end
 end
 
+if isempty(ax)
+    SK = [];
+    return;
+end
 axes(ax);
 hold(ax, 'on');
 
