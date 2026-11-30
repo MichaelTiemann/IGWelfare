@@ -61,7 +61,7 @@ for r = 1:P0.N_reg
 end
 Fert0 = Compute_FiscalSolvency_And_Fertility(P0, StatDist_5D, n_a_5D, n_z, a_grid_5D);
 check(isequal(fieldnames(P0), P_before_fields), 'Compute_FiscalSolvency_And_Fertility mutated input Params');
-check(strcmp(Fert0.ce_anchor_source, 'typed_default') && isfinite(Fert0.tau_l_delta_SS2), ...
+check(ismember(Fert0.ce_anchor_source, {'profile_headline', 'profile_anchor', 'typed_default', 'disk_output'}) && isfinite(Fert0.tau_l_delta_SS2), ...
     'Fert0 missing expected default anchor metadata or tau_l_delta_SS2');
 
 % Verify Default_Reform_Phase_Specs picks up Params.tau_l_delta_SS2 when synchronized

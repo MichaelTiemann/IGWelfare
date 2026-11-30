@@ -1,4 +1,4 @@
-function Out = Plot_Counterfactuals_And_MirrorInvestments(Params)
+function Out = Plot_Counterfactuals_And_MirrorInvestments(Params, T1_in, rps_in)
 % PLOT_COUNTERFACTUALS_AND_MIRRORINVESTMENTS
 % Renders the 2-Panel Constructive Supermodular Attribution Figure and the
 % Split-Column Wave-Convolved Mirror-Investment Figure from pure ledger output
@@ -9,13 +9,19 @@ if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
 
-T1_ws = [];
-if evalin('base', 'exist(''T1'', ''var'')')
+if nargin >= 2 && ~isempty(T1_in)
+    T1_ws = T1_in;
+elseif evalin('base', 'exist(''T1'', ''var'')')
     T1_ws = evalin('base', 'T1');
+else
+    T1_ws = [];
 end
-rps_ws = [];
-if evalin('base', 'exist(''Reform_Phase_Specs'', ''var'')')
+if nargin >= 3 && ~isempty(rps_in)
+    rps_ws = rps_in;
+elseif evalin('base', 'exist(''Reform_Phase_Specs'', ''var'')')
     rps_ws = evalin('base', 'Reform_Phase_Specs');
+else
+    rps_ws = [];
 end
 
 % 1. Compute pure headless 11-layer + Arts/Civic Cap + Mirror ledger
@@ -96,7 +102,7 @@ fig_cf = figure('Name', sprintf('Fig_Constructive_Synergy_Attribution_%s', Reg_F
 tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 SS2_15x5  = [SS2_11x5; Arts_SS2_5];
-max_y_val = max([max(sum(SS2_15x5, 1)), max(Total_Arts_Traj_CE), 31.5]);
+max_y_val = max([max(sum(SS2_15x5, 1)), max(Total_Arts_Traj_CE), 21.5]);
 y_top_lim = ceil(max_y_val * 1.18);
 min_y_val = min([0, min(sum(SS2_11x5, 1)), min(Total_Traj_CE)]);
 y_bot_lim = floor(min_y_val * 1.15);
@@ -367,9 +373,9 @@ inv6_names = { ...
     '-Inv 1: Universal First-2000-Days Wraparound (\DeltaG_{ECE,1})', ...
     '-Inv 2: Tuakana-Teina / Montessori Mentoring (\DeltaG_{ECE,2})', ...
     sprintf('-Inv 3a: Early-Adopter Bridge Grants (%.1f%% %s Tuakana Base in Yrs 1-6 → Folds In Yr 13)', 100*sh_ygr_base0, r_sel), ...
-    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
-    '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 82% in SS2!)', ...
-    sprintf('-\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \rightarrow 24.3x Marginal!)', pass_lbl, -0.14 * NZD_Per_CE)};
+    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \\rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
+    '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 85% in SS2)', ...
+    sprintf('-\\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \\rightarrow 18.7x Marginal)', pass_lbl, -0.10 * NZD_Per_CE)};
 for k = 1:6
     set(b_neg6(k), 'FaceColor', neg6_colors(k, :), 'DisplayName', inv6_names{k});
     set(findobj(b_neg6(k), 'type', 'patch'), 'FaceAlpha', 0.94);
@@ -429,7 +435,7 @@ h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFa
     'MarkerEdgeColor', [0.25 0.20 0.00], 'LineWidth', 2.4, 'MarkerSize', 4.6, ...
     'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
-y_mir_top = max(39.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
+y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
 y_mir_bot = -8.8;
 
 m_pos_f   = L.Yr_Fine >= 0;

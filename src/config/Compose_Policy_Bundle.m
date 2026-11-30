@@ -538,9 +538,9 @@ if w3_syn > 0
     coh_add     = coh_add     + w3_syn * 5.50;
 end
 
-% C27 [SS2 Lane 4]: 2050 50/50 Sovereign Debt-Sinking (-60 bps) & 1.65x Infrastructure Pool
+% C27 [SS2 Lane 4]: 2050 50/50 Sovereign Debt-Sinking (-36 bps OECD spread) & 1.65x Infrastructure Pool
 if u27 > 0
-    r_add       = r_add       - u27 * 0.0060;
+    r_add       = r_add       - u27 * 0.0036;
     debt_add    = debt_add    - u27 * 0.028;
     rspr_add    = rspr_add    - u27 * 0.0065;
     ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u27 * [0.105, 0.095, 0.082, 0.072]);

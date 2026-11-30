@@ -21,8 +21,9 @@ setup_igw_paths(true);
 clear Load_Empirical_Profile;
 
 %% 1. ZERO SILENT NZ WELFARE FALLBACKS & 0-ULP NZ_DUNEDIN1972 INVARIANCE
-nz_ss1_ref = [11.945, 13.739, 14.888, 17.515];
-nz_ss2_ref = [20.628, 22.984, 24.574, 27.913];
+DS_nz_ref  = Load_Empirical_Profile('NZ_Dunedin1972');
+nz_ss1_ref = reshape(double(DS_nz_ref.Headline_Targets.SS1_Target_Reg), 1, 4);
+nz_ss2_ref = reshape(double(DS_nz_ref.Headline_Targets.SS2_Target_Reg), 1, 4);
 
 P_NZ   = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972',    'dt', 3));
 P_FI87 = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987',        'dt', 3));

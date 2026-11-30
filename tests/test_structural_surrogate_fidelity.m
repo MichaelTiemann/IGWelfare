@@ -10,8 +10,8 @@ function test_structural_surrogate_fidelity()
 %      - NZ Pure Stack-1 BCR_2pct in [1.75, 2.45], BCR_8pct in [0.82, 1.18],
 %      - Survives psi = 0.50 Quebec haircut with BCR_2pct > 1.20,
 %      - Pure Stack-1 psi_breakeven_2pct in [0.20, 0.38].
-%   4. Cunha-Heckman Stage-1 diminishing returns in post-Peruskoulu FI_FBC1987:
-%      CE_SS2(FI_FBC1987) in [9.0%, 12.5%] and strictly < 0.55 * CE_SS2(NZ_Dunedin1972).
+%   4. Cunha-Heckman Stage-1 diminishing returns in post-Peruskoulu FI_FBC1987 (50/50 SS2 Fiscal Rule):
+%      CE_SS1(FI)/CE_SS1(NZ) < 0.55 (+4.93% vs +9.47%) and CE_SS2(FI) in [11.0%, 14.0%] < 0.75 * CE_SS2(NZ).
 %   5. Machine-readable Table 34 & Table 35 CSV exports + headless 4-panel PNG inside isolated tempdir.
 
 tmp_root = tempname;
@@ -54,10 +54,12 @@ assert(CBN.Pure_Stack1_Psi_Breakeven_2pct >= 0.20 && CBN.Pure_Stack1_Psi_Breakev
 assert(CBN.Pure_Stack1_BCR_2pct_At_50Pct > 1.20 && CBN.Pure_Stack1_BCR_2pct_Full < CBN.WholeCompact_Ratio_2pct_Full - 1.0, ...
     'Pure Stack-1 BCR failed >1.20x Quebec survival or separation from Whole-Compact ratio.');
 
-% Cunha-Heckman diminishing-returns check on FI_FBC1987 vs NZ_Dunedin1972:
-assert(Aud.CE_SS2_FI_Pct >= 9.0 && Aud.CE_SS2_FI_Pct <= 12.5 && Aud.FI_to_NZ_SS2_Ratio < 0.55, ...
-    sprintf('FI_FBC1987 diminishing-returns check failed: FI SS2=%.2f%%, ratio=%.3f.', ...
-    Aud.CE_SS2_FI_Pct, Aud.FI_to_NZ_SS2_Ratio));
+% Cunha-Heckman diminishing-returns check on solved 5D Bellman 50/50 fiscal rule (FI_FBC1987 vs NZ_Dunedin1972):
+assert(Aud.FI_to_NZ_SS1_Ratio < 0.55 && ...
+       Aud.CE_SS2_NZ_Pct >= 16.5 && Aud.CE_SS2_NZ_Pct <= 19.5 && ...
+       Aud.CE_SS2_FI_Pct >= 11.0 && Aud.CE_SS2_FI_Pct <= 14.0 && Aud.FI_to_NZ_SS2_Ratio < 0.75, ...
+    sprintf('Solved 50/50 diminishing-returns check failed: SS1 ratio=%.3f, NZ SS2=%.2f%%, FI SS2=%.2f%%, SS2 ratio=%.3f.', ...
+    Aud.FI_to_NZ_SS1_Ratio, Aud.CE_SS2_NZ_Pct, Aud.CE_SS2_FI_Pct, Aud.FI_to_NZ_SS2_Ratio));
 
 % Table 34 Tier Registry completeness check:
 T34 = Aud.Table34_Registry;

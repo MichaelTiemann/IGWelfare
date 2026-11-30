@@ -19,30 +19,28 @@
 %       Exit 3 Foregone Tax + Emigrated Abroad Lost Tax at Top (BEYOND), with Net-Zero Breakeven & 50/50 Split.
 
 %% 0. OPTIONAL DEPENDENCY CHECK (MATLAB FILE EXCHANGE 'SSankey')
-if exist('SSankey', 'file') == 0 && exist('SSankey', 'class') == 0
-    if exist('IGW_Log', 'file') ~= 0
-        IGW_Log('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    else
-        warning('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey library not found in environment; skipping Sankey figure rendering.');
-    end
-    return;
+has_ssankey = (exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0);
+if ~has_ssankey
+    IGW_Log('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey not found; exporting Table 14 CSVs headlessly without figure rendering.');
 end
 
 %% 1. CONFIGURATION SWITCHES (DATASPEC-DRIVEN & N-PHASE COMPATIBLE)
-if exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
-    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
-elseif exist('Profile_Name', 'var') && ~isempty(Profile_Name)
+if exist('Profile_Name', 'var') && ~isempty(Profile_Name)
     DS_sk = Load_Empirical_Profile(Profile_Name);
+elseif exist('Params', 'var') && isstruct(Params) && isfield(Params, 'DataSpec')
+    DS_sk = Load_Empirical_Profile(Params.DataSpec.Profile_ID);
 elseif exist('Calibration_Anchor', 'var') && ~isempty(Calibration_Anchor)
     DS_sk = Load_Empirical_Profile(Calibration_Anchor);
 else
     DS_sk = Load_Empirical_Profile('NZ_Dunedin1972');
 end
 
-if ~exist('Target_Regions', 'var') || isempty(Target_Regions)
-    Target_Regions = [{'National'}, fliplr(DS_sk.Regions), {'Urban'}];
+dom_regs_sk = reshape(DS_sk.Regions(~strcmpi(DS_sk.Regions, 'Abroad')), 1, []);
+if ~exist('Target_Regions', 'var') || isempty(Target_Regions) || ~all(ismember(dom_regs_sk, Target_Regions))
+    Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
 else
     if ischar(Target_Regions) || isstring(Target_Regions), Target_Regions = cellstr(Target_Regions); end
+    Target_Regions = Target_Regions(~strcmpi(Target_Regions, 'Abroad'));
 end
 % Specify any 1, 2, 3, or N phases: e.g. {'SS0'}, {'SS0','SS1'}, or {'SS0','SS1','SS2'}
 if ~exist('Active_Phases', 'var') || isempty(Active_Phases)
@@ -52,12 +50,11 @@ else
 end
 
 Calibration_Anchor = DS_sk.Legacy_Alias;
+SP_sk              = Resolve_Sankey_Priors(DS_sk);
 if ~exist('Merge_Orientation', 'var') || isempty(Merge_Orientation)
     Merge_Orientation = 'Vertical'; % 'Vertical' (Stacked Top/Bottom for A3) or 'Horizontal'
 end
-if ~exist('NZD_Base_Scale', 'var') || isempty(NZD_Base_Scale)
-    NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % 1.0 model unit in base k-currency/yr
-end
+NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % Always match active profile currency scale
 kcurr_yr_lbl = sprintf('k%s/yr', DS_sk.Monetary.Currency_ISO);
 if ~exist('Interactive_Hover_Mode', 'var') || isempty(Interactive_Hover_Mode)
     Interactive_Hover_Mode = true; % TRUE = keep live vector SSankey figure open for mouse-hover narratives
@@ -69,7 +66,20 @@ if ~exist('OutputDir', 'var') || isempty(OutputDir) || ~isfolder(OutputDir) || i
 end
 
 %% 2. ASSEMBLE N-PHASE REGISTRY (SUPPORTS 1, 2, 3, ... N PHASES)
-Phases   = Build_Phase_Registry(Active_Phases);
+if exist('WorkspaceSnap', 'var') && isstruct(WorkspaceSnap) && ~isempty(fieldnames(WorkspaceSnap))
+    Phases = Build_Phase_Registry(Active_Phases, WorkspaceSnap);
+elseif exist(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'), 'file') == 2
+    Snap_Disk = load(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'));
+    n_d       = Snap_Disk.n_d;
+    if isfield(Snap_Disk, 'n_a_5D'), n_a = Snap_Disk.n_a_5D; else, n_a = Snap_Disk.n_a; end
+    n_z       = Snap_Disk.n_z;
+    d_grid    = Snap_Disk.d_grid;
+    if isfield(Snap_Disk, 'a_grid_5D'), a_grid = Snap_Disk.a_grid_5D; else, a_grid = Snap_Disk.a_grid; end
+    z_grid    = Snap_Disk.z_grid;
+    Phases    = Build_Phase_Registry(Active_Phases, Snap_Disk);
+else
+    Phases = Build_Phase_Registry(Active_Phases);
+end
 N_phases = numel(Phases);
 
 %% 3. RENDER 1..N FISCAL PANELS, STITCH, AND EXPORT 28-NODE TABLE 14 & 2050 PROTOCOL LEDGERS
@@ -85,28 +95,31 @@ for r_loop = 1:length(Target_Regions)
 
     for p = 1:N_phases
         p_code = Phases(p).Code;
-        figP   = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
-            'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
-        axP    = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        axP = []; figP = [];
+        if has_ssankey
+            figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
+                'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
+            axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+        end
 
         [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
             Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
             n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
-            Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity);
-        drawnow;
+            Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
 
-        % 1. Capture high-res raster image BEFORE attaching interactive hover UI
-        Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
-
-        % 2. If Interactive_Hover_Mode is enabled, wire up hover callbacks & keep figure open!
-        if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
-            fiscalNarrativeMap = getFiscalRibbonNarratives(p_code);
-            hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
-            attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt);
-            html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFiscal_%s_%s.html', p_code, Target_Region));
-            exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt, html_fname);
-        else
-            close(figP);
+        if has_ssankey
+            drawnow;
+            Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
+            if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
+                fiscalNarrativeMap = getFiscalRibbonNarratives(p_code, DS_sk.Profile_ID);
+                hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
+                attachSankeyHoverNarratives(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt);
+                html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFiscal_%s_%s.html', p_code, Target_Region));
+                exportSankeyToHTML(axP, SK_p, links_p, fiscalNarrativeMap, hover_fmt, html_fname);
+                if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
+            else
+                close(figP);
+            end
         end
 
         Phase_Ledgers{p}                        = L_p;
@@ -114,24 +127,31 @@ for r_loop = 1:length(Target_Regions)
         FiscalLedger.(p_code)                   = L_p;
     end
 
-    %% 3.1 STITCH 1..N PANELS CLEANLY
-    [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
-
-    imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
-    fprintf('\nSaved %d-panel 6-gate Fiscal Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    %% 3.1 STITCH 1..N PANELS CLEANLY (WHEN SSANKEY PRESENT)
+    if has_ssankey
+        [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
+        imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
+        fprintf('\nSaved %d-panel 6-gate Fiscal Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+    end
 
     %% 3.2 MULTIPHASE 2050 DEBT-SINKING FUND & PUBLIC REINVESTMENT PROTOCOL SUMMARY
-    if N_phases >= 2
+    ss_mask = ~strcmpi({Phases.Code}, 'T0');
+    if sum(ss_mask) >= 2
+        ph_codes_all = {Phases.Code};
         FiscalLedger.(Target_Region).Protocol_2050_Summary = ...
-            Build_Multiphase_2050_Protocol_Table(Phase_Ledgers, {Phases.Code}, Target_Region);
+            Build_Multiphase_2050_Protocol_Table(Phase_Ledgers(ss_mask), ph_codes_all(ss_mask), Target_Region, DS_sk);
         FiscalLedger.Protocol_2050_Summary = FiscalLedger.(Target_Region).Protocol_2050_Summary;
     end
 
     %% 3.3 EXPORT CUSTOM 6-GATE (28-NODE) FISCAL LEDGER CSV (Table14_FiscalLedger_6Gate_Decomp_<Region>.csv)
-    T_FiscalCSV = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, {Phases.Code});
+    T_FiscalCSV = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, {Phases.Code}, DS_sk);
     FiscalLedger.(Target_Region).Table14_Decomp = T_FiscalCSV;
 
-    fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    if any(strcmpi({Phases.Code}, 'T0'))
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    else
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    end
     writetable(T_FiscalCSV, fiscal_csv_fname);
     if ispc
         raw_lf = strrep(fileread(fiscal_csv_fname), sprintf('\r\n'), sprintf('\n'));
@@ -139,11 +159,13 @@ for r_loop = 1:length(Target_Regions)
     end
     fprintf('  -> Exported %d-Phase 6-Gate (28-Node) Fiscal CSV to: %s\n', N_phases, fiscal_csv_fname);
 
-    fig_Merged = figure('Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
-        'Color', 'w', 'Position', fig_pos);
-    ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
-    imshow(img_Merged, 'Parent', ax_M, 'Border', 'tight');
-    axis(ax_M, 'off');
+    if has_ssankey && ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
+        fig_Merged = figure('Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
+            'Color', 'w', 'Position', fig_pos);
+        ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
+        imshow(img_Merged, 'Parent', ax_M, 'Border', 'tight');
+        axis(ax_M, 'off');
+    end
 end
 
 %% ========================================================================
@@ -155,7 +177,7 @@ end
 %  ========================================================================
 function [Ledger, SK, links] = Build_And_Render_Fiscal_Panel(ax, reg_choice, Dist_Sim, Pol_Sim, ...
     P_Sim, Diag_Sim, n_d, n_a, n_z, d_grid, a_grid, z_grid, Panel_Tag, ...
-    Calibration_Anchor, NZD_Scale, reform_intensity)
+    Calibration_Anchor, NZD_Scale, reform_intensity, SP_sk)
 
 % 1. Inspect available HH_* regions inside Dist_Sim
 f_all   = fieldnames(Dist_Sim);
@@ -220,24 +242,28 @@ l_vec  = d_grid.(ref_type)(1:n_l);
 Ih_vec = d_grid.(ref_type)(n_l+1 : n_l+n_Ih);
 ic_vec = d_grid.(ref_type)(n_l+n_Ih+1 : end);
 
-fertile_j = [3, 4];
+j_launch_sk = round(getfield_def(P_Sim, 'j_child_launch', 5));
+n_s1_sk     = round(getfield_def(P_Sim, 'n_stage1_steps', 1));
+n_s2_sk     = round(getfield_def(P_Sim, 'n_stage2_steps', 1));
+fertile_j   = max(1, j_launch_sk - n_s1_sk - n_s2_sk) : max(1, j_launch_sk - 1);
 Jr        = round(getfield_def(P_Sim, 'Jr',          10));
 J_tot     = getfield_def(P_Sim, 'J',           16);
 rho_hc    = getfield_def(P_Sim, 'rho_hc_ig',   0.40);
 gamma_ic  = getfield_def(P_Sim, 'gamma_ic',    0.35);
 G_ece     = getfield_def(P_Sim, 'G_ece',       0.05);
 sig_hc    = getfield_def(P_Sim, 'sigma_hc_ig', 0.18);
-s_sub     = getfield_def(P_Sim, 's_sub',       0.10);
-tau_l     = getfield_def(P_Sim, 'tau_l',       0.22);
-tau_c     = getfield_def(P_Sim, 'tau_c',       0.15);
-tau_k     = getfield_def(P_Sim, 'tau_k',       0.20);
-tau_a     = getfield_def(P_Sim, 'tau_a',       0.005);
-tau_b     = getfield_def(P_Sim, 'tau_b',       0.05);
-r_ann     = (1 + getfield_def(P_Sim, 'r', 0.20))^(1/5) - 1;
-p_super   = getfield_def(P_Sim, 'p_super',     0.18);
-c_floor   = getfield_def(P_Sim, 'c_floor',     0.04);
+s_sub     = scalar_field_sk(P_Sim, 's_sub',   0.10);
+tau_l     = scalar_field_sk(P_Sim, 'tau_l',   0.22);
+tau_c     = scalar_field_sk(P_Sim, 'tau_c',   0.15);
+tau_k     = scalar_field_sk(P_Sim, 'tau_k',   0.20);
+tau_a     = scalar_field_sk(P_Sim, 'tau_a',   0.005);
+tau_b     = scalar_field_sk(P_Sim, 'tau_b',   0.05);
+r_ann     = (1 + scalar_field_sk(P_Sim, 'r',  0.20))^(1/5) - 1;
+p_super   = scalar_field_sk(P_Sim, 'p_super', 0.18);
+c_floor   = scalar_field_sk(P_Sim, 'c_floor', 0.04);
 
 % Define boolean flag for legacy if/else blocks below
+is_t0_panel     = (reform_intensity < -0.5);
 is_reform_panel = (reform_intensity > 0);
 % Clamp incoming scalar/boolean reform_intensity (0.0 = SS0, 1.0 = SS1, >1.0 = SS2+)
 eta_ref         = min(1.18, max(0.0, double(reform_intensity)));
@@ -320,20 +346,32 @@ a_prev   = a_dbl - da_span;
 tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Hardship, 4: AHC-50]
 Tier_Map = double([ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)', 6:7)]); % [7 x 3]
 
-if ~is_reform_panel
-    P_unemp   = [0.82, 0.16, 0.02; 0.55, 0.37, 0.08; 0.28, 0.54, 0.18];
-    P_stabl   = [0.35, 0.58, 0.07; 0.12, 0.68, 0.20; 0.05, 0.55, 0.40];
-    psy_share = 0.346;
+if is_t0_panel
+    P_unemp   = SP_sk.P_Unemp_T0;
+    P_stabl   = SP_sk.P_Stabl_T0;
+    psy_share = SP_sk.Psy_Share_T0;
+elseif ~is_reform_panel
+    P_unemp   = SP_sk.P_Unemp_SS0;
+    P_stabl   = SP_sk.P_Stabl_SS0;
+    psy_share = SP_sk.Psy_Share_SS0_SS1(1);
 else
-    P_unemp   = [0.38, 0.34, 0.28; 0.16, 0.36, 0.48; 0.08, 0.30, 0.62];
-    P_stabl   = [0.14, 0.46, 0.40; 0.04, 0.38, 0.58; 0.02, 0.26, 0.72];
-    psy_share = 0.560;
+    P_unemp   = SP_sk.P_Unemp_Ref;
+    P_stabl   = SP_sk.P_Stabl_Ref;
+    psy_share = SP_sk.Psy_Share_SS0_SS1(2);
 end
 Split_3to4 = [1.0 - psy_share, psy_share, 0, 0; ...
     0,               0,         1, 0; ...
     0,               0,         0, 1];
-lift_s1    = min([0.88, 0.82], [0.735, 0.638] * eta_ref);
-lift_s2    = min(0.92, 0.78 * eta_ref);
+if all(SP_sk.Base_S1_Cushion == 0)
+    lift_s1 = min([0.88, 0.82], SP_sk.Lift_S1_Rates * eta_ref);
+else
+    lift_s1 = min([0.88, 0.82], SP_sk.Base_S1_Cushion + (1.0 - SP_sk.Base_S1_Cushion) .* (SP_sk.Lift_S1_Rates * eta_ref));
+end
+if SP_sk.Base_S2_ECE_Lift == 0
+    lift_s2 = min(0.92, SP_sk.Lift_S2_Rate * eta_ref);
+else
+    lift_s2 = min(0.92, SP_sk.Base_S2_ECE_Lift + (1.0 - SP_sk.Base_S2_ECE_Lift) * (SP_sk.Lift_S2_Rate * eta_ref));
+end
 s3_shifts  = reshape([-0.22, 0.00, montessori_bank], [1, 1, 1, 1, 1, 3]);
 
 Backend_Fisc = Resolve_Compute_Backend();
@@ -369,6 +407,8 @@ for r_i = 1:length(reg_list)
         G_ece_k = G_ece_base(r_i);
     elseif isfield(P_Sim, 'G_ece_reg') && isnumeric(P_Sim.G_ece_reg) && numel(P_Sim.G_ece_reg) >= length(reg_list)
         G_ece_k = P_Sim.G_ece_reg(r_i);
+    elseif isstruct(G_ece_base)
+        G_ece_k = mean(structfun(@double, G_ece_base));
     else
         G_ece_k = double(G_ece_base(1));
         if is_reform_panel && G_ece_k <= 0.06
@@ -441,14 +481,16 @@ for r_i = 1:length(reg_list)
     N_st        = numel(Dist_Fert);
     p_flat      = Dist_Fert(:) / max(1e-12, sum(Dist_Fert, 'all'));
     pwage_4D    = w_mkt .* z_G .* h_G + 0 .* ic_4D;
+    ic_r1_tol   = 0.50 * double(ic_vec(min(2, numel(ic_vec))));
+    ic_mod_cut  = 1.05 * double(ic_vec(min(2, numel(ic_vec))));
     is_hard_4D  = W_G(:, :, :, :, 3);
     is_unemp_4D = (z_idx_3D <= 2) | ((z_idx_3D == 3) & (is_hard_4D > 0.25));
-    m_cash_low  = double(ic_4D <= 0.025) .* max(is_hard_4D, double(z_idx_3D <= 3));
+    m_cash_low  = double(ic_4D <= ic_r1_tol) .* max(is_hard_4D, double(z_idx_3D <= 2));
 
     w_sev_4D = max(is_hard_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 2), ...
-        double(ic_4D <= 1e-5) .* max(double(z_idx_3D <= 2), 0.75 .* double(h_G <= 0.65) .* double(z_idx_3D <= 4))));
+        double(ic_4D <= ic_r1_tol) .* max(0.45 .* double(z_idx_3D <= 2), 0.55 .* double(h_G <= 0.65) .* double(z_idx_3D <= 3))));
     w_tot_4D = max(w_sev_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 4), ...
-        max(m_cash_low, 0.65 .* double(ic_4D <= 0.025) .* double(h_G <= 0.85))));
+        max(m_cash_low, 0.42 .* double(ic_4D <= ic_r1_tol) .* double(h_G <= 0.85))));
     w_ahc_4D = max(0.0, w_tot_4D - w_sev_4D);
 
     s1_W1_sev = (1.0 - lift_s1(1)) .* w_sev_4D;
@@ -457,7 +499,8 @@ for r_i = 1:length(reg_list)
 
     whanau_rescue_k = min(0.45, 0.35 * K_whanau_k * ((Q_base / max(0.5, Q_house)) ^ 0.25));
     m_corner = min(1.0, max(0.0, w_sev_4D + (1.0 - whanau_rescue_k) .* w_ahc_4D));
-    m_mod    = max(0.0, (1.0 - m_corner) .* double(ic_4D <= 0.35 * max(ic_vec)));
+    m_hi_buf = 0.32 .* (1.0 - W_G(:, :, :, :, 4)) .* double(z_idx_3D >= 4);
+    m_mod    = max(0.0, (1.0 - m_corner) .* (1.0 - max(double(ic_4D > ic_mod_cut), m_hi_buf)));
     S2_W     = reshape(cat(5, (1.0 - lift_s2) .* m_corner, lift_s2 .* m_corner + m_mod, max(0.0, 1.0 - m_corner - m_mod)), N_st, 3);
 
     univ_rate = 0.142 + 0.045 * eta_ref * double(is_reform_panel);
@@ -483,11 +526,8 @@ for r_i = 1:length(reg_list)
 
     ic_eff_4D  = (1.0 - m_corner) .* max(ic_4D, 0.185) + m_corner .* (lift_s2 * 0.145);
     inv_gap_4D = log(ic_eff_4D + G_ece_eff_k + 0.02) - log(0.27);
-    if strcmpi(Calibration_Anchor, 'Dunedin_22')
-        base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D - 0.14 * log(max(1.0, Q_house)) .* m_corner - 0.035;
-    else
-        base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D - 0.18 * log(max(1.0, Q_house)) .* m_corner - 0.115;
-    end
+    base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D ...
+        - SP_sk.Log_H_Corner_Rent_Slope * log(max(1.0, Q_house)) .* m_corner + SP_sk.Log_H_Intercept;
 
     pdf_6D    = exp(-0.5 .* ((log_h_5D - (base_log_h + s3_shifts)) ./ sig_hc).^2);
     pdf_6D    = pdf_6D ./ sum(pdf_6D, 5);
@@ -542,21 +582,14 @@ for r_i = 1:length(reg_list)
     ret_t = 1.0 - emig_t;
 
     % Guvenen / Murphy-Shleifer-Vishny Occupational Allocation (z_l Rent-Seekers vs z_h Builders):
-    if reform_intensity <= 0
-        % SS0 Status Quo: High Q_house & untaxed land wealth pull 68% of retained Thriving talent into z_l rent-seeking
-        P_Ret_3x4 = [0.78, 0.22, 0.00, 0.00; ... % Retained Struggling -> 78% Chronic Adversity, 22% Core Workforce
-            0.09, 0.73, 0.12, 0.06; ... % Retained Core       -> 9% Adversity, 73% Core, 12% z_l, 6% z_h
-            0.01, 0.09, 0.61, 0.29];    % Retained Thriving   -> 1% Adversity, 9% Core, 61% z_l Rent, 29% z_h Builder
+    if is_t0_panel
+        P_Ret_3x4 = SP_sk.P_Ret_T0;
+    elseif reform_intensity <= 0
+        P_Ret_3x4 = SP_sk.P_Ret_SS0;
     elseif reform_intensity <= 1.0
-        % SS1 Reform Pivot: 1.5% Land/Wealth Levy + Youth Grant E flips occupational cutoff A* from z_l to z_h Builders
-        P_Ret_3x4 = [0.68, 0.32, 0.00, 0.00; ...
-            0.04, 0.76, 0.04, 0.16; ...
-            0.00, 0.08, 0.14, 0.78];
+        P_Ret_3x4 = SP_sk.P_Ret_SS1;
     else
-        % SS2 2050 Harvest: Sovereign Debt Retired + 18.85% PAYE locks talent into positive-sum z_h Builders
-        P_Ret_3x4 = [0.62, 0.38, 0.00, 0.00; ...
-            0.03, 0.75, 0.02, 0.20; ...
-            0.00, 0.06, 0.06, 0.88];
+        P_Ret_3x4 = SP_sk.P_Ret_SS2;
     end
     P_G4_to_G5   = [ret_t .* P_Ret_3x4, emig_t]; % [3 x 5] row-stochastic transition from Launch Tiers to Career Strata
     reg_F45_Pop  = reg_Pop_S4(:) .* P_G4_to_G5;  % [3 x 5] cohort population share matrix
@@ -771,7 +804,7 @@ Reinvest_50    = 0.50 * Surplus_Adult;
 
 r_gov_bond   = 0.042;
 mu_infra_div = 1.65;
-Cohort_N     = 60.0 * reg_pop_share;
+Cohort_N     = SP_sk.Cohort_Births_Thousands * reg_pop_share;
 
 % Save exact 29-node population & monetary vectors into output Ledger struct
 Ledger.Pop_S1_Birth                     = Pop_S1_Birth(:);
@@ -800,7 +833,7 @@ Ledger.Cum_2050_ReinvestPool_MNZD       = 25 * Cohort_N * Reinvest_50;
 
 %% BUILD 29-NODE LABELS (EXITS 1, 2, 3, 4 ORDERED BOTTOM-TO-TOP AT GATE 6)
 Nodes_S1 = {sprintf('1. Material & Severe Hardship\n     (%.1f%% pop | %.1f %s)', 100*Pop_S1_Birth(1), S1_Totals(1), kcurr_yr_sk), ...
-    sprintf('2. Residual AHC Paper &\n     Whanau (%.1f%% pop | %.1f %s)', 100*Pop_S1_Birth(2), S1_Totals(2), kcurr_yr_sk), ...
+    sprintf('2. Residual AHC Paper &\n     %s (%.1f%% pop | %.1f %s)', SP_sk.Kin_Network_Label, 100*Pop_S1_Birth(2), S1_Totals(2), kcurr_yr_sk), ...
     sprintf('3. Universal Birth Benefit\n     (100%% pop | %.1f %s)',     S1_Totals(3), kcurr_yr_sk), ...
     sprintf('4. Private Birth Out-of-Pocket\n     (%.1f%% pop | %.1f %s)',100*Pop_S1_Birth(4), S1_Totals(4), kcurr_yr_sk)};
 
@@ -810,9 +843,9 @@ Nodes_S2 = {sprintf('5. ECE Corner + Benefit Need\n     (%.1f%% pop | %.1f %s)',
     sprintf('8. Private Parental ECE (Cash+Time)\n     (%.1f%% pop | %.1f %s)',   100*Pop_S2_ECE_4Node(4), S2_ECE_4Node_kNZD(4), kcurr_yr_sk)};
 
 Nodes_S3 = {sprintf('9. HH Unemp & Truancy Remed.\n     (%.1f%% pop | %.1f %s)',          100*Pop_S3_Adol_5Node(1), S3_Adol_5Node_kNZD(1), kcurr_yr_sk), ...
-    sprintf('10. Psychosocial CAMHS &\n       ACC ISSC (%.1f%% pop | %.1f %s)',   100*Pop_S3_Adol_5Node(2), S3_Adol_5Node_kNZD(2), kcurr_yr_sk), ...
+    sprintf('10. %s (%.1f%% pop | %.1f %s)',                                      SP_sk.Crisis_Psych_Label, 100*Pop_S3_Adol_5Node(2), S3_Adol_5Node_kNZD(2), kcurr_yr_sk), ...
     sprintf('11. Public Schooling (d_2)\n       (%.1f%% pop | %.1f %s)',          100*Pop_S3_Adol_5Node(3), S3_Adol_5Node_kNZD(3), kcurr_yr_sk), ...
-    sprintf('12. Montessori / Tuakana Mentoring\n       (%.1f%% pop | %.1f %s)',  100*Pop_S3_Adol_5Node(4), S3_Adol_5Node_kNZD(4), kcurr_yr_sk), ...
+    sprintf('12. %s Mentoring\n       (%.1f%% pop | %.1f %s)',                    SP_sk.Mentoring_Short_Label, 100*Pop_S3_Adol_5Node(4), S3_Adol_5Node_kNZD(4), kcurr_yr_sk), ...
     sprintf('13. Private Adol. Commit (Cash+Time)\n       (%.1f%% pop | %.1f %s)',100*Pop_S3_Adol_5Node(5), S3_Adol_5Node_kNZD(5), kcurr_yr_sk)};
 
 Nodes_S4 = {sprintf('14. Struggling Tier h1-h2\n       (%.1f%% pop)', 100*Pop_S4_Skill(1)), ...
@@ -827,26 +860,32 @@ Nodes_S5 = {sprintf('17. Chronic Adversity & Benefit Trap\n       (%.1f%% pop | 
 
 % Gate 6 (Nodes 22..29): Pure gross credit labels on Nodes 27 & 28 (no embedded 50/50 split text)
 ret_pop_pct = 100 * (1.0 - Pop_S5_Career(5));
+if strcmpi(SP_sk.Country_Short, 'FI')
+    vat_lbl = 'VAT'; ex2_lbl = 'Avoidable Hosp & Psych';
+else
+    vat_lbl = 'GST'; ex2_lbl = 'Avoidable Hosp & CAMHS';
+end
 if is_reform_panel
-    lbl_27 = sprintf('27. GST, z_h Cap & Estate Tax\n       (%.1f%% pop | %.1f %s)', ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_27 = sprintf('27. %s, z_h Cap & Estate Tax\n       (%.1f%% pop | %.1f %s)', vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
     lbl_28 = sprintf('28. Working-Age Builder %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 else
-    lbl_27 = sprintf('27. GST, Cap & Estate Pool [z_l Skew]\n       (%.1f%% pop | %.1f %s)', ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_27 = sprintf('27. %s, Cap & Estate Pool [z_l Skew]\n       (%.1f%% pop | %.1f %s)', vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
     lbl_28 = sprintf('28. Working-Age %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 end
 
 scale_tag = {'', ' — not to scale'};
-Nodes_S6 = {sprintf('22. Exit 1: State Care Legacy (%.2f%% pop | %.2f %s%s)', ...
-    Exit_Pop_Pct(1), S6_Totals(1), kcurr_yr_sk, scale_tag{1 + is_floored_ex(1)}), ...
-    sprintf('23. Exit 2: Avoidable Hosp & CAMHS (%.1f%% pop | %.1f %s%s)', ...
-    Exit_Pop_Pct(2), S6_Totals(2), kcurr_yr_sk, scale_tag{1 + is_floored_ex(2)}), ...
+Nodes_S6 = {sprintf('22. Exit 1: %s Legacy (%.2f%% pop | %.2f %s%s)', ...
+    SP_sk.Exit1_Short_Label, Exit_Pop_Pct(1), S6_Totals(1), kcurr_yr_sk, scale_tag{1 + is_floored_ex(1)}), ...
+    sprintf('23. Exit 2: %s (%.1f%% pop | %.1f %s%s)', ...
+    ex2_lbl, Exit_Pop_Pct(2), S6_Totals(2), kcurr_yr_sk, scale_tag{1 + is_floored_ex(2)}), ...
     sprintf('24. Exit 3: Lower-Skill Lost Tax (%.1f%% pop | %.1f %s%s)', ...
     Exit_Pop_Pct(3), S6_Totals(3), kcurr_yr_sk, scale_tag{1 + is_floored_ex(3)}), ...
-    sprintf('25. Exit 4: Benefit, LOPE & Justice (%.1f%% pop | %.1f %s%s)', ...
-    Exit_Pop_Pct(4), S6_Totals(4), kcurr_yr_sk, scale_tag{1 + is_floored_ex(4)}), ...
+    sprintf('25. Exit 4: %s (%.1f%% pop | %.1f %s%s)', ...
+    SP_sk.Exit4_Short_Label, Exit_Pop_Pct(4), S6_Totals(4), kcurr_yr_sk, scale_tag{1 + is_floored_ex(4)}), ...
     sprintf('26. Base Infra, Health & %s\n       (%.1f%% pop @ %.1fk/adult = %.1f %s)\n       [Gross: %.2f %s cohort | %.1f %s %s]', ...
     pens_lbl_sk, ret_pop_pct, S6_Totals(5) / max(1e-4, 1 - Pop_S5_Career(5)), S6_Totals(5), kcurr_yr_sk, ...
-    0.060 * reg_pop_share * S6_Totals(5), bcurr_yr_sk, 4.0 * reg_pop_share * S6_Totals(5), bcurr_yr_sk, reg_tag), ...
+    (SP_sk.Cohort_Births_Thousands / 1000.0) * reg_pop_share * S6_Totals(5), bcurr_yr_sk, ...
+    SP_sk.Adult_Stock_Millions * reg_pop_share * S6_Totals(5), bcurr_yr_sk, reg_tag), ...
     lbl_27, ...
     lbl_28, ...
     sprintf('29. Abroad Brain-Drain Lost Tax\n       (%.1f%% pop | %.1f %s)', ...
@@ -906,6 +945,10 @@ for j = 1:8
     end
 end
 
+if isempty(ax)
+    SK = [];
+    return;
+end
 axes(ax);
 hold(ax, 'on');
 
@@ -1009,7 +1052,13 @@ for c_col = 1:6
         % Allow bottom label to sit slightly below the bottom bar edge so thin Exit 1..4 labels fan out cleanly:
         c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1) - 0.018 * y_span * (c_col == 6));
         for j_t = 2:numel(c_txts)
+            s_prev = char(get(c_txts(j_t-1), 'String'));
+            s_curr = char(get(c_txts(j_t),   'String'));
+            is_27_28_gap = (c_col == 6) && strncmp(strtrim(s_prev(1,:)), '27.', 3) && strncmp(strtrim(s_curr(1,:)), '28.', 3);
             min_gap = (0.024 + 0.013 * (0.5 * (c_nlin(j_t-1) + c_nlin(j_t)) - 1)) * y_span;
+            if is_27_28_gap
+                min_gap = max(min_gap, 0.115 * y_span);
+            end
             if c_ypos(j_t) - c_ypos(j_t-1) < min_gap
                 c_ypos(j_t) = c_ypos(j_t-1) + min_gap;
             end
@@ -1161,8 +1210,19 @@ if size(col6_boxes, 1) >= (n_bad_vis + 2)
     plot(ax, x_cent_c6, y_zero_c6, 'o', 'MarkerSize', 6.5, ...
         'MarkerFaceColor', [0.98, 0.82, 0.18], 'MarkerEdgeColor', [0.10, 0.10, 0.10]);
 
-    % 3. Center the 3-line summary callout in the open gap between max(Node 27) and min(Node 28):
-    if size(good_boxes, 1) >= 2
+    % 3. Float the 3-line summary callout dead-center between rendered Label 27 (blue) and Label 28 (green):
+    y_lbl27 = NaN; y_lbl28 = NaN;
+    for k_t = 1:numel(txt_all)
+        s_t = char(get(txt_all(k_t), 'String'));
+        if ~isempty(s_t)
+            p_t = get(txt_all(k_t), 'Position');
+            if strncmp(strtrim(s_t(1,:)), '27.', 3), y_lbl27 = p_t(2); end
+            if strncmp(strtrim(s_t(1,:)), '28.', 3), y_lbl28 = p_t(2); end
+        end
+    end
+    if isfinite(y_lbl27) && isfinite(y_lbl28)
+        y_badge_c6 = 0.5 * (y_lbl27 + y_lbl28);
+    elseif size(good_boxes, 1) >= 2
         y_badge_c6 = 0.5 * (good_boxes(1, 4) + good_boxes(2, 3));
     else
         y_badge_c6 = good_boxes(1, 4);
@@ -1212,4 +1272,24 @@ t_pos = get(t_obj, 'Position');
 set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
 
 axis(ax, 'off');
+end
+
+function val = scalar_field_sk(S, fname, default_val)
+if ~isstruct(S) || ~isfield(S, fname) || isempty(S.(fname))
+    val = default_val;
+    return;
+end
+raw = S.(fname);
+if isstruct(raw)
+    fn_r  = fieldnames(raw);
+    hh_fn = fn_r(strncmp(fn_r, 'HH_', 3));
+    if ~isempty(hh_fn)
+        vals = cellfun(@(f) double(raw.(f)(1)), hh_fn);
+    else
+        vals = cellfun(@(f) double(raw.(f)(1)), fn_r);
+    end
+    val = mean(vals);
+else
+    val = double(raw(1));
+end
 end

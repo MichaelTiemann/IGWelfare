@@ -132,7 +132,12 @@ exits_skill_div = Params.beta_exits_skill_div * struggle_reduction;
 
 yrs_over_65_s   = max(0.0, super_age_s - A_base);
 austerity_drag  = Params.psi_austerity_tax_drag * (yrs_over_65_s ^ 1.35);
-ss2_harvest_div = double(is_ss2_flag) * (Params.ss2_harvest_div_base * min(1.05, elder_time_mult) - austerity_drag);
+debt0_gdp       = 0.42;
+if isfield(Params, 'DataSpec') && isstruct(Params.DataSpec) && isfield(Params.DataSpec, 'Macro') && isfield(Params.DataSpec.Macro, 'Public_Debt_GDP_Yr0')
+    debt0_gdp = Params.DataSpec.Macro.Public_Debt_GDP_Yr0;
+end
+harvest_headroom = min(1.0, max(0.40, 0.55 * (base_struggle_mean / 16.5) + 0.45 * ((0.95 - debt0_gdp) / 0.53)));
+ss2_harvest_div  = double(is_ss2_flag) * (Params.ss2_harvest_div_base * harvest_headroom * min(1.05, elder_time_mult) - austerity_drag);
 
 req_tax = tau_l_base_pct + aging_tax_drift - exits_skill_div - ss2_harvest_div;
 end

@@ -65,10 +65,8 @@ if ~isempty(T1_tbl)
     SS2_PE_Reg     = reshape(double(T1_tbl{4, 1:4}), 1, 4);
     SS2_Target_Reg = reshape(double(T1_tbl{6, 1:4}), 1, 4);
 elseif isfield(HT, 'SS1_Target_Reg') && isfield(HT, 'SS2_Target_Reg')
-    % For non-NZ post-reform profiles (e.g. FI_FBC1987 where baseline G_ece1 is already high),
-    % respect stage-proportional isolated/wedge scaling when PE anchors are declared:
-    has_t1_stages  = ~strcmpi(DataSpec.Profile_ID, 'NZ_Dunedin1972') && ~strcmpi(DataSpec.Profile_ID, 'NZ_GUiNZ2009') ...
-                   && isfield(HT, 'SS1_PE_Reg') && isfield(HT, 'SS2_PE_Reg');
+    % Scale isolated & supermodular synergy layers consistently to solved profile Headline_Targets:
+    has_t1_stages  = isfield(HT, 'SS1_PE_Reg') && isfield(HT, 'SS2_PE_Reg');
     SS1_PE_Reg     = reshape(double(HT.SS1_PE_Reg),     1, 4);
     SS1_Target_Reg = reshape(double(HT.SS1_Target_Reg), 1, 4);
     SS2_PE_Reg     = reshape(double(HT.SS2_PE_Reg),     1, 4);

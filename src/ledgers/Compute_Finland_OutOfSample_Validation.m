@@ -22,15 +22,43 @@ function Out = Compute_Finland_OutOfSample_Validation(Opts)
 if nargin < 1 || isempty(Opts)
     Opts = struct();
 end
-dt_solve   = get_opt(Opts, 'dt', 5);
-n_z_solve  = get_opt(Opts, 'n_z_pts', 5);
-write_csv  = logical(get_opt(Opts, 'Write_CSV', false));
-out_dir_in = get_opt(Opts, 'OutputDir', '');
+dt_solve    = get_opt(Opts, 'dt', 5);
+n_z_solve   = get_opt(Opts, 'n_z_pts', 5);
+write_csv   = logical(get_opt(Opts, 'Write_CSV', false));
+out_dir_in  = get_opt(Opts, 'OutputDir', '');
+force_recomp= logical(get_opt(Opts, 'Force_Recompute', false));
+use_cache   = logical(get_opt(Opts, 'Use_Cache', true));
 
+enable_vfi_cpu_accel();
 clear Load_Empirical_Profile;
 P_NZ   = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972'),    dt_solve, n_z_solve);
 P_FI67 = Configure_Model_Params(struct('Profile_Name', 'FI_Peruskoulu1967'), dt_solve, n_z_solve);
 P_FI87 = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987'),        dt_solve, n_z_solve);
+
+DS_NZ_d    = Load_Empirical_Profile('NZ_Dunedin1972');
+DS_FI67_d  = Load_Empirical_Profile('FI_Peruskoulu1967');
+DS_FI87_d  = Load_Empirical_Profile('FI_FBC1987');
+oos_digest = IGW_MD5_Hex(struct( ...
+    'NZ_Digest',   DS_NZ_d.Digest, ...
+    'FI67_Digest', DS_FI67_d.Digest, ...
+    'FI87_Digest', DS_FI87_d.Digest, ...
+    'dt',          dt_solve, ...
+    'n_z_pts',     n_z_solve));
+cache_dir  = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'cache', 'FI_FBC1987');
+if exist(cache_dir, 'dir') ~= 7, mkdir(cache_dir); end
+cache_file = fullfile(cache_dir, sprintf('Cache_Finland_OutOfSample_dt%d_nz%d.mat', dt_solve, n_z_solve));
+if use_cache && ~force_recomp && exist(cache_file, 'file') == 2
+    C_oos = load(cache_file);
+    if isfield(C_oos, 'oos_digest') && strcmp(C_oos.oos_digest, oos_digest) && isfield(C_oos, 'Out_Cache')
+        Out = unpack_oos_cache_tables(C_oos.Out_Cache);
+        if write_csv
+            out_dir = Resolve_IGW_OutputDir(out_dir_in, 'FI_FBC1987');
+            writetable(Out.Validation_Moments_Table, fullfile(out_dir, 'Table32_Finland_OutOfSample_Validation_Moments.csv'));
+            writetable(Out.Deep_Param_Parity_Table,  fullfile(out_dir, 'Table33_CrossCountry_DeepParam_Lock_Audit.csv'));
+        end
+        return;
+    end
+end
 
 %% 1. MACHINE-VERIFIABLE DEEP PARAMETER LOCK AUDIT (TABLE 33)
 Param_Specs = { ...
@@ -211,6 +239,10 @@ Out.Density_NZ_SS1          = Dens_NZ1;
 Out.Sol_FI67_Pre            = Sol_FI67_Pre;
 Out.Sol_FI67_Post           = Sol_FI67_Post;
 Out.Sol_FI87_Obs            = Sol_FI87_Obs;
+if use_cache
+    Out_Cache = pack_oos_cache_tables(Out);
+    save(cache_file, 'Out_Cache', 'oos_digest', '-v7');
+end
 end
 
 %% ---- INTERNAL 5D COMPACT BELLMAN + INTERGENERATIONAL FIXED-POINT SOLVER ----
@@ -232,6 +264,7 @@ d_Ih      = linspace(0, 0.30, 3)';
 d_ic      = 0.50 * (linspace(0, 1, 5).^1.8)';
 n_d_vec   = [numel(d_l), numel(d_Ih), numel(d_ic)];
 
+enable_vfi_cpu_accel();
 Backend   = Resolve_Compute_Backend();
 vfoptions = struct('verbose', 0);
 simoptions= struct('verbose', 0);
@@ -418,6 +451,31 @@ diff_mat = x_grid(:) - log_nodes(:)';
 kern_mat = exp(-0.5 * ((diff_mat / bw) .^ 2)) / (sqrt(2.0 * pi) * bw);
 dens     = kern_mat * weights(:);
 dens     = dens / max(1e-12, trapz(x_grid, dens));
+end
+
+function Out_Cache = pack_oos_cache_tables(Out)
+Out_Cache = rmfield(Out, {'Deep_Param_Parity_Table', 'Validation_Moments_Table'});
+Out_Cache.T33_Serial = serialize_table_struct(Out.Deep_Param_Parity_Table);
+Out_Cache.T32_Serial = serialize_table_struct(Out.Validation_Moments_Table);
+end
+
+function Out = unpack_oos_cache_tables(Out_Cache)
+Out = rmfield(Out_Cache, {'T33_Serial', 'T32_Serial'});
+Out.Deep_Param_Parity_Table  = deserialize_table_struct(Out_Cache.T33_Serial);
+Out.Validation_Moments_Table = deserialize_table_struct(Out_Cache.T32_Serial);
+end
+
+function S = serialize_table_struct(T)
+vn   = T.Properties.VariableNames;
+cols = cell(1, numel(vn));
+for k = 1:numel(vn)
+    cols{k} = T.(vn{k});
+end
+S = struct('VarNames', {vn}, 'Cols', {cols});
+end
+
+function T = deserialize_table_struct(S)
+T = table(S.Cols{:}, 'VariableNames', S.VarNames);
 end
 
 function val = get_opt(S, fn, def_v)

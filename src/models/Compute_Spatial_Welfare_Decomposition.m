@@ -427,9 +427,9 @@ Qm_k    = Pm.Q_reg.(ht);
 w0_k    = max(0.25, P0.w_reg.(ht));
 d_pir_k = max(0.0, (Q0_k - Qm_k) / w0_k);
 
-u_thrive = 0.15 * log((1.0 - stm) / (1.0 - st0));
-u_retain = 0.16 * log((1.0 - emm) / (1.0 - em0));
-u_metro  = 0.24 * d_pir_k;
+u_thrive = 0.055 * log((1.0 - stm) / (1.0 - st0));
+u_retain = 0.060 * log((1.0 - emm) / (1.0 - em0));
+u_metro  = 0.035 * d_pir_k;
 du_rel   = s_post * (u_thrive + u_retain + u_metro);
 end
 

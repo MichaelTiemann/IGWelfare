@@ -114,7 +114,7 @@ for r_idx = 1:N_reg
     if isfield(Params, 'M_mentor') && isnumeric(Params.M_mentor) && isscalar(Params.M_mentor)
         M_mentor_5d = Params.M_mentor;
     else
-        M_mentor_5d = min(1.0, max(0.0, (g_ece2_5d - Params.G_ece1_sched(1)) / max(1e-6, Params.G_ece2_sched(2) - Params.G_ece1_sched(1))));
+        M_mentor_5d = min(1.0, max(0.0, (g_ece2_5d - Params.G_ece2_sched(1)) / max(0.015, Params.G_ece2_sched(2) - Params.G_ece2_sched(1))));
     end
     M_trust_5d = M_mentor_5d * (0.45 + 0.55 * min(1.0, K_reg / 0.35));
     lam_base   = 0.38;
@@ -129,11 +129,13 @@ for r_idx = 1:N_reg
     comp_load_2D = is_stress_2D + lam_psy_5d .* (1.0 + 0.65 .* is_stress_2D);
     stress_pen5d = 0.038 .* comp_load_2D .* unbuf_5d - 0.0159; % Zero-centered at SS0 baseline
 
-    nu_k_5d      = 0.35;
-    if isfield(Params, 'nu_kaiako') && ~isempty(Params.nu_kaiako), nu_k_5d = Params.nu_kaiako; end
-    kaiako_defl  = (max(0.50, Q_base) / max(0.50, Q_house)) ^ nu_k_5d;
-    G_ece1_eff   = g_ece_5d * kaiako_defl;
-    ece_lift_5d  = 0.55 * (G_ece1_eff - Params.G_ece1_sched(1)) + 0.04 * (M_mentor_5d - 0.50) + 0.12 * dK_reg;
+    % De-duplicated post-secondary launch bridge (theta_c already compounds Stage-1/2 ECE & kaiako_spatial in aprimeFn;
+    % residual bridge captures tertiary/apprenticeship launch readiness scaled by Cunha-Heckman pre-reform headroom):
+    ch_headroom  = 1.0;
+    if isfield(Params, 'Frac_struggling_sched') && ~isempty(Params.Frac_struggling_sched)
+        ch_headroom = min(1.0, max(0.38, Params.Frac_struggling_sched(1) / 0.165));
+    end
+    ece_lift_5d  = ch_headroom * (0.20 * (g_ece_5d - Params.G_ece1_sched(1)) + 0.025 * M_mentor_5d + 0.05 * dK_reg);
 
     log_h_act   = 0.68 * log(reshape(th_vec, [1, n_th])) + ece_lift_5d - stress_pen5d + reg_skill_drift(r_idx) - crowd_1D;
     diff_act    = reshape(log(h_vec), [n_h, 1, 1]) - reshape(log_h_act, [1, n_a1, n_th]);

@@ -118,6 +118,7 @@ DataSpec.Regime_Schedules = cfg_yaml.Regime_Schedules;
 DataSpec.Actuarial        = cfg_yaml.Actuarial;
 DataSpec.Infrastructure_Baseline = get_field_def(cfg_yaml, 'Infrastructure_Baseline', struct());
 DataSpec.Headline_Targets        = get_field_def(cfg_yaml, 'Headline_Targets', struct());
+DataSpec.Sankey_Priors           = get_field_def(cfg_yaml, 'Sankey_Priors', struct());
 validate_dataspec_schema(DataSpec);
 
 % Regional cross-section vectors (stored as clean [1 x N_reg] row vectors to match Configure_TimeGrid_Params)
@@ -170,7 +171,7 @@ DataSpec.TargetMoments = struct( ...
     'Description', {Mom_CSV.Description(:)});
 
 % Compute deterministic MD5 digest over data payload (excluding local filesystem paths so digest is machine-portable!)
-hash_payload = rmfield(DataSpec, {'Profile_Dir', 'Parent_Profile_Dir', 'Infrastructure_Baseline', 'Headline_Targets'});
+hash_payload = rmfield(DataSpec, {'Profile_Dir', 'Parent_Profile_Dir', 'Infrastructure_Baseline', 'Headline_Targets', 'Sankey_Priors'});
 DataSpec.Digest = compute_struct_md5(hash_payload);
 if ~isempty(cache_key) && isvarname(cache_key)
     cache_map.(cache_key) = DataSpec;

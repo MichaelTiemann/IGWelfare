@@ -7,15 +7,16 @@ rehash; close all;
 delete(fullfile(pwd, 'cache', 'NZ_Dunedin1972', '*.mat'));
 delete(fullfile(pwd, 'cache', 'NZ_GUiNZ2009',  '*.mat'));
 
-% Store timers in root appdata so Run_IGW_Spatial_Suite's clearvars cannot wipe them:
+% Timers survive directly because Run_IGW_Spatial_Suite is an isolated reentrant function:
 setappdata(0, 'IGW_BENCH_T0', tic);
-setappdata(0, 'IGW_BENCH_TA', tic);
+t_stage_a = tic;
 
-% Stage A: Cold-Cache 4-Region + Abroad 5D/4D VFI, Decomposition & 60-Yr Transition
-Force_Recompute_All = true;
-Profile_Name        = 'NZ_Dunedin1972';
-run(which('Run_IGW_Spatial_Suite.m'));
-sec_core_olg = toc(getappdata(0, 'IGW_BENCH_TA'));
+% Stage A: Cold-Cache 4-Region + Abroad 5D VFI, Decomposition & 60-Yr Transition
+SuiteOut_Dun = Run_IGW_Spatial_Suite(struct( ...
+    'Profile_Name',        'NZ_Dunedin1972', ...
+    'Force_Recompute_All', true, ...
+    'Headless_Batch',      true));
+sec_core_olg = toc(t_stage_a);
 setappdata(0, 'IGW_BENCH_SEC_A', sec_core_olg);
 
 % Stage B: 5-Sector SOE, Exergy/Waring, Public-Asset, Trim-Tabs & Five-Assembly Clearinghouse

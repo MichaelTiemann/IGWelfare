@@ -372,8 +372,9 @@
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
           <div style="display:flex; gap:4px; align-items:center;">
             <span style="font-size:11px; font-weight:700; color:#334155;">Profile:</span>
-            <button type="button" class="prof-lens-btn active" data-prof="Dunedin_22" style="padding:2px 7px; font-size:11px;">Dunedin_22</button>
-            <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">MetroSqueeze</button>
+            <button type="button" class="prof-lens-btn active" data-prof="Dunedin_22" style="padding:2px 7px; font-size:11px;">NZ: Dunedin_22</button>
+            <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">NZ: MetroSqueeze</button>
+            <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>
           </div>
           <div style="display:flex; gap:4px; align-items:center;" title="Audit year for Lenses 6 & 7 and View E">
             <span style="font-size:11px; font-weight:700; color:#334155;">Audit Horizon:</span>
@@ -664,10 +665,10 @@
             <td><strong>Lens 4: <code>IGWelfare</code> Canonical GE</strong></td>
             <td>42 Yrs (to 2065)</td>
             <td>2.5% flat</td>
-            <td><strong>Yes (+30.6% Shock / +54% SS2 Wedges)</strong></td>
+            <td><strong>Yes (+30.6% Shock / +46.4% SS2 Wedges; ~NZD 40B/yr SS2 Harvest)</strong></td>
             <td class="neg-txt">-NZD 186.5B</td>
             <td class="neg-txt">-NZD 294.4B</td>
-            <td class="pos-txt">+NZD 567.8B</td>
+            <td class="pos-txt">+NZD 441.5B</td>
           </tr>
           <tr>
             <td><strong>Lens 5: Official NZ Treasury SRTP GE</strong></td>
@@ -676,7 +677,7 @@
             <td><strong>Yes (Full GE Coupling)</strong></td>
             <td class="neg-txt">-NZD 213.0B</td>
             <td class="neg-txt">-NZD 339.4B</td>
-            <td class="pos-txt">+NZD 661.2B</td>
+            <td class="pos-txt">+NZD 502.8B</td>
           </tr>
           <tr>
             <td><strong>Lens 6: ACC Actuarial Crown Fiscal</strong> (Circular 2024/15)</td>
@@ -694,7 +695,7 @@
             <td><strong>Yes (Output Continuation Prize)</strong></td>
             <td class="neg-txt">Yr 5: -NZD 54.1B</td>
             <td class="neg-txt">Yr 5: -NZD 86.2B</td>
-            <td class="pos-txt">Yr 5: +NZD 108.4B</td>
+            <td class="pos-txt">Yr 5: +NZD 84.6B</td>
           </tr>
         </tbody>
       </table>
@@ -757,7 +758,8 @@
 const IGW_ENGINE = (function() {
   "use strict";
 
-  const POP_W = [0.160, 0.240, 0.259, 0.341]; // Rural, Small, Large, Auckland
+  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
+  const POP_W = [0.160, 0.240, 0.259, 0.341]; // Default 4-region weights
   const DT = 3.0, SCALE_DT = 0.6, JR = 16, J_MAX = 24;
   const YEARS = [];
   for (let y = 2023; y <= 2065; y++) YEARS.push(y);
@@ -899,6 +901,7 @@ const IGW_ENGINE = (function() {
   }
 
   function dot4(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3]; }
+  function reformWtCheck(uV) { let s=0, r=0; for(let i=0;i<CATALOG.length;i++){ const q=uV[i]*CATALOG[i].refDir; if(q>0) s+=Math.abs(uV[i])*CATALOG[i].claimed; else if(q<0) r+=Math.abs(uV[i])*CATALOG[i].claimed; } return r > s; }
 
   function composePolicyBundle(uVecIn, isReanchor) {
     const eff = uVecIn.map((u, i) => (CATALOG[i].codeNum <= 13 ? u * 0.5915 : u));
@@ -1340,6 +1343,8 @@ const IGW_ENGINE = (function() {
   }
 
   function evalVectorLedger(uVec, profileTag) {
+    const pSpec = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
+    const profScale = pSpec.gdpScale * (reformWtCheck(uVec) ? pSpec.ceScale : 1.0);
     const qAct = uVec.map((u, i) => u * CATALOG[i].refDir); // +1 = 2024 Shock; -1 = +Reform / SS1 / SS2
     const wAct = uVec.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
     const sumW = wAct.reduce((a, b) => a + b, 0.0);
@@ -1448,10 +1453,15 @@ const IGW_ENGINE = (function() {
       const onRef = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef)) : 0.0;
       const clRamp = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
       const dDebt = debtShock[t] - DEBT_B0[t];
-      const payeDiv = (reformWt > 0) ? (0.035 * Math.min(0.0, dDebt) * clRamp) : 0.0;
+      const u27Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 27)));
+      const u28Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 28)));
+      // Deduplicate: C28 already books the statutory PAYE cut in RAll.dTauL, and C27+C28 already book 78% of SS2 harvest in dirOlgB
+      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u28Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
       const taxShk = TAX_B0[t] + RAll.dTauL * (1.0 - 0.72 * clRamp) + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
       const dCeSurf = evalDoc3Surf(debtShock[t], taxShk) - CE_SURF_B0[t];
-      const macroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]);
+      const rawMacroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]);
+      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u27Pos + 0.5 * u28Pos)) : 1.0;
+      const macroSurfB = rawMacroSurfB * harvestDedup * profScale;
 
       const hTail = (mShk * RShk.hRaw * onShk + mRef * RRem.hRaw * onRef) * scGdp;
       const cTail = (mShk * RShk.cRaw * onShk + mRef * RRem.cRaw * onRef) * scGdp;
@@ -1459,9 +1469,9 @@ const IGW_ENGINE = (function() {
       const oTail = (mShk * RShk.oRaw * onShk + mRef * RRem.oRaw * onRef) * scGdp;
       const u13Tail = (RShk.u13 * onShk + RRem.u13 * onRef) * scGdp;
 
-      const dirOlgB = ((-0.095 * RAll.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
+      const dirOlgB = (((-0.095 * RAll.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
                     + 0.68 * u13Tail
-                    + 1.20 * hTail + 1.25 * cTail + 1.15 * sTail + oTail;
+                    + 1.20 * hTail + 1.25 * cTail + 1.15 * sTail + oTail) * profScale;
       welfareFlowB[t] = macroSurfB + dirOlgB;
       if (t > 0) {
         cumPV25B[t] = cumPV25B[t - 1] + 0.5 * (DISC_25[t - 1] * welfareFlowB[t - 1] + DISC_25[t] * welfareFlowB[t]);
@@ -1476,12 +1486,8 @@ const IGW_ENGINE = (function() {
     const pv80   = trapz(YEARS.map((_, i) => DISC_80[i]   * welfareFlowB[i]), YEARS);
     const pvSrtp = trapz(YEARS.map((_, i) => DISC_SRTP[i] * welfareFlowB[i]), YEARS);
 
-    const isGuinz = (profileTag === "MetroSqueeze_GUiNZ" || profileTag === "NZ_GUiNZ2009");
-    const savMult = isGuinz ? 1.18 : 1.00;
-    const gdpMult = isGuinz ? 1.10 : 1.00;
-    const wInv = isGuinz ? [0.15, 0.23, 0.26, 0.36] : [0.18, 0.25, 0.25, 0.32];
-    const wSav = isGuinz ? [0.16, 0.22, 0.26, 0.36] : [0.21, 0.26, 0.25, 0.28];
-    const wGdp = isGuinz ? [0.13, 0.21, 0.27, 0.39] : [0.14, 0.22, 0.27, 0.37];
+    const savMult = pSpec.savMult, gdpMult = pSpec.gdpMult;
+    const wInv = pSpec.wInv, wSav = pSpec.wSav, wGdp = pSpec.wGdp;
 
     const annInvNat = YEARS.map((y, t) => y >= 2024 ? -upfrontB[t] : 0.0);
     const annSavNat = YEARS.map((y, t) => y >= 2024 ? (netObegalB[t] - upfrontB[t]) * savMult : 0.0);
@@ -1530,7 +1536,7 @@ const IGW_ENGINE = (function() {
     };
   }
 
-  return { CATALOG, CODE_TO_POS, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger };
+  return { CATALOG, CODE_TO_POS, PROFILE_SPECS, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger };
 })();
 
 // ============================================================================
@@ -1855,7 +1861,8 @@ const IGW_ENGINE = (function() {
 
   function fmtSignedB(v, dec) {
     const d = (dec === undefined) ? 2 : dec;
-    return (v >= 0 ? "+NZ$" : "-NZ$") + Math.abs(v).toFixed(d) + "B";
+    const sym = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
+    return (v >= 0 ? "+" + sym : "-" + sym) + Math.abs(v).toFixed(d) + "B";
   }
 
   function fmtMult(v) {

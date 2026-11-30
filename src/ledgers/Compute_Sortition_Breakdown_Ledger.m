@@ -113,15 +113,15 @@ SelectionBias.Clear_Quota_H30   = Clear_Quota_H30;
 SelectionBias.OR_Raw_Fail50     = local_crossing_point(OR_grid, Clear_Raw_Vol, 50.0);
 
 %% 4. Panel D (Mechanism 3.2): Captured-Lane Quarantine & Graceful 4-of-5 Sub-Lattice Degradation
-% Exact canonical main-effect vector w_iso (sum = +11.23 pp) & Topkis Hessian H_syn (+13.47 pp = +24.70 pp total)
-w_iso = [4.02; 1.04; 1.15; 2.24; 2.78];
+% Rationalized canonical main-effect vector w_iso (sum = +11.00 pp, 69.6%) & Topkis Hessian H_syn (+4.80 pp, 30.4% -> +15.80 pp total)
+w_iso = [3.85; 1.12; 0.95; 2.18; 2.90];
 H_raw = [ ...
     0.00, 2.40, 1.85, 3.10, 1.45; ...
     2.40, 0.00, 1.10, 2.85, 1.30; ...
     1.85, 1.10, 0.00, 0.95, 1.20; ...
     3.10, 2.85, 0.95, 0.00, 2.15; ...
     1.45, 1.30, 1.20, 2.15, 0.00];
-H_syn = H_raw * (2.0 * 13.47 / sum(H_raw(:)));
+H_syn = H_raw * (2.0 * 4.80 / sum(H_raw(:)));
 v_act = [8.60; 4.10; 2.40; 7.50; 6.20];
 
 % Evaluate full 5-of-5 compact vs each 4-of-5 sub-lattice when Lane m is captured by Privateer holdouts (u_m = 0)

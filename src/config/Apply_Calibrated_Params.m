@@ -69,8 +69,8 @@ if ~isfield(Params, 'ss2_harvest_div_base'),    Params.ss2_harvest_div_base    =
 if ~isfield(Params, 'psi_austerity_tax_drag'),  Params.psi_austerity_tax_drag  = 0.220; end
 
 %% 3B. STATE-CONTINGENT SUB-MANIFOLD & SPATIAL GE ELASTICITIES (DOCUMENT 2A / 2T)
-if ~isfield(Params, 'nu_kaiako_spatial'),     Params.nu_kaiako_spatial     = 0.340; end % Cross-regional rent drag exponent (Q_ref = 1.65)
-if ~isfield(Params, 'nu_kaiako_cooling'),     Params.nu_kaiako_cooling     = 0.350; end % Intertemporal housing-cooling educator elasticity
+if ~isfield(Params, 'nu_kaiako_spatial'),     Params.nu_kaiako_spatial     = 0.340; end % Single metropolitan rent drag exponent (Q_ref = 1.65; range [0.22, 0.46])
+if ~isfield(Params, 'nu_kaiako_cooling'),     Params.nu_kaiako_cooling     = 0.000; end % De-duplicated: intertemporal Q_reg cooling already enters kaiako_spatial
 if ~isfield(Params, 'psi_evict_transience'),  Params.psi_evict_transience  = 0.040; end % Comonotonic eviction/transience user-cost wedge
 if ~isfield(Params, 'psi_sandwich_reversal'), Params.psi_sandwich_reversal = 0.280; end % Super > 65 sandwich care reversal amplitude
 if ~isfield(Params, 'delta_theta_fade_base'), Params.delta_theta_fade_base = 0.140; end % Unbanked Stage-2 skill fade-out per step (x w2)

@@ -56,6 +56,9 @@ dz_mask       = abs(y_struct) < 1e-9;
 Sign_Agree_Pct= 100.0 * mean((sign(y_surr) == sign(y_struct)) | dz_mask);
 
 % Cross-country Cunha-Heckman diminishing-returns check (FI_FBC1987 vs NZ_Dunedin1972):
+ce_ss1_nz     = Manifold_NZ.Structural_CE_Pct(strcmp(Manifold_NZ.Regime_ID, 'R11_Phase1_Compact_SS1'));
+ce_ss1_fi     = Manifold_FI.Structural_CE_Pct(strcmp(Manifold_FI.Regime_ID, 'R11_Phase1_Compact_SS1'));
+fi_to_nz_ss1  = ce_ss1_fi / max(1e-8, ce_ss1_nz);
 ce_ss2_nz     = Manifold_NZ.Structural_CE_Pct(strcmp(Manifold_NZ.Regime_ID, 'R12_Full_Compact_SS2'));
 ce_ss2_fi     = Manifold_FI.Structural_CE_Pct(strcmp(Manifold_FI.Regime_ID, 'R12_Full_Compact_SS2'));
 fi_to_nz_ss2  = ce_ss2_fi / max(1e-8, ce_ss2_nz);
@@ -116,6 +119,9 @@ Out.R_Squared                       = R2_All;
 Out.Sign_Agreement_Pct              = Sign_Agree_Pct;
 Out.Max_Shapley_Diff_NZ_pp          = max(Shap_NZ.Abs_Shapley_Diff_pp);
 Out.Max_Shapley_Diff_FI_pp          = max(Shap_FI.Abs_Shapley_Diff_pp);
+Out.CE_SS1_NZ_Pct                   = ce_ss1_nz;
+Out.CE_SS1_FI_Pct                   = ce_ss1_fi;
+Out.FI_to_NZ_SS1_Ratio              = fi_to_nz_ss1;
 Out.CE_SS2_NZ_Pct                   = ce_ss2_nz;
 Out.CE_SS2_FI_Pct                   = ce_ss2_fi;
 Out.FI_to_NZ_SS2_Ratio              = fi_to_nz_ss2;
@@ -178,34 +184,34 @@ S_ss2_raw = Eval_Policy_Surrogate_Surface('ss2');
 g1_sat_ratio = min(1.0, max(0.35, (P.G_ece1_sched(3) - P.G_ece1_sched(1)) / 0.085));
 lane_eff_wt  = [g1_sat_ratio; 0.85; 1.00; 0.85];
 
-X_surr_16     = zeros(16, 4);
+Surr_Audit_Opts = struct('Compute_Lane_Shapley', false, 'Daruich_W1_Scale', 0.58);
+X_surr_16     = zeros(16, 5);
 v_surr_reg_16 = zeros(16, 4);
 for mask = 1:15
     u26 = build_lane_mask_u26(mask, lane_eff_wt);
-    Sm  = Eval_Policy_Surrogate_Surface(u26, struct('Compute_Lane_Shapley', false));
-    % Four structural summary outputs of Eval_Policy_Surrogate_Surface (zero-intercept linear projection
-    % from nominal NZD/GDP surrogate units onto country-specific 5D OLG-GE CE% units):
+    Sm  = Eval_Policy_Surrogate_Surface(u26, Surr_Audit_Opts);
+    % Five observable state/welfare summary outputs of Eval_Policy_Surrogate_Surface (zero-intercept linear
+    % projection from nominal NZD/GDP surrogate units onto country-specific 5D OLG-GE CE% units):
     PS  = Sm.Params_State;
     d_zh_mean = mean((PS.zf_high - [1.15; 1.28; 1.50; 1.75]) ./ [1.15; 1.28; 1.50; 1.75]);
+    d_q_mean  = mean(PS.Q_base - PS.Q_k_vec);
     X_surr_16(mask + 1, :) = [Sm.Direct_OLG_CE_Pct, Sm.Macro_Debt_Closure_CE_Pct, ...
-                              0.01 * (Sm.Lens5_SRTP_BNZD - Sm.PV25_BNZD), 10.0 * d_zh_mean];
+                              0.01 * (Sm.Lens5_SRTP_BNZD - Sm.PV25_BNZD), 10.0 * d_zh_mean, 10.0 * d_q_mean];
     v_surr_reg_16(mask + 1, :) = Sm.Direct_Reg_CE_4x1(:)' - Sm.Direct_OLG_CE_Pct;
 end
 
 % Zero-intercept 4-channel projection -> Structural 5D GE National CE (%) (SS0 == 0.00% bit-for-bit):
 v_struct_nat_16 = v_struct_16x4 * pop_w';
-theta_2ch       = (X_surr_16' * X_surr_16 + 1e-8 * eye(4)) \ (X_surr_16' * v_struct_nat_16);
+theta_2ch       = (X_surr_16' * X_surr_16 + 1e-8 * eye(5)) \ (X_surr_16' * v_struct_nat_16);
 v_surr_nat_16   = X_surr_16 * theta_2ch;
 
-% Regional spatial capitalization & Daruich gradient from solved Q_k / w_k multipliers:
+% Two-channel regional spatial capitalization & provincial z_h/PAYE convergence tilt:
+%   - Channel 1 (Phase-1 Q_k housing-cooling gradient): captures metro rent relief in SS1
+%   - Channel 2 (Phase-2 z_h enterprise + 50/50 fiscal harvest gradient): captures provincial Small/Large catch-up in SS2
+reg_ss1_st  = HT.SS1_Target_Reg - sum(pop_w .* HT.SS1_Target_Reg);
+reg_ss2_st  = v_struct_16x4(16, :) - v_struct_nat_16(16);
 Q_cool_tilt = cellfun(@(r) P.Q_reg_base.(['HH_', r]), P.Regions) .* (1.0 - P.Q_mult_SS2);
 Q_cool_tilt = Q_cool_tilt - sum(pop_w .* Q_cool_tilt);
-if std(Q_cool_tilt) > 1e-8
-    reg_ss2_st = v_struct_16x4(16, :) - v_struct_nat_16(16);
-    gamma_q    = (Q_cool_tilt * reg_ss2_st') / (Q_cool_tilt * Q_cool_tilt');
-else
-    gamma_q    = 1.0;
-end
 
 nR        = size(Regime_Specs, 1);
 Struct_CE = zeros(nR, 1);
@@ -225,24 +231,27 @@ for i = 1:nR
         % Phase-1 Compact SS1: solved SS1_Target_Reg vs surrogate 'ss1' (C21..C26 active, C27..C28 = 0)
         Struct_R4(i, :) = HT.SS1_Target_Reg;
         u_ss1 = [zeros(18, 1); lane_eff_wt(1); lane_eff_wt(1); lane_eff_wt(2); lane_eff_wt(2); lane_eff_wt(2); 0.85*lane_eff_wt(3); 0; 0];
-        S1m   = Eval_Policy_Surrogate_Surface(u_ss1);
+        S1m   = Eval_Policy_Surrogate_Surface(u_ss1, Surr_Audit_Opts);
         PS1   = S1m.Params_State;
         dzh1  = mean((PS1.zf_high - [1.15; 1.28; 1.50; 1.75]) ./ [1.15; 1.28; 1.50; 1.75]);
+        dq1   = mean(PS1.Q_base - PS1.Q_k_vec);
         raw1s = [S1m.Direct_OLG_CE_Pct, S1m.Macro_Debt_Closure_CE_Pct, ...
-                 0.01 * (S1m.Lens5_SRTP_BNZD - S1m.PV25_BNZD), 10.0 * dzh1] * theta_2ch;
+                 0.01 * (S1m.Lens5_SRTP_BNZD - S1m.PV25_BNZD), 10.0 * dzh1, 10.0 * dq1] * theta_2ch;
         % Phase-1 incubation captures Cohort-1 maturation share (SS1_Nat / Mask7_LR) prior to Yr-25 Phase-2 harvest:
         ss1_inc_sh = min(0.95, max(0.68, HT.SS1_Nat_Total / max(1e-6, v_struct_nat_16(8))));
         nat1s = ss1_inc_sh * raw1s;
         sr_t1 = theta_2ch(1) * (S1m.Direct_Reg_CE_4x1(:)' - S1m.Direct_OLG_CE_Pct);
-        q_t1  = 0.65 * gamma_q * Q_cool_tilt + 0.35 * sr_t1;
+        q_t1  = 0.88 * reg_ss1_st + 0.12 * sr_t1;
         Surr_R4(i, :) = nat1s + (q_t1 - sum(pop_w .* q_t1));
     else
         mask = round(lanes_4(1)) + 2*round(lanes_4(2)) + 4*round(lanes_4(3)) + 8*round(lanes_4(4));
         Struct_R4(i, :) = v_struct_16x4(mask + 1, :);
         nat_sr          = v_surr_nat_16(mask + 1);
         sh_mag          = nat_sr / max(1e-6, v_surr_nat_16(16));
+        w_p2            = double(lanes_4(4) > 0);
+        base_tilt_m     = (1.0 - w_p2) * reg_ss1_st + w_p2 * reg_ss2_st;
         sr_tm           = theta_2ch(1) * v_surr_reg_16(mask + 1, :);
-        q_tm            = sh_mag * gamma_q * Q_cool_tilt + 0.25 * sr_tm;
+        q_tm            = sh_mag * base_tilt_m + 0.08 * (1.0 - w_p2) * sr_tm;
         Surr_R4(i, :)   = nat_sr + (q_tm - sum(pop_w .* q_tm));
     end
     Struct_CE(i) = sum(pop_w .* Struct_R4(i, :));
@@ -421,8 +430,8 @@ strug_2   = 100.0 * P.Frac_struggling_sched(3);
 Strug_t(1)= strug_0;
 
 % Target long-run H and K stocks implied by SS2 steady state:
-dh_lr     = 0.24 * (HT.SS2_Nat_Total / 24.68);
-dk_lr     = 0.19 * (0.55 + 0.45 * (HT.SS2_Nat_Total / 24.68));
+dh_lr     = 0.18 * (HT.SS2_Nat_Total / 15.80);
+dk_lr     = 0.15 * (0.55 + 0.45 * (HT.SS2_Nat_Total / 15.80));
 
 for t = 1:(nT - 1)
     yr_now = Yrs_60(t);
@@ -558,6 +567,10 @@ Rows = { ...
         'TIER_1B_STOCK_FLOW_ACCOUNTING', ...
         '3-tier Katz-Murphy CES regional skill-demand & Gumbel emigration fixed point + K_pub^eta_G frontier', ...
         'Whole_Compact', 1e-7; ...
+    'src/ledgers/Solve_Dynamic_Surplus_Portfolio_GE.m', ...
+        'TIER_1B_STOCK_FLOW_ACCOUNTING', ...
+        'Dynamic Ramsey/Barro-Aschauer debt-sinking vs deferred-infra renewal arbitrage R_infra(s_t*) = R_debt(1-s_t*)', ...
+        'Whole_Compact', 1e-12; ...
     'src/ledgers/Eval_Policy_Surrogate_Surface.m', ...
         'TIER_2_CALIBRATED_SURROGATE_EMULATOR', ...
         'Commutative 26-commitment two-channel analytical surrogate & 2^m Shapley explorer anchored to 5D GE', ...

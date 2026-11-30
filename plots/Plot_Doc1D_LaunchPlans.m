@@ -1,4 +1,4 @@
-function Out = Plot_Doc1D_LaunchPlans(OutputDir, AnchorTag, Params)
+function Out = Plot_Doc1D_LaunchPlans(Params, Opts, LegacyParams)
 % PLOT_DOC1D_LAUNCHPLANS
 % Generates the complete Document 1D Orbital Mechanics & Decadal Launch-Window Suite
 % on top of the 13-Wave Te Kāhui Waka trajectory (100% CPU-vectorized, 0 time-step loops):
@@ -6,20 +6,30 @@ function Out = Plot_Doc1D_LaunchPlans(OutputDir, AnchorTag, Params)
 %   2. Fig_Doc1D_3Panel_Individual_Launch_Plans_<Reg_File_Suffix>.png
 %   3. Table22_Doc1D_LaunchPlans_OrbitalComparison_<Reg_File_Suffix>.csv
 
-if nargin < 3 || isempty(Params), Params = struct(); end
-if nargin >= 2 && ~isempty(AnchorTag) && ~isfield(Params, 'Profile_Name') && ~isfield(Params, 'Calibration_Anchor')
+explicit_out = '';
+AnchorTag    = '';
+if nargin >= 1 && (ischar(Params) || isstring(Params))
+    % Legacy 3-arg call compatibility: Plot_Doc1D_LaunchPlans(OutputDir, AnchorTag, Params)
+    explicit_out = char(Params);
+    if nargin >= 2 && (ischar(Opts) || isstring(Opts)), AnchorTag = char(Opts); end
+    if nargin >= 3 && isstruct(LegacyParams), Params = LegacyParams; else, Params = struct(); end
+else
+    if nargin < 1 || isempty(Params), Params = struct(); end
+    if nargin >= 2 && isstruct(Opts)
+        if isfield(Opts, 'OutputDir') && ~isempty(Opts.OutputDir), explicit_out = char(Opts.OutputDir); end
+        if isfield(Opts, 'AnchorTag') && ~isempty(Opts.AnchorTag), AnchorTag = char(Opts.AnchorTag); end
+    end
+end
+if ~isempty(AnchorTag) && ~isfield(Params, 'Profile_Name') && ~isfield(Params, 'Calibration_Anchor')
     Params.Calibration_Anchor = AnchorTag;
 end
 if ~isfield(Params, 'Kahui_ECE_13x5') || ~isfield(Params, 'Profile_ID')
     Params = Configure_TimeGrid_Params(Params);
 end
-if nargin < 2 || isempty(AnchorTag)
+if isempty(AnchorTag)
     AnchorTag = Params.Calibration_Anchor;
 end
-if nargin < 1
-    OutputDir = '';
-end
-OutputDir = Resolve_IGW_OutputDir(OutputDir, Params.Profile_ID);
+OutputDir = Resolve_IGW_OutputDir(explicit_out, Params.Profile_ID);
 
 % Resolve Target Audience ('Rural'|'Small'|'Large'|'Auckland'|'National') from Params:
 r_sel = 'National';

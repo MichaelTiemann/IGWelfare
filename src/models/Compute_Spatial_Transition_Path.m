@@ -282,7 +282,7 @@ E_gross_path    = 1.00 - 0.28 * w_q1_col - 0.40 * w_p2_col;
 E_net_dom_path  = max(0.15, E_gross_path - (S_pine_path + S_native_path));
 ndc_gap_path    = max(0.0, (E_net_dom_path - E_NDC_cap_path) ./ max(0.10, E_NDC_cap_path));
 Pi_trade_path   = 1.0 + theta_ag_path * NDC_TP.pi_green_reg - ndc_gap_path * NDC_TP.chi_CBAM_reg;
-r_bond_path     = 0.042 + 0.0045 * ndc_gap_path - 0.0060 * w_p2_col;
+r_bond_path     = 0.042 + 0.0045 * ndc_gap_path - 0.0036 * w_p2_col;
 
 T_NDC_Path = table(yr_col, E_gross_path, S_pine_path, S_native_path, ...
     E_net_dom_path, E_NDC_cap_path, ndc_gap_path, theta_ag_path, r_bond_path, ...

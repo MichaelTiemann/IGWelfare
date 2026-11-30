@@ -61,17 +61,18 @@ Infrastructure_Baseline:
   Backlog_Source_Label: "NZ Infrastructure Commission Rautaki Hanganga (~60% renewal backlog)"
 
 Headline_Targets:
-  SS1_PE_Reg: [1.31, 1.07, 0.82, 0.78]
-  SS1_Target_Reg: [11.945, 13.739, 14.888, 17.515]
-  SS2_PE_Reg: [4.33, 4.15, 3.86, 3.60]
-  SS2_Target_Reg: [20.628, 22.984, 24.574, 27.913]
-  TFR_SS0_Reg: [1.90, 1.85, 1.60, 1.47]
-  TFR_SS1_Reg: [2.06, 2.03, 1.78, 1.64]
-  TFR_SS2_Reg: [2.09, 2.06, 1.81, 1.67]
-  DiffFert_SS0_Reg: [0.22, 0.20, 0.28, 0.27]
-  DiffFert_SS1_Reg: [0.13, 0.12, 0.18, 0.17]
-  DepRatio_6x1: [31.78, 41.44, 30.52, 28.33, 35.15, 29.66]
-  ReqTax_6x1: [23.60, 25.99, 21.37, 20.84, 25.00, 18.85]
+  # Synchronized to solved 5D Bellman steady-state & 50/50 SS2 Fiscal Rule CSVs in output/NZ_Dunedin1972:
+  SS1_PE_Reg: [1.331976, 1.035823, 0.814530, 0.692283]
+  SS1_Target_Reg: [7.149193, 9.593188, 9.683337, 10.297341]
+  SS2_PE_Reg: [2.895210, 2.748848, 2.522547, 2.301126]
+  SS2_Target_Reg: [15.769249, 18.492971, 18.238443, 18.484866]
+  TFR_SS0_Reg: [1.882810, 1.850309, 1.604070, 1.475410]
+  TFR_SS1_Reg: [2.050510, 2.030122, 1.773730, 1.643275]
+  TFR_SS2_Reg: [2.079224, 2.060871, 1.805296, 1.675348]
+  DiffFert_SS0_Reg: [0.314041, 0.333450, 0.283223, 0.269763]
+  DiffFert_SS1_Reg: [0.194966, 0.209435, 0.180246, 0.173726]
+  DepRatio_6x1: [31.840752, 41.518612, 30.611535, 28.370858, 35.154841, 29.729611]
+  ReqTax_6x1: [23.614965, 26.007995, 21.427474, 20.896362, 25.015314, 18.878128]
 
 Regime_Schedules:
   G_ece1_sched: [0.045, 0.110, 0.130]

@@ -12,7 +12,12 @@ if nargin < 1 || isempty(ax_in)
     if ~isempty(cf) && ishandle(cf)
         ax = get(cf, 'CurrentAxes');
         if isempty(ax) || ~ishandle(ax)
-            ax = gca;
+            cf_ax = findall(cf, 'type', 'axes');
+            if ~isempty(cf_ax)
+                ax = cf_ax(1);
+            else
+                ax = gca;
+            end
         end
     else
         all_ax = findall(0, 'Type', 'axes');
