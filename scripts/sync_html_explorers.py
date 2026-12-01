@@ -904,6 +904,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
+    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard"):
+        assert ch_req in ch_txt, f"Clearinghouse 2x2 workbench hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
     for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory(", "Ka Ora, Ka Ako", "kpiMigMain", 'code: "C78"'):

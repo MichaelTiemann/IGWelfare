@@ -13,10 +13,13 @@
     --line: #d8e0e8;
     --thick: #0f705c;
     --thick-lt: #e6f5f1;
+    --stress: #2b6cb0;
+    --severe: #475569;
     --thin: #c7332e;
     --thin-lt: #fdeceb;
     --mirage: #d68812;
     --mirage-lt: #fef6e6;
+    --silo-mode: #7c3aed;
     --qtr: #8e42ad;
     --green: #1f9d55;
     --green-bg: #e8f8ee;
@@ -53,32 +56,33 @@
     margin: 0;
     color: #d6ece6;
     font-size: 13px;
-    max-width: 1220px;
+    max-width: 1260px;
   }
   .wrap {
-    max-width: 1480px;
+    max-width: 1520px;
     margin: 0 auto;
     padding: 16px 20px 36px 20px;
   }
   .top-controls {
     display: grid;
-    grid-template-columns: 1.35fr 1.15fr 1fr;
+    grid-template-columns: 1.32fr 1.22fr 1fr;
     gap: 14px;
     margin-bottom: 14px;
+    align-items: stretch;
   }
-  @media (max-width: 1120px) {
+  @media (max-width: 1160px) {
     .top-controls { grid-template-columns: 1fr; }
   }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 14px 16px;
+    padding: 13px 15px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
   .card h2 {
     margin: 0 0 8px 0;
-    font-size: 14px;
+    font-size: 13.8px;
     font-weight: 700;
     color: #0f293a;
     display: flex;
@@ -90,17 +94,18 @@
     display: inline-block;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 11.2px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .badge-thick { background: var(--thick-lt); color: var(--thick); }
   .badge-thin  { background: var(--thin-lt);  color: var(--thin); }
   .badge-era   { background: #e8eef5; color: #1e3a5f; }
-  .era-btns, .preset-btns {
+  .era-btns, .preset-btns, .haircut-btns {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
+    gap: 5px;
+    margin-top: 7px;
   }
   button {
     cursor: pointer;
@@ -108,16 +113,24 @@
     background: #f8fafc;
     color: var(--ink);
     border-radius: 6px;
-    padding: 5px 9px;
-    font-size: 12px;
+    padding: 4px 8.5px;
+    font-size: 11.8px;
     font-weight: 600;
-    transition: all 0.12s ease;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
   button:hover { background: #eef2f6; border-color: #94a3b8; }
   button.active {
     background: var(--thick);
     color: #ffffff;
     border-color: var(--thick);
+  }
+  button.haircut-btn.active[data-hc="0.30"] {
+    background: var(--stress);
+    border-color: var(--stress);
+  }
+  button.haircut-btn.active[data-hc="0.50"] {
+    background: var(--severe);
+    border-color: var(--severe);
   }
   button.primary-btn {
     background: #134e5e;
@@ -133,7 +146,7 @@
     margin: 6px 0;
   }
   .slider-row label {
-    min-width: 135px;
+    min-width: 132px;
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
@@ -143,28 +156,52 @@
     accent-color: var(--thick);
   }
   .slider-val {
-    min-width: 68px;
+    min-width: 66px;
     text-align: right;
     font-weight: 700;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Zero-reflow single-cell CSS grid stack for Box 1 & Box 3 narrative blocks */
+  .era-desc-stack {
+    display: grid;
+    margin: 4px 0 6px 0;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 11.4px;
+    line-height: 1.38;
+    color: var(--muted);
+  }
+  .era-desc-stack > .era-desc-item {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .era-desc-stack > .era-desc-item.active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
   select {
     width: 100%;
     padding: 5px 8px;
     border-radius: 6px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
-    font-size: 12.5px;
+    font-size: 12.2px;
     font-weight: 600;
   }
   .toggle-row {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-top: 8px;
-    font-size: 12px;
+    margin-top: 7px;
+    font-size: 11.8px;
     color: var(--muted);
+    align-items: center;
   }
   .toggle-row label {
     display: flex;
@@ -173,6 +210,133 @@
     cursor: pointer;
     font-weight: 600;
     color: var(--ink);
+  }
+  .haircut-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 11.5px;
+  }
+  .haircut-bar span.hc-lbl {
+    font-weight: 700;
+    color: #334155;
+  }
+
+  /* Collapsible Assembly & Algebraic README Card */
+  details.readme-card {
+    margin-bottom: 14px;
+    padding: 0;
+    border-left: 4px solid var(--thick);
+    overflow: hidden;
+  }
+  details.readme-card > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.3px;
+    font-weight: 700;
+    color: #0f293a;
+    background: linear-gradient(90deg, #f0fdf9 0%, #f8fafc 100%);
+    user-select: none;
+  }
+  details.readme-card > summary::-webkit-details-marker { display: none; }
+  details.readme-card[open] > summary {
+    border-bottom: 1px solid var(--line);
+  }
+  .readme-sum-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .readme-doc-pills {
+    display: inline-flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .readme-doc-pill {
+    font-size: 10.8px;
+    font-weight: 700;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e3a5f;
+  }
+  .readme-toggle-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--thick);
+    white-space: nowrap;
+  }
+  details.readme-card > summary .hint-open { display: inline; }
+  details.readme-card > summary .hint-close { display: none; }
+  details.readme-card[open] > summary .hint-open { display: none; }
+  details.readme-card[open] > summary .hint-close { display: inline; }
+  .readme-body {
+    padding: 14px 16px 15px 16px;
+    background: #ffffff;
+    font-size: 12.2px;
+    line-height: 1.48;
+    color: #243447;
+  }
+  .readme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  @media (max-width: 980px) {
+    .readme-grid { grid-template-columns: 1fr; }
+  }
+  .readme-sec {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .readme-sec h3 {
+    margin: 0 0 6px 0;
+    font-size: 12.6px;
+    font-weight: 800;
+    color: #0f293a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .readme-sec p {
+    margin: 0 0 6px 0;
+  }
+  .readme-sec ul {
+    margin: 4px 0 0 0;
+    padding-left: 17px;
+  }
+  .readme-sec li {
+    margin-bottom: 4px;
+  }
+  .readme-sec li:last-child { margin-bottom: 0; }
+  .readme-mini-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.4px;
+    margin: 5px 0 4px 0;
+  }
+  .readme-mini-tbl th, .readme-mini-tbl td {
+    padding: 4.5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .readme-mini-tbl th {
+    background: #eef2f6;
+    font-size: 11px;
+    color: #1e293b;
   }
 
   /* KPI Strip */
@@ -194,31 +358,33 @@
   }
   .kpi-box.thin-kpi { border-left-color: var(--thin); }
   .kpi-title {
-    font-size: 11.5px;
+    font-size: 11.3px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.3px;
     color: var(--muted);
   }
   .kpi-main {
-    font-size: 19px;
+    font-size: 18.5px;
     font-weight: 800;
     margin: 4px 0 2px 0;
     font-variant-numeric: tabular-nums;
   }
   .kpi-sub {
-    font-size: 11.5px;
+    font-size: 11.3px;
     color: var(--muted);
+    min-height: 1.4em;
   }
 
   /* Main Two-Column Grid */
   .main-grid {
     display: grid;
-    grid-template-columns: 440px 1fr;
+    grid-template-columns: 420px minmax(0, 1fr);
     gap: 14px;
     margin-bottom: 14px;
+    align-items: start;
   }
-  @media (max-width: 1180px) {
+  @media (max-width: 1220px) {
     .main-grid { grid-template-columns: 1fr; }
   }
   .assembly-item {
@@ -234,17 +400,18 @@
     justify-content: space-between;
     align-items: center;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 12.3px;
     margin-bottom: 5px;
+    gap: 6px;
   }
   .asm-bids {
-    font-size: 11.5px;
+    font-size: 11.4px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .asm-subhead {
     margin: -4px 0 9px 0;
-    font-size: 11.5px;
+    font-size: 11.4px;
     color: var(--muted);
     font-weight: 600;
   }
@@ -278,23 +445,47 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .persona-diag-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: 11.4px;
+    line-height: 1.4;
+    color: #334155;
+  }
 
   .charts-col {
     display: grid;
     grid-template-rows: auto auto;
     gap: 14px;
+    min-width: 0;
   }
-  .charts-2up {
+  .charts-2x2 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  @media (max-width: 900px) {
-    .charts-2up { grid-template-columns: 1fr; }
+  @media (max-width: 960px) {
+    .charts-2x2 { grid-template-columns: 1fr; }
   }
-  canvas {
+  .chart-card {
+    padding: 11px 13px;
+  }
+  .chart-card h2 {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .chart-sub {
+    font-size: 10.8px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  canvas.telemetry-canvas {
     width: 100%;
-    height: 255px;
+    height: 248px;
     display: block;
     border-radius: 6px;
     background: #ffffff;
@@ -317,8 +508,7 @@
     border-radius: 7px;
     padding: 8px 9px;
     border: 1px solid var(--line);
-    font-size: 11.5px;
-    transition: transform 0.1s ease;
+    font-size: 11.4px;
   }
   .k-tile.GREEN { background: var(--green-bg); border-color: #8fd6ab; }
   .k-tile.AMBER { background: var(--amber-bg); border-color: #f3c677; }
@@ -339,13 +529,13 @@
   .pill.AMBER { background: var(--amber); color: #fff; }
   .pill.RED   { background: var(--red);   color: #fff; }
   .k-name { font-weight: 700; color: #1e293b; margin-bottom: 3px; }
-  .k-note { font-size: 10.8px; color: #334155; line-height: 1.32; }
+  .k-note { font-size: 10.7px; color: #334155; line-height: 1.32; }
 
   /* Monte Carlo Table */
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12.2px;
+    font-size: 12.1px;
     margin-top: 8px;
   }
   th, td {
@@ -359,7 +549,11 @@
     background: #f1f5f9;
     color: #1e293b;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 11.4px;
+  }
+  tr.active-arch-row {
+    background: #ecfdf5;
+    outline: 1.5px solid #34d399;
   }
   .pos { color: var(--thick); font-weight: 700; }
   .neg { color: var(--thin); font-weight: 700; }
@@ -375,10 +569,103 @@
 
 <header>
   <h1>IGWelfare — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse Explorer</h1>
-  <p>Interactive Agent-Based Model &amp; SOE Shock Telemetry across Five Parallel Citizens' Assemblies (<code>K01</code>–<code>K15</code>), tracing why flat scalar spreadsheets worked in <strong>1972 (1/16x Dunedin Baseline)</strong> yet bifurcate into "Fool's Gold" mirages under <strong>2026 (1.0x LTFM)</strong> backlogs while 26,901-state Topkis supermodular clearing stays resilient.</p>
+  <p>Interactive Agent-Based Model, Document 2T Telemetry, &amp; SOE Shock Stress-Testing across Five Parallel Citizens' Assemblies (<code>K01</code>–<code>K15</code>): why flat cash spreadsheets worked in <strong>1972 (1/16x Dunedin Baseline)</strong> yet bifurcate into "Fool's Gold" mirages and Year-2 policy fractures under <strong>2026 (1.0x LTFM)</strong> backlogs while 26,901-state Topkis clearing holds.</p>
 </header>
 
 <div class="wrap">
+
+  <!-- COLLAPSIBLE ASSEMBLY & ALGEBRAIC README -->
+  <details class="card readme-card" id="assemblyReadmeCard">
+    <summary>
+      <span class="readme-sum-left">
+        <span>Assembly &amp; Clearinghouse Guide — Characters, Simplex Weights, Protocols &amp; Consequences</span>
+        <span class="readme-doc-pills">
+          <span class="readme-doc-pill">Doc 2T Sec. 2–6</span>
+          <span class="readme-doc-pill">Doc 2C Charter</span>
+          <span class="readme-doc-pill">Doc 1F Part V</span>
+        </span>
+      </span>
+      <span class="readme-toggle-hint">
+        <span class="hint-open">Show Guide &#9662;</span>
+        <span class="hint-close">Hide Guide &#9652;</span>
+      </span>
+    </summary>
+    <div class="readme-body">
+      <div class="readme-grid">
+
+        <div class="readme-sec">
+          <h3>1. Characters: Five Parallel Assemblies &amp; Citizen Personas</h3>
+          <p>Deliberation is partitioned across five domain Citizens' Assemblies whose physical outcomes are coupled by 15 bilateral compacts (<code>K01</code>–<code>K15</code>):</p>
+          <ul>
+            <li><strong><code>A1</code> Early Potential &amp; Mentoring:</strong> First-2,000-days ECE (Gate 1) and Tuakana-Teina teen mentoring (Gate 2); supplies thriving age-20 cohorts to <code>A2</code>/<code>A4</code> and exits hardship for <code>A5</code>.</li>
+            <li><strong><code>A2</code> Housing, Whānau &amp; Super-64:</strong> LVR/rent cooling, age-20 seed Grant E, regional transfer step-downs, and Super-64/65 alloparental care time for <code>A1</code> kaiako and <code>A3</code> clubs.</li>
+            <li><strong><code>A3</code> Civic Mycelium &amp; Joiner Passport:</strong> Universal club/arts capitation and peppercorn leases that compress youth truancy/CAMHS demand and pull fiscal breakeven forward by 1.4 years.</li>
+            <li><strong><code>A4</code> Enterprise Tax Shift &amp; <code>z_h</code> Jobs:</strong> Revenue-neutral LVT-to-corporate tax rotation, food-hub multipliers, and regional high-skill job absorption.</li>
+            <li><strong><code>A5</code> Sovereign Stewardship &amp; 50/50 Rule:</strong> 13-wave early-adopter pacing, anti-stop-go multi-term shields, and post-breakeven 50/50 infrastructure-and-debt sinking.</li>
+          </ul>
+          <p style="margin-top:6px;"><strong>Sortition Personas (Card 2):</strong> Presets test whether closure requires saintly citizens. <em>Custodians</em> start near status quo (<code>α ≈ 0.04</code>); <em>Mandate Advocates</em> &amp; <em>CoL Populists</em> load heavily on <code>Silo</code>; <em>Cash-Rule Hawks</em>, <em>Supply-Side Deregulators</em>, &amp; <em>Compound Cuts (u &lt; 0)</em> load on <code>Hawk</code>; <em>Polycentric Stewards</em> &amp; <em>Balanced Sortition</em> weight <code>Coop</code>.</p>
+        </div>
+
+        <div class="readme-sec">
+          <h3>2. Characteristics: Posture (<code>α</code>) &amp; The <code>Silo / Hawk / Coop</code> Simplex</h3>
+          <p>Each assembly holds a baseline reform posture <code>α ∈ [−0.20, 1.00]</code> (retrenchment to full ambition) and blends three reaction functions (<code>silo + hawk + coop = 100%</code>) across 28 tâtonnement rounds:</p>
+          <table class="readme-mini-tbl">
+            <thead>
+              <tr>
+                <th>Weight</th>
+                <th>Thin Cash Spreadsheet (3-Yr <code>OBEGAL</code>)</th>
+                <th>Thick Clearinghouse (25-Yr + <code>K01</code>–<code>K15</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>Silo</code></strong><br><span style="color:#52606d;">Mandate</span></td>
+                <td>Bids own mission aggressively (<code>0.72α + 0.34</code>), clashing with cash caps in oscillatory cycles or unbacked spending surges.</td>
+                <td>Sees cross-assembly welfare complementarity (<code>+0.44 · H_SYN</code>), locking in mutually reinforcing high bids.</td>
+              </tr>
+              <tr>
+                <td><strong><code>Hawk</code></strong><br><span style="color:#52606d;">Guardian</span></td>
+                <td><strong>Austerity brake:</strong> slashes negative Yr-3 cash gates (<code>A1 = −3.4B</code>, <code>A2 = −2.9B</code>), creating "Fool's Gold" rationing.</td>
+                <td><strong>Flips to enabler:</strong> bids <em>up</em> once 25-yr harvests (<code>V_ACTUARIAL</code>), cross-sector relief (<code>+0.50 · C_HELP</code>), and wave pacing clear.</td>
+              </tr>
+              <tr>
+                <td><strong><code>Coop</code></strong><br><span style="color:#52606d;">Steward</span></td>
+                <td>Backs high-return isolated gates (<code>W_ISO</code>) but is still rationed down when aggregate 3-yr cash drain binds.</td>
+                <td>Primary engine of <strong>Topkis upward contagion</strong> (<code>+0.55 · H_SYN + 0.24 · C_HELP</code>), pulling all 5 assemblies to the Pareto core.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="readme-sec">
+          <h3>3. Considerations: Homotopy (<code>ψ</code>), Protocols &amp; Shock Buffers (<code>λ</code>)</h3>
+          <ul>
+            <li><strong>1972 → 2026 Backlog Homotopy (<code>ψ</code>):</strong> At <code>ψ = 1/16x</code> (1972 Dunedin baseline), low housing multiples and zero deferred maintenance leave households on the smooth interior where flat spreadsheets clear ~82% of deals. At <code>ψ = 1.0x</code> (2026 LTFM), 20% LVR cliffs, 25.8% <code>i_c = 0</code> birth corners, and a 10.6-yr cash payback lag collapse Thin viable closure to 0%.</li>
+            <li><strong>Simultaneous vs. Sequential (<code>A1→A5</code>):</strong> Simultaneous clearing prices all 15 bilateral contracts as a combinatorial package; sequential horse-trading introduces upstream hold-up drag when early movers cannot verify downstream tax/pacing cover.</li>
+            <li><strong>13-Wave Bridge, Fire-Sales &amp; <code>CBAx</code> Haircuts:</strong> Disabling the <em>13-Wave Early-Adopter Bridge</em> exposes an unbridged cohort gap if <code>A2</code>/<code>A4</code> scale faster than <code>A1</code> graduates mature. Enabling <em>Thin Asset Fire-Sale</em> manufactures a Yr-3 cash mirage at severe 25-yr solvency cost. The <code>−30%</code> and <code>−50%</code> <code>CBAx</code> haircuts test whether Thick clearing survives steep Treasury attribution discounts.</li>
+            <li><strong>SOE Shocks (<code>S1</code>–<code>S5</code>, <code>λ</code>):</strong> Tracks <strong>Green</strong> self-clearing capacity, <strong>Amber</strong> surgical Two-Key auto-remedies (e.g., <code>K15</code> deferring Phase-2 <code>PAYE</code> cuts while preserving 50% pipe pools), and <strong>Red</strong> 30-delegate Citizen Plenary recall circuit-breakers.</li>
+          </ul>
+        </div>
+
+        <div class="readme-sec">
+          <h3>4. Consequences &amp; Canonical Document Trail</h3>
+          <p><strong>Three Thin Failure Modes in Panel C (Two-Term Clock, Yr 0 → Yr 6):</strong></p>
+          <ul>
+            <li><strong style="color:#d68812;">"Fool's Gold" Cash Mirage:</strong> Passes nominal Yr-3 <code>OBEGAL</code> (~100% dotted forecast) while failing physical <code>K01</code>–<code>K15</code> gates and eroding 25-yr actuarial solvency.</li>
+            <li><strong style="color:#c7332e;">Mode 1 Omitted-Liability Erosion (Hawks / Deregulators / <code>u &lt; 0</code>):</strong> Cash retrenchment compounds ER, truancy, infrastructure, and SME arrears down to <code>−35</code> to <code>−65</code> attainment by Years 3–6.</li>
+            <li><strong style="color:#7c3aed;">Mode 2 Unbuffered Silo Fracture (Mandate Advocates / CoL Populists):</strong> Front-loaded relief spikes Year-1 attainment (~88%) before hitting the Year-2 <code>OBEGAL</code>/FX wall without <code>A4</code> LVT rotation or <code>A5</code> pacing.</li>
+          </ul>
+          <p style="margin-top:6px;"><strong>Repository References:</strong></p>
+          <ul>
+            <li><strong>Document 2T (Sec. 2–6 &amp; Fig. 2T):</strong> Formal 26,901-state Topkis supermodular lattice (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> homotopy, and 1,000-trial Monte Carlo benchmarks.</li>
+            <li><strong>Document 2C:</strong> Constitutional charter for the five parallel Citizens' Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>
+            <li><strong>Document 1F (Part V):</strong> Deliberative sortition archetypes, citizen coalition bargaining, 13-wave early-adopter bridging, and polycentric stewardship mechanics.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </details>
 
   <!-- TOP 3 CONTROL CARDS -->
   <div class="top-controls">
@@ -398,8 +685,23 @@
         <input type="range" id="psiSlider" min="-4" max="0" step="0.05" value="0">
         <span class="slider-val" id="psiValTxt">1.000x</span>
       </div>
-      <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;" id="eraDesc">
-        <strong>2026 Status Quo:</strong> Auckland housing Q_k = 3.10 (20% LVR cliff), 25.8% i_c = 0 birth corner, 185% GDP LTFM debt drift, and 3-yr cash OBEGAL cap (-1.55B/yr).
+      <!-- Single-cell CSS grid stack guarantees constant height across all slider positions -->
+      <div class="era-desc-stack" id="eraDescStack">
+        <div class="era-desc-item" data-era="0">
+          <strong>1972 Dunedin Baseline (1/16x):</strong> Full employment, ~3x house-price-to-income ratios (minimal LVR cliff), brand-new pipes &amp; hydro, and low public debt. Households sit on the smooth interior so both Thin &amp; Thick clear.
+        </div>
+        <div class="era-desc-item" data-era="1">
+          <strong>Early-1980s Drift (1/8x):</strong> Modest energy &amp; fiscal shocks; most whānau remain above subsistence corners so flat scalar spreadsheets still close ~55%–70% of compacts without immediate Year-2 fractures.
+        </div>
+        <div class="era-desc-item" data-era="2">
+          <strong>Mid-1990s Gaps (1/4x):</strong> Child hardship and deferred municipal/grid maintenance widen; Thin viable closure falls below ~30% as unbuffered deals decay under mild SOE shocks while 'Fool's Gold' austerity mirages spread.
+        </div>
+        <div class="era-desc-item" data-era="3">
+          <strong>~2010 Metropolitan Squeeze (1/2x):</strong> Rising urban land multiples and strict 3-year cash OBEGAL rationing starve cross-assembly synergies; Thin auctions stall below K-gates while Thick supermodularity holds 15/15 closure.
+        </div>
+        <div class="era-desc-item active" data-era="4" id="eraDesc">
+          <strong>2026 LTFM Status Quo (1.0x):</strong> Primate housing Q_k = 3.10 (20% LVR cliff), 25.8% i_c = 0 birth corner, and 185%–200% GDP LTFM debt drift. Thin spreadsheets collapse into 0% viable ('Fool's Gold' mirages); Thick locks 15/15 closure.
+        </div>
       </div>
       <div class="era-btns">
         <button type="button" data-logpsi="-4" class="era-btn">1/16x (1972 Dunedin)</button>
@@ -410,13 +712,13 @@
       </div>
     </div>
 
-    <!-- Card 2: Assembly Cohort Presets & Bargaining Protocol -->
+    <!-- Card 2: Assembly Cohort Presets, Auction Protocol & CBAx Haircut -->
     <div class="card">
       <h2>
-        <span>2. Citizen Sortition Archetype &amp; Auction Protocol</span>
+        <span>2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>
         <span class="badge badge-thick" id="protoBadge">Simultaneous Package</span>
       </h2>
-      <div class="preset-btns">
+      <div class="preset-btns" style="margin-top:0;">
         <button type="button" class="preset-btn active" data-preset="sortition">Balanced Sortition</button>
         <button type="button" class="preset-btn" data-preset="laggards">1. Custodians</button>
         <button type="button" class="preset-btn" data-preset="silo">2. Mandate Advocates</button>
@@ -431,8 +733,16 @@
         <label><input type="radio" name="seqMode" value="seq"> Sequential Horse-Trade (A1→A5)</label>
       </div>
       <div class="toggle-row">
-        <label><input type="checkbox" id="chkWaveBridge" checked> Allow 13-Wave Early-Adopter Bridge</label>
-        <label><input type="checkbox" id="chkAllowFireSale"> Allow Thin Asset Fire-Sale (+34.8B Cash Mirage)</label>
+        <label><input type="checkbox" id="chkWaveBridge" checked> 13-Wave Early-Adopter Bridge</label>
+        <label><input type="checkbox" id="chkAllowFireSale"> Thin Asset Fire-Sale (+Cash Mirage)</label>
+      </div>
+      <div class="haircut-bar">
+        <span class="hc-lbl">CBAx Synergy Haircut:</span>
+        <div class="haircut-btns" style="margin-top:0;">
+          <button type="button" class="haircut-btn active" data-hc="0.00">0% Canonical</button>
+          <button type="button" class="haircut-btn" data-hc="0.30">-30% CBAx Stress</button>
+          <button type="button" class="haircut-btn" data-hc="0.50">-50% Severe Haircut</button>
+        </div>
       </div>
     </div>
 
@@ -444,8 +754,8 @@
       </h2>
       <div style="margin-bottom:7px;">
         <select id="shockSelect">
-          <option value="0">S1: Global Export Demand Slump (Floating NZD &amp; r* Cushion)</option>
-          <option value="1">S2: Imported Oil / Exergy Price Spike (2.93x CERF Electrification)</option>
+          <option value="0">S1: Global Export Demand Slump (Floating FX &amp; r* Cushion)</option>
+          <option value="1">S2: Imported Oil / Exergy Spike (2.93x CERF Electrification)</option>
           <option value="2">S3: Trans-Tasman Kaiako &amp; Clinical Poaching Surge</option>
           <option value="3">S4: Cohort Stock-Formation Lag &amp; Dry-Year Hydro Squeeze</option>
           <option value="4">S5: 3.0% GDP Geopolitical Defence Uplift + Polycrisis</option>
@@ -456,8 +766,8 @@
         <input type="range" id="lamSlider" min="0" max="2.5" step="0.05" value="0.60">
         <span class="slider-val" id="lamValTxt">0.60 σ</span>
       </div>
-      <div style="font-size:11.5px; color:var(--muted);" id="shockNote">
-        Drag λ from 0.00σ to 2.50σ to inspect K01–K15 Green self-clearing, surgical Amber auto-remedies, and Red 30-delegate Plenary circuit-breakers.
+      <div style="font-size:11.4px; color:var(--muted); line-height:1.38;" id="shockNote">
+        Coupled live to <strong>Panels A, B, C &amp; K01–K15</strong>: drag λ across 0.00σ → 2.50σ or switch S1–S5 to test Green self-clearing, Two-Key Amber auto-remedies, and Thin Year-2 shock fractures.
       </div>
     </div>
   </div>
@@ -465,8 +775,8 @@
   <!-- KPI COMPARISON STRIP -->
   <div class="kpi-grid">
     <div class="kpi-box thin-kpi">
-      <div class="kpi-title">Thin Spreadsheet Closure</div>
-      <div class="kpi-main" id="kpiThinStatus" style="color:var(--mirage);">MIRAGE ("Fool's Gold")</div>
+      <div class="kpi-title">Thin Spreadsheet &amp; Yr-6 Outturn</div>
+      <div class="kpi-main" id="kpiThinStatus" style="color:var(--red);">FAILED: CASH MIRAGE</div>
       <div class="kpi-sub" id="kpiThinSub">Nominal Yr-3 Cash OK, Fails K-Thresholds</div>
     </div>
     <div class="kpi-box">
@@ -482,11 +792,11 @@
     <div class="kpi-box">
       <div class="kpi-title">25-Yr Actuarial &amp; FX Solvency</div>
       <div class="kpi-main" id="kpiSolvCompare">-2.8B Thin vs +36.8B Thick</div>
-      <div class="kpi-sub" id="kpiSolvSub">Annualized Net Fiscal + FX + Care Balance (NZD/yr)</div>
+      <div class="kpi-sub" id="kpiSolvSub">Annualized Net Harvest &amp; Care Solvency (NZD/yr)</div>
     </div>
   </div>
 
-<!-- MAIN INTERACTIVE WORKBENCH: LEFT = 5 ASSEMBLIES, RIGHT = DUAL CANVASES -->
+  <!-- MAIN INTERACTIVE WORKBENCH: LEFT = 5 ASSEMBLIES, RIGHT = 2x2 DOC 2T CANVASES -->
   <div class="main-grid">
     <div class="card">
       <h2>
@@ -494,23 +804,41 @@
       </h2>
       <div class="asm-subhead">α = Posture (−0.20 to 1.00) &nbsp;|&nbsp; Silo / Hawk / Coop Simplex Weights</div>
       <div id="assembliesContainer"></div>
+      <div class="persona-diag-box" id="personaDiagBox"></div>
     </div>
 
     <div class="charts-col">
-      <div class="charts-2up">
-        <div class="card">
+      <div class="charts-2x2">
+        <div class="card chart-card">
           <h2>
-            <span>Panel A: 1972 (1/16x) → 2026 (1x) Backlog Bifurcation</span>
-            <span style="font-size:11px; color:var(--muted);">Active Assembly Profile</span>
+            <span>A. 1972 → 2026 Bifurcation &amp; Haircut Stress</span>
+            <span class="chart-sub" id="subPanelA">Cohort Closure % at Active Settings</span>
           </h2>
-          <canvas id="canvasHomotopy" width="520" height="255"></canvas>
+          <canvas id="canvasHomotopy" class="telemetry-canvas" width="520" height="248"></canvas>
         </div>
-        <div class="card">
+
+        <div class="card chart-card">
           <h2>
-            <span>Panel B: 28-Round Tâtonnement Convergence</span>
-            <span style="font-size:11px; color:var(--muted);">Mean Commitment u(r) &amp; Gate Threshold</span>
+            <span>B. SOE Shock Resilience: Green + Amber vs Thin</span>
+            <span class="chart-sub" id="subPanelB">S1–S5 Survival Across λ ∈ [0, 2.5σ]</span>
           </h2>
-          <canvas id="canvasRounds" width="520" height="255"></canvas>
+          <canvas id="canvasShock" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <h2>
+            <span>C. Stated Ambition vs Two-Term Outturn (Yr 0→6)</span>
+            <span class="chart-sub" id="subPanelC">Doc 2T Panel D: Cash Mirage vs Realized</span>
+          </h2>
+          <canvas id="canvasOutturn" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <h2>
+            <span>D. 28-Round Tâtonnement &amp; A1–A5 Spread</span>
+            <span class="chart-sub" id="subPanelD">Commitment u(r) vs Active K-Threshold</span>
+          </h2>
+          <canvas id="canvasRounds" class="telemetry-canvas" width="520" height="248"></canvas>
         </div>
       </div>
 
@@ -518,7 +846,7 @@
       <div class="card">
         <h2>
           <span>Live Clearinghouse Telemetry Across All 15 Bilateral Assembly Contracts (<code>K01</code>–<code>K15</code>)</span>
-          <span style="display:flex; gap:8px; align-items:center;">
+          <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <label style="font-size:12px; cursor:pointer;"><input type="radio" name="kViewMode" value="thick" checked> View Thick Clearinghouse</label>
             <label style="font-size:12px; cursor:pointer;"><input type="radio" name="kViewMode" value="thin"> View Thin Spreadsheet</label>
           </span>
@@ -531,21 +859,21 @@
   <!-- MONTE CARLO POPULATION BENCHMARK CARD -->
   <div class="card">
     <h2>
-      <span>Population Monte Carlo Benchmark (N = 1,000 Heterogeneous 5-Assembly Draws at Selected Backlog ψ)</span>
-      <span style="display:flex; gap:8px;">
-        <button type="button" class="primary-btn" id="btnRunMC">Re-Run 1,000-Trial Monte Carlo</button>
+      <span>Population Monte Carlo Benchmark (N = 1,000 Heterogeneous 5-Assembly Draws at Active Controls)</span>
+      <span style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="primary-btn" id="btnRunMC">Re-Seed 1,000-Trial Monte Carlo</button>
         <button type="button" id="btnExportCSV">Download Homotopy &amp; Archetype CSV</button>
       </span>
     </h2>
     <table id="mcTable">
       <thead>
         <tr>
-          <th>Dominant Assembly Cohort Archetype (at Active ψ)</th>
+          <th>Dominant Assembly Cohort Archetype (Active ψ, Protocol &amp; Haircut)</th>
           <th>Trials</th>
           <th>Thin Nominal %</th>
           <th>Thin Viable %</th>
           <th>Thin "Fool's Gold" Mirage %</th>
-          <th>Thick Viable % (15/15 K-Clear)</th>
+          <th>Thick Viable % (Active Haircut)</th>
           <th>Thin Mean CE (pp)</th>
           <th>Thick Mean CE (pp)</th>
           <th>Thick Survives Active Shock λ (Green+Amber %)</th>
@@ -554,7 +882,7 @@
       <tbody id="mcTbody"></tbody>
     </table>
     <div class="footnote">
-      <strong>Mathematical Anchor:</strong> Mirrors <code>src/ledgers/Compute_ThickVsThin_Auction_ABM.m</code> (Documents 2T Sec. 5–6, 2B Sec. 7.4 &amp; 7.7.4, and 1F Part V). At <strong>ψ = 1/16x (1972 Dunedin Study Baseline)</strong>, households sit on the smooth linear interior so Thin scalar spreadsheets achieve <strong>82.4%</strong> viable closure; at <strong>ψ = 1.0x (2026 LTFM Backlog)</strong>, LVR housing cliffs, <code>i_c = 0</code> corners, and the 10.6-year cash <code>OBEGAL</code> stern-kick lag collapse Thin viable closure to <strong>0.0%</strong> (<strong>96.4%</strong> "Fool's Gold" mirages), whereas 26,901-state Topkis trim-tab supermodularity aligns all six institutional personas (<strong>99.9%</strong> viable; <strong>96.3%</strong> under a 30% <code>CBAx</code> haircut).
+      <strong>Mathematical Anchor:</strong> Mirrors <code>src/ledgers/Compute_ThickVsThin_Auction_ABM.m</code> (Documents 2T Sec. 5–6, 2B Sec. 7.4 &amp; 7.7.4, and 1F Part V). Every control in Cards 1–3 (Empirical Profile, Backlog ψ, Sortition Persona, Simultaneous vs Sequential Protocol, 13-Wave Bridge, Thin Asset Fire-Sale, CBAx Synergy Haircut, and SOE Shock S1–S5 / λ) couples directly into Panels A–D, the <code>K01</code>–<code>K15</code> contract board, and the 1,000-trial Monte Carlo table.
     </div>
   </div>
 
@@ -564,7 +892,7 @@
 (function() {
   "use strict";
 
-  // 1. Canonical Structural Constants (Calibrated to Document 2B Tables 19, 21, 22 & Document 1F)
+  // 1. Canonical Structural Constants (Synchronized by scripts/sync_html_explorers.py)
   const ASM_META = [
     { code: "A1", name: "Early Potential & Teen Mentoring", short: "Gates 1–2 ECE + Tuakana" },
     { code: "A2", name: "Housing, Whānau & Super-64",       short: "Rent Cool, Grant E, Super-64" },
@@ -573,7 +901,7 @@
     { code: "A5", name: "Sovereign Stewardship & 50/50",    short: "13-Wave Pacing & Infra/Debt" }
   ];
 
-  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "wIso": [4.42, 3.45, 0.49, 1.37, 3.42], "synSumPp": 6.3, "ss2CePct": 19.45, "vActuarial": [6.33, 3.02, 1.77, 5.52, 4.56], "crossSavMult": 2.0608, "solvScale": 0.736}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "wIso": [2.92, 1.52, 0.33, 0.9, 2.93], "synSumPp": 4.06, "ss2CePct": 12.66, "vActuarial": [3.18, 1.52, 0.89, 2.77, 2.29], "crossSavMult": 1.0349, "solvScale": 0.3696}};
+  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "wIso": [4.42, 3.45, 0.49, 1.37, 3.42], "synSumPp": 6.3, "ss2CePct": 19.45, "vActuarial": [6.33, 3.02, 1.77, 5.52, 4.56], "crossSavMult": 2.0608, "solvScale": 0.736}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "wIso": [2.88, 1.49, 0.45, 0.89, 2.88], "synSumPp": 4.06, "ss2CePct": 12.89, "vActuarial": [3.09, 1.47, 0.86, 2.7, 2.23], "crossSavMult": 1.0072, "solvScale": 0.3597}};
   let activeChProfile = "NZ_Dunedin1972";
   const H_RAW = [
     [0.00, 2.40, 1.85, 3.10, 1.45],
@@ -600,8 +928,8 @@
 
   const SHOCK_MULT_THIN  = [1.15, 0.85, 0.90, 0.82, 0.65];
   const SHOCK_MULT_THICK = [1.35, 1.55, 1.25, 1.30, 1.05];
+  const SHOCK_SHORT_LBL  = ["S1 Export", "S2 Oil/Exergy", "S3 Poaching", "S4 Lag/Hydro", "S5 Defence+Poly"];
 
-  // 15 Bilateral Citizens' Assembly Contracts (K01..K15)
   const CONTRACTS = [
     { id: "K01", from: 1, to: 0, title: "A2→A1 Kaiako Rent Relief",     amber: "Index Sector 4A retention parity on high-rent Q_k sub-manifold." },
     { id: "K02", from: 2, to: 0, title: "A3→A1 After-School Club Hubs", amber: "Prioritize Joiner Passport capitation in high-deprivation wards." },
@@ -620,74 +948,106 @@
     { id: "K15", from: 4, to: 1, title: "A5→A2 Two-Key PAYE & Infra",   amber: "Auto-defer Phase-2 PAYE cut (Yrs 27-32) while keeping 50% pipe pool." }
   ];
 
+  const PRESET_META = {
+    sortition:  { rowIdx: 6, label: "Balanced Sortition",        thinMode: "Mixed Cash Squeeze",   desc: "Representative citizen draw: cooperative majority clears effortlessly in Thick (15/15), but 3-yr OBEGAL rationing starves A1/A2 in Thin once ψ ≥ 1/2x." },
+    laggards:   { rowIdx: 0, label: "1. Custodians",             thinMode: "Status-Quo Drift",     desc: "Incrementalist Custodians (low α ≈ 0.04): cautious status-quo posture stalls Thin below critical K-gates; Thick Topkis synergies pull bids above threshold unless CBAx haircut hits 50%." },
+    silo:       { rowIdx: 1, label: "2. Mandate Advocates",      thinMode: "Mode 2 Silo Fracture", desc: "Sectoral Mandate Advocates: push strong Yr-1 social/housing expansion (A1–A3) without A4/A5 revenue & pacing shields—spiking Yr-1 Thin attainment to ~88% before fracturing at Year 2." },
+    hawks:      { rowIdx: 2, label: "3. Cash-Rule Hawks",        thinMode: "Mode 1 Cash Mirage",   desc: "Cash-Rule Fiscal Hawks: enforce strict 3-yr nominal OBEGAL caps—generating 'Fool's Gold' cash closure (~100% forecast) while omitted liabilities erode real attainment below zero." },
+    dereg:      { rowIdx: 3, label: "4. Supply-Side Dereg.",     thinMode: "Mode 1 Tax-Cut Gap",   desc: "Supply-Side Deregulators: prioritize A4 enterprise/tax cuts while rationing A1–A3 social gates—creating unbridged cohort bottlenecks in Thin, whereas Thick pairs A4 LVT->Corp shift with A1 human capital." },
+    populists:  { rowIdx: 4, label: "5. CoL Populists",          thinMode: "Mode 2 Relief Surge",  desc: "Cost-of-Living Populists: front-load immediate household & rent relief without structural supply/FX anchors—producing a brief Year-1 sugar rush that breaks under Year-2 FX/credit strain in Thin." },
+    innovators: { rowIdx: 5, label: "6. Polycentric Stewards",   thinMode: "Late-Backlog Squeeze", desc: "Polycentric Stewards: high α and cooperative weights sustain Thin compacts furthest into the 1980s/1990s (~1/4x), yet 2026 cash caps still force Thin failure while Thick achieves peak +CE%." },
+    wellington: { rowIdx: -1,label: "Compound Cuts (u < 0)",     thinMode: "Mode 1 Deep Erosion",  desc: "Compound Omitted-Liability Cuts (2024→2026 Outturn): active retrenchment (u < 0) passes nominal cash targets while compounding ER, truancy, and SME arrears to −60 attainment by Year 4." }
+  };
+
   const PRESETS = {
     sortition: [
-      { alpha: 0.48, silo: 0.28, hawk: 0.30, coop: 0.42 },
-      { alpha: 0.42, silo: 0.32, hawk: 0.33, coop: 0.35 },
-      { alpha: 0.52, silo: 0.25, hawk: 0.25, coop: 0.50 },
-      { alpha: 0.40, silo: 0.30, hawk: 0.38, coop: 0.32 },
-      { alpha: 0.38, silo: 0.20, hawk: 0.45, coop: 0.35 }
-    ],
-    hawks: [
-      { alpha: 0.28, silo: 0.15, hawk: 0.65, coop: 0.20 },
-      { alpha: 0.22, silo: 0.15, hawk: 0.70, coop: 0.15 },
-      { alpha: 0.30, silo: 0.12, hawk: 0.68, coop: 0.20 },
-      { alpha: 0.35, silo: 0.18, hawk: 0.64, coop: 0.18 },
-      { alpha: 0.25, silo: 0.10, hawk: 0.75, coop: 0.15 }
+      { alpha: 0.48, silo: 0.28, hawk: 0.30, coop: 0.42, dereg: 0.16, pop: 0.16 },
+      { alpha: 0.42, silo: 0.32, hawk: 0.33, coop: 0.35, dereg: 0.16, pop: 0.18 },
+      { alpha: 0.52, silo: 0.25, hawk: 0.25, coop: 0.50, dereg: 0.14, pop: 0.16 },
+      { alpha: 0.40, silo: 0.30, hawk: 0.38, coop: 0.32, dereg: 0.22, pop: 0.14 },
+      { alpha: 0.38, silo: 0.20, hawk: 0.45, coop: 0.35, dereg: 0.20, pop: 0.14 }
     ],
     laggards: [
-      { alpha: 0.04, silo: 0.25, hawk: 0.50, coop: 0.25 },
-      { alpha: 0.00, silo: 0.30, hawk: 0.48, coop: 0.22 },
-      { alpha: 0.08, silo: 0.22, hawk: 0.46, coop: 0.32 },
-      { alpha: 0.02, silo: 0.28, hawk: 0.52, coop: 0.20 },
-      { alpha: 0.05, silo: 0.20, hawk: 0.55, coop: 0.25 }
+      { alpha: 0.04, silo: 0.25, hawk: 0.50, coop: 0.25, dereg: 0.20, pop: 0.15 },
+      { alpha: 0.00, silo: 0.30, hawk: 0.48, coop: 0.22, dereg: 0.20, pop: 0.18 },
+      { alpha: 0.08, silo: 0.22, hawk: 0.46, coop: 0.32, dereg: 0.18, pop: 0.15 },
+      { alpha: 0.02, silo: 0.28, hawk: 0.52, coop: 0.20, dereg: 0.24, pop: 0.14 },
+      { alpha: 0.05, silo: 0.20, hawk: 0.55, coop: 0.25, dereg: 0.22, pop: 0.12 }
     ],
     silo: [
-      { alpha: 0.62, silo: 0.72, hawk: 0.14, coop: 0.14 },
-      { alpha: 0.85, silo: 0.78, hawk: 0.10, coop: 0.12 },
-      { alpha: 0.68, silo: 0.70, hawk: 0.15, coop: 0.15 },
-      { alpha: 0.58, silo: 0.65, hawk: 0.25, coop: 0.10 },
-      { alpha: 0.45, silo: 0.55, hawk: 0.35, coop: 0.10 }
+      { alpha: 0.68, silo: 0.72, hawk: 0.14, coop: 0.14, dereg: 0.06, pop: 0.38 },
+      { alpha: 0.85, silo: 0.78, hawk: 0.10, coop: 0.12, dereg: 0.05, pop: 0.44 },
+      { alpha: 0.70, silo: 0.70, hawk: 0.15, coop: 0.15, dereg: 0.06, pop: 0.36 },
+      { alpha: 0.34, silo: 0.65, hawk: 0.25, coop: 0.10, dereg: 0.12, pop: 0.22 },
+      { alpha: 0.28, silo: 0.55, hawk: 0.35, coop: 0.10, dereg: 0.10, pop: 0.20 }
     ],
-    wellington: [
-      { alpha: -0.18, silo: 0.30, hawk: 0.60, coop: 0.10 },
-      { alpha: -0.15, silo: 0.25, hawk: 0.65, coop: 0.10 },
-      { alpha: -0.20, silo: 0.20, hawk: 0.70, coop: 0.10 },
-      { alpha: -0.10, silo: 0.35, hawk: 0.55, coop: 0.10 },
-      { alpha: -0.18, silo: 0.20, hawk: 0.72, coop: 0.08 }
+    hawks: [
+      { alpha: 0.24, silo: 0.15, hawk: 0.65, coop: 0.20, dereg: 0.34, pop: 0.06 },
+      { alpha: 0.20, silo: 0.15, hawk: 0.70, coop: 0.15, dereg: 0.36, pop: 0.06 },
+      { alpha: 0.26, silo: 0.12, hawk: 0.68, coop: 0.20, dereg: 0.34, pop: 0.06 },
+      { alpha: 0.35, silo: 0.18, hawk: 0.64, coop: 0.18, dereg: 0.42, pop: 0.06 },
+      { alpha: 0.25, silo: 0.10, hawk: 0.75, coop: 0.15, dereg: 0.38, pop: 0.05 }
     ],
     dereg: [
-      { alpha: 0.18, silo: 0.12, hawk: 0.66, coop: 0.22, dereg: 0.62, pop: 0.08 },
-      { alpha: 0.22, silo: 0.14, hawk: 0.64, coop: 0.22, dereg: 0.58, pop: 0.10 },
-      { alpha: 0.15, silo: 0.12, hawk: 0.68, coop: 0.20, dereg: 0.60, pop: 0.08 },
-      { alpha: 0.68, silo: 0.20, hawk: 0.45, coop: 0.35, dereg: 0.70, pop: 0.06 },
-      { alpha: 0.36, silo: 0.15, hawk: 0.58, coop: 0.27, dereg: 0.55, pop: 0.10 }
+      { alpha: 0.18, silo: 0.12, hawk: 0.66, coop: 0.22, dereg: 0.66, pop: 0.06 },
+      { alpha: 0.22, silo: 0.14, hawk: 0.64, coop: 0.22, dereg: 0.60, pop: 0.08 },
+      { alpha: 0.15, silo: 0.12, hawk: 0.68, coop: 0.20, dereg: 0.62, pop: 0.06 },
+      { alpha: 0.72, silo: 0.20, hawk: 0.45, coop: 0.35, dereg: 0.74, pop: 0.05 },
+      { alpha: 0.36, silo: 0.15, hawk: 0.58, coop: 0.27, dereg: 0.58, pop: 0.08 }
     ],
     populists: [
-      { alpha: 0.34, silo: 0.46, hawk: 0.24, coop: 0.30, dereg: 0.08, pop: 0.64 },
-      { alpha: 0.58, silo: 0.54, hawk: 0.18, coop: 0.28, dereg: 0.06, pop: 0.70 },
-      { alpha: 0.38, silo: 0.44, hawk: 0.24, coop: 0.32, dereg: 0.08, pop: 0.58 },
+      { alpha: 0.44, silo: 0.48, hawk: 0.22, coop: 0.30, dereg: 0.06, pop: 0.68 },
+      { alpha: 0.66, silo: 0.56, hawk: 0.16, coop: 0.28, dereg: 0.05, pop: 0.74 },
+      { alpha: 0.46, silo: 0.46, hawk: 0.22, coop: 0.32, dereg: 0.06, pop: 0.62 },
       { alpha: 0.14, silo: 0.28, hawk: 0.48, coop: 0.24, dereg: 0.10, pop: 0.62 },
-      { alpha: 0.24, silo: 0.34, hawk: 0.42, coop: 0.24, dereg: 0.08, pop: 0.60 }
+      { alpha: 0.20, silo: 0.34, hawk: 0.42, coop: 0.24, dereg: 0.08, pop: 0.64 }
     ],
     innovators: [
-      { alpha: 0.82, silo: 0.15, hawk: 0.20, coop: 0.65 },
-      { alpha: 0.78, silo: 0.15, hawk: 0.22, coop: 0.63 },
-      { alpha: 0.85, silo: 0.12, hawk: 0.18, coop: 0.70 },
-      { alpha: 0.80, silo: 0.18, hawk: 0.22, coop: 0.60 },
-      { alpha: 0.76, silo: 0.12, hawk: 0.28, coop: 0.60 }
+      { alpha: 0.82, silo: 0.15, hawk: 0.20, coop: 0.65, dereg: 0.15, pop: 0.12 },
+      { alpha: 0.78, silo: 0.15, hawk: 0.22, coop: 0.63, dereg: 0.15, pop: 0.12 },
+      { alpha: 0.85, silo: 0.12, hawk: 0.18, coop: 0.70, dereg: 0.12, pop: 0.12 },
+      { alpha: 0.80, silo: 0.18, hawk: 0.22, coop: 0.60, dereg: 0.18, pop: 0.10 },
+      { alpha: 0.76, silo: 0.12, hawk: 0.28, coop: 0.60, dereg: 0.16, pop: 0.10 }
+    ],
+    wellington: [
+      { alpha: -0.18, silo: 0.26, hawk: 0.64, coop: 0.10, dereg: 0.48, pop: 0.04 },
+      { alpha: -0.15, silo: 0.24, hawk: 0.66, coop: 0.10, dereg: 0.46, pop: 0.04 },
+      { alpha: -0.20, silo: 0.20, hawk: 0.70, coop: 0.10, dereg: 0.48, pop: 0.04 },
+      { alpha: -0.08, silo: 0.32, hawk: 0.58, coop: 0.10, dereg: 0.54, pop: 0.04 },
+      { alpha: -0.18, silo: 0.20, hawk: 0.72, coop: 0.08, dereg: 0.50, pop: 0.04 }
     ]
   };
 
-  // State
+  // Interactive State
+  let activePresetKey = "sortition";
   let agents = JSON.parse(JSON.stringify(PRESETS.sortition));
-  let log2Psi = 0.0; // 0 -> psi = 1.00 (2026)
+  let log2Psi = 0.0;        // 0 -> psi = 1.00 (2026)
   let isSeq = false;
+  let synergyHaircut = 0.0; // 0.00, 0.30, 0.50
   let shockIdx = 0;
   let lambdaVal = 0.60;
   let kViewMode = "thick";
   let mcSeed = 20261124;
   let lastHomotopyCSV = "";
+
+  // HiDPI Canvas Preparation Helper (crisp Retina / 4K rendering)
+  function prepCanvas(id) {
+    const cvs = document.getElementById(id);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const rect = cvs.getBoundingClientRect();
+    const cssW = Math.max(300, Math.round(rect.width || 520));
+    const cssH = Math.max(200, Math.round(rect.height || 248));
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (cvs.width !== targetW || cvs.height !== targetH) {
+      cvs.width = targetW;
+      cvs.height = targetH;
+    }
+    const ctx = cvs.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    return { ctx, W: cssW, H: cssH };
+  }
 
   // Build Assembly Sliders UI
   const asmContainer = document.getElementById("assembliesContainer");
@@ -741,10 +1101,13 @@
           const oSum = Math.max(0.01, agents[i][others[0]] + agents[i][others[1]]);
           agents[i][others[0]] = rem * (agents[i][others[0]] / oSum);
           agents[i][others[1]] = rem - agents[i][others[0]];
+          agents[i].dereg = Math.max(0.05, Math.min(0.75, 0.70 * agents[i].hawk - 0.25 * agents[i].silo));
+          agents[i].pop   = Math.max(0.05, Math.min(0.75, 0.75 * agents[i].silo - 0.20 * agents[i].hawk));
         }
+        activePresetKey = "custom";
         syncAgentLabels();
         document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
-        refreshInteractive();
+        refreshAll(false);
       });
     });
   }
@@ -765,33 +1128,51 @@
     });
   }
 
-  // Core Single-Cohort Auction Solver (Exact port of Compute_ThickVsThin_Auction_ABM.m)
-  function runSingleAuction(agList, psiB, isThick, seqFlag, waveOverride, fireOverride) {
+  // Core Single-Cohort Auction Solver (with Persona dereg/pop channels & CBAx Synergy Haircut)
+  function runSingleAuction(agList, psiB, isThick, seqFlag, waveOverride, fireOverride, haircutOverride) {
+    const hc = (haircutOverride === undefined || haircutOverride === null) ? synergyHaircut : haircutOverride;
+    const synScale = Math.max(0.0, 1.0 - hc);
     const R_MAX = 28;
-    const stepGain = 0.46;
+    const stepGain = seqFlag ? 0.39 : 0.46;
     const uCrit = U_CRIT_2026.map(uc => 0.05 + (uc - 0.05) * Math.pow(psiB, 0.85));
     const cashCapTh = -3.90 + 2.35 * psiB;
-    const solvReqB  = -0.20 + 4.20 * psiB;
-    const ceReqPp   = 0.85  + 6.15 * psiB;
+    const solvReqB  = (-0.20 + 4.20 * psiB) * (CH_PROFILES[activeChProfile].solvScale / 0.6907);
+    const ceReqPp   = (0.85  + 6.15 * psiB) * (CH_PROFILES[activeChProfile].ss2CePct / 17.99);
 
-    let meanAlpha = 0, meanCoop = 0, meanHawk = 0, meanSilo = 0;
+    let meanAlpha = 0, meanCoop = 0, meanHawk = 0, meanSilo = 0, meanDereg = 0, meanPop = 0;
     for (let m = 0; m < 5; m++) {
       meanAlpha += agList[m].alpha / 5;
       meanCoop  += agList[m].coop  / 5;
       meanHawk  += agList[m].hawk  / 5;
       meanSilo  += agList[m].silo  / 5;
+      meanDereg += (agList[m].dereg !== undefined ? agList[m].dereg : 0.35 * agList[m].hawk) / 5;
+      meanPop   += (agList[m].pop   !== undefined ? agList[m].pop   : 0.35 * agList[m].silo) / 5;
     }
 
     let useWaveBridge = isThick
-      ? ((meanCoop + 0.65 * meanHawk >= 0.30) && (meanAlpha > 0.02) ? 1.0 : 0.0)
-      : ((meanCoop > 0.70 && meanSilo < 0.20) ? 1.0 : 0.0);
-    if (waveOverride !== null) useWaveBridge = waveOverride ? (isThick ? 1.0 : useWaveBridge) : 0.0;
+      ? (((meanCoop + 0.65 * meanHawk >= 0.30) && (meanAlpha > -0.02)) ? 1.0 : 0.0)
+      : ((meanCoop > 0.68 && meanSilo < 0.22) ? 1.0 : 0.0);
+    if (waveOverride !== null && waveOverride !== undefined) {
+      useWaveBridge = waveOverride ? (isThick ? 1.0 : 0.35) : 0.0;
+    }
 
-    let fireSale = (!isThick && fireOverride && meanHawk > 0.30 && psiB > 0.25) ? 1.0
-      : (!isThick && fireOverride === null && meanHawk > 0.42 && meanAlpha < 0.48 && psiB > 0.30 ? 1.0 : 0.0);
+    let fireSale = 0.0;
+    if (!isThick) {
+      if (fireOverride === true) fireSale = (psiB > 0.12) ? 1.0 : 0.35;
+      else if (fireOverride === false) fireSale = 0.0;
+      else if ((meanHawk + 0.45 * meanDereg > 0.52) && meanAlpha < 0.48 && psiB > 0.28) fireSale = 1.0;
+    }
 
-    let U = agList.map(a => Math.min(1.0, Math.max(-0.30, 0.55 * a.alpha + 0.10 * (a.silo - a.hawk))));
+    let U = agList.map((a, m) => {
+      const dg = a.dereg !== undefined ? a.dereg : 0.25 * a.hawk;
+      const pp = a.pop   !== undefined ? a.pop   : 0.25 * a.silo;
+      const tilt = (m === 3 ? 0.16 * dg - 0.10 * pp : (m <= 2 ? 0.14 * pp - 0.10 * dg : 0.0));
+      return Math.min(1.0, Math.max(-0.32, 0.55 * a.alpha + 0.10 * (a.silo - a.hawk) + tilt));
+    });
+
     const trajMeanU = [];
+    const trajMinU  = [];
+    const trajMaxU  = [];
     let stepNorm = 0;
 
     function bestResp(currU) {
@@ -800,15 +1181,22 @@
       if (!isThick) {
         let dotCash = 0;
         for (let m = 0; m < 5; m++) dotCash += currU[m] * C_CASH_YR3[m];
-        const cashCrowd = 0.22 + 0.78 * psiB;
-        const totDrain = Math.max(0.0, -dotCash - 1.25 * fireSale - 1.40 * (1.0 - psiB));
+        const cashCrowd = 0.20 + 0.80 * psiB;
+        const totDrain = Math.max(0.0, -dotCash - 1.35 * fireSale - 0.45 * useWaveBridge - 1.40 * (1.0 - psiB));
         for (let m = 0; m < 5; m++) {
-          const ownIso = W_ISO[m] / 4.02;
+          const dg = agList[m].dereg !== undefined ? agList[m].dereg : 0.25 * agList[m].hawk;
+          const pp = agList[m].pop   !== undefined ? agList[m].pop   : 0.25 * agList[m].silo;
+          const ownIso = W_ISO[m] / Math.max(2.5, W_ISO[0]);
           const cDrag  = Math.max(0.15, -C_CASH_YR3[m] / 3.40);
-          const brSilo = Math.min(1.0, 0.72 * agList[m].alpha + 0.34 - 0.14 * cashCrowd * totDrain);
-          const brHawk = (0.14 * (1.0 - psiB) - 0.08 * psiB) + 0.42 * agList[m].alpha
-                         - 0.26 * cashCrowd * totDrain * cDrag + 0.12 * fireSale;
-          const brCoop = 0.58 * agList[m].alpha + 0.26 * ownIso - 0.15 * cashCrowd * totDrain;
+          // Deregulators push A4 (tax/supply) while cutting A1-A3; Populists push A1-A3 front-loaded relief while starving A4-A5
+          const deregTilt = (m === 3) ? +0.26 * dg : ((m <= 2) ? -0.22 * dg * psiB : -0.06 * dg);
+          const popTilt   = (m <= 2)  ? +0.24 * pp * (1.0 - 0.35 * cashCrowd) : -0.24 * pp * psiB;
+          const seqPenalty = seqFlag ? (0.045 * m * psiB) : 0.0;
+
+          const brSilo = Math.min(1.0, 0.72 * agList[m].alpha + 0.34 - 0.15 * cashCrowd * totDrain + popTilt - seqPenalty);
+          const brHawk = (0.14 * (1.0 - psiB) - 0.09 * psiB) + 0.42 * agList[m].alpha
+                         - 0.27 * cashCrowd * totDrain * cDrag + 0.14 * fireSale + deregTilt - seqPenalty;
+          const brCoop = 0.58 * agList[m].alpha + 0.26 * ownIso - 0.15 * cashCrowd * totDrain + 0.08 * useWaveBridge - 0.5 * seqPenalty;
           const uStar  = agList[m].silo * brSilo + agList[m].hawk * brHawk + agList[m].coop * brCoop;
           out[m] = Math.min(1.0, Math.max(-0.35, uStar));
         }
@@ -816,15 +1204,20 @@
         for (let m = 0; m < 5; m++) {
           let synLift = 0, costRel = 0;
           for (let j = 0; j < 5; j++) {
-            synLift += Upos[j] * H_SYN[j][m];
-            costRel += Upos[j] * C_HELP[m][j];
+            synLift += Upos[j] * H_SYN[j][m] * synScale;
+            costRel += Upos[j] * C_HELP[m][j] * (0.35 + 0.65 * synScale);
           }
           synLift /= Math.max(1.80, 0.5 * CH_PROFILES[activeChProfile].synSumPp);
           const actGain = V_ACTUARIAL[m] / Math.max(1.0, V_ACTUARIAL[0]);
-          const wShield = 0.20 * useWaveBridge;
-          const brSilo  = Math.min(1.0, 0.48 * agList[m].alpha + 0.28 + 0.42 * synLift);
-          const brHawk  = Math.min(1.0, 0.26 * agList[m].alpha + 0.25 * actGain + 0.50 * costRel + wShield);
-          const brCoop  = Math.min(1.0, 0.46 * agList[m].alpha + 0.27 + 0.54 * synLift + 0.24 * costRel);
+          const wShield = 0.21 * useWaveBridge;
+          const seqDrag = seqFlag ? (0.055 * (4 - m) * (1.0 - synScale * 0.55) * psiB) : 0.0;
+          const dg = agList[m].dereg !== undefined ? agList[m].dereg : 0.20 * agList[m].hawk;
+          const pp = agList[m].pop   !== undefined ? agList[m].pop   : 0.20 * agList[m].silo;
+          const thickAlign = 0.06 * (dg + pp) * synScale; // Topkis clearinghouse harnesses dereg & CoL energy when synergies intact
+
+          const brSilo  = Math.min(1.0, 0.48 * agList[m].alpha + 0.28 + 0.44 * synLift + thickAlign - seqDrag);
+          const brHawk  = Math.min(1.0, 0.26 * agList[m].alpha + 0.25 * actGain + 0.50 * costRel + wShield + thickAlign - seqDrag);
+          const brCoop  = Math.min(1.0, 0.46 * agList[m].alpha + 0.27 + 0.55 * synLift + 0.24 * costRel + 0.5 * wShield - 0.5 * seqDrag);
           const uStar   = agList[m].silo * brSilo + agList[m].hawk * brHawk + agList[m].coop * brCoop;
           out[m] = Math.min(1.0, Math.max(-0.35, uStar));
         }
@@ -846,20 +1239,23 @@
         const cBreach = Math.max(0.0, -(dotCash + 1.15 * fireSale) + cashCapTh);
         const signR = (r % 2 === 0) ? 1.0 : -1.0;
         for (let m = 0; m < 5; m++) {
-          const osc = !isThick ? signR * 0.09 * psiB * Math.min(1.0, cBreach) * (agList[m].silo - agList[m].hawk) : 0.0;
+          const osc = !isThick ? signR * 0.095 * psiB * Math.min(1.1, cBreach) * (agList[m].silo - agList[m].hawk) : 0.0;
           U[m] = Math.min(1.0, Math.max(-0.35, (1.0 - stepGain) * U[m] + stepGain * br[m] + osc));
         }
       }
       stepNorm = 0;
-      let sumU = 0;
+      let sumU = 0, minU = 99, maxU = -99;
       for (let m = 0; m < 5; m++) {
         stepNorm = Math.max(stepNorm, Math.abs(U[m] - Uprev[m]));
         sumU += U[m];
+        if (U[m] < minU) minU = U[m];
+        if (U[m] > maxU) maxU = U[m];
       }
       trajMeanU.push(sumU / 5.0);
+      trajMinU.push(minU);
+      trajMaxU.push(maxU);
     }
 
-    // Evaluate true GE welfare & comprehensive 25-yr solvency
     const Upos = U.map(v => Math.max(0.0, v));
     const Uneg = U.map(v => Math.min(0.0, v));
     let isoTerm = 0, synPos = 0, synNeg = 0, actSum = 0, crossSav = 0, prodCavity = 1.0, meanAbsNeg = 0;
@@ -874,253 +1270,604 @@
       subFracMean += Math.max(0.0, Math.min(1.0, Upos[m] / Math.max(0.05, uCrit[m]))) / 5.0;
       if (U[m] < uCrit[m]) allKClear = false;
       for (let j = 0; j < 5; j++) {
-        synPos   += 0.5 * Upos[j] * H_SYN[j][m] * Upos[m];
+        synPos   += 0.5 * Upos[j] * (H_SYN[j][m] * synScale) * Upos[m];
         synNeg   += Math.abs(Uneg[j]) * H_SYN[j][m] * Math.abs(Uneg[m]);
-        crossSav += CROSS_SAV_MULT * Upos[j] * C_HELP[m][j] * Upos[m];
+        crossSav += CROSS_SAV_MULT * Upos[j] * C_HELP[m][j] * (0.40 + 0.60 * synScale) * Upos[m];
       }
     }
     synPos *= (0.35 + 0.65 * psiB);
     synNeg *= (-0.65 * psiB);
 
-    const unbridgedGap = Math.max(0.0, Upos[1] - Upos[0]) * (1.0 - useWaveBridge);
-    const bchCE  = -2.40 * psiB * unbridgedGap;
-    const bchB   = -3.80 * psiB * unbridgedGap;
+    const unbridgedGap = (Math.max(0.0, Upos[1] - Upos[0]) + 0.65 * Math.max(0.0, Upos[3] - Upos[0])) * (1.0 - useWaveBridge);
+    const siloUnfunded = !isThick ? Math.max(0.0, 0.5 * (Upos[0] + Upos[1]) - 0.5 * (Upos[3] + Upos[4])) : 0.0;
+    const bchCE  = -2.40 * psiB * unbridgedGap - 1.85 * psiB * siloUnfunded;
+    const bchB   = -3.80 * psiB * unbridgedGap - 3.40 * psiB * siloUnfunded;
     const privCE = -4.80 * fireSale;
     const privB  = -6.50 * fireSale;
 
     const trueCE = isoTerm + synPos * subFracMean + synNeg + bchCE + privCE;
-    const cavityB = -4.20 * psiB * prodCavity - 5.50 * psiB * meanAbsNeg;
-    const trueSolvB = actSum + crossSav + cavityB + bchB + privB;
+    const solvSc = CH_PROFILES[activeChProfile].solvScale / 0.6907;
+    const cavityB = (-4.20 * psiB * prodCavity - 5.50 * psiB * meanAbsNeg) * solvSc;
+    const trueSolvB = actSum + crossSav + cavityB + bchB * solvSc + privB * solvSc;
 
-    const isConv = (stepNorm < 0.030);
-    const yr3CashPerc = dotCash * (1.0 - 0.55 * useWaveBridge) + 2.60 * fireSale;
+    const isConv = (stepNorm < 0.034);
+    const yr3CashPerc = dotCash * (1.0 - 0.55 * useWaveBridge) + 2.75 * fireSale + 0.55 * meanHawk;
     const nominalClosed = !isThick
-      ? (isConv && yr3CashPerc >= cashCapTh)
+      ? ((isConv || fireSale > 0.5) && yr3CashPerc >= cashCapTh)
       : (isConv && allKClear && trueSolvB >= solvReqB);
     const viableClosed = isConv && allKClear && (trueSolvB >= solvReqB) && (trueCE >= ceReqPp);
 
     return {
-      U, uCrit, trajMeanU, isConv, allKClear, nominalClosed, viableClosed,
+      U, uCrit, trajMeanU, trajMinU, trajMaxU, isConv, allKClear, nominalClosed, viableClosed,
       foolsGold: nominalClosed && !viableClosed,
-      trueCE, trueSolvB, useWaveBridge, fireSale
+      trueCE, trueSolvB, useWaveBridge, fireSale, synScale,
+      meanAlpha, meanSilo, meanHawk, meanCoop, meanDereg, meanPop, siloUnfunded, yr3CashPerc, cashCapTh
     };
   }
 
   // Evaluate K01..K15 Contract Status under Shock (sIdx, lam)
   function evalContractZones(res, isThick, psiB, sIdx, lam) {
     const mult = isThick ? SHOCK_MULT_THICK[sIdx] : SHOCK_MULT_THIN[sIdx];
+    const solvNorm = Math.max(12.0, 25.0 * (CH_PROFILES[activeChProfile].solvScale / 0.6907));
+    const hcFactor = 0.45 + 0.55 * res.synScale;
     return CONTRACTS.map((c, idx) => {
       const uUp = res.U[c.from];
       const uDn = res.U[c.to];
       const crit = res.uCrit[c.from];
       const pairMin = Math.max(0.0, Math.min(uUp, 0.7 * uUp + 0.3 * uDn));
       const vOk = (uUp >= crit && res.viableClosed) ? 1.0 : 0.0;
-      const waveNudge = 0.05 * ((idx % 3) - 1);
+      const waveNudge = 0.04 * ((idx % 3) - 1);
 
       let rigLim, contLim;
       if (isThick) {
-        rigLim  = Math.max(0.0, (0.82 * pairMin + 0.30 * (res.trueSolvB / 25.0) + waveNudge) * mult);
-        contLim = rigLim + (0.76 * res.useWaveBridge + 0.36) * mult;
+        rigLim  = Math.max(0.0, (0.34 + 0.92 * pairMin * hcFactor + 0.34 * (res.trueSolvB / solvNorm) + waveNudge) * mult);
+        contLim = rigLim + (0.58 * res.useWaveBridge + 0.26) * hcFactor * mult;
         if (uUp < crit) { rigLim = -0.01; contLim = -0.01; }
       } else {
-        const baseR = 0.55 * pairMin + 0.25 * (1.0 - psiB) + 0.16 * Math.max(0.0, res.trueSolvB / 18.0) - 0.30 * res.fireSale + waveNudge;
-        rigLim  = Math.max(0.04, baseR * (0.28 + 0.72 * vOk)) * mult;
-        contLim = rigLim + (0.14 * res.useWaveBridge) * mult;
-        if (!res.nominalClosed || uUp < crit * 0.85) { rigLim = 0.08 * vOk; contLim = 0.14 * vOk; }
+        const baseR = 0.48 * pairMin + 0.28 * (1.0 - psiB) + 0.14 * Math.max(0.0, res.trueSolvB / (0.72 * solvNorm))
+                      - 0.32 * res.fireSale - 0.28 * res.siloUnfunded + waveNudge;
+        rigLim  = Math.max(0.02, baseR * (0.18 + 0.82 * vOk)) * mult * (1.0 - 0.55 * psiB);
+        contLim = rigLim + (0.12 * res.useWaveBridge + 0.06 * (1.0 - psiB)) * mult;
+        if (!res.viableClosed && psiB > 0.45) {
+          rigLim  = Math.max(0.02, 0.11 * (1.0 - 0.75 * psiB) * mult);
+          contLim = Math.max(0.05, 0.22 * (1.0 - 0.68 * psiB) * mult);
+        }
+        if (uUp < crit * 0.70) { rigLim = -0.01; contLim = 0.03 * vOk; }
       }
 
       let zone = "RED";
       if (lam <= rigLim && uUp >= crit) zone = "GREEN";
-      else if (lam <= contLim && (isThick ? uUp >= crit : res.nominalClosed)) zone = "AMBER";
+      else if (lam <= contLim && (isThick ? uUp >= crit : (res.viableClosed || (res.nominalClosed && lam <= 0.28 * (1.0 - 0.5 * psiB))))) zone = "AMBER";
 
       return { ...c, zone, uUp, crit, rigLim, contLim };
     });
   }
 
-  // Update Era Description
+  // Compute Two-Term Stated Ambition vs Outturn Trajectories (Yr 0 = 2024 .. Yr 6 = 2030, Doc 2T Panel D)
+  function computeOutturnSeries(rThin, rThick, rThick30, psiB, sIdx, lam) {
+    const yrs = [0, 1, 2, 3, 4, 5, 6];
+    const shockDragTk = Math.max(0.0, lam - 1.15 * SHOCK_MULT_THICK[sIdx]) * 14.0;
+    const shockDragTh = lam * (18.0 / Math.max(0.55, SHOCK_MULT_THIN[sIdx])) * (0.35 + 0.65 * psiB);
+
+    // 1. Nominal Cash-Basis OBEGAL Mirage Forecast (ignores deferred liabilities & K-gates)
+    const cashMirage = yrs.map(t => {
+      const base = rThin.nominalClosed ? 100.0 : (72.0 + 18.0 * rThin.fireSale);
+      return base + 1.1 * Math.min(t, 4) + 3.5 * rThin.fireSale * (t <= 3 ? 1 : -0.5);
+    });
+
+    // 2. Thick Compact Trajectory (Active Haircut) & Reference -30% Haircut
+    function thickCurve(res, extraHc) {
+      const ceRatio = Math.max(0.0, res.trueCE / Math.max(6.0, CH_PROFILES[activeChProfile].ss2CePct));
+      const targetAsym = (res.viableClosed ? (94.0 + 18.0 * ceRatio) : Math.max(22.0, 68.0 * ceRatio)) * (1.0 - 0.18 * extraHc);
+      const start0 = 54.0 + 10.0 * res.useWaveBridge;
+      return yrs.map(t => {
+        const ramp = 1.0 - Math.exp(-0.56 * t);
+        const waveDip = (1.0 - res.useWaveBridge) * (t >= 2 ? -9.5 * psiB : 0.0);
+        const sHit = (t >= 2) ? -shockDragTk * (1.0 + 0.7 * extraHc) * Math.min(1.0, (t - 1) / 2.5) : 0.0;
+        return start0 + (targetAsym - start0) * ramp + waveDip + sHit;
+      });
+    }
+    const thickActive = thickCurve(rThick, synergyHaircut);
+    const thick30Ref  = thickCurve(rThick30, 0.30);
+
+    // 3. Active Persona Thin Outturn (responds to Hawks/Cuts vs Silo/Populist vs Custodians vs Fire-Sale)
+    const meanU = rThin.U.reduce((a, b) => a + b, 0) / 5.0;
+    const spendPush = Math.max(0.0, 0.5 * (rThin.U[0] + rThin.U[1]) + 0.35 * rThin.meanPop + 0.25 * rThin.meanSilo);
+    const cutSeverity = Math.max(0.0, -meanU) * 1.65 + Math.max(0.0, rThin.meanHawk + 0.55 * rThin.meanDereg - 0.42) * 0.85;
+    const isSiloMode = (spendPush > 0.42 && rThin.siloUnfunded > 0.08) || (rThin.meanSilo + rThin.meanPop > 0.78 && meanU > 0.15);
+
+    const thinActive = yrs.map(t => {
+      if (psiB <= 0.18 && rThin.viableClosed) {
+        // 1972 / 1982 interior regime: Thin compact actually works reasonably well, with modest shock sensitivity
+        const asym = 78.0 + 16.0 * (1.0 - psiB);
+        return 56.0 + (asym - 56.0) * (1.0 - Math.exp(-0.50 * t)) - (t >= 2 ? 0.55 * shockDragTh : 0.0);
+      }
+      if (isSiloMode) {
+        // Mode 2: Unbuffered Silo / CoL Surge -> Yr 1 spike (~85-92), fractures sharply at Yr 2 under OBEGAL/FX wall
+        const launch = 78.0 + 18.0 * Math.min(1.0, spendPush) + 8.0 * rThin.fireSale;
+        if (t === 0) return launch - 4.0;
+        if (t === 1) return launch + 5.0 * (1.0 - 0.3 * psiB);
+        const postBreak = launch - (34.0 + 38.0 * psiB + 0.85 * shockDragTh) * (1.0 - Math.exp(-0.72 * (t - 1.15)))
+                          - 11.0 * rThin.fireSale * Math.max(0, t - 2);
+        return Math.max(-55.0, postBreak);
+      }
+      // Mode 1: Cash-Rule Hawks / Deregulators / Omitted-Liability Cuts -> immediate erosion into arrears & backlog
+      const y0 = 76.0 - 22.0 * Math.max(0, -meanU) + 10.0 * rThin.fireSale;
+      const sugar = rThin.fireSale * (t === 1 ? 9.0 : (t === 2 ? 2.0 : -14.0 * Math.min(1, (t - 2) / 2)));
+      const dropMag = (46.0 + 82.0 * cutSeverity) * psiB + 0.90 * shockDragTh;
+      const val = y0 - dropMag * (1.0 - Math.exp(-0.78 * t)) + sugar;
+      return Math.max(-68.0, val);
+    });
+
+    // Canonical Doc 2T reference ghosts (Mode 1 Cuts & Mode 2 Unbuffered Silo at active psi & shock)
+    const ghostMode2 = [84, 89, 55 - 0.35 * shockDragTh, 18 - 0.5 * shockDragTh, 1 - 0.55 * shockDragTh, -9 - 0.6 * shockDragTh, -14 - 0.6 * shockDragTh];
+    const ghostMode1 = [86, 15 - 0.25 * shockDragTh, -48 - 0.4 * shockDragTh, -60 - 0.4 * shockDragTh, -64 - 0.4 * shockDragTh, -65 - 0.4 * shockDragTh, -66 - 0.4 * shockDragTh];
+
+    return { yrs, cashMirage, thickActive, thick30Ref, thinActive, ghostMode1, ghostMode2, isSiloMode };
+  }
+
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Fast Ensemble Perturbation around Active Persona (N=84 draws) so Panel A & Panel B reflect REAL closure %
+  function evalPersonaEnsembleRate(baseAgents, psiB, isThick, hcVal, sIdx, lam, applyShockFilter) {
+    const rand = mulberry32(918273);
+    const N = 84;
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+    let passCount = 0;
+    let nomCount = 0;
+
+    for (let k = 0; k < N; k++) {
+      const ag = baseAgents.map(a => {
+        const jA = (rand() - 0.5) * 0.28;
+        const jS = (rand() - 0.5) * 0.16;
+        const jH = (rand() - 0.5) * 0.16;
+        let s = Math.max(0.04, a.silo + jS);
+        let h = Math.max(0.04, a.hawk + jH);
+        let c = Math.max(0.04, a.coop - 0.5 * (jS + jH));
+        const tot = s + h + c;
+        s /= tot; h /= tot; c /= tot;
+        return {
+          alpha: Math.min(1.0, Math.max(-0.30, a.alpha + jA)),
+          silo: s, hawk: h, coop: c,
+          dereg: Math.max(0.03, Math.min(0.85, (a.dereg || 0.2) + (rand() - 0.5) * 0.16)),
+          pop:   Math.max(0.03, Math.min(0.85, (a.pop   || 0.2) + (rand() - 0.5) * 0.16))
+        };
+      });
+      const res = runSingleAuction(ag, psiB, isThick, isSeq, waveChk, fireChk, hcVal);
+      if (res.nominalClosed) nomCount++;
+      if (res.viableClosed) {
+        if (!applyShockFilter || lam <= 0.001) {
+          passCount++;
+        } else {
+          const kz = evalContractZones(res, isThick, psiB, sIdx, lam);
+          if (kz.every(z => z.zone !== "RED")) passCount++;
+        }
+      }
+    }
+    return {
+      viablePct: (100.0 * passCount) / N,
+      nominalPct: (100.0 * nomCount) / N
+    };
+  }
+
+  // Update Zero-Reflow Era Stack in Box 1
   function updateEraText(psiB) {
     const badge = document.getElementById("eraBadge");
     const valTxt = document.getElementById("psiValTxt");
-    const desc = document.getElementById("eraDesc");
     valTxt.textContent = psiB.toFixed(3) + "x";
 
+    let eraIdx = 4;
     if (psiB <= 0.08) {
-      badge.textContent = "1/16x (1972 Dunedin)";
-      desc.innerHTML = "<strong>1972 Dunedin Study Baseline:</strong> Full employment, ~3x house-price-to-income ratios (minimal LVR cliff), brand-new pipes/hydro, low debt. Both Thin &amp; Thick clear smoothly!";
+      eraIdx = 0; badge.textContent = "1/16x (1972 Dunedin)";
     } else if (psiB <= 0.16) {
-      badge.textContent = "1/8x (~1982 Mild Drift)";
-      desc.innerHTML = "<strong>Early-1980s Counterfactual:</strong> Modest energy &amp; fiscal pressures; most households remain above subsistence corners so flat spreadsheets still close ~65%–75% of deals.";
+      eraIdx = 1; badge.textContent = "1/8x (~1982 Drift)";
     } else if (psiB <= 0.33) {
-      badge.textContent = "1/4x (~1995 Emerging Gaps)";
-      desc.innerHTML = "<strong>Mid-1990s Counterfactual:</strong> Child hardship and deferred infrastructure upkeep widen; Thin viable closure drops toward ~35% while 'Fool's Gold' austerity mirages grow.";
+      eraIdx = 2; badge.textContent = "1/4x (~1995 Gaps)";
     } else if (psiB <= 0.68) {
-      badge.textContent = "1/2x (~2010 Strain)";
-      desc.innerHTML = "<strong>~2010 Metropolitan Squeeze:</strong> Rising urban land multiples and 3-year OBEGAL rationing starve multi-gate synergies; Thin auctions stall below critical thresholds.";
+      eraIdx = 3; badge.textContent = "1/2x (~2010 Squeeze)";
     } else {
-      badge.textContent = "1.0x (2026 LTFM)";
-      desc.innerHTML = "<strong>2026 LTFM Status Quo:</strong> Auckland Q_k = 3.10, 25.8% i_c = 0 corner, and 185% GDP debt trajectory. Thin spreadsheets collapse into mirages; Thick Topkis synergies unlock 15/15 closure.";
+      eraIdx = 4; badge.textContent = "1.0x (2026 LTFM)";
     }
+    document.querySelectorAll("#eraDescStack .era-desc-item").forEach(el => {
+      el.classList.toggle("active", parseInt(el.dataset.era, 10) === eraIdx);
+    });
   }
 
-  // Canvas 1: Homotopy Curve (1972 -> 2026) for Active Cohort
+  // PANEL A: 1972 -> 2026 Backlog Bifurcation & CBAx Haircut Stress-Test (Coupled to Active Controls & Shock λ)
   function drawHomotopyCanvas(activePsi) {
-    const cvs = document.getElementById("canvasHomotopy");
-    const ctx = cvs.getContext("2d");
-    const W = cvs.width, H = cvs.height;
-    ctx.clearRect(0, 0, W, H);
-
-    const pad = { l: 46, r: 18, t: 18, b: 36 };
+    const { ctx, W, H } = prepCanvas("canvasHomotopy");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
     const logGrid = [];
-    for (let lp = -4.0; lp <= 0.001; lp += 0.25) logGrid.push(lp);
+    for (let lp = -4.0; lp <= 0.001; lp += 0.40) logGrid.push(lp);
 
-    const waveChk = document.getElementById("chkWaveBridge").checked;
-    const fireChk = document.getElementById("chkAllowFireSale").checked;
-
-    // Smooth cohort viability score across log2(psi)
-    const ptsThick = [], ptsThin = [], ptsMirage = [];
+    const applyShock = (lambdaVal > 0.05);
+    const ptsTk0 = [], ptsTk30 = [], ptsTk50 = [], ptsThinV = [], ptsThinNom = [];
     logGrid.forEach(lp => {
       const p = Math.pow(2, lp);
-      const rTk = runSingleAuction(agents, p, true,  isSeq, waveChk, fireChk);
-      const rTh = runSingleAuction(agents, p, false, isSeq, waveChk, fireChk);
-
-      const mTk = Math.min(...rTk.U.map((u, i) => (u - rTk.uCrit[i]) / 0.14), (rTk.trueSolvB - (-0.2 + 4.2 * p)) / 6.0);
-      const mTh = Math.min(...rTh.U.map((u, i) => (u - rTh.uCrit[i]) / 0.14), (rTh.trueSolvB - (-0.2 + 4.2 * p)) / 6.0);
-      const sTk = 100.0 / (1.0 + Math.exp(-4.0 * mTk)) * (rTk.isConv ? 1 : 0.2);
-      const sTh = 100.0 / (1.0 + Math.exp(-4.0 * mTh)) * (rTh.isConv ? 1 : 0.2);
-      ptsThick.push({ lp, y: sTk });
-      ptsThin.push({ lp, y: sTh });
-      ptsMirage.push({ lp, y: rTh.nominalClosed ? Math.max(sTh, 86.0) : sTh });
+      const e0  = evalPersonaEnsembleRate(agents, p, true,  0.00, shockIdx, lambdaVal, applyShock);
+      const e30 = evalPersonaEnsembleRate(agents, p, true,  0.30, shockIdx, lambdaVal, applyShock);
+      const e50 = evalPersonaEnsembleRate(agents, p, true,  0.50, shockIdx, lambdaVal, applyShock);
+      const eTh = evalPersonaEnsembleRate(agents, p, false, synergyHaircut, shockIdx, lambdaVal, applyShock);
+      ptsTk0.push({ lp, y: e0.viablePct });
+      ptsTk30.push({ lp, y: e30.viablePct });
+      ptsTk50.push({ lp, y: e50.viablePct });
+      ptsThinV.push({ lp, y: eTh.viablePct });
+      ptsThinNom.push({ lp, y: eTh.nominalPct });
     });
 
     const xOf = lp => pad.l + ((lp + 4.0) / 4.0) * pw;
-    const yOf = val => pad.t + (1.0 - val / 105.0) * ph;
+    const yOf = val => pad.t + (1.0 - val / 104.0) * ph;
 
     // Gridlines
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
     [0, 25, 50, 75, 100].forEach(yv => {
       const py = yOf(yv);
       ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
-      ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
-      ctx.fillText(yv + "%", pad.l - 6, py + 4);
+      ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(yv + "%", pad.l - 5, py + 3.5);
     });
 
     const ticks = [
-      { lp: -4, lbl: "1/16x (1972)" },
-      { lp: -3, lbl: "1/8x (~82)" },
-      { lp: -2, lbl: "1/4x (~95)" },
-      { lp: -1, lbl: "1/2x (~10)" },
-      { lp:  0, lbl: "1.0x (2026)" }
+      { lp: -4, lbl: "1/16x ('72)" },
+      { lp: -3, lbl: "1/8x ('82)" },
+      { lp: -2, lbl: "1/4x ('95)" },
+      { lp: -1, lbl: "1/2x ('10)" },
+      { lp:  0, lbl: "1.0x ('26)" }
     ];
     ticks.forEach(t => {
       const px = xOf(t.lp);
       ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
-      ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(t.lbl, px, H - 12);
+      ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(t.lbl, px, H - 10);
     });
 
-    // Shaded wedge between Thick and Thin
+    // Shaded bifurcation wedge between active Thick curve and Thin Viable
+    const activeTkPts = (synergyHaircut >= 0.45) ? ptsTk50 : (synergyHaircut >= 0.20 ? ptsTk30 : ptsTk0);
     ctx.fillStyle = "rgba(15, 112, 92, 0.11)";
     ctx.beginPath();
-    ptsThick.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
-    for (let i = ptsThin.length - 1; i >= 0; i--) ctx.lineTo(xOf(ptsThin[i].lp), yOf(ptsThin[i].y));
+    activeTkPts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
+    for (let i = ptsThinV.length - 1; i >= 0; i--) ctx.lineTo(xOf(ptsThinV[i].lp), yOf(ptsThinV[i].y));
     ctx.closePath(); ctx.fill();
 
-    // Mirage dotted line
-    ctx.strokeStyle = "#d68812"; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ptsMirage.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
-    ctx.stroke();
+    function strokeCurve(pts, col, w, dash, drawDots) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash);
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (drawDots) {
+        pts.filter((_, idx) => idx % 2 === 0 || idx === pts.length - 1).forEach(p => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(xOf(p.lp), yOf(p.y), 2.5, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    }
 
-    // Thin Viable dashed line
-    ctx.strokeStyle = "#c7332e"; ctx.lineWidth = 2.6; ctx.setLineDash([7, 4]);
-    ctx.beginPath();
-    ptsThin.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
-    ctx.stroke();
+    // Thin Nominal ('Fool's Gold' Cash Mirage)
+    strokeCurve(ptsThinNom, "#d68812", 1.9, [2.5, 2.5], false);
+    // Thick -50% Severe Haircut
+    strokeCurve(ptsTk50, "#475569", synergyHaircut >= 0.45 ? 2.7 : 1.6, [4, 3], synergyHaircut >= 0.45);
+    // Thick -30% CBAx Stress
+    strokeCurve(ptsTk30, "#2b6cb0", (synergyHaircut >= 0.20 && synergyHaircut < 0.45) ? 2.7 : 1.8, [6, 3], synergyHaircut >= 0.20 && synergyHaircut < 0.45);
+    // Thin Viable Closure
+    strokeCurve(ptsThinV, "#c7332e", 2.5, [7, 4], true);
+    // Thick Canonical (0% Haircut)
+    strokeCurve(ptsTk0, "#0f705c", synergyHaircut < 0.20 ? 2.8 : 1.9, [], synergyHaircut < 0.20);
 
-    // Thick Viable solid line
-    ctx.strokeStyle = "#0f705c"; ctx.lineWidth = 2.8; ctx.setLineDash([]);
-    ctx.beginPath();
-    ptsThick.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.lp), yOf(p.y)) : ctx.lineTo(xOf(p.lp), yOf(p.y)));
-    ctx.stroke();
-
-    // Vertical marker at active log2Psi
+    // Active psi marker
     const curX = xOf(Math.log2(activePsi));
-    ctx.strokeStyle = "#1e3a5f"; ctx.lineWidth = 1.6; ctx.setLineDash([2, 2]);
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.4; ctx.setLineDash([2, 2]);
     ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, H - pad.b); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Compact legend box inside bottom-left
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.fillRect(pad.l + 8, H - pad.b - 58, 232, 50);
-    ctx.strokeRect(pad.l + 8, H - pad.b - 58, 232, 50);
-    ctx.font = "11px sans-serif"; ctx.textAlign = "left";
-    ctx.fillStyle = "#0f705c"; ctx.fillText("— Thick Viable Readiness (%)", pad.l + 15, H - pad.b - 42);
-    ctx.fillStyle = "#c7332e"; ctx.fillText("-- Thin Viable Readiness (%)", pad.l + 15, H - pad.b - 27);
-    ctx.fillStyle = "#d68812"; ctx.fillText("··· Thin Nominal ('Fool's Gold')", pad.l + 15, H - pad.b - 13);
+    // Legend box
+    const lx = pad.l + 6, ly = H - pad.b - 74;
+    ctx.fillStyle = "rgba(255,255,255,0.93)"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.fillRect(lx, ly, 232, 68); ctx.strokeRect(lx, ly, 232, 68);
+    ctx.font = "10.2px sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "#0f705c"; ctx.fillText("— Thick Canonical (0% Haircut)", lx + 6, ly + 13);
+    ctx.fillStyle = "#2b6cb0"; ctx.fillText("-- Thick w/ 30% CBAx Haircut", lx + 6, ly + 26);
+    ctx.fillStyle = "#475569"; ctx.fillText("-- Thick w/ 50% Severe Haircut", lx + 6, ly + 39);
+    ctx.fillStyle = "#d68812"; ctx.fillText("··· Thin Nominal ('Fool's Gold' Cash)", lx + 6, ly + 52);
+    ctx.fillStyle = "#c7332e"; ctx.fillText("-- Thin Viable Closure (%)", lx + 6, ly + 64);
   }
 
-  // Canvas 2: 28-Round Tatonnement Trajectory
-  function drawRoundsCanvas(rThin, rThick) {
-    const cvs = document.getElementById("canvasRounds");
-    const ctx = cvs.getContext("2d");
-    const W = cvs.width, H = cvs.height;
-    ctx.clearRect(0, 0, W, H);
+  // PANEL B: SOE Shock Resilience Envelope (Doc 2T Panel B: Green Self-Clearing + Amber Auto-Remedy vs Thin Collapse)
+  function drawShockCanvas(psiB) {
+    const { ctx, W, H } = prepCanvas("canvasShock");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
-    const pad = { l: 46, r: 18, t: 18, b: 36 };
+    const lamGrid = [];
+    for (let l = 0.0; l <= 2.501; l += 0.125) lamGrid.push(parseFloat(l.toFixed(3)));
+
+    const rand = mulberry32(445566);
+    const N = 72;
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+
+    // Pre-solve 72 jittered cohorts around active Persona once, then sweep lambda cleanly
+    const drawCohorts = [];
+    for (let k = 0; k < N; k++) {
+      const ag = agents.map(a => {
+        const jA = (rand() - 0.5) * 0.26;
+        const jS = (rand() - 0.5) * 0.15;
+        const jH = (rand() - 0.5) * 0.15;
+        let s = Math.max(0.04, a.silo + jS), h = Math.max(0.04, a.hawk + jH), c = Math.max(0.04, a.coop - 0.5 * (jS + jH));
+        const tot = s + h + c;
+        return {
+          alpha: Math.min(1.0, Math.max(-0.30, a.alpha + jA)),
+          silo: s / tot, hawk: h / tot, coop: c / tot,
+          dereg: a.dereg || 0.2, pop: a.pop || 0.2
+        };
+      });
+      drawCohorts.push({
+        tkAct: runSingleAuction(ag, psiB, true,  isSeq, waveChk, fireChk, synergyHaircut),
+        tk30:  runSingleAuction(ag, psiB, true,  isSeq, waveChk, fireChk, 0.30),
+        thAct: runSingleAuction(ag, psiB, false, isSeq, waveChk, fireChk, synergyHaircut),
+        thQtr: runSingleAuction(ag, 0.25, false, isSeq, waveChk, fireChk, synergyHaircut)
+      });
+    }
+
+    const greenCurve = [], survCurve = [], tk30Curve = [], thQtrCurve = [], thActCurve = [];
+    lamGrid.forEach(l => {
+      let nGrn = 0, nSurv = 0, nTk30 = 0, nQtr = 0, nTh = 0;
+      for (let k = 0; k < N; k++) {
+        const d = drawCohorts[k];
+        if (d.tkAct.viableClosed) {
+          const z = evalContractZones(d.tkAct, true, psiB, shockIdx, l);
+          if (z.every(x => x.zone === "GREEN")) nGrn++;
+          if (z.every(x => x.zone !== "RED"))   nSurv++;
+        }
+        if (d.tk30.viableClosed) {
+          const z30 = evalContractZones(d.tk30, true, psiB, shockIdx, l);
+          if (z30.every(x => x.zone !== "RED")) nTk30++;
+        }
+        if (d.thQtr.viableClosed) {
+          const zQ = evalContractZones(d.thQtr, false, 0.25, shockIdx, l);
+          if (zQ.every(x => x.zone !== "RED")) nQtr++;
+        }
+        if (d.thAct.viableClosed) {
+          const zT = evalContractZones(d.thAct, false, psiB, shockIdx, l);
+          if (zT.every(x => x.zone !== "RED")) nTh++;
+        }
+      }
+      greenCurve.push({ l, y: (100 * nGrn) / N });
+      survCurve.push({ l, y: (100 * nSurv) / N });
+      tk30Curve.push({ l, y: (100 * nTk30) / N });
+      thQtrCurve.push({ l, y: (100 * nQtr) / N });
+      thActCurve.push({ l, y: (100 * nTh) / N });
+    });
+
+    const xOf = l => pad.l + (l / 2.5) * pw;
+    const yOf = val => pad.t + (1.0 - val / 104.0) * ph;
+
+    // Shaded GREEN Self-Clearing zone (0 -> greenCurve)
+    ctx.fillStyle = "rgba(31, 157, 85, 0.18)";
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(0));
+    greenCurve.forEach(p => ctx.lineTo(xOf(p.l), yOf(p.y)));
+    ctx.lineTo(xOf(2.5), yOf(0));
+    ctx.closePath(); ctx.fill();
+
+    // Shaded AMBER Two-Key Auto-Remedy buffer (greenCurve -> survCurve)
+    ctx.fillStyle = "rgba(217, 130, 11, 0.20)";
+    ctx.beginPath();
+    survCurve.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.l), yOf(p.y)) : ctx.lineTo(xOf(p.l), yOf(p.y)));
+    for (let i = greenCurve.length - 1; i >= 0; i--) ctx.lineTo(xOf(greenCurve[i].l), yOf(greenCurve[i].y));
+    ctx.closePath(); ctx.fill();
+
+    // Gridlines
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    [0, 25, 50, 75, 100].forEach(yv => {
+      const py = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(yv + "%", pad.l - 5, py + 3.5);
+    });
+    [0, 0.5, 1.0, 1.5, 2.0, 2.5].forEach(lv => {
+      const px = xOf(lv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+      ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(lv.toFixed(1) + "σ", px, H - 10);
+    });
+
+    function drawLine(pts, col, w, dash) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash);
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.l), yOf(p.y)) : ctx.lineTo(xOf(p.l), yOf(p.y)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    drawLine(thQtrCurve, "#7c3aed", 1.9, [2.5, 2.5]);
+    drawLine(thActCurve, "#c7332e", 2.5, [7, 4]);
+    drawLine(tk30Curve,  "#2b6cb0", 1.9, [5, 3]);
+    drawLine(survCurve,  "#0f705c", 2.8, []);
+
+    // Active lambda cursor
+    const curX = xOf(lambdaVal);
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, H - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Zone labels & compact legend
+    ctx.font = "bold 10.2px sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "#15803d"; ctx.fillText("GREEN: Self-Clearing", pad.l + 8, pad.t + 16);
+    ctx.fillStyle = "#b45309"; ctx.fillText("AMBER: 2-Key Remedy", pad.l + 128, pad.t + 16);
+
+    const lx = pad.l + 6, ly = H - pad.b - 60;
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.fillRect(lx, ly, 224, 54); ctx.strokeRect(lx, ly, 224, 54);
+    ctx.font = "10.1px sans-serif";
+    ctx.fillStyle = "#0f705c"; ctx.fillText("— Thick Green+Amber Survival (%)", lx + 6, ly + 13);
+    ctx.fillStyle = "#2b6cb0"; ctx.fillText("-- Thick (-30% CBAx Haircut)", lx + 6, ly + 25);
+    ctx.fillStyle = "#7c3aed"; ctx.fillText("··· Thin (1/4x ~1995 Shock Decay)", lx + 6, ly + 37);
+    ctx.fillStyle = "#c7332e"; ctx.fillText(`-- Thin (Active ${psiB.toFixed(2)}x Collapse)`, lx + 6, ly + 49);
+  }
+
+  // PANEL C: Stated Ambition vs Two-Term Outturn (Doc 2T Panel D: Yr 0 -> Yr 6)
+  function drawOutturnCanvas(rThin, rThick, psiB) {
+    const { ctx, W, H } = prepCanvas("canvasOutturn");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+    const rThick30 = runSingleAuction(agents, psiB, true, isSeq, waveChk, fireChk, 0.30);
+    const S = computeOutturnSeries(rThin, rThick, rThick30, psiB, shockIdx, lambdaVal);
+
+    const xOf = yr => pad.l + (yr / 6.0) * pw;
+    const yOf = val => pad.t + ((124.0 - val) / 196.0) * ph; // [-72, +124]
+
+    // Gridlines & Zero Erosion line
+    [-60, -30, 0, 30, 60, 100].forEach(yv => {
+      const py = yOf(yv);
+      ctx.strokeStyle = (yv === 0) ? "#64748b" : "#e2e8f0";
+      ctx.lineWidth = (yv === 0) ? 1.3 : 1;
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+      ctx.fillStyle = (yv < 0) ? "#b91c1c" : "#64748b";
+      ctx.font = "10.3px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(yv.toString(), pad.l - 5, py + 3.5);
+    });
+
+    const xLbls = ["Yr 0", "Yr 1", "Yr 2 ('26)", "Yr 3 (Elec)", "Yr 4", "Yr 5 (Audit)", "Yr 6"];
+    S.yrs.forEach((yr, idx) => {
+      const px = xOf(yr);
+      if (yr === 2) {
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = "#475569"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(xLbls[idx], px, H - 10);
+    });
+
+    function plotYrs(arr, col, w, dash) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash);
+      ctx.beginPath();
+      arr.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Subtle structural reference curves when in high-backlog failure regime
+    if (psiB > 0.30) {
+      if (S.isSiloMode) plotYrs(S.ghostMode1, "rgba(199, 51, 46, 0.22)", 1.3, [4, 4]);
+      else              plotYrs(S.ghostMode2, "rgba(124, 58, 237, 0.28)", 1.4, [4, 3]);
+    }
+
+    // Stated Nominal Cash-Basis OBEGAL Commitment Forecast (Amber dotted mirage)
+    plotYrs(S.cashMirage, "#d68812", 2.0, [2.5, 2.5]);
+    // Thick -30% CBAx Haircut reference
+    plotYrs(S.thick30Ref, "#2b6cb0", 1.7, [5, 3]);
+
+    // Realized Thin Outturn colored strictly by REALIZED outcome (Green when viable, Red when failing/fracturing)
+    const thinViableHere = (psiB <= 0.22 && rThin.viableClosed && S.thinActive[6] >= 50.0);
+    const thinCol = thinViableHere ? "#1f9d55" : "#c7332e";
+    const thinDash = S.isSiloMode ? [9, 3] : [7, 4];
+    plotYrs(S.thinActive, thinCol, 2.6, thinDash);
+
+    // Realized Thick Outturn colored by REALIZED outcome
+    const thickCol = (rThick.viableClosed && S.thickActive[6] >= 55.0) ? "#0f705c" : "#c7332e";
+    plotYrs(S.thickActive, thickCol, 2.8, []);
+
+    // Highlight Yr-2 Outturn Marker on Active Thin Curve
+    const y2Val = S.thinActive[2];
+    ctx.fillStyle = thinCol;
+    ctx.beginPath(); ctx.arc(xOf(2), yOf(y2Val), 3.6, 0, Math.PI * 2); ctx.fill();
+
+    // Compact legend in bottom-right pocket
+    const lx = W - pad.r - 232, ly = H - pad.b - 62;
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.fillRect(lx, ly, 228, 56); ctx.strokeRect(lx, ly, 228, 56);
+    ctx.font = "10px sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = thickCol; ctx.fillText(`— Thick Outturn (Yr 6: ${S.thickActive[6].toFixed(0)}%)`, lx + 6, ly + 13);
+    ctx.fillStyle = "#2b6cb0"; ctx.fillText("-- Thick w/ 30% CBAx Haircut", lx + 6, ly + 25);
+    ctx.fillStyle = "#d68812"; ctx.fillText("··· Stated Cash Forecast (Mirage)", lx + 6, ly + 37);
+    ctx.fillStyle = thinCol;
+    const modeTag = thinViableHere ? "Thin Viable Outturn" : (S.isSiloMode ? "Mode 2 Silo Fracture" : "Mode 1 Cuts / Erosion");
+    ctx.fillText(`-- Thin Outturn: ${modeTag} (${S.thinActive[6].toFixed(0)})`, lx + 6, ly + 49);
+
+    return S;
+  }
+
+  // PANEL D: 28-Round Tatonnement Trajectory + A1..A5 Spread Ribbons
+  function drawRoundsCanvas(rThin, rThick) {
+    const { ctx, W, H } = prepCanvas("canvasRounds");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
     const xOf = r => pad.l + ((r - 1) / 27.0) * pw;
-    const yOf = u => pad.t + ((1.05 - u) / 1.40) * ph; // u in [-0.35, 1.05]
+    const yOf = u => pad.t + ((1.05 - u) / 1.42) * ph;
 
     [-0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(uv => {
       const py = yOf(uv);
       ctx.strokeStyle = uv === 0 ? "#94a3b8" : "#e2e8f0";
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
-      ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
-      ctx.fillText(uv.toFixed(1), pad.l - 6, py + 4);
+      ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(uv.toFixed(1), pad.l - 5, py + 3.5);
     });
 
     [1, 5, 10, 15, 20, 25, 28].forEach(rv => {
       const px = xOf(rv);
-      ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("R" + rv, px, H - 12);
+      ctx.fillStyle = "#475569"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("R" + rv, px, H - 10);
     });
+
+    // Min-Max A1..A5 spread ribbons
+    function drawSpread(minArr, maxArr, fillCol) {
+      ctx.fillStyle = fillCol;
+      ctx.beginPath();
+      maxArr.forEach((u, i) => i === 0 ? ctx.moveTo(xOf(i + 1), yOf(u)) : ctx.lineTo(xOf(i + 1), yOf(u)));
+      for (let i = minArr.length - 1; i >= 0; i--) ctx.lineTo(xOf(i + 1), yOf(minArr[i]));
+      ctx.closePath(); ctx.fill();
+    }
+    drawSpread(rThin.trajMinU,  rThin.trajMaxU,  "rgba(199, 51, 46, 0.10)");
+    drawSpread(rThick.trajMinU, rThick.trajMaxU, "rgba(15, 112, 92, 0.12)");
 
     // Critical K01..K15 threshold line at current psi
     const meanCrit = rThick.uCrit.reduce((a, b) => a + b, 0) / 5.0;
     const yCrit = yOf(meanCrit);
-    ctx.strokeStyle = "#8e42ad"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#8e42ad"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(pad.l, yCrit); ctx.lineTo(W - pad.r, yCrit); ctx.stroke();
-    ctx.fillStyle = "#8e42ad"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(`Min K-Gate Threshold (${meanCrit.toFixed(2)})`, W - pad.r - 4, yCrit - 5);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#8e42ad"; ctx.font = "bold 10.3px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(`Min K-Gate (${meanCrit.toFixed(2)})`, W - pad.r - 4, yCrit - 4);
 
-    // Thin Trajectory
-    ctx.strokeStyle = "#c7332e"; ctx.lineWidth = 2.6; ctx.setLineDash([7, 4]);
+    // Thin Mean Trajectory
+    ctx.strokeStyle = "#c7332e"; ctx.lineWidth = 2.5; ctx.setLineDash([7, 4]);
     ctx.beginPath();
     rThin.trajMeanU.forEach((u, i) => i === 0 ? ctx.moveTo(xOf(i + 1), yOf(u)) : ctx.lineTo(xOf(i + 1), yOf(u)));
     ctx.stroke();
 
-    // Thick Trajectory
+    // Thick Mean Trajectory
     ctx.strokeStyle = "#0f705c"; ctx.lineWidth = 2.8; ctx.setLineDash([]);
     ctx.beginPath();
     rThick.trajMeanU.forEach((u, i) => i === 0 ? ctx.moveTo(xOf(i + 1), yOf(u)) : ctx.lineTo(xOf(i + 1), yOf(u)));
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.fillRect(pad.l + 8, H - pad.b - 44, 236, 36);
-    ctx.strokeRect(pad.l + 8, H - pad.b - 44, 236, 36);
-    ctx.font = "11px sans-serif"; ctx.textAlign = "left";
-    ctx.fillStyle = "#0f705c"; ctx.fillText("— Thick Mean Commitment u(r)", pad.l + 15, H - pad.b - 28);
-    ctx.fillStyle = "#c7332e"; ctx.fillText("-- Thin Mean Commitment u(r)", pad.l + 15, H - pad.b - 13);
+    const lx = pad.l + 6, ly = H - pad.b - 42;
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.fillRect(lx, ly, 232, 36); ctx.strokeRect(lx, ly, 232, 36);
+    ctx.font = "10.2px sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "#0f705c"; ctx.fillText("— Thick Mean u(r) & A1–A5 Band", lx + 6, ly + 14);
+    ctx.fillStyle = "#c7332e"; ctx.fillText("-- Thin Mean u(r) & A1–A5 Band", lx + 6, ly + 28);
   }
 
-  // Refresh Interactive Single-Cohort View
+  // Refresh Interactive Workbench
   function refreshInteractive() {
     const psiB = Math.pow(2, log2Psi);
     updateEraText(psiB);
@@ -1128,53 +1875,96 @@
     const waveChk = document.getElementById("chkWaveBridge").checked;
     const fireChk = document.getElementById("chkAllowFireSale").checked;
 
-    const rThin  = runSingleAuction(agents, psiB, false, isSeq, waveChk, fireChk);
-    const rThick = runSingleAuction(agents, psiB, true,  isSeq, waveChk, fireChk);
+    const rThin  = runSingleAuction(agents, psiB, false, isSeq, waveChk, fireChk, synergyHaircut);
+    const rThick = runSingleAuction(agents, psiB, true,  isSeq, waveChk, fireChk, synergyHaircut);
 
     for (let m = 0; m < 5; m++) {
       document.getElementById(`bidTxt_${m}`).innerHTML =
         `<span style="color:var(--thin);">Thin: ${rThin.U[m].toFixed(2)}</span> | <span style="color:var(--thick);">Thick: ${rThick.U[m].toFixed(2)}</span>`;
     }
 
-    // Update KPI Cards
-    const elTh = document.getElementById("kpiThinStatus");
-    const elThSub = document.getElementById("kpiThinSub");
-    if (rThin.viableClosed) {
-      elTh.textContent = "VIABLE (15/15 Clear)";
-      elTh.style.color = "var(--green)";
-      elThSub.textContent = "Low backlog lets flat averages clear gates";
-    } else if (rThin.foolsGold) {
-      elTh.textContent = "MIRAGE ('Fool's Gold')";
-      elTh.style.color = "var(--mirage)";
-      elThSub.textContent = "Passes Yr-3 Cash Cap, Fails Real Thresholds";
-    } else {
-      elTh.textContent = "DEADLOCK / BREACH";
-      elTh.style.color = "var(--red)";
-      elThSub.textContent = "Fails both cash cap & physical K-gates";
-    }
+    drawHomotopyCanvas(psiB);
+    drawShockCanvas(psiB);
+    const outSeries = drawOutturnCanvas(rThin, rThick, psiB);
+    drawRoundsCanvas(rThin, rThick);
 
-    const elTk = document.getElementById("kpiThickStatus");
-    const elTkSub = document.getElementById("kpiThickSub");
-    if (rThick.viableClosed) {
-      elTk.textContent = "VIABLE (15/15 Clear)";
-      elTk.style.color = "var(--thick)";
-      elTkSub.textContent = "Topkis upward contagion locks Pareto core";
-    } else {
-      elTk.textContent = "BELOW GATE THRESHOLD";
-      elTk.style.color = "var(--red)";
-      elTkSub.textContent = "Extreme retrenchment blocks K01–K15";
-    }
+    const pMeta = PRESET_META[activePresetKey] || {
+      label: "Custom Agent Blend",
+      thinMode: outSeries.isSiloMode ? "Mode 2 Silo Fracture" : "Mode 1 Cash Squeeze",
+      desc: "Custom individual assembly posture & simplex weights."
+    };
 
-    const fmtS = v => (v >= 0 ? "+" : "") + v.toFixed(1);
-    document.getElementById("kpiCECompare").textContent = `${fmtS(rThin.trueCE)}% Thin → ${fmtS(rThick.trueCE)}% Thick`;
-    document.getElementById("kpiSolvCompare").textContent = `${fmtS(rThin.trueSolvB)}B Thin vs ${fmtS(rThick.trueSolvB)}B Thick`;
+    // Update Panel Subtitles with live active-control context
+    const hcPct = Math.round(synergyHaircut * 100);
+    document.getElementById("subPanelA").textContent = `${pMeta.label} | λ=${lambdaVal.toFixed(2)}σ ${SHOCK_SHORT_LBL[shockIdx]}`;
+    document.getElementById("subPanelB").textContent = `${SHOCK_SHORT_LBL[shockIdx]} at ψ=${psiB.toFixed(2)}x (${hcPct}% Haircut)`;
+    document.getElementById("subPanelC").textContent = `${pMeta.label}: Yr-6 Thin ${outSeries.thinActive[6].toFixed(0)} vs Thick ${outSeries.thickActive[6].toFixed(0)}`;
+    document.getElementById("subPanelD").textContent = `${isSeq ? "Sequential A1→A5" : "Simultaneous"} | ${waveChk ? "13-Wave Bridge ON" : "No Wave Bridge"}`;
+
+    // Update Persona Diagnostic Box under left-hand sliders
+    document.getElementById("personaDiagBox").innerHTML =
+      `<strong>Active Persona — ${pMeta.label}:</strong> ${pMeta.desc} ` +
+      `<br><span style="color:#0f705c; font-weight:700;">Yr-6 Thick Attainment: ${outSeries.thickActive[6].toFixed(1)}%</span> &nbsp;|&nbsp; ` +
+      `<span style="color:#c7332e; font-weight:700;">Yr-6 Thin Outturn: ${outSeries.thinActive[6].toFixed(1)} (${pMeta.thinMode})</span>`;
 
     // Evaluate K01..K15 under active shock
     const kThick = evalContractZones(rThick, true,  psiB, shockIdx, lambdaVal);
     const kThin  = evalContractZones(rThin,  false, psiB, shockIdx, lambdaVal);
-
     const nRedTk = kThick.filter(k => k.zone === "RED").length;
     const nAmbTk = kThick.filter(k => k.zone === "AMBER").length;
+
+    // Update KPI Cards (reflecting both auction viability and active shock survival)
+    const elTh = document.getElementById("kpiThinStatus");
+    const elThSub = document.getElementById("kpiThinSub");
+    const nRedTh = kThin.filter(k => k.zone === "RED").length;
+    const nAmbTh = kThin.filter(k => k.zone === "AMBER").length;
+    if (rThin.viableClosed && nRedTh === 0) {
+      if (nAmbTh === 0) {
+        elTh.innerHTML = `<span style="color:var(--green);">VIABLE (15/15 Green)</span>`;
+      } else {
+        elTh.innerHTML = `<span style="color:var(--green);">VIABLE</span> <span style="color:var(--amber);">(${nAmbTh} Amber)</span>`;
+      }
+      elThSub.textContent = `Yr-6 Outturn ${outSeries.thinActive[6].toFixed(0)}% | Survives λ=${lambdaVal.toFixed(2)}σ`;
+    } else if (rThin.foolsGold) {
+      elTh.innerHTML = `<span style="color:var(--red);">FAILED: CASH MIRAGE</span>`;
+      elThSub.innerHTML = `<span style="color:var(--mirage); font-weight:700;">Nominal Yr-3 Cash OK</span> → Real Outturn ${outSeries.thinActive[6].toFixed(0)} (<span style="color:var(--red); font-weight:700;">${nRedTh}/15 K-Red</span>)`;
+    } else {
+      elTh.innerHTML = `<span style="color:var(--red);">${outSeries.isSiloMode ? "YR-2 SILO FRACTURE" : "DEADLOCK / EROSION"}</span>`;
+      elThSub.innerHTML = `Real Outturn ${outSeries.thinActive[6].toFixed(0)} (<span style="color:var(--red); font-weight:700;">${nRedTh}/15 K-Red</span>)`;
+    }
+
+    const elTk = document.getElementById("kpiThickStatus");
+    const elTkSub = document.getElementById("kpiThickSub");
+    if (rThick.viableClosed && nRedTk === 0) {
+      if (nAmbTk === 0) {
+        elTk.innerHTML = `<span style="color:var(--thick);">VIABLE (15/15 Green)</span>`;
+      } else if (nAmbTk === 15) {
+        elTk.innerHTML = `<span style="color:var(--thick);">VIABLE</span> <span style="color:var(--amber);">(${nAmbTk}/15 Amber)</span>`;
+      } else {
+        elTk.innerHTML = `<span style="color:var(--thick);">VIABLE</span> <span style="color:var(--amber);">(${nAmbTk} Amber)</span>`;
+      }
+      elTkSub.textContent = hcPct > 0
+        ? `Clears w/ -${hcPct}% CBAx Haircut & λ=${lambdaVal.toFixed(2)}σ`
+        : `Topkis Fixed Point Holds at λ=${lambdaVal.toFixed(2)}σ`;
+    } else if (rThick.viableClosed && nRedTk > 0) {
+      elTk.textContent = `PLENARY RECALL (${nRedTk} Red)`;
+      elTk.style.color = "var(--red)";
+      elTkSub.textContent = `Severe shock λ=${lambdaVal.toFixed(2)}σ exceeds Amber buffer`;
+    } else {
+      elTk.textContent = "BELOW GATE THRESHOLD";
+      elTk.style.color = "var(--red)";
+      elTkSub.textContent = hcPct > 0
+        ? `-${hcPct}% Haircut + Low α stalls K01–K15`
+        : "Extreme retrenchment blocks K01–K15";
+    }
+
+    const P = CH_PROFILES[activeChProfile];
+    const fmtS = v => (v >= 0 ? "+" : "") + v.toFixed(1);
+    document.getElementById("kpiCECompare").textContent = `${fmtS(rThin.trueCE)}% Thin → ${fmtS(rThick.trueCE)}% Thick`;
+    document.getElementById("kpiCESub").textContent = `Active Synergy: +${(P.synSumPp * (1 - synergyHaircut)).toFixed(2)} pp (${P.anchor}, -${hcPct}% HC)`;
+    document.getElementById("kpiSolvCompare").textContent = `${fmtS(rThin.trueSolvB)}B Thin vs ${fmtS(rThick.trueSolvB)}B Thick`;
+    document.getElementById("kpiSolvSub").textContent = `Annualized Net Harvest & Care Solvency (${P.currIso}/yr)`;
+
     const zBadge = document.getElementById("shockZoneBadge");
     if (nRedTk > 0) {
       zBadge.textContent = `THICK: RED (${nRedTk} Recall Plenary)`;
@@ -1192,7 +1982,7 @@
     kGrid.innerHTML = activeK.map(k => {
       let note = "";
       if (k.zone === "GREEN") {
-        note = `Self-clears at λ=${lambdaVal.toFixed(2)}σ (Rigid limit ${Math.max(0, k.rigLim).toFixed(2)}σ). Bid u=${k.uUp.toFixed(2)} ≥ ${k.crit.toFixed(2)}.`;
+        note = `Self-clears at λ=${lambdaVal.toFixed(2)}σ (Green limit ${Math.max(0, k.rigLim).toFixed(2)}σ). Bid u=${k.uUp.toFixed(2)} ≥ ${k.crit.toFixed(2)}.`;
       } else if (k.zone === "AMBER") {
         note = `<strong>Auto-Remedy Active (≤${k.contLim.toFixed(2)}σ):</strong> ${k.amber}`;
       } else {
@@ -1208,25 +1998,16 @@
         </div>
       `;
     }).join("");
-
-    drawHomotopyCanvas(psiB);
-    drawRoundsCanvas(rThin, rThick);
   }
 
-  // Deterministic PRNG (Mulberry32) for Reproducible 1,000-Trial Monte Carlo
-  function mulberry32(a) {
-    return function() {
-      let t = a += 0x6D2B79F5;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
+  // 1,000-Trial Population Monte Carlo Benchmark (Fully Coupled to Active Wave Bridge, Fire-Sale, Protocol, Haircut & Shock)
   function runMonteCarlo() {
     const psiB = Math.pow(2, log2Psi);
     const rand = mulberry32(mcSeed);
     const N_MC = 1000;
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+
     const archNames = [
       "1. Incrementalist Custodians",
       "2. Sectoral Mandate Advocates",
@@ -1252,7 +2033,6 @@
         const g5 = -Math.log(Math.max(1e-9, rand()));
         const gs = g1 + g2 + g3 + g4 + g5;
         const w1 = g1 / gs, w2 = g2 / gs, w3 = g3 / gs, w4 = g4 / gs, w5 = g5 / gs;
-        // Map 5-simplex onto [silo, hawk, coop] solver coordinates + persona tags
         const silo = w1 + 0.55 * w4;
         const hawk = w2 + 0.65 * w3 + 0.20 * w4;
         const coop = w5 + 0.35 * w3 + 0.25 * w4;
@@ -1265,8 +2045,8 @@
       let arch = domIdx + 1;
       if (mAlpha < 0.16) arch = 0;
 
-      const rTh = runSingleAuction(ag, psiB, false, isSeq, null, null);
-      const rTk = runSingleAuction(ag, psiB, true,  isSeq, null, null);
+      const rTh = runSingleAuction(ag, psiB, false, isSeq, waveChk, fireChk, synergyHaircut);
+      const rTk = runSingleAuction(ag, psiB, true,  isSeq, waveChk, fireChk, synergyHaircut);
       const kTk = evalContractZones(rTk, true, psiB, shockIdx, lambdaVal);
       const survives = rTk.viableClosed && kTk.every(k => k.zone !== "RED");
 
@@ -1283,8 +2063,9 @@
       });
     }
 
+    const activeRow = (PRESET_META[activePresetKey] || {}).rowIdx;
     const tbody = document.getElementById("mcTbody");
-    let csvLines = ["Archetype,Psi_Backlog,Trials,Thin_Nominal_Pct,Thin_Viable_Pct,Thin_FoolsGold_Pct,Thick_Viable_Pct,Thin_Mean_CE_pp,Thick_Mean_CE_pp,Thick_ShockSurvive_Pct"];
+    let csvLines = ["Archetype,Profile,Psi_Backlog,CBAx_Haircut_Pct,WaveBridge,FireSale,Shock_Lambda,Trials,Thin_Nominal_Pct,Thin_Viable_Pct,Thin_FoolsGold_Pct,Thick_Viable_Pct,Thin_Mean_CE_pp,Thick_Mean_CE_pp,Thick_ShockSurvive_Pct"];
     tbody.innerHTML = buckets.map((b, i) => {
       const denom = Math.max(1, b.n);
       const pNom  = (100 * b.thNom  / denom).toFixed(1);
@@ -1294,23 +2075,34 @@
       const cTh   = (b.thCE / denom).toFixed(2);
       const cTk   = (b.tkCE / denom).toFixed(2);
       const pSurv = (100 * b.tkSurv / denom).toFixed(1);
-      csvLines.push(`"${archNames[i]}",${psiB.toFixed(4)},${b.n},${pNom},${pThV},${pMir},${pTkV},${cTh},${cTk},${pSurv}`);
-      const boldStyle = i === 6 ? 'style="background:#f8fafc; font-weight:700;"' : "";
+      csvLines.push(`"${archNames[i]}",${activeChProfile},${psiB.toFixed(4)},${Math.round(synergyHaircut*100)},${waveChk?1:0},${fireChk?1:0},${lambdaVal.toFixed(2)},${b.n},${pNom},${pThV},${pMir},${pTkV},${cTh},${cTk},${pSurv}`);
+      const rowCls = (i === activeRow) ? 'class="active-arch-row"' : (i === 6 ? 'style="background:#f8fafc; font-weight:700;"' : "");
       return `
-        <tr ${boldStyle}>
-          <td>${archNames[i]}</td>
+        <tr ${rowCls}>
+          <td>${archNames[i]}${i === activeRow ? " ★" : ""}</td>
           <td>${b.n}</td>
           <td>${pNom}%</td>
           <td class="neg">${pThV}%</td>
           <td class="warn">${pMir}%</td>
           <td class="pos">${pTkV}%</td>
           <td>${cTh >= 0 ? "+" : ""}${cTh}</td>
-          <td class="pos">+${cTk}</td>
+          <td class="pos">${cTk >= 0 ? "+" : ""}${cTk}</td>
           <td class="pos">${pSurv}%</td>
         </tr>
       `;
     }).join("");
     lastHomotopyCSV = csvLines.join("\n");
+  }
+
+  let mcTimer = null;
+  function refreshAll(immediateMC) {
+    refreshInteractive();
+    if (mcTimer) clearTimeout(mcTimer);
+    if (immediateMC) {
+      runMonteCarlo();
+    } else {
+      mcTimer = setTimeout(runMonteCarlo, 90);
+    }
   }
 
   // Wire Event Listeners
@@ -1319,8 +2111,7 @@
     document.querySelectorAll(".era-btn").forEach(b => {
       b.classList.toggle("active", Math.abs(parseFloat(b.dataset.logpsi) - log2Psi) < 0.08);
     });
-    refreshInteractive();
-    runMonteCarlo();
+    refreshAll(false);
   });
 
   document.querySelectorAll(".era-btn").forEach(btn => {
@@ -1329,19 +2120,28 @@
       document.getElementById("psiSlider").value = log2Psi;
       document.querySelectorAll(".era-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      refreshInteractive();
-      runMonteCarlo();
+      refreshAll(true);
     });
   });
 
   document.querySelectorAll(".preset-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.preset;
+      activePresetKey = key;
       agents = JSON.parse(JSON.stringify(PRESETS[key]));
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       syncAgentLabels();
-      refreshInteractive();
+      refreshAll(true);
+    });
+  });
+
+  document.querySelectorAll(".haircut-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      synergyHaircut = parseFloat(btn.dataset.hc);
+      document.querySelectorAll(".haircut-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      refreshAll(true);
     });
   });
 
@@ -1349,25 +2149,22 @@
     rad.addEventListener("change", (e) => {
       isSeq = (e.target.value === "seq");
       document.getElementById("protoBadge").textContent = isSeq ? "Sequential A1→A5" : "Simultaneous Package";
-      refreshInteractive();
-      runMonteCarlo();
+      refreshAll(true);
     });
   });
 
-  document.getElementById("chkWaveBridge").addEventListener("change", refreshInteractive);
-  document.getElementById("chkAllowFireSale").addEventListener("change", refreshInteractive);
+  document.getElementById("chkWaveBridge").addEventListener("change", () => refreshAll(true));
+  document.getElementById("chkAllowFireSale").addEventListener("change", () => refreshAll(true));
 
   document.getElementById("shockSelect").addEventListener("change", (e) => {
     shockIdx = parseInt(e.target.value, 10);
-    refreshInteractive();
-    runMonteCarlo();
+    refreshAll(true);
   });
 
   document.getElementById("lamSlider").addEventListener("input", (e) => {
     lambdaVal = parseFloat(e.target.value);
     document.getElementById("lamValTxt").textContent = lambdaVal.toFixed(2) + " σ";
-    refreshInteractive();
-    runMonteCarlo();
+    refreshAll(false);
   });
 
   document.querySelectorAll("input[name='kViewMode']").forEach(rad => {
@@ -1387,13 +2184,12 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Table_ThickVsThin_Explorer_Psi_${Math.pow(2, log2Psi).toFixed(3)}.csv`;
+    a.download = `Table_ThickVsThin_Explorer_${activeChProfile}_Psi_${Math.pow(2, log2Psi).toFixed(3)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
-
 
   document.querySelectorAll(".ch-prof-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1403,19 +2199,17 @@
       H_SYN = H_RAW.map(row => row.map(v => v * (2.0 * P.synSumPp / rawSum)));
       V_ACTUARIAL = P.vActuarial.slice();
       CROSS_SAV_MULT = P.crossSavMult;
-      document.getElementById("kpiCESub").textContent = `Includes +${P.synSumPp.toFixed(2)} pp Topkis Synergy (${P.anchor}) & BCH Check`;
-      document.getElementById("kpiSolvSub").textContent = `Annualized Net Harvest & Care Solvency (${P.currIso}/yr)`;
       document.querySelectorAll(".ch-prof-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      refreshInteractive();
-      runMonteCarlo();
+      refreshAll(true);
     });
   });
 
+  window.addEventListener("resize", () => refreshInteractive());
+
   // Initialize
   buildAssemblyControls();
-  refreshInteractive();
-  runMonteCarlo();
+  refreshAll(true);
 })();
 </script>
 </body>
