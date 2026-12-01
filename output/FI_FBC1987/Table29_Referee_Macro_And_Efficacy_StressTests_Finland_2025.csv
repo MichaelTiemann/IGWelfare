@@ -1,0 +1,14 @@
+Scenario_ID,Stress_Block,Scenario_Label,Rate_Or_PeakOCR_bps,Psi_Efficacy,SS1_National_CE_Pct,SS2_National_CE_Pct,Req_LaborTax_SS2_Pct,Metric_A_BCR2_Or_CrowdOut,Metric_B_BCR8_Or_MeanOCR,Metric_C_Zh_Or_Strug_Or_PiNT
+Pure_SOE_ZeroSpread,Block1_SOE_Rate,"1a. Pessimistic Pure SOE Horizontal r* (0 / 0 bps)",0,1,4.38003653888757,10.403248114675,29.2975,NaN,NaN,61.7603770705459
+Canonical_Baseline,Block1_SOE_Rate,"1b. Central OECD Debt/NFA Spread (-12 / -36 bps vs t0)",-36,1,4.91809591018041,12.660042351,28.7475,NaN,NaN,61.7603770705459
+Optimistic_NFA_Spread,Block1_SOE_Rate,"1c. Optimistic Net-Creditor Spread (-24 / -54 bps vs t0)",-54,1,5.49190504203366,13.8184060672342,28.4725,NaN,NaN,61.7603770705459
+Unfunded_BigBang_Day1,Block2_Taylor_OCR,"2a. Unfunded Day-1 Big-Bang Surge",226.997176534579,1,NaN,NaN,NaN,35.5878208769333,213.8183048061,0.699008056363016
+Unsequenced_TaxCut_First,Block2_Taylor_OCR,"2b. Unsequenced Upfront Tax-Cut Impulse",108.75100506242,1,NaN,NaN,NaN,12.1265193952736,85.4326895849713,0.316551231180768
+Unprioritized_9p6Pct_Infra_Surge,Block2_Taylor_OCR,"2c. Unprioritized 9.6% GDP Civil Wish-List",529.799659362132,1,NaN,NaN,NaN,75.680660316033,507.114018631154,1.77191196315971
+Synchronized_13Wave_Compact,Block2_Taylor_OCR,"2d. Synchronized 13-Wave Nordic Lifecycle Compact + Tax Ramps",9.62793975483417,1,NaN,NaN,NaN,0.453614998255712,6.07589295519314,0.0294772072742347
+Pure_Stack1_Full_100Pct,Block3_CBAx_Stack1,"3a. Pure Stack-1 Human-Capital BCR Alone (psi=1.00, eng_A=0)",-60,1,4.928770032,12.660042351,28.7475,2.2953643393968,0.902372876986,4.5
+WholeCompact_Memo_100Pct,Block3_WholeCompact_Memo,"3b. Whole-Compact Fiscal Ratio Memo (Stack 1 + Stack 2 eng_A, psi=1.00)",-60,1,4.928770032,12.660042351,28.7475,3.01695020754098,1.65981722998357,4.5
+Quebec_50Pct_Efficacy,Block3_Efficacy_Sweep,"3c. Pure Stack-1 BCR at 50% Quebec Haircut (psi=0.50, eng_A=0)",-60,0.5,3.41549123970003,9.10910689723949,30.0690856828924,1.44193036302807,0.566863755686402,5.79468242855856
+Breakeven_2Pct_SRTP,Block3_Efficacy_Sweep,"3d. Pure Stack-1 2% SRTP Breakeven Floor (psi*=0.275)",-60,0.274913947384262,2.72931488492144,7.49898194332257,30.805147753153,1,0.393128385545597,6.38173913875932
+Breakeven_8Pct_Hurdle,Block3_Efficacy_Sweep,"3e. Pure Stack-1 8% Commercial Hurdle Floor (psi*=1.000)",-60,1,4.928770032,12.660042351,28.7475,2.2953643393968,0.902372876986,4.5
+Hostile_Referee_Combo,Block4_Hostile_Combo,"4. Combined Worst-Case (r_delta=0 + psi=0.50 + Whole-Compact 8% Hurdle)",0,0.5,2.90224489081801,6.85231266091453,30.9190856828924,1.38425314850695,1.02771006781215,5.79468242855856

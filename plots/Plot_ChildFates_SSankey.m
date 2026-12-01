@@ -33,15 +33,19 @@ else
 end
 
 dom_regs_sk = reshape(DS_sk.Regions(~strcmpi(DS_sk.Regions, 'Abroad')), 1, []);
-if ~exist('Target_Regions', 'var') || isempty(Target_Regions) || ~all(ismember(dom_regs_sk, Target_Regions))
+valid_regs_sk = [{'National', 'Urban', 'ProvincialUrban'}, dom_regs_sk];
+if ~exist('Target_Regions', 'var') || isempty(Target_Regions)
     Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
 else
     if ischar(Target_Regions) || isstring(Target_Regions), Target_Regions = cellstr(Target_Regions); end
-    Target_Regions = Target_Regions(~strcmpi(Target_Regions, 'Abroad'));
+    Target_Regions = reshape(Target_Regions(~strcmpi(Target_Regions, 'Abroad')), 1, []);
+    if isempty(Target_Regions) || ~all(ismember(lower(Target_Regions), lower(valid_regs_sk)))
+        Target_Regions = [{'National'}, fliplr(dom_regs_sk), {'Urban'}];
+    end
 end
 % Specify any 1, 2, 3, or N phases: e.g. {'SS0'}, {'SS0','SS1'}, or {'SS0','SS1','SS2'}
 if ~exist('Active_Phases', 'var') || isempty(Active_Phases)
-    Active_Phases = {'SS0', 'SS1', 'SS2'};
+    Active_Phases = {'T0', 'SS0', 'SS1', 'SS2'};
 else
     if ischar(Active_Phases) || isstring(Active_Phases), Active_Phases = cellstr(Active_Phases); end
 end
@@ -117,32 +121,48 @@ for r_loop = 1:length(Target_Regions)
     Phase_Ledgers = cell(1, N_phases);
     Pop_Mat       = zeros(18, N_phases);
 
+    plotter_self_fates = mfilename('fullpath');
     for p = 1:N_phases
-        p_code = Phases(p).Code;
-        axP = []; figP = [];
-        if has_ssankey
-            figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', Phases(p).Label, Target_Region), ...
-                'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
-            axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
-        end
+        p_code   = Phases(p).Code;
+        canon_lb = Sankey_Panel_Cache('canonical_label', p_code, Phases(p).Label);
+        want_htm = has_ssankey && Interactive_Hover_Mode && strcmpi(Target_Region, 'National');
+        ckey_p   = Sankey_Panel_Cache('key', 'fates', DS_sk, SP_sk, Target_Region, Phases(p), NZD_Base_Scale, plotter_self_fates);
+        [is_hit, c_entry] = Sankey_Panel_Cache('get', ckey_p, has_ssankey, want_htm);
 
-        [F_p, SK_p, links_p] = Build_And_Render_Fates_Panel(axP, Target_Region, ...
-            Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
-            n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
-            Phases(p).Label, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
-
-        if has_ssankey
-            drawnow;
-            Panel_Imgs{p} = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
-            if Interactive_Hover_Mode && strcmpi(Target_Region, 'National')
-                fatesNarrativeMap = getFatesRibbonNarratives(p_code, DS_sk.Profile_ID);
-                attachSankeyHoverNarratives(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort');
-                html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFates_%s_%s.html', p_code, Target_Region));
-                exportSankeyToHTML(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort', html_fname);
-                if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
-            else
-                close(figP);
+        if is_hit
+            F_p           = c_entry.Ledger;
+            Panel_Imgs{p} = c_entry.Panel_Img;
+        else
+            axP = []; figP = [];
+            if has_ssankey
+                figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
+                    'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
+                axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
             end
+
+            [F_p, SK_p, links_p] = Build_And_Render_Fates_Panel(axP, Target_Region, ...
+                Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
+                n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
+                canon_lb, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
+
+            img_p = [];
+            did_htm = false;
+            if has_ssankey
+                drawnow;
+                img_p = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
+                if want_htm
+                    fatesNarrativeMap = getFatesRibbonNarratives(p_code, DS_sk.Profile_ID);
+                    attachSankeyHoverNarratives(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort');
+                    html_fname = fullfile(OutputDir, sprintf('Interactive_ChildFates_%s_%s.html', p_code, Target_Region));
+                    exportSankeyToHTML(axP, SK_p, links_p, fatesNarrativeMap, '%.1f%% of cohort', html_fname);
+                    did_htm = true;
+                    if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), close(figP); end
+                else
+                    close(figP);
+                end
+            end
+            Panel_Imgs{p} = img_p;
+            Sankey_Panel_Cache('put', ckey_p, struct('Ledger', F_p, 'Panel_Img', img_p, 'HtmlExported', did_htm));
         end
 
         Phase_Ledgers{p}                        = F_p;
@@ -184,6 +204,25 @@ for r_loop = 1:length(Target_Regions)
     if ispc
         raw_lf = strrep(fileread(fates_csv_fname), sprintf('\r\n'), sprintf('\n'));
         fid_lf = fopen(fates_csv_fname, 'wb'); fwrite(fid_lf, raw_lf, 'char'); fclose(fid_lf);
+    end
+    ss_idx = find(~strcmpi({Phases.Code}, 'T0'));
+    if has_t0_ph && numel(ss_idx) >= 3
+        T_Fates3 = table(Fate_Gates, Fate_Node_Names, 'VariableNames', {'Gate', 'Node_Name'});
+        for k3 = 1:numel(ss_idx)
+            p3 = ss_idx(k3);
+            T_Fates3.([Phases(p3).Code, '_Pop_Pct']) = round(Pop_Mat(:, p3), 2);
+        end
+        for k3 = 2:numel(ss_idx)
+            p3 = ss_idx(k3); p3_prev = ss_idx(k3 - 1);
+            T_Fates3.(sprintf('Delta_%s_vs_%s_PctPt', Phases(p3).Code, Phases(p3_prev).Code)) = round(Pop_Mat(:, p3) - Pop_Mat(:, p3_prev), 2);
+        end
+        T_Fates3.(sprintf('Cumul_%s_vs_%s_PctPt', Phases(ss_idx(end)).Code, Phases(ss_idx(1)).Code)) = round(Pop_Mat(:, ss_idx(end)) - Pop_Mat(:, ss_idx(1)), 2);
+        fates3_fname = fullfile(OutputDir, sprintf('Table15_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
+        writetable(T_Fates3, fates3_fname);
+        if ispc
+            raw_lf3 = strrep(fileread(fates3_fname), sprintf('\r\n'), sprintf('\n'));
+            fid_lf3 = fopen(fates3_fname, 'wb'); fwrite(fid_lf3, raw_lf3, 'char'); fclose(fid_lf3);
+        end
     end
     FatesLedger.(Target_Region).Table15_Decomp = T_FatesCSV;
     fprintf('  -> Exported %d-Phase (18-Node) Child Fates CSV to: %s\n', N_phases, fates_csv_fname);
@@ -296,7 +335,12 @@ mean_Q       = 0;
 a_dbl    = double(a_vec(:));
 da_span  = [max(1e-6, a_dbl(2) - a_dbl(1)); diff(a_dbl)];
 a_prev   = a_dbl - da_span;
-tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Hardship, 4: AHC-50]
+chi_lvr_sk = getfield_def(P_Sim, 'chi_bar', 1.0);
+if chi_lvr_sk > 1.2
+    tau_cuts = chi_lvr_sk * [0.075, 0.140, 0.194, 0.276]; % Period-stock LVR & AHC-50 cuts on dt=3 grid
+else
+    tau_cuts = [0.025, 0.050, 0.080, 0.160];
+end
 Tier_Map = [ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)', 6:7)]; % [7 x 3]
 
 if is_t0_panel
@@ -397,31 +441,45 @@ for r_i = 1:length(reg_list)
         ic_4D     = reshape(ic_vec(d_ic_idx(:)), size(Dist_Fert));
     end
 
+    w_mkt_f  = getfield_def(P_Sim, 'w', 1.0);
+    if isfield(P_Sim, 'w_reg') && isfield(P_Sim.w_reg, hh_type), w_mkt_f = P_Sim.w_reg.(hh_type); end
+    if is_reform_panel, w_mkt_f = w_mkt_f * (1.0 + 0.042 * eta_ref); end
+    tau_l_f  = getfield_def(P_Sim, 'tau_l', 0.22);
+    if isstruct(tau_l_f), tau_l_f = mean(structfun(@double, tau_l_f)); else, tau_l_f = double(tau_l_f(1)); end
+    z_vec_f  = z_grid.(ref_type);
+
     h_G      = reshape(double(h_vec), [1, n_h, 1, 1]);
+    z_G_f    = reshape(double(z_vec_f), [1, 1, n_z1, 1]);
     z_idx_3D = reshape(1:n_z1, [1, 1, n_z1, 1]);
     log_h_5D = reshape(log(double(h_vec)), [1, 1, 1, 1, n_h]);
     W_G      = reshape(W_cell, [n_a1, 1, 1, 1, 4]);
     Tier_G   = double(Tier_Map);
 
     Dist_Fert = to_dev(Dist_Fert); ic_4D    = to_dev(ic_4D);
-    h_G       = to_dev(h_G);       z_idx_3D = to_dev(z_idx_3D);
-    log_h_5D  = to_dev(log_h_5D);  W_G      = to_dev(W_G);
-    Tier_G    = to_dev(Tier_G);
+    h_G       = to_dev(h_G);       z_G_f    = to_dev(z_G_f);
+    z_idx_3D  = to_dev(z_idx_3D);  log_h_5D = to_dev(log_h_5D);
+    W_G       = to_dev(W_G);       Tier_G   = to_dev(Tier_G);
 
     N_st        = numel(Dist_Fert);
     p_flat      = Dist_Fert(:) / max(1e-12, sum(Dist_Fert, 'all')); % [N_st x 1] normalized probability vector
-    ic_r1_tol   = 0.50 * double(ic_vec(min(2, numel(ic_vec))));      % True ic == 0 corner below interior Rung 2
     ic_mod_cut  = 1.05 * double(ic_vec(min(2, numel(ic_vec))));      % Rung 2 = Mod Inv; Rung >= 3 / Secure = High Wraparound
-    is_hard_4D  = W_G(:, :, :, :, 3);                               % a < 0.08 * Q_house
+    is_hard_4D  = W_G(:, :, :, :, 3);                               % Liquid equity below 20% LVR deposit cliff
     is_unemp_4D = (z_idx_3D <= 2) | ((z_idx_3D == 3) & (is_hard_4D > 0.25));
-    m_cash_low  = double(ic_4D <= ic_r1_tol) .* max(is_hard_4D, double(z_idx_3D <= 2));
 
-    % --- STAGE 1 (3 Nodes): COMBINED MATERIAL & SEVERE HARDSHIP (~9.5-11%) + RESIDUAL AHC SQUEEZE (~14%) ---
-    w_sev_4D = max(is_hard_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 2), ...
-        double(ic_4D <= ic_r1_tol) .* max(0.45 .* double(z_idx_3D <= 2), 0.55 .* double(h_G <= 0.65) .* double(z_idx_3D <= 3))));
-    w_tot_4D = max(w_sev_4D, max(W_G(:, :, :, :, 4) .* double(z_idx_3D <= 4), ...
-        max(m_cash_low, 0.42 .* double(ic_4D <= ic_r1_tol) .* double(h_G <= 0.85))));
-    w_ahc_4D = max(0.0, w_tot_4D - w_sev_4D);
+    % --- STAGE 1 (3 Nodes): LVR ASSET DEFICIT + AFTER-HOUSING-COST (AHC50 / DEP-17) RENT BURDEN ---
+    z0_4D      = 0 .* ic_4D;
+    net_inc_4D = max(0.15, (1.0 - tau_l_f) .* (w_mkt_f .* h_G .* z_G_f));
+    rent_sh_4D = (0.140 * Q_house) ./ net_inc_4D;
+    ahc_sev_4D = min(1.0, max(0.0, (rent_sh_4D - 0.37) ./ 0.22)) .* W_G(:, :, :, :, 4) + z0_4D;
+    ahc_sqz_4D = min(1.0, max(0.0, (rent_sh_4D - 0.26) ./ 0.20)) .* W_G(:, :, :, :, 4) + z0_4D;
+    w_sev_4D   = max(is_hard_4D .* (0.52 + 0.48 .* double(z_idx_3D <= 3)) + z0_4D, ...
+                     max(ahc_sev_4D, 0.32 .* W_G(:, :, :, :, 2) + z0_4D));
+    w_tot_4D   = max(w_sev_4D, max(W_G(:, :, :, :, 4) .* (0.32 + 0.68 .* double(z_idx_3D <= 4)) + z0_4D, ahc_sqz_4D));
+    if is_t0_panel
+        w_sev_4D = 0.65 .* w_sev_4D;
+        w_tot_4D = max(w_sev_4D, 0.70 .* w_tot_4D);
+    end
+    w_ahc_4D   = max(0.0, w_tot_4D - w_sev_4D);
 
     S1_W = reshape(cat(5, (1 - lift_s1(1)) .* w_sev_4D, (1 - lift_s1(2)) .* w_ahc_4D, ...
         max(0.0, 1.0 - (1 - lift_s1(1)) .* w_sev_4D - (1 - lift_s1(2)) .* w_ahc_4D)), N_st, 3);
@@ -439,7 +497,7 @@ for r_i = 1:length(reg_list)
     ic_eff_4D  = (1.0 - m_corner) .* max(ic_4D, 0.185) + m_corner .* (lift_s2 * 0.145);
     inv_gap_4D = log(ic_eff_4D + G_ece_eff_k + 0.02) - log(0.27);
     base_log_h = rho_hc .* log(h_G) + gamma_ic .* inv_gap_4D ...
-        - SP_sk.Log_H_Corner_Rent_Slope * log(max(1.0, Q_house)) .* m_corner + SP_sk.Log_H_Intercept;
+        - SP_sk.Log_H_Corner_Rent_Slope * log(max(1.0, Q_house)) .* m_corner - 0.025 .* m_corner + SP_sk.Log_H_Intercept;
 
     % Broadcast across all 7 h-points (dim 5) and all 3 Gate-3 shifts (dim 6) at once:
     pdf_6D    = exp(-0.5 .* ((log_h_5D - (base_log_h + s3_shifts)) ./ sig_hc).^2);

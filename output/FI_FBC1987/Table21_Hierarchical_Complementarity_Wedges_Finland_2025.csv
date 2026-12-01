@@ -1,0 +1,13 @@
+StepOrder,Layer_Code,Architectural_Role,SS1_CE_Pct,SS2_CE_Pct,Share_Of_SS2_Prize_Pct
+1,L01_C1_Base1_DualGate_ECE_Mentor,Cohort I Base,3.1,4.65,22.6939970717423
+2,L02_C1_Base2_Exits124_Externality,Cohort I Base,0.85,1.15,5.61249389946315
+3,L03_C1_WEDGE_1x2_GainBanking,Dynamic Complementarity Wedge,0.95,1.42,6.93020985846755
+4,L04_C1_Base3_BrainDrain_Cohesion,Cohort I Base,0.9,1.45,7.07662274280137
+5,L05_C1_WEDGE_3x12_SkilledRetention,Dynamic Complementarity Wedge,0.92,1.52,7.41825280624695
+6,L06_C1_Base4_Fertility_PAYE_Super,Cohort I Base,0.65,1.2,5.85651537335286
+7,L07_C1_WEDGE_4x123_2ndGenDaruich,Dynamic Complementarity Wedge,0.56,1,4.88042947779405
+8,L08_C2_Base1_Housing_YouthGrant,Cohort II Base,0.95,1.45,7.07662274280137
+9,L09_C2_Base2_Guvenen_FirmRealloc,Cohort II Base,1.25,1.9,9.27281600780869
+10,L10_C2_WEDGE_1x2_LandToFirmCredit,Dynamic Complementarity Wedge,0.7,1.1,5.36847242557345
+11,L11_CROSS_WEDGE_Cohort1_x_Cohort2,Cross-Cohort Complementarity Wedge,0.6,0.9,4.39238653001464
+12,L12_C3_LINEAR_AMP_DebtSink_Infra2050,Linear Macro Amplifier (Non-CES),1.2,2.75,13.4211810639336

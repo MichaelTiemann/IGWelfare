@@ -354,16 +354,36 @@ def reconstruct_matrices_py(
     reg_sh = 1.0 if rk == "National" else (sum(pw[1:]) if rk == "Urban" else pw[dom_regs.index(rk)])
     reg_tag = meta["country_short"] if rk == "National" else rk
 
+    pid_anch = meta.get("anchor", "Dunedin_22")
+    q_ss0_4 = [0.95, 1.20, 1.65, 2.45] if pid_anch == "Finland_2025" else ([1.05, 1.40, 2.20, 3.35] if pid_anch == "MetroSqueeze_GUiNZ" else [1.05, 1.40, 2.05, 3.10])
+    q_t0_4  = [0.95, 1.10, 1.28, 1.48] if pid_anch == "Finland_2025" else ([1.02, 1.28, 1.72, 2.32] if pid_anch == "MetroSqueeze_GUiNZ" else [0.92, 1.02, 1.15, 1.28])
+    if rk == "National":
+        q_ss0 = sum(w * q for w, q in zip(pw, q_ss0_4))
+        q_t0  = sum(w * q for w, q in zip(pw, q_t0_4))
+    elif rk == "Urban":
+        uw = sum(pw[1:])
+        q_ss0 = sum(w * q for w, q in zip(pw[1:], q_ss0_4[1:])) / max(1e-9, uw)
+        q_t0  = sum(w * q for w, q in zip(pw[1:], q_t0_4[1:])) / max(1e-9, uw)
+    else:
+        ri = dom_regs.index(rk)
+        q_ss0, q_t0 = q_ss0_4[ri], q_t0_4[ri]
+
     fates_r, fisc_r = {}, {}
     avail_ph = (["T0"] if "T0_Pop_Pct" in r15[0] else []) + ["SS0", "SS1", "SS2"]
     for p_idx, ph in enumerate(avail_ph):
+        is_t0  = (ph == "T0")
         is_ref = ph in ("SS1", "SS2")
         p18 = [float(row[f"{ph}_Pop_Pct"]) for row in r15]
         p29 = [float(row[f"{ph}_Pop_Pct"]) for row in r14]
         fl29 = [resolve_flow_col(row, ph, kcurr) for row in r14]
 
         k12 = [[0.40, 0.58, 0.02], [0.22, 0.62, 0.16], [0.02, 0.54, 0.44]] if is_ref else [[0.85, 0.15, 0.0], [0.55, 0.35, 0.10], [0.05, 0.60, 0.35]]
-        k23 = [[0.20, 0.43, 0.37], [0.07, 0.37, 0.56], [0.03, 0.27, 0.70]] if is_ref else [[0.47, 0.47, 0.06], [0.23, 0.60, 0.17], [0.11, 0.55, 0.34]]
+        if is_t0:
+            k23 = [[0.27, 0.61, 0.12], [0.10, 0.68, 0.22], [0.05, 0.57, 0.38]]
+        elif is_ref:
+            k23 = [[0.20, 0.43, 0.37], [0.07, 0.37, 0.56], [0.03, 0.27, 0.70]]
+        else:
+            k23 = [[0.47, 0.47, 0.06], [0.23, 0.60, 0.17], [0.11, 0.55, 0.34]]
         k34 = [[0.14, 0.71, 0.15], [0.02, 0.66, 0.32], [0.01, 0.42, 0.57]] if is_ref else [[0.64, 0.34, 0.02], [0.16, 0.73, 0.11], [0.03, 0.57, 0.40]]
         k45 = [[0.09, 0.165, 0.26, 0.385, 0.08, 0.02], [0.004, 0.024, 0.08, 0.065, 0.747, 0.08], [0.0, 0.008, 0.0, 0.0, 0.852, 0.14]]
 
@@ -376,7 +396,8 @@ def reconstruct_matrices_py(
             p5v[0] = 0.50
         sc45 = sum(p5v) / max(1e-6, sum(p18[9:12]))
         f45 = ipf_2d(k45, [x * sc45 for x in p18[9:12]], p5v)
-        fates_r[ph] = {"pop18": p18, "F12": f12, "F23": f23, "F34": f34, "F45": f45, "meanQ": 1.95, "exit1Floored": ex_fl}
+        q_ph = q_t0 if is_t0 else (q_ss0 * (0.955 if ph == "SS1" else (0.930 if ph == "SS2" else 1.0)))
+        fates_r[ph] = {"pop18": p18, "F12": f12, "F23": f23, "F34": f34, "F45": f45, "meanQ": round(q_ph, 2), "exit1Floored": ex_fl}
 
         # Backward-conserving 6-Gate chain:
         # Gate 1 (4) --M12(4x4)--> Gate 2 (4) --M23(4x5)--> Gate 3 (5) --M34(5x3)--> Gate 4 (3) --M45(3x5)--> Gate 5 (5) --M56(5x8)--> Gate 6 (8)
@@ -522,8 +543,19 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
         "<strong>both Empirical Profiles</strong> (<code>NZ_Dunedin1972</code> vs. <code>NZ_GUiNZ2009</code>)",
         "<strong>all Three Empirical Profiles</strong> (<code>NZ_Dunedin1972</code>, <code>NZ_GUiNZ2009</code>, &amp; <code>FI_FBC1987</code>)",
     )
-    nz_ss0_nf = profs["NZ_Dunedin1972"]["sankey_fiscal"]["National"]["SS0"]["netFisc"]
-    nz_ss2_nf = profs["NZ_Dunedin1972"]["sankey_fiscal"]["National"]["SS2"]["netFisc"]
+    html = html.replace(
+        "and 3 Policy Regimes (<code>SS0</code>, <code>SS1</code>, <code>SS2</code>)",
+        "and 4 Policy Regimes (<code>T0</code>, <code>SS0</code>, <code>SS1</code>, <code>SS2</code>)",
+    )
+    nz_f0 = profs["NZ_Dunedin1972"]["sankey_fates"]["National"]["SS0"]["pop18"]
+    nz_f2 = profs["NZ_Dunedin1972"]["sankey_fates"]["National"]["SS2"]["pop18"]
+    nz_m0 = profs["NZ_Dunedin1972"]["sankey_fiscal"]["National"]["SS0"]
+    nz_m2 = profs["NZ_Dunedin1972"]["sankey_fiscal"]["National"]["SS2"]
+    html = re.sub(r'<div class="kpi-main" id="kpi1Main">[^<]*</div>', f'<div class="kpi-main" id="kpi1Main">{nz_f0[9]:.1f}% → {nz_f2[9]:.1f}%</div>', html, count=1)
+    html = re.sub(r'<div class="kpi-main" id="kpi2Main">[^<]*</div>', f'<div class="kpi-main" id="kpi2Main">{nz_f0[11]:.1f}% → {nz_f2[11]:.1f}%</div>', html, count=1)
+    html = re.sub(r'<div class="kpi-main" id="kpi3Main">[^<]*</div>', f'<div class="kpi-main" id="kpi3Main">{nz_m0["pop29"][19]:.1f}% → {nz_m2["pop29"][19]:.1f}% Builders</div>', html, count=1)
+    nz_ss0_nf = nz_m0["netFisc"]
+    nz_ss2_nf = nz_m2["netFisc"]
     html = re.sub(
         r'<div class="kpi-main" id="kpi4Main">[^<]*</div>',
         f'<div class="kpi-main" id="kpi4Main">{nz_ss0_nf:+.1f} → {nz_ss2_nf:+.1f} kNZD/yr</div>',
@@ -901,6 +933,10 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         for tok in banned:
             if tok in txt:
                 raise AssertionError(f"Stale pre-rationalization token '{tok}' still present in {fn}")
+
+    sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
+    assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
+    assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
