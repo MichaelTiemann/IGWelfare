@@ -8,10 +8,10 @@ This guide outlines the zero-install HTML5 interactive explorers (the **recommen
 
 Before launching MATLAB or GNU Octave, note that the repository includes **standalone, zero-dependency HTML5 workbenches** that open directly in any modern browser (`file://` or static web host) and generate **on-demand CSV downloads** without leaving ad-hoc plot or table clutter in `output/`:
 
-1. **`igwelfare_policy_mirage_explorer.html` — Policy Mirage, 5-Regime Reform Mirrors & Additionality Explorer (`C01`–`C18`):**
-   * **What It Does:** Evaluates any subset of the 18 ongoing institutional commitments across all **4 Portfolio Lanes** and **5 Public-Finance Accounting Lenses** (`4-Yr OBEGALx Cash`, `8.0% Siloed CBA`, `2.5% Siloed CBAx`, `2.5% Canonical IGWelfare GE`, and `2.0%/1.5% Official NZ Treasury SRTP`).
-   * **Two-Sided Shock vs. `+Reform` Toggles:** Toggle any item between its calibrated 2024–2026 `Shock`, `Off`, or its literature-grounded `+Reform` mirror across the five asymmetric regimes (`C18` 1.2%-base onshore clean-defence stern-kick, `C04`/`C05` future-proofed buffers, `C02` 12-year lab-plant stern-kick, scalable interior programs `C01`/`C06`/`C15`/`C16`, and the 1/3-to-1/2 behavioral/incidence kinks on `C08`, `C07`, `C09`, `C11`, `C13`), or type signed set expressions directly (`c01, c05, c06, c08` or `ret10, +c06, +c15, +c16`).
-   * **Four Live Views + CSV & CLI Export:** Switch across **View A** (Groupings & Multipliers), **View B** (Dynamic Waterfall Bridge & exact `2^m` Shapley Attribution), **View C** (2023–2065 `LTFM` Debt Crossover & Annual Flows), and **View D** (5-Lens Accounting Translator), plus **Tab 2** (full MathJax Algebraic & Accounting `README`). Click **Download Active View CSV** for instant tables or **Copy MATLAB/Octave CLI Call** when you need a high-DPI publication `.png`.
+1. **`igwelfare_policy_mirage_explorer.html` — Atomic Policy Mirage, 5-Regime Reform Mirrors, LTFM Migration & Additionality Explorer (`C01`–`C90`):**
+   * **What It Does:** Evaluates any subset of the **32 atomic institutional commitments** (`C01`–`C11` Announced Manifesto, `C21`–`C31` Unannounced/Urgency Shocks incl. Callaghan `C21`, Marsden `C22`, *Ka Ora, Ka Ako* School Lunches `C26`, & Kāinga Ora Freeze `C27`, `C41` Hyperbolic Maintenance, `C51` Paris `NDC`, and `C71`–`C78` Constructive `SS1`/`SS2` Pillars) across **4 Portfolio Lanes**, **7 Public-Finance & ACC Actuarial Lenses**, **3 Profiles** (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_FBC1987`), and live **`LTFM` Net Migration (`+/- %` & `k/yr`)**.
+   * **Preset Baselines & Signed Set Grammar:** Compare `2026 Coalition (All)` (`coalition_2026`), `Announced (C01–11)`, `Unannounced (C21–29)`, `Lunch Cut (-c26)`, `Road Not Taken` (`road_not_taken` — inverted 2026 counterfactual), `SS1`/`SS2` on the clean 2023 base (`+c71..c78`), or `SS1`/`SS2` atop the 2026 hole (`hole_2026_ss1`, `hole_2026_ss2`).
+   * **Five Live Views + CSV & CLI Export:** Switch across **View A** (Groupings & Multipliers), **View B** (Dynamic Waterfall Bridge & exact `2^m` Shapley Attribution), **View C** (2023–2065 `LTFM` Debt Crossover & Annual Flows), **View D** (7-Lens Accounting Translator), and **View E** (Regional & National ACC Actuarial & `WideGDP` Curves), plus **Tab 2** (MathJax `README`).
 2. **`igwelfare_clearinghouse_explorer.html` — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse (`K01`–`K15`):**
    * **What It Does:** Simulates 28-round tâtonnement across five parallel Citizens' Assemblies (`A1`–`A5`) and 15 bilateral contracts (`K01`–`K15`), sweeping historical backlog severity from **1972 (`1/16x` Dunedin Baseline)** to **2026 (`1.0x LTFM`)**, testing Small-Open-Economy shocks (`S1`–`S5`), and running 1,000-trial heterogeneous Monte Carlo benchmarks with CSV export.
 3. **Interactive Lifecycle & Fiscal Sankey HTML Exports (`output/<Profile_ID>/*_Interactive.html`):**
@@ -20,7 +20,7 @@ Before launching MATLAB or GNU Octave, note that the repository includes **stand
 ### Repository Output Hygiene Policy (`output/<Profile_ID>/`)
 To keep Git history lean and avoid dozens of combinatorially named `Fig_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, and `Table_*` artifacts accumulating in `output/`:
 * **Keep in Git (`output/<Profile_ID>/`):** Only the canonical leave-behind figures and interactive Sankey HTMLs embedded directly in `Document 1A`–`1F`, `Document 2A`–`2T`, and `Document 3` (for the Policy Mirage suite: `Fig_Doc3_Coalition_ShockByShock_Mirage_Multiplier_<Anchor>.png`, `Fig_Doc3_Coalition_Negative_Additionality_Wedges_<Anchor>.png`, and `Fig_Doc3_Accounting_Lens_Translator_<Anchor>.png`).
-* **Explore & Export via HTML5 (or Clean Up Ad-Hoc CLI Runs):** Use `igwelfare_policy_mirage_explorer.html` for single-commitment deep dives (`C01`–`C18`), custom subsets (`Set*`), and CSV table downloads. Any ad-hoc `Fig_LTFM_SingleShock_*`, `Table_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, or `Table_Doc3_Set_*` files generated locally via MATLAB/Octave are transient working artifacts and should not be committed.
+* **Explore & Export via HTML5 (or Clean Up Ad-Hoc CLI Runs):** Use `igwelfare_policy_mirage_explorer.html` for single-commitment deep dives (`C01`–`C90`, e.g. `-c26` or `-c21, -c22`), custom subsets (`Set*`), and CSV table downloads. Any ad-hoc `Fig_LTFM_SingleShock_*`, `Table_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, or `Table_Doc3_Set_*` files generated locally via MATLAB/Octave are transient working artifacts and should not be committed.
 
 ---
 
@@ -86,24 +86,23 @@ Initialize your MATLAB (CUDA GPU or CPU-only / MATLAB Online) or GNU Octave sess
     Backend = Resolve_Compute_Backend();
 
 ### Composing Custom Policy Counterfactuals (`Compose_Policy_Bundle.m`)
-Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commitment_catalog.csv` uses signed Convention-2 dials (`u > 0` strengthens/expands; `u < 0` retrenches/defers; tax/expensing dials `C09..C11 > 0` enact relief):
+Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commitment_catalog.csv` (`C01`–`C90`: Block A `C01`–`C11` Announced, Block B `C21`–`C31` Unannounced/Urgency, Block C `C41` Behavioral, Block D `C51` Climate/`NDC`, Block E `C71`–`C78` Constructive `SS1`/`SS2`) uses signed Convention-2 dials (`u > 0` strengthens/expands; `u < 0` retrenches/defers; tax/visa/expensing/defence dials `C06..C08, C31 > 0` enact expansion) and outputs `Meta.Net_Mig_Pct_vs_LTFM`:
 
     setup_igw_paths();
     P0  = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));
     [P_Base, pi_Base] = Compose_Policy_Bundle(P0, struct(), 'baseline_2023');
 
-    % Compose named bundles or pass custom signed dials directly:
-    % Note: By default (Opts.Enable_NDC = false), C16 isolates pure domestic EV / clean-exergy
-    % elasticity and oil-import exposure; pass struct('Enable_NDC', true) to add Paris NDC / CBAM accounting.
+    % Compose named bundles ('announced_only', 'unannounced_only', 'coalition_2026', 'road_not_taken') or signed sets:
+    % Note: C11 isolates domestic EV feebate repeal; C51 adds offshore Paris NDC / CBAM when Opts.Enable_NDC = true.
     [P_Mix, pi_Mix, Meta] = Compose_Policy_Bundle(P_Base, pi_Base, ...
-        {'tax_visa_expensing_3', 'civic_commons_expansion_doc1e'});
-    [P_NDC, pi_NDC] = Compose_Policy_Bundle(P_Base, pi_Base, 'full_16_commitments', struct('Enable_NDC', true));
+        {'unannounced_only', 'civic_commons_expansion_doc1e'});
+    [P_NDC, pi_NDC] = Compose_Policy_Bundle(P_Base, pi_Base, 'coalition_2026', struct('Enable_NDC', true));
 
-    % For interactive exploration & CSV downloads, prefer opening igwelfare_policy_mirage_explorer.html.
+    % For interactive exploration & CSV downloads, prefer opening docs/igwelfare_policy_mirage_explorer.html.
     % To regenerate the 3 canonical Document 3 PNGs (or render a specific signed CLI set on demand):
-    Plot_LTFM_Coalition_Shock_Mirage('all');                     % Canonical Multipliers + 4-Wedge Bridge PNGs
-    Plot_LTFM_Coalition_Shock_Mirage('lenses');                  % Canonical 5-Lens Accounting Translator PNG
-    Plot_LTFM_Coalition_Shock_Mirage('ret10, +c06, +c15, +c16'); % On-demand mixed Shock + 5-Regime Reform set
+    Plot_LTFM_Coalition_Shock_Mirage('all');                         % Canonical Multipliers + 4-Wedge Bridge PNGs
+    Plot_LTFM_Coalition_Shock_Mirage('lenses');                      % Canonical Accounting Translator PNG
+    Plot_LTFM_Coalition_Shock_Mirage('announced, +c26, +c29, +c71'); % On-demand mixed Shock + Reform/SS1 set
 
     % Or run the full 5D solved composition & additionality suite:
     run(which('Run_Policy_Composition_Suite.m'));

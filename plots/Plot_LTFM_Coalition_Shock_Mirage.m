@@ -4,10 +4,10 @@ function Out = Plot_LTFM_Coalition_Shock_Mirage(ShockSelector, Params, Opts)
 % Synchronized bit-for-bit with igwelfare_policy_mirage_explorer.html & commitment_catalog.csv.
 %
 % Examples (MATLAB & GNU Octave 11.x):
-%   Plot_LTFM_Coalition_Shock_Mirage('tobacco')                  % Single shock C08 vs. 0.38x +Reform kink
-%   Plot_LTFM_Coalition_Shock_Mirage('+c02')                     % Single +Reform: Full R&D + Lab-Plant 12y Stern-Kick
-%   Plot_LTFM_Coalition_Shock_Mirage('+c18')                     % Single +Reform: 1.2% Defence Onshore Clean Stern-Kick
-%   Plot_LTFM_Coalition_Shock_Mirage('ret10, +c06, +c15, +c16')  % Mixed Shock + Positive Reform Set!
+%   Plot_LTFM_Coalition_Shock_Mirage('tobacco')                  % Single shock C05 vs. 0.38x +Reform kink
+%   Plot_LTFM_Coalition_Shock_Mirage('-c26')                     % Ka Ora, Ka Ako $3 School Lunch Outsourcing
+%   Plot_LTFM_Coalition_Shock_Mirage('coalition_2026')           % Complete 2024-2026 Coalition Vector (Announced + Unannounced)
+%   Plot_LTFM_Coalition_Shock_Mirage('announced, +c26, +c29')    % Mixed Announced Shocks + Positive Reform Set
 %   Plot_LTFM_Coalition_Shock_Mirage('reforms13')                % 13 Public + Tenure Positive Reforms
 %   Plot_LTFM_Coalition_Shock_Mirage('all')                      % Canonical 2024 Full-16 Shocks (Multipliers + Wedges)
 %   Plot_LTFM_Coalition_Shock_Mirage('wedges')                   % 4-Wedge & 2^m Shapley Bridge
@@ -98,8 +98,12 @@ for m = 1:nS
     end
 end
 
-is_full_shk16 = isequal(S', 1:16) && all(item_state(1:16) == -1);
-is_full_ref16 = isequal(S', 1:16) && all(item_state(1:16) == +1);
+f16_idx  = CM.Idx_Full16(:)';
+c26_idx  = CM.Idx_Coal2026(:)';
+is_full_shk16 = isequal(S(:)', f16_idx) && all(item_state(f16_idx) == -1);
+is_full_ref16 = isequal(S(:)', f16_idx) && all(item_state(f16_idx) == +1);
+is_coal26_shk = isequal(S(:)', c26_idx) && all(item_state(c26_idx) == -1);
+is_coal26_ref = isequal(S(:)', c26_idx) && all(item_state(c26_idx) == +1);
 
 eval_sub = @(idx_list) eval_commitment_vector_ledger(subset_state_to_uvec(idx_list, item_state, CM), P0, pi0, Meta0, CIDs, CM, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec);
 
@@ -107,9 +111,9 @@ Grp_Labels = {}; Grp_Claimed = []; Grp_Val = [];
 if is_full_shk16 || is_full_ref16
     pfx = 'COMBINED';
     if is_full_ref16, pfx = '+REFORM BUNDLE'; end
-    L_R10 = eval_sub([1:8, 12:13]);
-    L_D15 = eval_sub(1:15);
-    L_F16 = eval_sub(1:16);
+    L_R10 = eval_sub(CM.Idx_Ret10);
+    L_D15 = eval_sub(CM.Idx_Dom15);
+    L_F16 = eval_sub(CM.Idx_Full16);
     Grp_Labels  = {sprintf('%s: Retrenchment/Tenure 10 (GE)', pfx); ...
                    sprintf('%s: Full 15 Domestic Bundle (GE)', pfx); ...
                    sprintf('%s: Full 16 Commitments Vector (GE)', pfx)};
@@ -117,8 +121,21 @@ if is_full_shk16 || is_full_ref16
     Grp_Val     = [L_R10.PV_Delta_B;    L_D15.PV_Delta_B;    L_F16.PV_Delta_B];
     ref_grp     = L_R10;
     ref_grp_lbl = 'Retrenchment/Tenure 10';
+elseif is_coal26_shk || is_coal26_ref
+    pfx = 'COMBINED';
+    if is_coal26_ref, pfx = '+ROAD NOT TAKEN'; end
+    L_Ann = eval_sub(CM.Idx_Announced);
+    L_Una = eval_sub(CM.Idx_Unannounced);
+    L_C26 = eval_sub(CM.Idx_Coal2026);
+    Grp_Labels  = {sprintf('%s: Announced Manifesto C01-C11 (GE)', pfx); ...
+                   sprintf('%s: Unannounced & Urgency C21-C29 (GE)', pfx); ...
+                   sprintf('%s: Full 2026 Coalition Vector (GE)', pfx)};
+    Grp_Claimed = [L_Ann.Claimed_4Yr_B; L_Una.Claimed_4Yr_B; L_C26.Claimed_4Yr_B];
+    Grp_Val     = [L_Ann.PV_Delta_B;    L_Una.PV_Delta_B;    L_C26.PV_Delta_B];
+    ref_grp     = L_Una;
+    ref_grp_lbl = 'Unannounced & Urgency C21-C29';
 else
-    lane_short = {'Lane 1 Health/ECE', 'Lane 2 Housing/Civic', 'Lane 3 Sci/Infra/NDC', 'Lane 4 Tax/Defence'};
+    lane_short = {'Lane 1 Health/ECE/Kai', 'Lane 2 Housing/KO/Civic', 'Lane 3 Sci/Infra/NDC', 'Lane 4 Tax/Defence'};
     added_sets = {};
     for k = 1:4
         sk = S(CM.Lane(S) == k);
@@ -132,7 +149,7 @@ else
             added_sets{end+1}     = sk(:)';
         end
     end
-    ret_pool = intersect(S(:)', [1:8, 12:17]);
+    ret_pool = intersect(S(:)', CM.Idx_PubTenure(:)');
     already  = any(cellfun(@(x) isequal(x, ret_pool), added_sets));
     if numel(ret_pool) >= 2 && numel(ret_pool) < nS && ~already
         Lr = eval_sub(ret_pool);
@@ -166,7 +183,7 @@ end
 function Out = run_and_render_set_wedges(item_state, S_idx, set_tag, P0, pi0, Meta0, CIDs, CM, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec, OutputDir, AnchorTag, def_font, vis_mode)
 nC = numel(CIDs);
 S  = S_idx(:);
-is_full_shk16 = isequal(S', 1:16) && all(item_state(1:16) == -1);
+is_full_shk16 = isequal(S(:)', CM.Idx_Full16(:)') && all(item_state(CM.Idx_Full16) == -1);
 
 iso_val = zeros(nC, 1);
 iso_clm = zeros(nC, 1);
@@ -436,7 +453,8 @@ for i = 1:nC
         Upfront_Cash_B = Upfront_Cash_B + kern * (rel * CM.MiragePosSign(i) * (CM.ClaimedPos_4Yr_B(i) / 4.0));
     end
 end
-Upfront_Cash_B = Upfront_Cash_B - 0.35 * max(0, -u_vec(4)) * double((yr == 2024) | (yr == 2025));
+u_by_cn = @(cn) get_u_by_code(u_vec, CM.CodeToPos, cn);
+Upfront_Cash_B = Upfront_Cash_B - 0.35 * max(0, -u_by_cn(23)) * double((yr == 2024) | (yr == 2025));
 
 d_tau_l_pp  = (P1.tau_l - P0.tau_l) * 100;
 d_tau_k_pp  = (P1.tau_k - P0.tau_k) * 100;
@@ -463,14 +481,18 @@ d_surv   = mean(P1.sj(ret_span) - P0.sj(ret_span));
 d_rspr   = get_f(P1, 'r_sov_spread', 0.0) - get_f(P0, 'r_sov_spread', 0.0);
 d_ndc    = get_f(P1, 'Offshore_NDC_Drain_BNZD', 0.0) - get_f(P0, 'Offshore_NDC_Drain_BNZD', 0.0);
 
-ls_neg = [sum(max(0, -u_vec(CM.Lane == 1))); sum(max(0, -u_vec(CM.Lane == 2))); ...
-          sum(max(0, -u_vec(CM.Lane == 3))); sum(max(0,  u_vec(CM.Lane == 4)))];
-ls_pos = [sum(max(0,  u_vec(CM.Lane == 1))); sum(max(0,  u_vec(CM.Lane == 2))); ...
-          sum(max(0,  u_vec(CM.Lane == 3))); sum(max(0, -u_vec(CM.Lane == 4)))];
+ps_vec = CM.PairScale(:);
+is_ref_pos = (CM.RefDir(:) == -1);
+ls_neg = zeros(4, 1); ls_pos = zeros(4, 1);
+for ln_i = 1:4
+    m_ln = (CM.Lane == ln_i);
+    ls_neg(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0, -u_vec(m_ln)) + (~is_ref_pos(m_ln)) .* max(0,  u_vec(m_ln))));
+    ls_pos(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0,  u_vec(m_ln)) + (~is_ref_pos(m_ln)) .* max(0, -u_vec(m_ln))));
+end
 pair_neg = ls_neg(1)*ls_neg(2) + ls_neg(1)*ls_neg(3) + ls_neg(2)*ls_neg(3) + 0.65 * sum(ls_neg(1:3)) * ls_neg(4);
 pair_pos = ls_pos(1)*ls_pos(2) + ls_pos(1)*ls_pos(3) + ls_pos(2)*ls_pos(3) + 0.65 * sum(ls_pos(1:3)) * ls_pos(4);
-cg_neg   = min(0.32, 0.016 * pair_neg + 0.14 * max(0, -u_vec(5)) * max(0, -u_vec(8)));
-cg_pos   = min(0.36, 0.018 * pair_pos + 0.14 * max(0,  u_vec(5)) * max(0,  u_vec(8)));
+cg_neg   = min(0.32, 0.016 * pair_neg + 0.14 * max(0, -u_by_cn(24)) * max(0, -u_by_cn(5)));
+cg_pos   = min(0.36, 0.018 * pair_pos + 0.14 * max(0,  u_by_cn(24)) * max(0,  u_by_cn(5)));
 
 shk_wt = sum(w_act(q_act > 0));
 ref_wt = sum(w_act(q_act < 0));
@@ -501,7 +523,7 @@ d_CE_Surf     = eval_doc3_surf(Debt_Shock, Tax_Shock) - eval_doc3_surf(Debt_Base
 Macro_Surf_B  = 0.28 * (d_CE_Surf / 100.0) .* (0.58 * GDP_B);
 
 Direct_OLG_B  = (-0.095 * d_tau_k_pp) * double(yr >= 2025) .* scale_gdp ...
-              + (0.68 * u_vec(13)) * onset .* scale_gdp ...
+              + (0.68 * 0.5 * (u_by_cn(27) + u_by_cn(28))) * onset .* scale_gdp ...
               + 1.20 * Health_Tail_B + 1.25 * HumanCap_B + 1.15 * StateInfra_B ...
               + (22.0 * d_surv - 2.35 * d_Q - 38.0 * d_rates + 0.024 * d_Cohesion) * cg_mult .* onset .* scale_gdp;
 
@@ -733,20 +755,24 @@ disc_srtp = (yr <= 2024) * 1.0 ...
           + (yr > 2054) .* ((1.020 ^ (-30)) * ((1.015) .^ (-(yr - 2054))));
 m_4yr  = (yr >= 2024) & (yr <= 2027);
 
-iso_80 = zeros(16, 1); iso_25 = zeros(16, 1);
-for i = 1:16
+iso_80 = zeros(nC, 1); iso_25 = zeros(nC, 1);
+for k_f = 1:numel(CM.Idx_Full16)
+    i  = CM.Idx_Full16(k_f);
     ui = zeros(nC, 1); ui(i) = u_f16(i);
     Li = eval_commitment_vector_ledger(ui, P0, pi0, Meta0, CIDs, CM, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25);
     iso_80(i) = trapz(yr, disc_80 .* Li.Welfare_Flow_B);
     iso_25(i) = trapz(yr, disc_25 .* Li.Welfare_Flow_B);
 end
 
-idx_cuts12 = [2:8, 12:16];
+idx_cuts12 = CM.Idx_Cuts12(:)';
+idx_ref13  = CM.Idx_Ref13(:)';
+idx_ret10  = CM.Idx_Ret10(:)';
+pos_tob    = CM.CodeToPos(5);
 u_cuts12   = zeros(nC, 1); u_cuts12(idx_cuts12) = u_f16(idx_cuts12);
-st_ref13   = zeros(nC, 1); st_ref13([1:8, 12:16]) = +1;
+st_ref13   = zeros(nC, 1); st_ref13(idx_ref13) = +1;
 u_ref13    = state_to_uvec(st_ref13, CM);
 iso_ref_80 = 0; iso_ref_25 = 0;
-for ix = [1:8, 12:16]
+for ix = idx_ref13
     st_i = zeros(nC,1); st_i(ix) = +1;
     Lr = eval_commitment_vector_ledger(state_to_uvec(st_i, CM), P0, pi0, Meta0, CIDs, CM, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25);
     iso_ref_80 = iso_ref_80 + trapz(yr, disc_80 .* Lr.Welfare_Flow_B);
@@ -754,19 +780,19 @@ for ix = [1:8, 12:16]
 end
 
 pkg_names = { ...
-    'C08 Shock: Tobacco Repeal ($0.30B)'; ...
-    '+C08 Reform: Cessation Kink ($0.16B)'; ...
+    'C05 Shock: Tobacco Repeal ($0.30B)'; ...
+    '+C05 Reform: Cessation Kink ($0.16B)'; ...
     '12 Public Cuts & Shifts ($11.90B)'; ...
     'Retrenchment + Landlord 10 ($12.30B)'; ...
     'Full 16-Shock Vector ($35.60B)'; ...
     '+13 Public & Tenure Reforms ($12.94B)'};
-u_c08s = zeros(nC,1); u_c08s(8) = u_f16(8);
-st_c08p = zeros(nC,1); st_c08p(8) = +1; u_c08p = state_to_uvec(st_c08p, CM);
-pkg_uvecs = {u_c08s, u_c08p, u_cuts12, CM.Vec_Ret10, u_f16, u_ref13};
+u_c05s  = zeros(nC,1); u_c05s(pos_tob) = u_f16(pos_tob);
+st_c05p = zeros(nC,1); st_c05p(pos_tob) = +1; u_c05p = state_to_uvec(st_c05p, CM);
+pkg_uvecs = {u_c05s, u_c05p, u_cuts12, CM.Vec_Ret10, u_f16, u_ref13};
 
 nP = numel(pkg_names); Claim_B = zeros(nP, 1); Mat_5 = zeros(nP, 5);
-silo80_vec = [iso_80(8), 0, sum(iso_80(idx_cuts12)), sum(iso_80([1:8,12:13])), sum(iso_80), iso_ref_80];
-silo25_vec = [iso_25(8), 0, sum(iso_25(idx_cuts12)), sum(iso_25([1:8,12:13])), sum(iso_25), iso_ref_25];
+silo80_vec = [iso_80(pos_tob), 0, sum(iso_80(idx_cuts12)), sum(iso_80(idx_ret10)), sum(iso_80(CM.Idx_Full16)), iso_ref_80];
+silo25_vec = [iso_25(pos_tob), 0, sum(iso_25(idx_cuts12)), sum(iso_25(idx_ret10)), sum(iso_25(CM.Idx_Full16)), iso_ref_25];
 
 for p = 1:nP
     Lp = eval_commitment_vector_ledger(pkg_uvecs{p}, P0, pi0, Meta0, CIDs, CM, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25);
@@ -837,7 +863,7 @@ elseif iscell(sel)
 else
     s = lower(strtrim(char(sel)));
     if any(strcmp(s, {'lenses', 'translator', 'accounting'}))
-        mode_code = 3; item_state(1:16) = -1; S_idx = (1:16)'; set_tag = 'Lenses'; return;
+        mode_code = 3; item_state(CM.Idx_Full16) = -1; S_idx = CM.Idx_Full16(:); set_tag = 'Lenses'; return;
     end
     if strncmp(s, 'wedges:', 7) || strncmp(s, 'shapley:', 8)
         mode_code = 2;
@@ -846,7 +872,7 @@ else
         return;
     end
     if any(strcmp(s, {'wedges', 'additionality', 'shapley'}))
-        mode_code = 2; item_state(1:16) = -1; S_idx = (1:16)'; set_tag = 'All16'; return;
+        mode_code = 2; item_state(CM.Idx_Full16) = -1; S_idx = CM.Idx_Full16(:); set_tag = 'All16'; return;
     end
 
     s_clean = regexprep(s, '[\{\}\[\]\(\)]', ' ');
@@ -854,33 +880,54 @@ else
     for t = 1:numel(tokens)
         tok = strtrim(tokens{t});
         if isempty(tok), continue; end
-        sgn = -1; % Bare token = 2024 Shock (-1); leading '+' = Asymmetric +Reform (+1)
-        if tok(1) == '+'
-            sgn = +1; tok = tok(2:end);
-        elseif tok(1) == '-'
-            sgn = -1; tok = tok(2:end);
-        end
+        has_plus = (tok(1) == '+'); has_minus = (tok(1) == '-');
+        sgn = -1;
+        if has_plus, sgn = +1; tok = tok(2:end); elseif has_minus, sgn = -1; tok = tok(2:end); end
+
         if any(strcmp(tok, {'all', 'bundle', 'multipliers', 'full16', 'full_16', 'full_16_commitments'}))
-            item_state(1:16) = sgn; continue;
+            item_state(CM.Idx_Full16) = sgn; continue;
+        elseif any(strcmp(tok, {'coalition_2026', 'full_2026', 'baseline_2026'}))
+            item_state(CM.Idx_Coal2026) = sgn; continue;
+        elseif any(strcmp(tok, {'road_not_taken', 'inverted_2026'}))
+            item_state(CM.Idx_Coal2026) = +1; continue;
+        elseif any(strcmp(tok, {'announced', 'announced_only'}))
+            item_state(CM.Idx_Announced) = sgn; continue;
+        elseif any(strcmp(tok, {'unannounced', 'unannounced_only'}))
+            item_state(CM.Idx_Unannounced) = sgn; continue;
         elseif any(strcmp(tok, {'dom15', 'domestic_15', 'domestic_15_bundle'}))
-            item_state(1:15) = sgn; continue;
+            item_state(CM.Idx_Dom15) = sgn; continue;
         elseif any(strcmp(tok, {'ret10', 'retrenchment_10', 'retrenchment_and_tenure_10'}))
-            item_state([1:8, 12:13]) = sgn; continue;
+            item_state(CM.Idx_Ret10) = sgn; continue;
         elseif strcmp(tok, 'cuts12')
-            item_state([2:8, 12:16]) = sgn; continue;
+            item_state(CM.Idx_Cuts12) = sgn; continue;
         elseif strcmp(tok, 'reforms13')
-            item_state([1:8, 12:16]) = +1; continue;
+            item_state(CM.Idx_Ref13) = +1; continue;
+        elseif any(strcmp(tok, {'ss1', 'ss1_2023'}))
+            item_state(CM.Idx_SS1) = +1; continue;
+        elseif any(strcmp(tok, {'ss2', 'ss2_2023', 'compact'}))
+            item_state(CM.Idx_SS2) = +1; continue;
         end
         rng_m = regexp(tok, '^c?0*(\d+)(?:\.\.|-|:)c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(rng_m)
             a = str2double(rng_m{1}); b = str2double(rng_m{2});
-            item_state(min(a,b):max(a,b)) = sgn; continue;
+            for cn = min(a,b):max(a,b)
+                if cn >= 1 && cn <= numel(CM.CodeToPos) && CM.CodeToPos(cn) > 0
+                    pi = CM.CodeToPos(cn);
+                    if CM.IsPosOnly(pi) && ~has_minus, item_state(pi) = +1; else, item_state(pi) = sgn; end
+                end
+            end
+            continue;
         end
         num_m = regexp(tok, '^c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(num_m)
-            item_state(str2double(num_m{1})) = sgn; continue;
+            cn = str2double(num_m{1});
+            if cn >= 1 && cn <= numel(CM.CodeToPos) && CM.CodeToPos(cn) > 0
+                pi = CM.CodeToPos(cn);
+                if CM.IsPosOnly(pi) && ~has_minus, item_state(pi) = +1; else, item_state(pi) = sgn; end
+                continue;
+            end
         end
-        ix = resolve_single_token(tok, CIDs);
+        ix = resolve_single_token(tok, CIDs, CM);
         item_state(ix) = sgn;
     end
 end
@@ -889,10 +936,14 @@ S_idx = find(item_state ~= 0);
 if isempty(S_idx)
     error('Plot_LTFM_Coalition_Shock_Mirage:EmptyShockSet', 'No active commitments parsed.');
 end
-if isequal(S_idx', 1:16) && all(item_state(1:16) == -1)
+if isequal(S_idx(:)', CM.Idx_Full16(:)') && all(item_state(CM.Idx_Full16) == -1)
     set_tag = 'All16';
-elseif isequal(S_idx', 1:16) && all(item_state(1:16) == +1)
+elseif isequal(S_idx(:)', CM.Idx_Full16(:)') && all(item_state(CM.Idx_Full16) == +1)
     set_tag = 'PlusAll16';
+elseif isequal(S_idx(:)', CM.Idx_Coal2026(:)') && all(item_state(CM.Idx_Coal2026) == -1)
+    set_tag = 'Coalition2026';
+elseif isequal(S_idx(:)', CM.Idx_Coal2026(:)') && all(item_state(CM.Idx_Coal2026) == +1)
+    set_tag = 'RoadNotTaken2026';
 elseif numel(S_idx) <= 6
     ct = format_signed_codes(S_idx, item_state, CIDs);
     set_tag = strrep(strjoin(ct(:)', '_'), '+', 'Pos');
@@ -934,24 +985,39 @@ L_sub = eval_commitment_vector_ledger(u_sub, P0, pi0, Meta0, CIDs, CM, yr, Debt_
 val_b = L_sub.PV_Delta_B;
 end
 
-function ix = resolve_single_token(tok, CIDs)
-aliases = {'landlord',1; 'callaghan',2; 'science',2; 'pubsec',3; 'layoffs',3; ...
-           'irex',4; 'ferry',4; 'dunedin',5; 'hospital',5; ...
-           'payequity',6; 'ece',6; 'tertiary',7; 'feesfree',7; ...
-           'tobacco',8; 'smokefree',8; 's10',8; ...
-           'taxcut',9; 'brackets',9; 'aip',10; 'visa',10; ...
-           'expensing',11; 'investboost',11; 'teacher',12; 'kaiako',12; ...
-           'kiwisaver',13; 'water',14; '3waters',14; ...
-           'civic',15; 'arts',15; 'wcc',15; 'doc1e',15; 'ndc',16; 'ev',16; 'cerf',16; ...
-           'privatize',17; 'grid',17; 'defence',18; 'defense',18};
+function ix = resolve_single_token(tok, CIDs, CM)
+% Map human-readable token -> sparse Code_Num -> row position via CM.CodeToPos
+aliases = { ...
+    'landlord',1; 'deductibility',1; 'pubsec',2; 'layoffs',2; ...
+    'ece2yo',3; 'familyboost',3; 'ece',3; 'tertiary',4; 'feesfree',4; ...
+    'tobacco',5; 'smokefree',5; 's10',5; ...
+    'taxcut',6; 'brackets',6; 'aip',7; 'visa',7; ...
+    'expensing',8; 'investboost',8; 'teacher',9; 'kaiako',9; ...
+    'water',10; '3waters',10; 'ev',11; 'cleancar',11; ...
+    'callaghan',21; 'marsden',22; 'endeavour',22; 'science',22; ...
+    'irex',23; 'ferry',23; 'ports',23; 'dunedin',24; 'hospital',24; ...
+    'payequity',25; 'lunches',26; 'schoollunch',26; 'koka',26; 'compass',26; ...
+    'kaingaora',27; 'ara',27; 'kiwisaver',28; ...
+    'civic',29; 'arts',29; 'wcc',29; 'doc1e',29; ...
+    'privatize',30; 'grid',30; 'defence',31; 'defense',31; ...
+    'hyperbolic',41; 'ordeal',41; 'ndc',51; 'paris',51; 'cerf',51};
 hit = find(strcmp(aliases(:,1), tok), 1);
 if ~isempty(hit)
-    ix = aliases{hit, 2};
+    cn = aliases{hit, 2};
+    ix = CM.CodeToPos(cn);
 else
     ix = find(~cellfun('isempty', strfind(lower(CIDs), tok)), 1);
     if isempty(ix)
         error('Plot_LTFM_Coalition_Shock_Mirage:UnknownToken', 'Unrecognized commitment token: "%s".', tok);
     end
+end
+end
+
+function val = get_u_by_code(u_vec, c2pos, cn)
+if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
+    val = u_vec(c2pos(cn));
+else
+    val = 0.0;
 end
 end
 
@@ -1008,16 +1074,25 @@ def = { ...
 v_ret10 = bundle_to_vec(B.retrenchment_and_tenure_10, CIDs);
 v_dom15 = bundle_to_vec(B.domestic_15_bundle, CIDs);
 v_ful16 = bundle_to_vec(B.full_16_commitments, CIDs);
-ref_dir = [-1;-1;-1;-1;-1;-1;-1;-1; +1;+1;+1; -1;-1;-1;-1;-1;-1;+1];
+if isfield(B, 'baseline_2026_coalition_all')
+    v_c2026 = bundle_to_vec(B.baseline_2026_coalition_all, CIDs);
+else
+    v_c2026 = v_ful16;
+end
 if nC > size(def, 1)
     n_extra = nC - size(def, 1);
     def     = [def; repmat({'Catalog Commitment', 'Positive Counter-Reform', 1.00, 0.50, 0.50, 1.00, -1.00, 6.5, 7.0, 0, 1}, n_extra, 1)];
 end
-if nC > numel(ref_dir)
-    ref_dir = [ref_dir; -ones(nC - numel(ref_dir), 1)];
-end
 
 if isstruct(T), cols = fieldnames(T); else, cols = T.Properties.VariableNames; end
+CM.CodeNums         = Catalog.Code_Nums(:);
+CM.CodeToPos        = Catalog.Code_To_Pos(:);
+CM.IsPosOnly        = Catalog.Is_Positive_Only(:);
+
+orient_col          = get_str_col(T, cols, 'Orientation_Convention', repmat({'public_commitment'}, nC, 1));
+ref_dir             = -ones(nC, 1);
+ref_dir(strcmpi(orient_col, 'tax_and_capital_relief')) = +1.0;
+
 codes = regexp(CIDs, '^C\d+', 'match', 'once');
 sl = get_str_col(T, cols, 'Short_Label',  def(1:nC, 1));
 rl = get_str_col(T, cols, 'Reform_Label', def(1:nC, 2));
@@ -1033,17 +1108,30 @@ CM.TauPos           = get_num_col(T, cols, 'Tau_Pos_Yrs',          def(1:nC, 9))
 CM.IsCapSeed        = get_num_col(T, cols, 'Is_Cap_Seed',          def(1:nC, 10));
 CM.Category         = get_num_col(T, cols, 'Mirage_Category',      def(1:nC, 11));
 
-CM.RefDir        = get_num_col(T, cols, 'Ref_Dir', num2cell(ref_dir(1:nC)));
-CM.CoalitionDial = v_ful16 + double(v_ful16 == 0) .* CM.RefDir;
+CM.RefDir        = get_num_col(T, cols, 'Ref_Dir', num2cell(ref_dir));
+CM.CoalitionDial = v_c2026 + double(v_c2026 == 0) .* CM.RefDir;
 CM.InFull16      = abs(v_ful16) > 0;
-CM.Vec_Ret10     = v_ret10; CM.Vec_Dom15 = v_dom15; CM.Vec_Full16 = v_ful16;
-lane_base        = [2;3;3;3;1;1;1;1;4;3;3;1;2;2;2;3;3;4];
-if nC > numel(lane_base)
-    lane_def = [lane_base; min(4, max(1, round(CM.Category(numel(lane_base)+1:nC))))];
-else
-    lane_def = lane_base(1:nC);
-end
-CM.Lane          = get_num_col(T, cols, 'Mirage_Lane', num2cell(lane_def));
+CM.Vec_Ret10     = v_ret10; CM.Vec_Dom15 = v_dom15; CM.Vec_Full16 = v_ful16; CM.Vec_Coal2026 = v_c2026;
+CM.Lane          = get_num_col(T, cols, 'Portfolio_Lane', get_num_col(T, cols, 'Mirage_Lane', num2cell(ones(nC, 1))));
+
+% PairScale = 0.5 on split sub-pairs [C03,C25], [C11,C51], [C21,C22], [C27,C28] so pairwise synergy stays invariant
+ps_vec = ones(nC, 1);
+ps_vec(ismember(CM.CodeNums, [3, 11, 21, 22, 25, 27, 28, 51])) = 0.5;
+CM.PairScale       = ps_vec;
+
+% Sparse Code-Resolved Group Index Vectors (Zero Dense Row Assumptions):
+cns_to_idx = @(cns) find(ismember(CM.CodeNums, cns));
+CM.Idx_Ret10       = find(abs(v_ret10) > 0);
+CM.Idx_Dom15       = find(abs(v_dom15) > 0);
+CM.Idx_Full16      = find(abs(v_ful16) > 0);
+CM.Idx_Coal2026    = find(abs(v_c2026) > 0);
+CM.Idx_Announced   = cns_to_idx(1:11);
+CM.Idx_Unannounced = cns_to_idx(21:29);
+CM.Idx_Cuts12      = cns_to_idx([2:5, 9:11, 21:25, 27:29, 51]);
+CM.Idx_Ref13       = cns_to_idx([1:5, 9:11, 21:25, 27:29, 51]);
+CM.Idx_PubTenure   = cns_to_idx([1:5, 9:11, 21:30, 41, 51]);
+CM.Idx_SS1         = cns_to_idx(71:76);
+CM.Idx_SS2         = cns_to_idx(71:78);
 end
 
 function c_out = get_str_col(T, cols, fn, def_cell)

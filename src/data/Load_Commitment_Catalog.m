@@ -5,9 +5,10 @@ function PolicyCatalog = Load_Commitment_Catalog(DataSpec)
 % automatically falling back to parent profile (Inherits_From) when a derived
 % profile such as NZ_GUiNZ2009 shares the canonical policy algebra.
 %
-% Supports sparse code-indexed commitments (e.g., C01..C18 and C21..C28 with
-% unallocated slots C19..C20 and C29+ reserved cleanly without index drift) via:
-%   - PolicyCatalog.Code_Nums   : [nC x 1] integer code numbers (1..18, 21..28)
+% Supports sparse code-indexed commitments across 5 structured namespace blocks
+% (C01..C20 Announced, C21..C40 Unannounced/Urgency, C41..C50 Behavioral,
+%  C51..C70 Climate/NDC, C71..C90 Constructive SS1/SS2 Pillars) via:
+%   - PolicyCatalog.Code_Nums   : [nC x 1] integer code numbers (1..90)
 %   - PolicyCatalog.Code_To_Pos : [maxCode x 1] O(1) lookup mapping cnum -> row pos (0 if reserved)
 
 if nargin < 1 || isempty(DataSpec)
@@ -55,7 +56,7 @@ cids    = CatTable.Commitment_ID(:);
 nC      = numel(cids);
 tok     = regexp(cids, '^C0*(\d+)', 'tokens', 'once');
 c_nums  = cellfun(@(t) str2double(t{1}), tok);
-max_num = max([39; c_nums(:)]);
+max_num = max([90; c_nums(:)]);
 c2pos   = zeros(max_num, 1);
 c2pos(c_nums) = (1:nC)';
 
@@ -74,6 +75,21 @@ if isfield(CatTable, 'Is_Positive_Only')
     PolicyCatalog.Is_Positive_Only = logical(CatTable.Is_Positive_Only(:));
 else
     PolicyCatalog.Is_Positive_Only = false(nC, 1);
+end
+if isfield(CatTable, 'PassThrough_Regime')
+    PolicyCatalog.PassThrough_Regimes = CatTable.PassThrough_Regime(:);
+else
+    PolicyCatalog.PassThrough_Regimes = repmat({'direct'}, nC, 1);
+end
+if isfield(CatTable, 'Skill_Emig_Elast')
+    PolicyCatalog.Skill_Emig_Elast = double(CatTable.Skill_Emig_Elast(:));
+else
+    PolicyCatalog.Skill_Emig_Elast = zeros(nC, 1);
+end
+if isfield(CatTable, 'Metro_Emig_Elast')
+    PolicyCatalog.Metro_Emig_Elast = double(CatTable.Metro_Emig_Elast(:));
+else
+    PolicyCatalog.Metro_Emig_Elast = zeros(nC, 1);
 end
 
 Meta        = BundleSpec.Metadata;
