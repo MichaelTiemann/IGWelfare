@@ -26,28 +26,37 @@ for p = 1:length(CalibParamNames)
     Params_Out.(CalibParamNames{p}) = theta(p);
 end
 
-% 1. Solve Mixed-Horizon VFI across all Permanent Types
-[V_cal, Policy_cal] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, N_j, Names_i, ...
-    d_grid, a_grid, z_grid, pi_z, ReturnFn, Params_Out, DiscountFactorParamNames, vfoptions);
+N_reg       = length(Regions);
+Names_HH    = cellfun(@(r) ['HH_', r], Regions, 'UniformOutput', false);
+pop_weights = Params_Out.PTypeWeights(1:N_reg) / sum(Params_Out.PTypeWeights(1:N_reg));
+Params_HH   = Params_Out;
+Params_HH.(PTypeDistParamNames{1}) = reshape(pop_weights, [], 1);
+
+simoptions_cal        = simoptions;
+simoptions_cal.d_grid = d_grid;
+simoptions_cal.a_grid = a_grid;
+simoptions_cal.z_grid = z_grid;
+
+% 1. Solve Household VFI across all Regional Permanent Types
+[V_cal, Policy_cal] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, N_j, Names_HH, ...
+    d_grid, a_grid, z_grid, pi_z, ReturnFn, Params_HH, DiscountFactorParamNames, vfoptions);
 
 % 2. Solve Stationary Distribution & Intergenerational Transition Matrix (3 iterations for speed)
 jequalone_cal = jequaloneDist;
 for ig_it = 1:3
     StatDist_cal = StationaryDist_Case1_FHorz_PType(jequalone_cal, AgeWeightsParamNames, ...
-        PTypeDistParamNames, Policy_cal, n_d, n_a, n_z, N_j, Names_i, ...
-        d_grid, a_grid, z_grid, pi_z, Params_Out, simoptions);
+        PTypeDistParamNames, Policy_cal, n_d, n_a, n_z, N_j, Names_HH, ...
+        pi_z, Params_HH, simoptions_cal);
     [jequalone_cal, IG_Diag_cal] = Build_IntergenTransitionMatrix( ...
         StatDist_cal, Policy_cal, V_cal, n_d, n_a, n_z, ...
-        d_grid, a_grid, z_grid, pi_z, Params_Out, Regions);
+        d_grid, a_grid, z_grid, pi_z, Params_HH, Regions);
 end
 
 % 3. Evaluate Aggregate & Age-Conditional Statistics via VFI Toolkit
 AggVars_cal = EvalFnOnAgentDist_AggVars_FHorz_Case1_PType(StatDist_cal, Policy_cal, FnsToEvalCalib, ...
-    Params_Out, n_d, n_a, n_z, N_j, Names_i, d_grid, a_grid, z_grid, simoptions);
+    Params_HH, n_d, n_a, n_z, N_j, Names_HH, d_grid, a_grid, z_grid, simoptions_cal);
 
 % Extract Model Counterparts to Target Moments
-N_reg = length(Regions);
-pop_weights  = Params_Out.PTypeWeights(1:N_reg) / sum(Params_Out.PTypeWeights(1:N_reg));
 m_struggling    = 0;
 mean_beq_nat = 0;
 for r_idx = 1:N_reg

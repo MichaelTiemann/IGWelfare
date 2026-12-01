@@ -4,9 +4,6 @@ function Cache = Precompute_HH_StationaryCache(Policy, n_d, n_a, n_z, N_j, d_gri
 
 N_reg = length(Regions);
 Cache = struct();
-Backend = Resolve_Compute_Backend();
-use_gpu = Backend.UseGPU;
-to_dev  = Backend.ToDevice;
 
 for r_idx = 1:N_reg
     hh_type = ['HH_', Regions{r_idx}];
@@ -20,7 +17,7 @@ for r_idx = 1:N_reg
 
     l_d  = length(n_d_vec);
     N_a  = prod(n_a_vec);
-    Pol  = reshape(to_dev(Pol_raw), [size(Pol_raw, 1), N_a, N_z, J]);
+    Pol  = reshape(double(gather(Pol_raw)), [size(Pol_raw, 1), N_a, N_z, J]);
     pi_z_cpu = double(gather(pi_z.(hh_type)));
 
     % Unpack region-specific Parameters exactly as StationaryDist_MixHorz_PType does
@@ -40,8 +37,9 @@ for r_idx = 1:N_reg
         n_a1    = n_a_vec(1:end-1);
         n_a2    = n_a_vec(end);
         N_a1    = prod(n_a1);
-        d_g     = to_dev(d_grid.(hh_type));
-        a2_g    = to_dev(a_grid.(hh_type)(sum(n_a1)+1:end));
+        d_g     = double(gather(d_grid.(hh_type)));
+        a_g     = double(gather(a_grid.(hh_type)));
+        a2_g    = a_g(sum(n_a1)+1:end);
         apFn    = simoptions.aprimeFn.(hh_type);
         fn_args = getAnonymousFnInputNames(apFn);
         apParamNames = fn_args(3:end); % after (ic, theta_c)
@@ -49,35 +47,27 @@ for r_idx = 1:N_reg
 
         II_base = repmat((1:(N_a * N_z))', 2, 1);
 
-        if ~use_gpu
-            % Precompute static CPU grids once across all J-1 cohorts
-            if which_d == 1
-                d_sub = d_g(1:n_d_vec(1));
-            else
-                d_sub = d_g(sum(n_d_vec(1:which_d-1))+1 : sum(n_d_vec(1:which_d)));
-            end
-            a2_col      = a2_g(:);
-            a2_vals     = repelem(a2_col, N_a1, 1);       % [N_a x 1]
-            a2_griddiff = a2_col(2:end) - a2_col(1:end-1);
+        % Precompute static CPU grids once across all J-1 cohorts (unified across GPU, CPU, and Octave)
+        if which_d == 1
+            d_sub = d_g(1:n_d_vec(1));
+        else
+            d_sub = d_g(sum(n_d_vec(1:which_d-1))+1 : sum(n_d_vec(1:which_d)));
         end
+        a2_col      = a2_g(:);
+        a2_vals     = repelem(a2_col, N_a1, 1);       % [N_a x 1]
+        a2_griddiff = a2_col(2:end) - a2_col(1:end-1);
 
         for jj = 1:(J - 1)
-            apParamsVec = CreateVectorFromParams(Params_reg, apParamNames, jj);
-            if use_gpu
-                [apIdx, apProb] = CreateaprimePolicyExperienceAsset( ...
-                    Pol(:,:,:,jj), apFn, which_d, n_d_vec, n_a1, n_a2, N_z, d_g, a2_g, apParamsVec);
-            else
-                [apIdx, apProb] = local_cpu_expasset_policy( ...
-                    Pol(:,:,:,jj), apFn, which_d, N_a, n_a2, N_z, d_sub, a2_col, a2_vals, a2_griddiff, apParamsVec);
-            end
+            apParamsVec = double(gather(CreateVectorFromParams(Params_reg, apParamNames, jj)));
+            [apIdx, apProb] = local_cpu_expasset_policy( ...
+                Pol(:,:,:,jj), apFn, which_d, N_a, n_a2, N_z, d_sub, a2_col, a2_vals, a2_griddiff, apParamsVec);
 
-            a1p = shiftdim(Pol(l_d+1,:,:,jj), 1) + n_a_vec(1) * (shiftdim(Pol(l_d+2,:,:,jj), 1) - 1);
-            idx_lo = gather(a1p + N_a1 * (apIdx - 1) + to_dev(z_offset));
+            a1p    = shiftdim(Pol(l_d+1,:,:,jj), 1) + n_a_vec(1) * (shiftdim(Pol(l_d+2,:,:,jj), 1) - 1);
+            idx_lo = a1p + N_a1 * (apIdx - 1) + z_offset;
             idx_hi = idx_lo + N_a1;
-            p_lo   = double(gather(apProb));
 
             rows = [idx_lo(:); idx_hi(:)];
-            vals = [p_lo(:); 1.0 - p_lo(:)];
+            vals = [apProb(:); 1.0 - apProb(:)];
             GammaT{jj} = sparse(rows, II_base, vals, N_a * N_z, N_a * N_z);
         end
     else
@@ -85,8 +75,8 @@ for r_idx = 1:N_reg
         II_base = (1:(N_a * N_z))';
         JJ_ones = ones(N_a * N_z, 1);
         for jj = 1:(J - 1)
-            ap = shiftdim(Pol(l_d+1,:,:,jj), 1) + n_a_vec(1) * (shiftdim(Pol(l_d+2,:,:,jj), 1) - 1);
-            rows = double(gather(ap + to_dev(z_offset)));
+            ap   = shiftdim(Pol(l_d+1,:,:,jj), 1) + n_a_vec(1) * (shiftdim(Pol(l_d+2,:,:,jj), 1) - 1);
+            rows = ap + z_offset;
             GammaT{jj} = sparse(rows(:), II_base, JJ_ones, N_a * N_z, N_a * N_z);
         end
     end
