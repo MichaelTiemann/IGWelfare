@@ -64,7 +64,7 @@ Evaluating the model simultaneously through a **Long-Horizon Sovereign Turnaroun
 
 ## T4. Mathematical Specification of the Four State-Contingent Operators
 
-### T4.1 State-Contingent Extended Whānau Care ($`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{net}}`$): Comonotonic Sandwich-Generation Reversal & Trust-Gated Mentoring
+### T4.1 State-Contingent Extended Whānau Care (`K_whanau_net`): Comonotonic Sandwich-Generation Reversal & Trust-Gated Mentoring
 
 In a scalar parameterization, extended *whānau* support (grandmothers, *kuia*, aunties, and *kaumātua* aged 55–72) is represented as a static regional constant $`K_{\mathrm{whanau,base},k} \in \lbrack 0.42, 0.38, 0.32, 0.28 \rbrack`$ (Rural, Small, Large, Auckland). Under that deterministic scalar view, raising the New Zealand Superannuation eligibility age from 65 to 67 or 70 simply trims the regional constant by 36.2% to `[0.27, 0.24, 0.20, 0.18]` as elders are forced back into market labor.
 
@@ -107,7 +107,7 @@ Notice the mathematical consequence of evaluating this **comonotonically coupled
 
 ---
 
-### T4.2 Price-Manifold Conditioned Public Wraparound ($`G_{\mathrm{ece}}^{\mathrm{eff}}`$): The Kaiako Housing-Affordability Supply Deflator
+### T4.2 Price-Manifold Conditioned Public Wraparound (`G_ece_eff`): The Kaiako Housing-Affordability Supply Deflator
 
 In public administration, scaling nominal early-childhood expenditure `G_ece_stage1` and adolescent wraparound `G_ece_stage2` encounters a severe spatial labor-supply friction: when metropolitan house prices `Q_k` (`Params.Q_reg`) in Auckland (3.10) and Large regional cities (2.05) are inflated by speculative land hoarding, qualified early-childhood *Kaiako*, Montessori guides, and speech-language therapists are priced out of the high-deprivation suburbs where disadvantaged children live.
 
@@ -121,7 +121,7 @@ This functional conditioning generates an endogenous **Cross-Cohort Dynamic Comp
 
 ---
 
-### T4.3 Sub-Manifold Conditioned Housing User Costs ($`p_H`$): The 61-Point Asset-Grid LVR Hurdle & Comonotonic Eviction Tail
+### T4.3 Sub-Manifold Conditioned Housing User Costs (`p_H`): The 61-Point Asset-Grid LVR Hurdle & Comonotonic Eviction Tail
 
 Adapted from Kiyotaki, Michaelides, and Nikolov (2024), the baseline regional ownership benchmark $`\xi_{\mathrm{reg},k} = \min\lbrace 1, \frac{1}{\bar{\chi}}(rr_k / rh_k)\rbrace`$ is a single regional scalar per region *k* (where $`rr_k`$ and $`rh_k`$ denote floored rental and owner user costs at annualized gross return $`R_{\mathrm{ann}} = (1 + r)^{1/\Delta t}`$). If applied uniformly across all households in region *k*, an asset-poor family at `a = 0` and a wealthy household at `a = 15` face the exact same blended housing price $`p_H`$.
 
@@ -149,7 +149,7 @@ Projecting working-age $`p_H`$ onto the `(a, h, z)` sub-manifold expands housing
 
 ---
 
-### T4.4 Skill-Manifold Conditioned Survival and Late-Life Labor Disutility ($`sj_{\text{eff}}`$): Capturing Actuarial Regressivity
+### T4.4 Skill-Manifold Conditioned Survival and Late-Life Labor Disutility (`sj_eff`): Capturing Actuarial Regressivity
 
 Finally, to capture the MPP's warning regarding **differential mortality and physical wear-and-tear**, we condition late-life labor disutility and mortality hazard on the household's 7-point adult human-capital / occupational sub-manifold `h` in `[0.45, 0.65, 0.85, 1.00, 1.20, 1.45, 1.80]`:
 
@@ -270,6 +270,8 @@ Why does a thick-number clearinghouse produce a dramatically wider, higher-trust
 ### T6.3 The 1972-to-2026 Backlog Bifurcation: Why Scalar Compromise Worked in 1972, Why Cash-Basis Mirages Spiral Today, and Epistemic Stress-Testing (`Run_ThickVsThin_Auction_Demo.m`)
 
 A natural skepticism confronts any institutional reform claiming near-universal clearing (`15/15` contracts) where status-quo bargaining deadlocks: *Why did conventional Westminster budget negotiation work reasonably well two generations ago, and how do we know our "thick" clearinghouse is not merely assuming overly optimistic synergies?*
+
+In game-theoretic terms, tracing the `1972 -> 2026` backlog homotopy (`Table_Doc2T_BacklogHomotopy_Dunedin_22.csv`) explains why status-quo `SS0` is trapped in a Pareto-inferior non-cooperative Nash (1950a) equilibrium (`-16.21% CE`) and why axiomatic Nash Bargaining (Nash, 1950b)—which achieved **`82.4%–85.9%` viable scalar closure** on `1972`'s locally convex interior (`1/16x` backlog)—collapses to **`0.0%` by `2026`** (`1.0x` backlog) across four structural rocks: (i) non-convex Topkis complementarity cliffs ($`\varphi_2 = -0.95`$, `NZD 3.8B` unmentored grant waste) that steer scalar midpoints into the **`88.0%–96.4%` cash-`OBEGAL` "Fool's Gold" mirage**, (ii) Myerson–Satterthwaite (1983) threshold shading (**`+NZD 1.06B–1.53B`** under split-the-slack rules), (iii) Nash (1953) variable-threat sabotage of public capacity, and (iv) pairwise *Nash-in-Nash* (Horn & Wolinsky, 1988) last-mover holdouts across the $`2^5 = 32`$ coalition lattice. Replacing thin scalar compromises with the **Vickrey-Nearest-Core Pivot Rule** (Ausubel & Milgrom, 2002; Milgrom & Wilson, 2020; Proposition `[2B-Prop-Core1]` in [Document 2B, Section 7.7](Document%202B.md), formal referee table in [Document 2C, Section 9.3](Document%202C.md), and deliberative architecture in [Document 1F, Part I](Document%201F.md)) drives optimal shading to **`0.000 BNZD` ($`\delta_r^{\star} = 0`$)** with **`0/30` blocking sub-coalitions**.
 
 To answer both questions rigorously, `Compute_ThickVsThin_Auction_ABM.m` and `Plot_ThickVsThin_Assembly_Auction.m` (interactive web companion: [`docs/igwelfare_clearinghouse_explorer.html`](docs/igwelfare_clearinghouse_explorer.html)) evaluate $`N = 4,000`$ heterogeneous Five-Assembly negotiations across a continuous **Structural Backlog Homotopy** $`\psi_{\mathrm{backlog}} \in \lbrack 1/16, 1.0 \rbrack`$—spanning the **1972 Dunedin Study Baseline** (`1/16x` backlog: full employment, ~3x house-price-to-income ratios, newly commissioned water/hydro assets, and low Crown debt) through **~1982 (`1/8x`)**, **~1995 (`1/4x`)**, **~2010 (`1/2x`)**, and the **2026 `LTFM` Status Quo (`1.0x`)**—while subjecting the Thick Clearinghouse to **30% (`CBAx` default $`\alpha_{\mathrm{attr}} = 0.30`$) and 50% simultaneous synergy haircuts** on both $`\mathbf{H}_{AB}`$ and cross-lane cost relief:
 
