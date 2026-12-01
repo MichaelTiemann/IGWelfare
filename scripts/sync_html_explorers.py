@@ -600,14 +600,14 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
 
     new_surf_block = """      const clRamp = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
       const dDebt = debtShock[t] - DEBT_B0[t];
-      const u27Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 27)));
-      const u28Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 28)));
-      // Deduplicate: C28 already books the statutory PAYE cut in RAll.dTauL, and C27+C28 already book 78% of SS2 harvest in dirOlgB
-      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u28Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
+      const u77Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 77)));
+      const u78Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 78)));
+      // Deduplicate: C78 already books the statutory PAYE cut in RAll.dTauL, and C77+C78 already book 78% of SS2 harvest in dirOlgB
+      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u78Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
       const taxShk = TAX_B0[t] + RAll.dTauL * (1.0 - 0.72 * clRamp) + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
       const dCeSurf = evalDoc3Surf(debtShock[t], taxShk) - CE_SURF_B0[t];
       const rawMacroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]);
-      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u27Pos + 0.5 * u28Pos)) : 1.0;
+      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u77Pos + 0.5 * u78Pos)) : 1.0;
       const macroSurfB = rawMacroSurfB * harvestDedup * profScale;"""
 
     if old_surf_block in html:
@@ -906,8 +906,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
-    for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory("):
-        assert req in pm_txt, f"Policy Mirage 7-lens horizon hook '{req}' missing" 
+    for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory(", "Ka Ora, Ka Ako", "kpiMigMain", 'code: "C78"'):
+        assert req in pm_txt, f"Policy Mirage atomic/horizon hook '{req}' missing" 
 
 
 def main() -> None:

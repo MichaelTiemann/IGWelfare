@@ -173,8 +173,8 @@
 
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 11px;
     margin-bottom: 14px;
   }
   @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -307,7 +307,7 @@
 <header>
   <div class="hdr-top">
     <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>
-    <p>Interactive Convention-2 Policy Algebra (<code>C01</code>–<code>C18</code> Shocks &amp; <code>C21</code>–<code>C28</code> <code>SS1</code>/<code>SS2</code> Pillars) across 4 Portfolio Lanes and 7 Public-Finance &amp; ACC Actuarial Accounting Lenses, contrasting 2024–2026 short-term fiscal mirages (<code>u_i</code> shock direction) against symmetric Topkis supermodular investments (<code>+u_i</code> reform direction).</p>
+    <p>Interactive Atomic Policy Algebra (<code>C01</code>–<code>C11</code> Announced Manifesto, <code>C21</code>–<code>C31</code> Unannounced/Urgency Shocks, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) across 4 Portfolio Lanes, 7 Accounting Lenses, and live <code>LTFM</code> Skilled Net Migration.</p>
   </div>
   <div class="nav-tabs">
     <button type="button" class="nav-tab active" data-tab="workbenchPane">1. Interactive Policy &amp; Wedge Explorer</button>
@@ -329,26 +329,29 @@
       <div class="card">
         <h2>
           <span>1. Policy Bundle Presets &amp; Signed Set Expression</span>
-          <span class="badge badge-plum" id="setCardBadge">16 Active</span>
+          <span class="badge badge-plum" id="setCardBadge">21 Active</span>
         </h2>
         <div class="btn-row">
-          <button type="button" class="preset-set-btn neg-btn active" data-expr="full16" title="2024–2026 Coalition 16-Commitment Vector">2024 Full 16 Shocks</button>
-          <button type="button" class="preset-set-btn neg-btn" data-expr="cuts12" title="12 Public Retrenchments (+NZ$7.69B 4-Yr OBEGALx Mirage vs -NZ$186.8B GE)">12 Public Cuts</button>
-          <button type="button" class="preset-set-btn neg-btn" data-expr="debtfirst" title="Document 3 Trajectory 3: Cut ECE/Kaiako & Raise NZ Super to Age 70 (-36.2% Kuia Care Loss)">Solve-Debt-First (Super 70)</button>
-          <button type="button" class="preset-set-btn" data-expr="ss0" title="Reset to Clean 2023 SS0 LTFM Baseline (All Shocks & Reforms Off)">SS0 Baseline (Clear)</button>
-          <button type="button" class="preset-set-btn pos-btn" data-expr="ss1" title="Pure SS1 Foundation on Clean 2023 Base (+C21..C26: ECE, Tuakana, Land/Estate, Youth Grant, Geo Bridge, z_h Firms)">★ SS1 (Clean Base)</button>
-          <button type="button" class="preset-set-btn pos-btn" data-expr="ss2" title="Pure SS1→SS2 Compact on Clean 2023 Base (+C21..C28: Adds 50/50 Debt-Sinking, 18.25% PAYE & Super Age 64)">★ SS2 (Clean Base)</button>
-          <button type="button" class="preset-set-btn pos-btn" data-expr="hole_ss1" title="Digging Out of the 2024 Hole: Enacts SS1 (+C21..C26) atop the 2024 Full-16 Shocks — toggle shocks Off/+Reform to see breakeven accelerate!">⛏ SS1 on 2024 Hole</button>
-          <button type="button" class="preset-set-btn pos-btn" data-expr="hole_ss2" title="Digging Out of the 2024 Hole: Enacts Full SS1→SS2 (+C21..C28) atop the 2024 Full-16 Shocks">⛏ SS2 on 2024 Hole</button>
-          <button type="button" class="preset-set-btn pos-btn" data-expr="+c21, +c22" title="Inspect Cunha–Heckman Wedge 1 (+C21 First-2000-Days ECE × +C22 Tuakana Mentoring) in View B!">Wedge 1: +C21×C22</button>
+          <button type="button" class="preset-set-btn neg-btn active" data-expr="coalition_2026" title="Complete 2024–2026 Coalition Vector (Announced C01..C11 + Unannounced C21..C29 incl. School Lunches & KO Freeze + C51 NDC)">2026 Coalition (All)</button>
+          <button type="button" class="preset-set-btn neg-btn" data-expr="announced" title="Campaign Manifesto Commitments Only (C01..C11)">Announced (C01–11)</button>
+          <button type="button" class="preset-set-btn neg-btn" data-expr="unannounced" title="Unannounced Mid-Term Urgency & Operational Shocks Only (C21..C29: Callaghan, Marsden, iReX, Hospitals, Pay Equity, School Lunches, KO, KiwiSaver, Civic)">Unannounced (C21–29)</button>
+          <button type="button" class="preset-set-btn neg-btn" data-expr="-c21, -c22" title="Dual Science Pipeline Kill: Callaghan Commercialization (C21) + Marsden/Endeavour Discovery (C22)">Callaghan+Marsden</button>
+          <button type="button" class="preset-set-btn neg-btn" data-expr="-c26" title="Ka Ora, Ka Ako $3 Multinational School Lunch Outsourcing & Local Food Hub Cut Alone">Lunch Cut (C26)</button>
+          <button type="button" class="preset-set-btn" data-expr="ss0" title="Reset to Clean 2023 SS0 LTFM Baseline (All Shocks & Reforms Off)">SS0 (2023 Base)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="road_not_taken" title="Inverted 2026 Baseline ('What Could Have Been'): Flips all 2024–2026 shocks to symmetric positive investments">★ Road Not Taken</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="ss1" title="Pure SS1 Foundation on Clean 2023 Base (+C71..C76)">★ SS1 (2023 Base)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="ss2" title="Pure SS1→SS2 Compact on Clean 2023 Base (+C71..C78)">★ SS2 (2023 Base)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="hole_2026_ss1" title="SS1 (+C71..C76) Enacted Atop Full 2026 Coalition Hole">⛏ SS1 on 2026 Hole</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="hole_2026_ss2" title="Full SS1→SS2 (+C71..C78) Enacted Atop Full 2026 Coalition Hole">⛏ SS2 on 2026 Hole</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="inverted_ss1" title="SS1 (+C71..C76) Enacted Atop Inverted 2026 Counterfactual">★ SS1 + Inverted 2026</button>
         </div>
         <div class="expr-row">
-          <input type="text" id="setExprInput" value="c01..c16" placeholder="e.g. ss2  or  hole_ss2  or  +c21, +c22  or  c01..c16, +c21..c28">
+          <input type="text" id="setExprInput" value="coalition_2026" placeholder="e.g. announced  or  unannounced  or  -c26  or  ss2  or  +c71, +c72">
           <button type="button" id="btnApplyExpr" style="background:#134e5e;color:#fff;border-color:#134e5e;">Apply Set</button>
           <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;">
-          Set grammar: bare/<code>-c08</code> = 2024 Shock; <code>+c08</code> = Symmetric Positive Investment; duplicates auto-collapse into canonical set <code>S</code>.
+          Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code>.
         </div>
       </div>
 
@@ -435,6 +438,11 @@
         <div class="kpi-main" id="kpiWedgeMain">-NZ$69.06B (+30.6%)</div>
         <div class="kpi-sub" id="kpiWedgeSub">2065 Net Debt: 271.4% GDP (vs 200.0% Base)</div>
       </div>
+      <div class="kpi-box" id="kpiBox5">
+        <div class="kpi-title">Net Migration vs. LTFM Baseline</div>
+        <div class="kpi-main" id="kpiMigMain">-120.8% vs LTFM</div>
+        <div class="kpi-sub" id="kpiMigSub">Skilled Flow: -36.8k/yr (Base 30.5k/yr)</div>
+      </div>
     </div>
 
     <!-- MAIN 2-COLUMN WORKBENCH: LEFT = 18 COMMITMENTS BY LANE, RIGHT = CANVAS + TABLE -->
@@ -443,7 +451,7 @@
       <!-- Left Sidebar: 4 Portfolio Lanes x Tri-State Toggles -->
       <div class="card">
         <h2>
-          <span>Institutional Commitments by Portfolio Lane (<code>C01</code>–<code>C18</code> Shocks &amp; <code>C21</code>–<code>C28</code> <code>SS1</code>/<code>SS2</code> Pillars)</span>
+          <span>Atomic Commitments by Lane (<code>C01–11</code>, <code>C21–31</code>, <code>C41</code>, <code>C51</code> &amp; <code>C71–78</code>)</span>
           <span style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
         </h2>
         <div id="lanesSidebarContainer"></div>
@@ -506,7 +514,7 @@
         Daily fiscal debate in Aotearoa New Zealand scores policy packages almost exclusively inside a 4-year operating cash window (<code>OBEGALx</code> in <code>BEFU</code>/<code>PREFU</code>), whereas demographic, health, infrastructure, and human-capital dynamics unfold across a 40-to-60-year generational horizon (the New Zealand Treasury's <em>He Tirohanga Mokopuna</em> Long-Term Fiscal Model, <code>LTFM</code>, spanning 2023–2065).
       </p>
       <p>
-        This explorer evaluates any combination of 18 ongoing institutional commitments (<code>C01</code>–<code>C18</code> Shocks &amp; <code>C21</code>–<code>C28</code> <code>SS1</code>/<code>SS2</code> Pillars) simultaneously as:
+        This explorer evaluates any combination of 18 ongoing institutional commitments (<code>C01</code>–<code>C11</code> Announced, <code>C21</code>–<code>C31</code> Unannounced, <code>C41</code> Behavioral, <code>C51</code> NDC &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) simultaneously as:
       </p>
       <ul>
         <li><strong>Short-Term Fiscal Mirages vs. Trim-Tab Seeds:</strong> How retrenching early-years, clinical, R&amp;D, civic, or Smokefree commitments books small positive 4-year cash reliefs (+NZ$7.69B across the 12 public cuts) at the cost of compounding multi-decade welfare and solvency sinkholes (-NZ$186.77B in general equilibrium)—and conversely, how modest upfront 4-year seed outlays unlock supermodular long-run dividends when flipped to <code>+Reform</code>.</li>
@@ -798,86 +806,111 @@ const IGW_ENGINE = (function() {
   //   - When user selects "Shock", q_act = +1 -> u_i = refDir (reproduces 2024-26 shock!).
   //   - When user selects "+Reform", q_act = -1 -> u_i = -refDir (reproduces symmetric positive investment!).
   const RAW_CATALOG = [
-    { codeNum: 1,  code: "C01", lane: 2, cat: 2, claimed: 2.90, mirageSign: -1.00, tau: 5.5,  refDir: -1, posOnly: false,
-      shockLbl: "Landlord Interest Deductibility",    reformLbl: "Owner-Occupier Neutrality & LVR Cool",
+    // --- BLOCK A: C01..C20 ANNOUNCED CAMPAIGN / MANIFESTO COMMITMENTS ---
+    { codeNum: 1,  code: "C01", grp: "Announced", lane: 2, cat: 2, claimed: 2.90, mirageSign: -1.00, tau: 5.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.005, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Landlord Interest Deductibility",       reformLbl: "Owner-Occupier Neutrality & LVR Cool",
       aliases: ["c01", "landlord", "deductibility"] },
-    { codeNum: 2,  code: "C02", lane: 3, cat: 1, claimed: 0.65, mirageSign: +1.00, tau: 7.5,  refDir: -1, posOnly: false,
-      shockLbl: "Callaghan & Science Wind-Down",      reformLbl: "Expand CRI, Marsden & Deep-Tech R&D",
-      aliases: ["c02", "callaghan", "science", "marsden"] },
-    { codeNum: 3,  code: "C03", lane: 3, cat: 1, claimed: 1.50, mirageSign: +1.00, tau: 4.5,  refDir: -1, posOnly: false,
-      shockLbl: "Core Public Service Redundancies",   reformLbl: "Stabilize Analytical & Regional Delivery",
-      aliases: ["c03", "pubsec", "layoffs"] },
-    { codeNum: 4,  code: "C04", lane: 3, cat: 1, claimed: 0.80, mirageSign: +0.35, tau: 5.5,  refDir: -1, posOnly: false,
-      shockLbl: "iReX Rail-Ferry Cancellation",       reformLbl: "Upgrade Rail-Enabled Cook Strait Ferries",
-      aliases: ["c04", "irex", "ferry"] },
-    { codeNum: 5,  code: "C05", lane: 1, cat: 1, claimed: 0.55, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false,
-      shockLbl: "Dunedin Hospital & Clinical Deferral",reformLbl: "Deliver Teaching Hospitals & Staffing",
-      aliases: ["c05", "dunedin", "hospital"] },
-    { codeNum: 6,  code: "C06", lane: 1, cat: 1, claimed: 1.40, mirageSign: +1.00, tau: 10.0, refDir: -1, posOnly: false,
-      shockLbl: "Pay Equity Repeal & ECE Squeeze",    reformLbl: "Restore Pay Equity & Baseline ECE",
-      aliases: ["c06", "payequity"] },
-    { codeNum: 7,  code: "C07", lane: 1, cat: 1, claimed: 0.85, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false,
-      shockLbl: "Tertiary Fees-Free Repeal",          reformLbl: "Restore First-Year Fees-Free & Trades",
-      aliases: ["c07", "tertiary", "feesfree"] },
-    { codeNum: 8,  code: "C08", lane: 1, cat: 1, claimed: 0.30, mirageSign: +1.00, tau: 8.0,  refDir: -1, posOnly: false,
-      shockLbl: "Tobacco Freeze & Smokefree Repeal",  reformLbl: "Advance Smokefree Endgame & Longevity",
-      aliases: ["c08", "tobacco", "smokefree", "s10"] },
-    { codeNum: 9,  code: "C09", lane: 4, cat: 2, claimed: 14.70, mirageSign: -1.00, tau: 3.5, refDir: +1, posOnly: false,
-      shockLbl: "Working-Age Tax Threshold Relief",   reformLbl: "Revenue-Paired Progressive Tax Base",
-      aliases: ["c09", "taxcut", "brackets"] },
-    { codeNum: 10, code: "C10", lane: 3, cat: 3, claimed: 4.40, mirageSign: +0.08, tau: 6.0,  refDir: +1, posOnly: false,
-      shockLbl: "Active Investor Plus Visa Inflow",   reformLbl: "Screen Passive Luxury-Land Inflows",
-      aliases: ["c10", "aip", "visa"] },
-    { codeNum: 11, code: "C11", lane: 3, cat: 3, claimed: 1.70, mirageSign: -1.00, tau: 4.5,  refDir: +1, posOnly: false,
-      shockLbl: "20% Immediate Asset Expensing",      reformLbl: "Targeted R&D / Broad Depreciation Base",
-      aliases: ["c11", "expensing", "investboost"] },
-    { codeNum: 12, code: "C12", lane: 1, cat: 1, claimed: 0.75, mirageSign: +1.00, tau: 9.0,  refDir: -1, posOnly: false,
-      shockLbl: "Educator Real Pay Compression",      reformLbl: "Maintain Kaiako & Teacher Parity > CPI",
-      aliases: ["c12", "teacher", "kaiako"] },
-    { codeNum: 13, code: "C13", lane: 2, cat: 1, claimed: 2.60, mirageSign: +1.00, tau: 10.5, refDir: -1, posOnly: false,
-      shockLbl: "KiwiSaver Match Cut & 30% Social IRR",reformLbl: "Full KiwiSaver Match & 25% Social IRR",
-      aliases: ["c13", "kiwisaver"] },
-    { codeNum: 14, code: "C14", lane: 2, cat: 1, claimed: 1.20, mirageSign: +0.80, tau: 7.0,  refDir: -1, posOnly: false,
-      shockLbl: "Three Waters Devolution & Rates Cap",reformLbl: "Ring-Fenced National Water Balance Sheet",
-      aliases: ["c14", "water", "3waters"] },
-    { codeNum: 15, code: "C15", lane: 2, cat: 1, claimed: 0.35, mirageSign: +1.00, tau: 8.5,  refDir: -1, posOnly: false,
-      shockLbl: "Grassroots Arts, Sport & Civic Cuts",reformLbl: "Doc 1E Joiner Passport & Creative Clubs",
-      aliases: ["c15", "civic", "arts", "wcc", "doc1e"] },
-    { codeNum: 16, code: "C16", lane: 3, cat: 1, claimed: 0.95, mirageSign: +0.45, tau: 5.5,  refDir: -1, posOnly: false,
-      shockLbl: "Paris NDC Shortfall & Clean-Car Repeal", reformLbl: "CERF Electrification & Clean-Green Lift",
-      aliases: ["c16", "ndc", "ev", "cerf"] },
-    { codeNum: 17, code: "C17", lane: 2, cat: 1, claimed: 3.20, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false,
-      shockLbl: "Distressed Network/Grid Privatization",  reformLbl: "Ostrom & Commercial-Board Grid Reform",
-      aliases: ["c17", "privatize", "grid"] },
-    { codeNum: 18, code: "C18", lane: 4, cat: 1, claimed: 8.00, mirageSign: -1.00, tau: 3.0,  refDir: +1, posOnly: false,
-      shockLbl: "Unfunded 3.0% GDP Defence Posture",      reformLbl: "Reduce Defence Drain / Clean-FX Offset",
-      aliases: ["c18", "defence", "defense"] },
-    // [Reserved: C19–C20 for NDC / Coalition Shock Sub-Splits]
-    // [Constructive SS1 & SS2 Generational Pillars: C21–C28; Reserved C29–C30 for SS1/SS2 Sub-Splits; C31–C39 for Climate/ETS/Ag]
-    { codeNum: 21, code: "C21", lane: 1, cat: 1, claimed: 5.20, mirageSign: +1.00, tau: 11.0, refDir: -1, posOnly: true,
+    { codeNum: 2,  code: "C02", grp: "Announced", lane: 3, cat: 1, claimed: 1.50, mirageSign: +1.00, tau: 4.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.010, metroEmig: 0.022, pairScale: 1.0,
+      shockLbl: "Core Public Service Redundancies",      reformLbl: "Stabilize Analytical & Regional Delivery",
+      aliases: ["c02", "pubsec", "layoffs"] },
+    { codeNum: 3,  code: "C03", grp: "Announced", lane: 1, cat: 1, claimed: 0.55, mirageSign: +1.00, tau: 10.5, refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.008, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "2yo ECE Repeal & FamilyBoost Friction", reformLbl: "Universal Age-2 ECE Fee Removal",
+      aliases: ["c03", "ece2yo", "familyboost"] },
+    { codeNum: 4,  code: "C04", grp: "Announced", lane: 1, cat: 1, claimed: 0.85, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.020, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "First-Year Fees-Free Repeal",           reformLbl: "Targeted Apprenticeship & STEM Entry",
+      aliases: ["c04", "tertiary", "feesfree"] },
+    { codeNum: 5,  code: "C05", grp: "Announced", lane: 1, cat: 1, claimed: 0.30, mirageSign: +1.00, tau: 8.0,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Tobacco Cut & Smokefree Repeal",        reformLbl: "Generational Smokefree Endgame",
+      aliases: ["c05", "tobacco", "smokefree"] },
+    { codeNum: 6,  code: "C06", grp: "Announced", lane: 4, cat: 2, claimed: 14.70, mirageSign: -1.00, tau: 3.5, refDir: +1, posOnly: false, isCore13: true,  skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Working-Age Tax Threshold Relief",      reformLbl: "Revenue-Paired Progressive Tax Base",
+      aliases: ["c06", "taxcut", "brackets"] },
+    { codeNum: 7,  code: "C07", grp: "Announced", lane: 3, cat: 3, claimed: 4.40, mirageSign: +0.08, tau: 6.0,  refDir: +1, posOnly: false, isCore13: true,  skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Active Investor Plus Visa Inflow",      reformLbl: "Productive Venture Visa Screen",
+      aliases: ["c07", "aip", "visa"] },
+    { codeNum: 8,  code: "C08", grp: "Announced", lane: 3, cat: 3, claimed: 1.70, mirageSign: -1.00, tau: 4.5,  refDir: +1, posOnly: false, isCore13: true,  skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "20% Immediate Asset Expensing",         reformLbl: "Targeted R&D & Clean-Plant Expensing",
+      aliases: ["c08", "expensing", "investboost"] },
+    { codeNum: 9,  code: "C09", grp: "Announced", lane: 1, cat: 1, claimed: 0.75, mirageSign: +1.00, tau: 9.0,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.025, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Teacher & Kaiako Pay Compression",      reformLbl: "Trans-Tasman Educator Pay Parity",
+      aliases: ["c09", "teacher", "kaiako"] },
+    { codeNum: 10, code: "C10", grp: "Announced", lane: 2, cat: 1, claimed: 1.20, mirageSign: +0.80, tau: 7.0,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.018, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Three Waters Repeal & Rates Cap",       reformLbl: "Ring-Fenced National Water Balance Sheet",
+      aliases: ["c10", "water", "3waters"] },
+    { codeNum: 11, code: "C11", grp: "Announced", lane: 3, cat: 1, claimed: 0.45, mirageSign: +0.45, tau: 5.0,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Clean Car EV Feebate Repeal",           reformLbl: "Distributed EV & Clean Exergy Feebate",
+      aliases: ["c11", "ev", "cleancar"] },
+
+    // --- BLOCK B: C21..C40 UNANNOUNCED, URGENCY & OPERATIONAL SHOCKS ---
+    { codeNum: 21, code: "C21", grp: "Unannounced", lane: 3, cat: 1, claimed: 0.30, mirageSign: +1.00, tau: 5.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.035, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Callaghan Innovation Abolition",        reformLbl: "Translational Deep-Tech Commercialization",
+      aliases: ["c21", "callaghan"] },
+    { codeNum: 22, code: "C22", grp: "Unannounced", lane: 3, cat: 1, claimed: 0.35, mirageSign: +1.00, tau: 9.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.050, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Marsden & Endeavour Science Cuts",      reformLbl: "Frontier Marsden + CRI Lab Buildout",
+      aliases: ["c22", "marsden", "endeavour", "science"] },
+    { codeNum: 23, code: "C23", grp: "Unannounced", lane: 3, cat: 1, claimed: 0.80, mirageSign: +0.35, tau: 5.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.045, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "iReX Ferry & Port Civil Cancellation",  reformLbl: "Rail-Enabled Cook Strait Corridor",
+      aliases: ["c23", "irex", "ferry", "ports"] },
+    { codeNum: 24, code: "C24", grp: "Unannounced", lane: 1, cat: 1, claimed: 0.55, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.055, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Dunedin Hospital & Clinical Freeze",    reformLbl: "Full Acute Clinical & Hospital Build",
+      aliases: ["c24", "dunedin", "hospital"] },
+    { codeNum: 25, code: "C25", grp: "Unannounced", lane: 1, cat: 1, claimed: 0.85, mirageSign: +1.00, tau: 9.5,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.025, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Urgent Repeal of 33 Pay Equity Claims", reformLbl: "Care Pay Equity & OT Prevention",
+      aliases: ["c25", "payequity"] },
+    { codeNum: 26, code: "C26", grp: "Unannounced", lane: 1, cat: 1, claimed: 0.52, mirageSign: +0.86, tau: 8.5,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.002, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Ka Ora, Ka Ako $3 Lunch Outsourcing",   reformLbl: "Universal Hot School Meals & Local Kai",
+      aliases: ["c26", "lunches", "schoollunch", "koka", "compass"] },
+    { codeNum: 27, code: "C27", grp: "Unannounced", lane: 2, cat: 1, claimed: 1.30, mirageSign: +1.00, tau: 9.0,  refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.030, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Kainga Ora Housing Freeze & Trades Bust",reformLbl: "Counter-Cyclical Public Housing Pipeline",
+      aliases: ["c27", "kaingaora", "socialhousing", "ara"] },
+    { codeNum: 28, code: "C28", grp: "Unannounced", lane: 2, cat: 1, claimed: 1.30, mirageSign: +1.00, tau: 11.5, refDir: -1, posOnly: false, isCore13: true,  skillEmig: 0.008, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "KiwiSaver Govt Match Halving",          reformLbl: "Matched Youth & Low-Income KiwiSaver",
+      aliases: ["c28", "kiwisaver"] },
+    { codeNum: 29, code: "C29", grp: "Unannounced", lane: 2, cat: 1, claimed: 0.35, mirageSign: +1.00, tau: 8.5,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.005, metroEmig: 0.018, pairScale: 1.0,
+      shockLbl: "Grassroots Arts, Sport & Civic Cuts",   reformLbl: "Doc 1E Joiner Passport & Creative Hubs",
+      aliases: ["c29", "civic", "arts", "wcc", "doc1e"] },
+    { codeNum: 30, code: "C30", grp: "Unannounced", lane: 2, cat: 1, claimed: 3.20, mirageSign: +1.00, tau: 6.5,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.010, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Distressed Network/Grid Privatization", reformLbl: "Ostrom Public Grid Turnaround",
+      aliases: ["c30", "privatize", "grid", "caruna"] },
+    { codeNum: 31, code: "C31", grp: "Unannounced", lane: 4, cat: 1, claimed: 8.00, mirageSign: -1.00, tau: 3.0,  refDir: +1, posOnly: false, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Unfunded 3.0% GDP Defence Posture",     reformLbl: "Onshore Dual-Use Civil/Maritime Resilience",
+      aliases: ["c31", "defence", "defense", "nato"] },
+
+    // --- BLOCK C: C41..C50 BEHAVIORAL & HYPERBOLICALLY DISCOUNTED POLICY WEDGES ---
+    { codeNum: 41, code: "C41", grp: "Behavioral", lane: 2, cat: 1, claimed: 0.90, mirageSign: +1.00, tau: 11.0, refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.012, metroEmig: 0.000, pairScale: 1.0,
+      shockLbl: "Hyperbolic Asset-Sweating & Ordeal Trap",reformLbl: "Statutory Asset Renewal & Auto-Enrollment",
+      aliases: ["c41", "hyperbolic", "ordeal", "maintenance"] },
+
+    // --- BLOCK D: C51..C70 CLIMATE, BIOPHYSICAL EXERGY & PARIS NDC ---
+    { codeNum: 51, code: "C51", grp: "Climate", lane: 3, cat: 1, claimed: 0.50, mirageSign: +0.45, tau: 6.0,  refDir: -1, posOnly: false, isCore13: false, skillEmig: 0.005, metroEmig: 0.000, pairScale: 0.5,
+      shockLbl: "Paris NDC Shortfall & Offshore Liability", reformLbl: "CERF Electrification & Domestic Sink",
+      aliases: ["c51", "ndc", "paris", "cerf"] },
+
+    // --- BLOCK E: C71..C90 CONSTRUCTIVE SS1 & SS2 PILLARS (+50 from legacy C21..C28) ---
+    { codeNum: 71, code: "C71", grp: "SS1", lane: 1, cat: 1, claimed: 5.20, mirageSign: +1.00, tau: 11.0, refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Baseline ECE Only (22% Corner Trap)",    reformLbl: "[SS1 L1] First-2000-Days Universal ECE & Farm-to-ECE",
-      aliases: ["c21", "ece2000", "farm2ece", "korowai"] },
-    { codeNum: 22, code: "C22", lane: 1, cat: 1, claimed: 3.20, mirageSign: +1.00, tau: 9.5,  refDir: -1, posOnly: true,
+      aliases: ["c71", "ece2000", "farm2ece", "korowai"] },
+    { codeNum: 72, code: "C72", grp: "SS1", lane: 1, cat: 1, claimed: 3.20, mirageSign: +1.00, tau: 9.5,  refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Unmentored Adol. Fade-Out (delta=0.22)", reformLbl: "[SS1 L1] Tuakana-Teina, Montessori & FYI Mentoring",
-      aliases: ["c22", "tuakana", "mentoring", "erdkinder", "fyi"] },
-    { codeNum: 23, code: "C23", lane: 2, cat: 1, claimed: 6.40, mirageSign: -0.58, tau: 8.0,  refDir: -1, posOnly: true,
+      aliases: ["c72", "tuakana", "mentoring", "erdkinder", "fyi"] },
+    { codeNum: 73, code: "C73", grp: "SS1", lane: 2, cat: 1, claimed: 6.40, mirageSign: -0.58, tau: 8.0,  refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Untaxed 1.6T Land Hoarding Skew",        reformLbl: "[SS1 L2] 1.5% Land & 25% Estate Tax Rebalance (Cool Q_k)",
-      aliases: ["c23", "landtax", "estatetax", "rebalance"] },
-    { codeNum: 24, code: "C24", lane: 2, cat: 1, claimed: 3.80, mirageSign: +0.85, tau: 10.0, refDir: -1, posOnly: true,
+      aliases: ["c73", "landtax", "estatetax", "rebalance"] },
+    { codeNum: 74, code: "C74", grp: "SS1", lane: 2, cat: 1, claimed: 3.80, mirageSign: +0.85, tau: 10.0, refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.025, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "No Age-20 Endowment (20% LVR Cliff)",    reformLbl: "[SS1 L2] Universal Age-20 Youth Capital Grant (E)",
-      aliases: ["c24", "youthgrant", "endowment"] },
-    { codeNum: 25, code: "C25", lane: 2, cat: 1, claimed: 2.20, mirageSign: +0.75, tau: 6.0,  refDir: -1, posOnly: true,
+      aliases: ["c74", "youthgrant", "endowment"] },
+    { codeNum: 75, code: "C75", grp: "SS1", lane: 2, cat: 1, claimed: 2.20, mirageSign: +0.75, tau: 6.0,  refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Unbuffered Regional Cost Squeeze",       reformLbl: "[SS1 L2] Income × Geography Bridge (85% Retired in SS2)",
-      aliases: ["c25", "geotransfer", "geobridge"] },
-    { codeNum: 26, code: "C26", lane: 3, cat: 1, claimed: 3.40, mirageSign: +0.35, tau: 9.5,  refDir: -1, posOnly: true,
+      aliases: ["c75", "geotransfer", "geobridge"] },
+    { codeNum: 76, code: "C76", grp: "SS1", lane: 3, cat: 1, claimed: 3.40, mirageSign: +0.35, tau: 9.5,  refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.020, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Passive Rent Skew (z_l > z_h)",          reformLbl: "[SS1 L3] Productive z_h Firm Shift & Food-Hub Procurement",
-      aliases: ["c26", "zhbuilders", "foodhubs", "growthnz"] },
-    { codeNum: 27, code: "C27", lane: 4, cat: 1, claimed: 4.00, mirageSign: -0.10, tau: 12.0, refDir: -1, posOnly: true,
+      aliases: ["c76", "zhbuilders", "foodhubs", "growthnz"] },
+    { codeNum: 77, code: "C77", grp: "SS2", lane: 4, cat: 1, claimed: 4.00, mirageSign: -0.10, tau: 12.0, refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "No Statutory 50/50 Sinking Fund",        reformLbl: "[SS2 L4] 2050 50/50 Debt-Sinking (-60 bps) & 1.65x Infra",
-      aliases: ["c27", "debtsink", "infra5050"] },
-    { codeNum: 28, code: "C28", lane: 4, cat: 1, claimed: 4.60, mirageSign: +0.15, tau: 13.5, refDir: -1, posOnly: true,
+      aliases: ["c77", "debtsink", "infra5050"] },
+    { codeNum: 78, code: "C78", grp: "SS2", lane: 4, cat: 1, claimed: 4.60, mirageSign: +0.15, tau: 13.5, refDir: -1, posOnly: true, isCore13: false, skillEmig: 0.000, metroEmig: 0.000, pairScale: 1.0,
       shockLbl: "Solve-Debt-First: Raise NZ Super to 70", reformLbl: "[SS2 L4] -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Care",
-      aliases: ["c28", "super64", "payecut", "kuia"] }
+      aliases: ["c78", "super64", "payecut", "kuia"] }
   ];
   const CODE_TO_POS = {};
   const CATALOG = RAW_CATALOG.map((item, pos) => {
@@ -890,10 +923,10 @@ const IGW_ENGINE = (function() {
   }
 
   const LANE_META = {
-    1: { id: 1, short: "Lane 1: Health, ECE & Edu",    full: "1. Children, Health & Education" },
-    2: { id: 2, short: "Lane 2: Housing, KS & Civic",  full: "2. Housing, KiwiSaver, Water & Civic" },
-    3: { id: 3, short: "Lane 3: Sci, Infra & NDC/EV",  full: "3. Science, Infra & Clean Exergy" },
-    4: { id: 4, short: "Lane 4: Tax & Defence Fiscal", full: "4. Working-Age Tax & Defence Base" }
+    1: { id: 1, short: "Lane 1: Health, ECE, Kai & Edu",  full: "1. Children, Lunches, Health & Education" },
+    2: { id: 2, short: "Lane 2: Housing, KO, KS & Civic", full: "2. Housing, Kainga Ora, Water & Civic" },
+    3: { id: 3, short: "Lane 3: Sci, Ferries & NDC/EV",   full: "3. Callaghan, Marsden, Infra & Climate" },
+    4: { id: 4, short: "Lane 4: Tax, Defence & Harvest",  full: "4. Working-Age Tax, Defence & Solvency" }
   };
 
   const SJ_BASE = [];
@@ -905,12 +938,9 @@ const IGW_ENGINE = (function() {
   function reformWtCheck(uV) { let s=0, r=0; for(let i=0;i<CATALOG.length;i++){ const q=uV[i]*CATALOG[i].refDir; if(q>0) s+=Math.abs(uV[i])*CATALOG[i].claimed; else if(q<0) r+=Math.abs(uV[i])*CATALOG[i].claimed; } return r > s; }
 
   function composePolicyBundle(uVecIn, isReanchor) {
-    const eff = uVecIn.map((u, i) => (CATALOG[i].codeNum <= 13 ? u * 0.5915 : u));
+    const eff = uVecIn.map((u, i) => (CATALOG[i].isCore13 ? u * 0.5915 : u));
     const eC = cn => uByCode(eff, cn);
 
-    // Strictly Commutative Accumulators (Zero "Last-Through-the-Door" Order Dependence):
-    // Multiplicative scalings accumulate in product variables; additive shifts accumulate in sum variables;
-    // domain bounds are applied once at closure.
     let debtAdd = 0.0, tauLAdd = 0.0, tauKAdd = 0.0, lamAdd = 0.0;
     let vAbrSkillAdd = 0.0, upsHAdd = 0.0, cohAdd = 0.0, rsprAdd = 0.0, ndcAdd = 0.0, epsEAdd = 0.0;
     let sjMult = 1.0, G1Mult = 1.0, G2Mult = 1.0, gbarMult = 1.0, ygMult = 1.0, mentMult = 1.0, alpIMult = 1.0;
@@ -921,6 +951,19 @@ const IGW_ENGINE = (function() {
     const zflMult = [1, 1, 1, 1], zfhMult = [1, 1, 1, 1], zhRegMult = [1, 1, 1, 1], vAbrRegAdd = [0, 0, 0, 0];
 
     if (!isReanchor) {
+      // Catalog-driven skilled & metro emigration elasticities (zero magic numbers):
+      const metroWt4 = [0.25, 0.45, 1.85, 1.15];
+      for (let i = 0; i < CATALOG.length; i++) {
+        const c = CATALOG[i];
+        if (c.codeNum < 70) {
+          vAbrSkillAdd -= eff[i] * c.skillEmig;
+          if (c.codeNum !== 29 && c.metroEmig > 0) {
+            for (let k = 0; k < 4; k++) vAbrRegAdd[k] -= eff[i] * c.metroEmig * metroWt4[k];
+          }
+        }
+      }
+
+      // Block A: Announced Manifesto (C01..C11)
       const u01 = eC(1);
       if (Math.abs(u01) > 0) {
         upsHAdd += u01 * 0.0035;
@@ -930,94 +973,134 @@ const IGW_ENGINE = (function() {
       }
       const u02 = eC(2);
       if (Math.abs(u02) > 0) {
-        const mh = [0.015, 0.025, 0.075, 0.068], ml = [0.020, 0.025, 0.035, 0.045];
-        for (let k = 0; k < 4; k++) {
-          zflMult[k] *= Math.max(0.50, 1.0 - u02 * ml[k]);
-          zfhMult[k] *= Math.max(0.50, 1.0 + u02 * mh[k]);
-        }
-        vAbrSkillAdd -= u02 * 0.085;
+        adolMult *= Math.max(0.40, 1.0 - u02 * 0.15);
+        const hz = [0.004, 0.008, 0.028, 0.015];
+        for (let k = 0; k < 4; k++) pubsecHaz[k] += (-u02) * hz[k];
       }
       const u03 = eC(3);
       if (Math.abs(u03) > 0) {
-        adolMult *= Math.max(0.40, 1.0 - u03 * 0.15);
-        const hz = [0.004, 0.008, 0.028, 0.015];
-        for (let k = 0; k < 4; k++) pubsecHaz[k] += (-u03) * hz[k];
+        G1Mult   *= Math.max(0.25, 1.0 + u03 * 0.220);
+        gbarMult *= Math.max(0.20, 1.0 - u03 * 0.200);
       }
       const u04 = eC(4);
       if (Math.abs(u04) > 0) {
-        debtAdd -= Math.min(0.0, u04) * 0.0035;
-        const me = [0.065, 0.055, 0.040, 0.015], mw = [0.011, 0.009, 0.008, 0.002];
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k] *= Math.max(0.50, 1.0 - u04 * me[k]);
-          wMult[k]    *= Math.max(0.50, 1.0 + u04 * mw[k]);
-        }
+        ygMult   *= Math.max(0.15, 1.0 + u04 * 0.350);
+        alpIMult *= Math.max(0.30, 1.0 + u04 * 0.075);
       }
       const u05 = eC(5);
       if (Math.abs(u05) > 0) {
-        dhcMult  *= Math.max(0.60, 1.0 - u05 * 0.085);
-        hospMult *= Math.max(0.50, 1.0 - u05 * 0.140);
-        const hd = [0.0012, 0.0010, 0.0018, 0.0008];
-        for (let k = 0; k < 4; k++) ebarAdd[k] += (-u05) * hd[k];
+        hospMult  *= Math.max(0.50, 1.0 - u05 * 0.045);
+        morbidAdd -= u05 * 0.008;
+        sjMult    *= Math.pow(Math.max(0.50, 1.0 + u05 * 0.008), SCALE_DT);
       }
-      const u06 = eC(6);
+      const u06 = eC(6), u73 = eC(73);
       if (Math.abs(u06) > 0) {
-        G1Mult   *= Math.max(0.25, 1.0 + u06 * 0.220);
-        G2Mult   *= Math.max(0.25, 1.0 + u06 * 0.160);
-        gbarMult *= Math.max(0.20, 1.0 - u06 * 0.200);
-        mentMult *= Math.max(0.20, 1.0 + u06 * 0.250);
-        const mw = [0.006, 0.010, 0.012, 0.008];
-        for (let k = 0; k < 4; k++) wMult[k] *= Math.max(0.50, 1.0 + u06 * mw[k]);
+        const c06Persist = (u06 > 0) ? (1.0 - 0.85 * Math.min(1.0, Math.max(0.0, u73))) : 1.0;
+        tauLAdd -= u06 * 0.012 * c06Persist;
+        debtAdd += u06 * 0.024 * (0.45 + 0.55 * c06Persist);
       }
       const u07 = eC(7);
       if (Math.abs(u07) > 0) {
-        ygMult   *= Math.max(0.15, 1.0 + u07 * 0.350);
-        alpIMult *= Math.max(0.30, 1.0 + u07 * 0.075);
+        lamAdd += u07 * 0.045;
+        const mq = [0.012, 0.010, 0.008, 0.018];
+        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.50, 1.0 + u07 * mq[k]);
+        zfhMult[2] *= Math.max(0.50, 1.0 + u07 * 0.012);
+        zfhMult[3] *= Math.max(0.50, 1.0 + u07 * 0.018);
       }
       const u08 = eC(8);
       if (Math.abs(u08) > 0) {
-        hospMult  *= Math.max(0.50, 1.0 - u08 * 0.045);
-        morbidAdd -= u08 * 0.008;
-        sjMult    *= Math.pow(Math.max(0.50, 1.0 + u08 * 0.008), SCALE_DT);
+        tauKAdd -= u08 * 0.022;
+        debtAdd += u08 * 0.011;
       }
-      const u09 = eC(9), u23 = eC(23);
+      const u09 = eC(9);
       if (Math.abs(u09) > 0) {
-        // Statutory SS1 Fiscal Rebalance (`C23 > 0`) restores working-age revenue floor against unbacked `C09 > 0` bracket leakage
-        const c09TaxPersist = (u09 > 0) ? (1.0 - 0.85 * Math.min(1.0, Math.max(0.0, u23))) : 1.0;
-        tauLAdd -= u09 * 0.012 * c09TaxPersist;
-        debtAdd += u09 * 0.024 * (0.45 + 0.55 * c09TaxPersist);
+        G1Mult *= Math.max(0.30, 1.0 + u09 * 0.065);
+        G2Mult *= Math.max(0.30, 1.0 + u09 * 0.080);
       }
       const u10 = eC(10);
       if (Math.abs(u10) > 0) {
-        lamAdd += u10 * 0.045;
-        const mq = [0.012, 0.010, 0.008, 0.018];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.50, 1.0 + u10 * mq[k]);
-        zfhMult[2] *= Math.max(0.50, 1.0 + u10 * 0.012);
-        zfhMult[3] *= Math.max(0.50, 1.0 + u10 * 0.018);
+        const mr = [0.0022, 0.0030, 0.0042, 0.0026];
+        for (let k = 0; k < 4; k++) muRatesAdd[k] -= u10 * mr[k];
       }
       const u11 = eC(11);
-      if (Math.abs(u11) > 0) {
-        tauKAdd -= u11 * 0.022;
-        debtAdd += u11 * 0.011;
+      if (u11 < 0) {
+        const q = -u11, me = [0.065, 0.052, 0.030, 0.022];
+        epsEAdd -= q * 0.120;
+        for (let k = 0; k < 4; k++) ebarMult[k] *= (1.0 + q * me[k]);
+      } else if (u11 > 0) {
+        const me = [0.115, 0.100, 0.075, 0.060], mz = [0.020, 0.014, 0.006, 0.004];
+        epsEAdd += u11 * 0.160;
+        for (let k = 0; k < 4; k++) {
+          ebarMult[k]  *= Math.max(0.55, 1.0 - u11 * me[k]);
+          zhRegMult[k] *= (1.0 + u11 * mz[k]);
+        }
       }
-      const u12 = eC(12);
-      if (Math.abs(u12) > 0) {
-        G1Mult *= Math.max(0.30, 1.0 + u12 * 0.065);
-        G2Mult *= Math.max(0.30, 1.0 + u12 * 0.080);
-        vAbrSkillAdd -= u12 * 0.025;
+
+      // Block B: Unannounced, Urgency & Operational Shocks (C21..C31)
+      const u21 = eC(21);
+      if (Math.abs(u21) > 0) {
+        const mh = [0.007, 0.012, 0.035, 0.033], ml = [0.010, 0.012, 0.017, 0.022];
+        for (let k = 0; k < 4; k++) {
+          zflMult[k] *= Math.max(0.60, 1.0 - u21 * ml[k]);
+          zfhMult[k] *= Math.max(0.60, 1.0 + u21 * mh[k]);
+        }
       }
-      const u13 = eC(13);
-      if (Math.abs(u13) > 0) {
-        ygMult   *= Math.max(0.20, 1.0 + u13 * 0.150);
-        gbarMult *= Math.max(0.20, 1.0 - u13 * 0.085);
+      const u22 = eC(22);
+      if (Math.abs(u22) > 0) {
+        const mh = [0.008, 0.013, 0.040, 0.035], ml = [0.010, 0.013, 0.018, 0.023];
+        for (let k = 0; k < 4; k++) {
+          zflMult[k] *= Math.max(0.60, 1.0 - u22 * ml[k]);
+          zfhMult[k] *= Math.max(0.60, 1.0 + u22 * mh[k]);
+        }
       }
-      const u14 = eC(14);
-      if (Math.abs(u14) > 0) {
-        const mr = [0.0022, 0.0030, 0.0042, 0.0026];
-        for (let k = 0; k < 4; k++) muRatesAdd[k] -= u14 * mr[k];
+      const u23 = eC(23);
+      if (Math.abs(u23) > 0) {
+        debtAdd -= Math.min(0.0, u23) * 0.0035;
+        const me = [0.065, 0.055, 0.040, 0.015], mw = [0.011, 0.009, 0.008, 0.002];
+        for (let k = 0; k < 4; k++) {
+          ebarMult[k] *= Math.max(0.50, 1.0 - u23 * me[k]);
+          wMult[k]    *= Math.max(0.50, 1.0 + u23 * mw[k]);
+        }
       }
-      const u15 = eC(15);
-      if (u15 < 0) {
-        const q = -u15, rw = [0.75, 0.85, 2.10, 1.35];
+      const u24 = eC(24);
+      if (Math.abs(u24) > 0) {
+        dhcMult  *= Math.max(0.60, 1.0 - u24 * 0.085);
+        hospMult *= Math.max(0.50, 1.0 - u24 * 0.140);
+        const hd = [0.0012, 0.0010, 0.0018, 0.0008];
+        for (let k = 0; k < 4; k++) ebarAdd[k] += (-u24) * hd[k];
+      }
+      const u25 = eC(25);
+      if (Math.abs(u25) > 0) {
+        G2Mult   *= Math.max(0.25, 1.0 + u25 * 0.160);
+        mentMult *= Math.max(0.20, 1.0 + u25 * 0.250);
+        const mw = [0.006, 0.010, 0.012, 0.008];
+        for (let k = 0; k < 4; k++) wMult[k] *= Math.max(0.50, 1.0 + u25 * mw[k]);
+      }
+      const u26 = eC(26);
+      if (Math.abs(u26) > 0) {
+        G2Mult   *= Math.max(0.35, 1.0 + u26 * 0.095);
+        gbarMult *= Math.max(0.25, 1.0 - u26 * 0.115);
+        hospMult *= Math.max(0.60, 1.0 - u26 * 0.040);
+        const mz = [0.022, 0.018, 0.008, 0.006];
+        for (let k = 0; k < 4; k++) zhRegMult[k] *= Math.max(0.70, 1.0 + u26 * mz[k]);
+        debtAdd += u26 * 0.0012;
+        cohAdd  += u26 * 2.85;
+      }
+      const u27 = eC(27);
+      if (Math.abs(u27) > 0) {
+        gbarMult *= Math.max(0.20, 1.0 - u27 * 0.085);
+        const mq = [0.008, 0.012, 0.018, 0.024];
+        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.65, 1.0 - u27 * mq[k]);
+        adolMult *= Math.max(0.45, 1.0 - u27 * 0.065);
+        hospMult *= Math.max(0.65, 1.0 - u27 * 0.035);
+      }
+      const u28 = eC(28);
+      if (Math.abs(u28) > 0) {
+        ygMult *= Math.max(0.20, 1.0 + u28 * 0.150);
+      }
+      const u29 = eC(29);
+      if (u29 < 0) {
+        const q = -u29, rw = [0.75, 0.85, 2.10, 1.35];
         debtAdd -= q * 0.0004;
         G2Mult  *= Math.max(0.30, 1.0 - q * 0.038);
         for (let k = 0; k < 4; k++) {
@@ -1025,42 +1108,19 @@ const IGW_ENGINE = (function() {
           vAbrRegAdd[k] += q * 0.018 * rw[k];
         }
         cohAdd -= q * 4.80;
-      } else if (u15 > 0) {
-        debtAdd += u15 * 0.00077;
-        G2Mult  *= (1.0 + u15 * 0.075);
+      } else if (u29 > 0) {
+        debtAdd += u29 * 0.00077;
+        G2Mult  *= (1.0 + u29 * 0.075);
         const mz = [0.85, 0.95, 1.25, 1.28], mv = [0.80, 0.90, 1.30, 1.25];
         for (let k = 0; k < 4; k++) {
-          zhRegMult[k]  *= (1.0 + u15 * 0.020 * mz[k]);
-          vAbrRegAdd[k] -= u15 * 0.032 * mv[k];
+          zhRegMult[k]  *= (1.0 + u29 * 0.020 * mz[k]);
+          vAbrRegAdd[k] -= u29 * 0.032 * mv[k];
         }
-        cohAdd += u15 * 8.50;
+        cohAdd += u29 * 8.50;
       }
-      const u16 = eC(16);
-      const cleanExergy = Math.max(0.0, u16);
-      if (u16 < 0) {
-        const q = -u16, me = [0.065, 0.052, 0.030, 0.022], mz = [0.034, 0.024, 0.008, 0.006];
-        epsEAdd -= q * 0.120;
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= (1.0 + q * me[k]);
-          zhRegMult[k] *= Math.max(0.60, 1.0 - q * 0.5 * mz[k]);
-        }
-        const ndcQ = q * 0.5 * 1.45, rsprQ = q * 0.5 * 0.0022;
-        debtAdd += q * 0.5 * 0.0185;
-        ndcAdd  += ndcQ;
-        rsprAdd += rsprQ;
-        tauLAdd += 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
-      } else if (u16 > 0) {
-        const me = [0.220, 0.190, 0.140, 0.110], mz = [0.045, 0.030, 0.012, 0.008];
-        epsEAdd += u16 * 0.300;
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.45, 1.0 - u16 * me[k]);
-          zhRegMult[k] *= (1.0 + u16 * mz[k]);
-        }
-        rsprAdd -= u16 * 0.0015;
-      }
-      const u17 = eC(17);
-      if (u17 < 0) {
-        const q = -u17, me = [0.140, 0.125, 0.105, 0.095], mr = [0.0028, 0.0032, 0.0038, 0.0034], mz = [0.028, 0.026, 0.024, 0.022];
+      const u30 = eC(30);
+      if (u30 < 0) {
+        const q = -u30, me = [0.140, 0.125, 0.105, 0.095], mr = [0.0028, 0.0032, 0.0038, 0.0034], mz = [0.028, 0.026, 0.024, 0.022];
         debtAdd -= q * 0.018;
         for (let k = 0; k < 4; k++) {
           ebarMult[k]   *= (1.0 + q * me[k]);
@@ -1068,39 +1128,71 @@ const IGW_ENGINE = (function() {
           zhRegMult[k]  *= Math.max(0.65, 1.0 - q * mz[k]);
         }
         cohAdd -= q * 3.20;
-      } else if (u17 > 0) {
+      } else if (u30 > 0) {
         const me = [0.085, 0.080, 0.070, 0.065], mr = [0.0018, 0.0020, 0.0024, 0.0020], mz = [0.022, 0.020, 0.018, 0.016];
         for (let k = 0; k < 4; k++) {
-          ebarMult[k]   *= Math.max(0.55, 1.0 - u17 * me[k]);
-          muRatesAdd[k] -= u17 * mr[k];
-          zhRegMult[k]  *= (1.0 + u17 * mz[k]);
+          ebarMult[k]   *= Math.max(0.55, 1.0 - u30 * me[k]);
+          muRatesAdd[k] -= u30 * mr[k];
+          zhRegMult[k]  *= (1.0 + u30 * mz[k]);
         }
-        cohAdd += u17 * 2.40;
+        cohAdd += u30 * 2.40;
       }
-      const u18 = eC(18);
-      if (Math.abs(u18) > 0) {
-        const netFx = u18 > 0 ? Math.max(0.0, u18 * (1.0 - 0.65 * cleanExergy)) : u18;
+
+      // Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
+      const u41 = eC(41);
+      if (Math.abs(u41) > 0) {
+        debtAdd += u41 * 0.0045;
+        const mr = [0.0018, 0.0020, 0.0022, 0.0018];
+        for (let k = 0; k < 4; k++) muRatesAdd[k] -= u41 * mr[k];
+        hospMult *= Math.max(0.65, 1.0 - u41 * 0.055);
+        gbarMult *= Math.max(0.30, 1.0 - u41 * 0.075);
+        cohAdd   += u41 * 1.90;
+      }
+
+      // Block D: Climate & Paris NDC Liability (C51) + Defence (C31)
+      const u51 = eC(51);
+      const cleanExergy = Math.max(0.0, 0.5 * Math.max(0.0, u11) + 0.5 * Math.max(0.0, u51));
+      if (u51 < 0) {
+        const q = -u51, mz = [0.034, 0.024, 0.008, 0.006];
+        for (let k = 0; k < 4; k++) zhRegMult[k] *= Math.max(0.60, 1.0 - q * 0.5 * mz[k]);
+        const ndcQ = q * 0.5 * 1.45, rsprQ = q * 0.5 * 0.0022;
+        debtAdd += q * 0.5 * 0.0185;
+        ndcAdd  += ndcQ;
+        rsprAdd += rsprQ;
+        tauLAdd += 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
+      } else if (u51 > 0) {
+        const me = [0.115, 0.100, 0.070, 0.055], mz = [0.025, 0.016, 0.006, 0.004];
+        epsEAdd += u51 * 0.140;
+        for (let k = 0; k < 4; k++) {
+          ebarMult[k]  *= Math.max(0.55, 1.0 - u51 * me[k]);
+          zhRegMult[k] *= (1.0 + u51 * mz[k]);
+        }
+        rsprAdd -= u51 * 0.0015;
+      }
+      const u31 = eC(31);
+      if (Math.abs(u31) > 0) {
+        const netFx = u31 > 0 ? Math.max(0.0, u31 * (1.0 - 0.65 * cleanExergy)) : u31;
         debtAdd += netFx * 0.028;
         rsprAdd += netFx * 0.0018;
-        tauLAdd += u18 * 0.0175 - (u18 > 0 ? 0.0040 * cleanExergy : 0.0);
+        tauLAdd += u31 * 0.0175 - (u31 > 0 ? 0.0040 * cleanExergy : 0.0);
       }
 
-      // --- C21..C28: Constructive SS1 & SS2 Pillars + Explicit Intra- & Cross-Lane Wedges ---
-      const u21 = eC(21), u22 = eC(22), u24 = eC(24), u25 = eC(25), u26 = eC(26), u27 = eC(27), u28 = eC(28);
+      // Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges
+      const u71 = eC(71), u72 = eC(72), u74 = eC(74), u75 = eC(75), u76 = eC(76), u77 = eC(77), u78 = eC(78);
 
-      if (u21 > 0) {
-        G1Mult   *= (1.0 + u21 * 0.720);
-        gbarMult *= Math.max(0.25, 1.0 - u21 * 0.340);
-        hospMult *= Math.max(0.55, 1.0 - u21 * 0.115);
-        cohAdd   += u21 * 4.20;
+      if (u71 > 0) {
+        G1Mult   *= (1.0 + u71 * 0.720);
+        gbarMult *= Math.max(0.25, 1.0 - u71 * 0.340);
+        hospMult *= Math.max(0.55, 1.0 - u71 * 0.115);
+        cohAdd   += u71 * 4.20;
       }
-      if (u22 > 0) {
-        G2Mult   *= (1.0 + u22 * 0.420);
-        mentMult *= (1.0 + u22 * 0.780);
-        adolMult *= Math.max(0.35, 1.0 - u22 * 0.250);
-        cohAdd   += u22 * 3.10;
+      if (u72 > 0) {
+        G2Mult   *= (1.0 + u72 * 0.420);
+        mentMult *= (1.0 + u72 * 0.780);
+        adolMult *= Math.max(0.35, 1.0 - u72 * 0.250);
+        cohAdd   += u72 * 3.10;
       }
-      const w1Syn = Math.max(0.0, u21) * Math.max(0.0, u22);
+      const w1Syn = Math.max(0.0, u71) * Math.max(0.0, u72);
       if (w1Syn > 0) {
         G1Mult   *= (1.0 + w1Syn * 0.420);
         G2Mult   *= (1.0 + w1Syn * 0.350);
@@ -1109,67 +1201,70 @@ const IGW_ENGINE = (function() {
         hospMult *= Math.max(0.50, 1.0 - w1Syn * 0.115);
         cohAdd   += w1Syn * 5.40;
       }
-      if (u23 > 0) {
-        const mq23 = [0.020, 0.045, 0.075, 0.105];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.60, 1.0 - u23 * mq23[k]);
-        debtAdd -= u23 * 0.012;
-        cohAdd  += u23 * 3.20;
+      if (u73 > 0) {
+        const mq73 = [0.020, 0.045, 0.075, 0.105];
+        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.60, 1.0 - u73 * mq73[k]);
+        debtAdd -= u73 * 0.012;
+        cohAdd  += u73 * 3.20;
       }
-      if (u24 > 0) {
-        ygMult   *= (1.0 + u24 * 0.550);
-        alpIMult *= (1.0 + u24 * 0.065);
+      if (u74 > 0) {
+        ygMult   *= (1.0 + u74 * 0.550);
+        alpIMult *= (1.0 + u74 * 0.065);
       }
-      if (u25 > 0) {
-        gbarMult *= Math.max(0.25, 1.0 - u25 * 0.120);
-        adolMult *= Math.max(0.40, 1.0 - u25 * 0.080);
-        cohAdd   += u25 * 2.20;
+      if (u75 > 0) {
+        gbarMult *= Math.max(0.25, 1.0 - u75 * 0.120);
+        adolMult *= Math.max(0.40, 1.0 - u75 * 0.080);
+        cohAdd   += u75 * 2.20;
       }
-      const w2Syn = Math.max(0.0, u23) * Math.max(0.0, u24) * (1.0 + 0.25 * Math.max(0.0, u25));
+      const w2Syn = Math.max(0.0, u73) * Math.max(0.0, u74) * (1.0 + 0.25 * Math.max(0.0, u75));
       if (w2Syn > 0) {
         ygMult       *= (1.0 + w2Syn * 0.680);
         vAbrSkillAdd -= w2Syn * 0.075;
         cohAdd       += w2Syn * 4.80;
       }
-      if (u26 > 0) {
-        tauKAdd -= u26 * 0.038;
-        lamAdd  += u26 * 0.085;
-        const mzh26 = [0.065, 0.068, 0.062, 0.058];
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= (1.0 + u26 * mzh26[k]);
+      if (u76 > 0) {
+        tauKAdd -= u76 * 0.038;
+        lamAdd  += u76 * 0.085;
+        const mzh76 = [0.065, 0.068, 0.062, 0.058], mw76 = [0.028, 0.026, 0.022, 0.020];
+        for (let k = 0; k < 4; k++) {
+          zhRegMult[k] *= (1.0 + u76 * mzh76[k]);
+          wMult[k]     *= (1.0 + u76 * mw76[k]);
+        }
       }
-      const st1 = 0.5 * (Math.max(0.0, u21) + Math.max(0.0, u22));
-      const st2 = 0.5 * (Math.max(0.0, u23) + Math.max(0.0, u24));
-      const w3Syn = st1 * st2 * Math.max(0.0, u26);
+      const st1 = 0.5 * (Math.max(0.0, u71) + Math.max(0.0, u72));
+      const st2 = 0.5 * (Math.max(0.0, u73) + Math.max(0.0, u74));
+      const w3Syn = st1 * st2 * Math.max(0.0, u76);
       if (w3Syn > 0) {
         const mzhW3 = [0.085, 0.082, 0.075, 0.072];
         for (let k = 0; k < 4; k++) zhRegMult[k] *= (1.0 + w3Syn * mzhW3[k]);
         vAbrSkillAdd -= w3Syn * 0.110;
         cohAdd       += w3Syn * 5.50;
       }
-      if (u27 > 0) {
-        debtAdd -= u27 * 0.028;
-        rsprAdd -= u27 * 0.0065;
-        const me27 = [0.105, 0.095, 0.082, 0.072], mz27 = [0.038, 0.038, 0.040, 0.042];
+      if (u77 > 0) {
+        debtAdd -= u77 * 0.028;
+        rsprAdd -= u77 * 0.0065;
+        const me77 = [0.105, 0.095, 0.082, 0.072], mz77 = [0.038, 0.038, 0.040, 0.042];
         for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.55, 1.0 - u27 * me27[k]);
-          zhRegMult[k] *= (1.0 + u27 * mz27[k]);
+          ebarMult[k]  *= Math.max(0.55, 1.0 - u77 * me77[k]);
+          zhRegMult[k] *= (1.0 + u77 * mz77[k]);
         }
       }
-      if (u28 > 0) {
-        const geoRetBonus = 0.0064 * Math.max(0.0, u25) * Math.max(0.0, u26);
-        tauLAdd  -= u28 * (0.0311 + geoRetBonus);
-        G1Mult   *= (1.0 + u28 * 0.120);
-        hospMult *= Math.max(0.55, 1.0 - u28 * 0.055);
-        sjMult   *= Math.pow(1.0 + u28 * 0.006, SCALE_DT);
-        cohAdd   += u28 * 5.20;
-      } else if (u28 < 0) {
-        const q28 = -u28;
-        debtAdd  += q28 * 0.012;
-        hospMult *= (1.0 + q28 * 0.185);
-        adolMult *= (1.0 + q28 * 0.280);
-        G1Mult   *= Math.max(0.40, 1.0 - q28 * 0.200);
-        cohAdd   -= q28 * 8.40;
+      if (u78 > 0) {
+        const geoRetBonus = 0.0064 * Math.max(0.0, u75) * Math.max(0.0, u76);
+        tauLAdd  -= u78 * (0.0311 + geoRetBonus);
+        G1Mult   *= (1.0 + u78 * 0.120);
+        hospMult *= Math.max(0.55, 1.0 - u78 * 0.055);
+        sjMult   *= Math.pow(1.0 + u78 * 0.006, SCALE_DT);
+        cohAdd   += u78 * 5.20;
+      } else if (u78 < 0) {
+        const q78 = -u78;
+        debtAdd  += q78 * 0.012;
+        hospMult *= (1.0 + q78 * 0.185);
+        adolMult *= (1.0 + q78 * 0.280);
+        G1Mult   *= Math.max(0.40, 1.0 - q78 * 0.200);
+        cohAdd   -= q78 * 8.40;
       }
-      const w4Syn = st1 * Math.max(0.0, u26) * 0.5 * (Math.max(0.0, u27) + Math.max(0.0, u28));
+      const w4Syn = st1 * Math.max(0.0, u76) * 0.5 * (Math.max(0.0, u77) + Math.max(0.0, u78));
       if (w4Syn > 0) {
         debtAdd -= w4Syn * 0.024;
         const mzW4 = [0.048, 0.048, 0.044, 0.042];
@@ -1229,18 +1324,20 @@ const IGW_ENGINE = (function() {
     P.G_ECE_2_eff = kDefl.map(kd => P.G_ECE_2 * kd);
     P.delta_hc = 1.0 - Math.pow(1.0 - Math.min(0.45, 0.087 * P.delta_hc_mult), SCALE_DT);
 
+    const baseStrug = [0.198, 0.182, 0.156, 0.143], baseEmig = [0.018, 0.091, 0.234, 0.070];
     const dStrug = [0, 1, 2, 3].map(k => Math.max(-0.205,
       -0.38 * (P.G_ECE_1_eff[k] - 0.045) + 0.045 * (P.Q_k_vec[k] - P.Q_base[k]) + 0.15 * (P.tau_l - 0.220)));
-    const dEmig = [0, 1, 2, 3].map(k => Math.max(-0.050,
+    const dEmigRaw = [0, 1, 2, 3].map(k =>
       0.32 * (P.V_Abroad_SkillPrem_Shift + P.V_Abroad_Reg_Shift[k]) + 0.042 * (P.Q_k_vec[k] - P.Q_base[k])
-      - 0.45 * (P.YouthGrant - 0.030) + 0.35 * (P.tau_l - 0.220) + 0.18 * (P.tau_k - 0.250) - 0.06 * (P.zf_high[k] - zhRef[k])));
-    const dChurn = dEmig.map(e => Math.max(0.0, 0.65 * e));
+      - 0.45 * (P.YouthGrant - 0.030) + 0.35 * (P.tau_l - 0.220) + 0.18 * (P.tau_k - 0.250) - 0.06 * (P.zf_high[k] - zhRef[k]));
+    const emigReg = [0, 1, 2, 3].map(k => Math.max(0.005, baseEmig[k] + Math.max(-0.050, dEmigRaw[k])));
+    const dEmig   = [0, 1, 2, 3].map(k => emigReg[k] - baseEmig[k]);
+    const dChurn  = dEmig.map(e => Math.max(0.0, 0.65 * e));
     const cw = [0.75, 0.85, 2.10, 1.35], cwNorm = dot4(cw, POP_W);
     const StReg = [0, 1, 2, 3].map(k => 100.0 - 125.0 * dStrug[k] - 160.0 * dEmig[k] - 85.0 * dChurn[k] + P.Cohesion_Shock_Pts * (cw[k] / cwNorm));
-    const baseStrug = [0.198, 0.182, 0.156, 0.143], baseEmig = [0.018, 0.091, 0.234, 0.070];
 
-    P.Frac_Struggling    = dot4([0,1,2,3].map(k => baseStrug[k] + dStrug[k]), POP_W);
-    P.Emig_Nat           = dot4([0,1,2,3].map(k => baseEmig[k]  + dEmig[k]),  POP_W);
+    P.Frac_Struggling    = dot4([0,1,2,3].map(k => Math.max(0.005, baseStrug[k] + dStrug[k])), POP_W);
+    P.Emig_Nat           = dot4(emigReg, POP_W);
     P.Social_Cohesion_St = dot4(StReg, POP_W);
     return P;
   }
@@ -1281,16 +1378,8 @@ const IGW_ENGINE = (function() {
       cRaw: -(14.0 * dStrg + 6.5 * dEmig - 5.8 * dLnW - 16.0 * dGEff + 36.0 * dGbar - 3.5 * dMent - 15.0 * dAlpI - 24.0 * dYG),
       sRaw: -(135.0 * dEbar + 48.0 * dRates + 15.5 * dHaz + 4.8 * dAdol + 0.34 * dNdc + 55.0 * dRspr),
       oRaw: (22.0 * dSurv - 2.35 * dQ - 38.0 * dRates + 0.024 * dCoh),
-      u13:  uByCode(uVec, 13)
+      uRetSoc: 0.5 * (uByCode(uVec, 27) + uByCode(uVec, 28))
     };
-  }
-
-  function trapz(yArr, xArr) {
-    let s = 0.0;
-    for (let i = 0; i < yArr.length - 1; i++) {
-      s += 0.5 * (yArr[i] + yArr[i + 1]) * (xArr[i + 1] - xArr[i]);
-    }
-    return s;
   }
 
   const ACT_REGIONS = ["Rural", "Small", "Large", "Auckland"];
@@ -1346,11 +1435,10 @@ const IGW_ENGINE = (function() {
   function evalVectorLedger(uVec, profileTag) {
     const pSpec = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
     const profScale = pSpec.gdpScale * (reformWtCheck(uVec) ? pSpec.ceScale : 1.0);
-    const qAct = uVec.map((u, i) => u * CATALOG[i].refDir); // +1 = 2024 Shock; -1 = +Reform / SS1 / SS2
+    const qAct = uVec.map((u, i) => u * CATALOG[i].refDir);
     const wAct = uVec.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
     const sumW = wAct.reduce((a, b) => a + b, 0.0);
 
-    // Split active vector into Shock Sub-Vector (`qAct > 0`) and Constructive Reform Sub-Vector (`qAct < 0`)
     const uShk = uVec.map((u, i) => (qAct[i] > 0 ? u : 0.0));
     const wShk = uShk.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
     const wRef = uVec.map((u, i) => (qAct[i] < 0 ? Math.abs(u) * CATALOG[i].claimed : 0.0));
@@ -1359,36 +1447,36 @@ const IGW_ENGINE = (function() {
     const tauShk = shockWt  > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / shockWt  : 5.5;
     const tauRef = reformWt > 0 ? wRef.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / reformWt : 9.5;
 
-    // Two-Channel Complementarity: Shock Interference (`cgNeg`) & Constructive Topkis Synergy (`cgPos`)
     const lsNeg = [0, 0, 0, 0], lsPos = [0, 0, 0, 0];
     for (let i = 0; i < CATALOG.length; i++) {
       const ln = CATALOG[i].lane - 1;
+      const ps = CATALOG[i].pairScale;
       const isRefPos = (CATALOG[i].refDir === -1);
-      lsNeg[ln] += isRefPos ? Math.max(0.0, -uVec[i]) : Math.max(0.0,  uVec[i]);
-      lsPos[ln] += isRefPos ? Math.max(0.0,  uVec[i]) : Math.max(0.0, -uVec[i]);
+      lsNeg[ln] += ps * (isRefPos ? Math.max(0.0, -uVec[i]) : Math.max(0.0,  uVec[i]));
+      lsPos[ln] += ps * (isRefPos ? Math.max(0.0,  uVec[i]) : Math.max(0.0, -uVec[i]));
     }
     const pairNeg = lsNeg[0]*lsNeg[1] + lsNeg[0]*lsNeg[2] + lsNeg[1]*lsNeg[2] + 0.65*(lsNeg[0]+lsNeg[1]+lsNeg[2])*lsNeg[3];
     const pairPos = lsPos[0]*lsPos[1] + lsPos[0]*lsPos[2] + lsPos[1]*lsPos[2] + 0.65*(lsPos[0]+lsPos[1]+lsPos[2])*lsPos[3];
-    const cgNeg   = Math.min(0.32, 0.016 * pairNeg + 0.14 * Math.max(0.0, -uByCode(uVec, 5)) * Math.max(0.0, -uByCode(uVec, 8)));
-    const cgPos   = Math.min(0.36, 0.018 * pairPos + 0.14 * Math.max(0.0,  uByCode(uVec, 5)) * Math.max(0.0,  uByCode(uVec, 8)));
+    const cgNeg   = Math.min(0.32, 0.016 * pairNeg + 0.14 * Math.max(0.0, -uByCode(uVec, 24)) * Math.max(0.0, -uByCode(uVec, 5)));
+    const cgPos   = Math.min(0.36, 0.018 * pairPos + 0.14 * Math.max(0.0,  uByCode(uVec, 24)) * Math.max(0.0,  uByCode(uVec, 5)));
     const mShk    = 1.0 + cgNeg;
     const mRef    = 1.0 + cgPos;
 
     const P1 = composePolicyBundle(uVec, false);
     const RAll = extractRawStateCoefs(P1, uVec);
-    const zeroCoefs = { dTauL: 0, dTauK: 0, hRaw: 0, cRaw: 0, sRaw: 0, oRaw: 0, u13: 0 };
+    const zeroCoefs = { dTauL: 0, dTauK: 0, hRaw: 0, cRaw: 0, sRaw: 0, oRaw: 0, uRetSoc: 0 };
 
     let RShk, RRem;
     if (shockWt > 0 && reformWt > 0) {
       RShk = extractRawStateCoefs(composePolicyBundle(uShk, false), uShk);
       RRem = {
-        dTauL: RAll.dTauL - RShk.dTauL,
-        dTauK: RAll.dTauK - RShk.dTauK,
-        hRaw:  RAll.hRaw  - RShk.hRaw,
-        cRaw:  RAll.cRaw  - RShk.cRaw,
-        sRaw:  RAll.sRaw  - RShk.sRaw,
-        oRaw:  RAll.oRaw  - RShk.oRaw,
-        u13:   RAll.u13   - RShk.u13
+        dTauL:   RAll.dTauL   - RShk.dTauL,
+        dTauK:   RAll.dTauK   - RShk.dTauK,
+        hRaw:    RAll.hRaw    - RShk.hRaw,
+        cRaw:    RAll.cRaw    - RShk.cRaw,
+        sRaw:    RAll.sRaw    - RShk.sRaw,
+        oRaw:    RAll.oRaw    - RShk.oRaw,
+        uRetSoc: RAll.uRetSoc - RShk.uRetSoc
       };
     } else if (shockWt > 0) {
       RShk = RAll;
@@ -1401,8 +1489,8 @@ const IGW_ENGINE = (function() {
     const upfrontB = new Array(T_LEN);
     const netObegalB = new Array(T_LEN);
     const fiscFlowPct = new Array(T_LEN);
-    const u23Act = Math.min(1.0, Math.max(0.0, uByCode(uVec, 23)));
-    const posC09 = CODE_TO_POS[9];
+    const u73Act = Math.min(1.0, Math.max(0.0, uByCode(uVec, 73)));
+    const posC06 = CODE_TO_POS[6];
 
     for (let t = 0; t < T_LEN; t++) {
       const y = YEARS[t];
@@ -1413,15 +1501,14 @@ const IGW_ENGINE = (function() {
       for (let i = 0; i < CATALOG.length; i++) {
         const ms = CATALOG[i].mirageSign;
         let term = (ms >= 0 ? kMir : kStr) * (qAct[i] * ms * (CATALOG[i].claimed / 4.0));
-        // Statutory SS1 Fiscal Rebalance (`C23 > 0`) closes post-2026 unbacked `C09` structural deficit (retaining FY24-26 sunk debt!)
-        if (i === posC09 && qAct[i] > 0 && u23Act > 0 && y >= 2027) {
+        if (i === posC06 && qAct[i] > 0 && u73Act > 0 && y >= 2027) {
           const closeRamp = Math.min(1.0, (y - 2026.0) / 2.0);
-          term *= (1.0 - 0.92 * u23Act * closeRamp);
+          term *= (1.0 - 0.92 * u73Act * closeRamp);
         }
         up += term;
       }
-      if (y === 2024 || y === 2025) up -= 0.35 * Math.max(0.0, -uByCode(uVec, 4));
-      const geoRet = Math.max(0.0, uByCode(uVec, 25)) * Math.max(0.0, uByCode(uVec, 26));
+      if (y === 2024 || y === 2025) up -= 0.35 * Math.max(0.0, -uByCode(uVec, 23));
+      const geoRet = Math.max(0.0, uByCode(uVec, 75)) * Math.max(0.0, uByCode(uVec, 76));
       if (y >= 2036 && geoRet > 0) {
         up += 0.85 * 0.42 * geoRet * (1.0 / (1.0 + Math.exp(-(y - 2040.0) / 2.5))) * scGdp;
       }
@@ -1439,9 +1526,7 @@ const IGW_ENGINE = (function() {
     const debtShock = new Array(T_LEN);
     for (let t = 0; t < T_LEN; t++) {
       let acc = 0.0;
-      for (let s = 0; s <= t; s++) {
-        acc += Math.pow(1.0165, t - s) * fiscFlowPct[s];
-      }
+      for (let s = 0; s <= t; s++) acc += Math.pow(1.0165, t - s) * fiscFlowPct[s];
       debtShock[t] = DEBT_B0[t] + acc;
     }
 
@@ -1457,21 +1542,21 @@ const IGW_ENGINE = (function() {
       const onRef = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef)) : 0.0;
       const clRamp = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
       const dDebt = debtShock[t] - DEBT_B0[t];
-      const u27Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 27)));
-      const u28Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 28)));
-      // Deduplicate: C28 already books the statutory PAYE cut in RAll.dTauL, and C27+C28 already book 78% of SS2 harvest in dirOlgB
-      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u28Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
+      const u77Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 77)));
+      const u78Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 78)));
+      // Deduplicate: C78 already books the statutory PAYE cut in RAll.dTauL, and C77+C78 already book 78% of SS2 harvest in dirOlgB
+      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u78Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
       const taxShk = TAX_B0[t] + RAll.dTauL * (1.0 - 0.72 * clRamp) + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
       const dCeSurf = evalDoc3Surf(debtShock[t], taxShk) - CE_SURF_B0[t];
       const rawMacroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]);
-      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u27Pos + 0.5 * u28Pos)) : 1.0;
+      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u77Pos + 0.5 * u78Pos)) : 1.0;
       const macroSurfB = rawMacroSurfB * harvestDedup * profScale;
 
       const hTail = (mShk * RShk.hRaw * onShk + mRef * RRem.hRaw * onRef) * scGdp;
       const cTail = (mShk * RShk.cRaw * onShk + mRef * RRem.cRaw * onRef) * scGdp;
       const sTail = (mShk * RShk.sRaw * onShk + mRef * RRem.sRaw * onRef) * scGdp;
       const oTail = (mShk * RShk.oRaw * onShk + mRef * RRem.oRaw * onRef) * scGdp;
-      const u13Tail = (RShk.u13 * onShk + RRem.u13 * onRef) * scGdp;
+      const u13Tail = (RShk.uRetSoc * onShk + RRem.uRetSoc * onRef) * scGdp;
 
       const dirOlgB = (((-0.095 * RAll.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
                     + 0.68 * u13Tail
@@ -1520,6 +1605,16 @@ const IGW_ENGINE = (function() {
       bkGdp8:  sumAct("bkGdp8")
     };
 
+    // LTFM Net Migration (+/- % & k/yr) Diagnostic:
+    const isFi = (profileTag === "Finland_2025");
+    const ltfmBaseK = isFi ? 31.2 : 30.5;
+    const mobPoolK  = isFi ? 390.0 : 420.0;
+    const dEmigNat  = P1.Emig_Nat - P0.Emig_Nat;
+    const u07Eff    = uByCode(uVec, 7) * 0.5915;
+    const skilledFlowK = -mobPoolK * dEmigNat;
+    const netMigDeltaK = skilledFlowK + 1.20 * u07Eff;
+    const netMigPctLtfm = 100.0 * (netMigDeltaK / ltfmBaseK);
+
     const cgMult = reformWt >= shockWt ? mRef : mShk;
     return {
       years: YEARS,
@@ -1539,7 +1634,11 @@ const IGW_ENGINE = (function() {
       actNat,
       actReg,
       claimed4Yr: sumW,
-      cgMult
+      cgMult,
+      ltfmBaseK,
+      skilledFlowK,
+      netMigDeltaK,
+      netMigPctLtfm
     };
   }
 
@@ -1560,7 +1659,8 @@ const IGW_ENGINE = (function() {
   //   -1 = 2024-26 Shock Direction (u_i = refDir)
   //    0 = Off (u_i = 0)
   //   +1 = Symmetric Positive Reform Direction (u_i = -refDir)
-  let itemState = CAT.map((_, i) => (i < 16 ? -1 : 0)); // Default: 2024 Full 16 Shocks
+  const INIT_2026_CODES = [1,2,3,4,5,6,7,8,9,10,11,21,22,23,24,25,26,27,28,29,51];
+  let itemState = CAT.map(c => (INIT_2026_CODES.includes(c.codeNum) ? -1 : 0)); // Default: 2026 Enacted Coalition
   let activeProfile  = "Dunedin_22"; // "Dunedin_22" | "MetroSqueeze_GUiNZ" | "Finland_2025"
   let activeAuditIdx = 42;           // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
   let activeLens     = "lens4";      // lens1..lens7
@@ -1670,10 +1770,17 @@ const IGW_ENGINE = (function() {
   function codesToPos(codeNums) {
     return codeNums.map(cn => C2P[cn]).filter(p => p !== undefined);
   }
-  const SS1_POS = codesToPos([21, 22, 23, 24, 25, 26]);
-  const SS2_POS = codesToPos([21, 22, 23, 24, 25, 26, 27, 28]);
+  const ANN_POS  = codesToPos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  const UNA_POS  = codesToPos([21, 22, 23, 24, 25, 26, 27, 28, 29]);
+  const F16_POS  = codesToPos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 22, 23, 24, 25, 27, 28, 29, 51]);
+  const C26_POS  = codesToPos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 22, 23, 24, 25, 26, 27, 28, 29, 51]);
+  const DOM_POS  = codesToPos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22, 23, 24, 25, 27, 28, 29]);
+  const RET_POS  = codesToPos([1, 2, 3, 4, 5, 9, 21, 22, 23, 24, 25, 27, 28]);
+  const CUTS_POS = codesToPos([2, 3, 4, 5, 9, 10, 11, 21, 22, 23, 24, 25, 26, 27, 28, 29, 51]);
+  const SS1_POS  = codesToPos([71, 72, 73, 74, 75, 76]);
+  const SS2_POS  = codesToPos([71, 72, 73, 74, 75, 76, 77, 78]);
 
-  // Signed Set-Expression Parser (Sparse Code-Indexed: C01–C18, C21–C28; C19–C20 & C29–C39 Reserved)
+  // Signed Set-Expression Parser (Sparse Code-Indexed C01..C90)
   function applyExpressionString(exprRaw) {
     const s = (exprRaw || "").trim().toLowerCase();
     const nextState = new Array(CAT.length).fill(0);
@@ -1688,64 +1795,31 @@ const IGW_ENGINE = (function() {
       let signMode = hasPlus ? +1 : -1;
       let core = (hasPlus || hasMinus) ? tok.slice(1) : tok;
 
-      if (core === "ss0" || core === "baseline") {
-        nextState.fill(0);
-        return;
-      }
-      if (core === "ss1") {
-        // Pure SS1 resets graph state unless preceded in same expression by full16/shocks
-        SS1_POS.forEach(p => { nextState[p] = +1; });
-        return;
-      }
-      if (core === "ss2" || core === "compact") {
-        SS2_POS.forEach(p => { nextState[p] = +1; });
-        return;
-      }
-      if (core === "hole_ss1" || core === "post2024_ss1") {
-        nextState.fill(0);
-        codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).forEach(p => { nextState[p] = -1; });
-        SS1_POS.forEach(p => { nextState[p] = +1; });
-        return;
-      }
-      if (core === "hole_ss2" || core === "post2024_ss2") {
-        nextState.fill(0);
-        codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).forEach(p => { nextState[p] = -1; });
-        SS2_POS.forEach(p => { nextState[p] = +1; });
-        return;
-      }
-      if (core === "debtfirst" || core === "austerity70") {
-        codesToPos([6, 12, 28]).forEach(p => { nextState[p] = -1; });
-        return;
-      }
-      if (core === "all" || core === "full16" || core === "full_16") {
-        codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).forEach(p => { nextState[p] = signMode; });
-        return;
-      }
-      if (core === "dom15" || core === "domestic15") {
-        codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]).forEach(p => { nextState[p] = signMode; });
-        return;
-      }
-      if (core === "ret10" || core === "retrenchment10") {
-        codesToPos([1,2,3,4,5,6,7,8,12,13]).forEach(p => { nextState[p] = signMode; });
-        return;
-      }
-      if (core === "cuts12") {
-        codesToPos([2,3,4,5,6,7,8,12,13,14,15,16]).forEach(p => { nextState[p] = signMode; });
-        return;
-      }
-      if (core === "reforms13") {
-        codesToPos([1,2,3,4,5,6,7,8,12,13,14,15,16]).forEach(p => { nextState[p] = +1; });
-        return;
-      }
+      if (core === "ss0" || core === "baseline") { nextState.fill(0); return; }
+      if (core === "ss1" || core === "ss1_2023") { SS1_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "ss2" || core === "ss2_2023" || core === "compact") { SS2_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "announced" || core === "announced_only") { ANN_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "unannounced" || core === "unannounced_only") { UNA_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "coalition_2026" || core === "full_2026") { C26_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "road_not_taken" || core === "inverted_2026") { C26_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "inverted_ss1") { nextState.fill(0); C26_POS.forEach(p => { nextState[p] = +1; }); SS1_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "hole_2026_ss1") { nextState.fill(0); C26_POS.forEach(p => { nextState[p] = -1; }); SS1_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "hole_2026_ss2") { nextState.fill(0); C26_POS.forEach(p => { nextState[p] = -1; }); SS2_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "hole_ss1" || core === "post2024_ss1") { nextState.fill(0); F16_POS.forEach(p => { nextState[p] = -1; }); SS1_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "hole_ss2" || core === "post2024_ss2") { nextState.fill(0); F16_POS.forEach(p => { nextState[p] = -1; }); SS2_POS.forEach(p => { nextState[p] = +1; }); return; }
+      if (core === "debtfirst" || core === "austerity70") { codesToPos([3, 9, 25, 78]).forEach(p => { nextState[p] = -1; }); return; }
+      if (core === "all" || core === "full16" || core === "full_16") { F16_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "dom15" || core === "domestic15") { DOM_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "ret10" || core === "retrenchment10") { RET_POS.forEach(p => { nextState[p] = signMode; }); return; }
+      if (core === "cuts12") { CUTS_POS.forEach(p => { nextState[p] = signMode; }); return; }
 
-      // Sparse Range e.g. c01..c16 or +c21..c28 (skips reserved unallocated codeNums cleanly!)
       const rng = core.match(/^c?0*(\d+)(?:\.\.|-|:)c?0*(\d+)$/);
       if (rng) {
         const a = parseInt(rng[1], 10), b = parseInt(rng[2], 10);
         for (let cn = Math.min(a, b); cn <= Math.max(a, b); cn++) {
           const p = C2P[cn];
           if (p !== undefined) {
-            nextState[p] = (CAT[p].posOnly && !hasMinus) ? +1 : (CAT[p].posOnly && cn !== 28 ? +1 : signMode);
+            nextState[p] = (CAT[p].posOnly && !hasMinus) ? +1 : (CAT[p].posOnly && cn !== 78 ? +1 : signMode);
           }
         }
         return;
@@ -1755,13 +1829,13 @@ const IGW_ENGINE = (function() {
         const cn = parseInt(numM[1], 10);
         const p = C2P[cn];
         if (p !== undefined) {
-          nextState[p] = (CAT[p].posOnly && !hasMinus) ? +1 : (CAT[p].posOnly && cn !== 28 ? +1 : signMode);
+          nextState[p] = (CAT[p].posOnly && !hasMinus) ? +1 : (CAT[p].posOnly && cn !== 78 ? +1 : signMode);
         }
         return;
       }
       const hit = CAT.find(c => c.aliases.includes(core));
       if (hit) {
-        nextState[hit.pos] = (hit.posOnly && !hasMinus) ? +1 : (hit.posOnly && hit.codeNum !== 28 ? +1 : signMode);
+        nextState[hit.pos] = (hit.posOnly && !hasMinus) ? +1 : (hit.posOnly && hit.codeNum !== 78 ? +1 : signMode);
       }
     });
     itemState = nextState;
@@ -1774,17 +1848,16 @@ const IGW_ENGINE = (function() {
       if (s === -1) shk.push(code);
       else if (s === +1) ref.push("+" + code);
     });
-    const f16Pos = codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);
-    const allF16Shk = f16Pos.every(p => stArr[p] === -1);
-    const allF16Ref = f16Pos.every(p => stArr[p] === +1);
-    const nonF16Zero = stArr.every((s, p) => f16Pos.includes(p) || s === 0);
-
-    if (allF16Shk && nonF16Zero) return "c01..c16";
-    if (allF16Ref && nonF16Zero) return "+c01..c16";
-    if (shk.length === 0 && ref.length === SS1_POS.length && SS1_POS.every(p => stArr[p] === +1)) return "ss1 (+c21..c26)";
-    if (shk.length === 0 && ref.length === SS2_POS.length && SS2_POS.every(p => stArr[p] === +1)) return "ss2 (+c21..c28)";
-    if (allF16Shk && ref.length === SS1_POS.length && SS1_POS.every(p => stArr[p] === +1) && shk.length === 16) return "c01..c16, +c21..c26";
-    if (allF16Shk && ref.length === SS2_POS.length && SS2_POS.every(p => stArr[p] === +1) && shk.length === 16) return "c01..c16, +c21..c28";
+    const exactMatch = (posList, val) => posList.every(p => stArr[p] === val) && stArr.every((s, p) => posList.includes(p) || s === 0);
+    if (exactMatch(C26_POS, -1)) return "coalition_2026";
+    if (exactMatch(C26_POS, +1)) return "road_not_taken";
+    if (exactMatch(ANN_POS, -1)) return "announced";
+    if (exactMatch(UNA_POS, -1)) return "unannounced";
+    if (exactMatch(F16_POS, -1)) return "full16";
+    if (exactMatch(SS1_POS, +1)) return "ss1 (+c71..c76)";
+    if (exactMatch(SS2_POS, +1)) return "ss2 (+c71..c78)";
+    if (C26_POS.every(p => stArr[p] === -1) && SS1_POS.every(p => stArr[p] === +1) && shk.length === C26_POS.length && ref.length === SS1_POS.length) return "hole_2026_ss1";
+    if (C26_POS.every(p => stArr[p] === -1) && SS2_POS.every(p => stArr[p] === +1) && shk.length === C26_POS.length && ref.length === SS2_POS.length) return "hole_2026_ss2";
     return shk.concat(ref).join(", ") || "ss0";
   }
   // Build Sidebar UI Grouped by Portfolio Lanes 1..4
@@ -1813,7 +1886,7 @@ const IGW_ENGINE = (function() {
         const pillHtml = c.posOnly
           ? `<div class="tri-pill" data-i0="${i0}">
                <button type="button" data-v="0">Off</button>
-               <button type="button" data-v="1">+On (${c.codeNum <= 26 ? "SS1" : "SS2"})</button>
+               <button type="button" data-v="1">+On (${c.codeNum <= 76 ? "SS1" : "SS2"})</button>
              </div>`
           : `<div class="tri-pill" data-i0="${i0}">
                <button type="button" data-v="-1">Shock</button>
@@ -1822,7 +1895,7 @@ const IGW_ENGINE = (function() {
              </div>`;
         row.innerHTML = `
           <div>
-            <div class="c-title">${c.code} <span style="font-weight:500;color:var(--muted);">(NZ$${c.claimed.toFixed(2)}B)</span></div>
+            <div class="c-title">${c.code} <span style="font-weight:500;color:var(--muted);">(${c.grp} · ${fmtSignedB(c.claimed, 2).slice(1)})</span></div>
             <div class="c-sub" id="csub_${i0}">${c.posOnly ? c.reformLbl : c.shockLbl}</div>
           </div>
           ${pillHtml}
@@ -1918,22 +1991,21 @@ const IGW_ENGINE = (function() {
       const c = CAT[i0];
       const s = itemState[i0];
       const r = evalSubset([i0], itemState, activeLens, false);
-      const lbl = `${c.code} (${s === +1 ? (c.posOnly ? (c.codeNum <= 26 ? "+SS1" : "+SS2") : "+Reform") : "Shock"}): ${s === +1 ? c.reformLbl : c.shockLbl}`;
+      const lbl = `${c.code} (${s === +1 ? (c.posOnly ? (c.codeNum <= 76 ? "+SS1" : "+SS2") : "+Reform") : "Shock"}): ${s === +1 ? c.reformLbl : c.shockLbl}`;
       return { label: lbl, claimed: c.claimed, val: r.val, mult: r.val / Math.max(0.05, c.claimed), isGroup: false, state: s, cat: c.cat };
     });
 
     // 2. Build Logical Sub-Groupings + Combined Set
-    const tailZ = itemState.slice(16).every(v => v === 0);
-    const isFullShk16 = (activeIdx0.length === 16 && tailZ && activeIdx0.every((v, k) => v === k && itemState[v] === -1));
-    const isFullRef16 = (activeIdx0.length === 16 && tailZ && activeIdx0.every((v, k) => v === k && itemState[v] === +1));
+    const isFull2026Shk = (activeIdx0.length === C26_POS.length && C26_POS.every(p => itemState[p] === -1));
+    const isFull2026Ref = (activeIdx0.length === C26_POS.length && C26_POS.every(p => itemState[p] === +1));
     const grpRows = [];
 
-    if (isFullShk16 || isFullRef16) {
-      const pfx = isFullRef16 ? "+REFORM BUNDLE" : "COMBINED";
+    if (isFull2026Shk || isFull2026Ref) {
+      const pfx = isFull2026Ref ? "+ROAD NOT TAKEN" : "COMBINED";
       [
-        { lbl: `${pfx}: Retrenchment/Tenure 10 (GE)`, idxs: [0,1,2,3,4,5,6,7,11,12] },
-        { lbl: `${pfx}: Full 15 Domestic Bundle (GE)`, idxs: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14] },
-        { lbl: `${pfx}: Full 16 Commitments Vector (GE)`, idxs: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] }
+        { lbl: `${pfx}: Announced Manifesto C01–C11 (GE)`, idxs: ANN_POS },
+        { lbl: `${pfx}: Unannounced & Urgency C21–C29 (GE)`, idxs: UNA_POS },
+        { lbl: `${pfx}: Full 2026 Coalition Vector (GE)`, idxs: C26_POS }
       ].forEach(g => {
         const rg = evalSubset(g.idxs, itemState, activeLens, false);
         grpRows.push({ label: g.lbl, claimed: rg.claimed, val: rg.val, mult: rg.val / Math.max(0.05, rg.claimed), isGroup: true, state: 0, cat: 4 });
@@ -2342,9 +2414,8 @@ const IGW_ENGINE = (function() {
       refCol = "#0284c7";
     } else if (hasPosOnly) {
       // Clean-Base SS1/SS2 -> compare against 2024 Full-16 Shocks sinkhole!
-      const f16 = codesToPos([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);
-      stRef = CAT.map((_, i) => f16.includes(i) ? -1 : 0);
-      refLabel = "2024 Full-16 Shocks Sinkhole";
+      stRef = CAT.map((_, i) => C26_POS.includes(i) ? -1 : 0);
+      refLabel = "2026 Coalition Shocks Sinkhole";
       refCol = "#b91c1c";
     } else {
       // Pure C01..C18 selection -> exact Symmetric Mirror (-uAct)!
@@ -2563,8 +2634,8 @@ const IGW_ENGINE = (function() {
     const ss2Idxs    = SS2_POS;
     const ss2St      = CAT.map((_, i) => (ss2Idxs.includes(i) ? +1 : 0));
     const ss2Vals    = lensKeys.map(lk => evalSubset(ss2Idxs, ss2St, lk, false).val);
-    const full16Idxs = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
-    const full16St   = CAT.map((_, i) => (i < 16 ? -1 : 0));
+    const full16Idxs = C26_POS;
+    const full16St   = CAT.map((_, i) => (C26_POS.includes(i) ? -1 : 0));
     const full16Vals = lensKeys.map(lk => evalSubset(full16Idxs, full16St, lk, false).val);
 
     const W = 1020, H = 520;
@@ -2992,6 +3063,17 @@ const IGW_ENGINE = (function() {
     elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
     elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
     document.getElementById("kpiWedgeSub").textContent = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% Base)`;
+
+    const LgeMig = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile);
+    const migPct = LgeMig.netMigPctLtfm || 0.0;
+    const migK   = LgeMig.netMigDeltaK || 0.0;
+    const baseK  = LgeMig.ltfmBaseK || 30.5;
+    const elMg   = document.getElementById("kpiMigMain");
+    if (elMg) {
+      elMg.textContent = `${migPct >= 0 ? "+" : ""}${migPct.toFixed(1)}% vs LTFM`;
+      elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
+      document.getElementById("kpiMigSub").textContent = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr (Base ${baseK.toFixed(1)}k/yr)`;
+    }
 
     // Dispatch View
     document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix} (${lInfo.short})`;

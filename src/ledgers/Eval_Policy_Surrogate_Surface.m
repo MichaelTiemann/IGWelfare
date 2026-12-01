@@ -1,25 +1,26 @@
 function S = Eval_Policy_Surrogate_Surface(u_in, Opts)
-%% UNIFIED 26-COMMITMENT TWO-CHANNEL POLICY SURROGATE ENGINE (C01..C18, C21..C28)
+%% UNIFIED 32-COMMITMENT TWO-CHANNEL POLICY SURROGATE ENGINE (C01..C90)
 % File: src/ledgers/Eval_Policy_Surrogate_Surface.m
 % Bit-for-bit MATLAB / GNU Octave mirror of IGW_ENGINE in igwelfare_policy_mirage_explorer.html:
 %   - Strictly commutative multiplicative/additive operator composition (zero order dependence)
 %   - Two-Channel Shock/Reform residual decomposition: R(u_shk) + [R(u_shk + u_ref) - R(u_shk)]
-%   - Statutory SS1 Fiscal Rebalance (C23 > 0 closes post-2026 unbacked C09 structural bleed)
+%   - Statutory SS1 Fiscal Rebalance (C73 > 0 closes post-2026 unbacked C06 structural bleed)
 %   - Returns all 7 Public-Finance & ACC Actuarial Lenses, 4-Region state shifts,
-%     2^m Active-Lane Shapley attributions, and Implied Steady-State CE (%) for Wave D GE audits.
+%     LTFM Net Migration (+/- %), 2^m Active-Lane Shapley attributions, and Implied SS CE (%).
 %
 % Input `u_in` may be:
-%   - [26 x 1] dense catalog vector ordered [C01..C18, C21..C28]
-%   - [18 x 1] shock/reform vector [C01..C18] (auto-padded with zeros on C21..C28)
-%   - struct with fields 'C01'..'C28' or expression string ('full16', 'ss2', 'hole_ss2', '+c21, +c22')
+%   - [32 x 1] dense catalog vector ordered across C01..C11, C21..C31, C41, C51, C71..C78
+%   - [26 x 1] or [18 x 1] legacy vector (auto-mapped losslessly onto the 32 atomic commitments)
+%   - struct with fields 'C01'..'C78' or expression string ('full16', 'coalition_2026', 'ss2', 'hole_ss2', '+c71, +c72')
 
 if nargin < 2 || isempty(Opts), Opts = struct(); end
 prof_tag  = get_opt(Opts, 'Profile_Tag', 'Dunedin_22');
 audit_idx = get_opt(Opts, 'Audit_Idx',   6); % 1-based index into 2023:2065 -> 6 = 2028 (Yr 5), 16 = 2038, 43 = 2065
 do_shap   = get_opt(Opts, 'Compute_Lane_Shapley', false);
 
-Cat  = get_canonical_26_catalog();
+Cat  = get_canonical_32_catalog();
 uVec = normalize_u_input(u_in, Cat);
+nC   = numel(Cat.CodeNum);
 
 yr      = (2023:2065)';
 tp      = max(0.0, (yr - 2026.0) / (2065.0 - 2026.0));
@@ -39,7 +40,7 @@ disc_srtp = double(yr <= 2024) ...
 dt_mat   = yr - yr';
 Comp_Mat = double(dt_mat >= 0) .* (1.0165 .^ max(0.0, dt_mat));
 
-P0 = compose_bundle_26(zeros(26, 1), true, Cat, Opts);
+P0 = compose_bundle_32(zeros(nC, 1), true, Cat, Opts);
 S  = eval_core_vector(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25, disc_80, disc_srtp, prof_tag, audit_idx, Opts);
 
 if do_shap
@@ -53,7 +54,7 @@ end
 %  CORE VECTORIZED TWO-CHANNEL EVALUATOR (ZERO TIME LOOPS)
 %  ========================================================================
 function L = eval_core_vector(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25, disc_80, disc_srtp, prof_tag, audit_idx, Opts)
-qAct   = uVec .* Cat.RefDir; % >0 = 2024 Shock direction; <0 = +Reform / SS1 / SS2
+qAct   = uVec .* Cat.RefDir; % >0 = 2024-26 Shock direction; <0 = +Reform / SS1 / SS2
 wAct   = abs(uVec) .* Cat.Claimed;
 sumW   = sum(wAct);
 
@@ -70,29 +71,29 @@ lsNeg = zeros(4, 1); lsPos = zeros(4, 1);
 isRefPos = (Cat.RefDir == -1);
 for ln = 1:4
     mL = (Cat.Lane == ln);
-    lsNeg(ln) = sum(isRefPos(mL) .* max(0.0, -uVec(mL)) + (~isRefPos(mL)) .* max(0.0,  uVec(mL)));
-    lsPos(ln) = sum(isRefPos(mL) .* max(0.0,  uVec(mL)) + (~isRefPos(mL)) .* max(0.0, -uVec(mL)));
+    lsNeg(ln) = sum(isRefPos(mL) .* max(0.0, -uVec(mL)) + (~isRefPos(mL)) .* max(0.0,  uVec(mL)) .* Cat.PairScale(mL));
+    lsPos(ln) = sum(isRefPos(mL) .* max(0.0,  uVec(mL)) + (~isRefPos(mL)) .* max(0.0, -uVec(mL)) .* Cat.PairScale(mL));
 end
 pairNeg = lsNeg(1)*lsNeg(2) + lsNeg(1)*lsNeg(3) + lsNeg(2)*lsNeg(3) + 0.65 * sum(lsNeg(1:3)) * lsNeg(4);
 pairPos = lsPos(1)*lsPos(2) + lsPos(1)*lsPos(3) + lsPos(2)*lsPos(3) + 0.65 * sum(lsPos(1:3)) * lsPos(4);
 
-u05 = u_by_code(uVec, Cat, 5); u08 = u_by_code(uVec, Cat, 8);
-cgNeg = min(0.32, 0.016 * pairNeg + 0.14 * max(0.0, -u05) * max(0.0, -u08));
-cgPos = min(0.36, 0.018 * pairPos + 0.14 * max(0.0,  u05) * max(0.0,  u08));
+u24_hosp = u_by_code(uVec, Cat, 24); u05_tob = u_by_code(uVec, Cat, 5);
+cgNeg = min(0.32, 0.016 * pairNeg + 0.14 * max(0.0, -u24_hosp) * max(0.0, -u05_tob));
+cgPos = min(0.36, 0.018 * pairPos + 0.14 * max(0.0,  u24_hosp) * max(0.0,  u05_tob));
 mShk  = 1.0 + cgNeg;
 mRef  = 1.0 + cgPos;
 
-P1   = compose_bundle_26(uVec, false, Cat, Opts);
-RAll = extract_raw_coefs(P1, P0, uVec, Cat);
-RZero = struct('dTauL',0,'dTauK',0,'hRaw',0,'cRaw',0,'sRaw',0,'oRaw',0,'u13',0);
+P1    = compose_bundle_32(uVec, false, Cat, Opts);
+RAll  = extract_raw_coefs(P1, P0, uVec, Cat);
+RZero = struct('dTauL',0,'dTauK',0,'hRaw',0,'cRaw',0,'sRaw',0,'oRaw',0,'uRetSoc',0);
 
 if shockWt > 0 && reformWt > 0
-    PShk = compose_bundle_26(uShk, false, Cat, Opts);
+    PShk = compose_bundle_32(uShk, false, Cat, Opts);
     RShk = extract_raw_coefs(PShk, P0, uShk, Cat);
-    RRem = struct('dTauL', RAll.dTauL - RShk.dTauL, 'dTauK', RAll.dTauK - RShk.dTauK, ...
-                  'hRaw',  RAll.hRaw  - RShk.hRaw,  'cRaw',  RAll.cRaw  - RShk.cRaw, ...
-                  'sRaw',  RAll.sRaw  - RShk.sRaw,  'oRaw',  RAll.oRaw  - RShk.oRaw, ...
-                  'u13',   RAll.u13   - RShk.u13);
+    RRem = struct('dTauL',   RAll.dTauL   - RShk.dTauL,   'dTauK', RAll.dTauK - RShk.dTauK, ...
+                  'hRaw',    RAll.hRaw    - RShk.hRaw,    'cRaw',  RAll.cRaw  - RShk.cRaw, ...
+                  'sRaw',    RAll.sRaw    - RShk.sRaw,    'oRaw',  RAll.oRaw  - RShk.oRaw, ...
+                  'uRetSoc', RAll.uRetSoc - RShk.uRetSoc);
 elseif shockWt > 0
     RShk = RAll; RRem = RZero;
 else
@@ -103,21 +104,23 @@ scGdp = GDP_B / 452.2;
 kMir  = double(yr >= 2024) .* exp(-max(0.0, yr - 2027.5) / 4.5);
 kStr  = double(yr >= 2024) .* (0.48 + 0.52 * exp(-max(0.0, yr - 2028.0) / 10.0)) .* scGdp;
 
-% Vectorized [43 x 26] Upfront Cash Kernel Matrix:
-ms_row    = Cat.MirageSign(:)';                                    % [1 x 26]
-K_43x26   = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0);% [43 x 26]
-amp_26x1  = qAct .* Cat.MirageSign .* (Cat.Claimed / 4.0);         % [26 x 1]
+% Vectorized [43 x 32] Upfront Cash Kernel Matrix:
+ms_row   = Cat.MirageSign(:)';                                     % [1 x 32]
+K_43x32  = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0); % [43 x 32]
+amp_32x1 = qAct .* Cat.MirageSign .* (Cat.Claimed / 4.0);          % [32 x 1]
 
-u23Act = min(1.0, max(0.0, u_by_code(uVec, Cat, 23)));
-posC09 = find(Cat.CodeNum == 9, 1);
-if qAct(posC09) > 0 && u23Act > 0
+% Statutory SS1 Fiscal Rebalance (C73 > 0) closes post-2026 unbacked C06 income-tax bleed:
+u73Act = min(1.0, max(0.0, u_by_code(uVec, Cat, 73)));
+posC06 = find(Cat.CodeNum == 6, 1);
+if qAct(posC06) > 0 && u73Act > 0
     closeRamp = double(yr >= 2027) .* min(1.0, max(0.0, (yr - 2026.0) / 2.0));
-    K_43x26(:, posC09) = K_43x26(:, posC09) .* (1.0 - 0.92 * u23Act * closeRamp);
+    K_43x32(:, posC06) = K_43x32(:, posC06) .* (1.0 - 0.92 * u73Act * closeRamp);
 end
 
-upfrontB = K_43x26 * amp_26x1 ...
-         - 0.35 * max(0.0, -u_by_code(uVec, Cat, 4)) * double(yr == 2024 | yr == 2025);
-geoRet   = max(0.0, u_by_code(uVec, Cat, 25)) * max(0.0, u_by_code(uVec, Cat, 26));
+% C23 (iReX Ferry break fee in FY24-25) & C75 x C76 self-retiring Geo-Bridge post-2036:
+upfrontB = K_43x32 * amp_32x1 ...
+         - 0.35 * max(0.0, -u_by_code(uVec, Cat, 23)) * double(yr == 2024 | yr == 2025);
+geoRet   = max(0.0, u_by_code(uVec, Cat, 75)) * max(0.0, u_by_code(uVec, Cat, 76));
 if geoRet > 0
     upfrontB = upfrontB + double(yr >= 2036) .* (0.85 * 0.42 * geoRet ./ (1.0 + exp(-(yr - 2040.0) / 2.5))) .* scGdp;
 end
@@ -125,11 +128,11 @@ end
 onShk = double(yr >= 2024) .* (1.0 - exp(-max(0.0, yr - 2024.0) / tauShk));
 onRef = double(yr >= 2024) .* (1.0 - exp(-max(0.0, yr - 2024.0) / tauRef));
 
-hTail = (mShk * RShk.hRaw * onShk + mRef * RRem.hRaw * onRef) .* scGdp;
-cTail = (mShk * RShk.cRaw * onShk + mRef * RRem.cRaw * onRef) .* scGdp;
-sTail = (mShk * RShk.sRaw * onShk + mRef * RRem.sRaw * onRef) .* scGdp;
-oTail = (mShk * RShk.oRaw * onShk + mRef * RRem.oRaw * onRef) .* scGdp;
-u13Tl = (RShk.u13 * onShk + RRem.u13 * onRef) .* scGdp;
+hTail = (mShk * RShk.hRaw    * onShk + mRef * RRem.hRaw    * onRef) .* scGdp;
+cTail = (mShk * RShk.cRaw    * onShk + mRef * RRem.cRaw    * onRef) .* scGdp;
+sTail = (mShk * RShk.sRaw    * onShk + mRef * RRem.sRaw    * onRef) .* scGdp;
+oTail = (mShk * RShk.oRaw    * onShk + mRef * RRem.oRaw    * onRef) .* scGdp;
+u13Tl = (RShk.uRetSoc * onShk + RRem.uRetSoc * onRef) .* scGdp;
 
 netObegalB  = upfrontB + hTail + cTail + sTail;
 fiscFlowPct = -(netObegalB ./ GDP_B) * 100.0;
@@ -153,9 +156,6 @@ pv80         = trapz(yr, disc_80   .* welfareFlowB);
 pvSrtp       = trapz(yr, disc_srtp .* welfareFlowB);
 obegal4Yr    = sum(netObegalB(yr >= 2024 & yr <= 2027));
 
-% Implied Steady-State Consumption-Equivalent Welfare Delta (%) at 2065 Maturity:
-% Household consumption base = 0.58 * GDP_B; literature-rationalized 4-region OLG pass-through
-% aligns Clean SS2 with +15.80% / +17.65% CE (Daruich / Lee-Seshadri empirical range):
 ce_dir_2065  = 100.0 * (dirOlgB(end)    / (0.58 * GDP_B(end)));
 ce_mac_2065  = 100.0 * (macroSurfB(end) / (0.58 * GDP_B(end)));
 ce_raw_2065  = ce_dir_2065 + ce_mac_2065;
@@ -164,7 +164,17 @@ reg_tot_4x1  = compute_regional_ce_proxy(P1, P0, ce_raw_2065);
 [actNat, actReg] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts);
 ce_mult_surr = 2.84;
 
+% LTFM Net Migration (+/- %) Diagnostic:
+isFiProf     = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
+ltfmBaseK    = 30.5 + 0.7 * double(isFiProf);
+mobPoolK     = 420.0 - 30.0 * double(isFiProf);
+dEmigNat     = P1.Emig_Nat - P0.Emig_Nat;
+u07Eff       = u_by_code(uVec, Cat, 7) * 0.5915;
+netMigDeltaK = -mobPoolK * dEmigNat + 1.20 * u07Eff;
+netMigPctLtfm= 100.0 * (netMigDeltaK / ltfmBaseK);
+
 L = struct( ...
+    'u_vec_32',                  uVec, ...
     'u_vec_26',                  uVec, ...
     'Years',                     yr, ...
     'Params_State',              P1, ...
@@ -181,6 +191,8 @@ L = struct( ...
     'Net_OBEGAL_Path_B',         netObegalB, ...
     'Welfare_Flow_Path_B',       welfareFlowB, ...
     'Cum_PV25_Path_B',           cumPV25B, ...
+    'Net_Mig_Delta_k',           netMigDeltaK, ...
+    'Net_Mig_Pct_vs_LTFM',       netMigPctLtfm, ...
     'Direct_OLG_CE_Pct',         ce_dir_2065 * ce_mult_surr, ...
     'Direct_Reg_CE_4x1',         reg_dir_4x1 * ce_mult_surr, ...
     'Macro_Debt_Closure_CE_Pct', ce_mac_2065 * ce_mult_surr, ...
@@ -208,9 +220,9 @@ reg_ce  = ce_nat_raw + tilt_0;
 end
 
 %% ========================================================================
-%  STRICTLY COMMUTATIVE 26-COMMITMENT OPERATOR COMPOSER
+%  STRICTLY COMMUTATIVE 32-COMMITMENT OPERATOR COMPOSER (C01..C90)
 %  ========================================================================
-function P = compose_bundle_26(uVecIn, isReanchor, Cat, Opts)
+function P = compose_bundle_32(uVecIn, isReanchor, Cat, Opts)
 s_core13  = get_opt(Opts, 'Core13Scale',   0.5915);
 nu_kaiako = get_opt(Opts, 'Nu_Kaiako',     0.350);
 alp_zh_w  = get_opt(Opts, 'Alpha_Zh_Wage', 0.450);
@@ -218,7 +230,7 @@ scale_dt  = 0.6;
 Jr        = 16;
 J_max     = 24;
 
-eff = uVecIn .* (double(Cat.CodeNum <= 13) * s_core13 + double(Cat.CodeNum > 13));
+eff = uVecIn .* (Cat.IsCore13 * s_core13 + (~Cat.IsCore13));
 eC  = @(cn) u_by_code(eff, Cat, cn);
 
 debtAdd = 0; tauLAdd = 0; tauKAdd = 0; lamAdd = 0;
@@ -231,6 +243,13 @@ ebarMult = ones(4,1); ebarAdd = zeros(4,1); pubsecHaz = zeros(4,1);
 zflMult = ones(4,1); zfhMult = ones(4,1); zhRegMult = ones(4,1); vAbrRegAdd = zeros(4,1);
 
 if ~isReanchor
+    % Catalog-driven baseline skilled & metro migration elasticity vector product:
+    non_comp   = (Cat.CodeNum < 70);
+    not_c29    = (Cat.CodeNum ~= 29);
+    vAbrSkillAdd = vAbrSkillAdd - sum(eff(non_comp) .* Cat.SkillEmig(non_comp));
+    vAbrRegAdd   = vAbrRegAdd   - sum(eff(non_comp & not_c29) .* Cat.MetroEmig(non_comp & not_c29)) * [0.25; 0.45; 1.85; 1.15];
+
+    % Block A: Announced Manifesto Commitments (C01..C11)
     u01 = eC(1);
     if abs(u01) > 0
         upsHAdd = upsHAdd + u01 * 0.0035;
@@ -239,153 +258,196 @@ if ~isReanchor
     end
     u02 = eC(2);
     if abs(u02) > 0
-        zflMult      = zflMult .* max(0.50, 1.0 - u02 * [0.020; 0.025; 0.035; 0.045]);
-        zfhMult      = zfhMult .* max(0.50, 1.0 + u02 * [0.015; 0.025; 0.075; 0.068]);
-        vAbrSkillAdd = vAbrSkillAdd - u02 * 0.085;
+        adolMult  = adolMult * max(0.40, 1.0 - u02 * 0.15);
+        pubsecHaz = pubsecHaz + (-u02) * [0.004; 0.008; 0.028; 0.015];
     end
     u03 = eC(3);
     if abs(u03) > 0
-        adolMult  = adolMult * max(0.40, 1.0 - u03 * 0.15);
-        pubsecHaz = pubsecHaz + (-u03) * [0.004; 0.008; 0.028; 0.015];
+        G1Mult   = G1Mult   * max(0.25, 1.0 + u03 * 0.220);
+        gbarMult = gbarMult * max(0.20, 1.0 - u03 * 0.200);
     end
     u04 = eC(4);
     if abs(u04) > 0
-        debtAdd  = debtAdd - min(0.0, u04) * 0.0035;
-        ebarMult = ebarMult .* max(0.50, 1.0 - u04 * [0.065; 0.055; 0.040; 0.015]);
-        wMult    = wMult    .* max(0.50, 1.0 + u04 * [0.011; 0.009; 0.008; 0.002]);
+        ygMult   = ygMult   * max(0.15, 1.0 + u04 * 0.350);
+        alpIMult = alpIMult * max(0.30, 1.0 + u04 * 0.075);
     end
     u05 = eC(5);
     if abs(u05) > 0
-        dhcMult  = dhcMult  * max(0.60, 1.0 - u05 * 0.085);
-        hospMult = hospMult * max(0.50, 1.0 - u05 * 0.140);
-        ebarAdd  = ebarAdd  + (-u05) * [0.0012; 0.0010; 0.0018; 0.0008];
+        hospMult  = hospMult * max(0.50, 1.0 - u05 * 0.045);
+        morbidAdd = morbidAdd - u05 * 0.008;
+        sjMult    = sjMult * (max(0.50, 1.0 + u05 * 0.008) ^ scale_dt);
     end
-    u06 = eC(6);
+    u06 = eC(6); u73 = eC(73);
     if abs(u06) > 0
-        G1Mult   = G1Mult   * max(0.25, 1.0 + u06 * 0.220);
-        G2Mult   = G2Mult   * max(0.25, 1.0 + u06 * 0.160);
-        gbarMult = gbarMult * max(0.20, 1.0 - u06 * 0.200);
-        mentMult = mentMult * max(0.20, 1.0 + u06 * 0.250);
-        wMult    = wMult   .* max(0.50, 1.0 + u06 * [0.006; 0.010; 0.012; 0.008]);
+        c06Persist = 1.0 - double(u06 > 0) * 0.85 * min(1.0, max(0.0, u73));
+        tauLAdd    = tauLAdd - u06 * 0.012 * c06Persist;
+        debtAdd    = debtAdd + u06 * 0.024 * (0.45 + 0.55 * c06Persist);
     end
     u07 = eC(7);
     if abs(u07) > 0
-        ygMult   = ygMult   * max(0.15, 1.0 + u07 * 0.350);
-        alpIMult = alpIMult * max(0.30, 1.0 + u07 * 0.075);
+        lamAdd     = lamAdd + u07 * 0.045;
+        QMult      = QMult .* max(0.50, 1.0 + u07 * [0.012; 0.010; 0.008; 0.018]);
+        zfhMult(3) = zfhMult(3) * max(0.50, 1.0 + u07 * 0.012);
+        zfhMult(4) = zfhMult(4) * max(0.50, 1.0 + u07 * 0.018);
     end
     u08 = eC(8);
     if abs(u08) > 0
-        hospMult  = hospMult * max(0.50, 1.0 - u08 * 0.045);
-        morbidAdd = morbidAdd - u08 * 0.008;
-        sjMult    = sjMult * (max(0.50, 1.0 + u08 * 0.008) ^ scale_dt);
+        tauKAdd = tauKAdd - u08 * 0.022;
+        debtAdd = debtAdd + u08 * 0.011;
     end
-    u09 = eC(9); u23 = eC(23);
+    u09 = eC(9);
     if abs(u09) > 0
-        c09Persist = 1.0 - double(u09 > 0) * 0.85 * min(1.0, max(0.0, u23));
-        tauLAdd    = tauLAdd - u09 * 0.012 * c09Persist;
-        debtAdd    = debtAdd + u09 * 0.024 * (0.45 + 0.55 * c09Persist);
+        G1Mult = G1Mult * max(0.30, 1.0 + u09 * 0.065);
+        G2Mult = G2Mult * max(0.30, 1.0 + u09 * 0.080);
     end
     u10 = eC(10);
     if abs(u10) > 0
-        lamAdd     = lamAdd + u10 * 0.045;
-        QMult      = QMult .* max(0.50, 1.0 + u10 * [0.012; 0.010; 0.008; 0.018]);
-        zfhMult(3) = zfhMult(3) * max(0.50, 1.0 + u10 * 0.012);
-        zfhMult(4) = zfhMult(4) * max(0.50, 1.0 + u10 * 0.018);
+        muRatesAdd = muRatesAdd - u10 * [0.0022; 0.0030; 0.0042; 0.0026];
     end
     u11 = eC(11);
-    if abs(u11) > 0
-        tauKAdd = tauKAdd - u11 * 0.022;
-        debtAdd = debtAdd + u11 * 0.011;
+    if u11 < 0
+        q = -u11;
+        epsEAdd  = epsEAdd - q * 0.120;
+        ebarMult = ebarMult .* (1.0 + q * [0.065; 0.052; 0.030; 0.022]);
+    elseif u11 > 0
+        epsEAdd   = epsEAdd + u11 * 0.160;
+        ebarMult  = ebarMult  .* max(0.55, 1.0 - u11 * [0.115; 0.100; 0.075; 0.060]);
+        zhRegMult = zhRegMult .* (1.0 + u11 * [0.020; 0.014; 0.006; 0.004]);
     end
-    u12 = eC(12);
-    if abs(u12) > 0
-        G1Mult       = G1Mult * max(0.30, 1.0 + u12 * 0.065);
-        G2Mult       = G2Mult * max(0.30, 1.0 + u12 * 0.080);
-        vAbrSkillAdd = vAbrSkillAdd - u12 * 0.025;
+
+    % Block B: Unannounced, Urgency & Operational Shocks (C21..C31)
+    u21 = eC(21);
+    if abs(u21) > 0
+        zflMult = zflMult .* max(0.60, 1.0 - u21 * [0.010; 0.012; 0.017; 0.022]);
+        zfhMult = zfhMult .* max(0.60, 1.0 + u21 * [0.007; 0.012; 0.035; 0.033]);
     end
-    u13 = eC(13);
-    if abs(u13) > 0
-        ygMult   = ygMult   * max(0.20, 1.0 + u13 * 0.150);
-        gbarMult = gbarMult * max(0.20, 1.0 - u13 * 0.085);
+    u22 = eC(22);
+    if abs(u22) > 0
+        zflMult = zflMult .* max(0.60, 1.0 - u22 * [0.010; 0.013; 0.018; 0.023]);
+        zfhMult = zfhMult .* max(0.60, 1.0 + u22 * [0.008; 0.013; 0.040; 0.035]);
     end
-    u14 = eC(14);
-    if abs(u14) > 0
-        muRatesAdd = muRatesAdd - u14 * [0.0022; 0.0030; 0.0042; 0.0026];
+    u23 = eC(23);
+    if abs(u23) > 0
+        debtAdd  = debtAdd - min(0.0, u23) * 0.0035;
+        ebarMult = ebarMult .* max(0.50, 1.0 - u23 * [0.065; 0.055; 0.040; 0.015]);
+        wMult    = wMult    .* max(0.50, 1.0 + u23 * [0.011; 0.009; 0.008; 0.002]);
     end
-    u15 = eC(15);
-    if u15 < 0
-        q  = -u15; rw = [0.75; 0.85; 2.10; 1.35];
+    u24 = eC(24);
+    if abs(u24) > 0
+        dhcMult  = dhcMult  * max(0.60, 1.0 - u24 * 0.085);
+        hospMult = hospMult * max(0.50, 1.0 - u24 * 0.140);
+        ebarAdd  = ebarAdd  + (-u24) * [0.0012; 0.0010; 0.0018; 0.0008];
+    end
+    u25 = eC(25);
+    if abs(u25) > 0
+        G2Mult   = G2Mult   * max(0.25, 1.0 + u25 * 0.160);
+        mentMult = mentMult * max(0.20, 1.0 + u25 * 0.250);
+        wMult    = wMult   .* max(0.50, 1.0 + u25 * [0.006; 0.010; 0.012; 0.008]);
+    end
+    u26 = eC(26);
+    if abs(u26) > 0
+        G2Mult    = G2Mult    * max(0.35, 1.0 + u26 * 0.095);
+        gbarMult  = gbarMult  * max(0.25, 1.0 - u26 * 0.115);
+        hospMult  = hospMult  * max(0.60, 1.0 - u26 * 0.040);
+        zhRegMult = zhRegMult .* max(0.70, 1.0 + u26 * [0.022; 0.018; 0.008; 0.006]);
+        debtAdd   = debtAdd   + u26 * 0.0012;
+        cohAdd    = cohAdd    + u26 * 2.85;
+    end
+    u27 = eC(27);
+    if abs(u27) > 0
+        gbarMult = gbarMult * max(0.20, 1.0 - u27 * 0.085);
+        QMult    = QMult   .* max(0.65, 1.0 - u27 * [0.008; 0.012; 0.018; 0.024]);
+        adolMult = adolMult * max(0.45, 1.0 - u27 * 0.065);
+        hospMult = hospMult * max(0.65, 1.0 - u27 * 0.035);
+    end
+    u28 = eC(28);
+    if abs(u28) > 0
+        ygMult = ygMult * max(0.20, 1.0 + u28 * 0.150);
+    end
+    u29 = eC(29);
+    if u29 < 0
+        q  = -u29; rw = [0.75; 0.85; 2.10; 1.35];
         debtAdd    = debtAdd - q * 0.0004;
         G2Mult     = G2Mult  * max(0.30, 1.0 - q * 0.038);
         zhRegMult  = zhRegMult  .* max(0.60, 1.0 - q * 0.011 * rw);
         vAbrRegAdd = vAbrRegAdd + q * 0.018 * rw;
         cohAdd     = cohAdd - q * 4.80;
-    elseif u15 > 0
-        debtAdd    = debtAdd + u15 * 0.00077;
-        G2Mult     = G2Mult  * (1.0 + u15 * 0.075);
-        zhRegMult  = zhRegMult  .* (1.0 + u15 * 0.020 * [0.85; 0.95; 1.25; 1.28]);
-        vAbrRegAdd = vAbrRegAdd - u15 * 0.032 * [0.80; 0.90; 1.30; 1.25];
-        cohAdd     = cohAdd + u15 * 8.50;
+    elseif u29 > 0
+        debtAdd    = debtAdd + u29 * 0.00077;
+        G2Mult     = G2Mult  * (1.0 + u29 * 0.075);
+        zhRegMult  = zhRegMult  .* (1.0 + u29 * 0.020 * [0.85; 0.95; 1.25; 1.28]);
+        vAbrRegAdd = vAbrRegAdd - u29 * 0.032 * [0.80; 0.90; 1.30; 1.25];
+        cohAdd     = cohAdd + u29 * 8.50;
     end
-    u16 = eC(16);
-    cleanExergy = max(0.0, u16);
-    enableNdc16 = double(logical(get_opt(Opts, 'Enable_NDC', false)));
-    if u16 < 0
-        q       = -u16;
-        epsEAdd = epsEAdd - q * 0.120;
-        ebarMult  = ebarMult  .* (1.0 + q * [0.065; 0.052; 0.030; 0.022]);
-        zhRegMult = zhRegMult .* max(0.60, 1.0 - q * 0.5 * enableNdc16 * [0.034; 0.024; 0.008; 0.006]);
-        ndcQ    = q * 0.5 * 1.45 * enableNdc16; rsprQ = q * 0.5 * 0.0022 * enableNdc16;
-        debtAdd = debtAdd + q * 0.5 * 0.0185 * enableNdc16;
-        ndcAdd  = ndcAdd  + ndcQ;
-        rsprAdd = rsprAdd + rsprQ;
-        tauLAdd = tauLAdd + 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
-    elseif u16 > 0
-        epsEAdd   = epsEAdd + u16 * 0.300;
-        ebarMult  = ebarMult  .* max(0.45, 1.0 - u16 * [0.220; 0.190; 0.140; 0.110]);
-        zhRegMult = zhRegMult .* (1.0 + u16 * [0.045; 0.030; 0.012; 0.008]);
-        rsprAdd   = rsprAdd - u16 * 0.0015;
-    end
-    u17 = eC(17);
-    if u17 < 0
-        q = -u17;
+    u30 = eC(30);
+    if u30 < 0
+        q = -u30;
         debtAdd    = debtAdd - q * 0.018;
         ebarMult   = ebarMult   .* (1.0 + q * [0.140; 0.125; 0.105; 0.095]);
         muRatesAdd = muRatesAdd + q * [0.0028; 0.0032; 0.0038; 0.0034];
         zhRegMult  = zhRegMult  .* max(0.65, 1.0 - q * [0.028; 0.026; 0.024; 0.022]);
         cohAdd     = cohAdd - q * 3.20;
-    elseif u17 > 0
-        ebarMult   = ebarMult   .* max(0.55, 1.0 - u17 * [0.085; 0.080; 0.070; 0.065]);
-        muRatesAdd = muRatesAdd - u17 * [0.0018; 0.0020; 0.0024; 0.0020];
-        zhRegMult  = zhRegMult  .* (1.0 + u17 * [0.022; 0.020; 0.018; 0.016]);
-        cohAdd     = cohAdd + u17 * 2.40;
-    end
-    u18 = eC(18);
-    if abs(u18) > 0
-        netFx   = double(u18 > 0) * max(0.0, u18 * (1.0 - 0.65 * cleanExergy)) + double(u18 <= 0) * u18;
-        debtAdd = debtAdd + netFx * 0.028;
-        rsprAdd = rsprAdd + netFx * 0.0018;
-        tauLAdd = tauLAdd + u18 * 0.0175 - double(u18 > 0) * 0.0040 * cleanExergy;
+    elseif u30 > 0
+        ebarMult   = ebarMult   .* max(0.55, 1.0 - u30 * [0.085; 0.080; 0.070; 0.065]);
+        muRatesAdd = muRatesAdd - u30 * [0.0018; 0.0020; 0.0024; 0.0020];
+        zhRegMult  = zhRegMult  .* (1.0 + u30 * [0.022; 0.020; 0.018; 0.016]);
+        cohAdd     = cohAdd + u30 * 2.40;
     end
 
-    % Constructive SS1 & SS2 Pillars (C21..C28) + Explicit Topkis Wedges:
-    u21 = eC(21); u22 = eC(22); u24 = eC(24); u25 = eC(25); u26 = eC(26); u27 = eC(27); u28 = eC(28);
+    % Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
+    u41 = eC(41);
+    if abs(u41) > 0
+        debtAdd    = debtAdd    + u41 * 0.0045;
+        muRatesAdd = muRatesAdd - u41 * [0.0018; 0.0020; 0.0022; 0.0018];
+        hospMult   = hospMult   * max(0.65, 1.0 - u41 * 0.055);
+        gbarMult   = gbarMult   * max(0.30, 1.0 - u41 * 0.075);
+        cohAdd     = cohAdd     + u41 * 1.90;
+    end
+
+    % Block D: Climate & Paris NDC Liability (C51) + Defence (C31)
+    u51 = eC(51);
+    cleanExergy = max(0.0, 0.5 * max(0.0, u11) + 0.5 * max(0.0, u51));
+    enableNdc51 = double(logical(get_opt(Opts, 'Enable_NDC', false)));
+    if u51 < 0
+        q = -u51;
+        zhRegMult = zhRegMult .* max(0.60, 1.0 - q * 0.5 * enableNdc51 * [0.034; 0.024; 0.008; 0.006]);
+        ndcQ    = q * 0.5 * 1.45 * enableNdc51; rsprQ = q * 0.5 * 0.0022 * enableNdc51;
+        debtAdd = debtAdd + q * 0.5 * 0.0185 * enableNdc51;
+        ndcAdd  = ndcAdd  + ndcQ;
+        rsprAdd = rsprAdd + rsprQ;
+        tauLAdd = tauLAdd + 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
+    elseif u51 > 0
+        epsEAdd   = epsEAdd + u51 * 0.140;
+        ebarMult  = ebarMult  .* max(0.55, 1.0 - u51 * [0.115; 0.100; 0.070; 0.055]);
+        zhRegMult = zhRegMult .* (1.0 + u51 * [0.025; 0.016; 0.006; 0.004]);
+        rsprAdd   = rsprAdd - u51 * 0.0015;
+    end
+    u31 = eC(31);
+    if abs(u31) > 0
+        netFx   = double(u31 > 0) * max(0.0, u31 * (1.0 - 0.65 * cleanExergy)) + double(u31 <= 0) * u31;
+        debtAdd = debtAdd + netFx * 0.028;
+        rsprAdd = rsprAdd + netFx * 0.0018;
+        tauLAdd = tauLAdd + u31 * 0.0175 - double(u31 > 0) * 0.0040 * cleanExergy;
+    end
+
+    % Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges
+    u71 = eC(71); u72 = eC(72); u74 = eC(74); u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
     kuia_mult = get_opt(Opts, 'Eps_Kuia_Scale', 1.0);
     w1_scale  = get_opt(Opts, 'Daruich_W1_Scale', 1.0);
 
-    if u21 > 0
-        G1Mult   = G1Mult   * (1.0 + u21 * 0.720);
-        gbarMult = gbarMult * max(0.25, 1.0 - u21 * 0.340);
-        hospMult = hospMult * max(0.55, 1.0 - u21 * 0.115);
-        cohAdd   = cohAdd   + u21 * 4.20;
+    if u71 > 0
+        G1Mult   = G1Mult   * (1.0 + u71 * 0.720);
+        gbarMult = gbarMult * max(0.25, 1.0 - u71 * 0.340);
+        hospMult = hospMult * max(0.55, 1.0 - u71 * 0.115);
+        cohAdd   = cohAdd   + u71 * 4.20;
     end
-    if u22 > 0
-        G2Mult   = G2Mult   * (1.0 + u22 * 0.420);
-        mentMult = mentMult * (1.0 + u22 * 0.780);
-        adolMult = adolMult * max(0.35, 1.0 - u22 * 0.250);
-        cohAdd   = cohAdd   + u22 * 3.10;
+    if u72 > 0
+        G2Mult   = G2Mult   * (1.0 + u72 * 0.420);
+        mentMult = mentMult * (1.0 + u72 * 0.780);
+        adolMult = adolMult * max(0.35, 1.0 - u72 * 0.250);
+        cohAdd   = cohAdd   + u72 * 3.10;
     end
-    w1Syn = w1_scale * max(0.0, u21) * max(0.0, u22);
+    w1Syn = w1_scale * max(0.0, u71) * max(0.0, u72);
     if w1Syn > 0
         G1Mult   = G1Mult   * (1.0 + w1Syn * 0.420);
         G2Mult   = G2Mult   * (1.0 + w1Syn * 0.350);
@@ -394,62 +456,62 @@ if ~isReanchor
         hospMult = hospMult * max(0.50, 1.0 - w1Syn * 0.115);
         cohAdd   = cohAdd   + w1Syn * 5.40;
     end
-    if u23 > 0
-        QMult   = QMult .* max(0.60, 1.0 - u23 * [0.020; 0.045; 0.075; 0.105]);
-        debtAdd = debtAdd - u23 * 0.012;
-        cohAdd  = cohAdd  + u23 * 3.20;
+    if u73 > 0
+        QMult   = QMult .* max(0.60, 1.0 - u73 * [0.020; 0.045; 0.075; 0.105]);
+        debtAdd = debtAdd - u73 * 0.012;
+        cohAdd  = cohAdd  + u73 * 3.20;
     end
-    if u24 > 0
-        ygMult   = ygMult   * (1.0 + u24 * 0.550);
-        alpIMult = alpIMult * (1.0 + u24 * 0.065);
+    if u74 > 0
+        ygMult   = ygMult   * (1.0 + u74 * 0.550);
+        alpIMult = alpIMult * (1.0 + u74 * 0.065);
     end
-    if u25 > 0
-        gbarMult = gbarMult * max(0.25, 1.0 - u25 * 0.120);
-        adolMult = adolMult * max(0.40, 1.0 - u25 * 0.080);
-        cohAdd   = cohAdd   + u25 * 2.20;
+    if u75 > 0
+        gbarMult = gbarMult * max(0.25, 1.0 - u75 * 0.120);
+        adolMult = adolMult * max(0.40, 1.0 - u75 * 0.080);
+        cohAdd   = cohAdd   + u75 * 2.20;
     end
-    w2Syn = max(0.0, u23) * max(0.0, u24) * (1.0 + 0.25 * max(0.0, u25));
+    w2Syn = max(0.0, u73) * max(0.0, u74) * (1.0 + 0.25 * max(0.0, u75));
     if w2Syn > 0
         ygMult       = ygMult * (1.0 + w2Syn * 0.680);
         vAbrSkillAdd = vAbrSkillAdd - w2Syn * 0.075;
         cohAdd       = cohAdd + w2Syn * 4.80;
     end
-    if u26 > 0
-        tauKAdd   = tauKAdd - u26 * 0.038;
-        lamAdd    = lamAdd  + u26 * 0.085;
-        zhRegMult = zhRegMult .* (1.0 + u26 * [0.065; 0.068; 0.062; 0.058]);
-        wMult     = wMult     .* (1.0 + u26 * [0.028; 0.026; 0.022; 0.020]);
+    if u76 > 0
+        tauKAdd   = tauKAdd - u76 * 0.038;
+        lamAdd    = lamAdd  + u76 * 0.085;
+        zhRegMult = zhRegMult .* (1.0 + u76 * [0.065; 0.068; 0.062; 0.058]);
+        wMult     = wMult     .* (1.0 + u76 * [0.028; 0.026; 0.022; 0.020]);
     end
-    st1   = 0.5 * (max(0.0, u21) + max(0.0, u22));
-    st2   = 0.5 * (max(0.0, u23) + max(0.0, u24));
-    w3Syn = st1 * st2 * max(0.0, u26);
+    st1   = 0.5 * (max(0.0, u71) + max(0.0, u72));
+    st2   = 0.5 * (max(0.0, u73) + max(0.0, u74));
+    w3Syn = st1 * st2 * max(0.0, u76);
     if w3Syn > 0
         zhRegMult    = zhRegMult .* (1.0 + w3Syn * [0.085; 0.082; 0.075; 0.072]);
         vAbrSkillAdd = vAbrSkillAdd - w3Syn * 0.110;
         cohAdd       = cohAdd + w3Syn * 5.50;
     end
-    if u27 > 0
-        debtAdd   = debtAdd - u27 * 0.028;
-        rsprAdd   = rsprAdd - u27 * 0.0065;
-        ebarMult  = ebarMult  .* max(0.55, 1.0 - u27 * [0.105; 0.095; 0.082; 0.072]);
-        zhRegMult = zhRegMult .* (1.0 + u27 * [0.038; 0.038; 0.040; 0.042]);
+    if u77 > 0
+        debtAdd   = debtAdd - u77 * 0.028;
+        rsprAdd   = rsprAdd - u77 * 0.0065;
+        ebarMult  = ebarMult  .* max(0.55, 1.0 - u77 * [0.105; 0.095; 0.082; 0.072]);
+        zhRegMult = zhRegMult .* (1.0 + u77 * [0.038; 0.038; 0.040; 0.042]);
     end
-    if u28 > 0
-        geoRetBonus = 0.0064 * max(0.0, u25) * max(0.0, u26);
-        tauLAdd     = tauLAdd  - u28 * (0.0311 + geoRetBonus);
-        G1Mult      = G1Mult   * (1.0 + u28 * 0.120 * kuia_mult);
-        hospMult    = hospMult * max(0.55, 1.0 - u28 * 0.055 * kuia_mult);
-        sjMult      = sjMult   * ((1.0 + u28 * 0.006 * kuia_mult) ^ scale_dt);
-        cohAdd      = cohAdd   + u28 * 5.20 * kuia_mult;
-    elseif u28 < 0
-        q28      = -u28;
-        debtAdd  = debtAdd  + q28 * 0.012;
-        hospMult = hospMult * (1.0 + q28 * 0.185 * kuia_mult);
-        adolMult = adolMult * (1.0 + q28 * 0.280 * kuia_mult);
-        G1Mult   = G1Mult   * max(0.40, 1.0 - q28 * 0.200 * kuia_mult);
-        cohAdd   = cohAdd   - q28 * 8.40 * kuia_mult;
+    if u78 > 0
+        geoRetBonus = 0.0064 * max(0.0, u75) * max(0.0, u76);
+        tauLAdd     = tauLAdd  - u78 * (0.0311 + geoRetBonus);
+        G1Mult      = G1Mult   * (1.0 + u78 * 0.120 * kuia_mult);
+        hospMult    = hospMult * max(0.55, 1.0 - u78 * 0.055 * kuia_mult);
+        sjMult      = sjMult   * ((1.0 + u78 * 0.006 * kuia_mult) ^ scale_dt);
+        cohAdd      = cohAdd   + u78 * 5.20 * kuia_mult;
+    elseif u78 < 0
+        q78      = -u78;
+        debtAdd  = debtAdd  + q78 * 0.012;
+        hospMult = hospMult * (1.0 + q78 * 0.185 * kuia_mult);
+        adolMult = adolMult * (1.0 + q78 * 0.280 * kuia_mult);
+        G1Mult   = G1Mult   * max(0.40, 1.0 - q78 * 0.200 * kuia_mult);
+        cohAdd   = cohAdd   - q78 * 8.40 * kuia_mult;
     end
-    w4Syn = st1 * max(0.0, u26) * 0.5 * (max(0.0, u27) + max(0.0, u28));
+    w4Syn = st1 * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
     if w4Syn > 0
         debtAdd   = debtAdd - w4Syn * 0.024;
         zhRegMult = zhRegMult .* (1.0 + w4Syn * [0.048; 0.048; 0.044; 0.042]);
@@ -511,16 +573,16 @@ P.G_ECE_2_eff = P.G_ECE_2 * kDefl;
 P.delta_hc    = 1.0 - ((1.0 - min(0.45, 0.087 * dhcMult)) ^ scale_dt);
 
 mig_scale = get_opt(Opts, 'Sigma_Mig_Scale', 1.0);
-dStrug = max(-0.205, -0.38 * (P.G_ECE_1_eff - 0.045) + 0.045 * (P.Q_k_vec - P.Q_base) + 0.15 * (P.tau_l - 0.220));
+dStrug    = max(-0.205, -0.38 * (P.G_ECE_1_eff - 0.045) + 0.045 * (P.Q_k_vec - P.Q_base) + 0.15 * (P.tau_l - 0.220));
 dEmig_raw = mig_scale * (0.32 * (P.V_Abroad_SkillPrem_Shift + P.V_Abroad_Reg_Shift) ...
-       + 0.042 * (P.Q_k_vec - P.Q_base) - 0.45 * (P.YouthGrant - 0.030) ...
-       + 0.35 * (P.tau_l - 0.220) + 0.18 * (P.tau_k - 0.250) - 0.06 * (P.zf_high - zhRef));
-emig_reg = max(0.005, [0.018; 0.091; 0.234; 0.070] + dEmig_raw);
-dEmig    = emig_reg - [0.018; 0.091; 0.234; 0.070];
-dChurn = max(0.0, 0.65 * dEmig);
-cw     = [0.75; 0.85; 2.10; 1.35];
-coh_sc = get_opt(Opts, 'Phi_Cohesion_Scale', 1.0);
-StReg  = 100.0 - coh_sc * (125.0 * dStrug + 160.0 * dEmig + 85.0 * dChurn) + P.Cohesion_Shock_Pts * (cw / sum(cw .* pop_w));
+          + 0.042 * (P.Q_k_vec - P.Q_base) - 0.45 * (P.YouthGrant - 0.030) ...
+          + 0.35 * (P.tau_l - 0.220) + 0.18 * (P.tau_k - 0.250) - 0.06 * (P.zf_high - zhRef));
+emig_reg  = max(0.005, [0.018; 0.091; 0.234; 0.070] + dEmig_raw);
+dEmig     = emig_reg - [0.018; 0.091; 0.234; 0.070];
+dChurn    = max(0.0, 0.65 * dEmig);
+cw        = [0.75; 0.85; 2.10; 1.35];
+coh_sc    = get_opt(Opts, 'Phi_Cohesion_Scale', 1.0);
+StReg     = 100.0 - coh_sc * (125.0 * dStrug + 160.0 * dEmig + 85.0 * dChurn) + P.Cohesion_Shock_Pts * (cw / sum(cw .* pop_w));
 
 P.Frac_Struggling    = sum(max(0.005, [0.198; 0.182; 0.156; 0.143] + dStrug) .* pop_w);
 P.Emig_Nat           = sum(emig_reg .* pop_w);
@@ -553,12 +615,12 @@ dRspr  = P1.r_sov_spread - P0.r_sov_spread;
 dNdc   = P1.Offshore_NDC_Drain_BNZD - P0.Offshore_NDC_Drain_BNZD;
 
 R = struct( ...
-    'dTauL', dTauL, 'dTauK', dTauK, ...
-    'hRaw', -(0.85 * dHosp + 11.5 * dMorb + 20.0 * dDHC), ...
-    'cRaw', -(14.0 * dStrg + 6.5 * dEmig - 5.8 * dLnW - 16.0 * dGEff + 36.0 * dGbar - 3.5 * dMent - 15.0 * dAlpI - 24.0 * dYG), ...
-    'sRaw', -(135.0 * dEbar + 48.0 * dRates + 15.5 * dHaz + 4.8 * dAdol + 0.34 * dNdc + 55.0 * dRspr), ...
-    'oRaw',  (22.0 * dSurv - 2.35 * dQ - 38.0 * dRates + 0.024 * dCoh), ...
-    'u13',    u_by_code(uVec, Cat, 13));
+    'dTauL',   dTauL, 'dTauK', dTauK, ...
+    'hRaw',   -(0.85 * dHosp + 11.5 * dMorb + 20.0 * dDHC), ...
+    'cRaw',   -(14.0 * dStrg + 6.5 * dEmig - 5.8 * dLnW - 16.0 * dGEff + 36.0 * dGbar - 3.5 * dMent - 15.0 * dAlpI - 24.0 * dYG), ...
+    'sRaw',   -(135.0 * dEbar + 48.0 * dRates + 15.5 * dHaz + 4.8 * dAdol + 0.34 * dNdc + 55.0 * dRspr), ...
+    'oRaw',    (22.0 * dSurv - 2.35 * dQ - 38.0 * dRates + 0.024 * dCoh), ...
+    'uRetSoc', 0.5 * (u_by_code(uVec, Cat, 27) + u_by_code(uVec, Cat, 28)));
 end
 
 %% ========================================================================
@@ -583,11 +645,11 @@ alphaAtt = get_opt(Opts, 'Alpha_Haircut', 0.30);
 
 nT    = numel(yr);
 H     = 25;
-s_row = 1:H;                                            % [1 x 25]
-i_col = (0:(nT - 1))';                                  % [43 x 1]
-pm    = min(1.0, i_col / 15.0);                         % [43 x 1]
+s_row = 1:H;
+i_col = (0:(nT - 1))';
+pm    = min(1.0, i_col / 15.0);
 pm(1) = 0.0;
-K_idx = i_col + 1 + s_row;                              % [43 x 25] indices into extended 73-yr series
+K_idx = i_col + 1 + s_row;
 
 actReg = struct();
 flds   = {'cumInv','cumSav','cumFisc','cumGdp','bkSav2','bkSav8','bkFisc2','bkFisc8','bkGdp2','bkGdp8'};
@@ -605,9 +667,9 @@ for r = 1:4
     fisExt = [rFis; repmat(rFis(end), 30, 1)];
     gdpExt = [rGdp; repmat(rGdp(end), 30, 1)];
 
-    psi_s = min(0.999, psiBase(r)) .^ s_row;            % [1 x 25]
-    W2    = (1.0 - alphaAtt) * (pm * (((1.015 / 1.020) .^ s_row) .* psi_s)); % [43 x 25]
-    W8    = (1.0 - alphaAtt) * (pm * (((1.015 / 1.080) .^ s_row) .* psi_s)); % [43 x 25]
+    psi_s = min(0.999, psiBase(r)) .^ s_row;
+    W2    = (1.0 - alphaAtt) * (pm * (((1.015 / 1.020) .^ s_row) .* psi_s));
+    W8    = (1.0 - alphaAtt) * (pm * (((1.015 / 1.080) .^ s_row) .* psi_s));
 
     AR = struct();
     AR.cumInv  = cumtrapz(rInv);
@@ -629,12 +691,13 @@ end
 end
 
 function [actLanes, silo4, shap4, totSilo] = compute_lane_shapley_pv25(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, d25, d80, dsrtp, ptag, aidx, Opts)
+nC       = numel(uVec);
 silo4    = zeros(4, 1);
 shap4    = zeros(4, 1);
 act_idx  = find(abs(uVec) > 1e-12);
 for k = 1:numel(act_idx)
     ix = act_idx(k);
-    ui = zeros(26, 1); ui(ix) = uVec(ix);
+    ui = zeros(nC, 1); ui(ix) = uVec(ix);
     Li = eval_core_vector(ui, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, d25, d80, dsrtp, ptag, aidx, Opts);
     silo4(Cat.Lane(ix)) = silo4(Cat.Lane(ix)) + Li.PV25_BNZD;
 end
@@ -646,7 +709,7 @@ if mL == 0, return; end
 nMasks = bitshift(1, mL);
 vMask  = zeros(nMasks, 1);
 for mask = 1:(nMasks - 1)
-    uSub = zeros(26, 1);
+    uSub = zeros(nC, 1);
     for r = 1:mL
         if bitget(mask, r)
             m_ln = (Cat.Lane == actLanes(r));
@@ -671,37 +734,43 @@ end
 end
 
 %% ========================================================================
-%  CANONICAL 26-COMMITMENT CATALOG & FLEXIBLE INPUT NORMALIZER
+%  CANONICAL 32-COMMITMENT CATALOG & FLEXIBLE INPUT NORMALIZER
 %  ========================================================================
-function Cat = get_canonical_26_catalog()
-% [CodeNum, Lane, Claimed_4Yr_BNZD, MirageSign, Tau_Yrs, RefDir, PosOnly]
+function Cat = get_canonical_32_catalog()
+% [CodeNum, Lane, Claimed_4Yr_BNZD, MirageSign, Tau_Yrs, RefDir, PosOnly, IsCore13, SkillEmig, MetroEmig, PairScale]
 M = [ ...
-     1, 2,  2.90, -1.00,  5.5, -1, 0; ...
-     2, 3,  0.65, +1.00,  7.5, -1, 0; ...
-     3, 3,  1.50, +1.00,  4.5, -1, 0; ...
-     4, 3,  0.80, +0.35,  5.5, -1, 0; ...
-     5, 1,  0.55, +1.00,  6.5, -1, 0; ...
-     6, 1,  1.40, +1.00, 10.0, -1, 0; ...
-     7, 1,  0.85, +1.00,  6.5, -1, 0; ...
-     8, 1,  0.30, +1.00,  8.0, -1, 0; ...
-     9, 4, 14.70, -1.00,  3.5, +1, 0; ...
-    10, 3,  4.40, +0.08,  6.0, +1, 0; ...
-    11, 3,  1.70, -1.00,  4.5, +1, 0; ...
-    12, 1,  0.75, +1.00,  9.0, -1, 0; ...
-    13, 2,  2.60, +1.00, 10.5, -1, 0; ...
-    14, 2,  1.20, +0.80,  7.0, -1, 0; ...
-    15, 2,  0.35, +1.00,  8.5, -1, 0; ...
-    16, 3,  0.95, +0.45,  5.5, -1, 0; ...
-    17, 2,  3.20, +1.00,  6.5, -1, 0; ...
-    18, 4,  8.00, -1.00,  3.0, +1, 0; ...
-    21, 1,  5.20, +1.00, 11.0, -1, 1; ...
-    22, 1,  3.20, +1.00,  9.5, -1, 1; ...
-    23, 2,  6.40, -0.58,  8.0, -1, 1; ...
-    24, 2,  3.80, +0.85, 10.0, -1, 1; ...
-    25, 2,  2.20, +0.75,  6.0, -1, 1; ...
-    26, 3,  3.40, +0.35,  9.5, -1, 1; ...
-    27, 4,  4.00, -0.10, 12.0, -1, 1; ...
-    28, 4,  4.60, +0.15, 13.5, -1, 1];
+     1, 2,  2.90, -1.00,  5.5, -1, 0, 1, 0.005, 0.000, 1.0; ...
+     2, 3,  1.50, +1.00,  4.5, -1, 0, 1, 0.010, 0.022, 1.0; ...
+     3, 1,  0.55, +1.00, 10.5, -1, 0, 1, 0.008, 0.000, 0.5; ...
+     4, 1,  0.85, +1.00,  6.5, -1, 0, 1, 0.020, 0.000, 1.0; ...
+     5, 1,  0.30, +1.00,  8.0, -1, 0, 1, 0.000, 0.000, 1.0; ...
+     6, 4, 14.70, -1.00,  3.5, +1, 0, 1, 0.000, 0.000, 1.0; ...
+     7, 3,  4.40, +0.08,  6.0, +1, 0, 1, 0.000, 0.000, 1.0; ...
+     8, 3,  1.70, -1.00,  4.5, +1, 0, 1, 0.000, 0.000, 1.0; ...
+     9, 1,  0.75, +1.00,  9.0, -1, 0, 1, 0.025, 0.000, 1.0; ...
+    10, 2,  1.20, +0.80,  7.0, -1, 0, 0, 0.018, 0.000, 1.0; ...
+    11, 3,  0.45, +0.45,  5.0, -1, 0, 0, 0.000, 0.000, 0.5; ...
+    21, 3,  0.30, +1.00,  5.5, -1, 0, 1, 0.035, 0.000, 0.5; ...
+    22, 3,  0.35, +1.00,  9.5, -1, 0, 1, 0.050, 0.000, 0.5; ...
+    23, 3,  0.80, +0.35,  5.5, -1, 0, 1, 0.045, 0.000, 1.0; ...
+    24, 1,  0.55, +1.00,  6.5, -1, 0, 1, 0.055, 0.000, 1.0; ...
+    25, 1,  0.85, +1.00,  9.5, -1, 0, 1, 0.025, 0.000, 0.5; ...
+    26, 1,  0.52, +0.86,  8.5, -1, 0, 0, 0.002, 0.000, 1.0; ...
+    27, 2,  1.30, +1.00,  9.0, -1, 0, 1, 0.030, 0.000, 0.5; ...
+    28, 2,  1.30, +1.00, 11.5, -1, 0, 1, 0.008, 0.000, 0.5; ...
+    29, 2,  0.35, +1.00,  8.5, -1, 0, 0, 0.005, 0.018, 1.0; ...
+    30, 2,  3.20, +1.00,  6.5, -1, 0, 0, 0.010, 0.000, 1.0; ...
+    31, 4,  8.00, -1.00,  3.0, +1, 0, 0, 0.000, 0.000, 1.0; ...
+    41, 2,  0.90, +1.00, 11.0, -1, 0, 0, 0.012, 0.000, 1.0; ...
+    51, 3,  0.50, +0.45,  6.0, -1, 0, 0, 0.005, 0.000, 0.5; ...
+    71, 1,  5.20, +1.00, 11.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    72, 1,  3.20, +1.00,  9.5, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    73, 2,  6.40, -0.58,  8.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    74, 2,  3.80, +0.85, 10.0, -1, 1, 0, 0.025, 0.000, 1.0; ...
+    75, 2,  2.20, +0.75,  6.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    76, 3,  3.40, +0.35,  9.5, -1, 1, 0, 0.020, 0.000, 1.0; ...
+    77, 4,  4.00, -0.10, 12.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    78, 4,  4.60, +0.15, 13.5, -1, 1, 0, 0.000, 0.000, 1.0];
 
 Cat = struct();
 Cat.CodeNum    = M(:, 1);
@@ -712,18 +781,45 @@ Cat.MirageSign = M(:, 4);
 Cat.Tau        = M(:, 5);
 Cat.RefDir     = M(:, 6);
 Cat.PosOnly    = logical(M(:, 7));
+Cat.IsCore13   = logical(M(:, 8));
+Cat.SkillEmig  = M(:, 9);
+Cat.MetroEmig  = M(:, 10);
+Cat.PairScale  = M(:, 11);
+end
+
+function u = map_legacy_26_to_32(v26, Cat)
+% Maps legacy 26-row vector [old C01..C18, old C21..C28] onto 32 atomic commitments:
+u = zeros(numel(Cat.CodeNum), 1);
+leg_map = { ...
+     1, [1];       2, [21, 22];  3, [2];      4, [23];     5, [24];     6, [3, 25]; ...
+     7, [4];       8, [5];       9, [6];     10, [7];     11, [8];     12, [9]; ...
+    13, [27, 28]; 14, [10];     15, [29];    16, [11, 51]; 17, [30];   18, [31]; ...
+    19, [71];     20, [72];     21, [73];    22, [74];    23, [75];    24, [76]; ...
+    25, [77];     26, [78]};
+for k = 1:size(leg_map, 1)
+    val = v26(leg_map{k, 1});
+    cns = leg_map{k, 2};
+    for cn = cns
+        pos = find(Cat.CodeNum == cn, 1);
+        if ~isempty(pos), u(pos) = val; end
+    end
+end
 end
 
 function u = normalize_u_input(u_in, Cat)
-u = zeros(26, 1);
+nC = numel(Cat.CodeNum);
+u  = zeros(nC, 1);
 if isnumeric(u_in)
     v = double(u_in(:));
-    if numel(v) == 26
+    if numel(v) == nC
         u = v;
+    elseif numel(v) == 26
+        u = map_legacy_26_to_32(v, Cat);
     elseif numel(v) == 18
-        u(1:18) = v;
+        v26 = zeros(26, 1); v26(1:18) = v;
+        u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 26 or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 32, 26, or 18 numeric vector, got %d.', numel(v));
     end
 elseif isstruct(u_in)
     fns = fieldnames(u_in);
@@ -735,9 +831,15 @@ elseif isstruct(u_in)
         end
     end
 elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
-    s = lower(strtrim(char(u_in)));
-    st = zeros(26, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
+    s  = lower(strtrim(char(u_in)));
+    st = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
     if strcmp(s, 'ss0') || strcmp(s, 'clear') || isempty(s), return; end
+    f16_cns  = [1:11, 21:25, 27:29, 51];
+    d15_cns  = [1:10, 21:25, 27:29];
+    ret_cns  = [1:5, 9, 21:25, 27:28];
+    c26_cns  = [1:11, 21:29, 51];
+    ss1_cns  = 71:76;
+    ss2_cns  = 71:78;
     toks = regexp(regexprep(s, '[\{\}\[\]\(\)]', ' '), '[,;\s]+', 'split');
     for t = 1:numel(toks)
         tok = strtrim(toks{t});
@@ -745,15 +847,19 @@ elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
         hasPlus = (tok(1) == '+'); hasMinus = (tok(1) == '-');
         sgn = -1; if hasPlus, sgn = +1; end
         if hasPlus || hasMinus, tok = tok(2:end); end
-        if any(strcmp(tok, {'full16', 'all'})),       st(1:16) = sgn; continue; end
-        if strcmp(tok, 'dom15'),                      st(1:15) = sgn; continue; end
-        if strcmp(tok, 'ret10'),                      st([1:8, 12:13]) = sgn; continue; end
-        if strcmp(tok, 'cuts12'),                     st([2:8, 12:16]) = sgn; continue; end
-        if strcmp(tok, 'ss1'),                        st(19:24) = +1; continue; end
-        if any(strcmp(tok, {'ss2', 'compact'})),      st(19:26) = +1; continue; end
-        if strcmp(tok, 'hole_ss1'),                   st(:) = 0; st(1:16) = -1; st(19:24) = +1; continue; end
-        if strcmp(tok, 'hole_ss2'),                   st(:) = 0; st(1:16) = -1; st(19:26) = +1; continue; end
-        if strcmp(tok, 'debtfirst'),                  st([6, 12, 26]) = -1; continue; end
+        if any(strcmp(tok, {'full16', 'all'})),       st(ismember(Cat.CodeNum, f16_cns)) = sgn; continue; end
+        if any(strcmp(tok, {'coalition_2026', 'full_2026'})), st(ismember(Cat.CodeNum, c26_cns)) = -1; continue; end
+        if any(strcmp(tok, {'road_not_taken', 'inverted_2026'})), st(ismember(Cat.CodeNum, c26_cns)) = +1; continue; end
+        if any(strcmp(tok, {'announced', 'announced_only'})), st(ismember(Cat.CodeNum, 1:11)) = sgn; continue; end
+        if any(strcmp(tok, {'unannounced', 'unannounced_only'})), st(ismember(Cat.CodeNum, 21:29)) = sgn; continue; end
+        if strcmp(tok, 'dom15'),                      st(ismember(Cat.CodeNum, d15_cns)) = sgn; continue; end
+        if strcmp(tok, 'ret10'),                      st(ismember(Cat.CodeNum, ret_cns)) = sgn; continue; end
+        if any(strcmp(tok, {'ss1', 'ss1_2023'})),     st(ismember(Cat.CodeNum, ss1_cns)) = +1; continue; end
+        if any(strcmp(tok, {'ss2', 'ss2_2023', 'compact'})), st(ismember(Cat.CodeNum, ss2_cns)) = +1; continue; end
+        if strcmp(tok, 'hole_ss1'),                   st(:) = 0; st(ismember(Cat.CodeNum, f16_cns)) = -1; st(ismember(Cat.CodeNum, ss1_cns)) = +1; continue; end
+        if strcmp(tok, 'hole_ss2'),                   st(:) = 0; st(ismember(Cat.CodeNum, f16_cns)) = -1; st(ismember(Cat.CodeNum, ss2_cns)) = +1; continue; end
+        if strcmp(tok, 'hole_2026_ss1'),              st(:) = 0; st(ismember(Cat.CodeNum, c26_cns)) = -1; st(ismember(Cat.CodeNum, ss1_cns)) = +1; continue; end
+        if strcmp(tok, 'debtfirst'),                  st(ismember(Cat.CodeNum, [3, 9, 25, 78])) = -1; continue; end
         rm = regexp(tok, '^c?0*(\d+)(?:\.\.|-|:)c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(rm)
             a = str2double(rm{1}); b = str2double(rm{2});
