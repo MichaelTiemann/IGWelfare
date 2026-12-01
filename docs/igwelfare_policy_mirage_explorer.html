@@ -376,11 +376,12 @@
             <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">NZ: MetroSqueeze</button>
             <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>
           </div>
-          <div style="display:flex; gap:4px; align-items:center;" title="Audit year for Lenses 6 & 7 and View E">
-            <span style="font-size:11px; font-weight:700; color:#334155;">Audit Horizon:</span>
-            <button type="button" class="audit-yr-btn active" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>
+          <div id="horizonCtrlWrap" style="display:flex; gap:4px; align-items:center;" title="Evaluation horizon for Lenses 2–7 and Views A–E">
+            <span id="horizonCtrlLbl" style="font-size:11px; font-weight:700; color:#334155;">PV Horizon:</span>
+            <button type="button" class="audit-yr-btn" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>
             <button type="button" class="audit-yr-btn" data-idx="15" style="padding:2px 6px; font-size:11px;">Yr 15 (2038)</button>
-            <button type="button" class="audit-yr-btn" data-idx="42" style="padding:2px 6px; font-size:11px;">2065 Full</button>
+            <button type="button" class="audit-yr-btn active" data-idx="42" style="padding:2px 6px; font-size:11px;">2065 Full</button>
+            <span id="horizonFixedBadge" style="display:none; font-size:10.8px; font-weight:700; color:#9a3412; background:#ffedd5; border:1px solid #fdba74; padding:1px 7px; border-radius:999px;">Fixed FY2024–27 Window</span>
           </div>
         </div>
         <div style="font-size:11.3px; color:var(--muted);" id="lensDescTxt">
@@ -1446,6 +1447,9 @@ const IGW_ENGINE = (function() {
 
     const welfareFlowB = new Array(T_LEN);
     const cumPV25B = new Array(T_LEN).fill(0.0);
+    const cumPV80B = new Array(T_LEN).fill(0.0);
+    const cumPVSrtpB = new Array(T_LEN).fill(0.0);
+    const cumObegal4B = new Array(T_LEN).fill(0.0);
     for (let t = 0; t < T_LEN; t++) {
       const y = YEARS[t];
       const scGdp = GDP_B[t] / 452.2;
@@ -1474,17 +1478,17 @@ const IGW_ENGINE = (function() {
                     + 1.20 * hTail + 1.25 * cTail + 1.15 * sTail + oTail) * profScale;
       welfareFlowB[t] = macroSurfB + dirOlgB;
       if (t > 0) {
-        cumPV25B[t] = cumPV25B[t - 1] + 0.5 * (DISC_25[t - 1] * welfareFlowB[t - 1] + DISC_25[t] * welfareFlowB[t]);
+        cumPV25B[t]   = cumPV25B[t - 1]   + 0.5 * (DISC_25[t - 1]   * welfareFlowB[t - 1] + DISC_25[t]   * welfareFlowB[t]);
+        cumPV80B[t]   = cumPV80B[t - 1]   + 0.5 * (DISC_80[t - 1]   * welfareFlowB[t - 1] + DISC_80[t]   * welfareFlowB[t]);
+        cumPVSrtpB[t] = cumPVSrtpB[t - 1] + 0.5 * (DISC_SRTP[t - 1] * welfareFlowB[t - 1] + DISC_SRTP[t] * welfareFlowB[t]);
+        cumObegal4B[t] = cumObegal4B[t - 1] + ((YEARS[t] >= 2024 && YEARS[t] <= 2027) ? netObegalB[t] : 0.0);
       }
     }
 
-    let obegal4Yr = 0.0;
-    for (let t = 0; t < T_LEN; t++) {
-      if (YEARS[t] >= 2024 && YEARS[t] <= 2027) obegal4Yr += netObegalB[t];
-    }
+    const obegal4Yr = cumObegal4B[T_LEN - 1];
     const pv25   = cumPV25B[T_LEN - 1];
-    const pv80   = trapz(YEARS.map((_, i) => DISC_80[i]   * welfareFlowB[i]), YEARS);
-    const pvSrtp = trapz(YEARS.map((_, i) => DISC_SRTP[i] * welfareFlowB[i]), YEARS);
+    const pv80   = cumPV80B[T_LEN - 1];
+    const pvSrtp = cumPVSrtpB[T_LEN - 1];
 
     const savMult = pSpec.savMult, gdpMult = pSpec.gdpMult;
     const wInv = pSpec.wInv, wSav = pSpec.wSav, wGdp = pSpec.wGdp;
@@ -1524,7 +1528,10 @@ const IGW_ENGINE = (function() {
       upfrontB,
       netObegalB,
       welfareFlowB,
+      cumObegal4B,
       cumPV25B,
+      cumPV80B,
+      cumPVSrtpB,
       obegal4Yr,
       pv25,
       pv80,
@@ -1554,8 +1561,8 @@ const IGW_ENGINE = (function() {
   //    0 = Off (u_i = 0)
   //   +1 = Symmetric Positive Reform Direction (u_i = -refDir)
   let itemState = CAT.map((_, i) => (i < 16 ? -1 : 0)); // Default: 2024 Full 16 Shocks
-  let activeProfile  = "Dunedin_22"; // "Dunedin_22" | "MetroSqueeze_GUiNZ"
-  let activeAuditIdx = 5;            // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
+  let activeProfile  = "Dunedin_22"; // "Dunedin_22" | "MetroSqueeze_GUiNZ" | "Finland_2025"
+  let activeAuditIdx = 42;           // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
   let activeLens     = "lens4";      // lens1..lens7
   let activeView     = "multipliers"; // multipliers | wedges | trajectory | lenses | actuarial
   let lastExportCSV = "";
@@ -1583,17 +1590,42 @@ const IGW_ENGINE = (function() {
     return stArr.map((s, i) => (s === 0 ? 0.0 : (-s) * CAT[i].refDir));
   }
 
-  function lensValueFromLedger(L, lensKey) {
+  function lensSeriesFromLedger(L, lensKey) {
     switch (lensKey) {
-      case "lens1": return L.obegal4Yr;
-      case "lens2": return L.pv80;
-      case "lens3": return L.pv25;
-      case "lens4": return L.pv25;
-      case "lens5": return L.pvSrtp;
-      case "lens6": return L.actNat.bkFisc2[activeAuditIdx];
-      case "lens7": return L.actNat.bkGdp2[activeAuditIdx];
-      default:      return L.pv25;
+      case "lens1": return L.cumObegal4B;
+      case "lens2": return L.cumPV80B;
+      case "lens3": return L.cumPV25B;
+      case "lens4": return L.cumPV25B;
+      case "lens5": return L.cumPVSrtpB;
+      case "lens6": return L.actNat.bkFisc2;
+      case "lens7": return L.actNat.bkGdp2;
+      default:      return L.cumPV25B;
     }
+  }
+
+  function lensValueFromLedger(L, lensKey, idxOverride) {
+    const idx = (idxOverride !== undefined) ? idxOverride : activeAuditIdx;
+    if (lensKey === "lens1") return L.obegal4Yr;
+    return lensSeriesFromLedger(L, lensKey)[idx];
+  }
+
+  function evalLensTrajectory(idx0List, stArr, lensKey, forceGE) {
+    const useSilo = LENS_INFO[lensKey].isSilo && !forceGE;
+    if (idx0List.length === 0) return new Array(YEARS.length).fill(0.0);
+    if (useSilo) {
+      const sumSeries = new Array(YEARS.length).fill(0.0);
+      idx0List.forEach(i0 => {
+        if (stArr[i0] === 0) return;
+        const ui = new Array(CAT.length).fill(0.0);
+        ui[i0] = (-stArr[i0]) * CAT[i0].refDir;
+        const sArr = lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(ui, activeProfile), lensKey);
+        for (let t = 0; t < YEARS.length; t++) sumSeries[t] += sArr[t];
+      });
+      return sumSeries;
+    }
+    const uSub = new Array(CAT.length).fill(0.0);
+    idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CAT[i0].refDir; });
+    return lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(uSub, activeProfile), lensKey);
   }
 
   // Evaluate a subset of indices (0-based) using current itemState signs under activeLens
@@ -2324,39 +2356,46 @@ const IGW_ENGINE = (function() {
     const uMir = stateToUVec(stRef);
     const LAct = IGW_ENGINE.evalVectorLedger(uAct, activeProfile);
     const LMir = IGW_ENGINE.evalVectorLedger(uMir, activeProfile);
+    const lensCurveAct = evalLensTrajectory(activeIdx0, itemState, activeLens, false);
+    const lensCurveGE  = evalLensTrajectory(activeIdx0, itemState, activeLens, true);
+    const effIdx = (activeLens === "lens1") ? 4 : activeAuditIdx; // 2027 for 4-Yr OBEGALx, else selected Audit Horizon
 
     const W = 1020, H = 600;
     const ctx = prepCanvas(cvs, W, H);
 
-    drawDebtPanel(ctx, 56, 44, 420, 215, YEARS, LAct, LMir, false, refLabel, refCol);
-    drawDebtPanel(ctx, 558, 44, 435, 215, YEARS, LAct, LMir, true,  refLabel, refCol);
-    drawFlowsPanel(ctx, 56, 328, 937, 228, YEARS, LAct);
+    drawDebtPanel(ctx, 56, 44, 420, 215, YEARS, LAct, LMir, false, refLabel, refCol, effIdx);
+    drawDebtPanel(ctx, 558, 44, 418, 215, YEARS, LAct, LMir, true,  refLabel, refCol, effIdx);
+    drawFlowsPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, lensCurveGE, effIdx);
 
+    const lTag = LENS_INFO[activeLens].tag;
     const thead = document.getElementById("ledgerThead");
     const tbody = document.getElementById("ledgerTbody");
-    thead.innerHTML = `<tr><th>Year</th><th>2023 LTFM Debt (% GDP)</th><th>Active Set Debt (% GDP)</th><th>${refLabel} Debt</th><th>Annual OBEGAL Delta</th><th>Annual Welfare Flow</th><th>Cum. PV Welfare (2.5%)</th></tr>`;
-    const sampleYrs = [2024, 2026, 2028, 2030, 2033, 2036, 2040, 2045, 2050, 2055, 2060, 2065];
-    const csvRows = [`Year,Debt_LTFM_PctGDP,Debt_Active_PctGDP,"Debt_${refLabel.replace(/\s+/g,"_")}_PctGDP",Annual_OBEGAL_BNZD,Annual_Welfare_BNZD,Cum_PV25_Welfare_BNZD`];
+    thead.innerHTML = `<tr><th>Year</th><th>2023 LTFM Debt (% GDP)</th><th>Active Set Debt (% GDP)</th><th>${refLabel} Debt</th><th>Annual OBEGAL Delta</th><th>Annual Welfare Flow</th><th>Active Lens Trajectory (${lTag})</th></tr>`;
+    const sampleYrs = [2024, 2026, 2027, 2028, 2030, 2033, 2038, 2045, 2050, 2055, 2060, 2065];
+    if (!sampleYrs.includes(YEARS[effIdx])) sampleYrs.push(YEARS[effIdx]);
+    sampleYrs.sort((a, b) => a - b);
+    const csvRows = [`Year,Debt_LTFM_PctGDP,Debt_Active_PctGDP,"Debt_${refLabel.replace(/\s+/g,"_")}_PctGDP",Annual_OBEGAL_BNZD,Annual_Welfare_BNZD,"ActiveLens_${activeLens}_BNZD"`];
     YEARS.forEach((y, i) => {
-      csvRows.push(`${y},${LAct.debtBase[i].toFixed(2)},${LAct.debtShock[i].toFixed(2)},${LMir.debtShock[i].toFixed(2)},${LAct.netObegalB[i].toFixed(3)},${LAct.welfareFlowB[i].toFixed(3)},${LAct.cumPV25B[i].toFixed(3)}`);
+      csvRows.push(`${y},${LAct.debtBase[i].toFixed(2)},${LAct.debtShock[i].toFixed(2)},${LMir.debtShock[i].toFixed(2)},${LAct.netObegalB[i].toFixed(3)},${LAct.welfareFlowB[i].toFixed(3)},${lensCurveAct[i].toFixed(3)}`);
     });
     tbody.innerHTML = YEARS.map((y, i) => {
       if (!sampleYrs.includes(y)) return "";
-      return `<tr>
-        <td><strong>${y}</strong></td>
+      const isMark = (i === effIdx);
+      return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
+        <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
         <td>${LAct.debtBase[i].toFixed(1)}%</td>
         <td>${LAct.debtShock[i].toFixed(1)}%</td>
         <td>${LMir.debtShock[i].toFixed(1)}%</td>
         <td class="${LAct.netObegalB[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.netObegalB[i])}</td>
         <td class="${LAct.welfareFlowB[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.welfareFlowB[i])}</td>
-        <td class="${LAct.cumPV25B[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.cumPV25B[i])}</td>
+        <td class="${lensCurveAct[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(lensCurveAct[i])}</td>
       </tr>`;
     }).join("");
     lastExportCSV = csvRows.join("\n");
-    lastExportName = "Table_PolicyMirage_Trajectory_2023_2065.csv";
+    lastExportName = `Table_PolicyMirage_Trajectory_${activeLens}_${YEARS[effIdx]}.csv`;
   }
 
-  function drawDebtPanel(ctx, x0, y0, w, h, yrs, LAct, LMir, isZoom, refLabel, refCol) {
+  function drawDebtPanel(ctx, x0, y0, w, h, yrs, LAct, LMir, isZoom, refLabel, refCol, effIdx) {
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const dAct = idxs.map(i => LAct.debtShock[i] - LAct.debtBase[i]);
@@ -2376,6 +2415,15 @@ const IGW_ENGINE = (function() {
     ctx.beginPath();
     idxs.forEach((i, k) => { const px = xOf(yrs[i]), py = yOf(dMir[k]); k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
     ctx.stroke(); ctx.setLineDash([]);
+
+    // Active Horizon vertical marker
+    const markYr = yrs[effIdx];
+    if (markYr <= maxYr) {
+      const mx = xOf(markYr);
+      ctx.strokeStyle = "#3d1f5c"; ctx.lineWidth = 1.25; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + h); ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Active curve (solid)
     const actCol = LAct.pv25 >= 0 ? "#0f705c" : "#b91c1c";
@@ -2415,41 +2463,80 @@ const IGW_ENGINE = (function() {
       ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(yLim < 1 ? 2 : 1), x0 - 5, yOf(v) + 3.5);
     });
   }
-  function drawFlowsPanel(ctx, x0, y0, w, h, yrs, LAct) {
+  function drawFlowsPanel(ctx, x0, y0, w, h, yrs, LAct, lensCurveAct, lensCurveGE, effIdx) {
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
     const maxF = Math.max(0.08, Math.max(...LAct.netObegalB.map(Math.abs), ...LAct.welfareFlowB.map(Math.abs)) * 1.25);
-    const maxC = Math.max(0.20, Math.max(...LAct.cumPV25B.map(Math.abs)) * 1.15);
+    const maxC = Math.max(0.20, Math.max(...lensCurveAct.map(Math.abs), ...lensCurveGE.map(Math.abs)) * 1.18);
     const scaleR = maxC / maxF;
 
     const xOf = y => x0 + ((y - 2023) / (2065 - 2023)) * w;
     const yOf = v => y0 + (0.5 - v / (2 * maxF)) * h;
 
+    // Shade post-horizon tail lightly so the active evaluation window stands out visually
+    const mx = xOf(yrs[effIdx]);
+    if (effIdx < yrs.length - 1) {
+      ctx.fillStyle = "rgba(148, 163, 184, 0.11)";
+      ctx.fillRect(mx, y0 + 1, x0 + w - mx - 1, h - 2);
+    }
+
     ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(x0, yOf(0)); ctx.lineTo(x0 + w, yOf(0)); ctx.stroke();
 
-    // Annual OBEGAL bars
+    // Annual OBEGAL bars (highlight FY24-27 when Lens 1 is active)
     const bw = (w / yrs.length) * 0.58;
     yrs.forEach((y, i) => {
       const v = LAct.netObegalB[i];
       const py = yOf(v), pz = yOf(0);
-      ctx.fillStyle = v >= 0 ? "rgba(22, 128, 74, 0.48)" : "rgba(217, 119, 6, 0.48)";
+      const inWin = (i <= effIdx);
+      ctx.fillStyle = v >= 0
+        ? (inWin ? "rgba(22, 128, 74, 0.56)" : "rgba(22, 128, 74, 0.22)")
+        : (inWin ? "rgba(217, 119, 6, 0.56)" : "rgba(217, 119, 6, 0.22)");
       ctx.fillRect(xOf(y) - bw / 2, Math.min(py, pz), bw, Math.max(1, Math.abs(py - pz)));
     });
 
     // Annual Social Welfare Flow (solid)
-    ctx.strokeStyle = LAct.pv25 >= 0 ? "#0f705c" : "#b91c1c"; ctx.lineWidth = 2.5;
+    const flowCol = lensCurveAct[effIdx] >= 0 ? "#0f705c" : "#b91c1c";
+    ctx.strokeStyle = flowCol; ctx.lineWidth = 2.3;
     ctx.beginPath();
     yrs.forEach((y, i) => { const px = xOf(y), py = yOf(LAct.welfareFlowB[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
     ctx.stroke();
 
-    // Cumulative PV25 curve (dashed plum, right-axis scaled)
-    ctx.strokeStyle = "#3d1f5c"; ctx.lineWidth = 2.8; ctx.setLineDash([6, 3]);
+    // If a Siloed Lens (Lens 2 or 3) is active, also show the Coupled GE reference faintly so the wedge is visible!
+    if (LENS_INFO[activeLens].isSilo) {
+      ctx.strokeStyle = "rgba(61, 31, 92, 0.35)"; ctx.lineWidth = 1.8; ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      yrs.forEach((y, i) => { const px = xOf(y), py = yOf(lensCurveGE[i] / scaleR); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Active Lens Cumulative / Continuation Trajectory (dashed plum, right-axis scaled)
+    ctx.strokeStyle = "#3d1f5c"; ctx.lineWidth = 2.9; ctx.setLineDash([6, 3]);
     ctx.beginPath();
-    yrs.forEach((y, i) => { const px = xOf(y), py = yOf(LAct.cumPV25B[i] / scaleR); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+    yrs.forEach((y, i) => { const px = xOf(y), py = yOf(lensCurveAct[i] / scaleR); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
     ctx.stroke(); ctx.setLineDash([]);
 
-    ctx.fillStyle = "#0f293a"; ctx.font = "bold 12.2px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`C. Annual OBEGAL Cash Bars & Social Welfare Flow (Left) vs. Cumulative 2.5% PV = ${fmtSignedB(LAct.pv25)} (Right, Dashed Plum)`, x0 + w / 2, y0 - 10);
+    // Horizon / Audit Vertical Marker + Plum Valuation Dot
+    const valAtH = lensCurveAct[effIdx];
+    const my = yOf(valAtH / scaleR);
+    ctx.strokeStyle = "#3d1f5c"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + h); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#3d1f5c";
+    ctx.beginPath(); ctx.arc(mx, my, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3d1f5c"; ctx.font = "bold 10.5px sans-serif";
+    const alignRight = mx > x0 + w * 0.72;
+    ctx.textAlign = alignRight ? "right" : "left";
+    ctx.fillText(`${yrs[effIdx]}: ${fmtSignedB(valAtH)}`, mx + (alignRight ? -8 : 8), Math.max(y0 + 14, Math.min(y0 + h - 8, my - 7)));
+
+    // Left & Right Y-axis ticks
+    ctx.fillStyle = "#64748b"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    [-maxF * 0.8, 0, maxF * 0.8].forEach(v => ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(1) + "B/y", x0 - 5, yOf(v) + 3.5));
+    ctx.fillStyle = "#3d1f5c"; ctx.textAlign = "left";
+    [-maxC * 0.8, 0, maxC * 0.8].forEach(v => ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(0) + "B", x0 + w + 4, yOf(v / scaleR) + 3.5));
+
+    const lTag = LENS_INFO[activeLens].tag;
+    ctx.fillStyle = "#0f293a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`C. Annual OBEGAL Bars & Welfare Flow (Left) vs. ${lTag} @ ${yrs[effIdx]} = ${fmtSignedB(valAtH)} (Right, Dashed Plum)`, x0 + w / 2, y0 - 10);
     ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif";
     [2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2065].forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
   }
@@ -2461,12 +2548,13 @@ const IGW_ENGINE = (function() {
     const cvs = document.getElementById("mainVizCanvas");
     const auditLbl = activeAuditIdx === 5 ? "Yr5" : (activeAuditIdx === 15 ? "Yr15" : "2065");
     const lensKeys = ["lens1", "lens2", "lens3", "lens4", "lens5", "lens6", "lens7"];
+    const hSuf = activeAuditIdx === 42 ? "" : `(${auditLbl})`;
     const lensShort = [
       "1. 4Y OBEGALx",
-      "2. 8% Silo CBA",
-      "3. 2.5% Silo",
-      "4. 2.5% Full GE",
-      "5. Treas. SRTP",
+      `2. 8% Silo${hSuf}`,
+      `3. 2.5% Silo${hSuf}`,
+      `4. 2.5% GE${hSuf}`,
+      `5. SRTP GE${hSuf}`,
       `6. Act.Fisc(${auditLbl})`,
       `7. WideGDP(${auditLbl})`
     ];
@@ -2852,39 +2940,61 @@ const IGW_ENGINE = (function() {
     document.getElementById("activeLanesBadge").textContent = `${actLanes.length} Active Lane${actLanes.length === 1 ? "" : "s"}`;
 
     const lInfo = LENS_INFO[activeLens];
-    document.getElementById("lensTagBadge").textContent = lInfo.tag;
+    const isFixed4Yr = (activeLens === "lens1") && (activeView !== "actuarial") && (activeView !== "lenses");
+    const isActLens  = (activeLens === "lens6" || activeLens === "lens7" || activeView === "actuarial");
+    const hLblEl   = document.getElementById("horizonCtrlLbl");
+    const hFixedEl = document.getElementById("horizonFixedBadge");
+    document.querySelectorAll(".audit-yr-btn").forEach(b => {
+      b.style.display = isFixed4Yr ? "none" : "inline-block";
+    });
+    if (hFixedEl) hFixedEl.style.display = isFixed4Yr ? "inline-block" : "none";
+    if (hLblEl) {
+      hLblEl.textContent = isFixed4Yr ? "Horizon:" : (isActLens ? "Audit Year (25y Roll):" : "PV Horizon:");
+    }
+
+    const horizonBadgeSuffix = (activeLens === "lens1")
+      ? " (FY24–27)"
+      : (activeAuditIdx === 42 ? " (to 2065)" : ` (@ ${YEARS[activeAuditIdx]})`);
+    document.getElementById("lensTagBadge").textContent = lInfo.tag + horizonBadgeSuffix;
     document.getElementById("lensDescTxt").innerHTML = lInfo.desc;
 
-    // Evaluate KPI Strip
-    const rSilo = evalSubset(activeIdx0, itemState, "lens3", false); // 2.5% Siloed
-    const rLens = evalSubset(activeIdx0, itemState, activeLens, false);
-    const rGE25 = evalSubset(activeIdx0, itemState, "lens4", true);
-    const wedge25 = rGE25.pv25 - rSilo.pv25;
-    const wedgePct = Math.abs(rSilo.pv25) > 1e-6 ? ((rGE25.pv25 / rSilo.pv25 - 1.0) * 100.0) : 0.0;
+    // Evaluate KPI Strip consistently under Active Lens & Active Horizon!
+    // Siloed sum under the SAME discount/actuarial lens vs. Coupled GE under the SAME lens:
+    let siloSumSameLens = 0.0;
+    activeIdx0.forEach(i0 => {
+      siloSumSameLens += evalSubset([i0], itemState, activeLens, false).val;
+    });
+    const rLens   = evalSubset(activeIdx0, itemState, activeLens, false);
+    const rCoupledSameLens = evalSubset(activeIdx0, itemState, activeLens, true);
+    const wedgeSameLens = rCoupledSameLens.val - siloSumSameLens;
+    const wedgePct = Math.abs(siloSumSameLens) > 1e-6 ? ((rCoupledSameLens.val / siloSumSameLens - 1.0) * 100.0) : 0.0;
+    const effDebtYr = (activeLens === "lens1") ? 2027 : YEARS[activeAuditIdx];
+    const effDebtIdx = (activeLens === "lens1") ? 4 : activeAuditIdx;
+    const debtAtH = rCoupledSameLens.ledger ? rCoupledSameLens.ledger.debtShock[effDebtIdx] : IGW_ENGINE.DEBT_B0[effDebtIdx];
+    const baseDebtAtH = IGW_ENGINE.DEBT_B0[effDebtIdx];
 
     const elOb = document.getElementById("kpiObegalMain");
-    elOb.textContent = fmtSignedB(rGE25.obegal4);
-    elOb.style.color = rGE25.obegal4 >= 0 ? "var(--pos)" : "var(--mirage)";
-    document.getElementById("kpiObegalSub").textContent = `4-Yr Policy Scale: NZ$${rGE25.claimed.toFixed(2)}B`;
+    elOb.textContent = fmtSignedB(rCoupledSameLens.obegal4);
+    elOb.style.color = rCoupledSameLens.obegal4 >= 0 ? "var(--pos)" : "var(--mirage)";
+    document.getElementById("kpiObegalSub").textContent = `4-Yr Policy Scale: NZ$${rCoupledSameLens.claimed.toFixed(2)}B`;
 
     const elSi = document.getElementById("kpiSiloMain");
-    elSi.textContent = fmtSignedB(rSilo.pv25);
-    elSi.style.color = rSilo.pv25 >= 0 ? "var(--pos)" : "var(--neg)";
-    document.getElementById("kpiSiloSub").textContent = `${fmtMult(rSilo.pv25 / Math.max(0.05, rGE25.claimed))} (2.5% Siloed Sum)`;
+    elSi.textContent = fmtSignedB(siloSumSameLens);
+    elSi.style.color = siloSumSameLens >= 0 ? "var(--pos)" : "var(--neg)";
+    document.getElementById("kpiSiloSub").textContent = `${fmtMult(siloSumSameLens / Math.max(0.05, rCoupledSameLens.claimed))} (Siloed Sum${horizonBadgeSuffix})`;
 
     const elGe = document.getElementById("kpiGeMain");
     elGe.textContent = fmtSignedB(rLens.val);
     elGe.style.color = rLens.val >= 0 ? "var(--pos)" : "var(--plum)";
-    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, rGE25.claimed))} (${lInfo.tag})`;
+    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, rCoupledSameLens.claimed))} (${lInfo.tag}${horizonBadgeSuffix})`;
 
     const elWd = document.getElementById("kpiWedgeMain");
-    elWd.textContent = `${fmtSignedB(wedge25)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
-    elWd.style.color = wedge25 >= 0 ? "var(--pos)" : "var(--neg)";
-    document.getElementById("kpiWedgeSub").textContent = `2065 Net Debt: ${rGE25.debt65.toFixed(1)}% GDP (vs 200.0% Base)`;
+    elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
+    elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
+    document.getElementById("kpiWedgeSub").textContent = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% Base)`;
 
     // Dispatch View
-    const auditTag = (activeLens === "lens6" || activeLens === "lens7") ? ` @ ${YEARS[activeAuditIdx]} Audit` : "";
-    document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${auditTag} (${lInfo.short})`;
+    document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix} (${lInfo.short})`;
     if (activeView === "multipliers") {
       document.getElementById("canvasHeaderTitle").textContent = "View A — Individual & Logical Group Outcomes";
       renderMultipliersView(activeIdx0);
@@ -2949,7 +3059,12 @@ const IGW_ENGINE = (function() {
   });
 
   document.getElementById("lensSelect").addEventListener("change", e => {
+    const prevLens = activeLens;
     activeLens = e.target.value;
+    if ((activeLens === "lens6" || activeLens === "lens7") && prevLens !== "lens6" && prevLens !== "lens7" && activeAuditIdx === 42) {
+      activeAuditIdx = 5; // Default ParliamentaryYr-5 (2028) Audit when entering ACC Actuarial lenses
+      document.querySelectorAll(".audit-yr-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.idx, 10) === activeAuditIdx));
+    }
     syncUIAndRender();
   });
 
