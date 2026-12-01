@@ -692,6 +692,27 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
     for k, v in readme_replacements.items():
         html = html.replace(k, v)
 
+    # Ensure 7-Lens + Horizon trajectory architecture is present and preserved
+    old_horizon_ctrl = (
+        '          <div style="display:flex; gap:4px; align-items:center;" title="Audit year for Lenses 6 & 7 and View E">\n'
+        '            <span style="font-size:11px; font-weight:700; color:#334155;">Audit Horizon:</span>\n'
+        '            <button type="button" class="audit-yr-btn active" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>\n'
+        '            <button type="button" class="audit-yr-btn" data-idx="15" style="padding:2px 6px; font-size:11px;">Yr 15 (2038)</button>\n'
+        '            <button type="button" class="audit-yr-btn" data-idx="42" style="padding:2px 6px; font-size:11px;">2065 Full</button>\n'
+        '          </div>'
+    )
+    new_horizon_ctrl = (
+        '          <div id="horizonCtrlWrap" style="display:flex; gap:4px; align-items:center;" title="Evaluation horizon for Lenses 2–7 and Views A–E">\n'
+        '            <span id="horizonCtrlLbl" style="font-size:11px; font-weight:700; color:#334155;">PV Horizon:</span>\n'
+        '            <button type="button" class="audit-yr-btn" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>\n'
+        '            <button type="button" class="audit-yr-btn" data-idx="15" style="padding:2px 6px; font-size:11px;">Yr 15 (2038)</button>\n'
+        '            <button type="button" class="audit-yr-btn active" data-idx="42" style="padding:2px 6px; font-size:11px;">2065 Full</button>\n'
+        '            <span id="horizonFixedBadge" style="display:none; font-size:10.8px; font-weight:700; color:#9a3412; background:#ffedd5; border:1px solid #fdba74; padding:1px 7px; border-radius:999px;">Fixed FY2024–27 Window</span>\n'
+        '          </div>'
+    )
+    if old_horizon_ctrl in html:
+        html = html.replace(old_horizon_ctrl, new_horizon_ctrl, 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -791,6 +812,85 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
 """
         html = html.replace("  // Initialize\n  buildAssemblyControls();", listener_js + "\n  // Initialize\n  buildAssemblyControls();", 1)
 
+    # Ensure 2x2 assembly slider CSS containment & clean subtitle stay enforced
+    old_asm_css = """  .asm-bids {
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .asm-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+  .mini-s {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .mini-s span.lbl { min-width: 56px; font-weight: 600; }
+  .mini-s input[type="range"] { flex: 1; height: 14px; }
+  .mini-s span.v { min-width: 34px; text-align: right; font-weight: 700; color: var(--ink); }"""
+
+    new_asm_css = """  .asm-bids {
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .asm-subhead {
+    margin: -4px 0 9px 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .asm-sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    min-width: 0;
+  }
+  .mini-s {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .mini-s span.lbl { font-weight: 600; white-space: nowrap; }
+  .mini-s input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--thick);
+  }
+  .mini-s span.v {
+    text-align: right;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }"""
+    if old_asm_css in html:
+        html = html.replace(old_asm_css, new_asm_css, 1)
+
+    old_asm_hdr = """      <h2>
+        <span>Five Parallel Citizens' Assemblies (Individual Agent Sliders)</span>
+        <span style="font-size:11px; color:var(--muted); font-weight:600;">α = Posture | Silo / Hawk / Coop</span>
+      </h2>"""
+    new_asm_hdr = """      <h2>
+        <span>Five Parallel Citizens' Assemblies (Individual Agent Sliders)</span>
+      </h2>
+      <div class="asm-subhead">α = Posture (−0.20 to 1.00) &nbsp;|&nbsp; Silo / Hawk / Coop Simplex Weights</div>"""
+    if old_asm_hdr in html:
+        html = html.replace(old_asm_hdr, new_asm_hdr, 1)
+
+    for w_lbl in ("Coop", "Silo", "Hawk"):
+        html = html.replace(f'<span class="lbl">{w_lbl} Wt</span>', f'<span class="lbl">{w_lbl}</span>')
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -801,6 +901,13 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         for tok in banned:
             if tok in txt:
                 raise AssertionError(f"Stale pre-rationalization token '{tok}' still present in {fn}")
+
+    ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
+    assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
+
+    pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
+    for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory("):
+        assert req in pm_txt, f"Policy Mirage 7-lens horizon hook '{req}' missing" 
 
 
 def main() -> None:

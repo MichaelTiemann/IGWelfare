@@ -240,22 +240,44 @@
   .asm-bids {
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .asm-subhead {
+    margin: -4px 0 9px 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
   }
   .asm-sliders {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    min-width: 0;
   }
   .mini-s {
-    display: flex;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 32px;
     align-items: center;
     gap: 5px;
+    min-width: 0;
     font-size: 11px;
     color: var(--muted);
   }
-  .mini-s span.lbl { min-width: 56px; font-weight: 600; }
-  .mini-s input[type="range"] { flex: 1; height: 14px; }
-  .mini-s span.v { min-width: 34px; text-align: right; font-weight: 700; color: var(--ink); }
+  .mini-s span.lbl { font-weight: 600; white-space: nowrap; }
+  .mini-s input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--thick);
+  }
+  .mini-s span.v {
+    text-align: right;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 
   .charts-col {
     display: grid;
@@ -464,13 +486,13 @@
     </div>
   </div>
 
-  <!-- MAIN INTERACTIVE WORKBENCH: LEFT = 5 ASSEMBLIES, RIGHT = DUAL CANVASES -->
+<!-- MAIN INTERACTIVE WORKBENCH: LEFT = 5 ASSEMBLIES, RIGHT = DUAL CANVASES -->
   <div class="main-grid">
     <div class="card">
       <h2>
         <span>Five Parallel Citizens' Assemblies (Individual Agent Sliders)</span>
-        <span style="font-size:11px; color:var(--muted); font-weight:600;">α = Posture | Silo / Hawk / Coop</span>
       </h2>
+      <div class="asm-subhead">α = Posture (−0.20 to 1.00) &nbsp;|&nbsp; Silo / Hawk / Coop Simplex Weights</div>
       <div id="assembliesContainer"></div>
     </div>
 
@@ -686,17 +708,17 @@
             <span class="v" id="val_alpha_${idx}">${agents[idx].alpha.toFixed(2)}</span>
           </div>
           <div class="mini-s">
-            <span class="lbl">Coop Wt</span>
+            <span class="lbl">Coop</span>
             <input type="range" min="0.05" max="0.90" step="0.05" value="${agents[idx].coop}" data-idx="${idx}" data-f="coop">
             <span class="v" id="val_coop_${idx}">${Math.round(agents[idx].coop * 100)}%</span>
           </div>
           <div class="mini-s">
-            <span class="lbl">Silo Wt</span>
+            <span class="lbl">Silo</span>
             <input type="range" min="0.05" max="0.90" step="0.05" value="${agents[idx].silo}" data-idx="${idx}" data-f="silo">
             <span class="v" id="val_silo_${idx}">${Math.round(agents[idx].silo * 100)}%</span>
           </div>
           <div class="mini-s">
-            <span class="lbl">Hawk Wt</span>
+            <span class="lbl">Hawk</span>
             <input type="range" min="0.05" max="0.90" step="0.05" value="${agents[idx].hawk}" data-idx="${idx}" data-f="hawk">
             <span class="v" id="val_hawk_${idx}">${Math.round(agents[idx].hawk * 100)}%</span>
           </div>
