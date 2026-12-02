@@ -350,8 +350,17 @@
           <button type="button" id="btnApplyExpr" style="background:#134e5e;color:#fff;border-color:#134e5e;">Apply Set</button>
           <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>
         </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:7px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:700; color:#334155;">SS2 Schedule:</span>
+            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 7px; font-size:11px;">A: 15y (2039)</button>
+            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 7px; font-size:11px;">B: 20y (2044)</button>
+            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 7px; font-size:11px;">C: 25y (2049)</button>
+          </div>
+          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>
+        </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;">
-          Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code>.
+          Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
         </div>
       </div>
 
@@ -1240,9 +1249,9 @@ const IGW_ENGINE = (function() {
         vAbrSkillAdd -= w3Syn * 0.110;
         cohAdd       += w3Syn * 5.50;
       }
+      // Option B Double-Entry SS2: C77/C78 never alter 2023 initial debt or grant free spread cuts upfront;
+      // sovereign spread compression (-65 bps) is earned dynamically in evalVectorLedger only when dDebt < 0.
       if (u77 > 0) {
-        debtAdd -= u77 * 0.028;
-        rsprAdd -= u77 * 0.0065;
         const me77 = [0.105, 0.095, 0.082, 0.072], mz77 = [0.038, 0.038, 0.040, 0.042];
         for (let k = 0; k < 4; k++) {
           ebarMult[k]  *= Math.max(0.55, 1.0 - u77 * me77[k]);
@@ -1266,7 +1275,6 @@ const IGW_ENGINE = (function() {
       }
       const w4Syn = st1 * Math.max(0.0, u76) * 0.5 * (Math.max(0.0, u77) + Math.max(0.0, u78));
       if (w4Syn > 0) {
-        debtAdd -= w4Syn * 0.024;
         const mzW4 = [0.048, 0.048, 0.044, 0.042];
         for (let k = 0; k < 4; k++) zhRegMult[k] *= (1.0 + w4Syn * mzW4[k]);
         cohAdd += w4Syn * 4.50;
@@ -1432,73 +1440,106 @@ const IGW_ENGINE = (function() {
     return { cumInv, cumSav, cumFisc, cumGdp, bkSav2, bkSav8, bkFisc2, bkFisc8, bkGdp2, bkGdp8 };
   }
 
-  function evalVectorLedger(uVec, profileTag) {
-    const pSpec = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
+  function diffRawCoefs(A, B) {
+    return {
+      dTauL:   A.dTauL   - B.dTauL,
+      dTauK:   A.dTauK   - B.dTauK,
+      hRaw:    A.hRaw    - B.hRaw,
+      cRaw:    A.cRaw    - B.cRaw,
+      sRaw:    A.sRaw    - B.sRaw,
+      oRaw:    A.oRaw    - B.oRaw,
+      uRetSoc: A.uRetSoc - B.uRetSoc
+    };
+  }
+
+  function evalVectorLedger(uVec, profileTag, harvYrsOpt) {
+    const harvYrs = (harvYrsOpt === 15 || harvYrsOpt === 20 || harvYrsOpt === 25) ? harvYrsOpt : 20;
+    const yHarv   = 2024 + harvYrs;
+    const pSpec   = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
     const profScale = pSpec.gdpScale * (reformWtCheck(uVec) ? pSpec.ceScale : 1.0);
     const qAct = uVec.map((u, i) => u * CATALOG[i].refDir);
     const wAct = uVec.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
     const sumW = wAct.reduce((a, b) => a + b, 0.0);
 
-    const uShk = uVec.map((u, i) => (qAct[i] > 0 ? u : 0.0));
-    const wShk = uShk.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
-    const wRef = uVec.map((u, i) => (qAct[i] < 0 ? Math.abs(u) * CATALOG[i].claimed : 0.0));
-    const shockWt  = wShk.reduce((a, b) => a + b, 0.0);
-    const reformWt = wRef.reduce((a, b) => a + b, 0.0);
-    const tauShk = shockWt  > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / shockWt  : 5.5;
-    const tauRef = reformWt > 0 ? wRef.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / reformWt : 9.5;
+    const posC77 = CODE_TO_POS[77], posC78 = CODE_TO_POS[78];
+    const u77Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 77)));
+    const u78Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 78)));
+    const hasSS2Pos = (u77Pos > 0.0 || u78Pos > 0.0);
 
-    const lsNeg = [0, 0, 0, 0], lsPos = [0, 0, 0, 0];
+    const uShk     = uVec.map((u, i) => (qAct[i] > 0 ? u : 0.0));
+    const uPreSS2  = uVec.map((u, i) => (((i === posC77 || i === posC78) && u > 0) ? 0.0 : u));
+    const wShk     = uShk.map((u, i) => Math.abs(u) * CATALOG[i].claimed);
+    const wRef1    = uPreSS2.map((u, i) => (u * CATALOG[i].refDir < 0 ? Math.abs(u) * CATALOG[i].claimed : 0.0));
+    const wRefAll  = uVec.map((u, i) => (qAct[i] < 0 ? Math.abs(u) * CATALOG[i].claimed : 0.0));
+    const shockWt   = wShk.reduce((a, b) => a + b, 0.0);
+    const baseRefWt = wRef1.reduce((a, b) => a + b, 0.0);
+    const reformWt  = wRefAll.reduce((a, b) => a + b, 0.0);
+    const tauShk    = shockWt   > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / shockWt   : 5.5;
+    const tauRef1   = baseRefWt > 0 ? wRef1.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / baseRefWt : 9.5;
+
+    const lsNeg = [0, 0, 0, 0], lsPos1 = [0, 0, 0, 0], lsPosAll = [0, 0, 0, 0];
     for (let i = 0; i < CATALOG.length; i++) {
       const ln = CATALOG[i].lane - 1;
       const ps = CATALOG[i].pairScale;
       const isRefPos = (CATALOG[i].refDir === -1);
-      lsNeg[ln] += ps * (isRefPos ? Math.max(0.0, -uVec[i]) : Math.max(0.0,  uVec[i]));
-      lsPos[ln] += ps * (isRefPos ? Math.max(0.0,  uVec[i]) : Math.max(0.0, -uVec[i]));
+      lsNeg[ln]    += ps * (isRefPos ? Math.max(0.0, -uVec[i])    : Math.max(0.0,  uVec[i]));
+      lsPos1[ln]   += ps * (isRefPos ? Math.max(0.0,  uPreSS2[i]) : Math.max(0.0, -uPreSS2[i]));
+      lsPosAll[ln] += ps * (isRefPos ? Math.max(0.0,  uVec[i])    : Math.max(0.0, -uVec[i]));
     }
-    const pairNeg = lsNeg[0]*lsNeg[1] + lsNeg[0]*lsNeg[2] + lsNeg[1]*lsNeg[2] + 0.65*(lsNeg[0]+lsNeg[1]+lsNeg[2])*lsNeg[3];
-    const pairPos = lsPos[0]*lsPos[1] + lsPos[0]*lsPos[2] + lsPos[1]*lsPos[2] + 0.65*(lsPos[0]+lsPos[1]+lsPos[2])*lsPos[3];
-    const cgNeg   = Math.min(0.32, 0.016 * pairNeg + 0.14 * Math.max(0.0, -uByCode(uVec, 24)) * Math.max(0.0, -uByCode(uVec, 5)));
-    const cgPos   = Math.min(0.36, 0.018 * pairPos + 0.14 * Math.max(0.0,  uByCode(uVec, 24)) * Math.max(0.0,  uByCode(uVec, 5)));
-    const mShk    = 1.0 + cgNeg;
-    const mRef    = 1.0 + cgPos;
+    const pairNeg  = lsNeg[0]*lsNeg[1] + lsNeg[0]*lsNeg[2] + lsNeg[1]*lsNeg[2] + 0.65*(lsNeg[0]+lsNeg[1]+lsNeg[2])*lsNeg[3];
+    const pairPos1 = lsPos1[0]*lsPos1[1] + lsPos1[0]*lsPos1[2] + lsPos1[1]*lsPos1[2] + 0.65*(lsPos1[0]+lsPos1[1]+lsPos1[2])*lsPos1[3];
+    const pairPosA = lsPosAll[0]*lsPosAll[1] + lsPosAll[0]*lsPosAll[2] + lsPosAll[1]*lsPosAll[2] + 0.65*(lsPosAll[0]+lsPosAll[1]+lsPosAll[2])*lsPosAll[3];
+    const cgNeg    = Math.min(0.32, 0.016 * pairNeg  + 0.14 * Math.max(0.0, -uByCode(uVec, 24))    * Math.max(0.0, -uByCode(uVec, 5)));
+    const cgPos1   = Math.min(0.36, 0.018 * pairPos1 + 0.14 * Math.max(0.0,  uByCode(uPreSS2, 24)) * Math.max(0.0,  uByCode(uPreSS2, 5)));
+    const cgPosAll = Math.min(0.36, 0.018 * pairPosA + 0.14 * Math.max(0.0,  uByCode(uVec, 24))    * Math.max(0.0,  uByCode(uVec, 5)));
+    const mShk     = 1.0 + cgNeg;
+    const mRef1    = 1.0 + cgPos1;
+    const mRefSS2  = 1.0 + cgPosAll;
 
-    const P1 = composePolicyBundle(uVec, false);
-    const RAll = extractRawStateCoefs(P1, uVec);
     const zeroCoefs = { dTauL: 0, dTauK: 0, hRaw: 0, cRaw: 0, sRaw: 0, oRaw: 0, uRetSoc: 0 };
+    const P1   = composePolicyBundle(uVec, false);
+    const RAll = extractRawStateCoefs(P1, uVec);
+    const PPre = hasSS2Pos ? composePolicyBundle(uPreSS2, false) : P1;
+    const RPre = hasSS2Pos ? extractRawStateCoefs(PPre, uPreSS2)  : RAll;
+    const RSS2 = hasSS2Pos ? diffRawCoefs(RAll, RPre)             : zeroCoefs;
 
-    let RShk, RRem;
-    if (shockWt > 0 && reformWt > 0) {
-      RShk = extractRawStateCoefs(composePolicyBundle(uShk, false), uShk);
-      RRem = {
-        dTauL:   RAll.dTauL   - RShk.dTauL,
-        dTauK:   RAll.dTauK   - RShk.dTauK,
-        hRaw:    RAll.hRaw    - RShk.hRaw,
-        cRaw:    RAll.cRaw    - RShk.cRaw,
-        sRaw:    RAll.sRaw    - RShk.sRaw,
-        oRaw:    RAll.oRaw    - RShk.oRaw,
-        uRetSoc: RAll.uRetSoc - RShk.uRetSoc
-      };
+    let RShk, RRef1;
+    if (shockWt > 0 && baseRefWt > 0) {
+      RShk  = extractRawStateCoefs(composePolicyBundle(uShk, false), uShk);
+      RRef1 = diffRawCoefs(RPre, RShk);
     } else if (shockWt > 0) {
-      RShk = RAll;
-      RRem = zeroCoefs;
+      RShk  = RPre;
+      RRef1 = zeroCoefs;
     } else {
-      RShk = zeroCoefs;
-      RRem = RAll;
+      RShk  = zeroCoefs;
+      RRef1 = RPre;
     }
 
-    const upfrontB = new Array(T_LEN);
-    const netObegalB = new Array(T_LEN);
-    const fiscFlowPct = new Array(T_LEN);
+    const upfrontB     = new Array(T_LEN).fill(0.0);
+    const netObegalB   = new Array(T_LEN).fill(0.0);
+    const fiscFlowPct  = new Array(T_LEN).fill(0.0);
+    const debtShock    = new Array(T_LEN).fill(0.0);
+    const welfareFlowB = new Array(T_LEN).fill(0.0);
+    const cumPV25B     = new Array(T_LEN).fill(0.0);
+    const cumPV80B     = new Array(T_LEN).fill(0.0);
+    const cumPVSrtpB   = new Array(T_LEN).fill(0.0);
+    const cumObegal4B  = new Array(T_LEN).fill(0.0);
+
     const u73Act = Math.min(1.0, Math.max(0.0, uByCode(uVec, 73)));
+    const geoRet = Math.max(0.0, uByCode(uVec, 75)) * Math.max(0.0, uByCode(uVec, 76));
     const posC06 = CODE_TO_POS[6];
+    let sumFundedShare = 0.0, cntHarvYrs = 0;
 
     for (let t = 0; t < T_LEN; t++) {
       const y = YEARS[t];
       const scGdp = GDP_B[t] / 452.2;
       const kMir = (y >= 2024) ? Math.exp(-Math.max(0.0, y - 2027.5) / 4.5) : 0.0;
       const kStr = (y >= 2024) ? (0.48 + 0.52 * Math.exp(-Math.max(0.0, y - 2028.0) / 10.0)) * scGdp : 0.0;
+
+      // 1. Phase-1 (2024+) Upfront & Structural Cash Ledger (excludes positive scheduled SS2 C77/C78)
       let up = 0.0;
       for (let i = 0; i < CATALOG.length; i++) {
+        if ((i === posC77 || i === posC78) && uVec[i] > 0) continue;
         const ms = CATALOG[i].mirageSign;
         let term = (ms >= 0 ? kMir : kStr) * (qAct[i] * ms * (CATALOG[i].claimed / 4.0));
         if (i === posC06 && qAct[i] > 0 && u73Act > 0 && y >= 2027) {
@@ -1508,64 +1549,82 @@ const IGW_ENGINE = (function() {
         up += term;
       }
       if (y === 2024 || y === 2025) up -= 0.35 * Math.max(0.0, -uByCode(uVec, 23));
-      const geoRet = Math.max(0.0, uByCode(uVec, 75)) * Math.max(0.0, uByCode(uVec, 76));
       if (y >= 2036 && geoRet > 0) {
         up += 0.85 * 0.42 * geoRet * (1.0 / (1.0 + Math.exp(-(y - 2040.0) / 2.5))) * scGdp;
       }
-      upfrontB[t] = up;
 
-      const onShk = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauShk)) : 0.0;
-      const onRef = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef)) : 0.0;
-      const hTail = (mShk * RShk.hRaw * onShk + mRef * RRem.hRaw * onRef) * scGdp;
-      const cTail = (mShk * RShk.cRaw * onShk + mRef * RRem.cRaw * onRef) * scGdp;
-      const sTail = (mShk * RShk.sRaw * onShk + mRef * RRem.sRaw * onRef) * scGdp;
-      netObegalB[t] = up + hTail + cTail + sTail;
+      const onShk  = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauShk))  : 0.0;
+      const onRef1 = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef1)) : 0.0;
+      const hTail1 = (mShk * RShk.hRaw * onShk + mRef1 * RRef1.hRaw * onRef1) * scGdp;
+      const cTail1 = (mShk * RShk.cRaw * onShk + mRef1 * RRef1.cRaw * onRef1) * scGdp;
+      const sTail1 = (mShk * RShk.sRaw * onShk + mRef1 * RRef1.sRaw * onRef1) * scGdp;
+      const oTail1 = (mShk * RShk.oRaw * onShk + mRef1 * RRef1.oRaw * onRef1) * scGdp;
+      const preSS2ObegalB = up + hTail1 + cTail1 + sTail1;
+
+      // 2. Scheduled SS2 Harvest Ledger (Option B: Statutory Debits + Endogenous Debt-Sinking Spread)
+      const debtPrev  = (t > 0) ? debtShock[t - 1] : DEBT_B0[0];
+      const dDebtPrev = (t > 0) ? (debtShock[t - 1] - DEBT_B0[t - 1]) : 0.0;
+      const gStatSS2  = (hasSS2Pos && y >= yHarv) ? Math.min(1.0, (y - yHarv + 1.0) / 2.0) : 0.0;
+      const onSS2     = (hasSS2Pos && y >= yHarv) ? (1.0 - Math.exp(-(y - yHarv + 0.5) / 5.5)) : 0.0;
+
+      const outlay77B = 2.65 * u77Pos * gStatSS2 * scGdp;
+      const outlay78B = (5.45 - 0.55 * geoRet) * u78Pos * gStatSS2 * scGdp;
+      const grossSS2DrawB = outlay77B + outlay78B;
+
+      const hSS2 = mRefSS2 * RSS2.hRaw * onSS2 * scGdp;
+      const cSS2 = mRefSS2 * RSS2.cRaw * onSS2 * scGdp;
+      const sSS2 = mRefSS2 * RSS2.sRaw * onSS2 * scGdp;
+      const oSS2 = mRefSS2 * RSS2.oRaw * onSS2 * scGdp;
+
+      const sinkFrac        = Math.min(1.0, Math.max(0.0, -dDebtPrev / 40.0));
+      const earnedSpreadCut = u77Pos * gStatSS2 * 0.0065 * sinkFrac;
+      const sinkFiscalDivB  = (55.0 * earnedSpreadCut * scGdp) + (earnedSpreadCut * Math.max(15.0, debtPrev) / 100.0) * GDP_B[t];
+
+      const netSS2ReqB    = Math.max(0.0, grossSS2DrawB - (hSS2 + cSS2 + sSS2 + sinkFiscalDivB));
+      const availSurplusB = Math.max(0.0, preSS2ObegalB);
+      const fundedShare   = (netSS2ReqB > 1e-6) ? Math.min(1.0, availSurplusB / netSS2ReqB) : 1.0;
+      const unfundedDrawB = Math.max(0.0, netSS2ReqB - availSurplusB);
+      if (hasSS2Pos && y >= yHarv) { sumFundedShare += fundedShare; cntHarvYrs++; }
+
+      const unfundedSpreadAdd   = (unfundedDrawB > 0.0)
+        ? (0.0012 * (unfundedDrawB / scGdp) + 0.00018 * Math.max(0.0, dDebtPrev) * gStatSS2)
+        : 0.0;
+      const unfundedSpreadDragB = (55.0 * unfundedSpreadAdd * scGdp) + (unfundedSpreadAdd * Math.max(20.0, debtPrev) / 100.0) * GDP_B[t];
+
+      upfrontB[t]    = up - grossSS2DrawB;
+      netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB;
       fiscFlowPct[t] = -(netObegalB[t] / GDP_B[t]) * 100.0;
-    }
 
-    const debtShock = new Array(T_LEN);
-    for (let t = 0; t < T_LEN; t++) {
-      let acc = 0.0;
-      for (let s = 0; s <= t; s++) acc += Math.pow(1.0165, t - s) * fiscFlowPct[s];
-      debtShock[t] = DEBT_B0[t] + acc;
-    }
+      let accDebt = 0.0;
+      for (let s = 0; s <= t; s++) accDebt += Math.pow(1.0165, t - s) * fiscFlowPct[s];
+      debtShock[t] = DEBT_B0[t] + accDebt;
 
-    const welfareFlowB = new Array(T_LEN);
-    const cumPV25B = new Array(T_LEN).fill(0.0);
-    const cumPV80B = new Array(T_LEN).fill(0.0);
-    const cumPVSrtpB = new Array(T_LEN).fill(0.0);
-    const cumObegal4B = new Array(T_LEN).fill(0.0);
-    for (let t = 0; t < T_LEN; t++) {
-      const y = YEARS[t];
-      const scGdp = GDP_B[t] / 452.2;
-      const onShk = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauShk)) : 0.0;
-      const onRef = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef)) : 0.0;
-      const clRamp = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
-      const dDebt = debtShock[t] - DEBT_B0[t];
-      const u77Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 77)));
-      const u78Pos = Math.min(1.0, Math.max(0.0, uByCode(uVec, 78)));
-      // Deduplicate: C78 already books the statutory PAYE cut in RAll.dTauL, and C77+C78 already book 78% of SS2 harvest in dirOlgB
-      const payeDiv = (reformWt > 0) ? (0.035 * (1.0 - u78Pos) * Math.min(0.0, dDebt) * clRamp) : 0.0;
-      const taxShk = TAX_B0[t] + RAll.dTauL * (1.0 - 0.72 * clRamp) + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
-      const dCeSurf = evalDoc3Surf(debtShock[t], taxShk) - CE_SURF_B0[t];
-      const rawMacroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]);
-      const harvestDedup = rawMacroSurfB > 0 ? (1.0 - 0.78 * (0.5 * u77Pos + 0.5 * u78Pos)) : 1.0;
-      const macroSurfB = rawMacroSurfB * harvestDedup * profScale;
+      // 3. Social Welfare Valuation (Macro Debt/Tax Surface + Direct OLG + Scheduled SS2 Harvest)
+      const clRamp    = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
+      const clRampSS2 = (hasSS2Pos && y >= yHarv) ? (1.0 / (1.0 + Math.exp(-(y - (yHarv + 4.0)) / 2.5))) : 0.0;
+      const dDebt     = debtShock[t] - DEBT_B0[t];
+      const dTauLPre  = RPre.dTauL * (1.0 - 0.72 * clRamp);
+      const dTauLSS2  = RSS2.dTauL * gStatSS2 * (1.0 - 0.78 * (1.0 - fundedShare) * clRampSS2);
+      const payeDiv   = (baseRefWt > 0) ? (0.035 * (1.0 - u78Pos * gStatSS2) * Math.min(0.0, dDebt) * clRamp) : 0.0;
+      const taxShk    = TAX_B0[t] + dTauLPre + dTauLSS2 + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
+      const dCeSurf   = evalDoc3Surf(debtShock[t], taxShk) - CE_SURF_B0[t];
+      const macroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]) * profScale;
 
-      const hTail = (mShk * RShk.hRaw * onShk + mRef * RRem.hRaw * onRef) * scGdp;
-      const cTail = (mShk * RShk.cRaw * onShk + mRef * RRem.cRaw * onRef) * scGdp;
-      const sTail = (mShk * RShk.sRaw * onShk + mRef * RRem.sRaw * onRef) * scGdp;
-      const oTail = (mShk * RShk.oRaw * onShk + mRef * RRem.oRaw * onRef) * scGdp;
-      const u13Tail = (RShk.uRetSoc * onShk + RRem.uRetSoc * onRef) * scGdp;
+      const u13Tail = (RShk.uRetSoc * onShk + RRef1.uRetSoc * onRef1) * scGdp;
+      const dirOlgPreB = (((-0.095 * RPre.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
+                       + 0.68 * u13Tail
+                       + 1.20 * hTail1 + 1.25 * cTail1 + 1.15 * sTail1 + oTail1) * profScale;
 
-      const dirOlgB = (((-0.095 * RAll.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
-                    + 0.68 * u13Tail
-                    + 1.20 * hTail + 1.25 * cTail + 1.15 * sTail + oTail) * profScale;
-      welfareFlowB[t] = macroSurfB + dirOlgB;
+      const infraPrizeB = 1.65 * outlay77B * onSS2 * (0.35 + 0.65 * fundedShare);
+      const ss2OlgB     = (infraPrizeB
+                        + 1.20 * hSS2 + 1.25 * cSS2 + 1.15 * (sSS2 + sinkFiscalDivB - unfundedSpreadDragB) + oSS2
+                        - 0.85 * unfundedDrawB) * profScale;
+
+      welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB;
       if (t > 0) {
-        cumPV25B[t]   = cumPV25B[t - 1]   + 0.5 * (DISC_25[t - 1]   * welfareFlowB[t - 1] + DISC_25[t]   * welfareFlowB[t]);
-        cumPV80B[t]   = cumPV80B[t - 1]   + 0.5 * (DISC_80[t - 1]   * welfareFlowB[t - 1] + DISC_80[t]   * welfareFlowB[t]);
-        cumPVSrtpB[t] = cumPVSrtpB[t - 1] + 0.5 * (DISC_SRTP[t - 1] * welfareFlowB[t - 1] + DISC_SRTP[t] * welfareFlowB[t]);
+        cumPV25B[t]    = cumPV25B[t - 1]    + 0.5 * (DISC_25[t - 1]   * welfareFlowB[t - 1] + DISC_25[t]   * welfareFlowB[t]);
+        cumPV80B[t]    = cumPV80B[t - 1]    + 0.5 * (DISC_80[t - 1]   * welfareFlowB[t - 1] + DISC_80[t]   * welfareFlowB[t]);
+        cumPVSrtpB[t]  = cumPVSrtpB[t - 1]  + 0.5 * (DISC_SRTP[t - 1] * welfareFlowB[t - 1] + DISC_SRTP[t] * welfareFlowB[t]);
         cumObegal4B[t] = cumObegal4B[t - 1] + ((YEARS[t] >= 2024 && YEARS[t] <= 2027) ? netObegalB[t] : 0.0);
       }
     }
@@ -1574,6 +1633,7 @@ const IGW_ENGINE = (function() {
     const pv25   = cumPV25B[T_LEN - 1];
     const pv80   = cumPV80B[T_LEN - 1];
     const pvSrtp = cumPVSrtpB[T_LEN - 1];
+    const ss2FundedShare = cntHarvYrs > 0 ? (sumFundedShare / cntHarvYrs) : (hasSS2Pos ? 0.0 : 1.0);
 
     const savMult = pSpec.savMult, gdpMult = pSpec.gdpMult;
     const wInv = pSpec.wInv, wSav = pSpec.wSav, wGdp = pSpec.wGdp;
@@ -1605,17 +1665,19 @@ const IGW_ENGINE = (function() {
       bkGdp8:  sumAct("bkGdp8")
     };
 
-    // LTFM Net Migration (+/- % & k/yr) Diagnostic:
+    // LTFM Net Migration (+/- % & k/yr) Diagnostic (unfunded SS2 giveaways earn zero skilled-retention bonus):
     const isFi = (profileTag === "Finland_2025");
     const ltfmBaseK = isFi ? 31.2 : 30.5;
     const mobPoolK  = isFi ? 390.0 : 420.0;
-    const dEmigNat  = P1.Emig_Nat - P0.Emig_Nat;
+    const dEmigPre  = PPre.Emig_Nat - P0.Emig_Nat;
+    const dEmigSS2  = (P1.Emig_Nat - PPre.Emig_Nat) * ss2FundedShare + (hasSS2Pos ? 0.010 * (1.0 - ss2FundedShare) : 0.0);
+    const dEmigNat  = dEmigPre + dEmigSS2;
     const u07Eff    = uByCode(uVec, 7) * 0.5915;
     const skilledFlowK = -mobPoolK * dEmigNat;
     const netMigDeltaK = skilledFlowK + 1.20 * u07Eff;
     const netMigPctLtfm = 100.0 * (netMigDeltaK / ltfmBaseK);
 
-    const cgMult = reformWt >= shockWt ? mRef : mShk;
+    const cgMult = reformWt >= shockWt ? mRefSS2 : mShk;
     return {
       years: YEARS,
       debtBase: DEBT_B0,
@@ -1635,6 +1697,10 @@ const IGW_ENGINE = (function() {
       actReg,
       claimed4Yr: sumW,
       cgMult,
+      harvYrs,
+      yHarv,
+      hasSS2Pos,
+      ss2FundedShare,
       ltfmBaseK,
       skilledFlowK,
       netMigDeltaK,
@@ -1662,6 +1728,7 @@ const IGW_ENGINE = (function() {
   const INIT_2026_CODES = [1,2,3,4,5,6,7,8,9,10,11,21,22,23,24,25,26,27,28,29,51];
   let itemState = CAT.map(c => (INIT_2026_CODES.includes(c.codeNum) ? -1 : 0)); // Default: 2026 Enacted Coalition
   let activeProfile  = "Dunedin_22"; // "Dunedin_22" | "MetroSqueeze_GUiNZ" | "Finland_2025"
+  let activeHarvYrs  = 20;           // 15 = Schedule A (2039), 20 = Schedule B (2044), 25 = Schedule C (2049)
   let activeAuditIdx = 42;           // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
   let activeLens     = "lens4";      // lens1..lens7
   let activeView     = "multipliers"; // multipliers | wedges | trajectory | lenses | actuarial
@@ -1718,14 +1785,14 @@ const IGW_ENGINE = (function() {
         if (stArr[i0] === 0) return;
         const ui = new Array(CAT.length).fill(0.0);
         ui[i0] = (-stArr[i0]) * CAT[i0].refDir;
-        const sArr = lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(ui, activeProfile), lensKey);
+        const sArr = lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs), lensKey);
         for (let t = 0; t < YEARS.length; t++) sumSeries[t] += sArr[t];
       });
       return sumSeries;
     }
     const uSub = new Array(CAT.length).fill(0.0);
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-    return lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(uSub, activeProfile), lensKey);
+    return lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs), lensKey);
   }
 
   // Evaluate a subset of indices (0-based) using current itemState signs under activeLens
@@ -1740,7 +1807,7 @@ const IGW_ENGINE = (function() {
         if (stArr[i0] === 0) return;
         const ui = new Array(CAT.length).fill(0.0);
         ui[i0] = (-stArr[i0]) * CAT[i0].refDir;
-        const Li = IGW_ENGINE.evalVectorLedger(ui, activeProfile);
+        const Li = IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs);
         sumVal  += lensValueFromLedger(Li, lensKey);
         sumClm  += Li.claimed4Yr;
         sumOb4  += Li.obegal4Yr;
@@ -1748,12 +1815,12 @@ const IGW_ENGINE = (function() {
       });
       const uFull = new Array(CAT.length).fill(0.0);
       idx0List.forEach(i0 => { uFull[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-      const Lge = IGW_ENGINE.evalVectorLedger(uFull, activeProfile);
+      const Lge = IGW_ENGINE.evalVectorLedger(uFull, activeProfile, activeHarvYrs);
       return { val: sumVal, claimed: sumClm, obegal4: sumOb4, pv25: sumPv25, debt65: Lge.debtShock[Lge.debtShock.length - 1], ledger: Lge };
     } else {
       const uSub = new Array(CAT.length).fill(0.0);
       idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-      const L = IGW_ENGINE.evalVectorLedger(uSub, activeProfile);
+      const L = IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs);
       return {
         val: lensValueFromLedger(L, lensKey),
         claimed: L.claimed4Yr,
@@ -1789,7 +1856,21 @@ const IGW_ENGINE = (function() {
       return;
     }
     const tokens = s.replace(/[\{\}\[\]\(\)]/g, " ").split(/[,;\s]+/).filter(Boolean);
-    tokens.forEach(tok => {
+    const schedMap = {
+      harv15: 15, sched_a: 15, ss2_15: 15, "15y": 15,
+      harv20: 20, sched_b: 20, ss2_20: 20, "20y": 20,
+      harv25: 25, sched_c: 25, ss2_25: 25, "25y": 25
+    };
+    const nonSchedTokens = tokens.filter(t => !(t.replace(/^[+-]/, "") in schedMap));
+    tokens.forEach(t => {
+      const k = t.replace(/^[+-]/, "");
+      if (k in schedMap) activeHarvYrs = schedMap[k];
+    });
+    if (nonSchedTokens.length === 0) {
+      document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.yrs, 10) === activeHarvYrs));
+      return;
+    }
+    nonSchedTokens.forEach(tok => {
       const hasPlus  = tok.startsWith("+");
       const hasMinus = tok.startsWith("-");
       let signMode = hasPlus ? +1 : -1;
@@ -1935,7 +2016,11 @@ const IGW_ENGINE = (function() {
       const sub = document.getElementById(`csub_${i0}`);
       row.className = "c-row" + (s === -1 ? " state-shock" : (s === +1 ? " state-reform" : ""));
       if (c.posOnly) {
-        sub.textContent = (s === -1) ? c.shockLbl : c.reformLbl;
+        const harvTag = `[SS2 ${2024 + activeHarvYrs} · ${activeHarvYrs}y]`;
+        const dynRefLbl = (c.codeNum === 77)
+          ? `${harvTag} 50/50 Debt-Sinking (-60 bps) & 1.65x Infra`
+          : (c.codeNum === 78 ? `${harvTag} -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Care` : c.reformLbl);
+        sub.textContent = (s === -1) ? c.shockLbl : dynRefLbl;
         sub.style.color = (s === +1) ? "var(--pos)" : (s === -1 ? "#991b1b" : "var(--muted)");
         const btns = row.querySelectorAll(".tri-pill button");
         btns[0].className = (s === 0)  ? "sel-off"    : (s === -1 ? "sel-shock" : "");
@@ -2425,8 +2510,8 @@ const IGW_ENGINE = (function() {
     }
 
     const uMir = stateToUVec(stRef);
-    const LAct = IGW_ENGINE.evalVectorLedger(uAct, activeProfile);
-    const LMir = IGW_ENGINE.evalVectorLedger(uMir, activeProfile);
+    const LAct = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs);
+    const LMir = IGW_ENGINE.evalVectorLedger(uMir, activeProfile, activeHarvYrs);
     const lensCurveAct = evalLensTrajectory(activeIdx0, itemState, activeLens, false);
     const lensCurveGE  = evalLensTrajectory(activeIdx0, itemState, activeLens, true);
     const effIdx = (activeLens === "lens1") ? 4 : activeAuditIdx; // 2027 for 4-Yr OBEGALx, else selected Audit Horizon
@@ -2734,7 +2819,7 @@ const IGW_ENGINE = (function() {
     }
 
     const uAct = stateToUVec(itemState);
-    const LFull = IGW_ENGINE.evalVectorLedger(uAct, activeProfile);
+    const LFull = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs);
     const regNames = IGW_ENGINE.ACT_REGIONS;
     const iy = activeAuditIdx;
     const auditCalYr = YEARS[iy];
@@ -3002,10 +3087,13 @@ const IGW_ENGINE = (function() {
     const activeIdx0 = [];
     itemState.forEach((s, i0) => { if (s !== 0) activeIdx0.push(i0); });
 
-    const exprCanonical = stateToCanonicalExpr(itemState);
+    const baseExpr = stateToCanonicalExpr(itemState);
+    const hasSS2Active = activeIdx0.some(i0 => (CAT[i0].codeNum === 77 || CAT[i0].codeNum === 78) && itemState[i0] === 1);
+    const exprCanonical = (hasSS2Active && activeHarvYrs !== 20) ? `${baseExpr}, harv${activeHarvYrs}` : baseExpr;
     document.getElementById("setExprInput").value = exprCanonical;
     document.getElementById("setCardBadge").textContent = `${activeIdx0.length} Active`;
     document.getElementById("cliPreviewTxt").innerHTML = `CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('${exprCanonical}')</code>`;
+    document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.yrs, 10) === activeHarvYrs));
 
     const actLanes = [1, 2, 3, 4].filter(ln => activeIdx0.some(i0 => CAT[i0].lane === ln));
     document.getElementById("activeLanesBadge").textContent = `${actLanes.length} Active Lane${actLanes.length === 1 ? "" : "s"}`;
@@ -3064,7 +3152,29 @@ const IGW_ENGINE = (function() {
     elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
     document.getElementById("kpiWedgeSub").textContent = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% Base)`;
 
-    const LgeMig = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile);
+    const ss2BadgeEl = document.getElementById("ss2BackingBadge");
+    if (ss2BadgeEl) {
+      const Lchk = rCoupledSameLens.ledger;
+      if (!Lchk || !Lchk.hasSS2Pos) {
+        ss2BadgeEl.className = "badge badge-plum";
+        ss2BadgeEl.textContent = `SS2 Off (${2024 + activeHarvYrs} Gate)`;
+      } else {
+        const pctBk = Math.round(100 * Lchk.ss2FundedShare);
+        if (Lchk.ss2FundedShare >= 0.95) {
+          ss2BadgeEl.className = "badge badge-pos";
+          ss2BadgeEl.textContent = `Earned Harvest (${pctBk}% Backed @ ${Lchk.yHarv})`;
+        } else if (Lchk.ss2FundedShare >= 0.25) {
+          ss2BadgeEl.className = "badge";
+          ss2BadgeEl.style.background = "var(--mirage-lt)";
+          ss2BadgeEl.style.color = "var(--mirage)";
+          ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${Lchk.yHarv})`;
+        } else {
+          ss2BadgeEl.className = "badge badge-neg";
+          ss2BadgeEl.textContent = `Unfunded Giveaway (${pctBk}% Backed — Debt Blowout)`;
+        }
+      }
+    }
+    const LgeMig = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile, activeHarvYrs);
     const migPct = LgeMig.netMigPctLtfm || 0.0;
     const migK   = LgeMig.netMigDeltaK || 0.0;
     const baseK  = LgeMig.ltfmBaseK || 30.5;
@@ -3180,6 +3290,15 @@ const IGW_ENGINE = (function() {
 
   window.addEventListener("resize", () => {
     if (document.getElementById("workbenchPane").classList.contains("active")) syncUIAndRender();
+  });
+
+  document.querySelectorAll(".harv-sched-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeHarvYrs = parseInt(btn.dataset.yrs, 10);
+      document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncUIAndRender();
+    });
   });
 
   document.querySelectorAll(".prof-lens-btn").forEach(btn => {

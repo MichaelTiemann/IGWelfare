@@ -149,6 +149,11 @@ if is_reanchor
         Params_Out.zh_ref_base_row = cellfun(@(r) Params_Out.(['z_f_', r])(2), Regions);
     end
 
+    Params_Out.Cohesion_Shock_Pts       = 0.000;
+    Params_Out.r_sov_spread             = 0.000;
+    Params_Out.Offshore_NDC_Drain_BCurr = 0.000;
+    Params_Out.Offshore_NDC_Drain_BNZD  = 0.000;
+
     [Params_Out, BundleMeta, z_grid_Out] = sync_and_diagnose(Params_Out, Regions, BundleMeta, z_grid_Out, true, Catalog, eff_u);
     return;
 end
@@ -608,10 +613,15 @@ if w3_syn > 0
 end
 
 % C77 [SS2 Lane 4]: 2050 50/50 Sovereign Debt-Sinking (-36 bps OECD spread) & 1.65x Infrastructure Pool
+% Stationary OLG mode gates debt/spread reduction on SS1 fiscal capacity theta_ss1 (preserving ss2_clean_base = 1.0
+% while blocking unbacked SS0 + C77 free lunches); DynamicSS2Ledger mode defers spread/debt to realized dDebt(t) < 0.
+dyn_ss2_ledger = logical(get_opt(Opts, 'DynamicSS2Ledger', false));
+theta_ss1_cap  = min(1.0, (st1_hc + st2_sp + max(0.0, u76)) / 3.0);
+ss2_stat_gate  = double(~dyn_ss2_ledger) * theta_ss1_cap;
 if u77 > 0
-    r_add       = r_add       - u77 * 0.0036;
-    debt_add    = debt_add    - u77 * 0.028;
-    rspr_add    = rspr_add    - u77 * 0.0065;
+    r_add       = r_add       - u77 * 0.0036 * ss2_stat_gate;
+    debt_add    = debt_add    - u77 * 0.028  * ss2_stat_gate;
+    rspr_add    = rspr_add    - u77 * 0.0065 * ss2_stat_gate;
     ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u77 * [0.105, 0.095, 0.082, 0.072]);
     zh_reg_mult = zh_reg_mult .* (1.0 + u77 * [0.038, 0.038, 0.040, 0.042]);
 end
@@ -638,7 +648,7 @@ end
 % ★ WEDGE 4 (All-4-Coalition Solvency, Replacement TFR & 2nd-Gen Closure)
 w4_syn = st1_hc * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
 if w4_syn > 0
-    debt_add    = debt_add    - w4_syn * 0.024;
+    debt_add    = debt_add    - w4_syn * 0.024 * double(~dyn_ss2_ledger);
     zh_reg_mult = zh_reg_mult .* (1.0 + w4_syn * [0.048, 0.048, 0.044, 0.042]);
     coh_add     = coh_add     + w4_syn * 4.50;
 end
@@ -875,6 +885,9 @@ for k = 1:numel(tokens)
         core = tok(2:end);
     else
         core = tok;
+    end
+    if any(strcmp(core, {'harv15','harv20','harv25','sched_a','sched_b','sched_c','ss2_15','ss2_20','ss2_25','15y','20y','25y'}))
+        continue;
     end
     rng_m = regexp(core, '^c?0*(\d+)(?:\.\.|:|-)c?0*(\d+)$', 'tokens', 'once');
     if ~isempty(rng_m)
