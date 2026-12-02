@@ -532,11 +532,11 @@
 
       <h2>2. Convention-2 Institutional Commitment Algebra</h2>
       <p>
-        Every policy configuration is represented by a signed institutional commitment vector \(\mathbf{u} = (u_1, \dots, u_{18})^\top \in \mathbb{R}^{18}\) anchored to the pre-shock 2023 economy (<code>SS0_2023</code> at \(\mathbf{u} = \mathbf{0}\)):
+        Every policy configuration is represented by a sparse signed institutional commitment vector \(\mathbf{u} \in \mathbb{R}^{N}\) over the atomic catalog (<code>C01</code>–<code>C11</code> Announced, <code>C21</code>–<code>C31</code> Unannounced, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, and <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) anchored to the pre-shock 2023 economy (<code>SS0_2023</code> at \(\mathbf{u} = \mathbf{0}\)):
       </p>
       <ul>
-        <li><strong>Public Capability, Tenure-Neutrality, Civic &amp; Exergy Commitments (<code>C01</code>–<code>C08</code>, <code>C12</code>–<code>C17</code>):</strong> Oriented so \(u_i > 0\) strengthens institutional capacity or tax neutrality (<code>+Reform</code>) and \(u_i < 0\) enacts the calibrated 2024–2026 retrenchment, deferral, privatization, or leveraged-landlord tax restoration (<code>Shock</code>).</li>
-        <li><strong>Tax-Relief, Investor-Visa, Asset-Expensing &amp; Defence Levers (<code>C09</code>–<code>C11</code>, <code>C18</code>):</strong> Oriented so \(u_i > 0\) enacts the 2024–2026 statutory tax cut, visa inflow, immediate expensing, or unfunded 3.0%-of-GDP defence uplift, while \(u_i < 0\) tightens or offsets that schedule.</li>
+        <li><strong>Public Capability, Tenure-Neutrality, Civic &amp; Exergy Commitments (<code>C01</code>–<code>C05</code>, <code>C09</code>–<code>C11</code>, <code>C21</code>–<code>C30</code>, <code>C41</code>, <code>C51</code>):</strong> Oriented so \(u_i > 0\) strengthens institutional capacity or tax neutrality (<code>+Reform</code>) and \(u_i < 0\) enacts the calibrated 2024–2026 retrenchment, deferral, outsourcing, privatization, or leveraged-landlord tax restoration (<code>Shock</code>).</li>
+        <li><strong>Tax-Relief, Investor-Visa, Asset-Expensing &amp; Defence Levers (<code>C06</code>–<code>C08</code>, <code>C31</code>):</strong> Oriented so \(u_i > 0\) enacts the 2024–2026 statutory tax cut, visa inflow, immediate expensing, or unfunded 3.0%-of-GDP defence uplift, while \(u_i < 0\) tightens or offsets that schedule.</li>
       </ul>
 
       <div class="math-box">
@@ -569,17 +569,17 @@
 
       <h2>3. Set-Algebraic Subset Grammar, Logical Groupings &amp; Dynamic Pruning</h2>
       <p>
-        Any user selection or expression string (such as <code>c01, c02, c02</code> or <code>ret10, +c06, +c15, +c16</code>) is normalized into a canonical ordered set \(S \subseteq \lbrace 1,\dots,39 \rbrace\) paired with a sign map \(\sigma: S \to \lbrace -1, +1 \rbrace\). Duplicate tokens collapse idempotently (\(A \cup A = A\)).
+        Any user selection or expression string (such as <code>c01, c02, c02</code> or <code>ret10, +c06, +c15, +c16</code>) is normalized into a canonical ordered set \(S \subseteq \lbrace 1,\dots,90 \rbrace\) paired with a sign map \(\sigma: S \to \lbrace -1, +1 \rbrace\). Duplicate tokens collapse idempotently (\(A \cup A = A\)).
       </p>
       <p>
         Commitments partition into the four Document 3 portfolio lanes:
       </p>
       <ul>
-        <li><strong>Lane 1 (Children, Health &amp; Education):</strong> Shocks/Reforms <code>C05</code>, <code>C06</code>, <code>C07</code>, <code>C08</code>, <code>C12</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C21</code> (First-2,000-Days Universal ECE &amp; Farm-to-ECE) and <code>C22</code> (<em>Tuakana-Teina</em>, Montessori &amp; FYI Mentoring — unlocking <strong>Wedge 1</strong>)</li>
-        <li><strong>Lane 2 (Housing, KiwiSaver, Water &amp; Civic Commons):</strong> Shocks/Reforms <code>C01</code>, <code>C13</code>, <code>C14</code>, <code>C15</code>, <code>C17</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C23</code> (1.5% Land &amp; 25% Estate Rebalance), <code>C24</code> (Age-20 Youth Capital Grant), and <code>C25</code> (Income &times; Geography Bridge, 85% retired in <code>SS2</code> — unlocking <strong>Wedge 2</strong>)</li>
-        <li><strong>Lane 3 (Science, State Capacity, Freight &amp; Productive Enterprise):</strong> Shocks/Reforms <code>C02</code>, <code>C03</code>, <code>C04</code>, <code>C10</code>, <code>C11</code>, <code>C16</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillar: <code>C26</code> (Productive \(z_l \to z_h\) Firm Tax Shift &amp; Food-Hub Procurement — unlocking <strong>Wedge 3</strong>)</li>
-        <li><strong>Lane 4 (Working-Age Tax, Defence &amp; 2050 Solvency Harvest):</strong> Shocks/Reforms <code>C09</code>, <code>C18</code> &nbsp;|&nbsp; Constructive <code>SS2</code> Pillars: <code>C27</code> (2050 50/50 Sovereign Debt-Sinking &amp; 1.65x Infra Pool) and <code>C28</code> (<code>-3.75 pp</code> PAYE Cut to <code>18.25%</code> &amp; Super Age-64 <em>Kuia</em> Care Dividend — unlocking <strong>Wedge 4</strong>)</li>
-        <li><strong>Reserved Sparse Code Slots:</strong> <code>C19</code>–<code>C20</code> (NDC / shock sub-splits), <code>C29</code>–<code>C30</code> (<code>SS1</code>/<code>SS2</code> sub-splits), and <code>C31</code>–<code>C39</code> (Forestry ETS, Dairy/Ag Emissions Discounting, Clean Exergy &amp; Paris Sovereign/Trade Risk Suite).</li>
+        <li><strong>Lane 1 (Children, Lunches, Health &amp; Education):</strong> Announced <code>C03</code>–<code>C05</code>, <code>C09</code> &amp; Unannounced <code>C24</code>–<code>C26</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C71</code> (First-2,000-Days Universal ECE &amp; Farm-to-ECE) and <code>C72</code> (<em>Tuakana-Teina</em>, Montessori &amp; FYI Mentoring — unlocking <strong>Wedge 1</strong>)</li>
+        <li><strong>Lane 2 (Housing, Kainga Ora, Water &amp; Civic Commons):</strong> Announced <code>C01</code>, <code>C10</code>, Unannounced <code>C27</code>–<code>C30</code> &amp; Behavioral <code>C41</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C73</code> (1.5% Land &amp; 25% Estate Rebalance), <code>C74</code> (Age-20 Youth Capital Grant), and <code>C75</code> (Income &times; Geography Bridge, 85% retired in <code>SS2</code> — unlocking <strong>Wedge 2</strong>)</li>
+        <li><strong>Lane 3 (Science, Ferries, State Capacity &amp; Climate/NDC):</strong> Announced <code>C02</code>, <code>C07</code>, <code>C08</code>, <code>C11</code>, Unannounced <code>C21</code>–<code>C23</code> &amp; Climate <code>C51</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillar: <code>C76</code> (Productive \(z_l \to z_h\) Firm Tax Shift &amp; Food-Hub Procurement — unlocking <strong>Wedge 3</strong>)</li>
+        <li><strong>Lane 4 (Working-Age Tax, Defence &amp; Scheduled Solvency Harvest):</strong> Announced <code>C06</code> &amp; Unannounced <code>C31</code> &nbsp;|&nbsp; Constructive <code>SS2</code> Pillars: <code>C77</code> (Scheduled 50/50 Sovereign Debt-Sinking &amp; 1.65x Infra Pool) and <code>C78</code> (<code>-3.75 pp</code> PAYE Cut to <code>18.25%</code> &amp; Super Age-64 <em>Kuia</em> Care Dividend — unlocking <strong>Wedge 4</strong>)</li>
+        <li><strong>Reserved Sparse Code Blocks:</strong> <code>C12</code>–<code>C20</code> (Manifesto extensions), <code>C32</code>–<code>C40</code> (Operational shocks), <code>C42</code>–<code>C50</code> (Behavioral/hyperbolic wedges), <code>C52</code>–<code>C70</code> (Forestry ETS, Dairy/Ag Emissions &amp; Clean Exergy), and <code>C79</code>–<code>C90</code> (<code>SS1</code>/<code>SS2</code> extensions).</li>
       </ul>
       <p>
         For any active set \(S\), let \(S_k = S \cap L_k\) and let \(\mathcal{L}_{\text{act}}(S) = \{k \in \{1,2,3,4\} : |S_k| \ge 1\}\) with \(m = |\mathcal{L}_{\text{act}}(S)|\) active lanes:
@@ -720,7 +720,7 @@
 
       <h2>6. Mathematical Care in Mixed Counterfactuals: Commutativity, Two-Channel Coupling &amp; Statutory Fiscal Closure</h2>
       <p>
-        When evaluating mixed counterfactuals—such as enacting the constructive Generational Compact (<code>SS1</code>: <code>+C21..C26</code>, or <code>SS2</code>: <code>+C21..C28</code>) <em>atop</em> the 2024–2026 Coalition Shocks (<code>hole_ss1</code> / <code>hole_ss2</code>, "digging out of a hole")—naive sequential or single-scalar approximations introduce three subtle mathematical distortions. This engine eliminates all three by construction:
+        When evaluating mixed counterfactuals—such as enacting the constructive Generational Compact (<code>SS1</code>: <code>+C71..C76</code>, or <code>SS2</code>: <code>+C71..C78</code>) <em>atop</em> the 2024–2026 Coalition Shocks (<code>hole_2026_ss1</code> / <code>hole_2026_ss2</code>, "digging out of a hole")—naive sequential or single-scalar approximations introduce three subtle mathematical distortions. This engine eliminates all three by construction:
       </p>
 
       <ol>
@@ -750,15 +750,33 @@
 
         <li>
           <strong>Statutory <code>SS1</code> Fiscal Rebalance (<code>C23</code>) &amp; Root-Perturbation Grazing Sensitivity:</strong>
-          In Document 3, Phase 1 (<code>SS1</code>) is a ring-fenced statutory fiscal compact: enacting <code>C23</code> (the 1.5% Land &amp; 25% Estate Tax Rebalance) re-anchors the working-age revenue floor at \(\tau_l = 0.220\) from 2027 onward. Consequently, when <code>SS1</code> is enacted atop the 2024 shocks (<code>hole_ss1</code>), <code>C09</code>'s FY2024–2026 borrowing remains on the books as genuine <em>sunk sovereign debt</em>, but <code>C23</code> statutorily terminates <code>C09</code>'s post-2026 structural deficit bleed. Dynamically, this keeps the post-incubation debt-reduction slope \(\vert \dot{\Delta D}(t^{\ast}) \vert\) steep (\(\approx 1.8\text{ pp GDP/yr}\)). By first-order root-perturbation calculus, the horizontal shift in the debt-crossover year \(t^{\ast}\) caused by any secondary fiscal drag \(\delta D\) (such as <code>C16</code>'s offshore Paris NDC liability) obeys:
+          In Document 3, Phase 1 (<code>SS1</code>) is a ring-fenced statutory fiscal compact: enacting <code>C73</code> (the 1.5% Land &amp; 25% Estate Tax Rebalance) re-anchors the working-age revenue floor at \(\tau_l = 0.220\) from 2027 onward. Consequently, when <code>SS1</code> is enacted atop the 2024–2026 shocks (<code>hole_2026_ss1</code>), <code>C06</code>'s FY2024–2026 borrowing remains on the books as genuine <em>sunk sovereign debt</em>, but <code>C73</code> statutorily terminates <code>C06</code>'s post-2026 structural deficit bleed. Dynamically, this keeps the post-incubation debt-reduction slope \(\vert \dot{\Delta D}(t^{\ast}) \vert\) steep (\(\approx 1.8\text{ pp GDP/yr}\)). By first-order root-perturbation calculus, the horizontal shift in the debt-crossover year \(t^{\ast}\) caused by any secondary fiscal drag \(\delta D\) (such as <code>C51</code>'s offshore Paris NDC liability) obeys:
           <div class="math-box">
             \[
               \Delta t^{\ast} \approx \frac{\delta D(t^{\ast})}{\left\vert \frac{d(\Delta D)}{dt}\big\vert_{t = t^{\ast}} \right\vert}.
             \]
           </div>
-          Without statutory base closure, an uncounteracted permanent tax bleed flattens \(\vert d(\Delta D)/dt \vert\) toward zero (a shallow grazing intersection), artificially magnifying a modest 2.5 pp NDC drag into a 7-year crossover delay; with statutory <code>SS1</code> base closure, both <code>C09</code>'s sunk 2024–2026 debt (~3–4 years) and <code>C16</code>'s NDC drag (~1–2 years) register with proportional, physically transparent timing shifts.
+          Without statutory base closure, an uncounteracted permanent tax bleed flattens \(\vert d(\Delta D)/dt \vert\) toward zero (a shallow grazing intersection), artificially magnifying a modest 2.5 pp NDC drag into a 7-year crossover delay; with statutory <code>SS1</code> base closure, both <code>C06</code>'s sunk 2024–2026 debt (~3–4 years) and <code>C51</code>'s NDC drag (~1–2 years) register with proportional, physically transparent timing shifts.
         </li>
       </ol>
+
+      <h2>7. Option B Double-Entry <code>SS2</code> Fiscal Closure &amp; The Three Harvest Schedules (<code>15y</code> / <code>20y</code> / <code>25y</code>)</h2>
+      <p>
+        Phase-2 commitments <code>+C77</code> (the <code>50/50</code> sovereign debt-sinking &amp; <code>1.65x</code> public infrastructure pool) and <code>+C78</code> (the <code>-3.75 pp</code> working-age PAYE cut to <code>18.25%</code> and Age-64 NZ Super <em>Kuia</em> care dividend) allocate the generational surplus generated by Phase-1 investments (<code>+C71</code>–<code>C76</code>). To ensure double-entry intertemporal budget closure across <em>all</em> \(2^N\) commitment subsets—including standalone Lane-4 coalitions \(V(\{L_4\})\) inside View B's \(2^m\) Shapley-Owen attribution—the engine evaluates a three-channel decomposition \(\mathbf{u} = \mathbf{u}_{\mathrm{shk}} + \mathbf{u}_{\mathrm{ref1}} + \mathbf{u}_{\mathrm{ss2}}\) gated at harvest horizon \(y_{\mathrm{harv}} = 2024 + T_{\mathrm{harv}}\):
+      </p>
+      <ul>
+        <li><strong>Schedule A — Aggressive (<code>harv15</code>, \(T_{\mathrm{harv}} = 15\text{ yr} \Rightarrow 2039\)):</strong> Launches statutory <code>SS2</code> infrastructure outlays and PAYE relief as the first early-years cohorts enter secondary/apprenticeship tracks. Maximizes household PV on a clean 2023 base, but incurs partial-backing strain if enacted prematurely atop the 2024–2026 deficit hole (<code>hole_2026_ss2, harv15</code>).</li>
+        <li><strong>Schedule B — Balanced Default (<code>harv20</code>, \(T_{\mathrm{harv}} = 20\text{ yr} \Rightarrow 2044\)):</strong> Synchronizes <code>SS2</code> activation with Age-20 adult cohort labour-market entry and full cash-flow breakeven of the <code>SS1</code> human-capital engine.</li>
+        <li><strong>Schedule C — Conservative (<code>harv25</code>, \(T_{\mathrm{harv}} = 25\text{ yr} \Rightarrow 2049\)):</strong> Holds 100% of <code>SS1</code> primary surpluses in sovereign debt retirement through the 2049 Barnardos horizon before opening the <code>50/50</code> dividend gate, achieving the deepest 2065 net-debt reduction.</li>
+      </ul>
+      <div class="math-box">
+        <strong>Double-Entry Backing &amp; Endogenous Spread Rule (\(y \ge y_{\mathrm{harv}}\)):</strong> Prior to \(y_{\mathrm{harv}}\), \(\Gamma_{\mathrm{stat}}(y) = 0\) (zero pre-harvest cash or welfare leakage). For \(y \ge y_{\mathrm{harv}}\), statutory outlays \(\mathrm{Draw}_{\mathrm{SS2},t}\) debit <code>OBEGAL</code> directly while sovereign spread compression \(\Delta r_{\mathrm{sink},t}\) is earned strictly from realized debt reduction \(\Delta D_{t-1} = D_{t-1} - D_{t-1}^{\mathrm{LTFM}} < 0\):
+        \[
+          \Delta r_{\mathrm{sink},t} = -0.0065\,u_{77}^+\,\Gamma_{\mathrm{stat}}(y)\,\min\!\left(1,\; \max\!\left(0,\; -\frac{\Delta D_{t-1}}{40}\right)\right), \qquad
+          \theta_{\mathrm{fund},t} = \min\!\left(1,\; \frac{\max(0,\,\Delta\mathrm{OBEGAL}_{\mathrm{pre},t})}{\mathrm{NetReq}_{\mathrm{SS2},t}}\right).
+        \]
+        When <code>SS1</code> precedes <code>SS2</code>, \(\theta_{\mathrm{fund},t} = 1\) (<strong>Earned Harvest</strong>). Conversely, enacting <code>+C77, +C78</code> on <code>SS0</code> without <code>SS1</code> yields \(\theta_{\mathrm{fund},t} = 0\) (<strong>Unfunded Giveaway</strong>): unfunded borrowing widens sovereign spreads, triggers convex debt/tax closure penalties, drives 2065 debt above 230%–260% of GDP (\(D_{15\mathrm{y}} > D_{20\mathrm{y}} > D_{25\mathrm{y}} > D_{\mathrm{LTFM}}\)), and assigns \(V(\{L_4\}) < 0\) so View B credits the <code>SS2</code> harvest to cross-lane <code>SS1 &times; SS2</code> synergy.
+      </div>
 
       <p style="font-size:12.8px; color:#52606d; margin-bottom:4px;">
         <strong>Reproducibility &amp; CLI Equivalence:</strong> Every view in this standalone HTML explorer uses the exact parameter vectors of <code>profiles/NZ_Dunedin1972/policies/commitment_catalog.csv</code> and <code>policy_bundles.yaml</code>, matching <code>Compose_Policy_Bundle.m</code> and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in MATLAB and GNU Octave 11.x.
