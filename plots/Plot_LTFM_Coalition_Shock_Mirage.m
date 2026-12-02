@@ -46,7 +46,10 @@ dt_mat   = yr - yr';
 Comp_Mat = (dt_mat >= 0) .* ((1.0165) .^ max(0, dt_mat));
 disc_vec = (1.025) .^ (-max(0, yr - 2024));
 
-[mode_code, item_state, S_idx, set_tag] = parse_shock_set(ShockSelector, CIDs, CatMeta);
+def_harv = 20;
+if isfield(Opts, 'HarvestYears') && ~isempty(Opts.HarvestYears), def_harv = round(double(Opts.HarvestYears)); end
+[mode_code, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(ShockSelector, CIDs, CatMeta, def_harv);
+CatMeta.HarvestYears = harv_yrs;
 
 if mode_code == 3
     Out = run_and_render_accounting_lenses(item_state, P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec, OutputDir, AnchorTag, def_font, vis_mode);
@@ -56,6 +59,7 @@ elseif numel(S_idx) == 1
     ix = S_idx(1);
     st_act = item_state;
     st_mir = -item_state;
+    if CatMeta.IsPosOnly(ix), st_mir(ix) = 0; end
     L_Act = eval_commitment_vector_ledger(state_to_uvec(st_act, CatMeta), P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec);
     L_Mir = eval_commitment_vector_ledger(state_to_uvec(st_mir, CatMeta), P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec);
     L_Ref = eval_commitment_vector_ledger(CatMeta.Vec_Full16, P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec);
@@ -66,9 +70,11 @@ elseif numel(S_idx) == 1
     end
     Out = render_single_shock_3panel(L_Act, L_Mir, L_Ref, item_state(ix), set_tag, OutputDir, AnchorTag, def_font, vis_mode);
 else
+    L_Bundle   = eval_commitment_vector_ledger(state_to_uvec(item_state, CatMeta), P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec);
     Out_Mult   = run_and_render_set_multipliers(item_state, S_idx, set_tag, P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec, OutputDir, AnchorTag, def_font, vis_mode);
     Out_Wedges = run_and_render_set_wedges(item_state, S_idx, set_tag, P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec, OutputDir, AnchorTag, def_font, vis_mode);
     Out = struct('Canonical_Set', S_idx, 'Item_State', item_state, 'Set_Tag', set_tag, ...
+                 'HarvestYears', harv_yrs, 'BundleLedger', L_Bundle, ...
                  'Multipliers', Out_Mult, 'Wedges', Out_Wedges, ...
                  'FigurePath', Out_Mult.FigurePath, 'WedgesFigurePath', Out_Wedges.FigurePath);
 end
@@ -406,64 +412,19 @@ end
 %% ========================================================================
 %  CORE 5-REGIME TWO-SIDED OLG + LTFM VECTOR EVALUATOR
 %  ========================================================================
-function L = eval_commitment_vector_ledger(u_vec, P0, pi0, Meta0, CIDs, CM, yr, Debt_Base, Tax_Base, GDP_B, Comp_Mat, disc_vec)
-Dials = cell2struct(num2cell(u_vec(:)'), CIDs(:)', 2);
-[P1, pi1, Meta1] = Compose_Policy_Bundle(P0, pi0, Dials);
+function R = extract_raw_state_coefs_m(P1, pi1, Meta1, u_vec, P0, pi0, Meta0, CM)
+w_pop    = P0.Pop_Weights_4(:) / sum(P0.Pop_Weights_4);
+HH_Names = strcat('HH_', P0.Regions);
+u_by_cn  = @(cn) get_u_by_code(u_vec, CM.CodeToPos, cn);
 
-w_pop     = P0.Pop_Weights_4(:) / sum(P0.Pop_Weights_4);
-HH_Names  = strcat('HH_', P0.Regions);
-scale_gdp = GDP_B / 452.2;
-u_t       = max(0, yr - 2024);
-q_act     = u_vec(:) .* CM.RefDir(:); % >0 = 2024 Shock; <0 = Asymmetric +Reform
-
-nC      = numel(CIDs);
-w_act   = zeros(nC, 1);
-tau_itm = zeros(nC, 1);
-for i = 1:nC
-    if q_act(i) > 0
-        w_act(i)   = q_act(i) * CM.Claimed_4Yr_B(i);
-        tau_itm(i) = CM.TauOnset(i);
-    elseif q_act(i) < 0
-        w_act(i)   = ((-q_act(i)) / max(1e-9, CM.PosScale(i))) * CM.ClaimedPos_4Yr_B(i);
-        tau_itm(i) = CM.TauPos(i);
-    end
-end
-sum_w   = sum(w_act);
-tau_eff = 7.0;
-if sum_w > 0, tau_eff = sum(w_act .* tau_itm) / sum_w; end
-onset   = (yr >= 2024) .* (1.0 - exp(-u_t / tau_eff));
-
-% Upfront Cash Accounting (Mirage vs. Stern-Kick Seed vs. Structural Tax)
-K_mirage = (yr >= 2024) .* exp(-max(0, yr - 2027.5) / 4.5);
-K_seed   = (yr >= 2024) .* (double(yr <= 2027) + double(yr > 2027) .* exp(-max(0, yr - 2027.0) / 2.0));
-K_struct = (yr >= 2024) .* (0.48 + 0.52 * exp(-max(0, yr - 2028.0) / 10.0)) .* scale_gdp;
-
-Upfront_Cash_B = zeros(numel(yr), 1);
-for i = 1:nC
-    if q_act(i) > 0
-        if CM.MirageSign(i) >= 0, kern = K_mirage; else, kern = K_struct; end
-        Upfront_Cash_B = Upfront_Cash_B + kern * (q_act(i) * CM.MirageSign(i) * (CM.Claimed_4Yr_B(i) / 4.0));
-    elseif q_act(i) < 0
-        rel = (-q_act(i)) / max(1e-9, CM.PosScale(i));
-        if CM.MiragePosSign(i) < 0
-            if CM.IsCapSeed(i) > 0, kern = K_seed; else, kern = K_mirage; end
-        else
-            kern = K_struct;
-        end
-        Upfront_Cash_B = Upfront_Cash_B + kern * (rel * CM.MiragePosSign(i) * (CM.ClaimedPos_4Yr_B(i) / 4.0));
-    end
-end
-u_by_cn = @(cn) get_u_by_code(u_vec, CM.CodeToPos, cn);
-Upfront_Cash_B = Upfront_Cash_B - 0.35 * max(0, -u_by_cn(23)) * double((yr == 2024) | (yr == 2025));
-
-d_tau_l_pp  = (P1.tau_l - P0.tau_l) * 100;
-d_tau_k_pp  = (P1.tau_k - P0.tau_k) * 100;
-d_Hosp      = get_f(P1, 'Exit2_Hosp_Mult', 1.0) - get_f(P0, 'Exit2_Hosp_Mult', 1.0);
-d_Morbid    = get_f(P1, 'Senescence_Morbid_Add', 0.0) - get_f(P0, 'Senescence_Morbid_Add', 0.0);
-d_DeltaHC   = P1.delta_hc - P0.delta_hc;
-d_Strug     = Meta1.Frac_Struggling_Imputed - Meta0.Frac_Struggling_Imputed;
-d_Emig      = Meta1.Emig_Nat_Imputed        - Meta0.Emig_Nat_Imputed;
-d_Cohesion  = Meta1.Social_Cohesion_St      - Meta0.Social_Cohesion_St;
+d_tau_l_pp = (P1.tau_l - P0.tau_l) * 100.0;
+d_tau_k_pp = (P1.tau_k - P0.tau_k) * 100.0;
+d_Hosp     = get_f(P1, 'Exit2_Hosp_Mult', 1.0) - get_f(P0, 'Exit2_Hosp_Mult', 1.0);
+d_Morbid   = get_f(P1, 'Senescence_Morbid_Add', 0.0) - get_f(P0, 'Senescence_Morbid_Add', 0.0);
+d_DeltaHC  = P1.delta_hc - P0.delta_hc;
+d_Strug    = Meta1.Frac_Struggling_Imputed - Meta0.Frac_Struggling_Imputed;
+d_Emig     = Meta1.Emig_Nat_Imputed        - Meta0.Emig_Nat_Imputed;
+d_Cohesion = Meta1.Social_Cohesion_St      - Meta0.Social_Cohesion_St;
 
 d_Q      = sum(reshape(cellfun(@(f) P1.Q_reg.(f) - P0.Q_reg.(f), HH_Names), [], 1) .* w_pop);
 d_ln_w   = sum(reshape(cellfun(@(f) (P1.w_reg.(f) - P0.w_reg.(f)) / P0.w_reg.(f), HH_Names), [], 1) .* w_pop);
@@ -481,60 +442,226 @@ d_surv   = mean(P1.sj(ret_span) - P0.sj(ret_span));
 d_rspr   = get_f(P1, 'r_sov_spread', 0.0) - get_f(P0, 'r_sov_spread', 0.0);
 d_ndc    = get_f(P1, 'Offshore_NDC_Drain_BNZD', 0.0) - get_f(P0, 'Offshore_NDC_Drain_BNZD', 0.0);
 
+R = struct( ...
+    'dTauL',   d_tau_l_pp, ...
+    'dTauK',   d_tau_k_pp, ...
+    'hRaw',    -(0.85 * d_Hosp + 11.5 * d_Morbid + 20.0 * d_DeltaHC), ...
+    'cRaw',    -(14.0 * d_Strug + 6.5 * d_Emig - 5.8 * d_ln_w - 16.0 * d_G_eff + 36.0 * d_gbar - 3.5 * d_mentor - 15.0 * d_alphaI - 24.0 * d_yg), ...
+    'sRaw',    -(135.0 * d_ebar + 48.0 * d_rates + 15.5 * d_haz + 4.8 * d_adol + 0.34 * d_ndc + 55.0 * d_rspr), ...
+    'oRaw',    (22.0 * d_surv - 2.35 * d_Q - 38.0 * d_rates + 0.024 * d_Cohesion), ...
+    'uRetSoc', 0.5 * (u_by_cn(27) + u_by_cn(28)));
+end
+
+function D = diff_raw_coefs_m(A, B)
+D = struct('dTauL', A.dTauL - B.dTauL, 'dTauK', A.dTauK - B.dTauK, ...
+           'hRaw', A.hRaw - B.hRaw, 'cRaw', A.cRaw - B.cRaw, ...
+           'sRaw', A.sRaw - B.sRaw, 'oRaw', A.oRaw - B.oRaw, ...
+           'uRetSoc', A.uRetSoc - B.uRetSoc);
+end
+
+function L = eval_commitment_vector_ledger(u_vec, P0, pi0, Meta0, CIDs, CM, yr, Debt_Base, Tax_Base, GDP_B, Comp_Mat, disc_vec)
+u_vec    = u_vec(:);
+nC       = numel(CIDs);
+T_len    = numel(yr);
+harv_yrs = get_f(CM, 'HarvestYears', 20);
+if ~ismember(harv_yrs, [15, 20, 25]), harv_yrs = 20; end
+y_harv   = 2024 + harv_yrs;
+
+u_by_cn  = @(v, cn) get_u_by_code(v, CM.CodeToPos, cn);
+pos_c06  = get_u_pos(CM.CodeToPos, 6);
+pos_c77  = get_u_pos(CM.CodeToPos, 77);
+pos_c78  = get_u_pos(CM.CodeToPos, 78);
+u77_pos  = min(1.0, max(0.0, u_by_cn(u_vec, 77)));
+u78_pos  = min(1.0, max(0.0, u_by_cn(u_vec, 78)));
+has_ss2  = (u77_pos > 0.0) || (u78_pos > 0.0);
+
+q_act     = u_vec .* CM.RefDir(:);
+u_shk     = u_vec .* double(q_act > 0);
+u_pre_ss2 = u_vec;
+if pos_c77 > 0 && u_pre_ss2(pos_c77) > 0, u_pre_ss2(pos_c77) = 0.0; end
+if pos_c78 > 0 && u_pre_ss2(pos_c78) > 0, u_pre_ss2(pos_c78) = 0.0; end
+
+w_act = zeros(nC, 1); tau_itm = zeros(nC, 1);
+for i = 1:nC
+    if q_act(i) > 0
+        w_act(i)   = q_act(i) * CM.Claimed_4Yr_B(i);
+        tau_itm(i) = CM.TauOnset(i);
+    elseif q_act(i) < 0
+        w_act(i)   = ((-q_act(i)) / max(1e-9, CM.PosScale(i))) * CM.ClaimedPos_4Yr_B(i);
+        tau_itm(i) = CM.TauPos(i);
+    end
+end
+sum_w     = sum(w_act);
+m_shk_i   = (q_act > 0);
+m_ref1_i  = (u_pre_ss2 .* CM.RefDir(:) < 0);
+shk_wt    = sum(w_act(m_shk_i));
+base_rw   = sum(w_act(m_ref1_i));
+ref_wt    = sum(w_act(q_act < 0));
+tau_shk   = 5.5; if shk_wt  > 0, tau_shk  = sum(w_act(m_shk_i)  .* tau_itm(m_shk_i))  / shk_wt;  end
+tau_ref1  = 9.5; if base_rw > 0, tau_ref1 = sum(w_act(m_ref1_i) .* tau_itm(m_ref1_i)) / base_rw; end
+
 ps_vec = CM.PairScale(:);
 is_ref_pos = (CM.RefDir(:) == -1);
-ls_neg = zeros(4, 1); ls_pos = zeros(4, 1);
+ls_neg = zeros(4, 1); ls_pos1 = zeros(4, 1); ls_posA = zeros(4, 1);
 for ln_i = 1:4
     m_ln = (CM.Lane == ln_i);
-    ls_neg(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0, -u_vec(m_ln)) + (~is_ref_pos(m_ln)) .* max(0,  u_vec(m_ln))));
-    ls_pos(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0,  u_vec(m_ln)) + (~is_ref_pos(m_ln)) .* max(0, -u_vec(m_ln))));
+    ls_neg(ln_i)  = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0, -u_vec(m_ln))     + (~is_ref_pos(m_ln)) .* max(0,  u_vec(m_ln))));
+    ls_pos1(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0,  u_pre_ss2(m_ln)) + (~is_ref_pos(m_ln)) .* max(0, -u_pre_ss2(m_ln))));
+    ls_posA(ln_i) = sum(ps_vec(m_ln) .* (is_ref_pos(m_ln) .* max(0,  u_vec(m_ln))     + (~is_ref_pos(m_ln)) .* max(0, -u_vec(m_ln))));
 end
-pair_neg = ls_neg(1)*ls_neg(2) + ls_neg(1)*ls_neg(3) + ls_neg(2)*ls_neg(3) + 0.65 * sum(ls_neg(1:3)) * ls_neg(4);
-pair_pos = ls_pos(1)*ls_pos(2) + ls_pos(1)*ls_pos(3) + ls_pos(2)*ls_pos(3) + 0.65 * sum(ls_pos(1:3)) * ls_pos(4);
-cg_neg   = min(0.32, 0.016 * pair_neg + 0.14 * max(0, -u_by_cn(24)) * max(0, -u_by_cn(5)));
-cg_pos   = min(0.36, 0.018 * pair_pos + 0.14 * max(0,  u_by_cn(24)) * max(0,  u_by_cn(5)));
+pair_neg  = ls_neg(1)*ls_neg(2)   + ls_neg(1)*ls_neg(3)   + ls_neg(2)*ls_neg(3)   + 0.65 * sum(ls_neg(1:3))  * ls_neg(4);
+pair_pos1 = ls_pos1(1)*ls_pos1(2) + ls_pos1(1)*ls_pos1(3) + ls_pos1(2)*ls_pos1(3) + 0.65 * sum(ls_pos1(1:3)) * ls_pos1(4);
+pair_posA = ls_posA(1)*ls_posA(2) + ls_posA(1)*ls_posA(3) + ls_posA(2)*ls_posA(3) + 0.65 * sum(ls_posA(1:3)) * ls_posA(4);
+cg_neg    = min(0.32, 0.016 * pair_neg  + 0.14 * max(0, -u_by_cn(u_vec, 24))     * max(0, -u_by_cn(u_vec, 5)));
+cg_pos1   = min(0.36, 0.018 * pair_pos1 + 0.14 * max(0,  u_by_cn(u_pre_ss2, 24)) * max(0,  u_by_cn(u_pre_ss2, 5)));
+cg_posA   = min(0.36, 0.018 * pair_posA + 0.14 * max(0,  u_by_cn(u_vec, 24))     * max(0,  u_by_cn(u_vec, 5)));
+m_shk     = 1.0 + cg_neg;
+m_ref1    = 1.0 + cg_pos1;
+m_ref_ss2 = 1.0 + cg_posA;
 
-shk_wt = sum(w_act(q_act > 0));
-ref_wt = sum(w_act(q_act < 0));
-if shk_wt + ref_wt == 0
-    cg_mult = 1.0;
-elseif ref_wt == 0
-    cg_mult = 1.0 + cg_neg;
-elseif shk_wt == 0
-    cg_mult = 1.0 + cg_pos;
+dyn_opts = struct('DynamicSS2Ledger', true);
+[P1, pi1, Meta1] = Compose_Policy_Bundle(P0, pi0, cell2struct(num2cell(u_vec'), CIDs(:)', 2), dyn_opts);
+R_All = extract_raw_state_coefs_m(P1, pi1, Meta1, u_vec, P0, pi0, Meta0, CM);
+zero_c = struct('dTauL',0,'dTauK',0,'hRaw',0,'cRaw',0,'sRaw',0,'oRaw',0,'uRetSoc',0);
+
+if has_ss2
+    [P_Pre, pi_Pre, Meta_Pre] = Compose_Policy_Bundle(P0, pi0, cell2struct(num2cell(u_pre_ss2'), CIDs(:)', 2), dyn_opts);
+    R_Pre = extract_raw_state_coefs_m(P_Pre, pi_Pre, Meta_Pre, u_pre_ss2, P0, pi0, Meta0, CM);
+    R_SS2 = diff_raw_coefs_m(R_All, R_Pre);
 else
-    cg_use  = cg_neg * double(shk_wt >= ref_wt) + cg_pos * double(ref_wt > shk_wt);
-    cg_mult = 1.0 + (abs(shk_wt - ref_wt) / (shk_wt + ref_wt)) * cg_use;
+    R_Pre = R_All;
+    R_SS2 = zero_c;
 end
 
-Health_Tail_B = -(0.85 * d_Hosp + 11.5 * d_Morbid + 20.0 * d_DeltaHC) * cg_mult .* onset .* scale_gdp;
-HumanCap_B    = -(14.0 * d_Strug + 6.5 * d_Emig - 5.8 * d_ln_w - 16.0 * d_G_eff ...
-                  + 36.0 * d_gbar - 3.5 * d_mentor - 15.0 * d_alphaI - 24.0 * d_yg) * cg_mult .* onset .* scale_gdp;
-StateInfra_B  = -(135.0 * d_ebar + 48.0 * d_rates + 15.5 * d_haz + 4.8 * d_adol ...
-                  + 0.34 * d_ndc + 55.0 * d_rspr) * cg_mult .* onset .* scale_gdp;
+if shk_wt > 0 && base_rw > 0
+    [P_Shk, pi_Shk, Meta_Shk] = Compose_Policy_Bundle(P0, pi0, cell2struct(num2cell(u_shk'), CIDs(:)', 2), dyn_opts);
+    R_Shk  = extract_raw_state_coefs_m(P_Shk, pi_Shk, Meta_Shk, u_shk, P0, pi0, Meta0, CM);
+    R_Ref1 = diff_raw_coefs_m(R_Pre, R_Shk);
+elseif shk_wt > 0
+    R_Shk  = R_Pre; R_Ref1 = zero_c;
+else
+    R_Shk  = zero_c; R_Ref1 = R_Pre;
+end
 
-Net_OBEGAL_B  = Upfront_Cash_B + Health_Tail_B + HumanCap_B + StateInfra_B;
-Debt_Shock    = Debt_Base + Comp_Mat * (-(Net_OBEGAL_B ./ GDP_B) * 100);
+scale_gdp = GDP_B / 452.2;
+u_t       = max(0, yr - 2024);
+on_shk    = (yr >= 2024) .* (1.0 - exp(-u_t / tau_shk));
+on_ref1   = (yr >= 2024) .* (1.0 - exp(-u_t / tau_ref1));
 
-cl_ramp       = 1.0 ./ (1.0 + exp(-(yr - 2033.0) / 3.2));
-paye_div      = double(ref_wt > shk_wt) * 0.035 * min(0, Debt_Shock - Debt_Base) .* cl_ramp;
-Tax_Shock     = Tax_Base + d_tau_l_pp * (1.0 - 0.72 * cl_ramp) + 0.060 * max(0, Debt_Shock - Debt_Base) .* cl_ramp + paye_div;
-d_CE_Surf     = eval_doc3_surf(Debt_Shock, Tax_Shock) - eval_doc3_surf(Debt_Base, Tax_Base);
-Macro_Surf_B  = 0.28 * (d_CE_Surf / 100.0) .* (0.58 * GDP_B);
+K_mirage = (yr >= 2024) .* exp(-max(0, yr - 2027.5) / 4.5);
+K_seed   = (yr >= 2024) .* (double(yr <= 2027) + double(yr > 2027) .* exp(-max(0, yr - 2027.0) / 2.0));
+K_struct = (yr >= 2024) .* (0.48 + 0.52 * exp(-max(0, yr - 2028.0) / 10.0)) .* scale_gdp;
 
-Direct_OLG_B  = (-0.095 * d_tau_k_pp) * double(yr >= 2025) .* scale_gdp ...
-              + (0.68 * 0.5 * (u_by_cn(27) + u_by_cn(28))) * onset .* scale_gdp ...
-              + 1.20 * Health_Tail_B + 1.25 * HumanCap_B + 1.15 * StateInfra_B ...
-              + (22.0 * d_surv - 2.35 * d_Q - 38.0 * d_rates + 0.024 * d_Cohesion) * cg_mult .* onset .* scale_gdp;
+u73_act = min(1.0, max(0.0, u_by_cn(u_vec, 73)));
+geo_ret = max(0.0, u_by_cn(u_vec, 75)) * max(0.0, u_by_cn(u_vec, 76));
 
-Welfare_Flow_B   = Macro_Surf_B + Direct_OLG_B;
+Up_Phase1_B = zeros(T_len, 1);
+for i = 1:nC
+    if (i == pos_c77 || i == pos_c78) && u_vec(i) > 0, continue; end
+    if q_act(i) > 0
+        if CM.MirageSign(i) >= 0, kern = K_mirage; else, kern = K_struct; end
+        term = kern * (q_act(i) * CM.MirageSign(i) * (CM.Claimed_4Yr_B(i) / 4.0));
+        if i == pos_c06 && u73_act > 0
+            close_ramp = min(1.0, max(0.0, (yr - 2026.0) / 2.0)) .* double(yr >= 2027);
+            term = term .* (1.0 - 0.92 * u73_act * close_ramp);
+        end
+        Up_Phase1_B = Up_Phase1_B + term;
+    elseif q_act(i) < 0
+        rel = (-q_act(i)) / max(1e-9, CM.PosScale(i));
+        if CM.MiragePosSign(i) < 0
+            if CM.IsCapSeed(i) > 0, kern = K_seed; else, kern = K_mirage; end
+        else
+            kern = K_struct;
+        end
+        Up_Phase1_B = Up_Phase1_B + kern * (rel * CM.MiragePosSign(i) * (CM.ClaimedPos_4Yr_B(i) / 4.0));
+    end
+end
+Up_Phase1_B = Up_Phase1_B - 0.35 * max(0, -u_by_cn(u_vec, 23)) * double((yr == 2024) | (yr == 2025));
+if geo_ret > 0
+    Up_Phase1_B = Up_Phase1_B + double(yr >= 2036) .* (0.85 * 0.42 * geo_ret ./ (1.0 + exp(-(yr - 2040.0) / 2.5))) .* scale_gdp;
+end
+
+h_Tail1 = (m_shk * R_Shk.hRaw * on_shk + m_ref1 * R_Ref1.hRaw * on_ref1) .* scale_gdp;
+c_Tail1 = (m_shk * R_Shk.cRaw * on_shk + m_ref1 * R_Ref1.cRaw * on_ref1) .* scale_gdp;
+s_Tail1 = (m_shk * R_Shk.sRaw * on_shk + m_ref1 * R_Ref1.sRaw * on_ref1) .* scale_gdp;
+o_Tail1 = (m_shk * R_Shk.oRaw * on_shk + m_ref1 * R_Ref1.oRaw * on_ref1) .* scale_gdp;
+Pre_SS2_OBEGAL_B = Up_Phase1_B + h_Tail1 + c_Tail1 + s_Tail1;
+
+% Option B Scheduled SS2 Double-Entry Loop (t-by-t causal feedback via Debt_Shock(t-1))
+Net_OBEGAL_B   = zeros(T_len, 1);
+Fisc_Flow_Pct  = zeros(T_len, 1);
+Debt_Shock     = zeros(T_len, 1);
+Welfare_Flow_B = zeros(T_len, 1);
+ce_surf_base   = eval_doc3_surf(Debt_Base, Tax_Base);
+sum_fshare = 0.0; cnt_hyrs = 0;
+
+for t = 1:T_len
+    y      = yr(t);
+    sc_g   = scale_gdp(t);
+    d_prev = Debt_Base(1); if t > 1, d_prev = Debt_Shock(t - 1); end
+    dd_prv = 0.0;          if t > 1, dd_prv = Debt_Shock(t - 1) - Debt_Base(t - 1); end
+
+    g_stat = double(has_ss2 && (y >= y_harv)) * min(1.0, (y - y_harv + 1.0) / 2.0);
+    on_ss2 = double(has_ss2 && (y >= y_harv)) * (1.0 - exp(-max(0.0, y - y_harv + 0.5) / 5.5));
+
+    outlay77 = 2.65 * u77_pos * g_stat * sc_g;
+    outlay78 = (5.45 - 0.55 * geo_ret) * u78_pos * g_stat * sc_g;
+    gross_ss2_draw = outlay77 + outlay78;
+
+    h_ss2 = m_ref_ss2 * R_SS2.hRaw * on_ss2 * sc_g;
+    c_ss2 = m_ref_ss2 * R_SS2.cRaw * on_ss2 * sc_g;
+    s_ss2 = m_ref_ss2 * R_SS2.sRaw * on_ss2 * sc_g;
+    o_ss2 = m_ref_ss2 * R_SS2.oRaw * on_ss2 * sc_g;
+
+    sink_frac   = min(1.0, max(0.0, -dd_prv / 40.0));
+    earned_sprd = u77_pos * g_stat * 0.0065 * sink_frac;
+    sink_div_b  = (55.0 * earned_sprd * sc_g) + (earned_sprd * max(15.0, d_prev) / 100.0) * GDP_B(t);
+
+    net_req_b  = max(0.0, gross_ss2_draw - (h_ss2 + c_ss2 + s_ss2 + sink_div_b));
+    avail_surp = max(0.0, Pre_SS2_OBEGAL_B(t));
+    if net_req_b > 1e-6, f_share = min(1.0, avail_surp / net_req_b); else, f_share = 1.0; end
+    unfunded_b = max(0.0, net_req_b - avail_surp);
+    if has_ss2 && y >= y_harv
+        sum_fshare = sum_fshare + f_share;
+        cnt_hyrs   = cnt_hyrs + 1;
+    end
+
+    unfunded_sprd = double(unfunded_b > 0) * (0.0012 * (unfunded_b / sc_g) + 0.00018 * max(0.0, dd_prv) * g_stat);
+    unfunded_drag = (55.0 * unfunded_sprd * sc_g) + (unfunded_sprd * max(20.0, d_prev) / 100.0) * GDP_B(t);
+
+    Net_OBEGAL_B(t)  = Pre_SS2_OBEGAL_B(t) - gross_ss2_draw + h_ss2 + c_ss2 + s_ss2 + sink_div_b - unfunded_drag;
+    Fisc_Flow_Pct(t) = -(Net_OBEGAL_B(t) / GDP_B(t)) * 100.0;
+    Debt_Shock(t)    = Debt_Base(t) + Comp_Mat(t, 1:t) * Fisc_Flow_Pct(1:t);
+
+    cl_ramp     = 1.0 / (1.0 + exp(-(y - 2033.0) / 3.2));
+    cl_ramp_ss2 = double(has_ss2 && (y >= y_harv)) / (1.0 + exp(-(y - (y_harv + 4.0)) / 2.5));
+    d_debt_t    = Debt_Shock(t) - Debt_Base(t);
+    dtau_pre    = R_Pre.dTauL * (1.0 - 0.72 * cl_ramp);
+    dtau_ss2    = R_SS2.dTauL * g_stat * (1.0 - 0.78 * (1.0 - f_share) * cl_ramp_ss2);
+    paye_div    = double(base_rw > 0) * 0.035 * (1.0 - u78_pos * g_stat) * min(0.0, d_debt_t) * cl_ramp;
+    tax_shk_t   = Tax_Base(t) + dtau_pre + dtau_ss2 + 0.060 * max(0.0, d_debt_t) * cl_ramp + paye_div;
+    d_ce_surf   = eval_doc3_surf(Debt_Shock(t), tax_shk_t) - ce_surf_base(t);
+    macro_surf  = 0.28 * (d_ce_surf / 100.0) * (0.58 * GDP_B(t));
+
+    u13_tail    = (R_Shk.uRetSoc * on_shk(t) + R_Ref1.uRetSoc * on_ref1(t)) * sc_g;
+    dir_pre     = (-0.095 * R_Pre.dTauK) * double(y >= 2025) * sc_g ...
+                + 0.68 * u13_tail + 1.20 * h_Tail1(t) + 1.25 * c_Tail1(t) + 1.15 * s_Tail1(t) + o_Tail1(t);
+    infra_prize = 1.65 * outlay77 * on_ss2 * (0.35 + 0.65 * f_share);
+    ss2_olg     = infra_prize + 1.20 * h_ss2 + 1.25 * c_ss2 + 1.15 * (s_ss2 + sink_div_b - unfunded_drag) + o_ss2 - 0.85 * unfunded_b;
+
+    Welfare_Flow_B(t) = macro_surf + dir_pre + ss2_olg;
+end
+
 Cum_PV_Welfare_B = cumtrapz(yr, disc_vec .* Welfare_Flow_B);
 pv_delta         = Cum_PV_Welfare_B(end);
+ss2_fshare       = double(~has_ss2);
+if cnt_hyrs > 0, ss2_fshare = sum_fshare / cnt_hyrs; end
 
 L = struct('Years', yr, 'Debt_Base', Debt_Base, 'Debt_Shock', Debt_Shock, ...
            'Net_OBEGAL_B', Net_OBEGAL_B, 'Welfare_Flow_B', Welfare_Flow_B, ...
            'Cum_PV_Welfare_B', Cum_PV_Welfare_B, 'PV_Delta_B', pv_delta, 'PV_Loss_B', -pv_delta, ...
-           'Claimed_4Yr_B', sum_w, 'Multiplier', pv_delta / max(0.05, sum_w));
+           'Claimed_4Yr_B', sum_w, 'Multiplier', pv_delta / max(0.05, sum_w), ...
+           'Harvest_Years', harv_yrs, 'Harvest_Year', y_harv, 'SS2_Funded_Share', ss2_fshare);
 end
 
 function ce = eval_doc3_surf(D, T)
@@ -838,7 +965,9 @@ end
 %% ========================================================================
 %  SIGNED SET PARSER & CATALOG METADATA EXTRACTOR
 %  ========================================================================
-function [mode_code, item_state, S_idx, set_tag] = parse_shock_set(sel, CIDs, CM)
+function [mode_code, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(sel, CIDs, CM, def_harv)
+if nargin < 4 || isempty(def_harv), def_harv = 20; end
+harv_yrs   = def_harv;
 mode_code  = 1;
 nC         = numel(CIDs);
 item_state = zeros(nC, 1);
@@ -856,7 +985,7 @@ if isnumeric(sel) || islogical(sel)
     end
 elseif iscell(sel)
     for k = 1:numel(sel)
-        [~, sub_st, ~, ~] = parse_shock_set(sel{k}, CIDs, CM);
+        [~, sub_st, ~, ~, harv_yrs] = parse_shock_set(sel{k}, CIDs, CM, harv_yrs);
         nz = find(sub_st ~= 0);
         item_state(nz) = sub_st(nz);
     end
@@ -868,7 +997,7 @@ else
     if strncmp(s, 'wedges:', 7) || strncmp(s, 'shapley:', 8)
         mode_code = 2;
         colon_pos = find(s == ':', 1);
-        [~, item_state, S_idx, set_tag] = parse_shock_set(s(colon_pos+1:end), CIDs, CM);
+        [~, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(s(colon_pos+1:end), CIDs, CM, harv_yrs);
         return;
     end
     if any(strcmp(s, {'wedges', 'additionality', 'shapley'}))
@@ -902,10 +1031,24 @@ else
             item_state(CM.Idx_Cuts12) = sgn; continue;
         elseif strcmp(tok, 'reforms13')
             item_state(CM.Idx_Ref13) = +1; continue;
+        elseif any(strcmp(tok, {'harv15', 'sched_a', 'ss2_15', '15y'}))
+            harv_yrs = 15; continue;
+        elseif any(strcmp(tok, {'harv20', 'sched_b', 'ss2_20', '20y'}))
+            harv_yrs = 20; continue;
+        elseif any(strcmp(tok, {'harv25', 'sched_c', 'ss2_25', '25y'}))
+            harv_yrs = 25; continue;
         elseif any(strcmp(tok, {'ss1', 'ss1_2023'}))
             item_state(CM.Idx_SS1) = +1; continue;
         elseif any(strcmp(tok, {'ss2', 'ss2_2023', 'compact'}))
             item_state(CM.Idx_SS2) = +1; continue;
+        elseif any(strcmp(tok, {'hole_2026_ss1', 'ss1_2026'}))
+            item_state(:) = 0; item_state(CM.Idx_Coal2026) = -1; item_state(CM.Idx_SS1) = +1; continue;
+        elseif any(strcmp(tok, {'hole_2026_ss2', 'ss2_2026'}))
+            item_state(:) = 0; item_state(CM.Idx_Coal2026) = -1; item_state(CM.Idx_SS2) = +1; continue;
+        elseif any(strcmp(tok, {'hole_ss1', 'post2024_ss1'}))
+            item_state(:) = 0; item_state(CM.Idx_Full16) = -1; item_state(CM.Idx_SS1) = +1; continue;
+        elseif any(strcmp(tok, {'hole_ss2', 'post2024_ss2'}))
+            item_state(:) = 0; item_state(CM.Idx_Full16) = -1; item_state(CM.Idx_SS2) = +1; continue;
         end
         rng_m = regexp(tok, '^c?0*(\d+)(?:\.\.|-|:)c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(rng_m)
@@ -1010,6 +1153,14 @@ else
     if isempty(ix)
         error('Plot_LTFM_Coalition_Shock_Mirage:UnknownToken', 'Unrecognized commitment token: "%s".', tok);
     end
+end
+end
+
+function pos = get_u_pos(c2pos, cn)
+if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
+    pos = c2pos(cn);
+else
+    pos = 0;
 end
 end
 
