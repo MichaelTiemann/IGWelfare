@@ -143,8 +143,11 @@ target_reg = [{'National'}, fliplr(dom_regs), {'Urban'}];
 ok = true;
 for r_i = 1:numel(target_reg)
     rg = target_reg{r_i};
-    if isempty(dir(fullfile(out_dir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s*.csv', rg)))) || ...
-       isempty(dir(fullfile(out_dir, sprintf('Table15_ChildFates_5Stage_Decomp_%s*.csv', rg))))
+    has14 = ~isempty(dir(fullfile(out_dir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s*.csv', rg)))) || ...
+            ~isempty(dir(fullfile(out_dir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s*.csv', rg))));
+    has15 = ~isempty(dir(fullfile(out_dir, sprintf('Table15_4Phase_ChildFates_5Stage_Decomp_%s*.csv', rg)))) || ...
+            ~isempty(dir(fullfile(out_dir, sprintf('Table15_ChildFates_5Stage_Decomp_%s*.csv', rg))));
+    if ~has14 || ~has15
         ok = false;
         return;
     end
@@ -179,21 +182,25 @@ S15 = Read_IGW_CSV(f15);
 
 dom_regs = reshape(DS.Regions(~strcmpi(DS.Regions, 'Abroad')), 1, []);
 all_w    = P_mod.Pop_Weights_4(:) / sum(P_mod.Pop_Weights_4);
+q_t0_vec = SP.Q_T0_Vec(:)';
 if strcmpi(rg, 'National')
     reg_sh = 1.0; reg_tag = SP.Country_Short;
     q_ss0  = sum(all_w' .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs));
+    q_t0   = sum(all_w' .* q_t0_vec(1:numel(dom_regs)));
 elseif strcmpi(rg, 'Urban')
     reg_sh = sum(all_w(2:end)); reg_tag = 'Urban';
     q_ss0  = sum((all_w(2:end)' / reg_sh) .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs(2:end)));
+    q_t0   = sum((all_w(2:end)' / reg_sh) .* q_t0_vec(2:numel(dom_regs)));
 else
     idx_r  = find(strcmpi(dom_regs, rg), 1);
     reg_sh = all_w(idx_r); reg_tag = rg;
     q_ss0  = P_mod.Q_reg_base.(['HH_', dom_regs{idx_r}]);
+    q_t0   = q_t0_vec(idx_r);
 end
 
 has_t0_col = isfield(S15, 'T0_Pop_Pct');
-if has_t0_col, phases = {'T0', 'SS0', 'SS1', 'SS2'}; q_mult = [0.620, 1.000, 0.955, 0.930];
-else, phases = {'SS0', 'SS1', 'SS2'}; q_mult = [1.000, 0.955, 0.930]; end
+if has_t0_col, phases = {'T0', 'SS0', 'SS1', 'SS2'}; q_vals = [q_t0, q_ss0, q_ss0 * 0.955, q_ss0 * 0.930];
+else, phases = {'SS0', 'SS1', 'SS2'}; q_vals = [q_ss0, q_ss0 * 0.955, q_ss0 * 0.930]; end
 F_Reg  = struct();
 M_Reg  = struct();
 
@@ -212,8 +219,12 @@ for p = 1:numel(phases)
     is_ref = strcmp(ph, 'SS1') || strcmp(ph, 'SS2');
     K12 = [0.85, 0.15, 0.00; 0.55, 0.35, 0.10; 0.05, 0.60, 0.35];
     if is_ref, K12 = [0.40, 0.58, 0.02; 0.22, 0.62, 0.16; 0.02, 0.54, 0.44]; end
-    K23 = 0.25 * (is_ref * SP.P_Unemp_Ref + (~is_ref) * SP.P_Unemp_SS0) ...
-        + 0.75 * (is_ref * SP.P_Stabl_Ref + (~is_ref) * SP.P_Stabl_SS0);
+    if is_t0
+        K23 = 0.15 * SP.P_Unemp_T0 + 0.85 * SP.P_Stabl_T0;
+    else
+        K23 = 0.25 * (is_ref * SP.P_Unemp_Ref + (~is_ref) * SP.P_Unemp_SS0) ...
+            + 0.75 * (is_ref * SP.P_Stabl_Ref + (~is_ref) * SP.P_Stabl_SS0);
+    end
     K34 = [0.64, 0.34, 0.02; 0.16, 0.73, 0.11; 0.03, 0.57, 0.40];
     if is_ref, K34 = [0.14, 0.71, 0.15; 0.02, 0.66, 0.32; 0.01, 0.42, 0.57]; end
     K45 = [0.09, 0.165, 0.26, 0.385, 0.08, 0.02; 0.004, 0.024, 0.08, 0.065, 0.747, 0.08; 0.0, 0.008, 0.0, 0.0, 0.852, 0.14];
@@ -227,7 +238,7 @@ for p = 1:numel(phases)
     F45 = ipf_biproportional(K45, p18(10:12) * (sum(p_s5_vis) / max(1e-6, sum(p18(10:12)))), p_s5_vis);
 
     F_Reg.(ph) = struct('pop18', round(p18', 2), 'F12', round(F12, 4), 'F23', round(F23, 4), ...
-        'F34', round(F34, 4), 'F45', round(F45, 4), 'meanQ', round(q_ss0 * q_mult(p), 2), 'exit1Floored', ex1_fl);
+        'F34', round(F34, 4), 'F45', round(F45, 4), 'meanQ', round(q_vals(p), 2), 'exit1Floored', ex1_fl);
 
     % Backward-conserving 6-Gate Fiscal matrices: row sums of M_{g,g+1} == col targets of M_{g-1,g}
     ex_pop4 = [0.141*p29(17)+0.004*p29(18), 0.258*p29(17)+0.024*p29(18), ...

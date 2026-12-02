@@ -1,0 +1,7 @@
+Row,Struggling_Pct_Rural,Struggling_Pct_Small,Struggling_Pct_Large,Struggling_Pct_Helsinki,DepRatio_65Plus_Pct,Required_LaborTax_Pct
+"1_Baseline_StatusQuo",5.7375,6.9125,4.8,5.6625,31.2542881254462,30.9169433875982
+"2_Hyperbolic_NoCommit (beta=0.72, No ECE)",7.2845,8.6415,6.711,7.7555,40.87047423911,33.2964043326042
+"3_Barnardos_ECE_Bargaining_Relief (G_ece1 Up -> Lowers chi_f)",2.2,2.2,2.2,2.2,30.6359951890008,30.2620908165802
+"4_SS1_Full_Package_Age65 (ECE1 + Housing Cool + Commit + Whanau Stay)",2.2,2.2,2.2,2.2,28.5089137016212,29.7941328893567
+"5_Raise_Super_Age70_Austerity (Age 70 -> Whanau Squeeze)",10.7064498358683,11.3584024847243,8.98437880915224,9.06230778243619,34.3881755452074,32.2226137805122
+"6_SS2_Lower_Super_Age_Dividend (Age 64 -> Kuia/Whanau Boost)",2.2,2.2,2.2,2.2,29.8951664995879,28.7024083486593

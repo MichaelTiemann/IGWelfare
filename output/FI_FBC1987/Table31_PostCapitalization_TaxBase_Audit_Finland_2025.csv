@@ -1,0 +1,13 @@
+Audit_Line_Item,Amount_BCurr,Share_Of_GDP_Pct
+1_Gross_PreCapitalization_Property_Base,1048.484,372.093
+2_Less_Equilibrium_Capitalization_Shrinkage_dQ,-29.269,-10.387
+3_PostCapitalization_Gross_Property_Base,1019.215,361.706
+4_Less_P80_Homestead_And_Farm_Exemption_Shield,-460.685,-163.491
+5_Verified_Net_PostCap_Taxable_Base,558.53,198.215
+6_Naive_PreCap_Revenue_If_DoubleCounted_MEMO,5.746,2.039
+7_Booked_PostCap_TauA_Annual_Revenue,5.585,1.982
+8_Booked_PostCap_Estate_TauB_Annual_Revenue,1.743,0.618
+9_Net_Corporate_Tax_Rotation_tauK_to_zh_Annual,1.041,0.369
+10_Verified_Net_Annual_Fiscal_Pool_BCurr,8.369,2.97
+11_Verified_Omega_Reinv_50Pct_Per_3YrWave_BCurr,12.554,4.455
+12_Pure_Unimproved_LVT_Alternative_Annual_Rev,5.039,1.788

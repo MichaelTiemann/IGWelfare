@@ -1,0 +1,20 @@
+Parameter_ID,Structural_Block,NZ_Dunedin1972_Val,FI_Peruskoulu1967_Val,FI_FBC1987_Val,Ratio_FI_to_NZ,Max_Abs_Diff,Exact_0ULP_Locked,Economic_Role
+eta_c,Preference,2,2,2,1,0,1,CRRA risk aversion / inverse IES
+beta_hh,Preference,0.9039207968,0.9039207968,0.9039207968,1,0,1,Household discount factor (0.980^5)
+beta_firm,Preference,0.910859767258314,0.910859767258314,0.910859767258314,1,0,1,Firm discount factor (0.9815^5)
+phi_nd,Preference,0.8,0.8,0.8,1,0,1,Non-durable consumption expenditure share
+c_floor,Preference,0.04,0.04,0.04,1,0,1,Subsistence consumption floor
+b1_beq,Preference,4.2,4.2,4.2,1,0,1,Warm-glow bequest curvature weight
+b2_beq,Preference,0.45,0.45,0.45,1,0,1,Warm-glow bequest luxury threshold
+phi1_ces,CES_Stage1_0to5,0.35,0.35,0.35,1,0,1,First-2000-Days Cunha-Heckman substitution parameter
+gamma1_self,CES_Stage1_0to5,0.53,0.53,0.53,1,0,1,Stage-1 self-productivity share
+gamma1_inv,CES_Stage1_0to5,0.24,0.24,0.24,1,0,1,Stage-1 public/parental investment share
+gamma1_par,CES_Stage1_0to5,0.23,0.23,0.23,1,0,1,Stage-1 parental human-capital share
+phi2_ces,CES_Stage2_6to17,-0.95,-0.95,-0.95,1,0,1,Adolescent Cunha-Heckman complementarity parameter (<0)
+gamma2_self,CES_Stage2_6to17,0.87,0.87,0.87,1,0,1,Stage-2 dynamic complementarity self-share
+gamma2_inv,CES_Stage2_6to17,0.07,0.07,0.07,1,0,1,Stage-2 mentoring/schooling investment share
+gamma2_par,CES_Stage2_6to17,0.06,0.06,0.06,1,0,1,Stage-2 parental human-capital share
+alpha_I,BenPorath_Adult,0.09,0.09,0.09,1,0,1,Adult Ben-Porath training return elasticity
+alpha_H,BenPorath_Adult,0.064,0.064,0.064,1,0,1,Adult Ben-Porath prior-skill elasticity
+rho_hc_ig,Intergen_Kernel,0.4,0.4,0.4,1,0,1,Intergenerational transmission slope anchor
+sigma_hc_ig,Intergen_Kernel,0.18,0.18,0.18,1,0,1,Idiosyncratic launch skill shock std dev

@@ -5,13 +5,22 @@
 igw_run.log
 octave-workspace
 
-# Wave 1 modular cache & scratch output directories (allowlist canonical NZ_Dunedin1972 publication artifacts)
+# Modular cache & scratch output directories:
+#   - Track CSV ledgers across canonical empirical profiles
+#   - Track publication PNGs on canonical NZ_Dunedin1972
+#   - Ignore generated JSON payloads, standalone hover HTMLs, and binary .mat/.fig artifacts
 cache/
 output/*
 !output/NZ_Dunedin1972/
-output/NZ_Dunedin1972/*
+!output/NZ_GUiNZ2009/
+!output/FI_FBC1987/
+!output/FI_Peruskoulu1967/
+output/*/*
 !output/NZ_Dunedin1972/*.png
 !output/NZ_Dunedin1972/*.csv
+!output/NZ_GUiNZ2009/*.csv
+!output/FI_FBC1987/*.csv
+!output/FI_Peruskoulu1967/*.csv
 output/**/*.mat
 
 # Test scratch & binary workspace artifacts
