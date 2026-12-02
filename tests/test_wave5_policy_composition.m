@@ -16,6 +16,9 @@ Cat_Dun  = Load_Commitment_Catalog('NZ_Dunedin1972');
 Cat_Gui  = Load_Commitment_Catalog('NZ_GUiNZ2009');
 check(numel(Cat_Dun.Commitment_IDs) >= 15, 'Expected at least 15 institutional commitments');
 check(strcmp(Cat_Dun.Digest, Cat_Gui.Digest), 'NZ_GUiNZ2009 failed to inherit commitment catalog digest');
+check(isfield(Cat_Dun, 'Persistence_Archetypes') && isfield(Cat_Dun, 'Sustained_Share') && ...
+      numel(Cat_Dun.Sustained_Share) == numel(Cat_Dun.Commitment_IDs), ...
+      'Catalog missing Persistence_Archetypes / Sustained_Share vectors');
 
 %% 2. EXACT COMMUTATIVITY & NAMED-BUNDLE EQUIVALENCE IN COMPOSE_POLICY_BUNDLE
 P0  = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 5));

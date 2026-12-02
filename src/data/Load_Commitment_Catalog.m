@@ -91,6 +91,26 @@ if isfield(CatTable, 'Metro_Emig_Elast')
 else
     PolicyCatalog.Metro_Emig_Elast = zeros(nC, 1);
 end
+if isfield(CatTable, 'Persistence_Archetype')
+    PolicyCatalog.Persistence_Archetypes = cellstr(CatTable.Persistence_Archetype(:));
+else
+    PolicyCatalog.Persistence_Archetypes = repmat({'OPEX'}, nC, 1);
+end
+if isfield(CatTable, 'Sustained_Share')
+    PolicyCatalog.Sustained_Share = double(CatTable.Sustained_Share(:));
+else
+    PolicyCatalog.Sustained_Share = ones(nC, 1);
+end
+if isfield(CatTable, 'Decay_Rate_Yr')
+    PolicyCatalog.Decay_Rate_Yr = double(CatTable.Decay_Rate_Yr(:));
+else
+    PolicyCatalog.Decay_Rate_Yr = 0.14 * ones(nC, 1);
+end
+if isfield(CatTable, 'Hysteresis_Mult')
+    PolicyCatalog.Hysteresis_Mult = double(CatTable.Hysteresis_Mult(:));
+else
+    PolicyCatalog.Hysteresis_Mult = ones(nC, 1);
+end
 
 Meta        = BundleSpec.Metadata;
 BundlesOnly = rmfield(BundleSpec, 'Metadata');

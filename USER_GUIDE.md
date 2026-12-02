@@ -51,7 +51,7 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 
 * `igwelfare_policy_mirage_explorer.html` & `igwelfare_clearinghouse_explorer.html` — Standalone, zero-install HTML5 interactive policy, additionality, and Citizens' Assembly workbenches with built-in CSV export
 * `setup_igw_paths.m` — Authoritative path, toolkit, and 3-backend bootstrap (`matlab_cuda`, `matlab_cpu`, `octave_pool`)
-* `profiles/` — Modular CSV + YAML empirical profiles, rollout schedules, `commitment_catalog.csv` (with 5-Regime two-sided `+Reform` parameters), `policy_bundles.yaml`, and contingency policies
+* `profiles/` — Modular CSV + YAML empirical profiles, rollout schedules, `commitment_catalog.csv` (with 5-Regime `+Reform` & flow-matched `Persistence_Archetype` / `Sustained_Share` columns), `policy_bundles.yaml`, and contingency policies
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`
 * `src/config/` — 4-tier epistemic parameter pipeline (`Configure_Model_Params.m`, `Apply_Empirical_Data.m`, `Apply_Calibrated_Params.m`, `Apply_Policy_Regime.m`, `Configure_Grid_And_Prefs.m`, `Describe_Params_Provenance.m`, `Configure_TimeGrid_Params.m`), `Compose_Policy_Bundle.m`, `Ensure_Workbench_Initialized.m`, `Build_Phase_Registry.m`, `Default_Reform_Phase_Specs.m`, `Get_ModelConfigHash.m`, `Validate_CacheConfig.m`
 * `src/models/` — Pure, side-effect-free Bellman kernels (`ReturnFn_SpatialHH.m`, `ReturnFn_Firm.m`, `HumanCapital_Lifecycle_aprimeFn.m`) and general-equilibrium counterfactual/composition solvers (`Solve_Spatial_GE_Loop.m`, `Compute_Policy_Composition_Batch.m`, `Compute_FiscalSolvency_And_Fertility.m`, `Compute_LeeSeshadri_Counterfactuals.m`, `Compute_Spatial_Welfare_Decomposition.m`, `Compute_Spatial_Transition_Path.m`, `Eval_SOE_TaylorRule_Impulse.m`)
@@ -103,6 +103,8 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
     Plot_LTFM_Coalition_Shock_Mirage('all');                         % Canonical Multipliers + 4-Wedge Bridge PNGs
     Plot_LTFM_Coalition_Shock_Mirage('lenses');                      % Canonical Accounting Translator PNG
     Plot_LTFM_Coalition_Shock_Mirage('announced, +c26, +c29, +c71'); % On-demand mixed Shock + Reform/SS1 set
+    Plot_LTFM_Coalition_Shock_Mirage('ss2, harv15');                 % Option B SS2 across harv15 / harv20 / harv25
+    Plot_LTFM_Coalition_Shock_Mirage('+c21, +c22, pilot6');          % Sustained vs. 6-Yr Pilot & Pull (pilot6 / pilot3)
 
     % Or run the full 5D solved composition & additionality suite:
     run(which('Run_Policy_Composition_Suite.m'));

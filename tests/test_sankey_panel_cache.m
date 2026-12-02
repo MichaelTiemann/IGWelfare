@@ -12,11 +12,11 @@ end
 
 Sankey_Panel_Cache('clear');
 WorkspaceSnap = load(mat_path);
-n_d    = WorkspaceSnap.n_d;
-n_a    = WorkspaceSnap.n_a_5D;
-n_z    = WorkspaceSnap.n_z;
-d_grid = WorkspaceSnap.d_grid;
-a_grid = WorkspaceSnap.a_grid_5D;
+if isfield(WorkspaceSnap, 'n_d_5D'),    n_d    = WorkspaceSnap.n_d_5D;    else, n_d    = WorkspaceSnap.n_d;    end
+if isfield(WorkspaceSnap, 'n_a_5D'),    n_a    = WorkspaceSnap.n_a_5D;    else, n_a    = WorkspaceSnap.n_a;    end
+n_z = WorkspaceSnap.n_z;
+if isfield(WorkspaceSnap, 'd_grid_5D'), d_grid = WorkspaceSnap.d_grid_5D; else, d_grid = WorkspaceSnap.d_grid; end
+if isfield(WorkspaceSnap, 'a_grid_5D'), a_grid = WorkspaceSnap.a_grid_5D; else, a_grid = WorkspaceSnap.a_grid; end
 z_grid = WorkspaceSnap.z_grid;
 
 old_vis = get(0, 'DefaultFigureVisible');

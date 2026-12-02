@@ -143,11 +143,11 @@ elseif has_snap_var(S, 'StatDist_Base')
     Diag0  = snap_def(S, 'IG_Diag_Base', struct());
 elseif has_snap_var(S, 'StationaryDist')
     Dist0  = S.StationaryDist;
-    Pol0   = snap_def(S, 'Policy', struct());
-    V0     = snap_def(S, 'V', struct());
-    jDist0 = snap_def(S, 'jequaloneDist', struct());
-    P0     = snap_def(S, 'Params', struct());
-    Diag0  = snap_def(S, 'IG_Diagnostics', struct());
+    Pol0   = snap_def(S, 'Policy_SS0',  snap_def(S, 'Policy', struct()));
+    V0     = snap_def(S, 'V_SS0',       snap_def(S, 'V', struct()));
+    jDist0 = snap_def(S, 'jDist_SS0',   snap_def(S, 'jequaloneDist', struct()));
+    P0     = snap_def(S, 'Params_SS0',  snap_def(S, 'Params', struct()));
+    Diag0  = snap_def(S, 'IG_Diag_SS0', snap_def(S, 'IG_Diagnostics', struct()));
 else
     error('Build_Phase_Registry: No baseline StationaryDist found in workspace.');
 end

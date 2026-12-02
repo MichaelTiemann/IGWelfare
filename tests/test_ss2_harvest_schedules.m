@@ -23,7 +23,10 @@ assert(P_SS2.r_sov_spread <= P0.r_sov_spread - 0.0060, ...
     'Full SS2 stationary bundle must retain its -65 bps sovereign spread compression.');
 
 % 2. Dynamic 2023-2065 LTFM Option B trajectories across 15y (A), 20y (B), and 25y (C):
-opts_off = struct('Visible', 'off');
+tmp_dir  = tempname;
+mkdir(tmp_dir);
+clean_up = onCleanup(@() rmdir(tmp_dir, 's'));
+opts_off = struct('Visible', 'off', 'OutputDir', tmp_dir);
 Out_Un15 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv15', Params, opts_off);
 Out_Un20 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv20', Params, opts_off);
 Out_Un25 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv25', Params, opts_off);
