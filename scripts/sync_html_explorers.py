@@ -944,7 +944,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         assert ch_req in ch_txt, f"Clearinghouse 2x2 workbench hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
-    for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory(", "Ka Ora, Ka Ako", "kpiMigMain", 'code: "C78"', "harv-sched-btn", "ss2FundedShare", "ss2BackingBadge"):
+    for req in ("function lensSeriesFromLedger(", "horizonFixedBadge", "evalLensTrajectory(", "Ka Ora, Ka Ako", "kpiMigMain", 'code: "C78"', "harv-sched-btn", "ss2FundedShare", "ss2BackingBadge", "7. Option B Double-Entry"):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2-schedule hook '{req}' missing" 
 
 
