@@ -20,7 +20,12 @@ if nargin < 2 || isempty(Params) || ~isfield(Params, 'Profile_ID')
 end
 if nargin < 3 || isempty(Opts), Opts = struct(); end
 
-OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
+if isfield(Opts, 'OutputDir') && ~isempty(Opts.OutputDir)
+    OutputDir = Opts.OutputDir;
+    if ~isfolder(OutputDir), mkdir(OutputDir); end
+else
+    OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
+end
 AnchorTag = Params.Calibration_Anchor;
 def_font  = get(0, 'DefaultAxesFontName');
 vis_mode  = IGW_UI_Style('headless_vis');
@@ -48,8 +53,11 @@ disc_vec = (1.025) .^ (-max(0, yr - 2024));
 
 def_harv = 20;
 if isfield(Opts, 'HarvestYears') && ~isempty(Opts.HarvestYears), def_harv = round(double(Opts.HarvestYears)); end
-[mode_code, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(ShockSelector, CIDs, CatMeta, def_harv);
-CatMeta.HarvestYears = harv_yrs;
+def_pmode = 'sustained';
+if isfield(Opts, 'PersistenceMode') && ~isempty(Opts.PersistenceMode), def_pmode = lower(strtrim(char(Opts.PersistenceMode))); end
+[mode_code, item_state, S_idx, set_tag, harv_yrs, persist_mode] = parse_shock_set(ShockSelector, CIDs, CatMeta, def_harv, def_pmode);
+CatMeta.HarvestYears    = harv_yrs;
+CatMeta.PersistenceMode = persist_mode;
 
 if mode_code == 3
     Out = run_and_render_accounting_lenses(item_state, P0, pi0_base, Meta0, CIDs, CatMeta, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_vec, OutputDir, AnchorTag, def_font, vis_mode);
@@ -426,8 +434,10 @@ d_Strug    = Meta1.Frac_Struggling_Imputed - Meta0.Frac_Struggling_Imputed;
 d_Emig     = Meta1.Emig_Nat_Imputed        - Meta0.Emig_Nat_Imputed;
 d_Cohesion = Meta1.Social_Cohesion_St      - Meta0.Social_Cohesion_St;
 
+Firm_Names = strcat('Firm_', P0.Regions);
 d_Q      = sum(reshape(cellfun(@(f) P1.Q_reg.(f) - P0.Q_reg.(f), HH_Names), [], 1) .* w_pop);
 d_ln_w   = sum(reshape(cellfun(@(f) (P1.w_reg.(f) - P0.w_reg.(f)) / P0.w_reg.(f), HH_Names), [], 1) .* w_pop);
+d_ln_zh  = sum(reshape(cellfun(@(f) (P1.z_f_grid.(f)(2) - P0.z_f_grid.(f)(2)) / P0.z_f_grid.(f)(2), Firm_Names), [], 1) .* w_pop);
 d_ebar   = sum(reshape(cellfun(@(f) P1.ebar_energy.(f) - P0.ebar_energy.(f), HH_Names), [], 1) .* w_pop);
 d_rates  = sum(reshape(cellfun(@(f) P1.mu_maint.(f) - P0.mu_maint.(f), HH_Names), [], 1) .* w_pop);
 d_G_eff  = sum(reshape(cellfun(@(f) (P1.G_ECE_1_eff.(f) - P0.G_ECE_1_eff.(f)) + (P1.G_ECE_2_eff.(f) - P0.G_ECE_2_eff.(f)), HH_Names), [], 1) .* w_pop);
@@ -447,7 +457,7 @@ R = struct( ...
     'dTauK',   d_tau_k_pp, ...
     'hRaw',    -(0.85 * d_Hosp + 11.5 * d_Morbid + 20.0 * d_DeltaHC), ...
     'cRaw',    -(14.0 * d_Strug + 6.5 * d_Emig - 5.8 * d_ln_w - 16.0 * d_G_eff + 36.0 * d_gbar - 3.5 * d_mentor - 15.0 * d_alphaI - 24.0 * d_yg), ...
-    'sRaw',    -(135.0 * d_ebar + 48.0 * d_rates + 15.5 * d_haz + 4.8 * d_adol + 0.34 * d_ndc + 55.0 * d_rspr), ...
+    'sRaw',    -(135.0 * d_ebar + 48.0 * d_rates + 15.5 * d_haz + 4.8 * d_adol + 0.34 * d_ndc + 55.0 * d_rspr - 3.5 * d_ln_zh), ...
     'oRaw',    (22.0 * d_surv - 2.35 * d_Q - 38.0 * d_rates + 0.024 * d_Cohesion), ...
     'uRetSoc', 0.5 * (u_by_cn(27) + u_by_cn(28)));
 end
@@ -543,41 +553,84 @@ else
     R_Shk  = zero_c; R_Ref1 = R_Pre;
 end
 
+p_mode    = get_f(CM, 'PersistenceMode', 'sustained');
+is_pilot  = any(strcmp(p_mode, {'pilot6', 'pilot3'}));
+pilot_yrs = 999.0;
+if strcmp(p_mode, 'pilot6'), pilot_yrs = 6.0; elseif strcmp(p_mode, 'pilot3'), pilot_yrs = 3.0; end
+y_sunset  = 2024.0 + pilot_yrs;
+
+dec_shk   = 0.14; hyst_shk  = 1.10;
+if shk_wt > 0
+    dec_shk  = sum(w_act(m_shk_i) .* CM.DecayRateYr(m_shk_i)) / shk_wt;
+    hyst_shk = sum(w_act(m_shk_i) .* CM.HystMult(m_shk_i))    / shk_wt;
+end
+dec_ref1  = 0.14; hyst_ref1 = 1.10;
+if base_rw > 0
+    dec_ref1  = sum(w_act(m_ref1_i) .* CM.DecayRateYr(m_ref1_i)) / base_rw;
+    hyst_ref1 = sum(w_act(m_ref1_i) .* CM.HystMult(m_ref1_i))    / base_rw;
+end
+
 scale_gdp = GDP_B / 452.2;
 u_t       = max(0, yr - 2024);
-on_shk    = (yr >= 2024) .* (1.0 - exp(-u_t / tau_shk));
-on_ref1   = (yr >= 2024) .* (1.0 - exp(-u_t / tau_ref1));
+on_shk_s  = (yr >= 2024) .* (1.0 - exp(-u_t / tau_shk));
+if is_pilot
+    peak_shk  = 1.0 - exp(-pilot_yrs / tau_shk);
+    rec_fac   = exp(-0.55 * dec_shk * max(0.0, yr - y_sunset + 0.5));
+    perm_scar = (0.35 * (hyst_shk - 1.0) + 0.12) * peak_shk * (1.0 - rec_fac);
+    on_shk    = (yr < y_sunset) .* on_shk_s + (yr >= y_sunset) .* (peak_shk * rec_fac + perm_scar);
+else
+    on_shk    = on_shk_s;
+end
+on_ref1_s = (yr >= 2024) .* (1.0 - exp(-u_t / tau_ref1));
+if is_pilot
+    peak_on = 1.0 - exp(-pilot_yrs / tau_ref1);
+    dec_fac = exp(-dec_ref1 * max(0.0, yr - y_sunset + 0.5));
+    scar_f  = 0.06 * (hyst_ref1 - 1.0) * (1.0 - dec_fac);
+    on_ref1 = (yr < y_sunset) .* on_ref1_s + (yr >= y_sunset) .* (peak_on * dec_fac - scar_f);
+else
+    on_ref1 = on_ref1_s;
+end
 
-K_mirage = (yr >= 2024) .* exp(-max(0, yr - 2027.5) / 4.5);
-K_seed   = (yr >= 2024) .* (double(yr <= 2027) + double(yr > 2027) .* exp(-max(0, yr - 2027.0) / 2.0));
-K_struct = (yr >= 2024) .* (0.48 + 0.52 * exp(-max(0, yr - 2028.0) / 10.0)) .* scale_gdp;
+W_ramp_4yr   = exp(-max(0, yr - 2027.5) / 4.5);
+Active_24    = double(yr >= 2024);
+Pilot_Cut_Op = double(yr < y_sunset) + double(yr >= y_sunset) .* exp(-max(0.0, yr - y_sunset + 0.5) / 0.8);
 
 u73_act = min(1.0, max(0.0, u_by_cn(u_vec, 73)));
 geo_ret = max(0.0, u_by_cn(u_vec, 75)) * max(0.0, u_by_cn(u_vec, 76));
 
-Up_Phase1_B = zeros(T_len, 1);
+Up_Phase1_B   = zeros(T_len, 1);
+Gross_Scale_B = zeros(T_len, 1);
 for i = 1:nC
     if (i == pos_c77 || i == pos_c78) && u_vec(i) > 0, continue; end
+    s_sh   = CM.SustainedShare(i);
+    kern_i = Active_24 .* (W_ramp_4yr + (1.0 - W_ramp_4yr) * s_sh) .* scale_gdp;
     if q_act(i) > 0
-        if CM.MirageSign(i) >= 0, kern = K_mirage; else, kern = K_struct; end
-        term = kern * (q_act(i) * CM.MirageSign(i) * (CM.Claimed_4Yr_B(i) / 4.0));
+        if is_pilot && (CM.CodeNums(i) ~= 30)
+            kern_i = kern_i .* Pilot_Cut_Op;
+        end
+        term = kern_i * (q_act(i) * CM.MirageSign(i) * (CM.Claimed_4Yr_B(i) / 4.0));
         if i == pos_c06 && u73_act > 0
             close_ramp = min(1.0, max(0.0, (yr - 2026.0) / 2.0)) .* double(yr >= 2027);
             term = term .* (1.0 - 0.92 * u73_act * close_ramp);
         end
-        Up_Phase1_B = Up_Phase1_B + term;
+        Up_Phase1_B   = Up_Phase1_B   + term;
+        Gross_Scale_B = Gross_Scale_B + kern_i * (q_act(i) * (CM.Claimed_4Yr_B(i) / 4.0));
     elseif q_act(i) < 0
-        rel = (-q_act(i)) / max(1e-9, CM.PosScale(i));
-        if CM.MiragePosSign(i) < 0
-            if CM.IsCapSeed(i) > 0, kern = K_seed; else, kern = K_mirage; end
-        else
-            kern = K_struct;
+        rel          = (-q_act(i)) / max(1e-9, CM.PosScale(i));
+        opex_pos_4yr = min(CM.ClaimedPos_4Yr_B(i), CM.PosScale(i) * CM.Claimed_4Yr_B(i));
+        seed_pos_4yr = max(0.0, CM.ClaimedPos_4Yr_B(i) - opex_pos_4yr);
+        kern_seed_i  = Active_24 .* (double(yr <= 2027) + double(yr > 2027) .* exp(-max(0.0, yr - 2027.0) / 2.0));
+        if is_pilot && (CM.CodeNums(i) ~= 30)
+            kern_i      = kern_i      .* Pilot_Cut_Op;
+            kern_seed_i = kern_seed_i .* Pilot_Cut_Op;
         end
-        Up_Phase1_B = Up_Phase1_B + kern * (rel * CM.MiragePosSign(i) * (CM.ClaimedPos_4Yr_B(i) / 4.0));
+        ann_draw_vec  = kern_i * (rel * (opex_pos_4yr / 4.0)) + kern_seed_i * (rel * (seed_pos_4yr / 4.0));
+        Up_Phase1_B   = Up_Phase1_B   + CM.MiragePosSign(i) * ann_draw_vec;
+        Gross_Scale_B = Gross_Scale_B + ann_draw_vec;
     end
 end
 Up_Phase1_B = Up_Phase1_B - 0.35 * max(0, -u_by_cn(u_vec, 23)) * double((yr == 2024) | (yr == 2025));
-if geo_ret > 0
+if geo_ret > 0 && ~is_pilot
     Up_Phase1_B = Up_Phase1_B + double(yr >= 2036) .* (0.85 * 0.42 * geo_ret ./ (1.0 + exp(-(yr - 2040.0) / 2.5))) .* scale_gdp;
 end
 
@@ -607,6 +660,7 @@ for t = 1:T_len
     outlay77 = 2.65 * u77_pos * g_stat * sc_g;
     outlay78 = (5.45 - 0.55 * geo_ret) * u78_pos * g_stat * sc_g;
     gross_ss2_draw = outlay77 + outlay78;
+    Gross_Scale_B(t) = Gross_Scale_B(t) + gross_ss2_draw;
 
     h_ss2 = m_ref_ss2 * R_SS2.hRaw * on_ss2 * sc_g;
     c_ss2 = m_ref_ss2 * R_SS2.cRaw * on_ss2 * sc_g;
@@ -657,11 +711,13 @@ pv_delta         = Cum_PV_Welfare_B(end);
 ss2_fshare       = double(~has_ss2);
 if cnt_hyrs > 0, ss2_fshare = sum_fshare / cnt_hyrs; end
 
+pv_scale_b = trapz(yr, disc_vec .* Gross_Scale_B);
 L = struct('Years', yr, 'Debt_Base', Debt_Base, 'Debt_Shock', Debt_Shock, ...
            'Net_OBEGAL_B', Net_OBEGAL_B, 'Welfare_Flow_B', Welfare_Flow_B, ...
            'Cum_PV_Welfare_B', Cum_PV_Welfare_B, 'PV_Delta_B', pv_delta, 'PV_Loss_B', -pv_delta, ...
-           'Claimed_4Yr_B', sum_w, 'Multiplier', pv_delta / max(0.05, sum_w), ...
-           'Harvest_Years', harv_yrs, 'Harvest_Year', y_harv, 'SS2_Funded_Share', ss2_fshare);
+           'Claimed_4Yr_B', sum_w, 'PV_Scale_B', pv_scale_b, ...
+           'Multiplier', pv_delta / max(0.05, sum_w), 'PV_Multiplier', pv_delta / max(0.05, pv_scale_b), ...
+           'Persistence_Mode', p_mode, 'Harvest_Years', harv_yrs, 'Harvest_Year', y_harv, 'SS2_Funded_Share', ss2_fshare);
 end
 
 function ce = eval_doc3_surf(D, T)
@@ -786,7 +842,7 @@ exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
 fprintf('  -> Exported Single-Commitment CSV Ledger to: %s\n', Out_CSV);
 fprintf('  -> Saved 3-Panel Single-Commitment Figure to: %s\n', Out_PNG);
 if strcmpi(vis_mode, 'off'), close(fig); end
-Out = struct('Ledger', L_Act, 'MirrorLedger', L_Mir, 'Table', T_Out, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+Out = struct('Ledger', L_Act, 'BundleLedger', L_Act, 'MirrorLedger', L_Mir, 'Table', T_Out, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
 end
 
 function Out = render_set_multipliers_fig(Labels, Claimed_B, Val_B, Mult_Vec, Cat_Vec, n_grp_bars, sum_iso_B, full_ge_B, tot_clm_B, ref_grp, ref_grp_lbl, is_full_shk16, set_tag, OutputDir, AnchorTag, def_font, vis_mode)
@@ -965,12 +1021,14 @@ end
 %% ========================================================================
 %  SIGNED SET PARSER & CATALOG METADATA EXTRACTOR
 %  ========================================================================
-function [mode_code, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(sel, CIDs, CM, def_harv)
-if nargin < 4 || isempty(def_harv), def_harv = 20; end
-harv_yrs   = def_harv;
-mode_code  = 1;
-nC         = numel(CIDs);
-item_state = zeros(nC, 1);
+function [mode_code, item_state, S_idx, set_tag, harv_yrs, persist_mode] = parse_shock_set(sel, CIDs, CM, def_harv, def_pmode)
+if nargin < 4 || isempty(def_harv),  def_harv  = 20; end
+if nargin < 5 || isempty(def_pmode), def_pmode = 'sustained'; end
+harv_yrs     = def_harv;
+persist_mode = def_pmode;
+mode_code    = 1;
+nC           = numel(CIDs);
+item_state   = zeros(nC, 1);
 
 if isnumeric(sel) || islogical(sel)
     if islogical(sel)
@@ -985,7 +1043,7 @@ if isnumeric(sel) || islogical(sel)
     end
 elseif iscell(sel)
     for k = 1:numel(sel)
-        [~, sub_st, ~, ~, harv_yrs] = parse_shock_set(sel{k}, CIDs, CM, harv_yrs);
+        [~, sub_st, ~, ~, harv_yrs, persist_mode] = parse_shock_set(sel{k}, CIDs, CM, harv_yrs, persist_mode);
         nz = find(sub_st ~= 0);
         item_state(nz) = sub_st(nz);
     end
@@ -997,7 +1055,7 @@ else
     if strncmp(s, 'wedges:', 7) || strncmp(s, 'shapley:', 8)
         mode_code = 2;
         colon_pos = find(s == ':', 1);
-        [~, item_state, S_idx, set_tag, harv_yrs] = parse_shock_set(s(colon_pos+1:end), CIDs, CM, harv_yrs);
+        [~, item_state, S_idx, set_tag, harv_yrs, persist_mode] = parse_shock_set(s(colon_pos+1:end), CIDs, CM, harv_yrs, persist_mode);
         return;
     end
     if any(strcmp(s, {'wedges', 'additionality', 'shapley'}))
@@ -1031,6 +1089,12 @@ else
             item_state(CM.Idx_Cuts12) = sgn; continue;
         elseif strcmp(tok, 'reforms13')
             item_state(CM.Idx_Ref13) = +1; continue;
+        elseif any(strcmp(tok, {'sustained', 'permanent'}))
+            persist_mode = 'sustained'; continue;
+        elseif any(strcmp(tok, {'pilot6', 'pilot', 'sunset6', 'boombust'}))
+            persist_mode = 'pilot6'; continue;
+        elseif any(strcmp(tok, {'pilot3', 'sunset3', '1term'}))
+            persist_mode = 'pilot3'; continue;
         elseif any(strcmp(tok, {'harv15', 'sched_a', 'ss2_15', '15y'}))
             harv_yrs = 15; continue;
         elseif any(strcmp(tok, {'harv20', 'sched_b', 'ss2_20', '20y'}))
@@ -1281,6 +1345,11 @@ CM.Idx_Unannounced = cns_to_idx(21:29);
 CM.Idx_Cuts12      = cns_to_idx([2:5, 9:11, 21:25, 27:29, 51]);
 CM.Idx_Ref13       = cns_to_idx([1:5, 9:11, 21:25, 27:29, 51]);
 CM.Idx_PubTenure   = cns_to_idx([1:5, 9:11, 21:30, 41, 51]);
+CM.Archetype       = Catalog.Persistence_Archetypes(:);
+CM.SustainedShare  = Catalog.Sustained_Share(:);
+CM.DecayRateYr     = Catalog.Decay_Rate_Yr(:);
+CM.HystMult        = Catalog.Hysteresis_Mult(:);
+CM.IsProgramFlow   = ismember(CM.Archetype, {'OPEX', 'EXCISE', 'CAPEX_OM'});
 CM.Idx_SS1         = cns_to_idx(71:76);
 CM.Idx_SS2         = cns_to_idx(71:78);
 end

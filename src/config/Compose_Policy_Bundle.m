@@ -886,7 +886,7 @@ for k = 1:numel(tokens)
     else
         core = tok;
     end
-    if any(strcmp(core, {'harv15','harv20','harv25','sched_a','sched_b','sched_c','ss2_15','ss2_20','ss2_25','15y','20y','25y'}))
+    if any(strcmp(core, {'harv15','harv20','harv25','sched_a','sched_b','sched_c','ss2_15','ss2_20','ss2_25','15y','20y','25y','sustained','permanent','pilot6','pilot','sunset6','boombust','pilot3','sunset3','1term'}))
         continue;
     end
     rng_m = regexp(core, '^c?0*(\d+)(?:\.\.|:|-)c?0*(\d+)$', 'tokens', 'once');

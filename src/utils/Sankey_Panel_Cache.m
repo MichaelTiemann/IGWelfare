@@ -95,7 +95,10 @@ d = dir(char(fpath));
 if isempty(d)
     f_sig = char(fpath);
 else
-    f_sig = sprintf('%s|%d|%.8f', d(1).name, d(1).bytes, d(1).datenum);
+    priv_d = dir(fullfile(fileparts(char(fpath)), 'private', '*.m'));
+    priv_t = 0; priv_b = 0;
+    if ~isempty(priv_d), priv_t = max([priv_d.datenum]); priv_b = sum([priv_d.bytes]); end
+    f_sig = sprintf('%s|%d|%.8f|%d|%.8f', d(1).name, d(1).bytes, d(1).datenum, priv_b, priv_t);
 end
 end
 

@@ -359,6 +359,15 @@
           </div>
           <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>
         </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:700; color:#334155;">Persistence:</span>
+            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 7px; font-size:11px;">Sustained (2024–65)</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 7px; font-size:11px;">6-Yr (2-Term) Reversal</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 7px; font-size:11px;">3-Yr (1-Term) Reversal</button>
+          </div>
+          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
+        </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;">
           Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
         </div>
@@ -778,6 +787,23 @@
         When <code>SS1</code> precedes <code>SS2</code>, \(\theta_{\mathrm{fund},t} = 1\) (<strong>Earned Harvest</strong>). Conversely, enacting <code>+C77, +C78</code> on <code>SS0</code> without <code>SS1</code> yields \(\theta_{\mathrm{fund},t} = 0\) (<strong>Unfunded Giveaway</strong>): unfunded borrowing widens sovereign spreads, triggers convex debt/tax closure penalties, drives 2065 debt above 230%–260% of GDP (\(D_{15\mathrm{y}} > D_{20\mathrm{y}} > D_{25\mathrm{y}} > D_{\mathrm{LTFM}}\)), and assigns \(V(\{L_4\}) < 0\) so View B credits the <code>SS2</code> harvest to cross-lane <code>SS1 &times; SS2</code> synergy.
       </div>
 
+      <h2>8. Flow-Matched Sustaining Appropriations vs. &ldquo;Pilot &amp; Pull&rdquo; Sunset Hysteresis (<code>sustained</code> / <code>pilot6</code> / <code>pilot3</code>)</h2>
+      <p>
+        A classic public-finance pitfall is charging an ongoing operating program (such as Callaghan <code>C21</code>, Marsden <code>C22</code>, <em>Ka Ora, Ka Ako</em> school meals <code>C26</code>, or <code>SS1</code> early-years wraparound <code>C71</code>–<code>C72</code>) as a 4-year transient cash pulse while crediting 42 years of compounding steady-state output—inflating apparent per-dollar multipliers by \(4.71\times\) (7.56 vs. 35.57 discounted GDP-indexed years). Conversely, New Zealand political cycles frequently exhibit <strong>&ldquo;pilotitis&rdquo;</strong>: funding an effective intervention for one or two parliamentary terms, declaring victory, pulling the sustaining appropriation, and watching human, scientific, and civic capital decay back toward <code>SS0</code>.
+      </p>
+      <ul>
+        <li><strong>Four Physical Persistence Archetypes (<code>commitment_catalog.csv</code>):</strong> Every commitment carries a steady-state sustaining share \(\phi_{\mathrm{sust},i} \in [0, 1]\) and post-sunset decay rate \(\delta_{\mathrm{rev},i}\): (1) <code>OPEX</code> (\(\phi_{\mathrm{sust}} = 1.00\): permanent GDP-indexed baseline stream across 2024–2065; for <code>+C21</code>/<code>+C22</code>, one-time 4-yr CRI laboratory buildout capex is separated cleanly from ongoing R&amp;D OPEX); (2) <code>EXCISE</code> (\(\phi_{\mathrm{sust}} = 0.45\): Smokefree border/cessation maintenance); (3) <code>CAPEX_OM</code> (\(\phi_{\mathrm{sust}} \in [0.22, 0.55]\): 5-yr build hump transitioning to permanent O&amp;M/clinical staffing); and (4) <code>STAT_TAX</code> / <code>SS2_SCHED</code> (statutory tax/transfer wedges and Option B scheduled <code>SS2</code>).</li>
+        <li><strong>Dual Scale Denominators (4-Yr Cabinet Window vs. 42-Yr Lifetime PV Scale):</strong> Lens 1 reports outcomes per dollar of 4-Year <code>OBEGALx</code> Window Scale (<code>FY24–27</code>), whereas Lenses 2–7 normalize per dollar of <strong>42-Year Present-Value Program Scale</strong> (\(\mathrm{PV}_{25}\text{ Outlay}\)), yielding empirically grounded lifetime social returns (e.g., \(+1.65\times\) net PV surplus = \(2.65\times\) gross BCR on sustained <code>+C21, +C22</code>).</li>
+        <li><strong>Boom-Bust Sunset Regimes (<code>pilot6</code> = 2-Term / 2030 Pull; <code>pilot3</code> = 1-Term / 2027 Pull):</strong> When sustaining funding is pulled at \(y_{\mathrm{sun}} = 2024 + T_{\mathrm{pilot}}\), direct program appropriations wind down while accumulated capability decays with brain-drain hysteresis scarring \(\eta_i > 1\):
+          <div class="math-box">
+            \[
+              \Omega_{\mathrm{pilot}}(t) = \Big(1 - e^{-T_{\mathrm{pilot}}/\tau_{\mathrm{ref}}}\Big) e^{-\delta_{\mathrm{rev}}(t - y_{\mathrm{sun}} + 0.5)} - 0.06\,(\eta_{\mathrm{hyst}} - 1)\Big(1 - e^{-\delta_{\mathrm{rev}}(t - y_{\mathrm{sun}} + 0.5)}\Big), \qquad t \ge y_{\mathrm{sun}}.
+            \]
+          </div>
+          Pulling long-gestation R&amp;D or early-childhood programs at Year 6 pays the upfront incubation cost while destroying over 85%–95% of the generational dividend.
+        </li>
+      </ul>
+
       <p style="font-size:12.8px; color:#52606d; margin-bottom:4px;">
         <strong>Reproducibility &amp; CLI Equivalence:</strong> Every view in this standalone HTML explorer uses the exact parameter vectors of <code>profiles/NZ_Dunedin1972/policies/commitment_catalog.csv</code> and <code>policy_bundles.yaml</code>, matching <code>Compose_Policy_Bundle.m</code> and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in MATLAB and GNU Octave 11.x.
       </p>
@@ -939,10 +965,12 @@ const IGW_ENGINE = (function() {
       shockLbl: "Solve-Debt-First: Raise NZ Super to 70", reformLbl: "[SS2 L4] -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Care",
       aliases: ["c78", "super64", "payecut", "kuia"] }
   ];
+  const PERSIST_META = {"1": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.35, "hystMult": 1.0}, "2": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.12}, "3": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.1}, "4": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.08}, "5": {"arch": "EXCISE", "sustShare": 0.45, "decayRate": 0.14, "hystMult": 1.05}, "6": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.35, "hystMult": 1.0}, "7": {"arch": "STAT_TAX", "sustShare": 0.25, "decayRate": 0.25, "hystMult": 1.0}, "8": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.3, "hystMult": 1.0}, "9": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.15, "hystMult": 1.18}, "10": {"arch": "CAPEX_OM", "sustShare": 0.3, "decayRate": 0.06, "hystMult": 1.05}, "11": {"arch": "CAPEX_OM", "sustShare": 0.25, "decayRate": 0.1, "hystMult": 1.0}, "21": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.18, "hystMult": 1.22}, "22": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.25}, "23": {"arch": "CAPEX_OM", "sustShare": 0.22, "decayRate": 0.05, "hystMult": 1.15}, "24": {"arch": "CAPEX_OM", "sustShare": 0.55, "decayRate": 0.14, "hystMult": 1.2}, "25": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.15, "hystMult": 1.18}, "26": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.18, "hystMult": 1.12}, "27": {"arch": "CAPEX_OM", "sustShare": 0.35, "decayRate": 0.06, "hystMult": 1.1}, "28": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.05}, "29": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.18}, "30": {"arch": "STAT_TAX", "sustShare": 0.0, "decayRate": 0.02, "hystMult": 1.0}, "31": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.2, "hystMult": 1.0}, "41": {"arch": "CAPEX_OM", "sustShare": 0.35, "decayRate": 0.08, "hystMult": 1.08}, "51": {"arch": "CAPEX_OM", "sustShare": 0.25, "decayRate": 0.08, "hystMult": 1.05}, "71": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.15}, "72": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.15}, "73": {"arch": "STAT_TAX", "sustShare": 0.85, "decayRate": 0.3, "hystMult": 1.0}, "74": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.1}, "75": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.22, "hystMult": 1.05}, "76": {"arch": "STAT_TAX", "sustShare": 0.5, "decayRate": 0.15, "hystMult": 1.1}, "77": {"arch": "SS2_SCHED", "sustShare": 1.0, "decayRate": 0.08, "hystMult": 1.0}, "78": {"arch": "SS2_SCHED", "sustShare": 1.0, "decayRate": 0.2, "hystMult": 1.0}};
   const CODE_TO_POS = {};
   const CATALOG = RAW_CATALOG.map((item, pos) => {
     CODE_TO_POS[item.codeNum] = pos;
-    return Object.assign({ pos, idx: pos + 1 }, item);
+    const pm = PERSIST_META[String(item.codeNum)] || { arch: "OPEX", sustShare: 1.0, decayRate: 0.14, hystMult: 1.0 };
+    return Object.assign({ pos, idx: pos + 1 }, pm, item);
   });
   function uByCode(vec, cnum) {
     const p = CODE_TO_POS[cnum];
@@ -1382,6 +1410,7 @@ const IGW_ENGINE = (function() {
 
     const dQ     = dot4([0,1,2,3].map(k => P1.Q_k_vec[k] - P0.Q_k_vec[k]), POP_W);
     const dLnW   = dot4([0,1,2,3].map(k => (P1.w_ge_vec[k] - P0.w_ge_vec[k]) / P0.w_ge_vec[k]), POP_W);
+    const dLnZh  = dot4([0,1,2,3].map(k => (P1.zf_high[k] - P0.zf_high[k]) / P0.zf_high[k]), POP_W);
     const dEbar  = dot4([0,1,2,3].map(k => P1.ebar_k_vec[k] - P0.ebar_k_vec[k]), POP_W);
     const dRates = dot4([0,1,2,3].map(k => P1.mu_rates_wedge_vec[k] - P0.mu_rates_wedge_vec[k]), POP_W);
     const dGEff  = dot4([0,1,2,3].map(k => (P1.G_ECE_1_eff[k] - P0.G_ECE_1_eff[k]) + (P1.G_ECE_2_eff[k] - P0.G_ECE_2_eff[k])), POP_W);
@@ -1402,7 +1431,7 @@ const IGW_ENGINE = (function() {
       dTauK,
       hRaw: -(0.85 * dHosp + 11.5 * dMorb + 20.0 * dDHC),
       cRaw: -(14.0 * dStrg + 6.5 * dEmig - 5.8 * dLnW - 16.0 * dGEff + 36.0 * dGbar - 3.5 * dMent - 15.0 * dAlpI - 24.0 * dYG),
-      sRaw: -(135.0 * dEbar + 48.0 * dRates + 15.5 * dHaz + 4.8 * dAdol + 0.34 * dNdc + 55.0 * dRspr),
+      sRaw: -(135.0 * dEbar + 48.0 * dRates + 15.5 * dHaz + 4.8 * dAdol + 0.34 * dNdc + 55.0 * dRspr - 3.5 * dLnZh),
       oRaw: (22.0 * dSurv - 2.35 * dQ - 38.0 * dRates + 0.024 * dCoh),
       uRetSoc: 0.5 * (uByCode(uVec, 27) + uByCode(uVec, 28))
     };
@@ -1470,9 +1499,13 @@ const IGW_ENGINE = (function() {
     };
   }
 
-  function evalVectorLedger(uVec, profileTag, harvYrsOpt) {
+  function evalVectorLedger(uVec, profileTag, harvYrsOpt, persistModeOpt) {
     const harvYrs = (harvYrsOpt === 15 || harvYrsOpt === 20 || harvYrsOpt === 25) ? harvYrsOpt : 20;
     const yHarv   = 2024 + harvYrs;
+    const persistMode = (persistModeOpt === "pilot6" || persistModeOpt === "pilot3") ? persistModeOpt : "sustained";
+    const isPilot     = (persistMode !== "sustained");
+    const pilotYrs    = persistMode === "pilot6" ? 6.0 : (persistMode === "pilot3" ? 3.0 : 999.0);
+    const ySunset     = 2024.0 + pilotYrs;
     const pSpec   = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
     const profScale = pSpec.gdpScale * (reformWtCheck(uVec) ? pSpec.ceScale : 1.0);
     const qAct = uVec.map((u, i) => u * CATALOG[i].refDir);
@@ -1493,7 +1526,11 @@ const IGW_ENGINE = (function() {
     const baseRefWt = wRef1.reduce((a, b) => a + b, 0.0);
     const reformWt  = wRefAll.reduce((a, b) => a + b, 0.0);
     const tauShk    = shockWt   > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / shockWt   : 5.5;
+    const decShk    = shockWt   > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].decayRate, 0.0) / shockWt : 0.14;
+    const hystShk   = shockWt   > 0 ? wShk.reduce((acc, w, i) => acc + w * CATALOG[i].hystMult, 0.0) / shockWt  : 1.10;
     const tauRef1   = baseRefWt > 0 ? wRef1.reduce((acc, w, i) => acc + w * CATALOG[i].tau, 0.0) / baseRefWt : 9.5;
+    const decRef1   = baseRefWt > 0 ? wRef1.reduce((acc, w, i) => acc + w * CATALOG[i].decayRate, 0.0) / baseRefWt : 0.14;
+    const hystRef1  = baseRefWt > 0 ? wRef1.reduce((acc, w, i) => acc + w * CATALOG[i].hystMult, 0.0) / baseRefWt  : 1.10;
 
     const lsNeg = [0, 0, 0, 0], lsPos1 = [0, 0, 0, 0], lsPosAll = [0, 0, 0, 0];
     for (let i = 0; i < CATALOG.length; i++) {
@@ -1534,11 +1571,13 @@ const IGW_ENGINE = (function() {
     }
 
     const upfrontB     = new Array(T_LEN).fill(0.0);
+    const grossScaleB  = new Array(T_LEN).fill(0.0);
     const netObegalB   = new Array(T_LEN).fill(0.0);
     const fiscFlowPct  = new Array(T_LEN).fill(0.0);
     const debtShock    = new Array(T_LEN).fill(0.0);
     const welfareFlowB = new Array(T_LEN).fill(0.0);
-    const cumPV25B     = new Array(T_LEN).fill(0.0);
+    const cumPV25B      = new Array(T_LEN).fill(0.0);
+    const cumPVScale25B = new Array(T_LEN).fill(0.0);
     const cumPV80B     = new Array(T_LEN).fill(0.0);
     const cumPVSrtpB   = new Array(T_LEN).fill(0.0);
     const cumObegal4B  = new Array(T_LEN).fill(0.0);
@@ -1551,28 +1590,56 @@ const IGW_ENGINE = (function() {
     for (let t = 0; t < T_LEN; t++) {
       const y = YEARS[t];
       const scGdp = GDP_B[t] / 452.2;
-      const kMir = (y >= 2024) ? Math.exp(-Math.max(0.0, y - 2027.5) / 4.5) : 0.0;
-      const kStr = (y >= 2024) ? (0.48 + 0.52 * Math.exp(-Math.max(0.0, y - 2028.0) / 10.0)) * scGdp : 0.0;
+      const wRamp4Yr = Math.exp(-Math.max(0.0, y - 2027.5) / 4.5);
 
-      // 1. Phase-1 (2024+) Upfront & Structural Cash Ledger (excludes positive scheduled SS2 C77/C78)
-      let up = 0.0;
-      for (let i = 0; i < CATALOG.length; i++) {
-        if ((i === posC77 || i === posC78) && uVec[i] > 0) continue;
-        const ms = CATALOG[i].mirageSign;
-        let term = (ms >= 0 ? kMir : kStr) * (qAct[i] * ms * (CATALOG[i].claimed / 4.0));
-        if (i === posC06 && qAct[i] > 0 && u73Act > 0 && y >= 2027) {
-          const closeRamp = Math.min(1.0, (y - 2026.0) / 2.0);
-          term *= (1.0 - 0.92 * u73Act * closeRamp);
+      // 1. Phase-1 (2024+) Sustaining vs. Pilot-and-Pull Cash Ledger (excludes scheduled SS2 C77/C78)
+      let up = 0.0, grossAbs = 0.0;
+      if (y >= 2024) {
+        for (let i = 0; i < CATALOG.length; i++) {
+          if ((i === posC77 || i === posC78) && uVec[i] > 0) continue;
+          if (Math.abs(qAct[i]) < 1e-12) continue;
+          const c = CATALOG[i];
+          let kern = (wRamp4Yr + (1.0 - wRamp4Yr) * c.sustShare) * scGdp;
+          const isReversible = (c.codeNum !== 30); // Distressed grid privatization (C30) is irreversible once sold
+          if (isPilot && isReversible && y >= ySunset) {
+            kern *= Math.exp(-(y - ySunset + 0.5) / 0.8);
+          }
+          let term = kern * (qAct[i] * c.mirageSign * (c.claimed / 4.0));
+          if (i === posC06 && qAct[i] > 0 && u73Act > 0 && y >= 2027) {
+            const closeRamp = Math.min(1.0, (y - 2026.0) / 2.0);
+            term *= (1.0 - 0.92 * u73Act * closeRamp);
+          }
+          up += term;
+          grossAbs += Math.abs(qAct[i]) * kern * (c.claimed / 4.0);
         }
-        up += term;
       }
       if (y === 2024 || y === 2025) up -= 0.35 * Math.max(0.0, -uByCode(uVec, 23));
-      if (y >= 2036 && geoRet > 0) {
+      if (y >= 2036 && geoRet > 0 && !isPilot) {
         up += 0.85 * 0.42 * geoRet * (1.0 / (1.0 + Math.exp(-(y - 2040.0) / 2.5))) * scGdp;
       }
 
-      const onShk  = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauShk))  : 0.0;
-      const onRef1 = (y >= 2024) ? (1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef1)) : 0.0;
+      let onShk = 0.0;
+      if (y >= 2024) {
+        if (isPilot && y >= ySunset) {
+          const peakShk  = 1.0 - Math.exp(-pilotYrs / tauShk);
+          const recFac   = Math.exp(-0.55 * decShk * (y - ySunset + 0.5));
+          const permScar = (0.35 * (hystShk - 1.0) + 0.12) * peakShk * (1.0 - recFac);
+          onShk = peakShk * recFac + permScar;
+        } else {
+          onShk = 1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauShk);
+        }
+      }
+      let onRef1 = 0.0;
+      if (y >= 2024) {
+        if (isPilot && y >= ySunset) {
+          const peakOn = 1.0 - Math.exp(-pilotYrs / tauRef1);
+          const decFac = Math.exp(-decRef1 * (y - ySunset + 0.5));
+          const scar   = 0.06 * (hystRef1 - 1.0) * (1.0 - decFac);
+          onRef1 = peakOn * decFac - scar;
+        } else {
+          onRef1 = 1.0 - Math.exp(-Math.max(0.0, y - 2024.0) / tauRef1);
+        }
+      }
       const hTail1 = (mShk * RShk.hRaw * onShk + mRef1 * RRef1.hRaw * onRef1) * scGdp;
       const cTail1 = (mShk * RShk.cRaw * onShk + mRef1 * RRef1.cRaw * onRef1) * scGdp;
       const sTail1 = (mShk * RShk.sRaw * onShk + mRef1 * RRef1.sRaw * onRef1) * scGdp;
@@ -1610,6 +1677,7 @@ const IGW_ENGINE = (function() {
       const unfundedSpreadDragB = (55.0 * unfundedSpreadAdd * scGdp) + (unfundedSpreadAdd * Math.max(20.0, debtPrev) / 100.0) * GDP_B[t];
 
       upfrontB[t]    = up - grossSS2DrawB;
+      grossScaleB[t] = grossAbs + grossSS2DrawB;
       netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB;
       fiscFlowPct[t] = -(netObegalB[t] / GDP_B[t]) * 100.0;
 
@@ -1640,7 +1708,8 @@ const IGW_ENGINE = (function() {
 
       welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB;
       if (t > 0) {
-        cumPV25B[t]    = cumPV25B[t - 1]    + 0.5 * (DISC_25[t - 1]   * welfareFlowB[t - 1] + DISC_25[t]   * welfareFlowB[t]);
+        cumPV25B[t]      = cumPV25B[t - 1]      + 0.5 * (DISC_25[t - 1] * welfareFlowB[t - 1] + DISC_25[t] * welfareFlowB[t]);
+        cumPVScale25B[t] = cumPVScale25B[t - 1] + 0.5 * (DISC_25[t - 1] * grossScaleB[t - 1]  + DISC_25[t] * grossScaleB[t]);
         cumPV80B[t]    = cumPV80B[t - 1]    + 0.5 * (DISC_80[t - 1]   * welfareFlowB[t - 1] + DISC_80[t]   * welfareFlowB[t]);
         cumPVSrtpB[t]  = cumPVSrtpB[t - 1]  + 0.5 * (DISC_SRTP[t - 1] * welfareFlowB[t - 1] + DISC_SRTP[t] * welfareFlowB[t]);
         cumObegal4B[t] = cumObegal4B[t - 1] + ((YEARS[t] >= 2024 && YEARS[t] <= 2027) ? netObegalB[t] : 0.0);
@@ -1651,6 +1720,7 @@ const IGW_ENGINE = (function() {
     const pv25   = cumPV25B[T_LEN - 1];
     const pv80   = cumPV80B[T_LEN - 1];
     const pvSrtp = cumPVSrtpB[T_LEN - 1];
+    const pvScale25 = cumPVScale25B[T_LEN - 1];
     const ss2FundedShare = cntHarvYrs > 0 ? (sumFundedShare / cntHarvYrs) : (hasSS2Pos ? 0.0 : 1.0);
 
     const savMult = pSpec.savMult, gdpMult = pSpec.gdpMult;
@@ -1714,6 +1784,9 @@ const IGW_ENGINE = (function() {
       actNat,
       actReg,
       claimed4Yr: sumW,
+      pvScale25,
+      cumPVScale25B,
+      persistMode,
       cgMult,
       harvYrs,
       yHarv,
@@ -1746,7 +1819,8 @@ const IGW_ENGINE = (function() {
   const INIT_2026_CODES = [1,2,3,4,5,6,7,8,9,10,11,21,22,23,24,25,26,27,28,29,51];
   let itemState = CAT.map(c => (INIT_2026_CODES.includes(c.codeNum) ? -1 : 0)); // Default: 2026 Enacted Coalition
   let activeProfile  = "Dunedin_22"; // "Dunedin_22" | "MetroSqueeze_GUiNZ" | "Finland_2025"
-  let activeHarvYrs  = 20;           // 15 = Schedule A (2039), 20 = Schedule B (2044), 25 = Schedule C (2049)
+  let activeHarvYrs     = 20;          // 15 = Schedule A (2039), 20 = Schedule B (2044), 25 = Schedule C (2049)
+  let activePersistMode = "sustained"; // "sustained" | "pilot6" | "pilot3" 
   let activeAuditIdx = 42;           // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
   let activeLens     = "lens4";      // lens1..lens7
   let activeView     = "multipliers"; // multipliers | wedges | trajectory | lenses | actuarial
@@ -1803,45 +1877,47 @@ const IGW_ENGINE = (function() {
         if (stArr[i0] === 0) return;
         const ui = new Array(CAT.length).fill(0.0);
         ui[i0] = (-stArr[i0]) * CAT[i0].refDir;
-        const sArr = lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs), lensKey);
+        const sArr = lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs, activePersistMode), lensKey);
         for (let t = 0; t < YEARS.length; t++) sumSeries[t] += sArr[t];
       });
       return sumSeries;
     }
     const uSub = new Array(CAT.length).fill(0.0);
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-    return lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs), lensKey);
+    return lensSeriesFromLedger(IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs, activePersistMode), lensKey);
   }
 
   // Evaluate a subset of indices (0-based) using current itemState signs under activeLens
   function evalSubset(idx0List, stArr, lensKey, forceGE) {
     const useSilo = LENS_INFO[lensKey].isSilo && !forceGE;
     if (idx0List.length === 0) {
-      return { val: 0.0, claimed: 0.0, obegal4: 0.0, pv25: 0.0, debt65: 200.0, ledger: null };
+      return { val: 0.0, claimed: 0.0, pvScale: 0.0, obegal4: 0.0, pv25: 0.0, debt65: 200.0, ledger: null };
     }
     if (useSilo) {
-      let sumVal = 0.0, sumClm = 0.0, sumOb4 = 0.0, sumPv25 = 0.0;
+      let sumVal = 0.0, sumClm = 0.0, sumPvSc = 0.0, sumOb4 = 0.0, sumPv25 = 0.0;
       idx0List.forEach(i0 => {
         if (stArr[i0] === 0) return;
         const ui = new Array(CAT.length).fill(0.0);
         ui[i0] = (-stArr[i0]) * CAT[i0].refDir;
-        const Li = IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs);
+        const Li = IGW_ENGINE.evalVectorLedger(ui, activeProfile, activeHarvYrs, activePersistMode);
         sumVal  += lensValueFromLedger(Li, lensKey);
         sumClm  += Li.claimed4Yr;
+        sumPvSc += Li.cumPVScale25B[activeAuditIdx];
         sumOb4  += Li.obegal4Yr;
         sumPv25 += Li.pv25;
       });
       const uFull = new Array(CAT.length).fill(0.0);
       idx0List.forEach(i0 => { uFull[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-      const Lge = IGW_ENGINE.evalVectorLedger(uFull, activeProfile, activeHarvYrs);
-      return { val: sumVal, claimed: sumClm, obegal4: sumOb4, pv25: sumPv25, debt65: Lge.debtShock[Lge.debtShock.length - 1], ledger: Lge };
+      const Lge = IGW_ENGINE.evalVectorLedger(uFull, activeProfile, activeHarvYrs, activePersistMode);
+      return { val: sumVal, claimed: sumClm, pvScale: sumPvSc, obegal4: sumOb4, pv25: sumPv25, debt65: Lge.debtShock[Lge.debtShock.length - 1], ledger: Lge };
     } else {
       const uSub = new Array(CAT.length).fill(0.0);
       idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CAT[i0].refDir; });
-      const L = IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs);
+      const L = IGW_ENGINE.evalVectorLedger(uSub, activeProfile, activeHarvYrs, activePersistMode);
       return {
         val: lensValueFromLedger(L, lensKey),
         claimed: L.claimed4Yr,
+        pvScale: L.cumPVScale25B[activeAuditIdx],
         obegal4: L.obegal4Yr,
         pv25: L.pv25,
         debt65: L.debtShock[L.debtShock.length - 1],
@@ -1879,13 +1955,23 @@ const IGW_ENGINE = (function() {
       harv20: 20, sched_b: 20, ss2_20: 20, "20y": 20,
       harv25: 25, sched_c: 25, ss2_25: 25, "25y": 25
     };
-    const nonSchedTokens = tokens.filter(t => !(t.replace(/^[+-]/, "") in schedMap));
+    const persistMap = {
+      sustained: "sustained", permanent: "sustained",
+      pilot6: "pilot6", pilot: "pilot6", sunset6: "pilot6", boombust: "pilot6",
+      pilot3: "pilot3", sunset3: "pilot3", "1term": "pilot3"
+    };
+    const nonSchedTokens = tokens.filter(t => {
+      const k = t.replace(/^[+-]/, "");
+      return !(k in schedMap) && !(k in persistMap);
+    });
     tokens.forEach(t => {
       const k = t.replace(/^[+-]/, "");
       if (k in schedMap) activeHarvYrs = schedMap[k];
+      if (k in persistMap) activePersistMode = persistMap[k];
     });
     if (nonSchedTokens.length === 0) {
       document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.yrs, 10) === activeHarvYrs));
+      document.querySelectorAll(".persist-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.pmode === activePersistMode));
       return;
     }
     nonSchedTokens.forEach(tok => {
@@ -2094,8 +2180,9 @@ const IGW_ENGINE = (function() {
       const c = CAT[i0];
       const s = itemState[i0];
       const r = evalSubset([i0], itemState, activeLens, false);
+      const effSc = (activeLens === "lens1") ? c.claimed : r.pvScale;
       const lbl = `${c.code} (${s === +1 ? (c.posOnly ? (c.codeNum <= 76 ? "+SS1" : "+SS2") : "+Reform") : "Shock"}): ${s === +1 ? c.reformLbl : c.shockLbl}`;
-      return { label: lbl, claimed: c.claimed, val: r.val, mult: r.val / Math.max(0.05, c.claimed), isGroup: false, state: s, cat: c.cat };
+      return { label: lbl, claimed: effSc, claim4: c.claimed, val: r.val, mult: r.val / Math.max(0.05, effSc), isGroup: false, state: s, cat: c.cat };
     });
 
     // 2. Build Logical Sub-Groupings + Combined Set
@@ -2111,7 +2198,8 @@ const IGW_ENGINE = (function() {
         { lbl: `${pfx}: Full 2026 Coalition Vector (GE)`, idxs: C26_POS }
       ].forEach(g => {
         const rg = evalSubset(g.idxs, itemState, activeLens, false);
-        grpRows.push({ label: g.lbl, claimed: rg.claimed, val: rg.val, mult: rg.val / Math.max(0.05, rg.claimed), isGroup: true, state: 0, cat: 4 });
+        const gSc = (activeLens === "lens1") ? rg.claimed : rg.pvScale;
+        grpRows.push({ label: g.lbl, claimed: gSc, claim4: rg.claimed, val: rg.val, mult: rg.val / Math.max(0.05, gSc), isGroup: true, state: 0, cat: 4 });
       });
     } else if (activeIdx0.length >= 2) {
       [1, 2, 3, 4].forEach(ln => {
@@ -2119,12 +2207,14 @@ const IGW_ENGINE = (function() {
         if (sub.length >= 2 && sub.length < activeIdx0.length) {
           const rg = evalSubset(sub, itemState, activeLens, false);
           const codes = sub.length <= 4 ? sub.map(i0 => CAT[i0].code).join("+") : `${sub.length} items`;
-          grpRows.push({ label: `GROUP: ${LANE_META[ln].short} (${codes})`, claimed: rg.claimed, val: rg.val, mult: rg.val / Math.max(0.05, rg.claimed), isGroup: true, state: 0, cat: 4 });
+          const gSc = (activeLens === "lens1") ? rg.claimed : rg.pvScale;
+          grpRows.push({ label: `GROUP: ${LANE_META[ln].short} (${codes})`, claimed: gSc, claim4: rg.claimed, val: rg.val, mult: rg.val / Math.max(0.05, gSc), isGroup: true, state: 0, cat: 4 });
         }
       });
       const rAll = evalSubset(activeIdx0, itemState, activeLens, false);
       const sDesc = activeIdx0.length <= 5 ? activeIdx0.map(i0 => (itemState[i0] === 1 ? "+" : "") + CAT[i0].code).join(", ") : `${activeIdx0.length} Active Commitments`;
-      grpRows.push({ label: `COMBINED SET: ${sDesc}`, claimed: rAll.claimed, val: rAll.val, mult: rAll.val / Math.max(0.05, rAll.claimed), isGroup: true, state: 0, cat: 4 });
+      const aSc = (activeLens === "lens1") ? rAll.claimed : rAll.pvScale;
+      grpRows.push({ label: `COMBINED SET: ${sDesc}`, claimed: aSc, claim4: rAll.claimed, val: rAll.val, mult: rAll.val / Math.max(0.05, aSc), isGroup: true, state: 0, cat: 4 });
     }
 
     const allRows = rows.concat(grpRows);
@@ -2142,7 +2232,7 @@ const IGW_ENGINE = (function() {
 
     // Titles
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("A. Outcome per $1 of 4-Yr Policy Scale (-$ Lost | +$ Gained)", (xL1 + xR1) / 2, 22);
+    ctx.fillText(activeLens === "lens1" ? "A. Cash per $1 of 4-Yr Scale" : "A. Net PV Outcome per $1 of Lifetime PV Program Scale", (xL1 + xR1) / 2, 22);
     ctx.fillText("B. Absolute Scale: 4-Yr Scale vs. Active Lens Valuation (NZD B)", (xL2 + xR2) / 2, 22);
 
     // Panel A range
@@ -2528,8 +2618,8 @@ const IGW_ENGINE = (function() {
     }
 
     const uMir = stateToUVec(stRef);
-    const LAct = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs);
-    const LMir = IGW_ENGINE.evalVectorLedger(uMir, activeProfile, activeHarvYrs);
+    const LAct = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs, activePersistMode);
+    const LMir = IGW_ENGINE.evalVectorLedger(uMir, activeProfile, activeHarvYrs, activePersistMode);
     const lensCurveAct = evalLensTrajectory(activeIdx0, itemState, activeLens, false);
     const lensCurveGE  = evalLensTrajectory(activeIdx0, itemState, activeLens, true);
     const effIdx = (activeLens === "lens1") ? 4 : activeAuditIdx; // 2027 for 4-Yr OBEGALx, else selected Audit Horizon
@@ -2837,7 +2927,7 @@ const IGW_ENGINE = (function() {
     }
 
     const uAct = stateToUVec(itemState);
-    const LFull = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs);
+    const LFull = IGW_ENGINE.evalVectorLedger(uAct, activeProfile, activeHarvYrs, activePersistMode);
     const regNames = IGW_ENGINE.ACT_REGIONS;
     const iy = activeAuditIdx;
     const auditCalYr = YEARS[iy];
@@ -3107,7 +3197,11 @@ const IGW_ENGINE = (function() {
 
     const baseExpr = stateToCanonicalExpr(itemState);
     const hasSS2Active = activeIdx0.some(i0 => (CAT[i0].codeNum === 77 || CAT[i0].codeNum === 78) && itemState[i0] === 1);
-    const exprCanonical = (hasSS2Active && activeHarvYrs !== 20) ? `${baseExpr}, harv${activeHarvYrs}` : baseExpr;
+    const extraTags = [];
+    if (hasSS2Active && activeHarvYrs !== 20) extraTags.push(`harv${activeHarvYrs}`);
+    if (activePersistMode !== "sustained") extraTags.push(activePersistMode);
+    const exprCanonical = extraTags.length > 0 ? `${baseExpr}, ${extraTags.join(", ")}` : baseExpr;
+    document.querySelectorAll(".persist-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.pmode === activePersistMode));
     document.getElementById("setExprInput").value = exprCanonical;
     document.getElementById("setCardBadge").textContent = `${activeIdx0.length} Active`;
     document.getElementById("cliPreviewTxt").innerHTML = `CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('${exprCanonical}')</code>`;
@@ -3153,17 +3247,31 @@ const IGW_ENGINE = (function() {
     const elOb = document.getElementById("kpiObegalMain");
     elOb.textContent = fmtSignedB(rCoupledSameLens.obegal4);
     elOb.style.color = rCoupledSameLens.obegal4 >= 0 ? "var(--pos)" : "var(--mirage)";
-    document.getElementById("kpiObegalSub").textContent = `4-Yr Policy Scale: NZ$${rCoupledSameLens.claimed.toFixed(2)}B`;
+    const pvScaleNow = rCoupledSameLens.ledger ? rCoupledSameLens.ledger.cumPVScale25B[activeAuditIdx] : rCoupledSameLens.claimed;
+    const denomScale = (activeLens === "lens1") ? rCoupledSameLens.claimed : pvScaleNow;
+    const denomTag   = (activeLens === "lens1") ? "4Y" : "PV Outlay";
+    document.getElementById("kpiObegalSub").textContent = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)} | 42Y PV Scale: ${fmtSignedB(pvScaleNow).slice(1)}`;
 
     const elSi = document.getElementById("kpiSiloMain");
     elSi.textContent = fmtSignedB(siloSumSameLens);
     elSi.style.color = siloSumSameLens >= 0 ? "var(--pos)" : "var(--neg)";
-    document.getElementById("kpiSiloSub").textContent = `${fmtMult(siloSumSameLens / Math.max(0.05, rCoupledSameLens.claimed))} (Siloed Sum${horizonBadgeSuffix})`;
+    document.getElementById("kpiSiloSub").textContent = `${fmtMult(siloSumSameLens / Math.max(0.05, denomScale))} ${denomTag} (Siloed)`;
 
     const elGe = document.getElementById("kpiGeMain");
     elGe.textContent = fmtSignedB(rLens.val);
     elGe.style.color = rLens.val >= 0 ? "var(--pos)" : "var(--plum)";
-    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, rCoupledSameLens.claimed))} (${lInfo.tag}${horizonBadgeSuffix})`;
+    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag} (${lInfo.tag})`;
+
+    const pBadgeEl = document.getElementById("persistBadge");
+    if (pBadgeEl) {
+      if (activePersistMode === "sustained") {
+        pBadgeEl.className = "badge badge-pos";
+        pBadgeEl.textContent = "Flow-Matched Baseline";
+      } else {
+        pBadgeEl.className = "badge badge-neg";
+        pBadgeEl.textContent = activePersistMode === "pilot6" ? "Reversed @ 2030 (Decay + Scar)" : "Reversed @ 2027 (1-Term Scar)";
+      }
+    }
 
     const elWd = document.getElementById("kpiWedgeMain");
     elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
@@ -3192,7 +3300,7 @@ const IGW_ENGINE = (function() {
         }
       }
     }
-    const LgeMig = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile, activeHarvYrs);
+    const LgeMig = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile, activeHarvYrs, activePersistMode);
     const migPct = LgeMig.netMigPctLtfm || 0.0;
     const migK   = LgeMig.netMigDeltaK || 0.0;
     const baseK  = LgeMig.ltfmBaseK || 30.5;
@@ -3308,6 +3416,15 @@ const IGW_ENGINE = (function() {
 
   window.addEventListener("resize", () => {
     if (document.getElementById("workbenchPane").classList.contains("active")) syncUIAndRender();
+  });
+
+  document.querySelectorAll(".persist-mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activePersistMode = btn.dataset.pmode;
+      document.querySelectorAll(".persist-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncUIAndRender();
+    });
   });
 
   document.querySelectorAll(".harv-sched-btn").forEach(btn => {
