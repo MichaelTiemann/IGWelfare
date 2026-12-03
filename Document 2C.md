@@ -200,7 +200,7 @@ $$
 3. **Minimax-Incentive-Compatible Coalitional Core Implementation (`[2B-Prop-Core1]`) & Endogenous Deliberative Bandwidth ($`\Lambda_t`$):** Replacing scalar and pairwise bargaining with the **15-Contract Combinatorial Package Clearinghouse** (`K01`–`K15`) under the **Vickrey-Nearest-Core Pivot Rule** (Ausubel & Milgrom, 2002; Day & Milgrom, 2008; Day & Cramton, 2012; Milgrom & Wilson, 2020 [Ref 60])—paired with public `Stats NZ IDI` verification to narrow private-information asymmetries—pegs net fiscal transfers $`\tau_m^{\mathrm{VNC}}`$ to each lane's marginal Vickrey pivot contribution projected onto the coalitional Core (minimizing maximum unilateral deviation incentives when supermodular synergies place raw VCG outside the Core) while scaling deliberative bandwidth $`\Lambda_t`$ endogenously via Arrow (1962) learning-by-doing ($`\gamma_{\mathrm{learn}} = 0.45`$) and Coase–Ostrom polycentric trust [Ref 10, 29]:
 
 $$
-\tau_m^{\mathrm{VNC}}\left(\mathbf{u}^{\star}\right) = \arg\min_{\tau \in \mathrm{Core}\left(\mathcal{U}_{\mathcal{C}}, W\right)} \sum_{m=1}^{5} \left(\tau_m - \tau_m^{\mathrm{Vickrey}}\right)^2, \qquad \tau_m^{\mathrm{Vickrey}} = W\left(\mathbf{u}_N^{\star}\right) - W_{-m}\left(\mathbf{u}_{N \setminus \lbrace m \rbrace}^{\star}\right)
+\boldsymbol{\tau}^{\mathrm{VNC}}\left(\mathbf{u}^{\star}\right) = \arg\min_{\boldsymbol{\tau} \in \mathrm{Core}\left(\mathcal{U}_{\mathcal{C}}, W\right)} \sum_{m=1}^{5} \frac{\left(\tau_m - \tau_m^{\mathrm{Vickrey}}\right)^2}{\tau_m^{\mathrm{Vickrey}}}, \qquad \tau_m^{\mathrm{Vickrey}} = W\left(\mathbf{u}_N^{\star}\right) - W_{-m}\left(\mathbf{u}_{N \setminus \lbrace m \rbrace}^{\star}\right)
 $$
 
 $$
