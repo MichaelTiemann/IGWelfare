@@ -1,12 +1,13 @@
 function test_clearinghouse_incentive_core()
-%% UNIT TEST: CITIZENS' ASSEMBLY 15/15 CLEARING CORE & SEC 7.7.6 PIVOT DSIC RULE
+%% UNIT TEST: CITIZENS' ASSEMBLY 15/15 CLEARING CORE & SEC 7.7.6 MINIMAX-IC CORE PIVOT RULE
 % File: tests/test_clearinghouse_incentive_core.m
 % Verifies in < 0.05s (pure vectorized CPU algebra):
 %   1) Unified 5-Assembly Compact clears 15/15 ranged contracts while partisan/cherry-picked splits fail.
 %   2) 2^5 = 32 coalitional characteristic function v(C) has a strictly non-empty Core (0/30 blocking coalitions)
 %      and efficient grand-coalition allocation sum(x_core) == +38.10 BNZD.
 %   3) Naive Split-Slack Bargaining is vulnerable to strategic input-floor shading (Max_Gain_Naive > 0),
-%      whereas the Core-Selecting Pivot Rule makes truthful revelation (delta* = 0) strictly optimal.
+%      whereas the Vickrey-Nearest-Core Pivot Rule (Day & Milgrom, 2008; Day & Cramton, 2012)
+%      eliminates unilateral floor-shading gains (delta* = 0) on the 15-contract lattice.
 
 Ensure_Workbench_Initialized;
 P0  = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));
@@ -41,5 +42,5 @@ assert(all(T_Core.Optimal_Shading_Delta_Core == 0) && IC.Is_DSIC_Truthful, ...
 assert(all(IC.Gain_Pivot_Core_15x201(:, end) < -1.0), ...
     'Expected artificial floor breaches (2x slack scale) to incur strict Pivot Charge penalties.');
 
-fprintf('  [PASS] test_clearinghouse_incentive_core: 15/15 compact, 0/30 blocking coalitions, DSIC delta*=0 verified.\n');
+fprintf('  [PASS] test_clearinghouse_incentive_core: 15/15 compact, 0/30 blocking coalitions, minimax-IC unilateral delta*=0 verified.\n');
 end
