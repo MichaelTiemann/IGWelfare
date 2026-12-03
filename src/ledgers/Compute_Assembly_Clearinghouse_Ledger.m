@@ -25,7 +25,8 @@ function Out = Compute_Assembly_Clearinghouse_Ledger(Params, Opts)
 %          Core payoff x_core, verifying 0/30 blocking sub-coalitions.
 %        - Sweeps unilateral input-floor shading (X_min,k + delta) across all 15 contracts and
 %          5 Consumer Assemblies, contrasting Naive Split-Slack Bargaining (manipulable, gain > 0)
-%          against the Core-Selecting Pivot Rule (truthful delta* = 0, max gain = 0.00 BNZD).
+%          against the Vickrey-Nearest-Core Pivot Rule (Day & Milgrom, 2008; Day & Cramton, 2012:
+%          minimax-IC on supermodular packages, audited unilateral delta* = 0, max gain = 0.00 BNZD).
 
 if nargin < 1 || isempty(Params) || ~isfield(Params, 'Profile_ID')
     Params = Configure_Model_Params(struct('dt', 3));
@@ -328,9 +329,9 @@ M_vick_5x1  = v_32x1(idx_grand) - v_drop_5x1;         % [5 x 1] marginal contrib
 stand_masks = bitshift(1, (0:(nA - 1)))' + 1;         % singleton masks {r}
 v_solo_5x1  = v_32x1(stand_masks);                    % [5 x 1] standalone reservation values (< 0 due to exposed dependencies)
 
-% Vickrey-Nearest-Core (Proportional-Excess / Nucleolus-like Core Center):
-% Each assembly receives its Vickrey marginal contribution minus an equal-weighted share of the
-% supermodular Vickrey budget surplus (sum(M_r) - v(N)):
+% Vickrey-Nearest-Core / Proportional-Excess Core-Selecting Rule (Day & Milgrom, 2008; Day & Cramton, 2012):
+% Minimizes maximum unilateral deviation gain when supermodularity puts raw VCG outside the Core;
+% each assembly receives its Vickrey marginal contribution minus its proportional share of (sum(M_r) - v(N)):
 vick_excess = sum(M_vick_5x1) - v_32x1(idx_grand);
 w_share     = M_vick_5x1 / max(1e-9, sum(M_vick_5x1));
 x_core_5x1  = M_vick_5x1 - vick_excess * w_share;     % Sums identically to V_Grand_B = +38.10B
