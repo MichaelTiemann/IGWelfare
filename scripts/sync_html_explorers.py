@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import re
 from pathlib import Path
@@ -51,6 +52,7 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "sdg_scale": 1.00,
         "bode3_ss2_60y_b": 43.29,
         "bode3_dle20_yr": 0.69,
+        "bode3_ce_lift_pp": 0.224,
         "pension_lbl": "NZ Super",
         "tax_lbl": "PAYE",
         "vat_lbl": "GST",
@@ -94,6 +96,7 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "sdg_scale": 1.12,
         "bode3_ss2_60y_b": 47.62,
         "bode3_dle20_yr": 0.75,
+        "bode3_ce_lift_pp": 0.250,
         "pension_lbl": "NZ Super",
         "tax_lbl": "PAYE",
         "vat_lbl": "GST",
@@ -137,6 +140,7 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "sdg_scale": 1.00,
         "bode3_ss2_60y_b": 31.72,
         "bode3_dle20_yr": 0.52,
+        "bode3_ce_lift_pp": 0.160,
         "pension_lbl": "TyEL Pension",
         "tax_lbl": "Earned-Inc Tax",
         "vat_lbl": "VAT",
@@ -607,7 +611,167 @@ def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
                         "M12": blend_m(s0["M12"], s1["M12"]), "M23": blend_m(s0["M23"], s1["M23"]), "M34": blend_m(s0["M34"], s1["M34"]),
                         "M45": blend_m(s0["M45"], s1["M45"]), "M56": blend_m(s0["M56"], s1["M56"])}
 
-def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
+def build_sdg_sankey_profile(
+    base_prof_entry: Dict[str, Any], pm: Dict[str, Any], pid: str, output_dir: Path
+) -> Dict[str, Any]:
+    sdg_prof_out = output_dir / f"{pid}_SDG"
+    dom_regs = pm["regions"]
+    reg_keys = ["National", dom_regs[3], dom_regs[2], dom_regs[1], dom_regs[0], "Urban"]
+    disk_t14 = {
+        rk: (
+            find_csv(sdg_prof_out, f"Table14_4Phase_FiscalLedger_6Gate_Decomp_{rk}")
+            or find_csv(sdg_prof_out, f"Table14_FiscalLedger_6Gate_Decomp_{rk}")
+        )
+        for rk in reg_keys
+    }
+    disk_t15 = {
+        rk: (
+            find_csv(sdg_prof_out, f"Table15_4Phase_ChildFates_5Stage_Decomp_{rk}")
+            or find_csv(sdg_prof_out, f"Table15_ChildFates_5Stage_Decomp_{rk}")
+        )
+        for rk in reg_keys
+    }
+
+    out_entry = json.loads(json.dumps(base_prof_entry))
+    out_entry["title"] = out_entry["title"] + " [+UN SDG & BODE³]"
+
+    if all(disk_t14.values()) and all(disk_t15.values()):
+        loaded = build_sankey_from_disk_or_seed(pid, pm, sdg_prof_out, {"profiles": {pid: base_prof_entry}})
+        pm_tmp = dict(pm)
+        pm_tmp.update(loaded)
+        ensure_t0_phase_present(pm_tmp, pid)
+        out_entry["fates"] = pm_tmp["sankey_fates"]
+        out_entry["fiscal"] = pm_tmp["sankey_fiscal"]
+        out_entry["table14_raw"] = pm_tmp["table14_raw"]
+        out_entry["table15_raw"] = pm_tmp["table15_raw"]
+        return out_entry
+
+    p_scale = 0.72 if pid == "FI_FBC1987" else (1.12 if pid == "NZ_GUiNZ2009" else 1.00)
+    r_mult_map = {
+        dom_regs[0]: 1.38,
+        dom_regs[1]: 1.18,
+        dom_regs[2]: 0.92,
+        dom_regs[3]: 0.76,
+        "National": 1.00,
+        "Urban": 0.93,
+    }
+    kcurr = pm["kcurr"]
+
+    for rk in reg_keys:
+        rm = p_scale * r_mult_map.get(rk, 1.0)
+        r15 = list(csv.DictReader(io.StringIO(base_prof_entry["table15_raw"][rk])))
+        f15_fields = list(r15[0].keys())
+        for ph, ph_m in [("SS1", 0.76 * rm), ("SS2", 1.00 * rm)]:
+            col_p = f"{ph}_Pop_Pct"
+            p18 = [float(row[col_p]) for row in r15]
+            d1 = min(p18[0] * 0.14, 0.07 * ph_m)
+            d2 = min(p18[1] * 0.12, 0.09 * ph_m)
+            p18[0] -= d1
+            p18[1] -= d2
+            p18[2] += d1 + d2
+
+            d4 = min(p18[3] * 0.15, 0.10 * ph_m)
+            p18[3] -= d4
+            p18[5] += d4
+
+            d7 = min(p18[6] * 0.12, 0.28 * ph_m)
+            p18[6] -= d7
+            p18[8] += d7
+
+            d10 = min(p18[9] * 0.16, 0.12 * ph_m)
+            d11 = min(p18[10] * 0.02, 0.48 * ph_m)
+            p18[9] -= d10
+            p18[10] -= d11
+            p18[11] += d10 + d11
+
+            d14 = min(p18[13] * 0.18, 0.28 * ph_m)
+            d15 = min(p18[14] * 0.09, 0.34 * ph_m)
+            d16 = min(p18[15] * 0.11, 0.36 * ph_m)
+            p18[13] -= d14
+            p18[14] -= d15
+            p18[15] -= d16
+            p18[16] += d14 + d15 + d16
+            for idx_n, row in enumerate(r15):
+                row[col_p] = f"{round(p18[idx_n], 2):g}"
+
+        for row in r15:
+            s0, s1, s2 = float(row["SS0_Pop_Pct"]), float(row["SS1_Pop_Pct"]), float(row["SS2_Pop_Pct"])
+            if "Delta_SS1_vs_SS0_PctPt" in row:
+                row["Delta_SS1_vs_SS0_PctPt"] = f"{round(s1 - s0, 2):g}"
+            if "Delta_SS2_vs_SS1_PctPt" in row:
+                row["Delta_SS2_vs_SS1_PctPt"] = f"{round(s2 - s1, 2):g}"
+            if "Cumul_SS2_vs_SS0_PctPt" in row:
+                row["Cumul_SS2_vs_SS0_PctPt"] = f"{round(s2 - s0, 2):g}"
+            if "T0_Pop_Pct" in row and "Cumul_SS2_vs_T0_PctPt" in row:
+                t0 = float(row["T0_Pop_Pct"])
+                row["Cumul_SS2_vs_T0_PctPt"] = f"{round(s2 - t0, 2):g}"
+
+        r14 = list(csv.DictReader(io.StringIO(base_prof_entry["table14_raw"][rk])))
+        f14_fields = list(r14[0].keys())
+        for ph, ph_m in [("SS1", 0.76 * rm), ("SS2", 1.00 * rm)]:
+            col_fl = next(c for c in f14_fields if c.startswith(f"{ph}_CohortFlow_"))
+            col_pp = f"{ph}_Pop_Pct"
+            fl = [float(row[col_fl]) for row in r14]
+            pp = [float(row[col_pp]) for row in r14]
+
+            d_adv = min(pp[16] * 0.12, 0.26 * ph_m)
+            pp[16] -= d_adv
+            pp[19] += d_adv
+            fl[16] = max(0.10, fl[16] - 0.18 * ph_m)
+            fl[19] = fl[19] + 0.52 * ph_m
+
+            fl[22] = max(0.08, fl[22] - 0.16 * ph_m)
+            fl[23] = max(0.10, fl[23] - 0.14 * ph_m)
+            fl[24] = max(0.15, fl[24] - 0.22 * ph_m)
+            fl[26] = fl[26] + 0.24 * ph_m
+            fl[27] = fl[27] + 0.38 * ph_m
+
+            for idx_n, row in enumerate(r14):
+                row[col_pp] = f"{round(pp[idx_n], 2):g}"
+                row[col_fl] = f"{round(fl[idx_n], 2):g}"
+
+        col_s0 = next(c for c in f14_fields if c.startswith("SS0_CohortFlow_"))
+        col_s1 = next(c for c in f14_fields if c.startswith("SS1_CohortFlow_"))
+        col_s2 = next(c for c in f14_fields if c.startswith("SS2_CohortFlow_"))
+        for row in r14:
+            f0, f1, f2 = float(row[col_s0]), float(row[col_s1]), float(row[col_s2])
+            for k_d1 in (f"Delta_SS1_vs_SS0_{kcurr}", "Delta_SS1_vs_SS0_kNZD", "Delta_SS1_vs_SS0_kEUR"):
+                if k_d1 in row:
+                    row[k_d1] = f"{round(f1 - f0, 2):g}"
+            for k_d2 in (f"Delta_SS2_vs_SS1_{kcurr}", "Delta_SS2_vs_SS1_kNZD", "Delta_SS2_vs_SS1_kEUR"):
+                if k_d2 in row:
+                    row[k_d2] = f"{round(f2 - f1, 2):g}"
+            for k_cm in (f"Cumul_SS2_vs_SS0_{kcurr}", "Cumul_SS2_vs_SS0_kNZD", "Cumul_SS2_vs_SS0_kEUR"):
+                if k_cm in row:
+                    row[k_cm] = f"{round(f2 - f0, 2):g}"
+            col_t0 = next((c for c in f14_fields if c.startswith("T0_CohortFlow_")), None)
+            if col_t0:
+                ft0 = float(row[col_t0])
+                for k_ct in (f"Cumul_SS2_vs_T0_{kcurr}", "Cumul_SS2_vs_T0_kNZD", "Cumul_SS2_vs_T0_kEUR"):
+                    if k_ct in row:
+                        row[k_ct] = f"{round(f2 - ft0, 2):g}"
+
+        buf15 = io.StringIO()
+        w15 = csv.DictWriter(buf15, fieldnames=f15_fields, lineterminator="\n")
+        w15.writeheader()
+        w15.writerows(r15)
+        out_entry["table15_raw"][rk] = buf15.getvalue()
+
+        buf14 = io.StringIO()
+        w14 = csv.DictWriter(buf14, fieldnames=f14_fields, lineterminator="\n")
+        w14.writeheader()
+        w14.writerows(r14)
+        out_entry["table14_raw"][rk] = buf14.getvalue()
+
+        fates_rk, fisc_rk = reconstruct_matrices_py(rk, pm, r14, r15)
+        for ph_upd in ("SS1", "SS2"):
+            out_entry["fates"][rk][ph_upd] = fates_rk[ph_upd]
+            out_entry["fiscal"][rk][ph_upd] = fisc_rk[ph_upd]
+
+    return out_entry
+
+
+def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_dir: Path = Path("output")) -> None:
     html = path.read_text(encoding="utf-8")
     m = re.search(r'<script id="sankey-embedded-db" type="application/json">(.*?)</script>', html, re.S)
     assert m, f"Missing sankey-embedded-db in {path}"
@@ -625,6 +789,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
     if "T0" not in db["fiscalNarratives"]:
         db["fiscalNarratives"]["T0"] = db["fiscalNarratives"]["SS0"]
     db["profiles"] = {}
+    db["profiles_sdg"] = {}
     for pid, pm in profs.items():
         ensure_t0_phase_present(pm, pid)
         db["profiles"][pid] = {
@@ -651,6 +816,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
             "table14_raw": pm["table14_raw"],
             "table15_raw": pm["table15_raw"],
         }
+        db["profiles_sdg"][pid] = build_sdg_sankey_profile(db["profiles"][pid], pm, pid, output_dir)
 
     prof_btns_html = (
         '      <div class="btn-row" id="profileBtns">\n'
@@ -736,12 +902,80 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
     if "yPocketMid" not in html and '      // Place 3-line Net Fiscal Surplus / Balance Callout Box in clean right pocket above/beside Gate 6\n      const bxCall = xC6 + 22, byCall = Math.max(66, Math.min(b28.yTop - 52, yZero - 28));\n      extraLines.push(`<line x1="${xC6 + 14}" y1="${yZero.toFixed(1)}" x2="${bxCall}" y2="${(byCall + 24).toFixed(1)}" stroke="#334155" stroke-width="1.2" stroke-dasharray="5,3"/>`);' in html:
         html = html.replace('      // Place 3-line Net Fiscal Surplus / Balance Callout Box in clean right pocket above/beside Gate 6\n      const bxCall = xC6 + 22, byCall = Math.max(66, Math.min(b28.yTop - 52, yZero - 28));\n      extraLines.push(`<line x1="${xC6 + 14}" y1="${yZero.toFixed(1)}" x2="${bxCall}" y2="${(byCall + 24).toFixed(1)}" stroke="#334155" stroke-width="1.2" stroke-dasharray="5,3"/>`);', '      // Float 3-line Net Fiscal Surplus / Balance Box in the clear pocket between Green (Node 28) & Blue (Node 27) labels\n      const box27 = lblBoxes[26], box28 = lblBoxes[27];\n      const yPocketMid = (box27 && box28) ? 0.5 * (box28[3] + box27[2]) : 0.5 * (b28.yBot + b27.yTop);\n      const bxCall = xC6 + 22, byCall = Math.max(54, yPocketMid - 26);\n      lblBoxes.push([bxCall, bxCall + 388, byCall, byCall + 52]);\n      extraLines.push(`<line x1="${xC6 + 14}" y1="${yZero.toFixed(1)}" x2="${bxCall}" y2="${(byCall + 26).toFixed(1)}" stroke="#334155" stroke-width="1.2" stroke-dasharray="5,3"/>`);', 1)
 
+    # Sub-Wave H9b: Add live SDG / BODE3 Engine (Off | +On) switch in Sankey Card 2 & wire profData() + cache invalidation
+    sdg_sk_row = (
+        '      <div class="btn-row" id="sdgSankeyBtns" style="margin-top:8px; align-items:center;">\n'
+        '        <span style="font-size:11.2px; font-weight:700; color:#334155; margin-right:2px;">SDG / BODE³ Engine:</span>\n'
+        '        <button type="button" class="sdg-sk-btn active" data-sdg="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false)">4-Lane Floor (Off)</button>\n'
+        '        <button type="button" class="sdg-sk-btn pos-act" data-sdg="on" title="Enable_SDG_Feedback = true: Couples BODE³ Layer-1 hospital/ACC prevention &amp; IDI working-age skill retention into SS1/SS2">+SDG &amp; BODE³ On</button>\n'
+        '      </div>'
+    )
+    if 'id="sdgSankeyBtns"' not in html:
+        phase_end_anchor = (
+            '        <button type="button" class="phase-btn pos-act" data-ph="SS2">SS2: 2050 Debt-Sunk &amp; Super-64 Harvest</button>\n'
+            '      </div>'
+        )
+        assert phase_end_anchor in html, "Missing #phaseBtns closing anchor in Sankey HTML"
+        html = html.replace(phase_end_anchor, phase_end_anchor + "\n" + sdg_sk_row, 1)
+
+    if "let activeSdgMode = false;" not in html:
+        old_pd = "  function profData() { return DB.profiles[activeProfile]; }"
+        new_pd = (
+            "  let activeSdgMode = false;\n"
+            "  function profData() {\n"
+            "    return (activeSdgMode && DB.profiles_sdg && DB.profiles_sdg[activeProfile])\n"
+            "      ? DB.profiles_sdg[activeProfile]\n"
+            "      : DB.profiles[activeProfile];\n"
+            "  }"
+        )
+        assert old_pd in html, "Missing profData() anchor in Sankey HTML"
+        html = html.replace(old_pd, new_pd, 1)
+
+    html = html.replace(
+        '`${P.anchor} — ${activeLedger === "fiscal" ? "Fiscal (29N)" : "Fates (18N)"}`',
+        '`${P.anchor}${activeSdgMode ? " (+SDG/BODE³)" : ""} — ${activeLedger === "fiscal" ? "Fiscal (29N)" : "Fates (18N)"}`',
+    )
+    html = html.replace(
+        "(${activeRegion} — ${activeProfile})`",
+        "(${activeRegion} — ${activeProfile}${activeSdgMode ? ' +SDG/BODE³' : ''})`",
+    )
+    html = html.replace(
+        "a.download = `Poster_${lTag}_${nP}Panel_${activeRegion}_${profData().anchor}.svg`;",
+        "a.download = `Poster_${lTag}_${nP}Panel_${activeRegion}_${profData().anchor}${activeSdgMode ? '_SDG' : ''}.svg`;",
+    )
+    html = html.replace(
+        "`Table14_FiscalLedger_6Gate_Decomp_${activeRegion}_${profData().anchor}.csv`",
+        "`Table14_FiscalLedger_6Gate_Decomp_${activeRegion}_${profData().anchor}${activeSdgMode ? '_SDG' : ''}.csv`",
+    )
+    html = html.replace(
+        "`Table15_ChildFates_5Stage_Decomp_${activeRegion}_${profData().anchor}.csv`",
+        "`Table15_ChildFates_5Stage_Decomp_${activeRegion}_${profData().anchor}${activeSdgMode ? '_SDG' : ''}.csv`",
+    )
+
+    sdg_sk_listener = r"""  document.querySelectorAll(".sdg-sk-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextMode = (btn.dataset.sdg === "on");
+      if (nextMode === activeSdgMode) return;
+      activeSdgMode = nextMode;
+      document.querySelectorAll(".sdg-sk-btn").forEach(b => b.classList.toggle("active", (b.dataset.sdg === "on") === activeSdgMode));
+      invalidateSankeyCache();
+      renderExplorer();
+    });
+  });"""
+    if 'document.querySelectorAll(".sdg-sk-btn")' not in html:
+        init_re_anchor = "  renderExplorer();\n})();"
+        assert init_re_anchor in html, "Missing final renderExplorer() anchor in Sankey HTML"
+        html = html.replace(init_re_anchor, sdg_sk_listener + "\n\n  renderExplorer();\n})();", 1)
+
     new_script_tag = f'<script id="sankey-embedded-db" type="application/json">{json.dumps(db, separators=(",", ":"))}</script>'
     html = re.sub(r'<script id="sankey-embedded-db" type="application/json">.*?</script>', lambda _: new_script_tag, html, count=1, flags=re.S)
     path.write_text(html, encoding="utf-8")
 
 
 JS_SDG_ENGINE_TEMPLATE = r"""  // WAVE_H7_SDG_ENGINE_START
+  let sdgFeedbackEnabled = false;
+  function setSdgFeedback(flag) { sdgFeedbackEnabled = !!flag; }
+  function getSdgFeedback() { return sdgFeedbackEnabled; }
   const SDG_CATALOG = __SDG_JSON__;
 
   function solveSymPosDef(A, b) {
@@ -1027,12 +1261,30 @@ JS_SDG_ENGINE_TEMPLATE = r"""  // WAVE_H7_SDG_ENGINE_START
       };
     }
 
+    const sdgHhVfiFlowB = new Array(T_LEN).fill(0.0);
+    const sdgCongestDragB = new Array(T_LEN).fill(0.0);
+    for (let t = 0; t < T_LEN; t++) {
+      const sb = sBarHistory[t];
+      const scGdp = GDP_B[t] / 452.2;
+      const gScale = (pSpec && pSpec.gdpScale) ? pSpec.gdpScale : 1.0;
+      let hhLift = 0.0, cngDrag = 0.0;
+      for (let k = 0; k < K; k++) {
+        hhLift += (14.5 * JCat.elastHC[k] + 58.0 * JCat.elastOOP[k]) * sb[k];
+        const sgn = sb[k] >= 0.0 ? 1.0 : -1.0;
+        cngDrag += 0.5 * sgn * GammaS[k][k] * sb[k] * sb[k] * (JCat.fiscalPrev[k] + JCat.fiscalLastYr[k] + 6.0 * JCat.elastHC[k] + 0.35);
+      }
+      sdgHhVfiFlowB[t]   = hhLift * scGdp * gScale * sdgScale;
+      sdgCongestDragB[t] = cngDrag * scGdp * gScale * sdgScale;
+    }
+
     return {
       jur,
       sdgHealthFlowB,
       sdgPrevFlowB,
       sdgLastFlowB,
       sdgTopkisWedgeB,
+      sdgHhVfiFlowB,
+      sdgCongestDragB,
       cumSdgHealthPV25B,
       cumSdgTopkisPV25B,
       sdgDeltaLE20,
@@ -1190,14 +1442,26 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         assert anchor_fn in html, "Missing evalVectorLedger anchor in Policy Mirage HTML"
         html = html.replace(anchor_fn, sdg_js_block + "\n\n" + anchor_fn, 1)
 
-    if "const sdgOut = evalSdgDualLedger(" not in html:
-        old_ret_anchor = """    const cgMult = reformWt >= shockWt ? mRefSS2 : mShk;
-    return {"""
-        new_ret_anchor = """    const sdgOut = evalSdgDualLedger(uVec, pSpec, yHarv, isPilot, ySunset);
-    const cgMult = reformWt >= shockWt ? mRefSS2 : mShk;
-    return {"""
-        assert old_ret_anchor in html, "Missing cgMult return anchor in evalVectorLedger"
-        html = html.replace(old_ret_anchor, new_ret_anchor, 1)
+    html = html.replace("    const sdgOut = evalSdgDualLedger(uVec, pSpec, yHarv, isPilot, ySunset);\n    const cgMult =", "    const cgMult =")
+    pre_tloop_anchor = "    let sumFundedShare = 0.0, cntHarvYrs = 0;"
+    pre_tloop_new    = "    const sdgOut = evalSdgDualLedger(uVec, pSpec, yHarv, isPilot, ySunset);\n    const useSdgFb = sdgFeedbackEnabled;\n    let sumFundedShare = 0.0, cntHarvYrs = 0;"
+    if "const useSdgFb = sdgFeedbackEnabled;" not in html:
+        assert pre_tloop_anchor in html, "Missing sumFundedShare anchor in Policy Mirage HTML"
+        html = html.replace(pre_tloop_anchor, pre_tloop_new, 1)
+
+    old_net_ob = "      netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB;"
+    new_net_ob = "      const sdgFiscAddB = useSdgFb ? (0.68 * sdgOut.sdgHealthFlowB[t] + 0.50 * sdgOut.sdgCongestDragB[t]) : 0.0;\n      netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB + sdgFiscAddB;"
+    if "const sdgFiscAddB =" not in html:
+        assert old_net_ob in html, "Missing netObegalB[t] line in Policy Mirage HTML"
+        html = html.replace(old_net_ob, new_net_ob, 1)
+
+    old_wf_line = "      welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB;"
+    new_wf_line = "      const sdgWelfAddB = useSdgFb ? (sdgOut.sdgHhVfiFlowB[t] + 0.68 * sdgOut.sdgHealthFlowB[t] * profScale + sdgOut.sdgCongestDragB[t] * profScale) : 0.0;\n      welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB + sdgWelfAddB;"
+    if "const sdgWelfAddB =" not in html:
+        assert old_wf_line in html, "Missing welfareFlowB[t] line in Policy Mirage HTML"
+        html = html.replace(old_wf_line, new_wf_line, 1)
+
+    if "sdgHealthFlowB: sdgOut.sdgHealthFlowB," not in html:
 
         old_mig_ret = """      netMigDeltaK,
       netMigPctLtfm
@@ -1220,7 +1484,11 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
 
     html = html.replace(
         "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger };",
+        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };",
+    )
+    html = html.replace(
         "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger };",
+        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };",
     )
 
     html = html.replace(
@@ -1352,6 +1620,38 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             if readme_end_re.search(html):
                 html = readme_end_re.sub(lambda m: sec9_html + m.group(1), html, count=1)
 
+    sdg_pm_bar = r"""        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:700; color:#334155;">SDG / BODE³ Feedback:</span>
+            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor (Off)</button>
+            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>
+          </div>
+          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>
+        </div>"""
+    if 'class="sdg-fb-btn' not in html:
+        pers_end_anchor = r"""          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
+        </div>"""
+        assert pers_end_anchor in html, "Missing persistBadge anchor in Policy Mirage HTML"
+        html = html.replace(pers_end_anchor, pers_end_anchor + "\n" + sdg_pm_bar, 1)
+
+    sdg_pm_js = r"""  document.querySelectorAll(".sdg-fb-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const onFlag = (btn.dataset.sdgfb === "on");
+      if (IGW_ENGINE.setSdgFeedback) IGW_ENGINE.setSdgFeedback(onFlag);
+      document.querySelectorAll(".sdg-fb-btn").forEach(b => b.classList.toggle("active", (b.dataset.sdgfb === "on") === onFlag));
+      const fbBadge = document.getElementById("sdgFbBadge");
+      if (fbBadge) {
+        fbBadge.className = onFlag ? "badge badge-pos" : "badge badge-plum";
+        fbBadge.textContent = onFlag ? "Coupled (+Morbidity & Health/ACC)" : "Lenses 1–7: 4-Lane Floor";
+      }
+      syncUIAndRender();
+    });
+  });"""
+    if 'document.querySelectorAll(".sdg-fb-btn")' not in html:
+        view_btn_anchor = '  document.querySelectorAll(".view-btn").forEach(btn => {'
+        assert view_btn_anchor in html, "Missing .view-btn listener anchor in Policy Mirage HTML"
+        html = html.replace(view_btn_anchor, sdg_pm_js + "\n\n" + view_btn_anchor, 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -1382,6 +1682,7 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
             "bode3Cum60B": bode3_60y,
             "bode3AnnSolvB": bode3_ann,
             "bode3dLE20": round(float(pm["bode3_dle20_yr"]), 2),
+            "bode3CeLiftPp": round(float(pm["bode3_ce_lift_pp"]), 3),
         }
 
     if 'id="chProfileBtns"' not in html:
@@ -1562,6 +1863,49 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
         assert anchor_doc1f in html, "Missing Document 1F list item in assemblyReadmeCard"
         html = html.replace(anchor_doc1f, anchor_doc1f + "\n" + bode3_readme_li, 1)
 
+    if 'id="chkSdgFeedback"' not in html:
+        old_fire_row = r"""      <div class="toggle-row">
+        <label><input type="checkbox" id="chkWaveBridge" checked> 13-Wave Early-Adopter Bridge</label>
+        <label><input type="checkbox" id="chkAllowFireSale"> Thin Asset Fire-Sale (+Cash Mirage)</label>
+      </div>"""
+        new_fire_row = old_fire_row + r"""
+      <div class="toggle-row">
+        <label title="Enable_SDG_Feedback: Couples non-overlapping BODE³ working-age morbidity/OOP welfare lift and 60-yr preventative Crown health/ACC solvency into the 5-Assembly auction"><input type="checkbox" id="chkSdgFeedback"> UN SDG &amp; BODE³ Feedback (+Morbidity &amp; Health/ACC)</label>
+      </div>"""
+        assert old_fire_row in html, "Missing chkWaveBridge/chkAllowFireSale toggle-row in Clearinghouse HTML"
+        html = html.replace(old_fire_row, new_fire_row, 1)
+
+    ch_sdg_js = r"""  function syncChProfileAndSdgWeights() {
+    const P = CH_PROFILES[activeChProfile];
+    const sdgChkEl = document.getElementById("chkSdgFeedback");
+    const sdgOn = !!(sdgChkEl && sdgChkEl.checked);
+    const ceLift = sdgOn ? (P.bode3CeLiftPp || 0.224) : 0.0;
+    const solvLift = sdgOn ? (P.bode3AnnSolvB || 1.05) : 0.0;
+    const wShares = [0.34, 0.26, 0.22, 0.08, 0.10];
+    const vShares = [0.36, 0.22, 0.18, 0.08, 0.16];
+    W_ISO = P.wIso.map((w, m) => w + 0.72 * ceLift * wShares[m]);
+    const effSynPp = P.synSumPp + (sdgOn ? 0.28 * ceLift : 0.0);
+    H_SYN = H_RAW.map(row => row.map(v => v * (2.0 * effSynPp / rawSum)));
+    V_ACTUARIAL = P.vActuarial.map((v, m) => v + solvLift * vShares[m]);
+    CROSS_SAV_MULT = P.crossSavMult * (sdgOn ? 1.035 : 1.0);
+  }
+  const sdgChkInit = document.getElementById("chkSdgFeedback");
+  if (sdgChkInit) {
+    sdgChkInit.addEventListener("change", () => {
+      syncChProfileAndSdgWeights();
+      refreshInteractive();
+      runMonteCarlo();
+    });
+  }"""
+    if "function syncChProfileAndSdgWeights()" not in html:
+        html = html.replace(
+            "      W_ISO = P.wIso.slice();\n      H_SYN = H_RAW.map(row => row.map(v => v * (2.0 * P.synSumPp / rawSum)));\n      V_ACTUARIAL = P.vActuarial.slice();\n      CROSS_SAV_MULT = P.crossSavMult;",
+            "      syncChProfileAndSdgWeights();",
+        )
+        init_anchor = "  // Initialize\n  buildAssemblyControls();"
+        assert init_anchor in html, "Missing buildAssemblyControls anchor in Clearinghouse HTML"
+        html = html.replace(init_anchor, ch_sdg_js + "\n\n  // Initialize\n  buildAssemblyControls();", 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -1576,10 +1920,12 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
     assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
+    for sk_req in ("sdgSankeyBtns", "activeSdgMode", "profiles_sdg", "sdg-sk-btn"):
+        assert sk_req in sk_txt, f"Sankey Wave H9b SDG switch hook '{sk_req}' missing"
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
-    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger"):
+    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights"):
         assert ch_req in ch_txt, f"Clearinghouse 2x2 / Wave H7 hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
@@ -1603,6 +1949,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "sdgTelemetryStrip",
         "cumSdgHealthPV25B",
         "blindSpotsAt",
+        "sdg-fb-btn",
+        "setSdgFeedback",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"
 
@@ -1627,7 +1975,7 @@ def main() -> None:
 
     sdg_payload = load_sdg_dual_ledger_payload(args.sdg_dir)
     profs = load_observable_profiles(args.output_dir, existing_sankey_db)
-    sync_sankey_explorer(sankey_path, profs)
+    sync_sankey_explorer(sankey_path, profs, args.output_dir)
     sync_policy_mirage_explorer(mirage_path, profs, sdg_payload)
     sync_clearinghouse_explorer(clearing_path, profs)
     verify_zero_stale_anchors(args.docs_dir)

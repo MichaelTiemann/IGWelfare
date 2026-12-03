@@ -737,6 +737,9 @@
         <label><input type="checkbox" id="chkWaveBridge" checked> 13-Wave Early-Adopter Bridge</label>
         <label><input type="checkbox" id="chkAllowFireSale"> Thin Asset Fire-Sale (+Cash Mirage)</label>
       </div>
+      <div class="toggle-row">
+        <label title="Enable_SDG_Feedback: Couples non-overlapping BODE³ working-age morbidity/OOP welfare lift and 60-yr preventative Crown health/ACC solvency into the 5-Assembly auction"><input type="checkbox" id="chkSdgFeedback"> UN SDG &amp; BODE³ Feedback (+Morbidity &amp; Health/ACC)</label>
+      </div>
       <div class="haircut-bar">
         <span class="hc-lbl">CBAx Synergy Haircut:</span>
         <div class="haircut-btns" style="margin-top:0;">
@@ -902,7 +905,7 @@
     { code: "A5", name: "Sovereign Stewardship & 50/50",    short: "13-Wave Pacing & Infra/Debt" }
   ];
 
-  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907, "bode3Cum60B": 43.29, "bode3AnnSolvB": 1.05, "bode3dLE20": 0.69}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.42, 3.45, 0.49, 1.37, 3.42], "synSumPp": 6.3, "ss2CePct": 19.45, "vActuarial": [6.33, 3.02, 1.77, 5.52, 4.56], "crossSavMult": 2.0608, "solvScale": 0.736, "bode3Cum60B": 47.62, "bode3AnnSolvB": 1.15, "bode3dLE20": 0.75}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "bcurr": "BEUR", "wIso": [2.92, 1.52, 0.33, 0.9, 2.93], "synSumPp": 4.06, "ss2CePct": 12.66, "vActuarial": [3.18, 1.52, 0.89, 2.77, 2.29], "crossSavMult": 1.0349, "solvScale": 0.3696, "bode3Cum60B": 31.72, "bode3AnnSolvB": 0.77, "bode3dLE20": 0.52}};
+  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907, "bode3Cum60B": 43.29, "bode3AnnSolvB": 1.05, "bode3dLE20": 0.69, "bode3CeLiftPp": 0.224}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [6.41, 3.05, 1.79, 5.59, 4.62], "crossSavMult": 2.0857, "solvScale": 0.7449, "bode3Cum60B": 47.62, "bode3AnnSolvB": 1.15, "bode3dLE20": 0.75, "bode3CeLiftPp": 0.25}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "bcurr": "BEUR", "wIso": [2.92, 1.52, 0.33, 0.9, 2.93], "synSumPp": 4.06, "ss2CePct": 12.66, "vActuarial": [3.18, 1.52, 0.89, 2.77, 2.29], "crossSavMult": 1.0349, "solvScale": 0.3696, "bode3Cum60B": 31.72, "bode3AnnSolvB": 0.77, "bode3dLE20": 0.52, "bode3CeLiftPp": 0.16}};
   let activeChProfile = "NZ_Dunedin1972";
   const H_RAW = [
     [0.00, 2.40, 1.85, 3.10, 1.45],
@@ -2196,10 +2199,7 @@
     btn.addEventListener("click", () => {
       activeChProfile = btn.dataset.prof;
       const P = CH_PROFILES[activeChProfile];
-      W_ISO = P.wIso.slice();
-      H_SYN = H_RAW.map(row => row.map(v => v * (2.0 * P.synSumPp / rawSum)));
-      V_ACTUARIAL = P.vActuarial.slice();
-      CROSS_SAV_MULT = P.crossSavMult;
+      syncChProfileAndSdgWeights();
       document.querySelectorAll(".ch-prof-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       refreshAll(true);
@@ -2207,6 +2207,29 @@
   });
 
   window.addEventListener("resize", () => refreshInteractive());
+
+  function syncChProfileAndSdgWeights() {
+    const P = CH_PROFILES[activeChProfile];
+    const sdgChkEl = document.getElementById("chkSdgFeedback");
+    const sdgOn = !!(sdgChkEl && sdgChkEl.checked);
+    const ceLift = sdgOn ? (P.bode3CeLiftPp || 0.224) : 0.0;
+    const solvLift = sdgOn ? (P.bode3AnnSolvB || 1.05) : 0.0;
+    const wShares = [0.34, 0.26, 0.22, 0.08, 0.10];
+    const vShares = [0.36, 0.22, 0.18, 0.08, 0.16];
+    W_ISO = P.wIso.map((w, m) => w + 0.72 * ceLift * wShares[m]);
+    const effSynPp = P.synSumPp + (sdgOn ? 0.28 * ceLift : 0.0);
+    H_SYN = H_RAW.map(row => row.map(v => v * (2.0 * effSynPp / rawSum)));
+    V_ACTUARIAL = P.vActuarial.map((v, m) => v + solvLift * vShares[m]);
+    CROSS_SAV_MULT = P.crossSavMult * (sdgOn ? 1.035 : 1.0);
+  }
+  const sdgChkInit = document.getElementById("chkSdgFeedback");
+  if (sdgChkInit) {
+    sdgChkInit.addEventListener("change", () => {
+      syncChProfileAndSdgWeights();
+      refreshInteractive();
+      runMonteCarlo();
+    });
+  }
 
   // Initialize
   buildAssemblyControls();

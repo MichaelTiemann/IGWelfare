@@ -151,6 +151,12 @@ elseif isstruct(RegimeSpec) && ~isempty(RegimeSpec)
 end
 
 Params = sync_regional_policy_structs(Params);
+if isfield(Params, 'Enable_SDG_Feedback') && logical(Params.Enable_SDG_Feedback)
+    u_sdg_named = map_regime_to_sdg_uvec(Params, RegimeSpec, 0);
+    if any(abs(u_sdg_named) > 1e-12)
+        Params = apply_sdg_vfi_feedback_internal(Params, u_sdg_named, char(RegimeSpec));
+    end
+end
 
 end
 
@@ -216,6 +222,10 @@ P_PE.super_age = super_age_m;
 P_PE.Jr        = 1 + (super_age_m - 20.0) / Params_SS0.dt;
 
 if strcmp(stage_mode, 'PE')
+    if isfield(Params_SS0, 'Enable_SDG_Feedback') && logical(Params_SS0.Enable_SDG_Feedback)
+        u_sdg_pe = map_regime_to_sdg_uvec(P_PE, spec, m_idx);
+        P_PE     = apply_sdg_vfi_feedback_internal(P_PE, u_sdg_pe, sprintf('%s_PE', spec.Code));
+    end
     P_Out = P_PE;
     return;
 end
@@ -306,6 +316,10 @@ for r_idx = 1:N_reg
         p_dn_m             = GE_sol.p_zl_downgrade_v(r_idx);
         pi_z_m.(firm_type) = [1.0 - p_up_m, p_up_m; p_dn_m, 1.0 - p_dn_m];
     end
+end
+if isfield(Params_SS0, 'Enable_SDG_Feedback') && logical(Params_SS0.Enable_SDG_Feedback)
+    u_sdg_ge = map_regime_to_sdg_uvec(P_GE, spec, m_idx);
+    P_GE     = apply_sdg_vfi_feedback_internal(P_GE, u_sdg_ge, sprintf('%s_GE', spec.Code));
 end
 P_Out = P_GE;
 end
@@ -418,4 +432,108 @@ if isstruct(x)
 else
     v = x;
 end
+end
+
+function u_col = map_regime_to_sdg_uvec(P, RegimeSpec, m_idx)
+SDGCat = Load_SDG_Capability_Catalog(P);
+u_col  = zeros(SDGCat.M, 1);
+c2p    = SDGCat.Code_To_Pos;
+
+u_civ = 0.0;
+if isfield(P, 'Civic_Commitment_Scale') && ~isempty(P.Civic_Commitment_Scale)
+    u_civ = max(0.0, double(P.Civic_Commitment_Scale));
+elseif isfield(P, 'Enable_Arts_Civic') && logical(P.Enable_Arts_Civic)
+    u_civ = 1.0;
+end
+
+if ischar(RegimeSpec) || isstring(RegimeSpec)
+    rc = strtrim(char(RegimeSpec));
+    switch rc
+        case {'', 'Sync', 'SYNC', 'SS0', 'BM_Baseline', 'Baseline'}
+            return;
+        case 'P0_Early_0to5'
+            if c2p(71) > 0, u_col(c2p(71)) = 1.0; end
+        case 'P1P2_Late_6to17'
+            if c2p(72) > 0, u_col(c2p(72)) = 1.0; end
+        case 'BN_FrontLoad'
+            if c2p(71) > 0, u_col(c2p(71)) = 0.55; end
+            if c2p(72) > 0, u_col(c2p(72)) = -0.35; end
+        case 'Barnardos_ECE_PE'
+            if c2p(71) > 0, u_col(c2p(71)) = 1.0; end
+            if c2p(72) > 0, u_col(c2p(72)) = 1.0; end
+        case 'P0_Plus_GrantE'
+            for cn = [71, 73, 74]
+                if c2p(cn) > 0, u_col(c2p(cn)) = 1.0; end
+            end
+        case 'Austerity_Age70'
+            if c2p(78) > 0, u_col(c2p(78)) = -1.0; end
+            if c2p(24) > 0, u_col(c2p(24)) = -0.5; end
+        case 'SS1'
+            for cn = 71:76
+                if c2p(cn) > 0, u_col(c2p(cn)) = 1.0; end
+            end
+            if u_civ > 0 && c2p(29) > 0, u_col(c2p(29)) = u_civ; end
+        case 'SS2'
+            for cn = 71:78
+                if c2p(cn) > 0, u_col(c2p(cn)) = 1.0; end
+            end
+            if u_civ > 0 && c2p(29) > 0, u_col(c2p(29)) = u_civ; end
+    end
+elseif isstruct(RegimeSpec) && ~isempty(RegimeSpec)
+    inten = 1.0;
+    if isfield(RegimeSpec, 'Intensity') && ~isempty(RegimeSpec.Intensity)
+        inten = double(RegimeSpec.Intensity);
+    end
+    mean_eta = sum(P.eta_deliv_vec(:) .* P.Pop_Weights_4(:)) / sum(P.Pop_Weights_4(:));
+    eff_int  = inten * mean_eta;
+    is_ss2   = (m_idx >= 2) || (isfield(RegimeSpec, 'Code') && strcmpi(RegimeSpec.Code, 'SS2'));
+    hi_cn    = 76 + 2 * double(is_ss2);
+    for cn = 71:hi_cn
+        if c2p(cn) > 0, u_col(c2p(cn)) = eff_int; end
+    end
+    if u_civ > 0 && c2p(29) > 0
+        u_col(c2p(29)) = u_civ * eff_int;
+    end
+    if isfield(P, 'Enable_Duopoly_Kai') && logical(P.Enable_Duopoly_Kai) && c2p(26) > 0
+        u_col(c2p(26)) = 0.50 * eff_int;
+    end
+end
+end
+
+function P = apply_sdg_vfi_feedback_internal(P, u_sdg_col, lbl_str)
+sdg_opts = struct('Mode', 'stationary', 'Label', lbl_str);
+SDG_Led  = Project_SDG_Ledger(P, u_sdg_col, sdg_opts);
+ResVFI   = SDG_Led.Residual_For_VFI;
+
+% 1. Record BODE3 proportional-hazards survival on P.sj_reg_mat without mutating Bellman P.sj:
+%    Under unshifted CRRA (eta_c = 2 > 1, u(c) < 0 without a Hall-Jones b_life > 0 constant),
+%    raising Bellman P.sj adds negative continuation utility and spuriously penalizes +0.69y LE20!
+P.sj_reg_mat = SDG_Led.Full_BODE3.sj_JRT(:, :, 1);
+
+% 2. Working-age BODE3 IDI morbidity -> Ben-Porath human-capital depreciation P.delta_hc
+scale_dt        = double(P.dt) / 5.0;
+dhc_mult_nat    = ResVFI.DeltaHC_Mult_Nat_T(1);
+if isfield(P, 'SDG_Include_Congestion') && logical(P.SDG_Include_Congestion)
+    SDGCat   = Load_SDG_Capability_Catalog(P);
+    s_bar_k  = SDG_Led.Dreze_Stern.S_Nat_AgeWeighted_KT(:, 1);
+    cng_drag = -0.5 * sum((diag(SDGCat.Gamma_Diag) .* (s_bar_k .^ 2)) .* SDGCat.Elast_HC_Deprec);
+    dhc_mult_nat = min(1.45, max(0.60, dhc_mult_nat + cng_drag));
+end
+base_dhc_5yr    = 1.0 - (1.0 - double(P.delta_hc)) ^ (1.0 / max(1e-6, scale_dt));
+P.delta_hc_mult = dhc_mult_nat;
+P.delta_hc      = 1.0 - (1.0 - min(0.45, base_dhc_5yr * dhc_mult_nat)) ^ scale_dt;
+P.delta_hc_reg_mult_vec = ResVFI.DeltaHC_Mult_RT(:, 1)';
+
+% 3. Household Out-of-Pocket medical/dental subsistence relief/drag P.ebar_energy.(HH_r)
+Reg_Names = P.Regions;
+for r_idx = 1:numel(Reg_Names)
+    hh_tp = ['HH_', Reg_Names{r_idx}];
+    if isfield(P, 'ebar_energy') && isstruct(P.ebar_energy) && isfield(P.ebar_energy, hh_tp)
+        P.ebar_energy.(hh_tp) = max(0.002, P.ebar_energy.(hh_tp) + ResVFI.OOP_Drag_Add_RT(r_idx, 1));
+    end
+end
+
+P.SDG_Feedback_Enabled       = true;
+P.BODE3_Fiscal_Save_BCurr_Yr = SDG_Led.Full_BODE3.Fiscal_Save_Nat_T(end);
+P.BODE3_LifeExp20_Delta_Yrs  = SDG_Led.Full_BODE3.LifeExp20_Delta_Nat_T(end);
 end
