@@ -581,7 +581,7 @@
         <span>Assembly &amp; Clearinghouse Guide — Characters, Simplex Weights, Protocols &amp; Consequences</span>
         <span class="readme-doc-pills">
           <span class="readme-doc-pill">Doc 2T Sec. 2–6</span>
-          <span class="readme-doc-pill">Doc 2C Charter</span>
+          <span class="readme-doc-pill">Doc 2C Charter &amp; §8.7 SDG/BODE³</span>
           <span class="readme-doc-pill">Doc 1F Part V</span>
         </span>
       </span>
@@ -660,6 +660,7 @@
             <li><strong>Document 2T (Sec. 2–6 &amp; Fig. 2T):</strong> Formal 26,901-state Topkis supermodular lattice (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> homotopy, and 1,000-trial Monte Carlo benchmarks.</li>
             <li><strong>Document 2C:</strong> Constitutional charter for the five parallel Citizens' Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>
             <li><strong>Document 1F (Part V):</strong> Deliberative sortition archetypes, citizen coalition bargaining, 13-wave early-adopter bridging, and polycentric stewardship mechanics.</li>
+            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C §8.7 &amp; Doc 2T §T6.4):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>
           </ul>
         </div>
 
@@ -792,7 +793,7 @@
     <div class="kpi-box">
       <div class="kpi-title">25-Yr Actuarial &amp; FX Solvency</div>
       <div class="kpi-main" id="kpiSolvCompare">-2.8B Thin vs +36.8B Thick</div>
-      <div class="kpi-sub" id="kpiSolvSub">Annualized Net Harvest &amp; Care Solvency (NZD/yr)</div>
+      <div class="kpi-sub" id="kpiSolvSub">Net Harvest &amp; BODE³ Health/ACC Solvency (+43.29 BNZD 60y, +0.69y LE₂₀)</div>
     </div>
   </div>
 
@@ -901,7 +902,7 @@
     { code: "A5", name: "Sovereign Stewardship & 50/50",    short: "13-Wave Pacing & Infra/Debt" }
   ];
 
-  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [6.41, 3.05, 1.79, 5.59, 4.62], "crossSavMult": 2.0857, "solvScale": 0.7449}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "wIso": [2.92, 1.52, 0.33, 0.9, 2.93], "synSumPp": 4.06, "ss2CePct": 12.66, "vActuarial": [3.18, 1.52, 0.89, 2.77, 2.29], "crossSavMult": 1.0349, "solvScale": 0.3696}};
+  const CH_PROFILES = {"NZ_Dunedin1972": {"anchor": "Dunedin_22", "t0Btn": "T0: 1972 Dunedin", "t0Title": "T0 (1972 Dunedin Cohort Inception \u2014 Low Q, Pre-GST, Full Emp.)", "btnLabel": "NZ: Dunedin_22", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.17, 2.17, 0.47, 1.29, 4.18], "synSumPp": 5.71, "ss2CePct": 17.99, "vActuarial": [5.94, 2.83, 1.66, 5.18, 4.28], "crossSavMult": 1.934, "solvScale": 0.6907, "bode3Cum60B": 43.29, "bode3AnnSolvB": 1.05, "bode3dLE20": 0.69}, "NZ_GUiNZ2009": {"anchor": "MetroSqueeze_GUiNZ", "t0Btn": "T0: 2009 GUiNZ", "t0Title": "T0 (2009 GUiNZ Cohort Inception \u2014 Post-GFC, 12.5% GST, Pre-Spike)", "btnLabel": "NZ: MetroSqueeze", "currIso": "NZD", "bcurr": "BNZD", "wIso": [4.42, 3.45, 0.49, 1.37, 3.42], "synSumPp": 6.3, "ss2CePct": 19.45, "vActuarial": [6.33, 3.02, 1.77, 5.52, 4.56], "crossSavMult": 2.0608, "solvScale": 0.736, "bode3Cum60B": 47.62, "bode3AnnSolvB": 1.15, "bode3dLE20": 0.75}, "FI_FBC1987": {"anchor": "Finland_2025", "t0Btn": "T0: 1987 Finland", "t0Title": "T0 (1987 THL Birth Cohort Inception \u2014 16% Debt, Mature Peruskoulu)", "btnLabel": "FI: Finland_2025", "currIso": "EUR", "bcurr": "BEUR", "wIso": [2.92, 1.52, 0.33, 0.9, 2.93], "synSumPp": 4.06, "ss2CePct": 12.66, "vActuarial": [3.18, 1.52, 0.89, 2.77, 2.29], "crossSavMult": 1.0349, "solvScale": 0.3696, "bode3Cum60B": 31.72, "bode3AnnSolvB": 0.77, "bode3dLE20": 0.52}};
   let activeChProfile = "NZ_Dunedin1972";
   const H_RAW = [
     [0.00, 2.40, 1.85, 3.10, 1.45],
@@ -1963,7 +1964,7 @@
     document.getElementById("kpiCECompare").textContent = `${fmtS(rThin.trueCE)}% Thin → ${fmtS(rThick.trueCE)}% Thick`;
     document.getElementById("kpiCESub").textContent = `Active Synergy: +${(P.synSumPp * (1 - synergyHaircut)).toFixed(2)} pp (${P.anchor}, -${hcPct}% HC)`;
     document.getElementById("kpiSolvCompare").textContent = `${fmtS(rThin.trueSolvB)}B Thin vs ${fmtS(rThick.trueSolvB)}B Thick`;
-    document.getElementById("kpiSolvSub").textContent = `Annualized Net Harvest & Care Solvency (${P.currIso}/yr)`;
+    document.getElementById("kpiSolvSub").textContent = `Net Harvest & BODE³ Health/ACC (+${P.bode3Cum60B.toFixed(2)} ${P.bcurr} 60y, +${P.bode3dLE20.toFixed(2)}y LE₂₀)`;
 
     const zBadge = document.getElementById("shockZoneBadge");
     if (nRedTk > 0) {

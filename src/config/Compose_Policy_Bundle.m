@@ -154,7 +154,7 @@ if is_reanchor
     Params_Out.Offshore_NDC_Drain_BCurr = 0.000;
     Params_Out.Offshore_NDC_Drain_BNZD  = 0.000;
 
-    [Params_Out, BundleMeta, z_grid_Out] = sync_and_diagnose(Params_Out, Regions, BundleMeta, z_grid_Out, true, Catalog, eff_u);
+    [Params_Out, BundleMeta, z_grid_Out] = sync_and_diagnose(Params_Out, Regions, BundleMeta, z_grid_Out, true, Catalog, eff_u, Opts);
     return;
 end
 
@@ -712,7 +712,7 @@ Params_Out.Offshore_NDC_Drain_BCurr = ndc_dr_0 + ndc_add;
 Params_Out.Offshore_NDC_Drain_BNZD  = ndc_dr_0 + ndc_add;
 Params_Out.eps_h_energy             = min(0.95, max(0.15, eps_e_0 + eps_e_add));
 
-[Params_Out, BundleMeta, z_grid_Out] = sync_and_diagnose(Params_Out, Regions, BundleMeta, z_grid_Out, false, Catalog, eff_u);
+[Params_Out, BundleMeta, z_grid_Out] = sync_and_diagnose(Params_Out, Regions, BundleMeta, z_grid_Out, false, Catalog, eff_u, Opts);
 
 end
 
@@ -1021,7 +1021,8 @@ end
 %% ========================================================================
 %  CROSS-COMMITMENT COUPLING, LTFM MIGRATION & COHESION DIAGNOSTICS
 %  ========================================================================
-function [P, Meta, z_grid_Out] = sync_and_diagnose(P, Regions, Meta, z_grid_Out, is_reanchor, Catalog, eff_u)
+function [P, Meta, z_grid_Out] = sync_and_diagnose(P, Regions, Meta, z_grid_Out, is_reanchor, Catalog, eff_u, Opts)
+if nargin < 8 || isempty(Opts), Opts = struct(); end
 HH_Names   = strcat('HH_',   Regions);
 Firm_Names = strcat('Firm_', Regions);
 dt_val     = get_def(P, 'dt', 3);
@@ -1029,6 +1030,41 @@ scale_dt   = dt_val / 5.0;
 
 w_hh_row = P.Pop_Weights_4(:)' / sum(P.Pop_Weights_4);
 w_hh_col = w_hh_row(:);
+
+% Secondary K=16 UN SDG & BODE3 Dual-Ledger Projection + Opt-In Residual VFI Feedback:
+attach_sdg    = logical(get_opt(Opts, 'Attach_SDG_Ledger', true));
+enable_sdg_fb = logical(get_opt(Opts, 'Enable_SDG_Feedback', get_def(P, 'Enable_SDG_Feedback', false)));
+SDG_Led       = [];
+if attach_sdg || enable_sdg_fb
+    u_sdg_col = double(~is_reanchor) * eff_u(:);
+    sdg_opts  = struct('Mode',  'stationary', ...
+                       'Label', Meta.Bundle_Label, ...
+                       'Lens',  get_opt(Opts, 'SDG_Lens', 'All_Unified_16'));
+    SDG_Led   = Project_SDG_Ledger(P, u_sdg_col, sdg_opts);
+
+    if enable_sdg_fb
+        P.Enable_SDG_Feedback = true;
+        if ~is_reanchor
+            ResVFI    = SDG_Led.Residual_For_VFI;
+            j_act     = 1:(P.J - 1);
+            res_haz_j = ResVFI.sj_LogHaz_Mult_JRT(j_act, :, 1) * w_hh_col;
+            sj_sub    = double(P.sj(j_act));
+            mort_cur  = max(1e-4, 1.0 - sj_sub(:));
+            mort_upd  = min(0.950, max(0.001, mort_cur .* res_haz_j));
+            P.sj(j_act) = reshape(1.0 - mort_upd, size(sj_sub));
+
+            P.sj_reg_mat            = SDG_Led.Full_BODE3.sj_JRT(:, :, 1);
+            P.delta_hc_mult         = max(0.45, get_def(P, 'delta_hc_mult', 1.000) * ResVFI.DeltaHC_Mult_Nat_T(1));
+            P.delta_hc_reg_mult_vec = ResVFI.DeltaHC_Mult_RT(:, 1)';
+
+            ebar_cur     = get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, [0.048, 0.036, 0.022, 0.016]));
+            P.ebar_k_vec = max(0.002, ebar_cur + ResVFI.OOP_Drag_Add_RT(:, 1)');
+        else
+            P.sj_reg_mat            = repmat(double(P.sj(:)), 1, numel(Regions));
+            P.delta_hc_reg_mult_vec = ones(1, numel(Regions));
+        end
+    end
+end
 
 if isfield(P, 'Q_reg_base_vec') && ~isempty(P.Q_reg_base_vec)
     Q_base_row = P.Q_reg_base_vec(:)';
@@ -1106,6 +1142,15 @@ Meta.Net_Skilled_Citizen_Flow_k = d_skilled_flow_k;
 Meta.LTFM_Net_Mig_Base_k        = ltfm_net_mig_k;
 Meta.Net_Mig_Delta_k            = d_skilled_flow_k + d_visa_inflow_k;
 Meta.Net_Mig_Pct_vs_LTFM        = 100.0 * (Meta.Net_Mig_Delta_k / max(1.0, ltfm_net_mig_k));
+
+if attach_sdg && ~isempty(SDG_Led)
+    Meta.SDG_Feedback_Enabled       = enable_sdg_fb;
+    Meta.SDG_Ledger                 = SDG_Led;
+    Meta.BODE3_Fiscal_Save_BCurr_Yr = SDG_Led.Full_BODE3.Fiscal_Save_Nat_T(end);
+    Meta.BODE3_LifeExp20_Delta_Yrs  = SDG_Led.Full_BODE3.LifeExp20_Delta_Nat_T(end);
+    Meta.SDG_Potential_Phi          = SDG_Led.Dreze_Stern.Potential_Phi_T(end);
+    Meta.SDG_Topkis_Fiscal_Wedge_Yr = SDG_Led.Topkis_Fiscal_Wedge_BCurr_Yr(end);
+end
 end
 
 function [P, z_grid_Out] = sync_regional_ptypes(P, Regions, HH_Names, Firm_Names, Q_base_row, Q_vec, scale_dt, z_grid_Out, is_reanchor)

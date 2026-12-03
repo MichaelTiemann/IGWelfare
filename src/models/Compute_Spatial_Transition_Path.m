@@ -296,6 +296,7 @@ T_NDC_Path = table(yr_col, E_gross_path, S_pine_path, S_native_path, ...
 
 TransOut.T_BrainDrain_Path        = T_BrainDrain_Path;
 TransOut.T_NDC_Path               = T_NDC_Path;
+TransOut.E_gross_path             = E_gross_path;
 TransOut.Pi_trade_path            = Pi_trade_path;
 TransOut.E_NDC_cap_path           = E_NDC_cap_path;
 TransOut.E_net_dom_path           = E_net_dom_path;
@@ -304,5 +305,76 @@ TransOut.S_native_path            = S_native_path;
 TransOut.r_bond_path              = r_bond_path;
 TransOut.T_CohortWelfare          = T_CohortWelfare;
 TransOut.T_PopShares              = T_PopShares;
+
+%% 6. VECTORIZED K=16 UN SDG & BODE3 LEXIS-DIAGONAL TRANSITION LEDGER (COUPLED TO s_HH_path & T_NDC_Path)
+sdg_tp_opts                 = struct();
+sdg_tp_opts.Mode            = 'transition';
+sdg_tp_opts.TransPath       = TransOut;
+sdg_tp_opts.T_phase2_yr     = T_phase2_yr;
+sdg_tp_opts.Couple_Biophysical_NDC = ~isfield(Opts, 'Couple_Biophysical_NDC') || logical(Opts.Couple_Biophysical_NDC);
+if isfield(Opts, 'SDG_Lens') && ~isempty(Opts.SDG_Lens)
+    sdg_tp_opts.Lens = Opts.SDG_Lens;
+end
+if isfield(Opts, 'SDG_u_Init') && ~isempty(Opts.SDG_u_Init)
+    sdg_tp_opts.u_Init = Opts.SDG_u_Init;
+end
+if isfield(Opts, 'SDG_RampWeights') && ~isempty(Opts.SDG_RampWeights)
+    sdg_tp_opts.RampWeights = Opts.SDG_RampWeights;
+end
+if isfield(Opts, 'Core13Scale') && ~isempty(Opts.Core13Scale)
+    sdg_tp_opts.Core13Scale = Opts.Core13Scale;
+end
+if isfield(Opts, 'DirectScale') && ~isempty(Opts.DirectScale)
+    sdg_tp_opts.DirectScale = Opts.DirectScale;
+end
+
+if isfield(Opts, 'SDG_U_Mat') && ~isempty(Opts.SDG_U_Mat)
+    sdg_spec_tp = Opts.SDG_U_Mat;
+elseif isfield(Opts, 'SDG_Spec') && ~isempty(Opts.SDG_Spec)
+    sdg_spec_tp = Opts.SDG_Spec;
+    if iscell(sdg_spec_tp) && numel(sdg_spec_tp) == 2 && isfield(Opts, 'SDG_TwoPhasePair') && logical(Opts.SDG_TwoPhasePair)
+        sdg_tp_opts.TwoPhasePair = true;
+    end
+else
+    b_ss1_tp = 'ss1_clean_base';
+    b_ss2_tp = 'ss2_clean_base';
+    if isfield(Opts, 'SDG_Bundle_SS1') && ~isempty(Opts.SDG_Bundle_SS1), b_ss1_tp = Opts.SDG_Bundle_SS1; end
+    if isfield(Opts, 'SDG_Bundle_SS2') && ~isempty(Opts.SDG_Bundle_SS2), b_ss2_tp = Opts.SDG_Bundle_SS2; end
+    if has_SS2
+        sdg_spec_tp              = {b_ss1_tp, b_ss2_tp};
+        sdg_tp_opts.TwoPhasePair = true;
+    else
+        sdg_spec_tp              = b_ss1_tp;
+    end
+end
+
+SDG_Trans = Project_SDG_Ledger(Params, sdg_spec_tp, sdg_tp_opts);
+
+fisc_tot_col  = SDG_Trans.Full_BODE3.Fiscal_Save_Nat_T(:);
+fisc_prev_col = SDG_Trans.Full_BODE3.Fiscal_Save_Prev_Nat_T(:);
+fisc_last_col = SDG_Trans.Full_BODE3.Fiscal_Save_Last_Nat_T(:);
+topkis_w_col  = SDG_Trans.Topkis_Fiscal_Wedge_BCurr_Yr(:);
+cum_fisc_col  = cumsum(fisc_tot_col * dt);
+ss2_sink_col  = 0.50 * max(0.0, fisc_tot_col) .* double(has_SS2 & (yr_col >= T_phase2_yr));
+phi_sdg_col   = SDG_Trans.Dreze_Stern.Potential_Phi_T(:);
+dle_nat_col   = SDG_Trans.Full_BODE3.LifeExp20_Delta_Nat_T(:);
+dle_reg_mat   = SDG_Trans.Full_BODE3.LifeExp20_Delta_RT'; % [T_trans x N_reg]
+
+le_reg_cols = cellfun(@(r) sprintf('LifeExp20_Delta_%s_Yrs', r), Regions, 'UniformOutput', false);
+T_SDG_Path  = array2table([yr_col, phi_sdg_col, fisc_tot_col, fisc_prev_col, fisc_last_col, ...
+    topkis_w_col, cum_fisc_col, ss2_sink_col, dle_nat_col, dle_reg_mat], ...
+    'VariableNames', [{'Year', 'SDG_Potential_Phi', 'Health_Fiscal_Save_BCurr_Yr', ...
+    'Prevalent_Save_BCurr_Yr', 'LastYr_Save_BCurr_Yr', 'Topkis_Fiscal_Wedge_BCurr_Yr', ...
+    'Cum_Health_Fiscal_BCurr', 'SS2_DebtSink_Health_BCurr_Yr', 'Nat_LifeExp20_Delta_Yrs'}, le_reg_cols]);
+
+TransOut.SDG_Ledger_Path                 = SDG_Trans;
+TransOut.T_SDG_Path                      = T_SDG_Path;
+TransOut.BODE3_Fiscal_Save_Path          = fisc_tot_col;
+TransOut.BODE3_Prevalent_Save_Path       = fisc_prev_col;
+TransOut.BODE3_LastYr_Save_Path          = fisc_last_col;
+TransOut.Cum_BODE3_Fiscal_Save_Path      = cum_fisc_col;
+TransOut.DynamicSS2_DebtSink_Health_Path = ss2_sink_col;
+TransOut.LifeExp20_Delta_Path            = dle_reg_mat;
+TransOut.Nat_LifeExp20_Delta_Path        = dle_nat_col;
 
 end
