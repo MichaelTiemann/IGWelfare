@@ -260,8 +260,13 @@ S_JRT_K      = reshape(permute(S_In_JRKT, [1, 2, 4, 3]), [J * R * T, K]);
 
 % 1. Proportional-hazards conditional survival sj(j, r, t)
 log_haz_jrt = reshape(S_JRT_K * SDGCat.Elast_Surv_LogHaz, [J, R, T]);
-mort_0_col  = max(1e-4, 1.0 - sj_base_col);
-mort_jrt    = min(0.950, max(0.001, mort_0_col .* exp(-log_haz_jrt)));
+mort_raw    = max(0.0, 1.0 - sj_base_col);
+lo_mort     = min(0.001, mort_raw);
+hi_mort     = max(0.950, mort_raw);
+mort_jrt    = min(hi_mort, max(lo_mort, max(1e-4, mort_raw) .* exp(-log_haz_jrt)));
+zero_haz    = (abs(log_haz_jrt) < 1e-15);
+mort_raw_3d = repmat(mort_raw, [1, R, T]);
+mort_jrt(zero_haz) = mort_raw_3d(zero_haz);
 sj_jrt      = 1.0 - mort_jrt;
 
 % Implied adult life expectancy shift at age 20 (years): sum_j (l_j_new - l_j_0) * dt
@@ -368,7 +373,11 @@ B_HCD  = map_bode3_channels(S_HCD_Eff,  SDGCat, sj_base_col, surv_cum_0, ...
     age_wt_col, mort_wt_col, work_wt_col, Pop_Path_TxR, dt);
 
 ResOut = struct();
-ResOut.sj_LogHaz_Mult_JRT  = (1.0 - B_Surv.sj_JRT) ./ max(1e-6, 1.0 - sj_base_col);
+T_res        = size(S_Surv_Eff, 4);
+lh_res_jrt   = reshape(reshape(permute(S_Surv_Eff, [1, 2, 4, 3]), [J * R * T_res, K]) * SDGCat.Elast_Surv_LogHaz, [J, R, T_res]);
+haz_mult_res = (1.0 - B_Surv.sj_JRT) ./ max(1e-6, 1.0 - sj_base_col);
+haz_mult_res(abs(lh_res_jrt) < 1e-15) = 1.0;
+ResOut.sj_LogHaz_Mult_JRT  = haz_mult_res;
 ResOut.sj_JRT              = B_Surv.sj_JRT;
 ResOut.LifeExp20_Delta_RT  = B_Surv.LifeExp20_Delta_RT;
 ResOut.DeltaHC_Mult_RT     = B_HCD.DeltaHC_Mult_RT;

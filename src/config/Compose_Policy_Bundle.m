@@ -1049,8 +1049,12 @@ if attach_sdg || enable_sdg_fb
             j_act     = 1:(P.J - 1);
             res_haz_j = ResVFI.sj_LogHaz_Mult_JRT(j_act, :, 1) * w_hh_col;
             sj_sub    = double(P.sj(j_act));
-            mort_cur  = max(1e-4, 1.0 - sj_sub(:));
-            mort_upd  = min(0.950, max(0.001, mort_cur .* res_haz_j));
+            mort_raw  = max(0.0, 1.0 - sj_sub(:));
+            lo_cur    = min(0.001, mort_raw);
+            hi_cur    = max(0.950, mort_raw);
+            mort_upd  = min(hi_cur, max(lo_cur, max(1e-4, mort_raw) .* res_haz_j));
+            no_shft   = (abs(res_haz_j - 1.0) < 1e-15);
+            mort_upd(no_shft) = mort_raw(no_shft);
             P.sj(j_act) = reshape(1.0 - mort_upd, size(sj_sub));
 
             P.sj_reg_mat            = SDG_Led.Full_BODE3.sj_JRT(:, :, 1);
