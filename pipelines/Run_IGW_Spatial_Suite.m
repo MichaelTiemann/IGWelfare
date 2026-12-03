@@ -56,6 +56,8 @@ end
 if isfield(SuiteOpts, 'Enable_Duopoly_Kai') && ~isempty(SuiteOpts.Enable_Duopoly_Kai)
     Params.Enable_Duopoly_Kai = SuiteOpts.Enable_Duopoly_Kai;
 end
+Enable_SDG_Feedback    = logical(get_suite_opt(SuiteOpts, 'Enable_SDG_Feedback',    get_suite_opt(Params, 'Enable_SDG_Feedback', false)));
+SDG_Include_Congestion = logical(get_suite_opt(SuiteOpts, 'SDG_Include_Congestion', get_suite_opt(Params, 'SDG_Include_Congestion', true)));
 
 Use_Saved_Cache       = logical(get_suite_opt(SuiteOpts, 'Use_Saved_Cache',       true));
 Force_Recompute_All   = logical(get_suite_opt(SuiteOpts, 'Force_Recompute_All',   false));
@@ -73,6 +75,15 @@ Active_Phases    = get_suite_opt(SuiteOpts, 'Active_Phases', {'SS0', 'SS1', 'SS2
 Enable_SS2_Phase = logical(get_suite_opt(SuiteOpts, 'Enable_SS2_Phase', true));
 
 Params = Configure_Model_Params(Params, Params.dt);
+sdg_cache_tag = '';
+if Enable_SDG_Feedback
+    SDGCat_Active                 = Load_SDG_Capability_Catalog(Params.Profile_ID);
+    Params.Enable_SDG_Feedback    = true;
+    Params.SDG_Include_Congestion = SDG_Include_Congestion;
+    Params.SDG_Catalog_Digest     = SDGCat_Active.Digest;
+    Params.SDG_VFI_Schema         = 'v2_fixed_sj_annuity';
+    sdg_cache_tag                 = '_SDG';
+end
 
 %% COMPUTE BACKEND & WORKER POOL PROVISIONING (SINGLE-SOURCE CONTRACT)
 req_w = [];
@@ -167,6 +178,12 @@ end
 
 % Ensure Regional Extended Whanau Network K_whanau(k) and Section 7 structs are synchronized with Single Source of Truth:
 Params = Configure_Model_Params(Params, Params.dt);
+if Enable_SDG_Feedback
+    Params.Enable_SDG_Feedback    = true;
+    Params.SDG_Include_Congestion = SDG_Include_Congestion;
+    Params.SDG_Catalog_Digest     = SDGCat_Active.Digest;
+    Params.SDG_VFI_Schema         = 'v2_fixed_sj_annuity';
+end
 super_age_eff   = 20 + (Params.Jr - 1) * Params.dt;
 elder_time_mult = exp(-Params.eta_elder_whanau * max(0, super_age_eff - Params.Super_Age_Base));
 for r_idx = 1:length(Regions)
@@ -195,8 +212,10 @@ fprintf('    Step 1 completed in %.2f seconds.\n\n', toc(step1_timer));
 if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp
     fprintf('>>> [STEP 2/7] Running Run_LeeSeshadri_Counterfactuals.m across %d Regions...\n', N_reg);
     step2_timer = tic;
-    Cache_Step2 = fullfile(CacheDir, sprintf('Cache_Step2_LeeSeshadri_dt%d.mat', Params.dt));
-    if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step2, 'file') && Validate_CacheConfig(Cache_Step2, Cache_CfgHash)
+    Cache_Step2   = fullfile(CacheDir, sprintf('Cache_Step2_LeeSeshadri_dt%d%s.mat', Params.dt, sdg_cache_tag));
+    hash_step2_in = Cache_CfgHash;
+    if Enable_SDG_Feedback, hash_step2_in = Cache_ReformCfgHash; end
+    if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step2, 'file') && Validate_CacheConfig(Cache_Step2, hash_step2_in)
         fprintf('    [CACHE HIT] Loading Step 2 Counterfactual Results from %s...\n', Cache_Step2);
         load(Cache_Step2);
         [T_IGE, T_VarExpl, T_Out] = IGW_Restore_Tables(T_IGE, T_VarExpl, T_Out);
@@ -204,8 +223,10 @@ if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp
         run(which('Run_LeeSeshadri_Counterfactuals.m'));
         old_warn = warning('query', 'all');
         warning('off', 'all');
+        ss0_h2_keep = Cache_CfgHash; Cache_CfgHash = hash_step2_in;
         IGW_Save_Cache(Cache_Step2, 'T_IGE', 'T_VarExpl', 'T_Out', 'IGE_SR', 'IGE_LR', ...
             'VarExpl_h1', 'VarExpl_LFE', 'VarLogE', 'Ebar_SR', 'Ebar_LR', 'CE_LR', 'PolicyNames', 'Cache_CfgHash');
+        Cache_CfgHash = ss0_h2_keep;
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 2 checkpoint to %s\n', Cache_Step2);
     end
@@ -216,8 +237,10 @@ end
 if Use_ExpAsset_Pipeline && Run_Fertility_Module && exist('FertilityBargaining_Module.m', 'file')
     fprintf('>>> [STEP 3/7] Running FertilityBargaining_Module.m across 4 Regions...\n');
     step3_timer = tic;
-    Cache_Step3 = fullfile(CacheDir, sprintf('Cache_Step3_Fertility_dt%d.mat', Params.dt));
-    if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step3, 'file') && Validate_CacheConfig(Cache_Step3, Cache_CfgHash) ...
+    Cache_Step3   = fullfile(CacheDir, sprintf('Cache_Step3_Fertility_dt%d%s.mat', Params.dt, sdg_cache_tag));
+    hash_step3_in = Cache_CfgHash;
+    if Enable_SDG_Feedback, hash_step3_in = Cache_ReformCfgHash; end
+    if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step3, 'file') && Validate_CacheConfig(Cache_Step3, hash_step3_in) ...
             && ~isempty(whos('-file', Cache_Step3, 'FertOut'))
         fprintf('    [CACHE HIT] Loading Step 3 Fertility Results from %s...\n', Cache_Step3);
         load(Cache_Step3);
@@ -237,8 +260,10 @@ if Use_ExpAsset_Pipeline && Run_Fertility_Module && exist('FertilityBargaining_M
         Defer_Fertility_Plot = false;
         old_warn = warning('query', 'all');
         warning('off', 'all');
+        ss0_h3_keep = Cache_CfgHash; Cache_CfgHash = hash_step3_in;
         IGW_Save_Cache(Cache_Step3, 'FertOut', 'T_Fert1', 'T_Fert2', 'T_UCurve', 'TFR_mat', 'DiffFert_mat', ...
             'Struggling_mat', 'DepRatio_vec', 'ReqTax_vec', 'Cache_CfgHash');
+        Cache_CfgHash = ss0_h3_keep;
         warning(old_warn);
         fprintf('    [CACHE SAVED] Saved Step 3 checkpoint to %s\n', Cache_Step3);
     end
@@ -276,7 +301,7 @@ end
 if true
     fprintf('>>> [STEP 6/7] Running Run_Welfare_Decomposition.m...\n');
     step6_timer = tic;
-    Cache_Step6 = fullfile(CacheDir, sprintf('Cache_Step6_Decomposition5D_%s_dt%d.mat', Params.Rollout_Mode, Params.dt));
+    Cache_Step6 = fullfile(CacheDir, sprintf('Cache_Step6_Decomposition5D_%s_dt%d%s.mat', Params.Rollout_Mode, Params.dt, sdg_cache_tag));
     if Use_Saved_Cache && ~Force_Recompute_All && exist(Cache_Step6, 'file') && Validate_CacheConfig(Cache_Step6, Cache_ReformCfgHash)
         fprintf('    [CACHE HIT] Loading Step 6 Welfare Decomposition from %s...\n', Cache_Step6);
         load(Cache_Step6);
@@ -391,6 +416,17 @@ if Export_Tables_Figures
     if exist('T1', 'var')
         writetable(T1, fullfile(OutputDir, 'Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv'), 'WriteRowNames', true);
     end
+    if exist('TransOut', 'var') && isstruct(TransOut) && isfield(TransOut, 'T_SDG_Path') && istable(TransOut.T_SDG_Path)
+        writetable(TransOut.T_SDG_Path, fullfile(OutputDir, sprintf('Table_SDG_Transition_BODE3_%s.csv', Params.Profile_ID)));
+    end
+    if Enable_SDG_Feedback
+        SDG_Rep_Suite = Build_SDG_Dual_Ledger_Report(Params);
+        writetable(SDG_Rep_Suite.T_Treasury_Mirage_Bridge,    fullfile(OutputDir, sprintf('Table_SDG_Treasury_Mirage_Bridge_%s.csv', Params.Profile_ID)));
+        writetable(SDG_Rep_Suite.T_LSE_DrezeStern_BlindSpots, fullfile(OutputDir, sprintf('Table_SDG_DrezeStern_BlindSpots_%s.csv', Params.Profile_ID)));
+        writetable(SDG_Rep_Suite.T_LSE_Policy_Shadow_Pullback,fullfile(OutputDir, sprintf('Table_SDG_Policy_Shadow_Pullback_%s.csv', Params.Profile_ID)));
+        writetable(SDG_Rep_Suite.T_Topkis_Supermodular_Pairs, fullfile(OutputDir, sprintf('Table_SDG_Topkis_Supermodular_Pairs_%s.csv', Params.Profile_ID)));
+        writetable(SDG_Rep_Suite.T_Topkis_Congestion_Pairs,   fullfile(OutputDir, sprintf('Table_SDG_Topkis_Congestion_Pairs_%s.csv', Params.Profile_ID)));
+    end
     if exist('T2', 'var')
         writetable(T2, fullfile(OutputDir, 'Table2_4Region_LabroussePerdereau_SpatialQuintiles.csv'), 'WriteRowNames', true);
     end
@@ -483,7 +519,7 @@ end
 %% ---- INTERNAL REENTRANCY & ATOMIC CHECKPOINT HELPERS ----
 function Opts = resolve_legacy_caller_opts()
 Opts = struct();
-legacy_keys = {'Force_Recompute_All', 'Use_Saved_Cache', 'Profile_Name', 'Params'};
+legacy_keys = {'Force_Recompute_All', 'Use_Saved_Cache', 'Profile_Name', 'Params', 'Enable_SDG_Feedback', 'SDG_Include_Congestion'};
 for k = 1:numel(legacy_keys)
     lk = legacy_keys{k};
     if evalin('caller', sprintf('exist(''%s'', ''var'')', lk))

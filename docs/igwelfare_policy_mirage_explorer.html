@@ -307,7 +307,7 @@
 <header>
   <div class="hdr-top">
     <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>
-    <p>Interactive Atomic Policy Algebra (<code>C01</code>–<code>C11</code> Announced Manifesto, <code>C21</code>–<code>C31</code> Unannounced/Urgency Shocks, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) across 4 Portfolio Lanes, 7 Accounting Lenses, and live <code>LTFM</code> Skilled Net Migration.</p>
+    <p>Interactive Atomic Policy Algebra (<code>C01</code>–<code>C11</code> Announced Manifesto, <code>C21</code>–<code>C31</code> Unannounced/Urgency Shocks, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) across 4 Portfolio Lanes, 8 Accounting Lenses (incl. UN SDG &amp; BODE³ Lifetable), and live <code>LTFM</code> Skilled Net Migration.</p>
   </div>
   <div class="nav-tabs">
     <button type="button" class="nav-tab active" data-tab="workbenchPane">1. Interactive Policy &amp; Wedge Explorer</button>
@@ -368,6 +368,14 @@
           </div>
           <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
         </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:700; color:#334155;">SDG / BODE³ Feedback:</span>
+            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor (Off)</button>
+            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>
+          </div>
+          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>
+        </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;">
           Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
         </div>
@@ -376,7 +384,7 @@
       <!-- Card 2: Public-Finance & Actuarial Accounting Lens Switcher (7 Frameworks) -->
       <div class="card">
         <h2>
-          <span>2. Accounting Lens (7 Frameworks) &amp; Profile</span>
+          <span>2. Accounting Lens (8 Frameworks) &amp; Profile</span>
           <span class="badge badge-neg" id="lensTagBadge">Lens 4: 2.5% GE</span>
         </h2>
         <div style="margin-bottom:6px;">
@@ -388,6 +396,7 @@
             <option value="lens5">Lens 5: 2.0%/1.5% Official NZ Treasury SRTP — Full GE</option>
             <option value="lens6">Lens 6: ACC Actuarial Crown Fiscal (2.0% Real, 30% Attribution Haircut)</option>
             <option value="lens7">Lens 7: ACC Economy-Wide GDP Prize (WideGDP, 2.0% Real, 30% Haircut)</option>
+            <option value="lens8">Lens 8: UN SDG &amp; BODE³ Lifetable (K=16 Cohort Health/ACC + Topkis)</option>
           </select>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
@@ -397,7 +406,7 @@
             <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">NZ: MetroSqueeze</button>
             <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>
           </div>
-          <div id="horizonCtrlWrap" style="display:flex; gap:4px; align-items:center;" title="Evaluation horizon for Lenses 2–7 and Views A–E">
+          <div id="horizonCtrlWrap" style="display:flex; gap:4px; align-items:center;" title="Evaluation horizon for Lenses 2–8 and Views A–E">
             <span id="horizonCtrlLbl" style="font-size:11px; font-weight:700; color:#334155;">PV Horizon:</span>
             <button type="button" class="audit-yr-btn" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>
             <button type="button" class="audit-yr-btn" data-idx="15" style="padding:2px 6px; font-size:11px;">Yr 15 (2038)</button>
@@ -420,7 +429,7 @@
           <button type="button" class="view-btn active" data-view="multipliers">View A: Groupings &amp; Multipliers</button>
           <button type="button" class="view-btn" data-view="wedges">View B: Additionality &amp; Shapley</button>
           <button type="button" class="view-btn" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
-          <button type="button" class="view-btn" data-view="lenses">View D: 7-Lens Translator</button>
+          <button type="button" class="view-btn" data-view="lenses">View D: 8-Lens Translator</button>
           <button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>
         </div>
         <div class="btn-row" style="margin-top:9px;">
@@ -460,6 +469,20 @@
         <div class="kpi-title">Net Migration vs. LTFM Baseline</div>
         <div class="kpi-main" id="kpiMigMain">-120.8% vs LTFM</div>
         <div class="kpi-sub" id="kpiMigSub">Skilled Flow: -36.8k/yr (Base 30.5k/yr)</div>
+      </div>
+    </div>
+
+    <!-- WAVE H7: UN SDG & BODE3 LIFETABLE + DREZE-STERN BLIND-SPOT TELEMETRY STRIP -->
+    <div id="sdgTelemetryStrip" style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #0f705c; border-radius:9px; padding:8px 13px; margin:-4px 0 14px 0; font-size:11.6px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;">
+        <span class="badge badge-pos" style="font-size:10.6px;">Lens 8: UN SDG &amp; BODE³ (K=16)</span>
+        <span id="sdgKpiPvTxt"><strong>Health/ACC PV (2.5%):</strong> —</span>
+        <span id="sdgKpiSplitTxt" style="color:var(--muted);">Prevalent vs. Last-Yr: —</span>
+        <span id="sdgKpiTopkisTxt"><strong>Topkis Multimorbidity:</strong> —</span>
+        <span id="sdgKpiLeTxt"><strong>Adult \(\Delta e_{20}\):</strong> —</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="sdgBlindSpotTxt">
+        <span><strong>Drèze–Stern Blind Spots:</strong> —</span>
       </div>
     </div>
 
@@ -820,7 +843,7 @@
 const IGW_ENGINE = (function() {
   "use strict";
 
-  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
+  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": 1.12, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "jur": "FI", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
   const POP_W = [0.160, 0.240, 0.259, 0.341]; // Default 4-region weights
   const DT = 3.0, SCALE_DT = 0.6, JR = 16, J_MAX = 24;
   const YEARS = [];
@@ -1499,6 +1522,329 @@ const IGW_ENGINE = (function() {
     };
   }
 
+  // WAVE_H7_SDG_ENGINE_START
+  let sdgFeedbackEnabled = false;
+  function setSdgFeedback(flag) { sdgFeedbackEnabled = !!flag; }
+  function getSdgFeedback() { return sdgFeedbackEnabled; }
+  const SDG_CATALOG = {"K":16,"M":32,"sdgIds":["S01_CleanAir_SmokeFree","S02_SafeWater_NitrateWASH","S03_Perinatal_EarlyChild","S04_Metabolic_Nutrition_Oral","S05_Mental_Substance_Guard","S06_SafeWork_ActiveMobility","S07_Acute_Oncology_Capacity","S08_Immunisation_Biosec_Meds","S09_Material_Adequacy_Floor","S10_Lifelong_Skill_Mastery","S11_Whanau_Care_GenderEq","S12_Housing_Tenure_Urban","S13_Clean_Exergy_Grid","S14_DeepTech_Productive_Firms","S15_Biosphere_Land_Sinks","S16_Civic_Trust_FiscalCompact"],"sdgCodes":["S01","S02","S03","S04","S05","S06","S07","S08","S09","S10","S11","S12","S13","S14","S15","S16"],"blocks":["Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block1_Health_BODE3","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG","Block2_Macro_LSF_SDG"],"unTargets":["3.9.1|3.a","3.9.2|6.1|6.3","3.1|3.2|3.7","2.2|3.4.1|3.8.2","3.4.2|3.5","3.6|8.8|11.2","3.8.1|3.c","3.3|3.b|3.d","1.2|10.1","4.2|4.3|4.c","5.4|5.5|8.5","11.1|11.3","7.1|7.2|13.2","8.2|9.5","13.1|15.1|15.5","16.6|17.1|17.13"],"codeNums":[1,2,3,4,5,6,7,8,9,10,11,21,22,23,24,25,26,27,28,29,30,31,41,51,71,72,73,74,75,76,77,78],"GammaS":[[-0.32,0.0,0.0,0.0,0.0,0.0,0.065,0.045,0.0,0.0,0.0,0.0,0.085,0.0,0.0,0.0],[0.0,-0.32,0.0,0.0,0.0,0.0,0.05,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.0],[0.0,0.0,-0.56,0.075,0.08,0.0,0.0,0.065,0.0,0.095,0.08,0.09,0.0,0.0,0.0,0.0],[0.0,0.0,0.075,-0.58,0.06,0.055,0.06,0.0,0.075,0.0,0.0,0.07,0.055,0.05,0.0,0.0],[0.0,0.0,0.08,0.06,-0.62,0.05,0.055,0.0,0.065,0.075,0.065,0.0,0.0,0.0,0.0,0.09],[0.0,0.0,0.0,0.055,0.05,-0.32,0.0,0.0,0.0,0.0,0.0,0.0,0.045,0.05,0.0,0.0],[0.065,0.05,0.0,0.06,0.055,0.0,-0.56,0.07,0.0,0.0,0.075,0.0,0.0,0.045,0.0,0.06],[0.045,0.04,0.065,0.0,0.0,0.0,0.07,-0.4,0.0,0.0,0.0,0.0,0.0,0.055,0.0,0.05],[0.0,0.0,0.0,0.075,0.065,0.0,0.0,0.0,-0.32,0.0,0.0,0.055,0.0,0.0,0.0,0.0],[0.0,0.0,0.095,0.0,0.075,0.0,0.0,0.0,0.0,-0.4,0.06,0.0,0.0,0.085,0.0,0.0],[0.0,0.0,0.08,0.0,0.065,0.0,0.075,0.0,0.0,0.06,-0.36,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.09,0.07,0.0,0.0,0.0,0.0,0.055,0.0,0.0,-0.36,0.0,0.0,0.0,0.065],[0.085,0.0,0.0,0.055,0.0,0.045,0.0,0.0,0.0,0.0,0.0,0.0,-0.39,0.07,0.055,0.0],[0.0,0.0,0.0,0.05,0.0,0.05,0.045,0.055,0.0,0.085,0.0,0.0,0.07,-0.5,0.0,0.065],[0.0,0.09,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.055,0.0,-0.32,0.0],[0.0,0.0,0.0,0.0,0.09,0.0,0.06,0.05,0.0,0.0,0.0,0.065,0.0,0.065,0.0,-0.41]],"GammaOff":[[0.0,0.0,0.0,0.0,0.0,0.0,0.065,0.045,0.0,0.0,0.0,0.0,0.085,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.09,0.0],[0.0,0.0,0.0,0.075,0.08,0.0,0.0,0.065,0.0,0.095,0.08,0.09,0.0,0.0,0.0,0.0],[0.0,0.0,0.075,0.0,0.06,0.055,0.06,0.0,0.075,0.0,0.0,0.07,0.055,0.05,0.0,0.0],[0.0,0.0,0.08,0.06,0.0,0.05,0.055,0.0,0.065,0.075,0.065,0.0,0.0,0.0,0.0,0.09],[0.0,0.0,0.0,0.055,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.045,0.05,0.0,0.0],[0.065,0.05,0.0,0.06,0.055,0.0,0.0,0.07,0.0,0.0,0.075,0.0,0.0,0.045,0.0,0.06],[0.045,0.04,0.065,0.0,0.0,0.0,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.055,0.0,0.05],[0.0,0.0,0.0,0.075,0.065,0.0,0.0,0.0,0.0,0.0,0.0,0.055,0.0,0.0,0.0,0.0],[0.0,0.0,0.095,0.0,0.075,0.0,0.0,0.0,0.0,0.0,0.06,0.0,0.0,0.085,0.0,0.0],[0.0,0.0,0.08,0.0,0.065,0.0,0.075,0.0,0.0,0.06,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.09,0.07,0.0,0.0,0.0,0.0,0.055,0.0,0.0,0.0,0.0,0.0,0.0,0.065],[0.085,0.0,0.0,0.055,0.0,0.045,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.055,0.0],[0.0,0.0,0.0,0.05,0.0,0.05,0.045,0.055,0.0,0.085,0.0,0.0,0.07,0.0,0.0,0.065],[0.0,0.09,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.055,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.09,0.0,0.06,0.05,0.0,0.0,0.0,0.065,0.0,0.065,0.0,0.0]],"NZ":{"shortLabels":["Clean Air & Smokefree Endgame","Safe Drinking Water & Low Nitrate","First 1000-2000d & Rheumatic Shield","Metabolic / Local Kai & Dental UHC","Mental Health & Alcohol-Drug Guard","Safe Work / ACC & Active Transport","Hospital / Oncology & Clinical Supply","Immunisation / Pharmac & Indoor Air","Household Material Adequacy Floor","School / Adolescent & Tertiary Mastery","Whanau Unpaid Care & Pay Equity","Warm Dry Housing & LVR Tenure Access","Distributed Clean Exergy & Ostrom Grid","Deep-Tech R&D & Productive z_h Builders","Native Biodiversity Sinks & Land Use","Civic Commons / Trust & Debt Compact"],"halfLife":[20.0,18.0,35.0,8.0,9.0,4.5,5.0,4.0,3.5,15.0,10.0,12.0,14.0,12.0,22.0,10.0],"ageOnset":[42.0,38.0,20.0,26.0,20.0,20.0,45.0,20.0,20.0,20.0,23.0,20.0,20.0,23.0,20.0,20.0],"agePeak":[72.0,68.0,40.0,64.0,48.0,56.0,78.0,70.0,45.0,50.0,68.0,55.0,65.0,58.0,75.0,70.0],"regWeights":[[1.32,1.24,0.92,0.82],[1.55,1.3,0.85,0.72],[1.22,1.16,0.94,0.9],[1.2,1.15,0.95,0.92],[1.12,1.14,1.06,0.88],[1.38,1.18,0.92,0.84],[1.35,1.28,1.02,0.76],[1.18,1.12,0.96,0.92],[1.15,1.12,0.96,0.94],[1.08,1.06,1.0,0.96],[1.14,1.1,0.98,0.94],[0.72,0.84,1.08,1.22],[1.24,1.14,0.94,0.88],[0.85,0.92,1.12,1.08],[1.58,1.22,0.84,0.72],[0.92,0.96,1.18,0.98]],"elastSurv":[0.095,0.055,0.048,0.078,0.052,0.044,0.088,0.042,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"elastHC":[0.022,0.016,0.028,0.042,0.055,0.036,0.025,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"elastOOP":[0.001,0.0007,0.0012,0.0028,0.0018,0.0014,0.0022,0.0015,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fiscalPrev":[0.62,0.38,0.54,0.88,0.95,0.58,0.76,0.44,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fiscalLastYr":[0.48,0.29,0.22,0.42,0.26,0.19,0.64,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"baselineShadowVal":[1.05,0.98,1.18,1.12,1.2,1.0,1.14,1.06,1.02,1.15,1.1,1.14,1.04,1.08,1.02,1.12],"P":[[0.0,0.0,0.0,0.0,0.42,0.0,0.0,0.0,0.0,0.0,0.18,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.28,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.44,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,0.14,0.0,0.0],[0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.0,0.0,0.0,0.0,0.0,0.22,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.16],[0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.16,0.0,0.0,0.0,0.0,0.0,0.0,0.14,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.14,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.22,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.16,0.0,0.1,-0.1,0.0,0.0,0.0,0.0,0.0,0.2,0.28,0.0,0.0,0.2],[0.0,0.0,0.0,0.28,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.14,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32],[0.34,0.0,0.0,0.0,0.0,0.0,-0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.24,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.24,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.18,0.0,0.0,0.0,0.28,0.3,0.16,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.38,0.0,0.0,0.12,0.0,0.0,0.08,0.0,0.0],[0.0,0.22,0.0,0.0,0.0,-0.12,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,-0.22,0.22,0.0,0.0,0.0,0.24,0.0,0.0,0.0,0.34,0.0]],"tikhKappa":0.227725,"PiTikhBlind":[[0.516012,-0.002882,-0.000362,0.001729,-0.061755,-0.03819,-0.002253,-0.000948,0.007203,0.011089,0.002679,-0.000894,-0.080121,-0.012554,-0.041912,0.020113],[-0.002882,0.646034,-0.000164,-0.000225,0.011502,0.004938,-0.021593,-0.012486,-0.002421,-0.001239,0.002339,0.006542,0.007543,0.000885,0.001892,-0.054012],[-0.000362,-0.000164,0.463693,-0.054551,-0.000899,0.004987,0.005142,-0.000912,0.011107,0.002519,-0.040651,0.001133,-0.000814,0.003957,0.00145,-0.000356],[0.001729,-0.000225,-0.054551,0.608249,-0.00115,0.011994,-0.001875,0.00967,-0.069476,-0.000516,0.012692,-0.018104,0.006346,-0.04965,-0.014144,0.000355],[-0.061755,0.011502,-0.000899,-0.00115,0.668184,-0.053505,0.009991,0.012825,-0.001251,-0.121983,0.012751,0.009516,0.019919,0.005133,0.007394,-0.082194],[-0.03819,0.004938,0.004987,0.011994,-0.053505,0.75073,0.011355,0.018615,-0.042733,0.014058,-0.077032,0.007427,0.012815,-0.062577,0.007433,-0.039847],[-0.002253,-0.021593,0.005142,-0.001875,0.009991,0.011355,0.549941,-0.017612,0.007098,-0.022934,-0.06345,0.002241,0.003116,0.000923,0.001166,-0.025105],[-0.000948,-0.012486,-0.000912,0.00967,0.012825,0.018615,-0.017612,0.867274,-0.004351,-0.00156,0.000767,0.006353,0.00797,-0.083332,0.007705,-0.066484],[0.007203,-0.002421,0.011107,-0.069476,-0.001251,-0.042733,0.007098,-0.004351,0.496185,0.003957,-0.063605,-0.05153,-0.034849,0.007839,0.012365,0.014712],[0.011089,-0.001239,0.002519,-0.000516,-0.121983,0.014058,-0.022934,-0.00156,0.003957,0.490483,-0.031533,-0.002197,-0.003948,-0.001307,-0.001223,0.015734],[0.002679,0.002339,-0.040651,0.012692,0.012751,-0.077032,-0.06345,0.000767,-0.063605,-0.031533,0.503974,0.005878,0.003251,0.00529,-0.002614,0.004143],[-0.000894,0.006542,0.001133,-0.018104,0.009516,0.007427,0.002241,0.006353,-0.05153,-0.002197,0.005878,0.387232,0.015764,0.007346,-0.035661,-0.045499],[-0.080121,0.007543,-0.000814,0.006346,0.019919,0.012815,0.003116,0.00797,-0.034849,-0.003948,0.003251,0.015764,0.491515,0.005302,-0.10289,-0.052744],[-0.012554,0.000885,0.003957,-0.04965,0.005133,-0.062577,0.000923,-0.083332,0.007839,-0.001307,0.00529,0.007346,0.005302,0.420494,-0.027068,0.008729],[-0.041912,0.001892,0.00145,-0.014144,0.007394,0.007433,0.001166,0.007705,0.012365,-0.001223,-0.002614,-0.035661,-0.10289,-0.027068,0.614796,-0.014373],[0.020113,-0.054012,-0.000356,0.000355,-0.082194,-0.039847,-0.025105,-0.066484,0.014712,0.015734,0.004143,-0.045499,-0.052744,0.008729,-0.014373,0.380253]],"tauOnset":[5.5,4.5,10.5,6.5,8.0,3.5,6.0,4.5,9.0,7.0,5.0,5.5,9.5,5.5,6.5,9.5,8.5,9.0,11.5,8.5,6.5,3.0,11.0,6.0,11.0,9.5,8.0,10.0,6.0,9.5,12.0,13.5]},"FI":{"shortLabels":["Clean Air & Savuton Suomi 2030","Baltic-Lake Runoff & Municipal Water","Neuvola Perinatal & Early Child Health","Cardiometabolic / Kouluruoka & Dental","Youth-Adult Mental & Alko Guard","Nollavisio Mobility & Tyoterveyshuolto","Sote Acute / Oncology & Nurse Supply","THL Vaccines / Kela Meds & Biosecurity","Disposable Income & Basic Adequacy","Peruskoulu & Adult Upskilling Mastery","Isovanhemmat Care & Sote Pay Parity","Varke-ARA Housing First & ASP Access","Clean Kaukolampo CHP & Municipal Grid","4% GDP R&D Act & Tekes Scaleups","Continuous-Cover LULUCF & Peat Sinks","Multiliteracy / Civic Trust & EDP Sink"],"halfLife":[20.0,18.0,35.0,8.0,9.0,4.5,5.0,4.0,3.5,15.0,10.0,12.0,14.0,12.0,22.0,10.0],"ageOnset":[42.0,38.0,20.0,26.0,20.0,20.0,45.0,20.0,20.0,20.0,23.0,20.0,20.0,23.0,20.0,20.0],"agePeak":[72.0,68.0,40.0,64.0,48.0,56.0,78.0,70.0,45.0,50.0,68.0,55.0,65.0,58.0,75.0,70.0],"regWeights":[[1.26,1.18,0.94,0.86],[1.42,1.22,0.9,0.78],[1.14,1.1,0.98,0.92],[1.22,1.16,0.94,0.88],[1.18,1.15,1.02,0.88],[1.3,1.16,0.94,0.86],[1.38,1.26,0.98,0.76],[1.12,1.08,0.98,0.94],[1.16,1.12,0.96,0.92],[1.06,1.04,1.0,0.96],[1.12,1.08,0.98,0.94],[0.74,0.86,1.06,1.24],[1.22,1.14,0.96,0.88],[0.84,0.92,1.14,1.1],[1.54,1.24,0.86,0.72],[0.94,0.96,1.14,1.0]],"elastSurv":[0.095,0.055,0.048,0.078,0.052,0.044,0.088,0.042,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"elastHC":[0.022,0.016,0.028,0.042,0.055,0.036,0.025,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"elastOOP":[0.001,0.0007,0.0012,0.0028,0.0018,0.0014,0.0022,0.0015,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fiscalPrev":[0.44,0.24,0.36,0.62,0.74,0.4,0.55,0.32,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"fiscalLastYr":[0.35,0.18,0.15,0.3,0.2,0.14,0.46,0.18,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"baselineShadowVal":[1.05,0.98,1.18,1.12,1.2,1.0,1.14,1.06,1.02,1.15,1.1,1.14,1.04,1.08,1.02,1.12],"P":[[0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.18,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.44,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,0.14,0.0,0.0],[0.0,0.0,0.0,0.0,0.28,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.0,0.0,0.0,0.0,0.0,0.22,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.16],[0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.14,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.16,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.18,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.2,0.0,0.1,-0.1,0.0,0.0,0.0,0.0,0.0,0.2,0.28,0.0,0.0,0.2],[0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.26,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.18,0.0,0.0,0.0,0.0,0.0,0.12,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32],[0.32,0.0,0.0,0.0,0.0,0.0,-0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.14,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.24,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.0,0.0,0.24,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.14,0.18,0.0,0.0,0.0,0.28,0.32,0.16,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.32,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.0,0.0,0.12,0.0,0.0,0.08,0.0,0.0],[0.0,0.22,0.0,0.0,0.0,-0.1,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,-0.18,0.22,0.0,0.0,0.0,0.24,0.0,0.0,0.0,0.34,0.0]],"tikhKappa":0.231081,"PiTikhBlind":[[0.703283,-0.004616,-0.000499,0.002241,-0.121656,-0.048412,-0.003505,-0.002549,0.00975,0.021311,0.002934,-0.00185,-0.10581,-0.016478,-0.058437,0.032379],[-0.004616,0.698706,-0.000276,-0.000263,0.010431,0.005269,-0.021959,-0.012618,-0.002247,-0.00096,0.002848,0.006719,0.007834,0.00093,0.002002,-0.056182],[-0.000499,-0.000276,0.459039,-0.051885,-0.000914,0.006963,0.007885,-0.000861,0.012543,0.003101,-0.053602,0.000768,-0.000874,0.00343,0.001436,-0.000625],[0.002241,-0.000263,-0.051885,0.590047,-0.001175,0.011042,-0.002281,0.008994,-0.068879,-0.000536,0.013746,-0.017309,0.006246,-0.046054,-0.013442,0.000799],[-0.121656,0.010431,-0.000914,-0.001175,0.575673,-0.039512,0.008251,0.012224,-0.001594,-0.101906,0.009665,0.008278,0.026928,0.005542,0.012075,-0.074514],[-0.048412,0.005269,0.006963,0.011042,-0.039512,0.75252,0.01287,0.019124,-0.043022,0.010976,-0.075359,0.008665,0.014486,-0.059774,0.00793,-0.043005],[-0.003505,-0.021959,0.007885,-0.002281,0.008251,0.01287,0.520429,-0.015552,0.008551,-0.02168,-0.073293,0.001816,0.002974,0.000703,0.001277,-0.024345],[-0.002549,-0.012618,-0.000861,0.008994,0.012224,0.019124,-0.015552,0.853017,-0.004125,-0.001457,0.000876,0.007274,0.00883,-0.08188,0.007574,-0.073308],[0.00975,-0.002247,0.012543,-0.068879,-0.001594,-0.043022,0.008551,-0.004125,0.504311,0.003796,-0.063423,-0.061102,-0.036645,0.007329,0.013261,0.012893],[0.021311,-0.00096,0.003101,-0.000536,-0.101906,0.010976,-0.02168,-0.001457,0.003796,0.478936,-0.029122,-0.001957,-0.005062,-0.001304,-0.002008,0.013892],[0.002934,0.002848,-0.053602,0.013746,0.009665,-0.075359,-0.073293,0.000876,-0.063423,-0.029122,0.499688,0.006782,0.00324,0.004838,-0.002736,0.005309],[-0.00185,0.006719,0.000768,-0.017309,0.008278,0.008665,0.001816,0.007274,-0.061102,-0.001957,0.006782,0.38921,0.016458,0.006104,-0.034281,-0.046714],[-0.10581,0.007834,-0.000874,0.006246,0.026928,0.014486,0.002974,0.00883,-0.036645,-0.005062,0.00324,0.016458,0.48802,0.00551,-0.099533,-0.05482],[-0.016478,0.00093,0.00343,-0.046054,0.005542,-0.059774,0.000703,-0.08188,0.007329,-0.001304,0.004838,0.006104,0.00551,0.407858,-0.024637,0.009173],[-0.058437,0.002002,0.001436,-0.013442,0.012075,0.00793,0.001277,0.007574,0.013261,-0.002008,-0.002736,-0.034281,-0.099533,-0.024637,0.597003,-0.015198],[0.032379,-0.056182,-0.000625,0.000799,-0.074514,-0.043005,-0.024345,-0.073308,0.012893,0.013892,0.005309,-0.046714,-0.05482,0.009173,-0.015198,0.396046]],"tauOnset":[5.5,4.5,10.5,6.5,8.0,3.5,6.0,4.5,9.0,7.0,5.0,5.5,9.5,5.5,6.5,9.5,8.5,9.0,11.5,8.5,6.5,3.0,11.0,6.0,11.0,9.5,8.0,10.0,6.0,9.5,12.0,13.5]}};
+
+  function solveSymPosDef(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => row.slice().concat([b[i]]));
+    for (let c = 0; c < n; c++) {
+      let piv = c;
+      for (let r = c + 1; r < n; r++) {
+        if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      }
+      if (piv !== c) { const tmp = M[c]; M[c] = M[piv]; M[piv] = tmp; }
+      const div = Math.abs(M[c][c]) > 1e-12 ? M[c][c] : 1e-12;
+      for (let j = c; j <= n; j++) M[c][j] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r !== c) {
+          const fac = M[r][c];
+          if (Math.abs(fac) > 1e-15) {
+            for (let j = c; j <= n; j++) M[r][j] -= fac * M[c][j];
+          }
+        }
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  const SDG_STATIC_OP = (function() {
+    const K = SDG_CATALOG.K;
+    const J_PRE = 20, J_AD = 63, J_TOT = 83;
+    const mExp = [], phiClin = { "NZ": [], "FI": [] };
+    for (let j = 0; j < J_TOT; j++) {
+      const ageHi = 20.0 + (j + 1 - J_PRE);
+      const ageLo = ageHi - 1.0;
+      const fAll = Math.min(1.0, Math.max(0.0, ageHi - Math.max(0.0, ageLo)));
+      const f011 = Math.min(1.0, Math.max(0.0, Math.min(ageHi, 11.0) - Math.max(0.0, ageLo)));
+      const f1570 = Math.min(1.0, Math.max(0.0, Math.min(ageHi, 70.0) - Math.max(15.0, ageLo)));
+      const row = new Array(K).fill(fAll);
+      row[2] = 1.55 * f011;
+      row[5] = 0.35 * fAll + 0.65 * f1570;
+      mExp.push(row);
+    }
+    ["NZ", "FI"].forEach(jur => {
+      const JCat = SDG_CATALOG[jur];
+      for (let ja = 0; ja < J_AD; ja++) {
+        const ageMid = 20.5 + ja;
+        const prow = new Array(K);
+        for (let k = 0; k < K; k++) {
+          const slope = Math.max(3.0, 0.35 * (JCat.agePeak[k] - JCat.ageOnset[k]));
+          prow[k] = 0.20 + 0.80 / (1.0 + Math.exp(-(ageMid - JCat.ageOnset[k]) / slope));
+        }
+        phiClin[jur].push(prow);
+      }
+    });
+    const sj1 = new Array(J_AD).fill(0.0);
+    for (let ja = 0; ja < J_AD - 1; ja++) {
+      const s3 = 0.995 + (0.695 - 0.995) * ((ja / 3.0) / 19.0);
+      sj1[ja] = Math.pow(Math.max(0.05, Math.min(0.9995, s3)), 1.0 / 3.0);
+    }
+    const survCum = new Array(J_AD).fill(1.0);
+    for (let ja = 1; ja < J_AD; ja++) survCum[ja] = survCum[ja - 1] * sj1[ja - 1];
+    const sumSurv = survCum.reduce((a, b) => a + b, 0.0);
+    const ageWt = survCum.map(v => v / sumSurv);
+    const mort0 = sj1.map(s => Math.max(1e-4, 1.0 - s));
+    const rawMortWt = mort0.map((m, ja) => m * ageWt[ja]);
+    const sumMortWt = rawMortWt.reduce((a, b) => a + b, 0.0);
+    const mortWt = rawMortWt.map(v => v / sumMortWt);
+    return { J_PRE, J_AD, J_TOT, mExp, phiClin, sj1, survCum, sumSurv, ageWt, mort0, mortWt };
+  })();
+
+  function evalSdgDualLedger(uVec, pSpec, yHarv, isPilot, ySunset) {
+    const jur = (pSpec && pSpec.jur === "FI") ? "FI" : "NZ";
+    const sdgScale = (pSpec && pSpec.sdgScale) ? pSpec.sdgScale : 1.0;
+    const JCat = SDG_CATALOG[jur];
+    const K = SDG_CATALOG.K, M = SDG_CATALOG.M;
+    const popW = (pSpec && pSpec.popW) ? pSpec.popW : POP_W;
+    const sumPop = popW.reduce((a, b) => a + b, 0.0);
+    const wPop = popW.map(w => w / sumPop);
+
+    const wNormRK = [[], [], [], []];
+    for (let k = 0; k < K; k++) {
+      const rw = JCat.regWeights[k];
+      const meanW = Math.max(1e-8, rw[0]*wPop[0] + rw[1]*wPop[1] + rw[2]*wPop[2] + rw[3]*wPop[3]);
+      for (let r = 0; r < 4; r++) wNormRK[r][k] = rw[r] / meanW;
+    }
+    const alphaK = JCat.halfLife.map(hl => Math.exp(-Math.LN2 / hl));
+    const oneMinusAlpha = alphaK.map(a => 1.0 - a);
+
+    const { J_PRE, J_AD, J_TOT, mExp, sj1, sumSurv, ageWt, mort0, mortWt } = SDG_STATIC_OP;
+    const phiJK = SDG_STATIC_OP.phiClin[jur];
+    const GammaOff = SDG_CATALOG.GammaOff;
+    const GammaS = SDG_CATALOG.GammaS;
+
+    const sdgHealthFlowB = new Array(T_LEN).fill(0.0);
+    const sdgPrevFlowB   = new Array(T_LEN).fill(0.0);
+    const sdgLastFlowB   = new Array(T_LEN).fill(0.0);
+    const sdgTopkisWedgeB= new Array(T_LEN).fill(0.0);
+    const cumSdgHealthPV25B = new Array(T_LEN).fill(0.0);
+    const cumSdgTopkisPV25B = new Array(T_LEN).fill(0.0);
+    const sdgDeltaLE20   = new Array(T_LEN).fill(0.0);
+    const sBarHistory    = new Array(T_LEN);
+
+    let SPrev = Array.from({ length: J_TOT }, () => Array.from({ length: 4 }, () => new Array(K).fill(0.0)));
+
+    for (let t = 0; t < T_LEN; t++) {
+      const y = YEARS[t];
+      const uAtT = new Array(M).fill(0.0);
+      if (y >= 2024) {
+        for (let m = 0; m < M; m++) {
+          const cn = SDG_CATALOG.codeNums[m];
+          const pos = CODE_TO_POS[cn];
+          const ui = (pos === undefined) ? 0.0 : (uVec[pos] || 0.0);
+          if (Math.abs(ui) < 1e-12) continue;
+          if ((cn === 77 || cn === 78) && ui > 0.0) {
+            uAtT[m] = (y >= yHarv) ? ui * Math.min(1.0, (y - yHarv + 1.0) / 2.0) : 0.0;
+          } else {
+            let mult = 1.0;
+            const cMeta = CATALOG[pos];
+            if (isPilot && cn !== 30 && y >= ySunset) {
+              const dec = cMeta ? cMeta.decayRate : 0.14;
+              const rec = Math.exp(-0.75 * dec * (y - ySunset + 0.5));
+              const isShkDir = cMeta ? (ui * cMeta.refDir > 0) : false;
+              const scar = isShkDir ? (0.14 * (1.0 - rec)) : 0.0;
+              mult = rec + scar;
+            }
+            uAtT[m] = ui * mult;
+          }
+        }
+      }
+
+      const xK = new Array(K).fill(0.0);
+      for (let k = 0; k < K; k++) {
+        const pk = JCat.P[k];
+        let acc = 0.0;
+        for (let m = 0; m < M; m++) acc += pk[m] * uAtT[m];
+        xK[k] = acc;
+      }
+
+      const SCurr = Array.from({ length: J_TOT }, () => Array.from({ length: 4 }, () => new Array(K).fill(0.0)));
+      for (let j = 0; j < J_TOT; j++) {
+        const mj = mExp[j];
+        for (let r = 0; r < 4; r++) {
+          const wr = wNormRK[r];
+          const dst = SCurr[j][r];
+          const src = (j > 0) ? SPrev[j - 1][r] : null;
+          for (let k = 0; k < K; k++) {
+            const flow = mj[k] * wr[k] * xK[k] * oneMinusAlpha[k];
+            dst[k] = (src ? src[k] * alphaK[k] : 0.0) + flow;
+          }
+        }
+      }
+      SPrev = SCurr;
+
+      const sNatPrev = new Array(K).fill(0.0);
+      const sNatLast = new Array(K).fill(0.0);
+      const sLinPrev = new Array(K).fill(0.0);
+      const sLinLast = new Array(K).fill(0.0);
+      const sBarK    = new Array(K).fill(0.0);
+      let dLeNat     = 0.0;
+
+      for (let r = 0; r < 4; r++) {
+        const wrPop = wPop[r];
+        let survRun = 1.0, leSumR = 0.0;
+        for (let ja = 0; ja < J_AD; ja++) {
+          const sAd = SCurr[J_PRE + ja][r];
+          const phi = phiJK[ja];
+          const aw  = ageWt[ja] * wrPop;
+          const mw  = mortWt[ja] * wrPop;
+          const sClin = new Array(K);
+          for (let k = 0; k < K; k++) {
+            sClin[k] = sAd[k] * phi[k];
+            sBarK[k] += aw * sAd[k];
+          }
+          let logHaz = 0.0;
+          for (let k = 0; k < K; k++) {
+            let synPos = 0.0, synNeg = 0.0;
+            const gRow = GammaOff[k];
+            if (sClin[k] > 0.0) {
+              for (let l = 0; l < K; l++) if (sClin[l] > 0.0) synPos += gRow[l] * sClin[l];
+            } else if (sClin[k] < 0.0) {
+              for (let l = 0; l < K; l++) if (sClin[l] < 0.0) synNeg += gRow[l] * (-sClin[l]);
+            }
+            const dTop = (sClin[k] > 0.0 ? sClin[k] * synPos : 0.0) - (sClin[k] < 0.0 ? (-sClin[k]) * synNeg : 0.0);
+            const sEff = sClin[k] + dTop;
+            sNatPrev[k] += aw * sEff;
+            sNatLast[k] += mw * sEff;
+            sLinPrev[k] += aw * sClin[k];
+            sLinLast[k] += mw * sClin[k];
+            logHaz += sEff * JCat.elastSurv[k];
+          }
+          leSumR += survRun;
+          if (ja < J_AD - 1) {
+            const mortNew = Math.min(0.950, Math.max(0.001, mort0[ja] * Math.exp(-logHaz)));
+            survRun *= (1.0 - mortNew);
+          }
+        }
+        dLeNat += wrPop * (leSumR - sumSurv);
+      }
+
+      let prevB = 0.0, lastB = 0.0, linB = 0.0;
+      for (let k = 0; k < K; k++) {
+        prevB += JCat.fiscalPrev[k]   * sNatPrev[k];
+        lastB += JCat.fiscalLastYr[k] * sNatLast[k];
+        linB  += JCat.fiscalPrev[k]   * sLinPrev[k] + JCat.fiscalLastYr[k] * sLinLast[k];
+      }
+      prevB *= sdgScale;
+      lastB *= sdgScale;
+      linB  *= sdgScale;
+      const totB = prevB + lastB;
+
+      sdgPrevFlowB[t]    = prevB;
+      sdgLastFlowB[t]    = lastB;
+      sdgHealthFlowB[t]  = totB;
+      sdgTopkisWedgeB[t] = totB - linB;
+      sdgDeltaLE20[t]    = dLeNat * (sdgScale > 1.0 ? 1.05 : 1.0);
+      sBarHistory[t]     = sBarK;
+
+      if (t > 0) {
+        cumSdgHealthPV25B[t] = cumSdgHealthPV25B[t - 1] + 0.5 * (DISC_25[t - 1] * sdgHealthFlowB[t - 1] + DISC_25[t] * sdgHealthFlowB[t]);
+        cumSdgTopkisPV25B[t] = cumSdgTopkisPV25B[t - 1] + 0.5 * (DISC_25[t - 1] * sdgTopkisWedgeB[t - 1] + DISC_25[t] * sdgTopkisWedgeB[t]);
+      }
+    }
+
+    const actCols = [];
+    for (let m = 0; m < M; m++) {
+      const cn = SDG_CATALOG.codeNums[m];
+      const pos = CODE_TO_POS[cn];
+      if (pos !== undefined && Math.abs(uVec[pos] || 0.0) > 1e-12) actCols.push(m);
+    }
+
+    function blindSpotsAt(idxT) {
+      const sb = sBarHistory[Math.max(0, Math.min(T_LEN - 1, idxT))];
+      const gradS = new Array(K);
+      for (let k = 0; k < K; k++) {
+        let gs = JCat.baselineShadowVal[k];
+        for (let l = 0; l < K; l++) gs += GammaS[k][l] * sb[l];
+        gradS[k] = gs;
+      }
+      const rTikh = new Array(K).fill(0.0);
+      for (let k = 0; k < K; k++) {
+        let acc = 0.0;
+        for (let l = 0; l < K; l++) acc += JCat.PiTikhBlind[k][l] * gradS[l];
+        rTikh[k] = acc;
+      }
+      let rCoal = gradS.slice();
+      if (actCols.length > 0) {
+        const na = actCols.length;
+        const G = Array.from({ length: na }, () => new Array(na).fill(0.0));
+        const rhs = new Array(na).fill(0.0);
+        for (let a = 0; a < na; a++) {
+          const ma = actCols[a];
+          for (let k = 0; k < K; k++) rhs[a] += JCat.P[k][ma] * gradS[k];
+          for (let b = a; b < na; b++) {
+            const mb = actCols[b];
+            let s = 0.0;
+            for (let k = 0; k < K; k++) s += JCat.P[k][ma] * JCat.P[k][mb];
+            G[a][b] = s + (a === b ? 1e-8 : 0.0);
+            G[b][a] = G[a][b];
+          }
+        }
+        const coef = solveSymPosDef(G, rhs);
+        for (let k = 0; k < K; k++) {
+          let proj = 0.0;
+          for (let a = 0; a < na; a++) proj += JCat.P[k][actCols[a]] * coef[a];
+          rCoal[k] = gradS[k] - proj;
+        }
+      }
+      let bestTikh = 0, bestCoal = 0;
+      for (let k = 1; k < K; k++) {
+        if (Math.abs(rTikh[k]) > Math.abs(rTikh[bestTikh])) bestTikh = k;
+        if (Math.abs(rCoal[k]) > Math.abs(rCoal[bestCoal])) bestCoal = k;
+      }
+      return {
+        gradS,
+        rTikh,
+        rCoal,
+        topTikhIdx: bestTikh,
+        topTikhCode: SDG_CATALOG.sdgCodes[bestTikh],
+        topTikhLabel: JCat.shortLabels[bestTikh],
+        topTikhVal: rTikh[bestTikh],
+        topCoalIdx: bestCoal,
+        topCoalCode: SDG_CATALOG.sdgCodes[bestCoal],
+        topCoalLabel: JCat.shortLabels[bestCoal],
+        topCoalVal: rCoal[bestCoal]
+      };
+    }
+
+    const sdgHhVfiFlowB = new Array(T_LEN).fill(0.0);
+    const sdgCongestDragB = new Array(T_LEN).fill(0.0);
+    for (let t = 0; t < T_LEN; t++) {
+      const sb = sBarHistory[t];
+      const scGdp = GDP_B[t] / 452.2;
+      const gScale = (pSpec && pSpec.gdpScale) ? pSpec.gdpScale : 1.0;
+      let hhLift = 0.0, cngDrag = 0.0;
+      for (let k = 0; k < K; k++) {
+        hhLift += (14.5 * JCat.elastHC[k] + 58.0 * JCat.elastOOP[k]) * sb[k];
+        const sgn = sb[k] >= 0.0 ? 1.0 : -1.0;
+        cngDrag += 0.5 * sgn * GammaS[k][k] * sb[k] * sb[k] * (JCat.fiscalPrev[k] + JCat.fiscalLastYr[k] + 6.0 * JCat.elastHC[k] + 0.35);
+      }
+      sdgHhVfiFlowB[t]   = hhLift * scGdp * gScale * sdgScale;
+      sdgCongestDragB[t] = cngDrag * scGdp * gScale * sdgScale;
+    }
+
+    return {
+      jur,
+      sdgHealthFlowB,
+      sdgPrevFlowB,
+      sdgLastFlowB,
+      sdgTopkisWedgeB,
+      sdgHhVfiFlowB,
+      sdgCongestDragB,
+      cumSdgHealthPV25B,
+      cumSdgTopkisPV25B,
+      sdgDeltaLE20,
+      sdgPV25: cumSdgHealthPV25B[T_LEN - 1],
+      sdgUndisc42B: sdgHealthFlowB.reduce((a, b) => a + b, 0.0),
+      blindSpotsAt
+    };
+  }
+  // WAVE_H7_SDG_ENGINE_END
+
   function evalVectorLedger(uVec, profileTag, harvYrsOpt, persistModeOpt) {
     const harvYrs = (harvYrsOpt === 15 || harvYrsOpt === 20 || harvYrsOpt === 25) ? harvYrsOpt : 20;
     const yHarv   = 2024 + harvYrs;
@@ -1585,6 +1931,8 @@ const IGW_ENGINE = (function() {
     const u73Act = Math.min(1.0, Math.max(0.0, uByCode(uVec, 73)));
     const geoRet = Math.max(0.0, uByCode(uVec, 75)) * Math.max(0.0, uByCode(uVec, 76));
     const posC06 = CODE_TO_POS[6];
+    const sdgOut = evalSdgDualLedger(uVec, pSpec, yHarv, isPilot, ySunset);
+    const useSdgFb = sdgFeedbackEnabled;
     let sumFundedShare = 0.0, cntHarvYrs = 0;
 
     for (let t = 0; t < T_LEN; t++) {
@@ -1678,7 +2026,8 @@ const IGW_ENGINE = (function() {
 
       upfrontB[t]    = up - grossSS2DrawB;
       grossScaleB[t] = grossAbs + grossSS2DrawB;
-      netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB;
+      const sdgFiscAddB = useSdgFb ? (0.68 * sdgOut.sdgHealthFlowB[t] + 0.50 * sdgOut.sdgCongestDragB[t]) : 0.0;
+      netObegalB[t]  = preSS2ObegalB - grossSS2DrawB + hSS2 + cSS2 + sSS2 + sinkFiscalDivB - unfundedSpreadDragB + sdgFiscAddB;
       fiscFlowPct[t] = -(netObegalB[t] / GDP_B[t]) * 100.0;
 
       let accDebt = 0.0;
@@ -1706,7 +2055,8 @@ const IGW_ENGINE = (function() {
                         + 1.20 * hSS2 + 1.25 * cSS2 + 1.15 * (sSS2 + sinkFiscalDivB - unfundedSpreadDragB) + oSS2
                         - 0.85 * unfundedDrawB) * profScale;
 
-      welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB;
+      const sdgWelfAddB = useSdgFb ? (sdgOut.sdgHhVfiFlowB[t] + 0.68 * sdgOut.sdgHealthFlowB[t] * profScale + sdgOut.sdgCongestDragB[t] * profScale) : 0.0;
+      welfareFlowB[t] = macroSurfB + dirOlgPreB + ss2OlgB + sdgWelfAddB;
       if (t > 0) {
         cumPV25B[t]      = cumPV25B[t - 1]      + 0.5 * (DISC_25[t - 1] * welfareFlowB[t - 1] + DISC_25[t] * welfareFlowB[t]);
         cumPVScale25B[t] = cumPVScale25B[t - 1] + 0.5 * (DISC_25[t - 1] * grossScaleB[t - 1]  + DISC_25[t] * grossScaleB[t]);
@@ -1795,11 +2145,21 @@ const IGW_ENGINE = (function() {
       ltfmBaseK,
       skilledFlowK,
       netMigDeltaK,
-      netMigPctLtfm
+      netMigPctLtfm,
+      sdgOut,
+      sdgHealthFlowB: sdgOut.sdgHealthFlowB,
+      sdgPrevFlowB: sdgOut.sdgPrevFlowB,
+      sdgLastFlowB: sdgOut.sdgLastFlowB,
+      sdgTopkisWedgeB: sdgOut.sdgTopkisWedgeB,
+      cumSdgHealthPV25B: sdgOut.cumSdgHealthPV25B,
+      cumSdgTopkisPV25B: sdgOut.cumSdgTopkisPV25B,
+      sdgDeltaLE20: sdgOut.sdgDeltaLE20,
+      sdgPV25: sdgOut.sdgPV25,
+      sdgUndisc42B: sdgOut.sdgUndisc42B
     };
   }
 
-  return { CATALOG, CODE_TO_POS, PROFILE_SPECS, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger };
+  return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };
 })();
 
 // ============================================================================
@@ -1841,7 +2201,9 @@ const IGW_ENGINE = (function() {
     lens6: { tag: "Lens 6: ACC Actuarial Fiscal", short: "ACC Actuarial Crown Fiscal (2% Real, 30% Haircut)", isSilo: false,
       desc: "<strong>Lens 6 (ACC / Treasury Circular 2024/15 Actuarial Crown Fiscal Valuation):</strong> Books realized cash plus the rolling H = 25-year forward Crown fiscal continuation value (direct remediation savings + endogenous tax shift at 2.0% real, net of 30% causal attribution haircut) at the selected Parliamentary Audit horizon." },
     lens7: { tag: "Lens 7: ACC WideGDP Prize", short: "ACC Economy-Wide GDP Prize (2% Real, 30% Haircut)", isSilo: false,
-      desc: "<strong>Lens 7 (ACC / Treasury Circular 2024/15 Economy-Wide GDP Continuation Valuation):</strong> Books realized output/welfare gains plus the rolling H = 25-year forward WideGDP continuation prize (at 2.0% real, net of 30% causal attribution haircut) at the selected Parliamentary Audit horizon." }
+      desc: "<strong>Lens 7 (ACC / Treasury Circular 2024/15 Economy-Wide GDP Continuation Valuation):</strong> Books realized output/welfare gains plus the rolling H = 25-year forward WideGDP continuation prize (at 2.0% real, net of 30% causal attribution haircut) at the selected Parliamentary Audit horizon." },
+    lens8: { tag: "Lens 8: UN SDG & BODE³", short: "UN SDG & BODE³ Lifetable PV (2.5% Real, K=16)", isSilo: false,
+      desc: "<strong>Lens 8 (UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger, Doc 2C §8.7):</strong> Projects the 32 statutory commitments through the full-rank 16×32 Lancaster incidence matrix and negative-definite Stieltjes Topkis M-matrix onto cohort-lagged BODE³ prevalent + proximity-to-death Crown health/ACC savings (2.5% real PV), adult life-expectancy shift \(\\Delta e_{20}\), and Drèze–Stern Tikhonov/Coalition blind spots." }
   };
 
   function stateToUVec(stArr) {
@@ -1858,6 +2220,7 @@ const IGW_ENGINE = (function() {
       case "lens5": return L.cumPVSrtpB;
       case "lens6": return L.actNat.bkFisc2;
       case "lens7": return L.actNat.bkGdp2;
+      case "lens8": return L.cumSdgHealthPV25B;
       default:      return L.cumPV25B;
     }
   }
@@ -2811,7 +3174,7 @@ const IGW_ENGINE = (function() {
   function renderLensesView(activeIdx0) {
     const cvs = document.getElementById("mainVizCanvas");
     const auditLbl = activeAuditIdx === 5 ? "Yr5" : (activeAuditIdx === 15 ? "Yr15" : "2065");
-    const lensKeys = ["lens1", "lens2", "lens3", "lens4", "lens5", "lens6", "lens7"];
+    const lensKeys = ["lens1", "lens2", "lens3", "lens4", "lens5", "lens6", "lens7", "lens8"];
     const hSuf = activeAuditIdx === 42 ? "" : `(${auditLbl})`;
     const lensShort = [
       "1. 4Y OBEGALx",
@@ -2820,7 +3183,8 @@ const IGW_ENGINE = (function() {
       `4. 2.5% GE${hSuf}`,
       `5. SRTP GE${hSuf}`,
       `6. Act.Fisc(${auditLbl})`,
-      `7. WideGDP(${auditLbl})`
+      `7. WideGDP(${auditLbl})`,
+      `8. SDG/BODE³${hSuf}`
     ];
 
     const activeVals = lensKeys.map(lk => evalSubset(activeIdx0, itemState, lk, false).val);
@@ -2847,12 +3211,12 @@ const IGW_ENGINE = (function() {
     ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(padL + pw, yOf(0)); ctx.stroke();
 
     // Vertical divider separating Discounted Cash/Welfare Lenses (1..5) from ACC Actuarial Continuation Lenses (6..7)
-    const xSplit = padL + (5.0 / 7.0) * pw;
+    const xSplit = padL + (5.0 / lensKeys.length) * pw;
     ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(xSplit, padT); ctx.lineTo(xSplit, padT + ph); ctx.stroke();
     ctx.setLineDash([]);
 
-    const grpW = pw / 7.0, bw = grpW * 0.24;
+    const grpW = pw / lensKeys.length, bw = grpW * 0.24;
     lensKeys.forEach((lk, j) => {
       const xc = padL + (j + 0.5) * grpW;
       const trio = [
@@ -2875,7 +3239,7 @@ const IGW_ENGINE = (function() {
 
     // Top Title + Legend Bar
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 12.8px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`7-Framework Translator (${activeProfile}): Active Selection (Blue) vs. ★ SS1→SS2 Compact (Green) vs. 2024 Full-16 Shocks (Red)`, W / 2, 22);
+    ctx.fillText(`8-Framework Translator (${activeProfile}): Active Selection (Blue) vs. ★ SS1→SS2 Compact (Green) vs. 2024 Full-16 Shocks (Red)`, W / 2, 22);
     const lgItems = [
       ["#2563eb", "Active Selection"],
       ["#0f705c", "★ SS1→SS2 Full Generational Compact"],
@@ -2910,7 +3274,7 @@ const IGW_ENGINE = (function() {
       </tr>`;
     }).join("");
     lastExportCSV = csvRows.join("\n");
-    lastExportName = `Table_PolicyMirage_7Lenses_${activeProfile}_${auditLbl}.csv`;
+    lastExportName = `Table_PolicyMirage_8Lenses_${activeProfile}_${auditLbl}.csv`;
   }
   // ==========================================================================
   // VIEW E: LIVE POLICY-DRIVEN ACC / TREASURY CIRCULAR 2024/15 ACTUARIAL & WIDEGDP
@@ -3310,6 +3674,31 @@ const IGW_ENGINE = (function() {
       elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
       document.getElementById("kpiMigSub").textContent = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr (Base ${baseK.toFixed(1)}k/yr)`;
     }
+    const sdgStripEl = document.getElementById("sdgTelemetryStrip");
+    if (sdgStripEl && LgeMig && LgeMig.sdgOut) {
+      const effSdgIdx = (activeLens === "lens1") ? 4 : activeAuditIdx;
+      const S = LgeMig.sdgOut;
+      const pvAtH  = S.cumSdgHealthPV25B[effSdgIdx];
+      const topAtH = S.cumSdgTopkisPV25B[effSdgIdx];
+      const flAtH  = S.sdgHealthFlowB[effSdgIdx];
+      const prvAtH = S.sdgPrevFlowB[effSdgIdx];
+      const lstAtH = S.sdgLastFlowB[effSdgIdx];
+      const leAtH  = S.sdgDeltaLE20[effSdgIdx];
+      const bs     = S.blindSpotsAt(effSdgIdx);
+      const colPv  = pvAtH >= 0 ? "var(--pos)" : "var(--neg)";
+      const colTop = topAtH >= 0 ? "var(--pos)" : "var(--neg)";
+      const colLe  = leAtH >= 0 ? "var(--pos)" : "var(--neg)";
+      document.getElementById("sdgKpiPvTxt").innerHTML =
+        `<strong>BODE³ Health/ACC PV (@ ${YEARS[effSdgIdx]}):</strong> <span style="color:${colPv};font-weight:800;">${fmtSignedB(pvAtH)}</span> <span style="color:var(--muted);">(${fmtSignedB(flAtH)}/yr)</span>`;
+      document.getElementById("sdgKpiSplitTxt").textContent =
+        `Prev: ${fmtSignedB(prvAtH)}/yr | Last-Yr: ${fmtSignedB(lstAtH)}/yr`;
+      document.getElementById("sdgKpiTopkisTxt").innerHTML =
+        `<strong>Topkis Wedge:</strong> <span style="color:${colTop};font-weight:700;">${fmtSignedB(topAtH)}</span>`;
+      document.getElementById("sdgKpiLeTxt").innerHTML =
+        `<strong>Adult ΔLE₂₀:</strong> <span style="color:${colLe};font-weight:700;">${leAtH >= 0 ? "+" : ""}${leAtH.toFixed(2)}y</span>`;
+      document.getElementById("sdgBlindSpotTxt").innerHTML =
+        `<span><strong>Drèze–Stern Blind Spots:</strong> Tikhonov #1 <code>${bs.topTikhCode}</code> (${bs.topTikhLabel}, ${bs.topTikhVal >= 0 ? "+" : ""}${bs.topTikhVal.toFixed(2)}) &nbsp;|&nbsp; Coalition-Orth #1 <code>${bs.topCoalCode}</code> (${bs.topCoalLabel}, ${bs.topCoalVal >= 0 ? "+" : ""}${bs.topCoalVal.toFixed(2)})</span>`;
+    }
 
     // Dispatch View
     document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix} (${lInfo.short})`;
@@ -3323,7 +3712,7 @@ const IGW_ENGINE = (function() {
       document.getElementById("canvasHeaderTitle").textContent = "View C — 2023–2065 LTFM Debt Crossover & Welfare Trajectory";
       renderTrajectoryView(activeIdx0);
     } else if (activeView === "lenses") {
-      document.getElementById("canvasHeaderTitle").textContent = "View D — 7-Framework Public-Finance & Actuarial Translator";
+      document.getElementById("canvasHeaderTitle").textContent = "View D — 8-Framework Public-Finance, Actuarial & UN SDG/BODE³ Translator";
       renderLensesView(activeIdx0);
     } else {
       document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${YEARS[activeAuditIdx]} Audit)`;
@@ -3384,6 +3773,20 @@ const IGW_ENGINE = (function() {
       document.querySelectorAll(".audit-yr-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.idx, 10) === activeAuditIdx));
     }
     syncUIAndRender();
+  });
+
+  document.querySelectorAll(".sdg-fb-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const onFlag = (btn.dataset.sdgfb === "on");
+      if (IGW_ENGINE.setSdgFeedback) IGW_ENGINE.setSdgFeedback(onFlag);
+      document.querySelectorAll(".sdg-fb-btn").forEach(b => b.classList.toggle("active", (b.dataset.sdgfb === "on") === onFlag));
+      const fbBadge = document.getElementById("sdgFbBadge");
+      if (fbBadge) {
+        fbBadge.className = onFlag ? "badge badge-pos" : "badge badge-plum";
+        fbBadge.textContent = onFlag ? "Coupled (+Morbidity & Health/ACC)" : "Lenses 1–7: 4-Lane Floor";
+      }
+      syncUIAndRender();
+    });
   });
 
   document.querySelectorAll(".view-btn").forEach(btn => {

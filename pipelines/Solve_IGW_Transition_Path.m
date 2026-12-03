@@ -20,6 +20,9 @@ if exist('Phases', 'var'),                   tp_opts.Phases                   = 
 if exist('StateMetrics_Trans', 'var'),       tp_opts.StateMetrics_Trans       = StateMetrics_Trans;       end
 if exist('T_phase2_yr', 'var'),              tp_opts.T_phase2_yr              = T_phase2_yr;              end
 if exist('Phase2_Announcement_Mode', 'var'), tp_opts.Phase2_Announcement_Mode = Phase2_Announcement_Mode; end
+if isfield(Params, 'Enable_SDG_Feedback') && logical(Params.Enable_SDG_Feedback)
+    tp_opts.Enable_SDG_Feedback = true;
+end
 
 if exist('WelfareResults', 'var'), wr_in = WelfareResults; else, wr_in = struct(); end
 if exist('T1', 'var'),             t1_in = T1;             else, t1_in = [];       end

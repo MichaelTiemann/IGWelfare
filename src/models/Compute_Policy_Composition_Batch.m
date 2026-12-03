@@ -109,7 +109,28 @@ for b = 1:nB
     if skip_pe
         V_PE_b = V_GE_b; % Skip redundant Bellman sweep during pure Stage-2/3 Sobol sweeps
     else
-        P_PE          = P_GE;
+        P_PE = P_GE;
+        if isfield(Meta_b, 'SDG_Feedback_Enabled') && logical(Meta_b.SDG_Feedback_Enabled)
+            % Short-run Year-1 (t=1) epidemiological incidence before decadal Lexis cohorts mature:
+            [P_PE, ~] = Compose_Policy_Bundle(P_Base, piz_Base, b_spec, ...
+                set_field(set_field(Opts, 'Enable_SDG_Feedback', false), 'Attach_SDG_Ledger', false), zg_Base);
+            u_pe_col  = Meta_b.SDG_Ledger.U_Mat(:, 1);
+            Led_PE_t1 = Project_SDG_Ledger(P_PE, u_pe_col, ...
+                struct('Mode', 'transition', 'T_trans', 2, 'Lens', Meta_b.SDG_Ledger.Lens));
+            Res_t1    = Led_PE_t1.Residual_For_VFI;
+            j_act_pe  = 1:(P_PE.J - 1);
+            w_hh_pe   = PopShare(:) / sum(PopShare);
+            mort_pe0  = max(1e-4, 1.0 - reshape(double(P_PE.sj(j_act_pe)), [], 1));
+            mort_pe1  = min(0.950, max(0.001, mort_pe0(:) .* (Res_t1.sj_LogHaz_Mult_JRT(j_act_pe, :, 1) * w_hh_pe)));
+            P_PE.sj(j_act_pe) = reshape(1.0 - mort_pe1, size(P_PE.sj(j_act_pe)));
+            P_PE.delta_hc_mult= max(0.45, P_PE.delta_hc_mult * Res_t1.DeltaHC_Mult_Nat_T(1));
+            P_PE.delta_hc     = 1.0 - (1.0 - min(0.45, 0.087 * P_PE.delta_hc_mult)) ^ (P_PE.dt / 5.0);
+            hh_pe_names       = strcat('HH_', Regions);
+            for r_pe = 1:N_reg
+                ht_pe = hh_pe_names{r_pe};
+                P_PE.ebar_energy.(ht_pe) = max(0.002, P_PE.ebar_energy.(ht_pe) + Res_t1.OOP_Drag_Add_RT(r_pe, 1));
+            end
+        end
         P_PE.r        = P_Base.r;
         P_PE.w_reg    = P_Base.w_reg;
         P_PE.Q_reg    = P_Base.Q_reg;
@@ -155,6 +176,12 @@ Out.Table_Stage3_LTFM   = array2table(Stage3_Mat + ltfm_offset,   'RowNames', Bu
 % 3. Compute Explicit Compositional Additionality / Interaction Wedges when standard rows are present:
 row_codes = BundleSpecs(:, 1);
 Out.Additionality = compute_additionality_summary(row_codes, Stage1_PE_Nat, Stage3_Mat, VarNames);
+
+% 4. Attach LSE & NZ Treasury K=16 SDG / BODE3 Dual-Ledger Report (joined with 3-stage VFI welfare):
+if ~isfield(Opts, 'Attach_SDG_Report') || logical(Opts.Attach_SDG_Report)
+    Out.SDG_Dual_Report  = Build_SDG_Dual_Ledger_Report(Out, BundleSpecs, Opts);
+    Out.Table_SDG_Mirage = Out.SDG_Dual_Report.T_Treasury_Mirage_Bridge;
+end
 
 end
 
