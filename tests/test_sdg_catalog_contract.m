@@ -12,8 +12,8 @@ ComNZ = Load_Commitment_Catalog('NZ_Dunedin1972');
 ComFI = Load_Commitment_Catalog('FI_FBC1987');
 
 % 1. Exact dimensions & zero-ghost-commitment parity
-assert(CatNZ.K == 16 && CatNZ.M == 32, 'Expected 16x32 NZ SDG catalog.');
-assert(CatFI.K == 16 && CatFI.M == 32, 'Expected 16x32 FI SDG catalog.');
+assert(CatNZ.K == 16 && CatNZ.M == 34 && CatNZ.M_Domestic == 33, 'Expected 16x33 (32 domestic + C33) NZ SDG catalog.');
+assert(CatFI.K == 16 && CatFI.M == 34 && CatFI.M_Domestic == 33, 'Expected 16x33 (32 domestic + C33) FI SDG catalog.');
 assert(isequal(CatNZ.Commitment_IDs, ComNZ.Commitment_IDs), 'NZ Commitment_ID mismatch.');
 assert(isequal(CatFI.Commitment_IDs, ComFI.Commitment_IDs), 'FI Commitment_ID mismatch.');
 assert(isequal(CatNZ.SDG_IDs, CatFI.SDG_IDs), 'NZ and FI SDG_IDs must match identically.');

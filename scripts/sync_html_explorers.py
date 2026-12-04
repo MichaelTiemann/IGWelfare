@@ -229,7 +229,7 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
 
     commit_ids = [r["Commitment_ID"] for r in fisc_nz]
     M = len(commit_ids)
-    assert M == 32, f"Expected M = 32 canonical commitments, got {M}"
+    assert M == 34, f"Expected M = 34 canonical commitments (33 domestic + C33 boundary), got {M}"
     assert [r["Commitment_ID"] for r in fisc_fi] == commit_ids, "NZ/FI Commitment_ID mismatch"
     code_nums = [int(cid.split("_")[0][1:]) for cid in commit_ids]
 

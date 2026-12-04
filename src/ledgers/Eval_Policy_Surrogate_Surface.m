@@ -13,34 +13,34 @@ function S = Eval_Policy_Surrogate_Surface(u_in, Opts)
 %   - [26 x 1] or [18 x 1] legacy vector (auto-mapped losslessly onto the 32 atomic commitments)
 %   - struct with fields 'C01'..'C78' or expression string ('full16', 'coalition_2026', 'ss2', 'hole_ss2', '+c71, +c72')
 
+% WAVE_T3C_SURROGATE_STATIC_CTX: Cache invariant 34-bill catalog, 43x43 Comp_Mat & P0 anchor
+persistent StaticCtx;
+if isempty(StaticCtx)
+    StaticCtx = build_static_surrogate_ctx();
+end
+
 if nargin < 2 || isempty(Opts), Opts = struct(); end
 prof_tag  = get_opt(Opts, 'Profile_Tag', 'Dunedin_22');
 audit_idx = get_opt(Opts, 'Audit_Idx',   6); % 1-based index into 2023:2065 -> 6 = 2028 (Yr 5), 16 = 2038, 43 = 2065
 do_shap   = get_opt(Opts, 'Compute_Lane_Shapley', false);
 
-Cat  = get_canonical_32_catalog();
-uVec = normalize_u_input(u_in, Cat);
-nC   = numel(Cat.CodeNum);
+Cat       = StaticCtx.Cat;
+uVec      = normalize_u_input(u_in, Cat);
+nC        = StaticCtx.nC;
+yr        = StaticCtx.yr;
+Debt_B0   = StaticCtx.Debt_B0;
+Tax_B0    = StaticCtx.Tax_B0;
+GDP_B     = StaticCtx.GDP_B;
+disc_25   = StaticCtx.disc_25;
+disc_80   = StaticCtx.disc_80;
+disc_srtp = StaticCtx.disc_srtp;
+Comp_Mat  = StaticCtx.Comp_Mat;
 
-yr      = (2023:2065)';
-tp      = max(0.0, (yr - 2026.0) / (2065.0 - 2026.0));
-debt_h  = [38.8; 41.2; 41.8; 41.3];
-Debt_B0 = (yr <= 2026) .* debt_h(min(4, max(1, yr - 2022))) ...
-        + (yr >  2026) .* (41.3 + 48.0 * tp + 110.7 * (tp .^ 2.35));
-Tax_B0  = 22.0 + 6.2 * (max(0.0, (yr - 2026.0) / 60.0) .^ 1.20);
-GDP_B   = 452.2 * (1.019 .^ (yr - 2026.0));
-
-u_disc    = max(0.0, yr - 2024.0);
-disc_25   = 1.025 .^ (-u_disc);
-disc_80   = 1.080 .^ (-u_disc);
-disc_srtp = double(yr <= 2024) ...
-          + double(yr > 2024 & yr <= 2054) .* (1.020 .^ (-(yr - 2024.0))) ...
-          + double(yr > 2054) .* ((1.020 ^ (-30.0)) * (1.015 .^ (-(yr - 2054.0))));
-
-dt_mat   = yr - yr';
-Comp_Mat = double(dt_mat >= 0) .* (1.0165 .^ max(0.0, dt_mat));
-
-P0 = compose_bundle_32(zeros(nC, 1), true, Cat, Opts);
+if abs(get_opt(Opts, 'Nu_Kaiako', 0.350) - 0.350) < 1e-15
+    P0 = StaticCtx.P0_def;
+else
+    P0 = compose_bundle_32(zeros(nC, 1), true, Cat, Opts);
+end
 S  = eval_core_vector(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25, disc_80, disc_srtp, prof_tag, audit_idx, Opts);
 
 if do_shap
@@ -68,11 +68,13 @@ tauShk = 5.5; if shockWt  > 0, tauShk = sum(wShk .* Cat.Tau) / shockWt;  end
 tauRef = 9.5; if reformWt > 0, tauRef = sum(wRef .* Cat.Tau) / reformWt; end
 
 lsNeg = zeros(4, 1); lsPos = zeros(4, 1);
-isRefPos = (Cat.RefDir == -1);
+isRefPos = Cat.IsRefPos;
+vNegAll  = isRefPos .* max(0.0, -uVec) + (~isRefPos) .* max(0.0,  uVec) .* Cat.PairScale;
+vPosAll  = isRefPos .* max(0.0,  uVec) + (~isRefPos) .* max(0.0, -uVec) .* Cat.PairScale;
 for ln = 1:4
-    mL = (Cat.Lane == ln);
-    lsNeg(ln) = sum(isRefPos(mL) .* max(0.0, -uVec(mL)) + (~isRefPos(mL)) .* max(0.0,  uVec(mL)) .* Cat.PairScale(mL));
-    lsPos(ln) = sum(isRefPos(mL) .* max(0.0,  uVec(mL)) + (~isRefPos(mL)) .* max(0.0, -uVec(mL)) .* Cat.PairScale(mL));
+    idxL      = Cat.LaneIdx{ln};
+    lsNeg(ln) = sum(vNegAll(idxL));
+    lsPos(ln) = sum(vPosAll(idxL));
 end
 pairNeg = lsNeg(1)*lsNeg(2) + lsNeg(1)*lsNeg(3) + lsNeg(2)*lsNeg(3) + 0.65 * sum(lsNeg(1:3)) * lsNeg(4);
 pairPos = lsPos(1)*lsPos(2) + lsPos(1)*lsPos(3) + lsPos(2)*lsPos(3) + 0.65 * sum(lsPos(1:3)) * lsPos(4);
@@ -104,10 +106,10 @@ scGdp = GDP_B / 452.2;
 kMir  = double(yr >= 2024) .* exp(-max(0.0, yr - 2027.5) / 4.5);
 kStr  = double(yr >= 2024) .* (0.48 + 0.52 * exp(-max(0.0, yr - 2028.0) / 10.0)) .* scGdp;
 
-% Vectorized [43 x 32] Upfront Cash Kernel Matrix:
-ms_row   = Cat.MirageSign(:)';                                     % [1 x 32]
-K_43x32  = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0); % [43 x 32]
-amp_32x1 = qAct .* Cat.MirageSign .* (Cat.Claimed / 4.0);          % [32 x 1]
+% Vectorized [43 x nC] Upfront Cash Kernel Matrix (32 domestic cube + C33 boundary):
+ms_row   = Cat.MirageSign(:)';                                     % [1 x nC]
+K_43x32  = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0); % [43 x nC]
+amp_32x1 = qAct .* Cat.MirageSign .* (Cat.Claimed / 4.0);          % [nC x 1]
 
 % Statutory SS1 Fiscal Rebalance (C73 > 0) closes post-2026 unbacked C06 income-tax bleed:
 u73Act = min(1.0, max(0.0, u_by_code(uVec, Cat, 73)));
@@ -161,7 +163,16 @@ ce_mac_2065  = 100.0 * (macroSurfB(end) / (0.58 * GDP_B(end)));
 ce_raw_2065  = ce_dir_2065 + ce_mac_2065;
 reg_dir_4x1  = compute_regional_ce_proxy(P1, P0, ce_dir_2065);
 reg_tot_4x1  = compute_regional_ce_proxy(P1, P0, ce_raw_2065);
-[actNat, actReg] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts);
+if logical(get_opt(Opts, 'Skip_Actuarial', false))
+    actNat    = struct();
+    actReg    = struct();
+    lens6_val = NaN;
+    lens7_val = NaN;
+else
+    [actNat, actReg] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts);
+    lens6_val = actNat.bkFisc2(audit_idx);
+    lens7_val = actNat.bkGdp2(audit_idx);
+end
 ce_mult_surr = 2.84;
 
 % LTFM Net Migration (+/- %) Diagnostic:
@@ -184,8 +195,8 @@ L = struct( ...
     'Lens4_PV25_BNZD',           pv25, ...
     'PV25_BNZD',                 pv25, ...
     'Lens5_SRTP_BNZD',           pvSrtp, ...
-    'Lens6_ActFisc_BNZD',        actNat.bkFisc2(audit_idx), ...
-    'Lens7_WideGDP_BNZD',        actNat.bkGdp2(audit_idx), ...
+    'Lens6_ActFisc_BNZD',        lens6_val, ...
+    'Lens7_WideGDP_BNZD',        lens7_val, ...
     'Debt_2065_PctGDP',          debtShock(end), ...
     'Debt_Shock_Path',           debtShock, ...
     'Net_OBEGAL_Path_B',         netObegalB, ...
@@ -393,6 +404,39 @@ if ~isReanchor
         zhRegMult  = zhRegMult  .* (1.0 + u30 * [0.022; 0.020; 0.018; 0.016]);
         cohAdd     = cohAdd + u30 * 2.40;
     end
+    u31 = eC(31);
+    if abs(u31) > 0
+        if u31 < 0
+            debtAdd = debtAdd - (-u31) * 0.0010;
+        else
+            debtAdd = debtAdd + u31 * 0.0022;
+        end
+        zfhMult    = zfhMult    .* max(0.60, 1.0 + u31 * [0.009; 0.010; 0.022; 0.012]);
+        zhRegMult  = zhRegMult  .* max(0.65, 1.0 + u31 * [0.010; 0.009; 0.012; 0.006]);
+        muRatesAdd = muRatesAdd - u31 * [0.0004; 0.0005; 0.0007; 0.0004];
+        ebarMult   = ebarMult   .* max(0.60, 1.0 - u31 * [0.008; 0.007; 0.006; 0.005]);
+        alpIMult   = alpIMult   * max(0.40, 1.0 + u31 * 0.025);
+        cohAdd     = cohAdd     + u31 * 2.10;
+    end
+    u32 = eC(32);
+    if u32 < 0
+        q32       = -u32;
+        debtAdd   = debtAdd - q32 * 0.0011;
+        ebarMult  = ebarMult  .* (1.0 + q32 * [0.006; 0.010; 0.022; 0.018]);
+        epsEAdd   = epsEAdd   - q32 * 0.045;
+        dhcMult   = dhcMult   * (1.0 + q32 * 0.018);
+        hospMult  = hospMult  * (1.0 + q32 * 0.025);
+        zhRegMult = zhRegMult .* max(0.75, 1.0 - q32 * [0.003; 0.005; 0.012; 0.010]);
+        cohAdd    = cohAdd    - q32 * 2.40;
+    elseif u32 > 0
+        debtAdd   = debtAdd + u32 * 0.0014;
+        ebarMult  = ebarMult  .* max(0.60, 1.0 - u32 * [0.008; 0.014; 0.028; 0.022]);
+        epsEAdd   = epsEAdd   + u32 * 0.065;
+        dhcMult   = dhcMult   * max(0.65, 1.0 - u32 * 0.022);
+        hospMult  = hospMult  * max(0.60, 1.0 - u32 * 0.032);
+        zhRegMult = zhRegMult .* (1.0 + u32 * [0.004; 0.007; 0.015; 0.012]);
+        cohAdd    = cohAdd    + u32 * 3.40;
+    end
 
     % Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
     u41 = eC(41);
@@ -422,12 +466,13 @@ if ~isReanchor
         zhRegMult = zhRegMult .* (1.0 + u51 * [0.025; 0.016; 0.006; 0.004]);
         rsprAdd   = rsprAdd - u51 * 0.0015;
     end
-    u31 = eC(31);
-    if abs(u31) > 0
-        netFx   = double(u31 > 0) * max(0.0, u31 * (1.0 - 0.65 * cleanExergy)) + double(u31 <= 0) * u31;
+    % Block F: Sovereign Defence Capability Posture (C33 at row 33)
+    u33 = eC(33);
+    if abs(u33) > 0
+        netFx   = double(u33 > 0) * max(0.0, u33 * (1.0 - 0.65 * cleanExergy)) + double(u33 <= 0) * u33;
         debtAdd = debtAdd + netFx * 0.028;
         rsprAdd = rsprAdd + netFx * 0.0018;
-        tauLAdd = tauLAdd + u31 * 0.0175 - double(u31 > 0) * 0.0040 * cleanExergy;
+        tauLAdd = tauLAdd + u33 * 0.0175 - double(u33 > 0) * 0.0040 * cleanExergy;
     end
 
     % Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges
@@ -516,6 +561,18 @@ if ~isReanchor
         debtAdd   = debtAdd - w4Syn * 0.024;
         zhRegMult = zhRegMult .* (1.0 + w4Syn * [0.048; 0.048; 0.044; 0.042]);
         cohAdd    = cohAdd + w4Syn * 4.50;
+    end
+
+    % Optional Tier-2 Closed-Loop 4-Ring Telescope Residual Coupling (zero effect unless Opts.Telescope_ResVFI supplied)
+    if isfield(Opts, 'Telescope_ResVFI') && isstruct(Opts.Telescope_ResVFI)
+        TR = Opts.Telescope_ResVFI;
+        dhcMult      = dhcMult * mean(TR.Time_DeltaHC_Mult_4x1(:));
+        G1Mult       = G1Mult   * mean(TR.Time_Whanau_Mult_4x1(:));
+        adolMult     = adolMult * mean(TR.Time_Adol_Mult_4x1(:));
+        ebarAdd      = ebarAdd + TR.Nature_Ebar_Add_4x1(:);
+        muRatesAdd   = muRatesAdd + TR.Nature_Rates_Add_4x1(:);
+        zhRegMult    = zhRegMult .* TR.Innov_Zh_Mult_4x1(:);
+        vAbrSkillAdd = vAbrSkillAdd + TR.Innov_SkillEmig_Add;
     end
 end
 
@@ -760,7 +817,8 @@ M = [ ...
     28, 2,  1.30, +1.00, 11.5, -1, 0, 1, 0.008, 0.000, 0.5; ...
     29, 2,  0.35, +1.00,  8.5, -1, 0, 0, 0.005, 0.018, 1.0; ...
     30, 2,  3.20, +1.00,  6.5, -1, 0, 0, 0.010, 0.000, 1.0; ...
-    31, 4,  8.00, -1.00,  3.0, +1, 0, 0, 0.000, 0.000, 1.0; ...
+    31, 3,  0.42, +0.88, 11.5, -1, 0, 0, 0.032, 0.010, 0.5; ...
+    32, 2,  0.48, +0.85,  7.5, -1, 0, 0, 0.006, 0.010, 0.5; ...
     41, 2,  0.90, +1.00, 11.0, -1, 0, 0, 0.012, 0.000, 1.0; ...
     51, 3,  0.50, +0.45,  6.0, -1, 0, 0, 0.005, 0.000, 0.5; ...
     71, 1,  5.20, +1.00, 11.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
@@ -770,7 +828,8 @@ M = [ ...
     75, 2,  2.20, +0.75,  6.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
     76, 3,  3.40, +0.35,  9.5, -1, 1, 0, 0.020, 0.000, 1.0; ...
     77, 4,  4.00, -0.10, 12.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    78, 4,  4.60, +0.15, 13.5, -1, 1, 0, 0.000, 0.000, 1.0];
+    78, 4,  4.60, +0.15, 13.5, -1, 1, 0, 0.000, 0.000, 1.0; ...
+    33, 4,  8.00, -1.00,  3.0, +1, 0, 0, 0.000, 0.000, 1.0];
 
 Cat = struct();
 Cat.CodeNum    = M(:, 1);
@@ -793,7 +852,7 @@ u = zeros(numel(Cat.CodeNum), 1);
 leg_map = { ...
      1, [1];       2, [21, 22];  3, [2];      4, [23];     5, [24];     6, [3, 25]; ...
      7, [4];       8, [5];       9, [6];     10, [7];     11, [8];     12, [9]; ...
-    13, [27, 28]; 14, [10];     15, [29];    16, [11, 51]; 17, [30];   18, [31]; ...
+    13, [27, 28]; 14, [10];     15, [29];    16, [11, 51]; 17, [30];   18, [33]; ...
     19, [71];     20, [72];     21, [73];    22, [74];    23, [75];    24, [76]; ...
     25, [77];     26, [78]};
 for k = 1:size(leg_map, 1)
@@ -813,21 +872,34 @@ if isnumeric(u_in)
     v = double(u_in(:));
     if numel(v) == nC
         u = v;
+    elseif numel(v) == 33
+        u(1:33) = v; % 33-commitment domestic vector with C33 geopolitical boundary = 0
+    elseif numel(v) == 32
+        keep32 = (Cat.CodeNum ~= 32 & Cat.CodeNum ~= 33);
+        u(keep32) = v;
     elseif numel(v) == 26
         u = map_legacy_26_to_32(v, Cat);
     elseif numel(v) == 18
         v26 = zeros(26, 1); v26(1:18) = v;
         u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 32, 26, or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
     end
 elseif isstruct(u_in)
-    fns = fieldnames(u_in);
+    fns    = fieldnames(u_in);
+    c2p    = Cat.CodeToPos;
+    max_cn = numel(c2p);
     for k = 1:numel(fns)
-        m = regexp(fns{k}, '^C0*(\d+)', 'tokens', 'once');
-        if ~isempty(m)
-            pos = find(Cat.CodeNum == str2double(m{1}), 1);
-            if ~isempty(pos), u(pos) = double(u_in.(fns{k})); end
+        fn = fns{k};
+        if numel(fn) >= 2 && fn(1) == 'C' && fn(2) >= '0' && fn(2) <= '9'
+            j = 2;
+            while j < numel(fn) && fn(j + 1) >= '0' && fn(j + 1) <= '9'
+                j = j + 1;
+            end
+            cn = sscanf(fn(2:j), '%d', 1);
+            if ~isempty(cn) && cn >= 1 && cn <= max_cn && c2p(cn) > 0
+                u(c2p(cn)) = double(u_in.(fn));
+            end
         end
     end
 elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
@@ -837,7 +909,7 @@ elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
     f16_cns  = [1:11, 21:25, 27:29, 51];
     d15_cns  = [1:10, 21:25, 27:29];
     ret_cns  = [1:5, 9, 21:25, 27:28];
-    c26_cns  = [1:11, 21:29, 51];
+    c26_cns  = [1:11, 21:29, 31, 32, 51];
     ss1_cns  = 71:76;
     ss2_cns  = 71:78;
     toks = regexp(regexprep(s, '[\{\}\[\]\(\)]', ' '), '[,;\s]+', 'split');
@@ -884,9 +956,46 @@ elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
 end
 end
 
+function Ctx = build_static_surrogate_ctx()
+Cat    = get_canonical_32_catalog();
+nC     = numel(Cat.CodeNum);
+max_cn = max(90, max(Cat.CodeNum));
+c2p    = zeros(max_cn, 1);
+c2p(Cat.CodeNum) = (1:nC)';
+Cat.CodeToPos    = c2p;
+Cat.IsRefPos     = (Cat.RefDir == -1);
+Cat.LaneIdx      = {find(Cat.Lane == 1), find(Cat.Lane == 2), find(Cat.Lane == 3), find(Cat.Lane == 4)};
+
+yr      = (2023:2065)';
+tp      = max(0.0, (yr - 2026.0) / (2065.0 - 2026.0));
+debt_h  = [38.8; 41.2; 41.8; 41.3];
+Debt_B0 = (yr <= 2026) .* debt_h(min(4, max(1, yr - 2022))) ...
+        + (yr >  2026) .* (41.3 + 48.0 * tp + 110.7 * (tp .^ 2.35));
+Tax_B0  = 22.0 + 6.2 * (max(0.0, (yr - 2026.0) / 60.0) .^ 1.20);
+GDP_B   = 452.2 * (1.019 .^ (yr - 2026.0));
+
+u_disc    = max(0.0, yr - 2024.0);
+disc_25   = 1.025 .^ (-u_disc);
+disc_80   = 1.080 .^ (-u_disc);
+disc_srtp = double(yr <= 2024) ...
+          + double(yr > 2024 & yr <= 2054) .* (1.020 .^ (-(yr - 2024.0))) ...
+          + double(yr > 2054) .* ((1.020 ^ (-30.0)) * (1.015 .^ (-(yr - 2054.0))));
+
+dt_mat   = yr - yr';
+Comp_Mat = double(dt_mat >= 0) .* (1.0165 .^ max(0.0, dt_mat));
+P0_def   = compose_bundle_32(zeros(nC, 1), true, Cat, struct());
+
+Ctx = struct('Cat', Cat, 'nC', nC, 'yr', yr, 'Debt_B0', Debt_B0, 'Tax_B0', Tax_B0, ...
+             'GDP_B', GDP_B, 'disc_25', disc_25, 'disc_80', disc_80, 'disc_srtp', disc_srtp, ...
+             'Comp_Mat', Comp_Mat, 'P0_def', P0_def);
+end
+
 function val = u_by_code(vec, Cat, cn)
-pos = find(Cat.CodeNum == cn, 1);
-if isempty(pos), val = 0.0; else, val = vec(pos); end
+if cn >= 1 && cn <= numel(Cat.CodeToPos) && Cat.CodeToPos(cn) > 0
+    val = vec(Cat.CodeToPos(cn));
+else
+    val = 0.0;
+end
 end
 
 function v = get_opt(S, fn, defv)

@@ -14,7 +14,7 @@ Params   = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt',
 tmp_dir  = tempname;
 mkdir(tmp_dir);
 clean_up = onCleanup(@() rmdir(tmp_dir, 's'));
-opts_off = struct('Visible', 'off', 'OutputDir', tmp_dir);
+opts_off = struct('Visible', 'off', 'OutputDir', tmp_dir, 'ComputeOnly', true);
 
 % 1. Callaghan + Marsden (+C21, +C22) under Sustained vs. 6-Yr Pilot & Pull:
 Out_Sust = Plot_LTFM_Coalition_Shock_Mirage('+c21, +c22, sustained', Params, opts_off);

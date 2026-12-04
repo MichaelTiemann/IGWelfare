@@ -112,3 +112,23 @@ Sankey_Priors:
   Core_Career_SS0: [0.05, 0.79, 0.07, 0.09]
   Core_Career_SS1: [0.03, 0.78, 0.03, 0.16]
   Core_Career_SS2: [0.02, 0.76, 0.02, 0.20]
+Time_Ledger_Baseline:
+  Source_Survey_Label: "Statistics Finland Ajankaytto 2020-2021 (Simultaneous Secondary Activity Anchor)"
+  Paid_Work_Ref_HrWk: [32.5, 33.0, 34.0, 34.8]
+  Commute_Subsistence_Drag_HrWk: [4.4, 4.6, 5.4, 6.2]
+  Tau_Others_Base_HrWk: [15.4, 15.0, 14.4, 13.8]
+  Tau_Self_Base_HrWk: [15.8, 15.5, 14.8, 14.2]
+  Tau_Civic_Base_HrWk: [4.1, 4.2, 4.4, 4.2]
+  Tau_Nature_Base_HrWk: [3.6, 3.2, 2.6, 2.4]
+
+Nature_Ledger_Baseline:
+  # Captures modern Finnish LULUCF clear-fell / drained-peat sink pressure & Baltic runoff alongside high urban canopy
+  E_Biodiv_Base_4x1: [0.60, 0.60, 0.58, 0.54]
+  E_Water_Base_4x1: [0.62, 0.66, 0.72, 0.68]
+  E_Canopy_Base_4x1: [0.78, 0.74, 0.66, 0.58]
+  E_Soil_Base_4x1: [0.48, 0.52, 0.58, 0.62]
+
+Innovation_Ledger_Baseline:
+  GERD_Base_PctGDP: 2.98
+  Public_Telemetry_Share: 0.42
+  Idea_Flow_Base_4x1: [0.84, 0.96, 1.28, 1.42]

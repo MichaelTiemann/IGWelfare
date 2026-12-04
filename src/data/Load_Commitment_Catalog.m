@@ -1,4 +1,4 @@
-function PolicyCatalog = Load_Commitment_Catalog(DataSpec)
+function PolicyCatalog = Load_Commitment_Catalog(DataSpec, ForceReload)
 %% PURE LOADER FOR CONVENTION-2 INSTITUTIONAL COMMITMENT CATALOG & BUNDLES
 % File: src/data/Load_Commitment_Catalog.m
 % Loads commitment_catalog.csv and policy_bundles.yaml for DataSpec.Profile_ID,
@@ -10,6 +10,45 @@ function PolicyCatalog = Load_Commitment_Catalog(DataSpec)
 %  C51..C70 Climate/NDC, C71..C90 Constructive SS1/SS2 Pillars) via:
 %   - PolicyCatalog.Code_Nums   : [nC x 1] integer code numbers (1..90)
 %   - PolicyCatalog.Code_To_Pos : [maxCode x 1] O(1) lookup mapping cnum -> row pos (0 if reserved)
+
+% WAVE_T3C_CATALOG_CACHE: O(1) persistent memoization with ForceReload bypass
+persistent CacheMap;
+if isempty(CacheMap)
+    CacheMap = struct();
+end
+if nargin < 2 || isempty(ForceReload)
+    ForceReload = false;
+end
+
+is_struct_in = (nargin >= 1 && isstruct(DataSpec));
+if nargin < 1 || isempty(DataSpec)
+    req_id    = 'NZ_Dunedin1972';
+    parent_in = '';
+elseif ischar(DataSpec) || isstring(DataSpec)
+    req_id    = strtrim(char(DataSpec));
+    parent_in = '';
+elseif is_struct_in
+    if isfield(DataSpec, 'Profile_ID') && ~isempty(DataSpec.Profile_ID)
+        req_id = strtrim(char(DataSpec.Profile_ID));
+    else
+        req_id = 'NZ_Dunedin1972';
+    end
+    if isfield(DataSpec, 'Parent_Profile_ID') && ~isempty(DataSpec.Parent_Profile_ID)
+        parent_in = strtrim(char(DataSpec.Parent_Profile_ID));
+    else
+        parent_in = '';
+    end
+end
+
+if is_struct_in
+    fast_key = make_catalog_cache_key([req_id, '__', parent_in]);
+else
+    fast_key = make_catalog_cache_key(req_id);
+end
+if ~logical(ForceReload) && isfield(CacheMap, fast_key)
+    PolicyCatalog = CacheMap.(fast_key);
+    return;
+end
 
 if nargin < 1 || isempty(DataSpec)
     DataSpec = Load_Empirical_Profile('NZ_Dunedin1972');
@@ -118,4 +157,22 @@ PolicyCatalog.Bundles                   = BundlesOnly;
 PolicyCatalog.Default_Core13_PassThrough = Meta.Default_Core13_PassThrough;
 PolicyCatalog.Digest                    = IGW_MD5_Hex(struct('Catalog', CatTable, 'Bundles', BundleSpec));
 
+res_parent = '';
+if isfield(DataSpec, 'Parent_Profile_ID') && ~isempty(DataSpec.Parent_Profile_ID)
+    res_parent = strtrim(char(DataSpec.Parent_Profile_ID));
+end
+CacheMap.(fast_key) = PolicyCatalog;
+CacheMap.(make_catalog_cache_key([DataSpec.Profile_ID, '__', res_parent])) = PolicyCatalog;
+if ~is_struct_in
+    CacheMap.(make_catalog_cache_key(DataSpec.Profile_ID)) = PolicyCatalog;
+end
+
+end
+
+function k = make_catalog_cache_key(raw_s)
+clean_s = regexprep(char(raw_s), '[^a-zA-Z0-9_]', '_');
+if numel(clean_s) > 56
+    clean_s = clean_s(1:56);
+end
+k = ['K_', clean_s];
 end

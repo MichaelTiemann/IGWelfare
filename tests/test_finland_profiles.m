@@ -23,7 +23,7 @@ function test_finland_profiles()
     assert(numel(SecTpl.SubSector_Table.SubSector_ID) == numel(SecNZ.SubSector_Table.SubSector_ID), ...
         'TEMPLATE_Profile sectors_2026.csv subsector count must match NZ_Dunedin1972.');
     CatTpl = Load_Commitment_Catalog(DTpl);
-    assert(numel(CatTpl.Commitment_IDs) == 32, 'TEMPLATE_Profile commitment_catalog.csv must contain 32 commitments (C01..C90).');
+    assert(numel(CatTpl.Commitment_IDs) == 34, 'TEMPLATE_Profile commitment_catalog.csv must contain 33 commitments (32 domestic + C33).');
 
     % Verify strict zero-default schema backstop rejects incomplete profile.yaml:
     [~, tmp_tok] = fileparts(tempname);
