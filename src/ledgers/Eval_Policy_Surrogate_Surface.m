@@ -466,13 +466,19 @@ if ~isReanchor
         zhRegMult = zhRegMult .* (1.0 + u51 * [0.025; 0.016; 0.006; 0.004]);
         rsprAdd   = rsprAdd - u51 * 0.0015;
     end
-    % Block F: Sovereign Defence Capability Posture (C33 at row 33)
+    % Block F: Sovereign Defence Capability Posture (C33 at bordered row 34)
     u33 = eC(33);
     if abs(u33) > 0
         netFx   = double(u33 > 0) * max(0.0, u33 * (1.0 - 0.65 * cleanExergy)) + double(u33 <= 0) * u33;
         debtAdd = debtAdd + netFx * 0.028;
         rsprAdd = rsprAdd + netFx * 0.0018;
         tauLAdd = tauLAdd + u33 * 0.0175 - double(u33 > 0) * 0.0040 * cleanExergy;
+        if u33 < 0
+            qRef33    = -u33;
+            ebarMult  = ebarMult  .* max(0.60, 1.0 - qRef33 * [0.032; 0.038; 0.042; 0.030]);
+            zhRegMult = zhRegMult .* (1.0 + qRef33 * [0.008; 0.014; 0.018; 0.015]);
+            vAbrRegAdd = vAbrRegAdd - qRef33 * 0.018;
+        end
     end
 
     % Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges

@@ -79,7 +79,9 @@ else
         AnchorCtx = AnchorCache.(anchor_key);
     else
         [P_SS0_new, ~, Meta_SS0_new] = Compose_Policy_Bundle(Params, struct(), 'baseline_2023', clean_opts, struct());
+        SecSpec_new   = Load_Sectoral_Exergy_Spec(DataSpec.Profile_ID);
         BaseRings_new = build_base_ring_anchors(P_SS0_new, Meta_SS0_new, DataSpec, SDGCat, en_NDC);
+        BaseRings_new.Defence_Import_Share = SecSpec_new.SOE.Defence_Import_Share;
         u_zero        = zeros(M, 1);
         W_SS0_Rx28    = build_household_strata_weights(P_SS0_new, P_SS0_new, Meta_SS0_new, strcat('HH_', DataSpec.Regions), Opts);
         State_0_new   = eval_coupled_rings(u_zero, P_SS0_new, P_SS0_new, DataSpec, SDGCat, ...
@@ -568,7 +570,7 @@ uC  = @(cn) get_code_val(u_eff, c2p, cn);
 
 u02 = uC(2);  u07 = uC(7);  u10 = uC(10); u11 = uC(11);
 u23 = uC(23); u26 = uC(26); u27 = uC(27); u29 = uC(29); u30 = uC(30);
-u31 = uC(31); u32 = uC(32); u41 = uC(41); u51 = uC(51);
+u31 = uC(31); u32 = uC(32); u33 = uC(33); u41 = uC(41); u51 = uC(51);
 u73 = uC(73); u76 = uC(76); u77 = uC(77);
 
 rur_tilt = [1.30; 1.12; 0.88; 0.76];
@@ -589,6 +591,15 @@ dE_sol_lin = (0.052 * u51 * ndc_amp + 0.032 * max(0.0, u76) + 0.026 * u31 + 0.02
             + 0.015 * u26) .* rur_tilt;
 
 dE_Lin_Rx4 = [dE_bio_lin, dE_wat_lin, dE_can_lin, dE_sol_lin];
+if u33 ~= 0
+    if u33 > 0
+        dE_Lin_Rx4 = dE_Lin_Rx4 - u33 * [0.008, 0.010, 0.004, 0.004];
+    else
+        q_ref33    = -u33;
+        mar_syn_31 = 1.0 + 0.45 * max(0.0, u31);
+        dE_Lin_Rx4 = dE_Lin_Rx4 + q_ref33 * mar_syn_31 * [0.014, 0.018, 0.006, 0.008];
+    end
+end
 
 % 2. Within-Nature Topkis Supermodularity H_NN > 0 (Signed Directional Wedges)
 %    (a) Trophic Corridor Percolation: Biosecurity/Pest Telemetry (C31) x Native Sinks/Land (C51, C73)
@@ -616,7 +627,7 @@ E_True_Rx4 = min(0.98, max(0.05, E0_Rx4 + dE_Lin_Rx4 + dE_HNN_Rx4 + dE_HTN_Rx4))
 
 % 4. Epistemic Telemetry Sensor Noise Sigma_obs & Sensor-Darkening Blindness (NIWA C31 < 0)
 sig0         = IL.Telemetry_Obs_Noise_Base;
-Sigma_Obs_R  = sig0 * exp(-0.55 * u31 - 0.15 * u02) * ones(DataSpec.N_reg, 1);
+Sigma_Obs_R  = sig0 * exp(-0.55 * u31 - 0.15 * u02 - 0.18 * max(0.0, -u33)) * ones(DataSpec.N_reg, 1);
 dark_mask_sc = min(0.65, 0.48 * max(0.0, -u31) + 0.12 * max(0.0, -u02));
 
 dE_True_Rx4  = E_True_Rx4 - E0_Rx4;
@@ -645,7 +656,7 @@ uC  = @(cn) get_code_val(u_eff, c2p, cn);
 
 u04 = uC(4);  u07 = uC(7);  u08 = uC(8);  u10 = uC(10); u11 = uC(11);
 u21 = uC(21); u22 = uC(22); u29 = uC(29); u30 = uC(30); u31 = uC(31);
-u32 = uC(32); u51 = uC(51); u71 = uC(71); u72 = uC(72); u74 = uC(74); u76 = uC(76);
+u32 = uC(32); u33 = uC(33); u51 = uC(51); u71 = uC(71); u72 = uC(72); u74 = uC(74); u76 = uC(76);
 
 I0_R       = IL.Idea_Flow_Base_4x1(:);
 stem_pole  = [0.78; 0.88; 1.32; 1.24]; % Strongest CRI/university density in Large (Wellington/Chch/Dunedin) & Auckland
@@ -666,6 +677,20 @@ d_pol_R = (0.105 * u21 + 0.135 * hyst_22 * u22 + 0.145 * hyst_31 * u31 ...
          + (0.115 * max(0.0, u76) + 0.055 * (0.5*max(0.0, u71) + 0.5*max(0.0, u72)) + 0.035 * max(0.0, u74));
 
 Phi_Pol_R = max(0.35, 1.0 + d_pol_R);
+if u33 ~= 0
+    SecSpec_33  = Load_Sectoral_Exergy_Spec(DataSpec.Profile_ID);
+    imp_sh_33   = SecSpec_33.SOE.Defence_Import_Share;
+    dom_sh_33   = max(0.15, 1.0 - imp_sh_33);
+    if u33 > 0
+        unbacked_33 = 0.095 * u33 * (max(0.0, -u31) + 0.75 * max(0.0, -u22));
+        d_def_R     = -(0.125 * imp_sh_33 * u33 + unbacked_33) .* stem_pole;
+    else
+        q_ref33     = -u33;
+        dual_syn_33 = 0.085 * q_ref33 * (0.55 * max(0.0, u31) + 0.45 * max(0.0, 0.5*u21 + 0.5*u22));
+        d_def_R     = ((0.090 + 0.095 * dom_sh_33) * q_ref33 + dual_syn_33) .* stem_pole;
+    end
+    Phi_Pol_R = max(0.28, Phi_Pol_R + d_def_R);
+end
 
 % 2. Hicks-Porter Cross-Domain Necessity Factor ("Necessity is the Mother of Invention" when Absorptive Capacity Exists)
 need_drive = 0.055 * max(0.0, u51) * (1.0 + 0.25 * double(en_NDC)) + 0.040 * max(0.0, u11) ...
