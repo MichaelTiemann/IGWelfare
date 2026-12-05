@@ -24,6 +24,8 @@ if ~force_reinit && oct_precedence_ok && isappdata(0, 'IGW_PATHS_READY') ...
         && exist('Load_Empirical_Profile', 'file') == 2 ...
         && exist('Compute_Actuarial_Ledger', 'file') == 2 ...
         && exist('Compute_Helm_TrimTab_Ledger', 'file') == 2 ...
+        && (exist('ValueFnIter_UFHorz_ExpAsset_DC', 'file') == 2 || exist(fullfile(igw_root, '..', 'VFIToolkit-octave'), 'dir') ~= 7) ...
+        && (exist('vfi_vectorized_registry', 'file') == 0 || ~isempty(vfi_vectorized_registry('get'))) ...
         && (exist('jequaloneDist_PType', 'file') == 2 || exist(fullfile(igw_root, '..', 'VFIToolkit-matlab'), 'dir') ~= 7)
     return;
 end
@@ -63,6 +65,8 @@ end
 vec_kernels = { ...
     'ReturnFn_SpatialHH', ...
     'ReturnFn_SpatialHH_Compact4D', ...
+    'ReturnFn_SpatialHH_SemiExo7D', ...
+    'ReturnFn_SpatialHH_SemiExo8D', ...
     'ReturnFn_Firm', ...
     'HumanCapital_Lifecycle_aprimeFn'};
 
@@ -105,10 +109,21 @@ if is_oct
     catch
     end
 else
-    % Native MATLAB: if no CUDA GPU is available (e.g., MATLAB Online), mount vectorized CPU solvers
+    % Native MATLAB: mount UFHorz kernels on both CUDA GPU and CPU-only (never shims/matlab)
     Backend = Resolve_Compute_Backend();
-    if strcmp(Backend.Mode, 'matlab_cpu') && exist(vfi_oct_dir, 'dir') == 7
-        enable_vfi_cpu_accel(vfi_oct_dir, vec_kernels);
+    if exist(vfi_oct_dir, 'dir') == 7
+        if strcmp(Backend.Mode, 'matlab_cpu')
+            enable_vfi_cpu_accel(vfi_oct_dir, vec_kernels);
+        else
+            addpath(fullfile(vfi_oct_dir, 'ufhorz', 'matrices'), '-begin');
+            addpath(fullfile(vfi_oct_dir, 'ufhorz', 'solvers'),  '-begin');
+            addpath(fullfile(vfi_oct_dir, 'ufhorz'),             '-begin');
+            addpath(fullfile(vfi_oct_dir, 'shims',  'pool'),     '-begin');
+            addpath(fullfile(vfi_oct_dir, 'shims',  'vfi'),      '-begin');
+            if exist('vfi_vectorized_registry', 'file') ~= 0
+                vfi_vectorized_registry('add', vec_kernels);
+            end
+        end
     end
 end
 

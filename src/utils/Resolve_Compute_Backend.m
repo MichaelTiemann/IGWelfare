@@ -117,10 +117,19 @@ if isempty(req_workers)
     if ~isnan(env_w) && env_w >= 1
         req_workers = round(env_w);
     else
-        req_workers = min(8, max(2, nproc('current') - 2));
+        % Query OS physical cores directly (ignoring OMP_NUM_THREADS=1 throttling of nproc('current'))
+        n_phys = nproc('overridable');
+        if ~ismac() && ~ispc()
+            [st_c, out_c] = system('cat /sys/devices/system/cpu/cpu[0-9]*/topology/thread_siblings_list 2>/dev/null | cut -d"," -f1 | cut -d"-" -f1 | sort -nu | wc -l');
+            if st_c == 0
+                v_c = str2double(strtrim(out_c));
+                if ~isnan(v_c) && v_c >= 1, n_phys = v_c; end
+            end
+        end
+        req_workers = min(28, max(2, n_phys));
     end
 end
-if req_workers > 1
+if isempty(req_workers) || req_workers > 1
     ram_dir = vfi_ramdisk('mount', 2048);
     pool_st = vfi_pool('ensure', req_workers, ram_dir);
     if ~pool_st.active
