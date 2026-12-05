@@ -149,7 +149,7 @@ The exported Lee–Seshadri counterfactual matrix (`Table5_4Region_LeeSeshadri_O
 
 Computing the ratio of realized `SS2` steady-state welfare gains (`Table19E`) to Year-60 steady-state gross mirror-investment outlays $`s_{B,k}`$ (`Table20`, via `src/ledgers/Compute_Wedge_Additionality_Table.m`) quantifies how conversion efficiency and complementarity govern leverage across both twins:
 
-#### Table 4.2: Empirical Hulten Leverage Ratios ($`\Lambda_k = \mathrm{Realized\ SS2\ CE\%} / s_{B,k}`$, Rationalized 50/50 `Table 19E` & `Table 20`)
+#### Table 4.2: Empirical Hulten Leverage Ratios (`Lambda_k = Realized SS2 CE% / s_B,k`, Rationalized 50/50 `Table 19E` & `Table 20`)
 
 | Policy Lever / Constructive Stack | Gross Outlay $`s_{B,k}`$ (% CE) | NZ `SS2` Gain (% CE) | FI `SS2` Gain (% CE) | NZ Leverage ($`\Lambda_{\mathrm{NZ}}`$) | FI Leverage ($`\Lambda_{\mathrm{FI}}`$) | Structural Conversion Mechanism |
 |---|---:|---:|---:|---:|---:|---|

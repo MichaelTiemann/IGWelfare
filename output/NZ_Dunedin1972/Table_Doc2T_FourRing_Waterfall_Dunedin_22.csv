@@ -1,0 +1,12 @@
+Bundle_Key,Bundle_Description,Stage0_A_PV25,Stage1_AT_PV25,Inc_Time_BCurr,Stage2_ATN_PV25,Inc_Nature_BCurr,Stage3_ATNI_PV25,Inc_Innov_BCurr,Total_Schur_Lift_BCurr
+NIWA_Cut_C31m,"1. NIWA Restructuring & Earth Telemetry Cut Alone (C31 = -1)",-13.7127,-14.5850,-0.8723,-17.0764,-2.4914,-20.9666,-3.8902,-7.2539
+NIWA_ZeroCash_Swap,"2. Cash-Neutral Mandate Shift: Cut NIWA (-C31) to Fund Expensing (+C08)",-15.5866,-16.5640,-0.9773,-19.3522,-2.7882,-23.7837,-4.4315,-8.1970
+NIWA_Open_C31p,"3. Open Earth Telemetry & Joint CRI-University Field Schools (C31 = +1)",12.8091,13.6305,0.8214,16.3906,2.7602,19.7985,3.4078,6.9893
+Cycleway_Cut_C32m,"4. LGWM Dissolution & NLTP Walking/Cycling Freeze Alone (C32 = -1)",-9.1400,-14.3526,-5.2126,-16.2500,-1.8973,-17.8179,-1.5679,-8.6779
+Paneke_Poneke_C32p,"5. Paneke Poneke Protected Cycleways & Safe School Routes Alone (C32 = +1)",10.8128,15.6159,4.8030,17.4515,1.8356,19.6428,2.1913,8.8300
+Cycleway_Clubs_Pair,"6. Paneke Poneke Cycleways (+) Doc 1E Joiner Passport Clubs (+C32 +C29)",28.5401,38.4820,9.9418,41.7709,3.2889,45.6905,3.9196,17.1504
+Super70_Trap,"7. Solve-Debt-First Super-70 Austerity Trap (Conscripted Whanau Time)",-53.7141,-58.2945,-4.5803,-58.5796,-0.2852,-59.6243,-1.0447,-5.9102
+Coalition_2026,"8. Complete 2024-2026 Enacted Coalition Baseline (Incl. C31 & C32)",-368.6444,-388.6803,-20.0359,-409.0408,-20.3605,-426.5648,-17.5240,-57.9204
+SS1_Compact,"9A. Constructive SS1 Generational Compact (C71..C76)",425.5036,428.6150,3.1115,430.4955,1.8805,434.6542,4.1587,9.1506
+SS2_Compact,"9B. Constructive SS2 Generational Compact (C71..C78)",591.0587,596.1680,5.1093,598.6255,2.4575,603.8359,5.2103,12.7771
+SS2_Full_Stewardship,"10. Full 4-Ring Stewardship Compact (SS2 + Civic + NIWA + Cycleways + CERF)",668.5954,685.0979,16.5024,702.7881,17.6902,731.3048,28.5168,62.7094

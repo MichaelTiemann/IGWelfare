@@ -24,7 +24,7 @@ To make cross-referencing effortless for readers who want every technical, empir
 
 Every strategic claim, welfare percentage, fertility shift, migration flow, wealth-tier incidence figure, and fiscal ledger flow in Documents 1A, 1C, and 3 is mapped below to its exact **MATLAB script**, **VFI Toolkit parameter/grid index**, **structural equation**, and **output CSV/PNG/HTML file** in [`output/NZ_Dunedin1972/`](output/NZ_Dunedin1972/).
 
-### 1.1 Cross-Reference for Document 1A (Introduction & Overview), Document 1C, and Document 3 ($`SS0 \to SS1 \to SS2`$)
+### 1.1 Cross-Reference for Document 1A (Introduction & Overview), Document 1C, and Document 3 (`SS0 -> SS1 -> SS2`)
 
 * **The Treasury Status Quo Binary (185%–200% Net Crown Debt vs. Punitive Tax/Entitlement Cliffs — Doc 1A Intro & Doc 3 Part II):**
   * *Document 1A & Doc 3 Claim:* Under unchanged policy settings, the New Zealand Treasury's *Long-term Fiscal Statement (He Tirohanga Mokopuna 2025)* and 2026 background papers project net core Crown debt spiraling to **200.0% of GDP by 2065** (`183.3%` lower-capex variant; `185.0%` at Year 60 on our modeled drift surface), or require punitive tax hikes (statutory GST rising from **15% to 32%** in Treasury's GST-only stabilization scenario, or model-required working-age PAYE rising from **22.0% toward 28.2%–30.7%**) and/or entitlement cuts (raising the NZ Superannuation eligibility age toward 67–72), eroding modeled household welfare by **-16.21% CE** (or **-21.69% CE** under an unfunded 3.0%-of-GDP defense commitment).
@@ -229,7 +229,7 @@ $$
 \mathcal{W}(\mathcal{A}_1 \cup \mathcal{A}_2) - \left[ \mathcal{W}(\mathcal{A}_1) + \mathcal{W}(\mathcal{A}_2) \right] = \Delta_{\mathrm{k\bar{\imath}ato}} > 0
 $$
 
-#### 2.4.3 Calibrating the Social Cohesion Index ($`S_t: 100.0 \to 112.0\text{–}118.4 \to 126.0`$) to Transparency International's CPI ("Social Credit Rating")
+#### 2.4.3 Calibrating the Social Cohesion Index (`S_t: 100.0 -> 112.0-118.4 -> 126.0`) to Transparency International's CPI ("Social Credit Rating")
 
 * **Document 1A Claim (Part II Synthesis):** New Zealand's slide on Transparency International's Corruption Perceptions Index (CPI) from **#1 globally** (peaking at **96/100** in 2004 and still **88/100** as #1-equal in 2021) down to a 30-year low of **81/100** (**#4 equal** in the 2025/2026 index, behind **#1 Denmark at 89, #2 Finland at 88, and #3 Singapore at 84**) reflects the institutional and civic cost of child material deprivation, high replacement-migration turnover (`Churn_Rate`), and opaque property-wealth shelters.
 - **Code & Literature Mapping:** In `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`, and `Plot_Counterfactuals_And_MirrorInvestments.m`, the macro Social Cohesion Index $`S_t`$ enters relational utility $`u_{\text{rel}}(S_t, \text{RetainedYouth}_t)`$ as a decreasing function of the struggling cohort share ($`h_1\text{–}h_2`$) and skilled demographic churn (`Churn_Rate`).
@@ -414,7 +414,7 @@ Because $`1 - \varphi_2 = 1.95 > 0`$, a reduction in $`K_{\mathrm{whanau}}(k)`$ 
 
 ---
 
-#### 3.4.5 Stationary OLG Cohort Pyramid & Unified Government Budget Identity Across $`A_{\mathrm{super}} \in [60, 75]`$
+#### 3.4.5 Stationary OLG Cohort Pyramid & Unified Government Budget Identity Across `A_super` in `[60, 75]`
 
 In `FertilityBargaining_Module.m`, for any statutory retirement age $`A_{\mathrm{super}} \in [60, 75]`$, the stationary 16-cohort OLG population pyramid $`N_5(j)`$ ($`j = 1, \dots, 16`$, spanning ages 20 to 99 in 5-year brackets) is constructed from the endogenous national fertility rate $`\mathrm{TFR}_{\mathrm{nat}}`$ and survival schedule $`s_{j,5\mathrm{yr}}`$, with exact continuous interpolation of the retirement boundary $`A_{\mathrm{super}}`$:
 
@@ -537,7 +537,7 @@ To evaluate how individual policy adjustments interact across coupled lifecycle,
 
 Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\ \mathrm{yr}, J = 27`$, canonical discount factor $`\beta_{\mathrm{hh}} = 0.980^{\Delta t}`$, $`\beta_{\mathrm{firm}} = 0.9815^{\Delta t}`$ in `Configure_Grid_And_Prefs.m`) to the late-2023 baseline (`baseline_2023`), direct municipal water/rates shifts (`C14`) and cultural/civic adjustments (`C15`) enter at unit statutory scale (`DirectScale = 1.0000`), while macro announcement commitments (`C01–C13`) enter at calibrated pass-through `Core13Scale = 0.5915` (`Run_Policy_Composition_Suite.m`).
 
-#### 3.5.1 Solved 5D Phase-Split 4-Region + `Abroad` Compositional Decomposition ($`\Delta t = 3\ \mathrm{yr}, J = 27`$)
+#### 3.5.1 Solved 5D Phase-Split 4-Region + `Abroad` Compositional Decomposition (`dt = 3 yr, J = 27`)
 
 *All figures report Consumption-Equivalent welfare changes (`Delta CE %`) vs. `baseline_2023` (`1.0% CE = NZD 2.38B/yr`; LTFM-anchored baseline = `-16.21% CE`).*
 
@@ -566,7 +566,7 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 ## 4. Part IV Cross-Reference: Core Model Output Tables (Tables 1 to 17)
 
-### 4.1 Table 1: Multiphase 4-Region Daruich (2018) & Lee-Seshadri (2019) Welfare Decomposition ($`SS0 \to SS1 \to SS2`$)
+### 4.1 Table 1: Multiphase 4-Region Daruich (2018) & Lee-Seshadri (2019) Welfare Decomposition (`SS0 -> SS1 -> SS2`)
 
 *Source Files:* [`Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv`](output/NZ_Dunedin1972/Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv) *(Generated by `Run_Welfare_Decomposition.m` with `Active_Phases = {'SS0', 'SS1', 'SS2'}`)* and cohort transition trajectory [`Table_Trans1_Daruich_Cohort_Welfare_4Region.csv`](output/NZ_Dunedin1972/Table_Trans1_Daruich_Cohort_Welfare_4Region.csv) *(Generated by `Solve_IGW_Transition_Path.m`; Figure: `Fig1_Daruich_Cohort_Welfare_4Region.png`)*
 
@@ -856,7 +856,7 @@ Table 16 below disaggregates the Year 5 Parliamentary Audit (*t* = 1) across all
 where the time-*t* credibility weight $`\lambda_{\mathrm{cred}}(t)`$ evolves between the announcement date $`t_{\mathrm{ann}}`$ and the Phase-2 enactment date $`T_1`$ according to:
 
 ```math
-\lambda_{\mathrm{cred}}(t) = \begin{cases} 0 & \text{if } t < t_{\mathrm{ann}} \\ \bar{\lambda}_0 + (1 - \bar{\lambda}_0) \left(\dfrac{t - t_{\mathrm{ann}}}{T_1 - t_{\mathrm{ann}}}\right)^{\kappa_{\mathrm{cred}}} & \text{if } t_{\mathrm{ann}} \le t < T_1 \\ 1 & \text{if } t \ge T_1 \end{cases}
+\lambda_{\mathrm{cred}}(t) = \begin{cases} 0 & \text{if } t < t_{\mathrm{ann}} \\ \bar{\lambda}_0 + (1 - \bar{\lambda}_0) \left(\frac{t - t_{\mathrm{ann}}}{T_1 - t_{\mathrm{ann}}}\right)^{\kappa_{\mathrm{cred}}} & \text{if } t_{\mathrm{ann}} \le t < T_1 \\ 1 & \text{if } t \ge T_1 \end{cases}
 ```
 
 * **Three Nested Policy Announcement Regimes in `Solve_IGW_Transition_Path.m`:**
@@ -1006,7 +1006,7 @@ e_{\mathrm{tot}} = \frac{\bigl(1 + (1 - \tau_k)r\bigr)a + (1 - \tau_l) w_k z h \
 * **2. Analytical Housing Tenure Cutoff $`\xi_k`$ & Composite Housing Price Index $`p_{H,k}(j)`$ (`Kiyotaki et al., 2024`):**
 
 ```math
-\xi_k = \min\left\{1,  \frac{1}{\bar{\chi}} \left(\frac{rr_k}{rh_k}\right)\right\}, \qquad p_{H,k}(j) = \begin{cases} \xi_k rh_k + (1 - \xi_k) \dfrac{rr_k}{0.5 \bar{\chi}} & \text{if } j < J_r \\ rh_k & \text{if } j \ge J_r \end{cases}
+\xi_k = \min\left\{1,  \frac{1}{\bar{\chi}} \left(\frac{rr_k}{rh_k}\right)\right\}, \qquad p_{H,k}(j) = \begin{cases} \xi_k rh_k + (1 - \xi_k) \frac{rr_k}{0.5 \bar{\chi}} & \text{if } j < J_r \\ rh_k & \text{if } j \ge J_r \end{cases}
 ```
 
 * **3. Infinite-Horizon Firm Bellman Equation & After-Tax Return (`ReturnFn_Firm.m`, `Guvenen et al., 2023`):** In region $`k \in \{\mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland}\}`$, firms with productivity $`z_f \in \{z_{\ell,k}, z_{h,k}\}`$ and collateral limit $`k \le \lambda_{\mathrm{col}} a_f`$ ($`\lambda_{\mathrm{col}} = 2.50`$) solve:

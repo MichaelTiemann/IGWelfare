@@ -39,7 +39,8 @@ else
     jur_code = 'NZ';
 end
 
-CommitCat = Load_Commitment_Catalog(ProfileOrSpec);
+% WAVE_T3C_SDG_FORCERELOAD: Forward ForceReload so both catalog caches stay O(1) & synchronized
+CommitCat = Load_Commitment_Catalog(ProfileOrSpec, ForceReload);
 cache_key = sprintf('%s_%s', jur_code, regexprep(CommitCat.Digest, '[^a-zA-Z0-9]', ''));
 if ~logical(ForceReload) && isfield(CacheMap, cache_key)
     SDGCat = CacheMap.(cache_key);
@@ -139,10 +140,10 @@ H_U_Congest   = P_Mat' * Gamma_Diag    * P_Mat;
 H_U_Topkis    = P_Mat' * Gamma_OffDiag * P_Mat;
 H_U_Net       = H_U_Congest + H_U_Topkis;
 
-% Convention-2 2024-26 shock sign (+1 on canonical C06, C07, C08, C31; -1 otherwise) & Constructive sign:
+% Convention-2 2024-26 shock sign (+1 on canonical C06, C07, C08, C33; -1 otherwise) & Constructive sign:
 code_nums_col  = CommitCat.Code_Nums(:);
 shk_canon_32   = -ones(M_canon, 1);
-shk_canon_32(ismember(canon_codes_32, [6; 7; 8; 31])) = +1.0;
+shk_canon_32(ismember(canon_codes_32, [6; 7; 8; 33])) = +1.0;
 Shock_Orient        = sign(T_Avg' * shk_canon_32);
 Shock_Orient(Shock_Orient == 0) = -1.0;
 Constructive_Orient = -Shock_Orient;
@@ -186,6 +187,8 @@ SDGCat.Digest                 = compute_fnv1a_hex([raw_spec, '|', raw_inc, '|', 
 SDGCat.Commitment_Digest      = CommitCat.Digest;
 SDGCat.K                      = K;
 SDGCat.M                      = M;
+SDGCat.Is_Domestic_32         = (code_nums_col ~= 33);
+SDGCat.M_Domestic             = sum(code_nums_col ~= 33);
 SDGCat.SDG_IDs                = sdg_ids;
 SDGCat.Blocks                 = spec_cells(:, 2);
 SDGCat.UN_SDG_Targets         = spec_cells(:, 3);
@@ -287,7 +290,7 @@ leg_struct = { ...
     'C15_grassroots_arts_sport_and_civic_commons', [29]; ...
     'C16_paris_ndc_and_clean_energy_transition',   [11, 51]; ...
     'C17_public_network_asset_stewardship',        [30]; ...
-    'C18_sovereign_defence_capability_posture',    [31]; ...
+    'C18_sovereign_defence_capability_posture',    [33]; ...
     'C21_ss1_first_2000_days_universal_ece',       [71]; ...
     'C22_ss1_adolescent_tuakana_mentoring',        [72]; ...
     'C23_ss1_land_estate_fiscal_rebalance',        [73]; ...

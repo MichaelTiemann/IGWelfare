@@ -1,0 +1,12 @@
+Bundle_Key,Bundle_Description,OBEGAL_4Yr_BCurr,PV25_AssetOnly_BCurr,PV25_4Ring_Closed_BCurr,BODE3_dLE20_Yrs,Delta_EffTime_HrWk,Delta_ActCommute_HrWk,Delta_ThickBurnout_Pct,Delta_SEEA_Nature_Idx,Sensor_Noise_Shift_Pct,Delta_Innov_Flow_Pct,Implied_GERD_PctGDP
+NIWA_Cut_C31m,"1. NIWA Restructuring & Earth Telemetry Cut Alone (C31 = -1)",0.3696,-13.7127,-20.9666,-0.2014,-0.6799,0.0010,-0.2782,-0.0538,73.3253,-26.3594,1.2742
+NIWA_ZeroCash_Swap,"2. Cash-Neutral Mandate Shift: Cut NIWA (-C31) to Fund Expensing (+C08)",0.0000,-15.5866,-23.7837,-0.1985,-0.6799,0.0010,-0.2782,-0.0538,73.3253,-26.8702,1.2704
+NIWA_Open_C31p,"3. Open Earth Telemetry & Joint CRI-University Field Schools (C31 = +1)",-0.9500,12.8091,19.7985,0.2013,0.7104,-0.0010,0.1945,0.0623,-42.3050,24.7947,1.6540
+Cycleway_Cut_C32m,"4. LGWM Dissolution & NLTP Walking/Cycling Freeze Alone (C32 = -1)",0.4080,-9.1400,-17.8179,-0.5435,-1.6817,-0.6230,3.8326,-0.0358,0.0000,-9.7940,1.4012
+Paneke_Poneke_C32p,"5. Paneke Poneke Protected Cycleways & Safe School Routes Alone (C32 = +1)",-0.6200,10.8128,19.6428,0.5411,1.8505,0.6882,-3.3762,0.0359,0.0000,14.4389,1.5714
+Cycleway_Clubs_Pair,"6. Paneke Poneke Cycleways (+) Doc 1E Joiner Passport Clubs (+C32 +C29)",-1.9400,28.5401,45.6905,0.7495,3.3472,0.6588,-1.8402,0.0668,0.0000,26.1783,1.6567
+Super70_Trap,"7. Solve-Debt-First Super-70 Austerity Trap (Conscripted Whanau Time)",2.8400,-53.7141,-59.6243,-0.1502,-1.9896,-0.0000,14.9066,-0.0059,0.0000,-6.8006,1.4191
+Coalition_2026,"8. Complete 2024-2026 Enacted Coalition Baseline (Incl. C31 & C32)",-7.1057,-368.6444,-426.5648,-2.7465,-3.9231,-0.6156,6.4103,-0.2455,89.4064,-71.2916,0.9380
+SS1_Compact,"9A. Constructive SS1 Generational Compact (C71..C76)",-10.7580,425.5036,434.6542,0.4995,0.7219,-0.0163,-3.7672,0.0369,0.0000,27.8716,1.6812
+SS2_Compact,"9B. Constructive SS2 Generational Compact (C71..C78)",-11.0480,591.0587,603.8359,0.5774,1.5310,-0.0527,-6.0854,0.0438,0.0000,30.5952,1.7013
+SS2_Full_Stewardship,"10. Full 4-Ring Stewardship Compact (SS2 + Civic + NIWA + Cycleways + CERF)",-14.3430,668.5954,731.3048,1.7754,7.3093,0.6601,-8.1378,0.3162,-42.3050,160.5582,2.6523

@@ -20,16 +20,28 @@ if nargin < 2 || isempty(Params) || ~isfield(Params, 'Profile_ID')
 end
 if nargin < 3 || isempty(Opts), Opts = struct(); end
 
+% WAVE_T3C_MIRAGE_COMPUTE_ONLY: Opt-in ComputeOnly / SkipFigureExport bypass for headless math tests
+compute_only = isfield(Opts, 'ComputeOnly') && logical(Opts.ComputeOnly);
+skip_fig_exp = compute_only ...
+            || (isfield(Opts, 'SkipFigureExport') && logical(Opts.SkipFigureExport)) ...
+            || (isfield(Opts, 'SaveFigures') && ~logical(Opts.SaveFigures));
+
 if isfield(Opts, 'OutputDir') && ~isempty(Opts.OutputDir)
     OutputDir = Opts.OutputDir;
-    if ~isfolder(OutputDir), mkdir(OutputDir); end
+    if ~compute_only && ~isfolder(OutputDir), mkdir(OutputDir); end
 else
     OutputDir = Resolve_IGW_OutputDir('', Params.Profile_ID);
 end
 AnchorTag = Params.Calibration_Anchor;
 def_font  = get(0, 'DefaultAxesFontName');
-vis_mode  = IGW_UI_Style('headless_vis');
-if isfield(Opts, 'Visible') && strcmpi(Opts.Visible, 'on'), vis_mode = 'on'; end
+if compute_only
+    vis_mode = 'compute_only';
+elseif skip_fig_exp
+    vis_mode = 'skip_png';
+else
+    vis_mode = IGW_UI_Style('headless_vis');
+    if isfield(Opts, 'Visible') && strcmpi(Opts.Visible, 'on'), vis_mode = 'on'; end
+end
 
 Catalog = Load_Commitment_Catalog(Params.Profile_ID);
 CIDs    = Catalog.Commitment_IDs;
@@ -305,6 +317,23 @@ for r = 1:mL
             shap_m(r) = shap_m(r) + wt * (V_mask(m_inc + 1) - V_mask(mask + 1));
         end
     end
+end
+
+if is_full_shk16
+    fname_base = sprintf('Doc3_Coalition_Negative_Additionality_Wedges_%s', AnchorTag);
+else
+    fname_base = sprintf('Doc3_Set_%s_Additionality_Wedges_%s', set_tag, AnchorTag);
+end
+Out_PNG = fullfile(OutputDir, ['Fig_', fname_base, '.png']);
+Out_CSV = fullfile(OutputDir, ['Table_', fname_base, '.csv']);
+T_Wedge = table(wf_lbls(:), round(vals(:), 2), 'VariableNames', {'Decomposition_Step', 'PV_Welfare_Delta_BNZD'});
+if strcmpi(vis_mode, 'compute_only')
+    Out = struct('BridgeTable', T_Wedge, 'ActiveLanes', act_lanes, 'Shapley', shap_m, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+    return;
+elseif strcmpi(vis_mode, 'skip_png')
+    writetable(T_Wedge, Out_CSV);
+    Out = struct('BridgeTable', T_Wedge, 'ActiveLanes', act_lanes, 'Shapley', shap_m, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+    return;
 end
 
 fig = figure('Name', sprintf('Additionality & Shapley Wedges: %s (%s)', set_tag, AnchorTag), ...
@@ -729,6 +758,17 @@ end
 %  RENDERERS (SINGLE-SHOCK/REFORM, SET MULTIPLIERS, & ACCOUNTING LENSES)
 %  ========================================================================
 function Out = render_single_shock_3panel(L_Act, L_Mir, L_Ref, s_dir, sel_tag, OutputDir, AnchorTag, def_font, vis_mode)
+if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
+    yr_f    = L_Act.Years;
+    Out_PNG = fullfile(OutputDir, sprintf('Fig_LTFM_SingleShock_%s_%s.png', sel_tag, AnchorTag));
+    Out_CSV = fullfile(OutputDir, sprintf('Table_LTFM_SingleShock_%s_%s.csv', sel_tag, AnchorTag));
+    T_Out   = table(yr_f, round(L_Act.Debt_Base,2), round(L_Act.Debt_Shock,2), round(L_Mir.Debt_Shock,2), ...
+        round(L_Act.Net_OBEGAL_B,3), round(L_Act.Welfare_Flow_B,3), round(L_Act.Cum_PV_Welfare_B,3), ...
+        'VariableNames', {'Year','Debt_LTFM_PctGDP','Debt_Active_PctGDP','Debt_Mirror_PctGDP','OBEGAL_Delta_BNZD','Welfare_Flow_BNZD','Cum_PV_Welfare_BNZD'});
+    if strcmpi(vis_mode, 'skip_png'), writetable(T_Out, Out_CSV); end
+    Out = struct('Ledger', L_Act, 'BundleLedger', L_Act, 'MirrorLedger', L_Mir, 'Table', T_Out, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+    return;
+end
 fig = figure('Name', sprintf('Single-Commitment LTFM Trajectory: %s (%s)', sel_tag, AnchorTag), ...
     'Color', 'w', 'Position', [20, 20, 2160, 1320], 'Visible', vis_mode);
 is_ref  = (L_Act.PV_Delta_B >= 0);
@@ -846,6 +886,20 @@ Out = struct('Ledger', L_Act, 'BundleLedger', L_Act, 'MirrorLedger', L_Mir, 'Tab
 end
 
 function Out = render_set_multipliers_fig(Labels, Claimed_B, Val_B, Mult_Vec, Cat_Vec, n_grp_bars, sum_iso_B, full_ge_B, tot_clm_B, ref_grp, ref_grp_lbl, is_full_shk16, set_tag, OutputDir, AnchorTag, def_font, vis_mode)
+if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
+    if is_full_shk16
+        fname_base = sprintf('Doc3_Coalition_ShockByShock_Mirage_Multiplier_%s', AnchorTag);
+    else
+        fname_base = sprintf('Doc3_Set_%s_Mirage_Multiplier_%s', set_tag, AnchorTag);
+    end
+    Out_PNG = fullfile(OutputDir, ['Fig_', fname_base, '.png']);
+    Out_CSV = fullfile(OutputDir, ['Table_', fname_base, '.csv']);
+    T_Mult  = table(Labels, round(Claimed_B,2), round(Val_B,2), round(Mult_Vec,2), ...
+        'VariableNames', {'Commitment_Or_Group','Scale_4Yr_BNZD','PV25_Welfare_Delta_BNZD','Outcome_Per_Dollar'});
+    if strcmpi(vis_mode, 'skip_png'), writetable(T_Mult, Out_CSV); end
+    Out = struct('SummaryTable', T_Mult, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+    return;
+end
 fig_h = max(720, min(1100, 320 + 40 * numel(Labels)));
 fig = figure('Name', sprintf('Individual & Logical Group Multipliers: %s (%s)', set_tag, AnchorTag), ...
     'Color', 'w', 'Position', [30, 30, 2120, fig_h], 'Visible', vis_mode);
@@ -992,6 +1046,15 @@ for p = 1:nP
     Mat_5(p, 5) = trapz(yr, disc_srtp .* Lp.Welfare_Flow_B);
 end
 
+if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
+    Out_PNG = fullfile(OutputDir, sprintf('Fig_Doc3_Accounting_Lens_Translator_%s.png', AnchorTag));
+    Out_CSV = fullfile(OutputDir, sprintf('Table_Doc3_Accounting_Lens_Translator_%s.csv', AnchorTag));
+    T_Lens  = table(pkg_names, round(Claim_B,2), round(Mat_5(:,1),2), round(Mat_5(:,2),2), round(Mat_5(:,3),2), round(Mat_5(:,4),2), round(Mat_5(:,5),2), ...
+        'VariableNames', {'Policy_Package','Scale_4Yr_BNZD','Lens1_4Yr_OBEGALx_BNZD','Lens2_8pct_Silo_BNZD','Lens3_25pct_Silo_BNZD','Lens4_25pct_IGW_GE_BNZD','Lens5_Treasury_SRTP_GE_BNZD'});
+    if strcmpi(vis_mode, 'skip_png'), writetable(T_Lens, Out_CSV); end
+    Out = struct('LensTable', T_Lens, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
+    return;
+end
 fig = figure('Name', sprintf('Accounting Lens Translator (%s)', AnchorTag), ...
     'Color', 'w', 'Position', [25, 25, 1960, 920], 'Visible', vis_mode);
 ax1 = axes('Parent', fig, 'Position', [0.075, 0.14, 0.88, 0.76], 'FontName', def_font);
@@ -1206,7 +1269,7 @@ aliases = { ...
     'payequity',25; 'lunches',26; 'schoollunch',26; 'koka',26; 'compass',26; ...
     'kaingaora',27; 'ara',27; 'kiwisaver',28; ...
     'civic',29; 'arts',29; 'wcc',29; 'doc1e',29; ...
-    'privatize',30; 'grid',30; 'defence',31; 'defense',31; ...
+    'privatize',30; 'grid',30; 'niwa',31; 'telemetry',31; 'cycleways',32; 'paneke',32; 'defence',33; 'defense',33; ...
     'hyperbolic',41; 'ordeal',41; 'ndc',51; 'paris',51; 'cerf',51};
 hit = find(strcmp(aliases(:,1), tok), 1);
 if ~isempty(hit)
@@ -1331,7 +1394,7 @@ CM.Lane          = get_num_col(T, cols, 'Portfolio_Lane', get_num_col(T, cols, '
 
 % PairScale = 0.5 on split sub-pairs [C03,C25], [C11,C51], [C21,C22], [C27,C28] so pairwise synergy stays invariant
 ps_vec = ones(nC, 1);
-ps_vec(ismember(CM.CodeNums, [3, 11, 21, 22, 25, 27, 28, 51])) = 0.5;
+ps_vec(ismember(CM.CodeNums, [3, 11, 21, 22, 25, 27, 28, 31, 32, 51])) = 0.5;
 CM.PairScale       = ps_vec;
 
 % Sparse Code-Resolved Group Index Vectors (Zero Dense Row Assumptions):
@@ -1344,7 +1407,7 @@ CM.Idx_Announced   = cns_to_idx(1:11);
 CM.Idx_Unannounced = cns_to_idx(21:29);
 CM.Idx_Cuts12      = cns_to_idx([2:5, 9:11, 21:25, 27:29, 51]);
 CM.Idx_Ref13       = cns_to_idx([1:5, 9:11, 21:25, 27:29, 51]);
-CM.Idx_PubTenure   = cns_to_idx([1:5, 9:11, 21:30, 41, 51]);
+CM.Idx_PubTenure   = cns_to_idx([1:5, 9:11, 21:32, 41, 51]);
 CM.Archetype       = Catalog.Persistence_Archetypes(:);
 CM.SustainedShare  = Catalog.Sustained_Share(:);
 CM.DecayRateYr     = Catalog.Decay_Rate_Yr(:);

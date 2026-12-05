@@ -94,3 +94,45 @@ Files:
   Migration_CSV: "migration_utility.csv"
   Moments_CSV: "target_moments.csv"
   Trans_Sorting_CSV: "transition_sorting.csv"
+Time_Ledger_Baseline:
+  # Stats NZ Time Use Survey (TUS) & Non-Profit Institutions Satellite Account (Waring 1988; He Ara Waiora)
+  Source_Survey_Label: "Stats NZ Time Use Survey & Non-Profit Satellite Account (168 hr/wk closure)"
+  Sleep_Personal_Maint_HrWk: 66.5
+  Paid_Work_Ref_HrWk: [34.5, 35.0, 36.5, 38.0]
+  Commute_Subsistence_Drag_HrWk: [5.2, 5.8, 7.6, 9.8]
+  Tau_Others_Base_HrWk: [16.8, 16.2, 14.8, 14.0]
+  Tau_Self_Base_HrWk: [14.2, 13.8, 12.6, 11.8]
+  Tau_Civic_Base_HrWk: [3.8, 3.5, 3.1, 2.7]
+  Tau_Nature_Base_HrWk: [2.6, 2.2, 1.5, 1.2]
+  Burnout_Floor_Self_HrWk: 9.5
+  Care_Squeeze_Threshold_HrWk: 22.0
+  # Joint-Production Matrix J_tau0 off-diagonals: [J_oth_civ, J_self_oth, J_self_civ, J_self_nat, J_civ_oth, J_civ_nat, J_nat_civ]
+  Joint_Prod_Elast_7x1: [0.22, 0.15, 0.35, 0.70, 0.20, 0.50, 0.25]
+  # Paneke Poneke / Waka Kotahi active-commute joint production (converts commute drag -> exercise + cuts congestion):
+  Active_Commute_Share_Base_4x1: [0.06, 0.09, 0.16, 0.08]
+  Active_Commute_Health_Yield: 0.80
+  Congestion_Time_Relief_Elast: 0.22
+  School_Run_Chauffeur_Relief_HrWk: [0.25, 0.45, 0.95, 0.80]
+
+Nature_Ledger_Baseline:
+  # UN SEEA Ecosystem Accounting (SEEA-EA) & MfE Environment Aotearoa / Our Freshwater [0, 1] condition anchors
+  Source_Ecology_Label: "MfE Environment Aotearoa, NIWA LakeSPI/SHMAK & UN SEEA-EA Condition [0,1]"
+  E_Biodiv_Base_4x1: [0.58, 0.54, 0.46, 0.38]
+  E_Water_Base_4x1: [0.52, 0.56, 0.62, 0.58]
+  E_Canopy_Base_4x1: [0.64, 0.56, 0.44, 0.30]
+  E_Soil_Base_4x1: [0.60, 0.62, 0.66, 0.64]
+  Swimmable_Water_Floor: 0.48
+  Canopy_Heat_Shield_Floor: 0.28
+  Percolation_Topkis_Elast: 0.28
+  Hydro_Soil_Topkis_Elast: 0.24
+
+Innovation_Ledger_Baseline:
+  # OECD MSTI / Stats NZ R&D Survey (~1.47% GDP), NIWA/CRI Public-Good Telemetry & Weitzman Recombinant Growth
+  Source_Innovation_Label: "Stats NZ R&D Survey, MBIE CRI/Marsden Telemetry & Weitzman Recombinant Index"
+  GERD_Base_PctGDP: 1.47
+  Public_Telemetry_Share: 0.38
+  Idea_Flow_Base_4x1: [0.78, 0.86, 1.24, 1.32]
+  Anti_Tunneling_Bandwidth_Elast: 0.34
+  Nature_Walk_Insight_Elast: 0.22
+  Biomimetic_Library_Elast: 0.18
+  Telemetry_Obs_Noise_Base: 0.08

@@ -45,6 +45,33 @@ science_dual_kill:
   C21_callaghan_commercialization_abolition: -1.0
   C22_marsden_endeavour_science_cuts: -1.0
 
+niwa_earth_telemetry_restructuring:
+  Label: "1E. Public-Good Earth/Freshwater Telemetry & CRI-University Field Restructuring Alone (C31 = -1)"
+  Legacy_Alias: "niwa_restructuring"
+  C31_niwa_earth_telemetry_restructuring: -1.0
+
+public_science_telemetry_restore:
+  Label: "1F. Open Earth/Bioeconomy Telemetry, CRI-University Field Schools & Kaitiaki Monitoring (C31 = +1)"
+  Legacy_Alias: "niwa_restore"
+  C31_niwa_earth_telemetry_restructuring: 1.0
+
+science_triple_kill:
+  Label: "1G. Triple Science & Telemetry Hollow-Out: Callaghan + Marsden + NIWA/PRO Restructuring (C21 + C22 + C31)"
+  Legacy_Alias: "science_all_cuts"
+  C21_callaghan_commercialization_abolition: -1.0
+  C22_marsden_endeavour_science_cuts: -1.0
+  C31_niwa_earth_telemetry_restructuring: -1.0
+
+wellington_cycleway_active_cuts:
+  Label: "1H. LGWM Dissolution, NLTP Walking/Cycling Freeze & Paneke Poneke Squeeze Alone (C32 = -1)"
+  Legacy_Alias: "cycleway_cuts"
+  C32_active_transport_cycleway_cuts: -1.0
+
+paneke_poneke_active_mobility_build:
+  Label: "1I. Paneke Poneke Protected Cycleways, Safe School Routes & Multimodal Corridors Alone (C32 = +1)"
+  Legacy_Alias: "paneke_poneke"
+  C32_active_transport_cycleway_cuts: 1.0
+
 school_lunch_outsource_alone:
   Label: "1D. Ka Ora, Ka Ako $3 Compass Group Lunch Outsourcing Alone (C26 = -1)"
   C26_ka_ora_ka_ako_school_lunch_outsource: -1.0
@@ -175,7 +202,7 @@ full_16_commitments:
 # ==============================================================================
 
 baseline_2026_coalition_all:
-  Label: "3D. Complete 2024-2026 Enacted Coalition Baseline (+Ka Ora Ka Ako Lunches & NDC)"
+  Label: "3D. Complete 2024-2026 Enacted Coalition Baseline (+Lunches, NIWA/CRI, Cycleways & NDC)"
   Legacy_Alias: "coalition_2026"
   C01_landlord_interest_deductibility: -1.0
   C02_core_public_service_cuts: -1.0
@@ -197,6 +224,8 @@ baseline_2026_coalition_all:
   C27_kainga_ora_public_housing_freeze: -1.0
   C28_kiwisaver_govt_match_halving: -1.0
   C29_grassroots_arts_sport_civic_cuts: -1.0
+  C31_niwa_earth_telemetry_restructuring: -1.0
+  C32_active_transport_cycleway_cuts: -1.0
   C51_paris_ndc_offshore_liability_and_cerf: -1.0
 
 inverted_2026_road_not_taken:
@@ -222,6 +251,8 @@ inverted_2026_road_not_taken:
   C27_kainga_ora_public_housing_freeze: 1.0
   C28_kiwisaver_govt_match_halving: 1.0
   C29_grassroots_arts_sport_civic_cuts: 1.0
+  C31_niwa_earth_telemetry_restructuring: 1.0
+  C32_active_transport_cycleway_cuts: 1.0
   C51_paris_ndc_offshore_liability_and_cerf: 1.0
 
 public_asset_privatization:
@@ -233,8 +264,8 @@ public_asset_governance_reform:
   C30_distressed_grid_asset_privatization: 1.0
 
 defence_3pct_gdp_posture:
-  Label: "8. Sovereign Defence Capability Uplift to 3.0% of GDP (C31 = +1)"
-  C31_unfunded_3pct_gdp_defence_hike: 1.0
+  Label: "8. Sovereign Defence Capability Uplift to 3.0% of GDP (C33 = +1)"
+  C33_unfunded_3pct_gdp_defence_hike: 1.0
 
 # ==============================================================================
 # 4. CONSTRUCTIVE SS1 & SS2 PILLARS (C71..C78) ACROSS 2023, 2026 & INVERTED BASES
@@ -367,6 +398,8 @@ hole_2026_plus_ss1:
   C27_kainga_ora_public_housing_freeze: -1.0
   C28_kiwisaver_govt_match_halving: -1.0
   C29_grassroots_arts_sport_civic_cuts: -1.0
+  C31_niwa_earth_telemetry_restructuring: -1.0
+  C32_active_transport_cycleway_cuts: -1.0
   C51_paris_ndc_offshore_liability_and_cerf: -1.0
   C71_ss1_first_2000_days_universal_ece: 1.0
   C72_ss1_adolescent_tuakana_mentoring: 1.0
@@ -397,6 +430,8 @@ inverted_2026_plus_ss1:
   C27_kainga_ora_public_housing_freeze: 1.0
   C28_kiwisaver_govt_match_halving: 1.0
   C29_grassroots_arts_sport_civic_cuts: 1.0
+  C31_niwa_earth_telemetry_restructuring: 1.0
+  C32_active_transport_cycleway_cuts: 1.0
   C51_paris_ndc_offshore_liability_and_cerf: 1.0
   C71_ss1_first_2000_days_universal_ece: 1.0
   C72_ss1_adolescent_tuakana_mentoring: 1.0
@@ -459,7 +494,9 @@ fi_2024_2026_austerity_plus_nato:
   C27_kainga_ora_public_housing_freeze: -1.00
   C28_kiwisaver_govt_match_halving: -1.00
   C29_grassroots_arts_sport_civic_cuts: -0.50
-  C31_unfunded_3pct_gdp_defence_hike: 0.85
+  C31_niwa_earth_telemetry_restructuring: -0.50
+  C32_active_transport_cycleway_cuts: -0.50
+  C33_unfunded_3pct_gdp_defence_hike: 0.85
 
 fi_full_ss2_aspect123_compact:
   Label: "FI-SS2. Complete Finnish Aspect 1+2+3 Compact (Add LVT Rotation, Youth Grant, z_h Renewal & Age-64 Care)"

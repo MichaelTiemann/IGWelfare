@@ -10,7 +10,9 @@ function [Params_Out, pi_z_Out, BundleMeta, z_grid_Out] = Compose_Policy_Bundle(
 %   - Block B (C21..C40): Unannounced, Urgency & Operational Shocks (Callaghan C21, Marsden/Endeavour C22,
 %                         iReX Ferries/Ports C23, Dunedin Hospital C24, 33 Pay Equity Claims C25,
 %                         Ka Ora Ka Ako $3 School Lunches C26, Kainga Ora Housing Freeze C27,
-%                         KiwiSaver Match C28, Arts/Civic Doc 1E C29, Grid Privatization C30, 3% Defence C31)
+%                         KiwiSaver Match C28, Arts/Civic Doc 1E C29, Grid Privatization C30,
+%                         NIWA/PRO Telemetry C31, Paneke Poneke Active Transport/Cycleways C32)
+%   - Block F (C33):      Geopolitical & Sovereign Security Boundary (3% GDP Defence Posture C33)
 %   - Block C (C41..C50): Behavioral & Hyperbolically-Discounted Policy Traps (Asset-Sweating/Ordeal C41)
 %   - Block D (C51..C70): Climate, Biophysical Exergy & Paris NDC Policies (Paris NDC & CERF C51)
 %   - Block E (C71..C90): Constructive SS1 & SS2 Generational Compact Pillars (C71 First-2000-Days ECE,
@@ -467,6 +469,53 @@ if abs(u30) > 0
     end
 end
 
+% C31: Public-Good Earth/Bioeconomy Science, Open Telemetry & CRI-University Field Pipeline (NIWA/GNS/SYKE)
+u31 = eC(31);
+if abs(u31) > 0
+    Params_Out.Public_Science_Telemetry_Dial = u31;
+    if u31 < 0
+        q31      = -u31;
+        debt_add = debt_add - q31 * 0.0010;
+    else
+        debt_add = debt_add + u31 * 0.0022;
+    end
+    zfh_mult    = zfh_mult    .* max(0.60, 1.0 + u31 * [0.009, 0.010, 0.022, 0.012]);
+    zh_reg_mult = zh_reg_mult .* max(0.65, 1.0 + u31 * [0.010, 0.009, 0.012, 0.006]);
+    mu_wed_add  = mu_wed_add  - u31 * [0.0004, 0.0005, 0.0007, 0.0004];
+    ebar_mult   = ebar_mult   .* max(0.60, 1.0 - u31 * [0.008, 0.007, 0.006, 0.005]);
+    alpI_mult   = alpI_mult   * max(0.40, 1.0 + u31 * 0.025);
+    coh_add     = coh_add     + u31 * 2.10;
+end
+
+% C32: Protected Urban Cycleways, Safe School Routes & Multimodal Corridors (Paneke Poneke / LGWM / Baana)
+u32 = eC(32);
+if abs(u32) > 0
+    Params_Out.Active_Transport_Cycleway_Dial = u32;
+    cyc_wt_4 = [0.35, 0.65, 1.85, 1.45]; % Strongest in compact metro Wellington/Chch (Large) & Auckland
+    if u32 < 0
+        q32          = -u32;
+        debt_add     = debt_add - q32 * 0.0011;
+        ebar_mult    = ebar_mult    .* (1.0 + q32 * [0.006, 0.010, 0.022, 0.018]);
+        eps_e_add    = eps_e_add    - q32 * 0.045;
+        dhc_mult     = dhc_mult     * (1.0 + q32 * 0.018);
+        hosp_mult    = hosp_mult    * (1.0 + q32 * 0.025);
+        lam_psy_mult = lam_psy_mult .* (1.0 + q32 * 0.035 * cyc_wt_4);
+        club_mult    = club_mult    .* max(0.65, 1.0 - q32 * 0.030 * cyc_wt_4);
+        zh_reg_mult  = zh_reg_mult  .* max(0.75, 1.0 - q32 * [0.003, 0.005, 0.012, 0.010]);
+        coh_add      = coh_add      - q32 * 2.40;
+    else
+        debt_add     = debt_add + u32 * 0.0014;
+        ebar_mult    = ebar_mult    .* max(0.60, 1.0 - u32 * [0.008, 0.014, 0.028, 0.022]);
+        eps_e_add    = eps_e_add    + u32 * 0.065;
+        dhc_mult     = dhc_mult     * max(0.65, 1.0 - u32 * 0.022);
+        hosp_mult    = hosp_mult    * max(0.60, 1.0 - u32 * 0.032);
+        lam_psy_mult = lam_psy_mult .* max(0.40, 1.0 - u32 * 0.055 * cyc_wt_4);
+        club_mult    = club_mult    .* (1.0 + u32 * 0.048 * cyc_wt_4);
+        zh_reg_mult  = zh_reg_mult  .* (1.0 + u32 * [0.004, 0.007, 0.015, 0.012]);
+        coh_add      = coh_add      + u32 * 3.40;
+    end
+end
+
 %% --- BLOCK C: BEHAVIORAL & HYPERBOLICALLY DISCOUNTED POLICY WEDGES (C41..C50) ---
 % C41: Hyperbolic Asset-Sweating & Administrative Ordeal Trap
 u41 = eC(41);
@@ -508,18 +557,19 @@ elseif u51 > 0
     Params_Out.Clean_Exergy_Scale = clean_exergy_scale;
 end
 
-% C31: Sovereign Defence Capability Posture (was C18; uses clean_exergy_scale commutatively)
-u31 = eC(31);
-if u31 > 0
-    Params_Out.Defence_Posture_Dial = u31;
-    Params_Out.Defence_PctGDP       = 0.012 + u31 * 0.018;
-    net_fx_strain = max(0.0, u31 * (1.0 - 0.65 * clean_exergy_scale));
+%% --- BLOCK F: GEOPOLITICAL & SOVEREIGN SECURITY BOUNDARY (C33) ---
+% C33: Sovereign Defence Capability Posture (moved from C31 outside the 32-commit domestic cube; was legacy C18)
+u33 = eC(33);
+if u33 > 0
+    Params_Out.Defence_Posture_Dial = u33;
+    Params_Out.Defence_PctGDP       = 0.012 + u33 * 0.018;
+    net_fx_strain = max(0.0, u33 * (1.0 - 0.65 * clean_exergy_scale));
     debt_add      = debt_add  + net_fx_strain * 0.028;
     rspr_add      = rspr_add  + net_fx_strain * 0.0018;
-    tau_l_add     = tau_l_add + u31 * 0.0175 - 0.0040 * clean_exergy_scale;
-elseif u31 < 0
-    q_ref = -u31;
-    Params_Out.Defence_Posture_Dial = u31;
+    tau_l_add     = tau_l_add + u33 * 0.0175 - 0.0040 * clean_exergy_scale;
+elseif u33 < 0
+    q_ref = -u33;
+    Params_Out.Defence_Posture_Dial = u33;
     Params_Out.Defence_PctGDP       = 0.012;
     ebar_mult   = ebar_mult   .* max(0.60, 1.0 - q_ref * [0.032, 0.038, 0.042, 0.030]);
     zh_reg_mult = zh_reg_mult .* (1.0 + q_ref * [0.008, 0.014, 0.018, 0.015]);
@@ -753,7 +803,7 @@ leg_struct = { ...
     'C15_grassroots_arts_sport_and_civic_commons', [29]; ...
     'C16_paris_ndc_and_clean_energy_transition',   [11, 51]; ...
     'C17_public_network_asset_stewardship',        [30]; ...
-    'C18_sovereign_defence_capability_posture',    [31]; ...
+    'C18_sovereign_defence_capability_posture',    [33]; ...
     'C21_ss1_first_2000_days_universal_ece',       [71]; ...
     'C22_ss1_adolescent_tuakana_mentoring',        [72]; ...
     'C23_ss1_land_estate_fiscal_rebalance',        [73]; ...
@@ -867,9 +917,9 @@ nC      = numel(Catalog.Commitment_IDs);
 c2pos   = Catalog.Code_To_Pos;
 posOnly = Catalog.Is_Positive_Only;
 u_vec   = zeros(nC, 1);
-% Reference 2024-26 shock sign in Convention-2 u_i space (+1 for C06,C07,C08,C31; -1 otherwise)
+% Reference 2024-26 shock sign in Convention-2 u_i space (+1 for C06,C07,C08,C33; -1 otherwise)
 shock_u = -ones(nC, 1);
-for cn_pos = [6, 7, 8, 31]
+for cn_pos = [6, 7, 8, 33]
     if cn_pos <= numel(c2pos) && c2pos(cn_pos) > 0
         shock_u(c2pos(cn_pos)) = +1.0;
     end
@@ -974,6 +1024,16 @@ switch low
         b_name = 'hole_2026_plus_ss1';
     case {'inverted_ss1', 'road_not_taken_ss1'}
         b_name = 'inverted_2026_plus_ss1';
+    case {'niwa', 'niwa_restructuring', 'earth_telemetry_cuts'}
+        b_name = 'niwa_earth_telemetry_restructuring';
+    case {'niwa_restore', 'open_earth_telemetry'}
+        b_name = 'public_science_telemetry_restore';
+    case {'science_triple', 'science_all_cuts'}
+        b_name = 'science_triple_kill';
+    case {'cycleway_cuts', 'lgwm_repeal', 'active_transport_cuts'}
+        b_name = 'wellington_cycleway_active_cuts';
+    case {'paneke_poneke', 'wellington_cycleways', 'active_transport', 'cycleways_build'}
+        b_name = 'paneke_poneke_active_mobility_build';
     case 'custom'
         b_name = 'custom';
     otherwise
@@ -1070,6 +1130,39 @@ if attach_sdg || enable_sdg_fb
     end
 end
 
+% Opt-In 4-Ring Bordered Telescope ([Asset, Time, Nature, Innovation]) Shadow & Tier-2 Feedback:
+fb_tele_all = logical(get_opt(Opts, 'Enable_Telescope_Feedback',  get_def(P, 'Enable_Telescope_Feedback',  false)));
+fb_time     = logical(get_opt(Opts, 'Enable_Time_Feedback',       get_def(P, 'Enable_Time_Feedback',       fb_tele_all)));
+fb_nat      = logical(get_opt(Opts, 'Enable_Nature_Feedback',     get_def(P, 'Enable_Nature_Feedback',     fb_tele_all)));
+fb_inn      = logical(get_opt(Opts, 'Enable_Innovation_Feedback', get_def(P, 'Enable_Innovation_Feedback', fb_tele_all)));
+any_tele_fb = fb_time || fb_nat || fb_inn;
+attach_tele = logical(get_opt(Opts, 'Attach_FourRing_Telescope', false)) || any_tele_fb;
+Tele_Out    = [];
+if attach_tele
+    en_t_ring = logical(get_opt(Opts, 'Enable_Time',       true)) || fb_time;
+    en_n_ring = logical(get_opt(Opts, 'Enable_Nature',     true)) || fb_nat;
+    en_i_ring = logical(get_opt(Opts, 'Enable_Innovation', true)) || fb_inn;
+    u_raw_tel = cellfun(@(c) double(Meta.Raw_Dials.(c)), Catalog.Commitment_IDs(:));
+    u_tel_col = double(~is_reanchor) * u_raw_tel;
+    tel_opts  = struct('Label', Meta.Bundle_Label, ...
+                       'Enable_Time', en_t_ring, 'Enable_Nature', en_n_ring, 'Enable_Innovation', en_i_ring, ...
+                       'Enable_Time_Feedback', fb_time, 'Enable_Nature_Feedback', fb_nat, 'Enable_Innovation_Feedback', fb_inn, ...
+                       'Enable_NDC', get_opt(Opts, 'Enable_NDC', get_def(P, 'Enable_NDC', false)));
+    Tele_Out  = Project_FourRing_Telescope(P, u_tel_col, tel_opts);
+    if any_tele_fb && ~is_reanchor
+        ActSh = Tele_Out.Active_VFI_Shift;
+        P.delta_hc_mult            = max(0.45, get_def(P, 'delta_hc_mult', 1.000) * (ActSh.Time_DeltaHC_Mult_4x1(:)' * w_hh_col));
+        P.G_ECE_1                  = get_def(P, 'G_ECE_1', P.G_ece1_sched(1)) * (ActSh.Time_Whanau_Mult_4x1(:)' * w_hh_col);
+        ebar_t                     = get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, [0.048, 0.036, 0.022, 0.016]));
+        P.ebar_k_vec               = max(0.002, ebar_t + ActSh.Nature_Ebar_Add_4x1(:)');
+        mu_t                       = get_def(P, 'mu_rates_wedge_vec', [0.0, 0.0, 0.0, 0.0]);
+        P.mu_rates_wedge_vec       = max(-0.02, mu_t + ActSh.Nature_Rates_Add_4x1(:)');
+        zh_t                       = get_def(P, 'Z_h_reg_mult', [1.0, 1.0, 1.0, 1.0]);
+        P.Z_h_reg_mult             = zh_t .* (ActSh.Innov_Zh_Mult_4x1(:)');
+        P.V_Abroad_SkillPrem_Shift = get_def(P, 'V_Abroad_SkillPrem_Shift', 0.0) + ActSh.Innov_SkillEmig_Add;
+    end
+end
+
 if isfield(P, 'Q_reg_base_vec') && ~isempty(P.Q_reg_base_vec)
     Q_base_row = P.Q_reg_base_vec(:)';
 else
@@ -1154,6 +1247,10 @@ if attach_sdg && ~isempty(SDG_Led)
     Meta.BODE3_LifeExp20_Delta_Yrs  = SDG_Led.Full_BODE3.LifeExp20_Delta_Nat_T(end);
     Meta.SDG_Potential_Phi          = SDG_Led.Dreze_Stern.Potential_Phi_T(end);
     Meta.SDG_Topkis_Fiscal_Wedge_Yr = SDG_Led.Topkis_Fiscal_Wedge_BCurr_Yr(end);
+end
+if ~isempty(Tele_Out)
+    Meta.FourRing_Telescope         = Tele_Out;
+    Meta.Telescope_Feedback_Enabled = any_tele_fb;
 end
 end
 

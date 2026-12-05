@@ -26,7 +26,7 @@ assert(P_SS2.r_sov_spread <= P0.r_sov_spread - 0.0060, ...
 tmp_dir  = tempname;
 mkdir(tmp_dir);
 clean_up = onCleanup(@() rmdir(tmp_dir, 's'));
-opts_off = struct('Visible', 'off', 'OutputDir', tmp_dir);
+opts_off = struct('Visible', 'off', 'OutputDir', tmp_dir, 'ComputeOnly', true);
 Out_Un15 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv15', Params, opts_off);
 Out_Un20 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv20', Params, opts_off);
 Out_Un25 = Plot_LTFM_Coalition_Shock_Mirage('+c77, +c78, harv25', Params, opts_off);

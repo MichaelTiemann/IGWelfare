@@ -28,6 +28,13 @@ if nargin < 2 || isempty(Opts)
     Opts = struct();
 end
 
+% WAVE_T3C_FIDELITY_AUDIT_CACHE: Memoize invariant NZ/FI sub-audits across Audit + Plotter calls
+persistent CountryAuditCache;
+if isempty(CountryAuditCache)
+    CountryAuditCache = struct();
+end
+force_recomp = isfield(Opts, 'ForceRecompute') && logical(Opts.ForceRecompute);
+
 write_csv  = ~isfield(Opts, 'Write_CSV') || logical(Opts.Write_CSV);
 out_dir_in = get_str_opt(Opts, 'OutputDir', '');
 AnchorTag  = Params.Calibration_Anchor;
@@ -35,11 +42,16 @@ AnchorTag  = Params.Calibration_Anchor;
 P_NZ = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));
 P_FI = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987',     'dt', 3));
 
+NZ_Sub = eval_or_fetch_country_subaudit(P_NZ, CountryAuditCache, force_recomp);
+CountryAuditCache.(NZ_Sub.CacheKey) = NZ_Sub;
+FI_Sub = eval_or_fetch_country_subaudit(P_FI, CountryAuditCache, force_recomp);
+CountryAuditCache.(FI_Sub.CacheKey) = FI_Sub;
+
 %% =========================================================================
 %  PART A: 12-REGIME SUB-COALITION & ENDPOINT MANIFOLD AUDIT (NZ & FINLAND)
 %% =========================================================================
-[Manifold_NZ, Shap_NZ, RegConc_NZ] = eval_country_12regime_manifold(P_NZ);
-[Manifold_FI, Shap_FI, RegConc_FI] = eval_country_12regime_manifold(P_FI);
+Manifold_NZ = NZ_Sub.Manifold; Shap_NZ = NZ_Sub.Shapley; RegConc_NZ = NZ_Sub.RegConc;
+Manifold_FI = FI_Sub.Manifold; Shap_FI = FI_Sub.Shapley; RegConc_FI = FI_Sub.RegConc;
 
 Both_Table = [Manifold_NZ; Manifold_FI];
 y_struct   = Both_Table.Structural_CE_Pct;
@@ -64,23 +76,26 @@ ce_ss2_fi     = Manifold_FI.Structural_CE_Pct(strcmp(Manifold_FI.Regime_ID, 'R12
 fi_to_nz_ss2  = ce_ss2_fi / max(1e-8, ce_ss2_nz);
 
 %% =========================================================================
-%  PART B: 60-YEAR COHORT/STOCK-FLOW TRANSITION VS. ANALYTICAL SPLINES
+%  PART B & CBAX: 60-YEAR COHORT/STOCK-FLOW TRANSITION & STACK-1 SEPARATION
 %% =========================================================================
-Dyn_Primary = eval_stockflow_vs_spline_transition(Params);
-if strcmpi(Params.Profile_ID, 'NZ_Dunedin1972')
-    Dyn_NZ = Dyn_Primary;
-    Dyn_FI = eval_stockflow_vs_spline_transition(P_FI);
-else
-    Dyn_FI = Dyn_Primary;
-    Dyn_NZ = eval_stockflow_vs_spline_transition(P_NZ);
-end
+Dyn_NZ    = NZ_Sub.Dyn;
+Dyn_FI    = FI_Sub.Dyn;
+Stress_NZ = NZ_Sub.Stress;
+Stress_FI = FI_Sub.Stress;
 
-%% =========================================================================
-%  CBAX STACK-1 VS. WHOLE-COMPACT ATTRIBUTION COUPLING (PROMPT 8 / WAVE K)
-%% =========================================================================
-Stress_Primary = Compute_Referee_Macro_StressTests(Params, struct('Write_CSV', false));
-Stress_NZ      = Compute_Referee_Macro_StressTests(P_NZ,   struct('Write_CSV', false));
-Stress_FI      = Compute_Referee_Macro_StressTests(P_FI,   struct('Write_CSV', false));
+prim_key = make_fidelity_cache_key(Params);
+if strcmp(prim_key, NZ_Sub.CacheKey)
+    Dyn_Primary    = Dyn_NZ;
+    Stress_Primary = Stress_NZ;
+elseif strcmp(prim_key, FI_Sub.CacheKey)
+    Dyn_Primary    = Dyn_FI;
+    Stress_Primary = Stress_FI;
+else
+    Prim_Sub = eval_or_fetch_country_subaudit(Params, CountryAuditCache, force_recomp);
+    CountryAuditCache.(Prim_Sub.CacheKey) = Prim_Sub;
+    Dyn_Primary    = Prim_Sub.Dyn;
+    Stress_Primary = Prim_Sub.Stress;
+end
 
 %% =========================================================================
 %  PART C: MACHINE-READABLE EPISTEMIC TIER REGISTRY (TABLE 34) & TABLE 35
@@ -174,17 +189,12 @@ Regime_Specs = { ...
 % wage/housing clearing + Table 19 structural layer attribution so all 2^4 coalitions are exact:
 v_struct_16x4 = eval_16mask_structural_lattice(P, RPS, SS1_11x4, SS2_11x4);
 
-% Country-calibrated anchor mapping for Eval_Policy_Surrogate_Surface (which stores NZ nominal GDP/base
-% internally, mapped via 2-parameter Phase-1 / Phase-2 structural scale to any country profile):
-S_ss1_raw = Eval_Policy_Surrogate_Surface('ss1');
-S_ss2_raw = Eval_Policy_Surrogate_Surface('ss2');
-
 % Account for Stage-1 Cunha-Heckman diminishing returns on Lane 1 when baseline G_ece1 is already high (FI_FBC1987):
 % Note: In Eval_Policy_Surrogate_Surface, C21..C28 have RefDir = -1 and PosOnly = 1, so u > 0 is +Reform.
 g1_sat_ratio = min(1.0, max(0.35, (P.G_ece1_sched(3) - P.G_ece1_sched(1)) / 0.085));
 lane_eff_wt  = [g1_sat_ratio; 0.85; 1.00; 0.85];
 
-Surr_Audit_Opts = struct('Compute_Lane_Shapley', false, 'Daruich_W1_Scale', 0.58);
+Surr_Audit_Opts = struct('Compute_Lane_Shapley', false, 'Daruich_W1_Scale', 0.58, 'Skip_Actuarial', true);
 X_surr_16     = zeros(16, 5);
 v_surr_reg_16 = zeros(16, 4);
 for mask = 1:15
@@ -612,6 +622,33 @@ for i = 1:(n - 1)
     end
 end
 tau = (concord - discord) / max(1, n * (n - 1) / 2);
+end
+
+function Sub = eval_or_fetch_country_subaudit(P_c, CacheStruct, force_recomp)
+ckey = make_fidelity_cache_key(P_c);
+if ~force_recomp && isfield(CacheStruct, ckey)
+    Sub = CacheStruct.(ckey);
+    return;
+end
+[Man_c, Shap_c, RegConc_c] = eval_country_12regime_manifold(P_c);
+Dyn_c    = eval_stockflow_vs_spline_transition(P_c);
+Stress_c = Compute_Referee_Macro_StressTests(P_c, struct('Write_CSV', false));
+Sub = struct('CacheKey', ckey, 'Manifold', Man_c, 'Shapley', Shap_c, ...
+             'RegConc', RegConc_c, 'Dyn', Dyn_c, 'Stress', Stress_c);
+end
+
+function ckey = make_fidelity_cache_key(P_c)
+raw = sprintf('%s_%s_dt%g_tl%.6g_tk%.6g_d0%.6g_g1%.6g', ...
+    char(P_c.Profile_ID), char(P_c.Calibration_Anchor), double(P_c.dt), ...
+    double(P_c.tau_l), double(P_c.tau_k), double(P_c.Debt0_PctGDP), double(P_c.G_ece1_sched(3)));
+clean_s = regexprep(raw, '[^a-zA-Z0-9_]', '_');
+if numel(clean_s) > 58
+    tail_bytes = reshape(double(uint8(clean_s(45:end))), 1, []);
+    idx_col    = reshape(1:numel(tail_bytes), [], 1);
+    chk        = round(mod(tail_bytes * idx_col, 1000000007));
+    clean_s    = sprintf('%s_%09.0f', clean_s(1:44), chk);
+end
+ckey = ['F_', clean_s];
 end
 
 function s = get_str_opt(S, fn, def_str)
