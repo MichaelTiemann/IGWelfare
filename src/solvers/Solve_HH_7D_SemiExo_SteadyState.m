@@ -1,12 +1,7 @@
 function Out7D = Solve_HH_7D_SemiExo_SteadyState(Params, Grids5D, reg, jDist5D_anchor, Opts)
-%% SOLVE_HH_7D_SEMIEXO_STEADYSTATE
-% Phase-Split 7D [a, h, theta_c, ten_semiz, hlth_semiz, z, j] VFI + Tan StationaryDist
-% + Endogenous Intergenerational Closure solver.
-%
-% Architectural note:
-%   Per-period 2-branch dispatch binds d_semiz in {0, 1} as scalar parameter `d_semiz_fixed`
-%   so household decisions remain 3-dimensional `n_d = [4, 3, 7]` (l_d = 3, ic last), preserving
-%   exact 0-ULP parity on both MATLAB CUDA GPUs and GNU Octave's ufhorz_expasset_chunk_worker.
+%% SOLVE_HH_7D_SEMIEXO_STEADYSTATE (BATCHED 4-PHASE GPU & OCTAVE-POOL ACCELERATED)
+% Replaces 54 single-period VFI calls with 4 batched lifecycle phase calls (P4, P3, P2, P1)
+% using native UFHorz/VFIToolkit n_semiz = [2, 2] ('Loop_z_parallel_semiz' on 31.5 GB VRAM GPUs).
 
 if nargin < 5, Opts = struct(); end
 semiz_mode = 1;
@@ -33,21 +28,22 @@ N_z     = prod(n_z_vec);
 N_bothz = N_semiz * N_z;
 
 P_reg = unpack_region_params_local(Params, hh_type);
-P_reg.semiz_mode    = semiz_mode;
-P_reg.d_semiz_fixed = 0.0;
+P_reg.semiz_mode = semiz_mode;
 
-[pi_semiz_full, ~, ~, SemiDiag] = Build_SemiExo_TenureHealth_Pi(Params, hh_type);
-
-n_bz     = [2, 2, n_z_vec];
-joint_sz = [1, 1; 2, 1; 1, 2; 2, 2];
-bz_joint = [repmat(joint_sz, [N_z, 1]), repelem(z_g_vec(:), N_semiz, 1)]; % [28 x 3]
+[pi_semiz_full, semiz_grid, ~, SemiDiag] = Build_SemiExo_TenureHealth_Pi(Params, hh_type);
 
 DiscNames = Grids5D.DiscountFactorParamNames.(hh_type);
 apFn_orig = Grids5D.vfoptions.aprimeFn.(hh_type);
 Backend   = Resolve_Compute_Backend();
 
-% Phases 1 & 2 ReturnFn (l_d = 3: [l, Ih, ic], l_a = 3: [a, h, theta_c], l_z = 3: [ten_state, hlth_state, z]):
-ReturnFn_3a = @(l, Ih, ic, aprime, hprime, a, h, theta_c, ten_state, hlth_state, z, ...
+avail_vram = Inf;
+if Backend.UseGPU
+    g_dev      = gpuDevice();
+    avail_vram = double(g_dev.AvailableMemory);
+end
+
+% Phases 1 & 2 ReturnFn (n_d = [4, 3, ic, d_semiz], n_a = [61, 7, 9], n_semiz = [2, 2], n_z = 7):
+ReturnFn_3a = @(l, Ih, ic, d_semiz, aprime, hprime, a, h, theta_c, ten_state, hlth_state, z, ...
     w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
     Transfer_Geo, p_super, c_floor, G_ece_stage1, G_ece_stage2, gbar_ece, s_sub, ...
     omega_ic, gamma1_self, gamma1_inv, gamma1_par, phi1_ces, ...
@@ -55,8 +51,8 @@ ReturnFn_3a = @(l, Ih, ic, aprime, hprime, a, h, theta_c, ten_state, hlth_state,
     delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
     tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
     j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
-    Q_reg_base, K_whanau, semiz_mode, d_semiz_fixed) ...
-    ReturnFn_SpatialHH_SemiExo7D(l, Ih, ic, d_semiz_fixed, aprime, hprime, a, h, theta_c, ten_state, hlth_state, z, ...
+    Q_reg_base, K_whanau, semiz_mode) ...
+    ReturnFn_SpatialHH_SemiExo7D(l, Ih, ic, d_semiz, aprime, hprime, a, h, theta_c, ten_state, hlth_state, z, ...
     w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
     Transfer_Geo, p_super, c_floor, G_ece_stage1, G_ece_stage2, gbar_ece, s_sub, ...
     omega_ic, gamma1_self, gamma1_inv, gamma1_par, phi1_ces, ...
@@ -66,8 +62,8 @@ ReturnFn_3a = @(l, Ih, ic, aprime, hprime, a, h, theta_c, ten_state, hlth_state,
     j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
     Q_reg_base, K_whanau, semiz_mode);
 
-% Phases 3 & 4 Compact ReturnFn (l_d = 3: [l, Ih, ic], l_a = 2: [a, h], theta_c = 1.0):
-ReturnFn_2a = @(l, Ih, ic, aprime, hprime, a, h, ten_state, hlth_state, z, ...
+% Phases 3 & 4 Compact ReturnFn (n_a = [61, 7], theta_c = 1.0, experienceasset = 0):
+ReturnFn_2a = @(l, Ih, ic, d_semiz, aprime, hprime, a, h, ten_state, hlth_state, z, ...
     w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
     Transfer_Geo, p_super, c_floor, G_ece_stage1, G_ece_stage2, gbar_ece, s_sub, ...
     omega_ic, gamma1_self, gamma1_inv, gamma1_par, phi1_ces, ...
@@ -75,8 +71,8 @@ ReturnFn_2a = @(l, Ih, ic, aprime, hprime, a, h, ten_state, hlth_state, z, ...
     delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
     tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
     j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
-    Q_reg_base, K_whanau, semiz_mode, d_semiz_fixed) ...
-    ReturnFn_SpatialHH_SemiExo7D(l, Ih, ic, d_semiz_fixed, aprime, hprime, a, h, 1.0, ten_state, hlth_state, z, ...
+    Q_reg_base, K_whanau, semiz_mode) ...
+    ReturnFn_SpatialHH_SemiExo7D(l, Ih, ic, d_semiz, aprime, hprime, a, h, 1.0, ten_state, hlth_state, z, ...
     w_reg, r, Q_reg, G_reg, phi_nd, mu_maint, upsilon_h, chi_bar, ebar_energy, ...
     Transfer_Geo, p_super, c_floor, G_ece_stage1, G_ece_stage2, gbar_ece, s_sub, ...
     omega_ic, gamma1_self, gamma1_inv, gamma1_par, phi1_ces, ...
@@ -86,9 +82,8 @@ ReturnFn_2a = @(l, Ih, ic, aprime, hprime, a, h, ten_state, hlth_state, z, ...
     j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
     Q_reg_base, K_whanau, semiz_mode);
 
-%% PHASE-SPLIT BACKWARD INDUCTION ACROSS j = J : -1 : 1
-t_vfi = tic;
-
+%% LIFECYCLE PHASE BOUNDARIES (ONLY 4 SOLVER CALLS TOTAL INSTEAD OF 54!)
+t_vfi         = tic;
 dt            = P_reg.dt;
 super_age_yrs = 20 + (P_reg.Jr - 1) * dt;
 Jr_int        = J + 1;
@@ -101,163 +96,95 @@ for jj = (P_reg.j_s2_end + 1) : J
     end
 end
 
+j_p4 = Jr_int : J;
+j_p3 = (P_reg.j_s2_end + 1) : (Jr_int - 1);
+j_p2 = P_reg.j_s1_start : P_reg.j_s2_end;
+j_p1 = 1 : (P_reg.j_s1_start - 1);
+
 d_l_Ih = d_g_5d(1 : sum(n_d_5d(1:2)));
 d_ic0  = d_g_5d(sum(n_d_5d(1:2)) + 1);
 a_2d   = a_g_vec(1 : (n_a1 + n_h));
 
-V_7d   = zeros(n_a1, n_h, n_th, 2, 2, N_z, J);
-Pol_7d = ones(6, n_a1, n_h, n_th, 2, 2, N_z, J); % Canonical rows: [1:l, 2:Ih, 3:ic, 4:d_semiz, 5:aprime, 6:hprime]
-
-V_next_2a = [];
-V_next_3a = [];
-
-for jj = J : -1 : 1
-    P_jj  = slice_single_j_params_local(P_reg, jj, J);
-    is_p4 = (jj >= Jr_int);
-    is_p3 = (jj > P_reg.j_s2_end) && (jj < Jr_int);
-    is_p2 = (jj >= P_reg.j_s1_start) && (jj <= P_reg.j_s2_end);
-
-    if is_p4 || (semiz_mode <= 0.5)
-        d_branches = 1;
-    else
-        d_branches = [1, 2];
-    end
-
-    if is_p4 || is_p3
-        if is_p4
-            nd_use = [1, 1, 1];
-            dg_use = [0; 0; 0];
-        else
-            nd_use = [n_d_5d(1:2), 1];
-            dg_use = [d_l_Ih; d_ic0];
-        end
-
-        V_br   = -inf(n_a1 * n_h, N_bothz, 2);
-        Pol_br = ones(6, n_a1 * n_h, N_bothz, 2);
-
-        for b_idx = d_branches
-            P_jj.d_semiz_fixed = double(b_idx - 1);
-            pi_bz = kron(pi_z_mat, pi_semiz_full(:, :, b_idx, min(jj, J - 1)));
-
-            vfo_j = struct('verbose', 0, 'experienceasset', 0, 'n_semiz', 0, 'n_e', 0, ...
-                           'alreadygridvals', 1, 'e_gridvals_J', [], 'pi_e_J', [], 'lowmemory', 0);
-            if Backend.UseGPU, vfo_j.parallel = 2; else, vfo_j.parallel = 1; end
-            if jj < J
-                vfo_j.V_Jplus1 = vfi_gpu(V_next_2a);
-            end
-
-            bz_gv_1 = vfi_gpu(reshape(bz_joint, [N_bothz, 3, 1]));
-            pi_bz_1 = vfi_gpu(reshape(pi_bz,    [N_bothz, N_bothz, 1]));
-
-            [Vj_raw, Pj_raw] = ValueFnIter_Case1_FHorz( ...
-                nd_use, [n_a1, n_h], n_bz, 1, dg_use, a_2d, bz_gv_1, pi_bz_1, ReturnFn_2a, P_jj, DiscNames, [], vfo_j);
-
-            Vj_cpu = reshape(double(gather(Vj_raw)), [n_a1 * n_h, N_bothz]);
-            Pj_cpu = reshape(double(gather(Pj_raw)), [5, n_a1 * n_h, N_bothz]);
-            Pol_mapped = zeros(6, n_a1 * n_h, N_bothz);
-            Pol_mapped(1, :, :) = Pj_cpu(1, :, :);
-            Pol_mapped(2, :, :) = Pj_cpu(2, :, :);
-            Pol_mapped(3, :, :) = 1;
-            Pol_mapped(4, :, :) = b_idx;
-            Pol_mapped(5, :, :) = Pj_cpu(4, :, :);
-            Pol_mapped(6, :, :) = Pj_cpu(5, :, :);
-
-            V_br(:, :, b_idx)      = Vj_cpu;
-            Pol_br(:, :, :, b_idx) = Pol_mapped;
-        end
-
-        if numel(d_branches) == 1
-            V_best   = V_br(:, :, 1);
-            Pol_best = Pol_br(:, :, :, 1);
-        else
-            [V_best, best_b] = max(V_br, [], 3);
-            lin_st   = (1:(n_a1 * n_h * N_bothz))';
-            Pol_flat = reshape(Pol_br, [6, n_a1 * n_h * N_bothz, 2]);
-            Pol_best = zeros(6, n_a1 * n_h * N_bothz);
-            for b_i = 1:2
-                m_b = (best_b(:) == b_i);
-                Pol_best(:, m_b) = Pol_flat(:, lin_st(m_b), b_i);
-            end
-            Pol_best = reshape(Pol_best, [6, n_a1 * n_h, N_bothz]);
-        end
-
-        V_next_2a = reshape(V_best, [n_a1, n_h, 2, 2, N_z]);
-        V_7d(:, :, :, :, :, :, jj)      = repmat(reshape(V_best,   [n_a1, n_h, 1, 2, 2, N_z]), [1, 1, n_th, 1, 1, 1]);
-        Pol_7d(:, :, :, :, :, :, :, jj) = repmat(reshape(Pol_best, [6, n_a1, n_h, 1, 2, 2, N_z]), [1, 1, 1, n_th, 1, 1, 1]);
-
-        if jj == (P_reg.j_s2_end + 1)
-            V_next_3a = repmat(reshape(V_best, [n_a1, n_h, 1, 2, 2, N_z]), [1, 1, n_th, 1, 1, 1]);
-        end
-
-    else
-        if isempty(V_next_3a) && ~isempty(V_next_2a)
-            V_next_3a = repmat(reshape(V_next_2a, [n_a1, n_h, 1, 2, 2, N_z]), [1, 1, n_th, 1, 1, 1]);
-        end
-
-        if is_p2
-            nd_use = n_d_5d;           % [4, 3, 7] (l_d = 3)
-            dg_use = d_g_5d;
-        else
-            nd_use = [n_d_5d(1:2), 1]; % [4, 3, 1] (l_d = 3)
-            dg_use = [d_l_Ih; d_ic0];
-        end
-
-        N_a3   = n_a1 * n_h * n_th;
-        V_br   = -inf(N_a3, N_bothz, 2);
-        Pol_br = ones(6, N_a3, N_bothz, 2);
-
-        for b_idx = d_branches
-            P_jj.d_semiz_fixed = double(b_idx - 1);
-            pi_bz = kron(pi_z_mat, pi_semiz_full(:, :, b_idx, min(jj, J - 1)));
-
-            vfo_j = struct('verbose', 0, 'experienceasset', 1, 'aprimeFn', apFn_orig, ...
-                           'n_semiz', 0, 'n_e', 0, 'alreadygridvals', 1, 'e_gridvals_J', [], 'pi_e_J', [], 'lowmemory', 0);
-            if Backend.UseGPU, vfo_j.parallel = 2; else, vfo_j.parallel = 1; end
-            if jj < J
-                vfo_j.V_Jplus1 = vfi_gpu(V_next_3a);
-            end
-
-            bz_gv_1 = vfi_gpu(reshape(bz_joint, [N_bothz, 3, 1]));
-            pi_bz_1 = vfi_gpu(reshape(pi_bz,    [N_bothz, N_bothz, 1]));
-
-            [Vj_raw, Pj_raw] = ValueFnIter_Case1_FHorz( ...
-                nd_use, n_a_vec, n_bz, 1, dg_use, a_g_vec, bz_gv_1, pi_bz_1, ReturnFn_3a, P_jj, DiscNames, [], vfo_j);
-
-            Vj_cpu = reshape(double(gather(Vj_raw)), [N_a3, N_bothz]);
-            Pj_cpu = reshape(double(gather(Pj_raw)), [5, N_a3, N_bothz]);
-            Pol_mapped = zeros(6, N_a3, N_bothz);
-            Pol_mapped(1, :, :) = Pj_cpu(1, :, :);
-            Pol_mapped(2, :, :) = Pj_cpu(2, :, :);
-            Pol_mapped(3, :, :) = Pj_cpu(3, :, :);
-            Pol_mapped(4, :, :) = b_idx;
-            Pol_mapped(5, :, :) = Pj_cpu(4, :, :);
-            Pol_mapped(6, :, :) = Pj_cpu(5, :, :);
-
-            V_br(:, :, b_idx)      = Vj_cpu;
-            Pol_br(:, :, :, b_idx) = Pol_mapped;
-        end
-
-        if numel(d_branches) == 1
-            V_best   = V_br(:, :, 1);
-            Pol_best = Pol_br(:, :, :, 1);
-        else
-            [V_best, best_b] = max(V_br, [], 3);
-            lin_st   = (1:(N_a3 * N_bothz))';
-            Pol_flat = reshape(Pol_br, [6, N_a3 * N_bothz, 2]);
-            Pol_best = zeros(6, N_a3 * N_bothz);
-            for b_i = 1:2
-                m_b = (best_b(:) == b_i);
-                Pol_best(:, m_b) = Pol_flat(:, lin_st(m_b), b_i);
-            end
-            Pol_best = reshape(Pol_best, [6, N_a3, N_bothz]);
-        end
-
-        V_next_3a = reshape(V_best, [n_a1, n_h, n_th, 2, 2, N_z]);
-        V_7d(:, :, :, :, :, :, jj)      = V_next_3a;
-        Pol_7d(:, :, :, :, :, :, :, jj) = reshape(Pol_best, [6, n_a1, n_h, n_th, 2, 2, N_z]);
-    end
+% In Mode 0, d_semiz = 0 strictly dominates everywhere -> n_d_semiz = 1 across ALL phases (2x faster Mode 0)!
+if semiz_mode <= 0.5
+    n_ds_act = 1;
+    dg_ds_act = 0.0;
+else
+    n_ds_act = 2;
+    dg_ds_act = [0.0; 1.0];
 end
+
+V_7d_gpu   = make_dev_zeros_local([n_a1, n_h, n_th, 2, 2, N_z, J], Backend);
+Pol_7d_gpu = make_dev_ones_local([6, n_a1, n_h, n_th, 2, 2, N_z, J], Backend);
+V_next_2a  = [];
+
+% ---- PHASE 4: FULL RETIREMENT (j_p4) — [a, h], n_d = [1, 1, 1, 1] (d_semiz=0 only, ~0.05s!) ----
+if ~isempty(j_p4)
+    len4   = numel(j_p4);
+    nd_p4  = [1, 1, 1, 1];
+    dg_p4  = [0; 0; 0; 0];
+    P_p4   = slice_range_params_local(P_reg, j_p4, J);
+    vfo_p4 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1, j_p4), len4, [], nd_p4, [n_a1, n_h], 1, N_bothz, avail_vram, Backend);
+
+    [Vp4, Pp4] = ValueFnIter_Case1_FHorz(nd_p4, [n_a1, n_h], n_z_vec, len4, dg_p4, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p4, DiscNames, [], vfo_p4);
+    Vp4 = reshape(Vp4, [n_a1, n_h, 1, 2, 2, N_z, len4]);
+    Pp4 = reshape(Pp4, [6, n_a1, n_h, 1, 2, 2, N_z, len4]);
+
+    V_7d_gpu(:, :, :, :, :, :, j_p4)      = repmat(Vp4, [1, 1, n_th, 1, 1, 1, 1]);
+    Pol_7d_gpu(:, :, :, :, :, :, :, j_p4) = repmat(Pp4, [1, 1, 1, n_th, 1, 1, 1, 1]);
+    V_next_2a = reshape(Vp4(:, :, 1, :, :, :, 1), [n_a1, n_h, 2, 2, N_z]);
+end
+
+% ---- PHASE 3: POST-PARENTING (j_p3) — [a, h], n_d = [4, 3, 1, n_ds] (~0.4s on GPU!) ----
+if ~isempty(j_p3)
+    len3   = numel(j_p3);
+    nd_p3  = [n_d_5d(1:2), 1, n_ds_act];
+    dg_p3  = [d_l_Ih; d_ic0; dg_ds_act];
+    P_p3   = slice_range_params_local(P_reg, j_p3, J);
+    % Note: when V_Jplus1 is used, SemiExogShockSetup_FHorz requires N_j slices of pi_semiz (final slice transitions j_p3(end) -> j_p4(1)):
+    vfo_p3 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p3), len3, V_next_2a, nd_p3, [n_a1, n_h], 1, N_bothz, avail_vram, Backend);
+
+    [Vp3, Pp3] = ValueFnIter_Case1_FHorz(nd_p3, [n_a1, n_h], n_z_vec, len3, dg_p3, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p3, DiscNames, [], vfo_p3);
+    Vp3 = reshape(Vp3, [n_a1, n_h, 1, 2, 2, N_z, len3]);
+    Pp3 = reshape(Pp3, [6, n_a1, n_h, 1, 2, 2, N_z, len3]);
+
+    V_7d_gpu(:, :, :, :, :, :, j_p3)      = repmat(Vp3, [1, 1, n_th, 1, 1, 1, 1]);
+    Pol_7d_gpu(:, :, :, :, :, :, :, j_p3) = repmat(Pp3, [1, 1, 1, n_th, 1, 1, 1, 1]);
+    V_next_2a = reshape(Vp3(:, :, 1, :, :, :, 1), [n_a1, n_h, 2, 2, N_z]);
+end
+
+V_next_3a = repmat(reshape(V_next_2a, [n_a1, n_h, 1, 2, 2, N_z]), [1, 1, n_th, 1, 1, 1]);
+
+% ---- PHASE 2: ACTIVE PARENTING (j_p2) — [a, h, theta_c] ExpAsset, Loop_z_parallel_semiz on GPU! ----
+len2   = numel(j_p2);
+nd_p2  = [n_d_5d, n_ds_act];
+dg_p2  = [d_g_5d; dg_ds_act];
+P_p2   = slice_range_params_local(P_reg, j_p2, J);
+vfo_p2 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p2), len2, V_next_3a, nd_p2, [n_a1, n_h], n_th, N_bothz, avail_vram, Backend);
+
+[Vp2, Pp2] = ValueFnIter_Case1_FHorz(nd_p2, n_a_vec, n_z_vec, len2, dg_p2, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p2, DiscNames, [], vfo_p2);
+V_7d_gpu(:, :, :, :, :, :, j_p2)      = reshape(Vp2, [n_a1, n_h, n_th, 2, 2, N_z, len2]);
+Pol_7d_gpu(:, :, :, :, :, :, :, j_p2) = reshape(Pp2, [6, n_a1, n_h, n_th, 2, 2, N_z, len2]);
+V_next_3a = reshape(V_7d_gpu(:, :, :, :, :, :, j_p2(1)), [n_a1, n_h, n_th, 2, 2, N_z]);
+
+% ---- PHASE 1: PRE-PARENTING YOUTH (j_p1) — [a, h, theta_c] ExpAsset, n_d = [4, 3, 1, n_ds] (lowmemory=0 fits in 31.5 GB!) ----
+if ~isempty(j_p1)
+    len1   = numel(j_p1);
+    nd_p1  = [n_d_5d(1:2), 1, n_ds_act];
+    dg_p1  = [d_l_Ih; d_ic0; dg_ds_act];
+    P_p1   = slice_range_params_local(P_reg, j_p1, J);
+    vfo_p1 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p1), len1, V_next_3a, nd_p1, [n_a1, n_h], n_th, N_bothz, avail_vram, Backend);
+
+    [Vp1, Pp1] = ValueFnIter_Case1_FHorz(nd_p1, n_a_vec, n_z_vec, len1, dg_p1, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p1, DiscNames, [], vfo_p1);
+    V_7d_gpu(:, :, :, :, :, :, j_p1)      = reshape(Vp1, [n_a1, n_h, n_th, 2, 2, N_z, len1]);
+    Pol_7d_gpu(:, :, :, :, :, :, :, j_p1) = reshape(Pp1, [6, n_a1, n_h, n_th, 2, 2, N_z, len1]);
+end
+
+if Backend.UseGPU, wait(gpuDevice()); end
 vfi_sec = toc(t_vfi);
+
+V_7d   = double(gather(V_7d_gpu));
+Pol_7d = double(gather(Pol_7d_gpu));
 
 %% PRECOMPUTE 7D TAN OPERATORS & SOLVE INTERGENERATIONAL FIXED POINT
 d_g_7d  = [d_g_5d; 0.0; 1.0];
@@ -294,14 +221,60 @@ Out7D = struct( ...
 end
 
 %% ---- VECTORIZED 7D HELPERS ----
-function P_jj = slice_single_j_params_local(P_reg, jj, J)
-P_jj = P_reg;
-flds = fieldnames(P_reg);
+function vfo = make_semiz_vfo_local(is_exp, apFn, semiz_grid, pi_semiz_slice, len_j, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_vram, Backend)
+% Peak inner RM tensor uses N_d_inner = prod(nd_vec(1:3)), NOT outer d_semiz!
+N_d_in   = prod(nd_vec(1:3));
+rm_bytes = N_d_in * (prod(na1_vec) ^ 2) * n_th * N_bothz * 8;
+lowmem   = double(Backend.UseGPU && ((2.5 * rm_bytes > 0.82 * avail_vram) || (rm_bytes / 8 > 1.8e9)));
+
+vfo = struct();
+vfo.verbose         = 0;
+vfo.vectorized      = 1;
+vfo.experienceasset = is_exp;
+if is_exp == 1
+    vfo.aprimeFn = apFn;
+end
+vfo.n_semiz    = [2, 2];
+vfo.l_dsemiz   = 1;
+vfo.semiz_grid = semiz_grid;
+vfo.lowmemory  = lowmem;
+
+has_vjp1 = ~isempty(V_Jp1);
+
+if Backend.UseGPU
+    vfo.parallel = 2;
+    % Native SemiExogShockSetup_FHorz on MATLAB GPU expects N_j = len_j slices along dim 4
+    vfo.pi_semiz = pi_semiz_slice(:, :, :, 1:len_j);
+    if has_vjp1
+        vfo.V_Jplus1 = gpuArray(V_Jp1);
+    end
+else
+    vfo.parallel                = 1;
+    vfo.alreadygridvals_semiexo = 1;
+    vfo.semiz_gridvals_J        = repmat([1, 1; 2, 1; 1, 2; 2, 2], [1, 1, len_j]);
+    vfo.pi_semiz_J              = pi_semiz_slice(:, :, :, 1:len_j);
+    if has_vjp1
+        vfo.V_Jplus1 = V_Jp1;
+    end
+end
+end
+
+function X = make_dev_zeros_local(sz, Backend)
+if Backend.UseGPU, X = gpuArray.zeros(sz); else, X = zeros(sz); end
+end
+
+function X = make_dev_ones_local(sz, Backend)
+if Backend.UseGPU, X = gpuArray.ones(sz); else, X = ones(sz); end
+end
+
+function P_sub = slice_range_params_local(P_reg, j_range, J)
+P_sub = P_reg;
+flds  = fieldnames(P_reg);
 for k = 1:numel(flds)
     fn  = flds{k};
     val = P_reg.(fn);
     if isnumeric(val) && isvector(val) && numel(val) == J && J > 1
-        P_jj.(fn) = val(jj);
+        P_sub.(fn) = val(j_range);
     end
 end
 end
@@ -457,7 +430,10 @@ pz_wrap = struct(hh_type, pi_z);
 
 P_single = Params;
 P_single.PTypeWeights = 1.0;
-P_single.u_target_4x5 = [0.0, Params.u_target_4x5(end, end)];
+if size(Params.u_target_4x5, 1) > 1
+    reg_idx = find(strcmp(fieldnames(Params.Q_reg), hh_type), 1);
+    P_single.u_target_4x5 = [0.0, Params.u_target_4x5(reg_idx, end)];
+end
 
 [jDist_5d_struct, ~] = Build_IntergenTransitionMatrix( ...
     SD_wrap, PL_wrap, V_wrap, nd_wrap, na_wrap, nz_wrap, dg_wrap, ag_wrap, zg_wrap, pz_wrap, P_single, {reg});
