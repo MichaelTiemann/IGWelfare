@@ -8,8 +8,6 @@ semiz_mode = 1;
 if isfield(Opts, 'SemizMode'), semiz_mode = Opts.SemizMode; end
 max_ig_it  = 30;
 if isfield(Opts, 'MaxIGIter'), max_ig_it = Opts.MaxIGIter; end
-use_dc = 0;
-if isfield(Opts, 'DivideAndConquer'), use_dc = double(logical(Opts.DivideAndConquer)); end
 
 hh_type  = ['HH_', reg];
 n_d_5d   = Grids5D.n_d.(hh_type);           % [4, 3, 7]
@@ -121,7 +119,7 @@ if ~isempty(j_p4)
     nd_p4  = [1, 1, 1, 1];
     dg_p4  = [0; 0; 0; 0];
     P_p4   = slice_range_params_local(P_reg, j_p4, J);
-    vfo_p4 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1, j_p4), len4, [], nd_p4, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend, use_dc);
+    vfo_p4 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1, j_p4), len4, [], nd_p4, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend);
 
     [Vp4, Pp4] = ValueFnIter_Case1_FHorz(nd_p4, [n_a1, n_h], n_z_vec, len4, dg_p4, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p4, DiscNames, [], vfo_p4);
     Vp4 = reshape(Vp4, [n_a1, n_h, 1, 2, 2, N_z, len4]);
@@ -139,7 +137,7 @@ if ~isempty(j_p3)
     dg_p3  = [d_l_Ih; d_ic0; dg_ds_act];
     P_p3   = slice_range_params_local(P_reg, j_p3, J);
     % Note: when V_Jplus1 is used, SemiExogShockSetup_FHorz requires N_j slices of pi_semiz (final slice transitions j_p3(end) -> j_p4(1)):
-    vfo_p3 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p3), len3, V_next_2a, nd_p3, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend, use_dc);
+    vfo_p3 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p3), len3, V_next_2a, nd_p3, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend);
 
     [Vp3, Pp3] = ValueFnIter_Case1_FHorz(nd_p3, [n_a1, n_h], n_z_vec, len3, dg_p3, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p3, DiscNames, [], vfo_p3);
     Vp3 = reshape(Vp3, [n_a1, n_h, 1, 2, 2, N_z, len3]);
@@ -157,7 +155,7 @@ len2   = numel(j_p2);
 nd_p2  = [n_d_5d, n_ds_act];
 dg_p2  = [d_g_5d; dg_ds_act];
 P_p2   = slice_range_params_local(P_reg, j_p2, J);
-vfo_p2 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p2), len2, V_next_3a, nd_p2, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend, use_dc);
+vfo_p2 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p2), len2, V_next_3a, nd_p2, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend);
 
 [Vp2, Pp2] = ValueFnIter_Case1_FHorz(nd_p2, n_a_vec, n_z_vec, len2, dg_p2, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p2, DiscNames, [], vfo_p2);
 V_7d_gpu(:, :, :, :, :, :, j_p2)      = reshape(Vp2, [n_a1, n_h, n_th, 2, 2, N_z, len2]);
@@ -170,7 +168,7 @@ if ~isempty(j_p1)
     nd_p1  = [n_d_5d(1:2), 1, n_ds_act];
     dg_p1  = [d_l_Ih; d_ic0; dg_ds_act];
     P_p1   = slice_range_params_local(P_reg, j_p1, J);
-    vfo_p1 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p1), len1, V_next_3a, nd_p1, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend, use_dc);
+    vfo_p1 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p1), len1, V_next_3a, nd_p1, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend);
 
     [Vp1, Pp1] = ValueFnIter_Case1_FHorz(nd_p1, n_a_vec, n_z_vec, len1, dg_p1, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p1, DiscNames, [], vfo_p1);
     V_7d_gpu(:, :, :, :, :, :, j_p1)      = reshape(Vp1, [n_a1, n_h, n_th, 2, 2, N_z, len1]);
@@ -218,17 +216,10 @@ Out7D = struct( ...
 end
 
 %% ---- VECTORIZED 7D HELPERS ----
-function vfo = make_semiz_vfo_local(is_exp, apFn, semiz_grid, pi_semiz_slice, len_j, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_bytes, Backend, use_dc)
+function vfo = make_semiz_vfo_local(is_exp, apFn, semiz_grid, pi_semiz_slice, len_j, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_bytes, Backend)
 % Peak inner RM tensor uses N_d_inner = prod(nd_vec(1:3)), NOT outer d_semiz:
-N_d_in = prod(nd_vec(1:3));
-if use_dc == 1 && na1_vec(1) >= 5
-    lvl1_n    = min(11, max(7, ceil(sqrt(na1_vec(1)))));
-    n_cur_eff = lvl1_n * prod(na1_vec(2:end));
-else
-    lvl1_n    = na1_vec(1);
-    n_cur_eff = prod(na1_vec);
-end
-rm_bytes_0 = N_d_in * prod(na1_vec) * n_cur_eff * n_th * N_bothz * 8;
+N_d_in     = prod(nd_vec(1:3));
+rm_bytes_0 = N_d_in * (prod(na1_vec) ^ 2) * n_th * N_bothz * 8;
 rm_bytes_1 = rm_bytes_0 * (4.0 / N_bothz); % N_semiz = 4 per z slice
 
 if ~isfinite(avail_bytes) || avail_bytes <= 0
@@ -268,12 +259,8 @@ if Backend.UseGPU || ~Backend.IsOctave
 end
 
 vfo = struct();
-vfo.verbose          = 0;
-vfo.vectorized       = 1;
-vfo.divideandconquer = double(use_dc == 1 && na1_vec(1) >= 5);
-if vfo.divideandconquer == 1
-    vfo.level1n = lvl1_n;
-end
+vfo.verbose         = 0;
+vfo.vectorized      = 1;
 vfo.experienceasset = is_exp;
 if is_exp == 1
     vfo.aprimeFn = apFn;

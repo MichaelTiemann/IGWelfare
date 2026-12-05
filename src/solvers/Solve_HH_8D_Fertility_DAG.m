@@ -25,8 +25,6 @@ if isfield(Opts, 'SemizFertMode'), fert_mode = Opts.SemizFertMode; end
 max_ig_it  = 25;
 if isfield(Opts, 'MaxIGIter'), max_ig_it = Opts.MaxIGIter; end
 force_cpu  = isfield(Opts, 'ForceCPU') && logical(Opts.ForceCPU);
-use_dc     = 0;
-if isfield(Opts, 'DivideAndConquer'), use_dc = double(logical(Opts.DivideAndConquer)); end
 
 hh_type  = ['HH_', reg];
 n_d_5d   = Grids5D.n_d.(hh_type);           % [4, 3, 7]
@@ -183,7 +181,7 @@ if ~isempty(j_f3_ret)
     nd_ret = [1, 1, 1, 1, 1];
     dg_ret = [0; 0; 0; 0; 0];
     P_sub  = slice_j_params_8d_local(P_f3, j_f3_ret, J);
-    vfo_r  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1, j_f3_ret), [], [], nd_ret, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_r  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1, j_f3_ret), [], [], nd_ret, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend);
 
     [Vr, Pr] = ValueFnIter_Case1_FHorz(nd_ret, [n_a1, n_h], n_z_vec, len_r, dg_ret, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_sub, DiscNames, RF_ParamNames, vfo_r);
     Vr = reshape(Vr, [n_a1, n_h, 1, 2, 2, 1, N_z, len_r]);
@@ -198,7 +196,7 @@ if ~isempty(j_f3_work)
     nd_wrk = [n_d_5d(1:2), 1, n_db_act, 1];
     dg_wrk = [d_l_Ih; d_ic0; dg_db_act; 0.0];
     P_sub  = slice_j_params_8d_local(P_f3, j_f3_work, J);
-    vfo_w  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_f3_work), [], V_next_f3, nd_wrk, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_w  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_f3_work), [], V_next_f3, nd_wrk, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend);
 
     [Vw, Pw] = ValueFnIter_Case1_FHorz(nd_wrk, [n_a1, n_h], n_z_vec, len_w, dg_wrk, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_sub, DiscNames, RF_ParamNames, vfo_w);
     Vw = reshape(Vw, [n_a1, n_h, 1, 2, 2, 1, N_z, len_w]);
@@ -222,7 +220,7 @@ if ~isempty(j_pf_ret)
     nd_ret = [1, 1, 1, 1, 1];
     dg_ret = [0; 0; 0; 0; 0];
     P_sub  = slice_j_params_8d_local(P_f0, j_pf_ret, J);
-    vfo_r  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1, j_pf_ret), [], [], nd_ret, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_r  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1, j_pf_ret), [], [], nd_ret, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend);
 
     [Vr, Pr] = ValueFnIter_Case1_FHorz(nd_ret, [n_a1, n_h], n_z_vec, len_r, dg_ret, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_sub, DiscNames, RF_ParamNames, vfo_r);
     Vr = reshape(Vr, [n_a1, n_h, 1, 2, 2, 1, N_z, len_r]);
@@ -237,7 +235,7 @@ if ~isempty(j_pf_work)
     nd_wrk = [n_d_5d(1:2), 1, n_db_act, 1];
     dg_wrk = [d_l_Ih; d_ic0; dg_db_act; 0.0];
     P_sub  = slice_j_params_8d_local(P_f0, j_pf_work, J);
-    vfo_w  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_pf_work), [], V_next_f0_2d, nd_wrk, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_w  = make_ufhorz_vfo_8d_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_pf_work), [], V_next_f0_2d, nd_wrk, [n_a1, n_h], 1, 4 * N_z, avail_bytes, Backend);
 
     [Vw, Pw] = ValueFnIter_Case1_FHorz(nd_wrk, [n_a1, n_h], n_z_vec, len_w, dg_wrk, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_sub, DiscNames, RF_ParamNames, vfo_w);
     Vw = reshape(Vw, [n_a1, n_h, 1, 2, 2, 1, N_z, len_w]);
@@ -270,7 +268,7 @@ if fert_mode <= 0.5
     len_s2   = numel(j_s2_rng);
     V_jp1_s2 = reshape(V_8d_gpu(:, :, :, :, :, 4, :, P_reg.j_s2_end + 1), [n_a1, n_h, n_th, 2, 2, N_z]);
     P_sub    = slice_j_params_8d_local(P_f2, j_s2_rng, J);
-    vfo_s2   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_s2_rng), [], V_jp1_s2, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_s2   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_s2_rng), [], V_jp1_s2, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend);
 
     [Vs2, Ps2] = ValueFnIter_Case1_FHorz(nd_act, n_a_vec, n_z_vec, len_s2, dg_act, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_sub, DiscNames, RF_ParamNames, vfo_s2);
     V_8d_gpu(:, :, :, :, :, 3, :, j_s2_rng)      = reshape(Vs2, [n_a1, n_h, n_th, 2, 2, 1, N_z, len_s2]);
@@ -291,7 +289,7 @@ else
             end
         end
         P_sub  = slice_j_params_8d_local(P_f2, jj, J);
-        vfo_s2 = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj), [], V_blend_2, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend, use_dc);
+        vfo_s2 = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj), [], V_blend_2, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend);
         [Vj, Pj] = ValueFnIter_Case1_FHorz(nd_act, n_a_vec, n_z_vec, 1, dg_act, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_sub, DiscNames, RF_ParamNames, vfo_s2);
         V_8d_gpu(:, :, :, :, :, 3, :, jj)      = reshape(Vj, [n_a1, n_h, n_th, 2, 2, 1, N_z]);
         Pol_8d_gpu(:, :, :, :, :, :, 3, :, jj) = reshape(Pj, [7, n_a1, n_h, n_th, 2, 2, 1, N_z]);
@@ -318,7 +316,7 @@ if fert_mode <= 0.5
     len_s1   = numel(j_s1_rng);
     V_jp1_s1 = reshape(V_8d_gpu(:, :, :, :, :, 3, :, P_reg.j_s2_start), [n_a1, n_h, n_th, 2, 2, N_z]);
     P_sub    = slice_j_params_8d_local(P_f1, j_s1_rng, J);
-    vfo_s1   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_s1_rng), [], V_jp1_s1, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend, use_dc);
+    vfo_s1   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_s1_rng), [], V_jp1_s1, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend);
 
     [Vs1, Ps1] = ValueFnIter_Case1_FHorz(nd_act, n_a_vec, n_z_vec, len_s1, dg_act, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_sub, DiscNames, RF_ParamNames, vfo_s1);
     V_8d_gpu(:, :, :, :, :, 2, :, j_s1_rng)      = reshape(Vs1, [n_a1, n_h, n_th, 2, 2, 1, N_z, len_s1]);
@@ -339,7 +337,7 @@ else
             end
         end
         P_sub  = slice_j_params_8d_local(P_f1, jj, J);
-        vfo_s1 = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj), [], V_blend_1, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend, use_dc);
+        vfo_s1 = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj), [], V_blend_1, nd_act, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend);
         [Vj, Pj] = ValueFnIter_Case1_FHorz(nd_act, n_a_vec, n_z_vec, 1, dg_act, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_sub, DiscNames, RF_ParamNames, vfo_s1);
         V_8d_gpu(:, :, :, :, :, 2, :, jj)      = reshape(Vj, [n_a1, n_h, n_th, 2, 2, 1, N_z]);
         Pol_8d_gpu(:, :, :, :, :, :, 2, :, jj) = reshape(Pj, [7, n_a1, n_h, n_th, 2, 2, 1, N_z]);
@@ -360,7 +358,7 @@ if FertSpec.j_fec_max >= 1
         dg_p1    = [d_l_Ih; d_ic0; dg_db_act; 0.0];
         V_jp1_p1 = reshape(V_8d_gpu(:, :, :, :, :, 2, :, P_reg.j_s1_start), [n_a1, n_h, n_th, 2, 2, N_z]);
         P_sub    = slice_j_params_8d_local(P_f0, j_p1_rng, J);
-        vfo_p1   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_p1_rng), [], V_jp1_p1, nd_p1, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend, use_dc);
+        vfo_p1   = make_ufhorz_vfo_8d_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, j_p1_rng), [], V_jp1_p1, nd_p1, [n_a1, n_h], n_th, 4 * N_z, avail_bytes, Backend);
 
         [Vp1, Pp1] = ValueFnIter_Case1_FHorz(nd_p1, n_a_vec, n_z_vec, len_p1, dg_p1, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_sub, DiscNames, RF_ParamNames, vfo_p1);
         V_8d_gpu(:, :, :, :, :, 1, :, j_p1_rng)      = reshape(Vp1, [n_a1, n_h, n_th, 2, 2, 1, N_z, len_p1]);
@@ -381,7 +379,7 @@ if FertSpec.j_fec_max >= 1
 
             P_sub  = slice_j_params_8d_local(P_f0, jj, J);
             pi_az_j = FertSpec.pi_f0_az(:, :, :, :, :, jj);
-            vfo_f0 = make_ufhorz_vfo_8d_local(0, [], [2, 2, 2], 2, semiz_pair, [], pi_az_j, V_pair, nd_f0, [n_a1, n_h], 1, 8 * N_z, avail_bytes, Backend, use_dc);
+            vfo_f0 = make_ufhorz_vfo_8d_local(0, [], [2, 2, 2], 2, semiz_pair, [], pi_az_j, V_pair, nd_f0, [n_a1, n_h], 1, 8 * N_z, avail_bytes, Backend);
 
             [Vj, Pj] = ValueFnIter_Case1_FHorz(nd_f0, [n_a1, n_h], n_z_vec, 1, dg_f0, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a_f0_pair, P_sub, DiscNames, RF_ParamNames, vfo_f0);
             % Extract f_loc == 1 slice (current f = 0) and replicate across inactive theta_c:
@@ -431,16 +429,9 @@ Out8D = struct( ...
 end
 
 %% ---- LOCAL HELPERS ----
-function vfo = make_ufhorz_vfo_8d_local(is_exp, apFn, n_semiz_vec, l_dsemiz, semiz_grid, pi_semiz_slice, pi_semiz_az_slice, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_bytes, Backend, use_dc)
-N_d_in = prod(nd_vec(1 : (numel(nd_vec) - l_dsemiz)));
-if use_dc == 1 && na1_vec(1) >= 5
-    lvl1_n     = min(11, max(7, ceil(sqrt(na1_vec(1)))));
-    n_cur_eff  = lvl1_n * prod(na1_vec(2:end));
-else
-    lvl1_n     = na1_vec(1);
-    n_cur_eff  = prod(na1_vec);
-end
-rm_bytes_0 = N_d_in * prod(na1_vec) * n_cur_eff * n_th * N_bothz * 8;
+function vfo = make_ufhorz_vfo_8d_local(is_exp, apFn, n_semiz_vec, l_dsemiz, semiz_grid, pi_semiz_slice, pi_semiz_az_slice, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_bytes, Backend)
+N_d_in     = prod(nd_vec(1 : (numel(nd_vec) - l_dsemiz)));
+rm_bytes_0 = N_d_in * (prod(na1_vec) ^ 2) * n_th * N_bothz * 8;
 rm_bytes_1 = rm_bytes_0 * (prod(n_semiz_vec) / max(1, N_bothz));
 
 if ~isfinite(avail_bytes) || avail_bytes <= 0
@@ -482,11 +473,7 @@ else
 end
 
 vfo = struct();
-vfo.verbose          = 0;
-vfo.divideandconquer = double(use_dc == 1 && na1_vec(1) >= 5);
-if vfo.divideandconquer == 1
-    vfo.level1n = lvl1_n;
-end
+vfo.verbose         = 0;
 vfo.experienceasset = is_exp;
 if is_exp == 1
     vfo.aprimeFn = apFn;
@@ -497,10 +484,17 @@ vfo.semiz_grid = semiz_grid;
 vfo.lowmemory  = lowmem;
 vfo.parallel   = 1 + double(Backend.UseGPU);
 
+len_j_loc = max(1, max(size(pi_semiz_slice, 4), size(pi_semiz_az_slice, 6)));
+sz_gv     = CreateGridvals(n_semiz_vec, semiz_grid(:), 1);
+vfo.alreadygridvals_semiexo = 1;
+vfo.semiz_gridvals_J        = Backend.ToDevice(repmat(sz_gv, [1, 1, len_j_loc]));
 if ~isempty(pi_semiz_az_slice)
     vfo.pi_semiz_az = pi_semiz_az_slice;
+    vfo.pi_semiz_J  = [];
 elseif ~isempty(pi_semiz_slice)
-    vfo.pi_semiz = pi_semiz_slice;
+    N_sz_loc  = prod(n_semiz_vec);
+    N_dsz_loc = prod(nd_vec((numel(nd_vec) - l_dsemiz + 1) : end));
+    vfo.pi_semiz_J = Backend.ToDevice(reshape(pi_semiz_slice, [N_sz_loc, N_sz_loc, N_dsz_loc, size(pi_semiz_slice, 4)]));
 end
 
 if ~isempty(V_Jp1)

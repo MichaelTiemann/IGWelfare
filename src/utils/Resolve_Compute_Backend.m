@@ -126,7 +126,7 @@ if isempty(req_workers)
                 if ~isnan(v_c) && v_c >= 1, n_phys = v_c; end
             end
         end
-        req_workers = min(28, max(2, n_phys));
+        req_workers = min(16, max(2, n_phys));
     end
 end
 if isempty(req_workers) || req_workers > 1

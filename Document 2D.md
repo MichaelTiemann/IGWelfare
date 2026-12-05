@@ -186,7 +186,18 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 2. **Headless MATLAB CPU (`parallel == 0/1`, GitHub Actions CI):** Identical `UFHorz` vectorized array path without requiring GPU runners.
 3. **GNU Octave (`M5Max` macOS & 64-thread Linux RAMDisk workers):** Native broadcast + `pararrayfun_vfi` persistent worker execution.
 
-### 6.2 Empirical Calibration and Policy Supermodularity Ledgers *(Populated in Waves F2–F3)*
-* **Table 2D.1 (Wave F1 Gate):** Mode-0 7D vs. 8D DAG Machine-Precision Parity & Runtime Audit (`NZ_Dunedin1972` & `FI_FBC1987`, `dt = 5` and `dt = 3`).
-* **Table 2D.2 (Wave F2 Baseline):** Mode-1 Demographic Calibration (`TFR`, Mean Age at First Birth, `GUiNZ` Unplanned Birth Share $\Omega_{\mathrm{unplan}}$, Childlessness $\Omega_{\mathrm{childless}}$, and `K_whanau` Utilization).
-* **Table 2D.3 (Wave F3 Counterfactuals):** Restoration of Partial- & General-Equilibrium **Wedge-2 (`LVT × Grant E`)** and **Social Cohesion (`C72 + C29 + S03`)** Supermodularity Across Generation 1 and Generation 2.
+### 6.2 Gate-0 Parity Verification & Empirical Calibration Ledgers
+
+#### Table 2D.1: Wave F1 Gate-0 Mode-0 Parity & Three-Backend Runtime Audit (`8D (j, f)` DAG vs. `7D [Tenure, Health]`)
+
+| Cohort Profile & Resolution | Backend (`UFHorz` Engine) | 7D VFI Time | 8D DAG VFI Time | $\max \lvert V_{8\mathrm{D}} - V_{7\mathrm{D}} \rvert$ | $\max \lvert \mu_{8\mathrm{D}} - \mu_{7\mathrm{D}} \rvert$ | Age Mass Error $\max_j \lvert \sum \mu_j - 1 \rvert$ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, $J = 16$)** | MATLAB CUDA (`RTX 5090`) | `2.19 s` | `2.15 s` | `0.000e+00` | `3.253e-19` | `6.661e-16` |
+| **`FI_FBC1987` (`Helsinki`, `dt = 5`, $J = 16$)** | MATLAB CUDA (`RTX 5090`) | `1.46 s` | `1.35 s` | `0.000e+00` | `1.626e-19` | `6.661e-16` |
+| **`NZ_Dunedin1972` (`Auckland`, `dt = 3`, $J = 27$)** | MATLAB CUDA (`RTX 5090`) | `2.48 s` | `2.26 s` | `0.000e+00` | `2.711e-19` | `8.882e-16` |
+| **`FI_FBC1987` (`Helsinki`, `dt = 3`, $J = 27$)** | MATLAB CUDA (`RTX 5090`) | `2.66 s` | `2.15 s` | `0.000e+00` | `2.168e-19` | `8.882e-16` |
+| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, $J = 16$)** | MATLAB Host CPU (`ForceCPU`) | — | `3.12 s` | `7.105e-15` *(vs GPU)* | `3.253e-19` | `6.661e-16` |
+| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, $J = 16$)** | GNU Octave (`16` Ryzen workers) | `40.08 s` | `46.34 s` | `0.000e+00` | `1.897e-18` | `5.218e-15` |
+
+* **Table 2D.2 *(Populated in Wave F2)*:** Mode-1 Demographic Calibration (`TFR`, Mean Age at First Birth, `GUiNZ` Unplanned Birth Share $\Omega_{\mathrm{unplan}}$, Childlessness $\Omega_{\mathrm{childless}}$, and `K_whanau` Utilization).
+* **Table 2D.3 *(Populated in Wave F3)*:** Restoration of Partial- & General-Equilibrium **Wedge-2 (`LVT × Grant E`)** and **Social Cohesion (`C72 + C29 + S03`)** Supermodularity Across Generation 1 and Generation 2.
