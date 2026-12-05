@@ -17,7 +17,7 @@ Rather than treating sovereign security (`C33`, `Sector_5_Defence`) and public d
 
 ---
 
-## 2. Why Policy Assembly Order Does Not Commute ($`\lbrack \mathcal{D}_{C33}, \mathcal{S}_{C21,22,31} \rbrack \neq 0`$, `Panel D`)
+## 2. Why Policy Assembly Order Does Not Commute (`[D_C33, S_C21_22_31] ~= 0`, `Panel D`)
 
 Even when two governments agree on the **exact same terminal statutory destination** (`3.0% GDP` security capability *plus* full `+C21 + C22 + C31` science and telemetry), the order in which those commitments are sequenced over `2026–2068` produces a large, strictly positive **Sequencing Commutator Wedge** ($`\mathcal{V}(\mathcal{D} \circ \mathcal{S}) - \mathcal{V}(\mathcal{S} \circ \mathcal{D}) > 0`$):
 
