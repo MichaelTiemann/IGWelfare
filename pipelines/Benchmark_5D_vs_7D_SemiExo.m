@@ -512,7 +512,7 @@ if ~isempty(j_p1)
     V_out(:,:,:,:,j_p1) = reshape(Vp1, [n_a1,n_h,n_th,N_z,len1]);
     Pol_out(:,:,:,:,:,j_p1) = reshape(Pp1, [5,n_a1,n_h,n_th,N_z,len1]);
 end
-if Backend.UseGPU, wait(gpuDevice()); end
+Backend.Sync();
 end
 
 function P_sub = slice_j_5d_local(P_reg, j_range, J)

@@ -15,6 +15,7 @@ function Backend = Resolve_Compute_Backend(Opts)
 %   Backend.ToDevice     : @(x) gpuArray(x) on CUDA, @(x) x on CPU/Octave
 %   Backend.Zeros        : @(varargin) zeros(..., 'gpuArray') on CUDA, zeros(...) on CPU/Octave
 %   Backend.Ones         : @(varargin) ones(..., 'gpuArray')  on CUDA, ones(...)  on CPU/Octave
+%   Backend.Sync         : @() wait(gpuDevice) on CUDA, no-op on CPU/Octave
 %   Backend.FlushConsole : @() fflush(stdout) in Octave, no-op in MATLAB
 
 if nargin < 1 || isempty(Opts)
@@ -44,6 +45,10 @@ Backend = struct();
 Backend.IsOctave = is_oct;
 Backend.UseGPU   = has_cuda;
 
+if ~has_cuda
+    mem_gb = query_host_available_ram_gb(is_oct);
+end
+
 if has_cuda
     Backend.Mode       = 'matlab_cuda';
     Backend.DeviceName = dev_name;
@@ -51,20 +56,23 @@ if has_cuda
     Backend.ToDevice   = @(x) gpuArray(x);
     Backend.Zeros      = @(varargin) zeros(varargin{:}, 'gpuArray');
     Backend.Ones       = @(varargin) ones(varargin{:},  'gpuArray');
+    Backend.Sync       = @sync_cuda_device;
 elseif is_oct
     Backend.Mode       = 'octave_pool';
     Backend.DeviceName = 'GNU Octave Multi-Core CPU (VFIToolkit-octave)';
-    Backend.MemoryGB   = NaN;
+    Backend.MemoryGB   = mem_gb;
     Backend.ToDevice   = @(x) x;
     Backend.Zeros      = @(varargin) zeros(varargin{:});
     Backend.Ones       = @(varargin) ones(varargin{:});
+    Backend.Sync       = @noop_flush;
 else
     Backend.Mode       = 'matlab_cpu';
     Backend.DeviceName = 'MATLAB Multi-Core Host CPU';
-    Backend.MemoryGB   = NaN;
+    Backend.MemoryGB   = mem_gb;
     Backend.ToDevice   = @(x) x;
     Backend.Zeros      = @(varargin) zeros(varargin{:});
     Backend.Ones       = @(varargin) ones(varargin{:});
+    Backend.Sync       = @noop_flush;
 end
 
 if is_oct
@@ -119,6 +127,60 @@ if req_workers > 1
         error('IGWelfare:PoolInitFailed', 'Failed to initialize Octave persistent worker pool on %s.', ram_dir);
     end
     n_active = pool_st.ncores;
+end
+end
+
+function sync_cuda_device()
+wait(gpuDevice);
+end
+
+function mem_gb = query_host_available_ram_gb(is_oct)
+% Cross-platform reclaimable host RAM in decimal GB (1e9 bytes) for macOS, Linux, and Windows.
+avail_bytes = 8.0e9; % conservative 8 GB fallback floor
+if ispc && ~is_oct
+    [~, sys_mem] = memory();
+    avail_bytes  = double(sys_mem.PhysicalMemory.Available);
+elseif ispc && is_oct
+    [st, out] = system('wmic OS get FreePhysicalMemory /Value');
+    if st == 0
+        tok = regexp(out, 'FreePhysicalMemory=(\d+)', 'tokens', 'once');
+        if ~isempty(tok)
+            avail_bytes = str2double(tok{1}) * 1024.0;
+        end
+    end
+elseif ismac
+    [st, out] = system('vm_stat');
+    if st == 0
+        pg_tok = regexp(out, 'page size of (\d+) bytes', 'tokens', 'once');
+        pg_sz  = 16384.0;
+        if ~isempty(pg_tok), pg_sz = str2double(pg_tok{1}); end
+        n_free = parse_vmstat_pages(out, 'Pages free');
+        n_inac = parse_vmstat_pages(out, 'Pages inactive');
+        n_spec = parse_vmstat_pages(out, 'Pages speculative');
+        if (n_free + n_inac) > 0
+            avail_bytes = double(n_free + n_inac + n_spec) * pg_sz;
+        end
+    end
+elseif isunix
+    fid = fopen('/proc/meminfo', 'r');
+    if fid > 0
+        mem_txt = fread(fid, '*char')';
+        fclose(fid);
+        tok = regexp(mem_txt, 'MemAvailable:\s+(\d+)\s+kB', 'tokens', 'once');
+        if ~isempty(tok)
+            avail_bytes = str2double(tok{1}) * 1024.0;
+        end
+    end
+end
+mem_gb = avail_bytes / 1e9;
+end
+
+function pages = parse_vmstat_pages(txt, label)
+tok = regexp(txt, [label, ':\s+(\d+)'], 'tokens', 'once');
+if isempty(tok)
+    pages = 0.0;
+else
+    pages = str2double(tok{1});
 end
 end
 

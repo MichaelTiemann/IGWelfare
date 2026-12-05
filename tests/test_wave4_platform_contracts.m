@@ -64,6 +64,8 @@ O_mat = B_cpu.Ones(2, 3);
 check(isequal(size(Z_mat), [2, 3]) && all(Z_mat(:) == 0), 'Backend.Zeros failed');
 check(isequal(size(O_mat), [2, 3]) && all(O_mat(:) == 1), 'Backend.Ones failed');
 check(isequal(B_cpu.ToDevice([1, 2]), [1, 2]), 'CPU Backend.ToDevice failed identity check');
+check(isfinite(B_cpu.MemoryGB) && B_cpu.MemoryGB > 0, 'CPU Backend.MemoryGB failed finite RAM probe');
+B_cpu.Sync();
 B_cpu.FlushConsole();
 
 %% 3. IGW_MD5_HEX RFC 1321 VECTORS & STRUCT DETERMINISM

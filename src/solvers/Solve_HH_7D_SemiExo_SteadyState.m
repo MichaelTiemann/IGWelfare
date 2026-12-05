@@ -32,15 +32,10 @@ P_reg.semiz_mode = semiz_mode;
 
 [pi_semiz_full, semiz_grid, ~, SemiDiag] = Build_SemiExo_TenureHealth_Pi(Params, hh_type);
 
-DiscNames = Grids5D.DiscountFactorParamNames.(hh_type);
-apFn_orig = Grids5D.vfoptions.aprimeFn.(hh_type);
-Backend   = Resolve_Compute_Backend();
-
-avail_vram = Inf;
-if Backend.UseGPU
-    g_dev      = gpuDevice();
-    avail_vram = double(g_dev.AvailableMemory);
-end
+DiscNames  = Grids5D.DiscountFactorParamNames.(hh_type);
+apFn_orig  = Grids5D.vfoptions.aprimeFn.(hh_type);
+Backend    = Resolve_Compute_Backend(struct('EnsureWorkerPool', true));
+avail_bytes = Backend.MemoryGB * 1e9;
 
 % Phases 1 & 2 ReturnFn (n_d = [4, 3, ic, d_semiz], n_a = [61, 7, 9], n_semiz = [2, 2], n_z = 7):
 ReturnFn_3a = @(l, Ih, ic, d_semiz, aprime, hprime, a, h, theta_c, ten_state, hlth_state, z, ...
@@ -114,8 +109,8 @@ else
     dg_ds_act = [0.0; 1.0];
 end
 
-V_7d_gpu   = make_dev_zeros_local([n_a1, n_h, n_th, 2, 2, N_z, J], Backend);
-Pol_7d_gpu = make_dev_ones_local([6, n_a1, n_h, n_th, 2, 2, N_z, J], Backend);
+V_7d_gpu   = Backend.Zeros(n_a1, n_h, n_th, 2, 2, N_z, J);
+Pol_7d_gpu = Backend.Ones(6, n_a1, n_h, n_th, 2, 2, N_z, J);
 V_next_2a  = [];
 
 % ---- PHASE 4: FULL RETIREMENT (j_p4) — [a, h], n_d = [1, 1, 1, 1] (d_semiz=0 only, ~0.05s!) ----
@@ -124,7 +119,7 @@ if ~isempty(j_p4)
     nd_p4  = [1, 1, 1, 1];
     dg_p4  = [0; 0; 0; 0];
     P_p4   = slice_range_params_local(P_reg, j_p4, J);
-    vfo_p4 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1, j_p4), len4, [], nd_p4, [n_a1, n_h], 1, N_bothz, avail_vram, Backend);
+    vfo_p4 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1, j_p4), len4, [], nd_p4, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend);
 
     [Vp4, Pp4] = ValueFnIter_Case1_FHorz(nd_p4, [n_a1, n_h], n_z_vec, len4, dg_p4, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p4, DiscNames, [], vfo_p4);
     Vp4 = reshape(Vp4, [n_a1, n_h, 1, 2, 2, N_z, len4]);
@@ -142,7 +137,7 @@ if ~isempty(j_p3)
     dg_p3  = [d_l_Ih; d_ic0; dg_ds_act];
     P_p3   = slice_range_params_local(P_reg, j_p3, J);
     % Note: when V_Jplus1 is used, SemiExogShockSetup_FHorz requires N_j slices of pi_semiz (final slice transitions j_p3(end) -> j_p4(1)):
-    vfo_p3 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p3), len3, V_next_2a, nd_p3, [n_a1, n_h], 1, N_bothz, avail_vram, Backend);
+    vfo_p3 = make_semiz_vfo_local(0, [], semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p3), len3, V_next_2a, nd_p3, [n_a1, n_h], 1, N_bothz, avail_bytes, Backend);
 
     [Vp3, Pp3] = ValueFnIter_Case1_FHorz(nd_p3, [n_a1, n_h], n_z_vec, len3, dg_p3, a_2d, z_g_vec, pi_z_mat, ReturnFn_2a, P_p3, DiscNames, [], vfo_p3);
     Vp3 = reshape(Vp3, [n_a1, n_h, 1, 2, 2, N_z, len3]);
@@ -160,7 +155,7 @@ len2   = numel(j_p2);
 nd_p2  = [n_d_5d, n_ds_act];
 dg_p2  = [d_g_5d; dg_ds_act];
 P_p2   = slice_range_params_local(P_reg, j_p2, J);
-vfo_p2 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p2), len2, V_next_3a, nd_p2, [n_a1, n_h], n_th, N_bothz, avail_vram, Backend);
+vfo_p2 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p2), len2, V_next_3a, nd_p2, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend);
 
 [Vp2, Pp2] = ValueFnIter_Case1_FHorz(nd_p2, n_a_vec, n_z_vec, len2, dg_p2, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p2, DiscNames, [], vfo_p2);
 V_7d_gpu(:, :, :, :, :, :, j_p2)      = reshape(Vp2, [n_a1, n_h, n_th, 2, 2, N_z, len2]);
@@ -173,14 +168,14 @@ if ~isempty(j_p1)
     nd_p1  = [n_d_5d(1:2), 1, n_ds_act];
     dg_p1  = [d_l_Ih; d_ic0; dg_ds_act];
     P_p1   = slice_range_params_local(P_reg, j_p1, J);
-    vfo_p1 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p1), len1, V_next_3a, nd_p1, [n_a1, n_h], n_th, N_bothz, avail_vram, Backend);
+    vfo_p1 = make_semiz_vfo_local(1, apFn_orig, semiz_grid, pi_semiz_full(:, :, 1:n_ds_act, j_p1), len1, V_next_3a, nd_p1, [n_a1, n_h], n_th, N_bothz, avail_bytes, Backend);
 
     [Vp1, Pp1] = ValueFnIter_Case1_FHorz(nd_p1, n_a_vec, n_z_vec, len1, dg_p1, a_g_vec, z_g_vec, pi_z_mat, ReturnFn_3a, P_p1, DiscNames, [], vfo_p1);
     V_7d_gpu(:, :, :, :, :, :, j_p1)      = reshape(Vp1, [n_a1, n_h, n_th, 2, 2, N_z, len1]);
     Pol_7d_gpu(:, :, :, :, :, :, :, j_p1) = reshape(Pp1, [6, n_a1, n_h, n_th, 2, 2, N_z, len1]);
 end
 
-if Backend.UseGPU, wait(gpuDevice()); end
+Backend.Sync();
 vfi_sec = toc(t_vfi);
 
 V_7d   = double(gather(V_7d_gpu));
@@ -221,11 +216,47 @@ Out7D = struct( ...
 end
 
 %% ---- VECTORIZED 7D HELPERS ----
-function vfo = make_semiz_vfo_local(is_exp, apFn, semiz_grid, pi_semiz_slice, len_j, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_vram, Backend)
-% Peak inner RM tensor uses N_d_inner = prod(nd_vec(1:3)), NOT outer d_semiz!
-N_d_in   = prod(nd_vec(1:3));
-rm_bytes = N_d_in * (prod(na1_vec) ^ 2) * n_th * N_bothz * 8;
-lowmem   = double(Backend.UseGPU && ((2.5 * rm_bytes > 0.82 * avail_vram) || (rm_bytes / 8 > 1.8e9)));
+function vfo = make_semiz_vfo_local(is_exp, apFn, semiz_grid, pi_semiz_slice, len_j, V_Jp1, nd_vec, na1_vec, n_th, N_bothz, avail_bytes, Backend)
+% Peak inner RM tensor uses N_d_inner = prod(nd_vec(1:3)), NOT outer d_semiz:
+N_d_in     = prod(nd_vec(1:3));
+rm_bytes_0 = N_d_in * (prod(na1_vec) ^ 2) * n_th * N_bothz * 8;
+rm_bytes_1 = rm_bytes_0 * (4.0 / N_bothz); % N_semiz = 4 per z slice
+
+if ~isfinite(avail_bytes) || avail_bytes <= 0
+    avail_bytes = 8.0e9;
+end
+
+if Backend.UseGPU
+    budget_bytes = 0.82 * avail_bytes;
+    elem_cap_0   = 1.8e9 * 8; % 14.4 GB single-tensor ceiling on GPU
+    elem_cap_1   = 1.8e9 * 8;
+elseif Backend.IsOctave
+    % Persistent Octave UFHorz pool tiles (a1, z) across RAMDisk workers without monolithic RM allocation:
+    if Backend.n_workers > 1
+        lowmem = 0;
+    elseif (2.5 * rm_bytes_0 <= 0.65 * avail_bytes) && (rm_bytes_0 <= 2.5e9)
+        lowmem = 0;
+    elseif 2.5 * rm_bytes_1 <= 0.65 * avail_bytes
+        lowmem = 1;
+    else
+        lowmem = 2;
+    end
+else
+    % MATLAB CPU (including macOS unified memory): cap at 50% of reclaimable RAM and 2.0 GB per tensor
+    budget_bytes = 0.50 * avail_bytes;
+    elem_cap_0   = 2.0e9;
+    elem_cap_1   = 4.8e9;
+end
+
+if Backend.UseGPU || ~Backend.IsOctave
+    if (2.5 * rm_bytes_0 <= budget_bytes) && (rm_bytes_0 <= elem_cap_0)
+        lowmem = 0;
+    elseif (2.5 * rm_bytes_1 <= budget_bytes) && (rm_bytes_1 <= elem_cap_1)
+        lowmem = 1;
+    else
+        lowmem = 2;
+    end
+end
 
 vfo = struct();
 vfo.verbose         = 0;
@@ -241,30 +272,23 @@ vfo.lowmemory  = lowmem;
 
 has_vjp1 = ~isempty(V_Jp1);
 
-if Backend.UseGPU
-    vfo.parallel = 2;
-    % Native SemiExogShockSetup_FHorz on MATLAB GPU expects N_j = len_j slices along dim 4
+if ~Backend.IsOctave
+    % MATLAB (CUDA GPU or VFIToolkit-octave CPU layer):
+    vfo.parallel = 1 + double(Backend.UseGPU);
     vfo.pi_semiz = pi_semiz_slice(:, :, :, 1:len_j);
     if has_vjp1
-        vfo.V_Jplus1 = gpuArray(V_Jp1);
+        vfo.V_Jplus1 = Backend.ToDevice(V_Jp1);
     end
 else
+    % GNU Octave UFHorz persistent worker pool:
     vfo.parallel                = 1;
     vfo.alreadygridvals_semiexo = 1;
     vfo.semiz_gridvals_J        = repmat([1, 1; 2, 1; 1, 2; 2, 2], [1, 1, len_j]);
     vfo.pi_semiz_J              = pi_semiz_slice(:, :, :, 1:len_j);
     if has_vjp1
-        vfo.V_Jplus1 = V_Jp1;
+        vfo.V_Jplus1 = Backend.ToDevice(V_Jp1);
     end
 end
-end
-
-function X = make_dev_zeros_local(sz, Backend)
-if Backend.UseGPU, X = gpuArray.zeros(sz); else, X = zeros(sz); end
-end
-
-function X = make_dev_ones_local(sz, Backend)
-if Backend.UseGPU, X = gpuArray.ones(sz); else, X = ones(sz); end
 end
 
 function P_sub = slice_range_params_local(P_reg, j_range, J)
