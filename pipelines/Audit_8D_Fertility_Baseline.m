@@ -217,7 +217,7 @@ function write_table_2d2_markdown_local(md_path, Rows)
 fid = fopen(md_path, 'w');
 cleanupObj = onCleanup(@() fclose(fid));
 fprintf(fid, '#### Table 2D.2: Wave F2 Mode-1 Endogenous Demographic & `K_whanau` Calibration Audit (`dt = 3`, $J = 27$)\n\n');
-fprintf(fid, '| Cohort Profile & Primate Metro | Parous Share ($1 - \\Omega_{\\mathrm{childless}}$) | Childless at 44+ ($\\Omega_{\\mathrm{childless}}$) | Unplanned Birth Share ($\\Omega_{\\mathrm{unplan}}$) | Stratified Unplanned (`h1–h2` Renter vs. `h5–h7` Owner) | Mean Age at 1st Birth (Plan / Unplan) | `K_whanau` (`Age 26` $\\to$ `Age 38`, Active Mean) | Gen-2 Launch $\\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) |\n');
+fprintf(fid, '| Cohort Profile & Primate Metro | Parous Share ($1 - \\Omega_{\\text{childless}}$) | Childless at 44+ ($\\Omega_{\\text{childless}}$) | Unplanned Birth Share ($\\Omega_{\\text{unplan}}$) | Stratified Unplanned (`h1–h2` Renter vs. `h5–h7` Owner) | Mean Age at 1st Birth (Plan / Unplan) | `K_whanau` (`Age 26` $\\to$ `Age 38`, Active Mean) | Gen-2 Launch $\\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) |\n');
 fprintf(fid, '| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n');
 for k = 1:numel(Rows)
     R = Rows{k};
@@ -229,7 +229,7 @@ for k = 1:numel(Rows)
         R.Kwh_Age26, R.Kwh_Age38, kwh_drop, R.Kwh_ActiveMean, ...
         R.LaunchMeanTheta, 100*R.LaunchLowTailShare);
 end
-fprintf(fid, '\n* Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `80%%–84%%` ($\\Omega_{\\mathrm{childless}} \\in [16\\%%, 20\\%%]$), `GUiNZ` Unplanned Share `38%%–42%%` (Nordic universal reproductive/Neuvola baseline `< 22%%`), Mean Age at First Birth `28.5–30.5 yr`.\n');
+fprintf(fid, '\n* Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `80%%–84%%` ($\\Omega_{\\text{childless}} \\in [16\\%%, 20\\%%]$), `GUiNZ` Unplanned Share `38%%–42%%` (Nordic universal reproductive/Neuvola baseline `< 22%%`), Mean Age at First Birth `28.5–30.5 yr`.\n');
 end
 
 function [Params_out, Grids5D, reg, jDist_init] = load_profile_primate_case_local(Profile_ID, dt_run)

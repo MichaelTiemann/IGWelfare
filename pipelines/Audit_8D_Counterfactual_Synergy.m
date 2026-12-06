@@ -591,7 +591,7 @@ function write_table_2d3_markdown_local(md_path, W2_Rows)
 fid = fopen(md_path, 'w');
 cleanupObj = onCleanup(@() fclose(fid));
 fprintf(fid, '#### Table 2D.3: Wave F3 Wedge-2 (`LVT x Grant E`) & Social Cohesion (`C72 + C29 + S03`) Supermodularity Audit (`dt = 3`, $J = 27$)\n\n');
-fprintf(fid, '| Cohort Profile & Regime | PE Newborn CEV | Dynasty CEV (`MaxIG=5`) | Young Renter CEV (`h1–h2`) | Unplanned Share $\\Omega_{\\mathrm{unplan}}$ ($\\Delta$ pp) | Childless $\\Omega_{\\mathrm{childless}}$ | Mean Age 1st Birth | Gen-2 $\\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) |\n');
+fprintf(fid, '| Cohort Profile & Regime | PE Newborn CEV | Dynasty CEV (`MaxIG=5`) | Young Renter CEV (`h1–h2`) | Unplanned Share $\\Omega_{\\text{unplan}}$ ($\\Delta$ pp) | Childless $\\Omega_{\\text{childless}}$ | Mean Age 1st Birth | Gen-2 $\\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) |\n');
 fprintf(fid, '| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n');
 for p = 1:numel(W2_Rows)
     R = W2_Rows{p};
@@ -628,7 +628,7 @@ function write_table_2d4_markdown_local(md_path, KKG_Rows)
 fid = fopen(md_path, 'w');
 cleanupObj = onCleanup(@() fclose(fid));
 fprintf(fid, '#### Table 2D.4: Iso-Budget Swap & Complementarity Horse-Race — Age-20 `YouthGrant` Launch vs. Work-Tested Ex-Post Baby Bonus ("Kiwi Kids Grant", `dt = 3`)\n\n');
-fprintf(fid, '| Profile & Iso-Budget Experiment | Annual Grant Cost (Numeraire/cap) | Overall Dynasty CEV | `h1–h2` Young Renter CEV | Non-Employed (`l = 0`) Stage-1 Mother CEV | Homeowner (`ten = 2`) Recipient Share | $\\Delta \\Omega_{\\mathrm{unplan}}$ ($\\Delta \\Omega_{\\mathrm{childless}}$) | Gen-2 $\\Delta \\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) | Wedge / `SS1` Synergy (`pp`) |\n');
+fprintf(fid, '| Profile & Iso-Budget Experiment | Annual Grant Cost (Numeraire/cap) | Overall Dynasty CEV | `h1–h2` Young Renter CEV | Non-Employed (`l = 0`) Stage-1 Mother CEV | Homeowner (`ten = 2`) Recipient Share | $\\Delta \\Omega_{\\text{unplan}}$ ($\\Delta \\Omega_{\\text{childless}}$) | Gen-2 $\\Delta \\bar{\\theta}_c''$ (Low-Tail $\\le 0.80$) | Wedge / `SS1` Synergy (`pp`) |\n');
 fprintf(fid, '| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n');
 for p = 1:numel(KKG_Rows)
     R = KKG_Rows{p};
