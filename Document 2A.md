@@ -9,6 +9,32 @@
 
 ---
 
+## 0. Epistemic Architecture: Bridging Two Sides of the River
+
+Before introducing a single Bellman operator or equilibrium condition, this monograph states its overarching methodological promise in plain language.
+
+### 0.1 The Two Solitudes (Two Sides of the River)
+
+Contemporary public-finance modeling is split across a wide river with almost no load-bearing traffic between its banks:
+
+* **The Mainstream Bank (OLG & DSGE Treasury Engines):** Micro-founded overlapping-generations and dynamic stochastic general-equilibrium models excel at optimizing household balance sheets, intertemporal budget constraints, equilibrium wages and rents, and sovereign debt solvency. Yet they routinely omit physical energy-conservation laws, the `168.0 hr/wk` unpaid care economy, ecological condition thresholds, and the deliberative political mechanisms required to enact multi-decade reforms.
+* **The Heterodox Bank (Ecological, Feminist, & Deliberative Frameworks):** Biophysical accounting (`MuSIASEM`, `UN SEEA-EA`), feminist time-use economics (Waring, Folbre), polycentric commons theory (Ostrom), and citizens' assembly mechanism design capture real physical and institutional constraints that treasury spreadsheets miss. Yet sovereign treasuries routinely dismiss them because they lack optimizing micro-foundations, endogenous price feedback, and longitudinal register validation.
+
+### 0.2 An Open-Source Proving Ground
+
+`IGWelfare` coupled with the `UFHorz` solver stack (`MATLAB CUDA`, headless CI `MATLAB CPU`, and free `GNU Octave`) is designed not merely as one team's policy model, but as a **Tier-Graduated Open-Source Proving Ground**. Its purpose is to let competing mainstream and heterodox claims—whether about land value taxation, early-childhood plasticity, work-tested baby bonuses, biophysical exergy bottlenecks, or unpaid grandparental care—be stress-tested on the exact same micro-founded, cross-country verified engine (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_Peruskoulu1967`, and `FI_FBC1987`).
+
+### 0.3 How the Bridge Is Built (Tiers 1 to 4)
+
+To keep skepticism about an outer-ring prototype from contaminating core structural results—and to provide a disciplined engineering path for heterodox channels to earn full micro-founded status—the platform is partitioned into four explicit epistemic tiers (audited in full in [Document 2E, Section 1](Document%202E.md)):
+
+1. **Tier 1 — Foundations (Micro-Solved OLG Core):** Finite-horizon optimizing households (`5D`, `7D [Tenure, Health]`, and `8D [Tenure, Health, Fertility]`) and infinite-horizon collateral-constrained firms anchored on both sides of the river: exact Bellman/Kolmogorov dynamics paired with frozen-parameter out-of-sample register validation across New Zealand and Finland.
+2. **Tier 2 — Load-Bearing Spans (GE Closure, Actuarial, & Capability Lattices):** Endogenous spatial wage/rent clearing, small-open-economy sovereign debt dynamics, `CBAx`/`BODE³` actuarial lifetable ledgers, and Lancaster/Drèze–Stern `UN SDG` capability lattices loading cleanly onto Tier 1 foundations with zero synthetic ghost commitments.
+3. **Tier 3 — Sketches Graduating Inward (Biophysical Exergy & Native-Unit Satellites):** Putty-clay exergy activation, `168.0 hr/wk` unpaid care and volunteer gearing, `UN SEEA-EA` ecological condition, and nameplate-capped innovation prototyped first as native-unit satellite ledgers. High-leverage channels follow a strict graduation path into Tier 1—already proven by the `5D -> 7D [Tenure, Health] -> 8D [Fertility]` expansion (restoring positive Wedge-2 `LVT x Grant E` supermodularity and proving age-20 `YouthGrant` beats the August 2026 `NZD 5,000/yr` work-tested baby bonus by `9.3x–11.1x` in isolated CEV; [Document 2D](Document%202D.md)) and sketched next for `Wave C1` unpaid care (`l_u`).
+4. **Tier 4 — The Frontier Invitation (Political Economy & Deliberative Mechanism Design):** Endogenous core collapse (`Cash-Basis Mirage`), `15`-contract combinatorial clearinghouses (`K01–K15`), and Byzantine-resilient sortition framed transparently as mechanism-design proofs-of-concept invited to graduate into mainstream public-finance evaluation.
+
+---
+
 ## 1. Model Overview, Spatial Taxonomy, & Flexible Period Resolution (`dt in {5, 3, 2, 1}`)
 
 ### 1.1 Mixed-Horizon 10-PType (`5-Region`) & Canonical 8-PType (`4-Region` Rollup) GPU Architecture
