@@ -42,8 +42,32 @@ k0 = FertSpec.k0_idx;
 pi_th_J = FertSpec.pi_th_J;
 
 for jj = 1:(J - 1)
-    apParamsVec = double(gather(CreateVectorFromParams(P_reg, apParamNames, jj)));
-    ParamCell   = num2cell(apParamsVec(:)');
+    if FertSpec.FertMode <= 0.5
+        apParamsVec  = double(gather(CreateVectorFromParams(P_reg, apParamNames, jj)));
+        ParamCell    = num2cell(apParamsVec(:)');
+        ParamCell_f1 = ParamCell;
+        ParamCell_f2 = ParamCell;
+        ParamCell_f3 = ParamCell;
+    else
+        P_loc1 = P_reg;
+        P_loc1.K_whanau   = FertSpec.K_whanau_jf(:, 2);
+        P_loc1.j_s1_start = 1;     P_loc1.j_s1_end = J;
+        P_loc1.j_s2_start = J + 2; P_loc1.j_s2_end = J + 1;
+        ParamCell_f1 = num2cell(reshape(double(gather(CreateVectorFromParams(P_loc1, apParamNames, jj))), 1, []));
+
+        P_loc2 = P_reg;
+        P_loc2.K_whanau   = FertSpec.K_whanau_jf(:, 3);
+        P_loc2.j_s1_start = J + 2; P_loc2.j_s1_end = J + 1;
+        P_loc2.j_s2_start = 1;     P_loc2.j_s2_end = J;
+        ParamCell_f2 = num2cell(reshape(double(gather(CreateVectorFromParams(P_loc2, apParamNames, jj))), 1, []));
+
+        P_loc3 = P_reg;
+        P_loc3.K_whanau   = FertSpec.K_whanau_jf(:, 4);
+        P_loc3.j_s1_start = J + 2; P_loc3.j_s1_end = J + 1;
+        P_loc3.j_s2_start = J + 2; P_loc3.j_s2_end = J + 1;
+        ParamCell_f3 = num2cell(reshape(double(gather(CreateVectorFromParams(P_loc3, apParamNames, jj))), 1, []));
+        ParamCell    = ParamCell_f3;
+    end
 
     pi_bz_bid0 = kron(pi_z_mat, pi_th_J(:, :, 1, jj)); % [4*N_z x 4*N_z]
     pi_bz_bid1 = kron(pi_z_mat, pi_th_J(:, :, 2, jj));
@@ -137,7 +161,7 @@ for jj = 1:(J - 1)
     mu1_cur = reshape(DistCond(:, :, 2, :, jj), [N_a, N_thz]);
     if any(mu1_cur(:) > 0)
         Pol1 = reshape(Pol_f(:, :, :, 2, :, jj), [7, N_a, N_thz]);
-        mid1 = push_3asset_thz_local(mu1_cur, Pol1, d_ic_sub, apFn, ParamCell, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
+        mid1 = push_3asset_thz_local(mu1_cur, Pol1, d_ic_sub, apFn, ParamCell_f1, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
         p12  = FertSpec.p_12_vec(jj);
         if p12 < 1.0
             next_f(:, :, 2, :) = next_f(:, :, 2, :) + reshape((1.0 - p12) * mid1, [N_a, 4, 1, N_z]);
@@ -151,7 +175,7 @@ for jj = 1:(J - 1)
     mu2_cur = reshape(DistCond(:, :, 3, :, jj), [N_a, N_thz]);
     if any(mu2_cur(:) > 0)
         Pol2 = reshape(Pol_f(:, :, :, 3, :, jj), [7, N_a, N_thz]);
-        mid2 = push_3asset_thz_local(mu2_cur, Pol2, d_ic_sub, apFn, ParamCell, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
+        mid2 = push_3asset_thz_local(mu2_cur, Pol2, d_ic_sub, apFn, ParamCell_f2, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
         p23  = FertSpec.p_23_vec(jj);
         if p23 < 1.0
             next_f(:, :, 3, :) = next_f(:, :, 3, :) + reshape((1.0 - p23) * mid2, [N_a, 4, 1, N_z]);
@@ -169,7 +193,7 @@ for jj = 1:(J - 1)
     mu3_cur = reshape(DistCond(:, :, 4, :, jj), [N_a, N_thz]);
     if any(mu3_cur(:) > 0)
         Pol3 = reshape(Pol_f(:, :, :, 4, :, jj), [7, N_a, N_thz]);
-        mid3 = push_3asset_thz_local(mu3_cur, Pol3, d_ic_sub, apFn, ParamCell, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
+        mid3 = push_3asset_thz_local(mu3_cur, Pol3, d_ic_sub, apFn, ParamCell_f3, a2_col, a2_vals_3a, a2_griddiff, n_a1, N_ah, n_th, N_a, N_thz, pi_bz_bid0, pi_bz_bid1);
         next_f(:, :, 4, :) = next_f(:, :, 4, :) + reshape(mid3, [N_a, 4, 1, N_z]);
     end
 

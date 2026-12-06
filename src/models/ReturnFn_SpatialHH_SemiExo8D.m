@@ -6,7 +6,7 @@ function F = ReturnFn_SpatialHH_SemiExo8D(l, Ih, ic, d_bid, d_fert, aprime, hpri
     delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
     tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
     n_stage1_steps, n_stage2_steps, Q_reg_base, K_whanau, semiz_mode, ...
-    fert_mode, vartheta_child, beq_childless_mult, psi_rent_fam, psi_early_fert)
+    fert_mode, vartheta_child, beq_childless_mult, psi_rent_fam, psi_early_fert, Delta_T_KKG)
 %% 8D HOUSEHOLD RETURN FUNCTION WITH EXPLICIT [TENURE, HEALTH, FERTILITY] SEMI-EXOGENOUS STATES
 % File: src/models/ReturnFn_SpatialHH_SemiExo8D.m
 % Replaces calendar-age parenting indicators (j_s1_start..j_s2_end) with explicit fertility phase
@@ -211,9 +211,10 @@ youth_endow        = (agej == 1) .* YouthGrant;
 unpensioned_post65 = max(0.0, 1.0 - super_share_j) .* double(is_post_65);
 slp_bridge         = 0.42 .* double(~is_impaired) + 0.68 .* double(is_impaired);
 pension_inc        = (super_share_j + slp_bridge .* unpensioned_post65) .* p_super;
+T_kkg              = double(fert_mode > 0.5) .* double(is_f1) .* double(l > 0) .* Delta_T_KKG;
 
 c_budget = wealth_after_tax - aprime + youth_endow - bid_tx_cost ...
-    + scale_dt .* ((1 - tau_l) .* gross_earn + T_geo + pension_inc - (1 - s_sub) .* ic - ebar_eff - sandwich_drag);
+    + scale_dt .* ((1 - tau_l) .* gross_earn + T_geo + T_kkg + pension_inc - (1 - s_sub) .* ic - ebar_eff - sandwich_drag);
 c_eff    = max(scale_dt * c_floor, c_budget ./ (1 + tau_c)) ./ scale_dt;
 
 if ~is_full_ret
