@@ -2,7 +2,7 @@
 ## Why Dimension-Free State-Contingent Conditioning Captures Comonotonic Tail Risks, Unlocks Topkis Policy Synergies, and Clears Multi-Party Citizens' Assembly Auctions Without Expanding GPU Grid Dimensions
 
 *Author:* Michael Tiemann (mdtiemann@gmail.com)  
-*Date:* November 2026 | *Code & Replication Repository:* [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
+*Date:* December 2026 | *Code & Replication Repository:* [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
 *Companion to [Document 2A](Document%202A.md), [Document 2B](Document%202B.md), and [Document 2C](Document%202C.md) (3-Volume Technical Specification Guide, Sections 1–12; this standalone tutorial uses the `T1`–`T8` section namespace), [Document 1A](Document%201A.md) (Strategic Monograph), [Document 1B](Document%201B.md) (Strategy & Policy Answer Key), [Document 1C](Document%201C.md) (Executive Brief), [Document 1F](Document%201F.md) (Citizens' Assembly Compact), and [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis)*
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
@@ -19,12 +19,14 @@ In the computational macroeconomics and stochastic dynamic programming literatur
 
 * **"Thin" Numbers (Deterministic Means Modeled in Spreadsheets):** A conventional spreadsheet tracks a single real-numbered average per cohort or region—such as mean household income $`\bar{y}_k`$, average regional house price *Q_k*, average public early-childhood expenditure $`G_{\mathrm{ece}}`$, and average extended *whānau* support $`\bar{K}_{\mathrm{wh\bar{a}nau}}`$—and feeds those scalar averages into real-valued algebraic formulas:
 
-$$Y_{\mathrm{Excel}} = f\left(\mathbb{E}[a], \mathbb{E}[h], \mathbb{E}[\theta_c], \mathbb{E}[z]\right)$$
-
+$$
+Y_{\mathrm{Excel}} = f\left(\mathbb{E}[a], \mathbb{E}[h], \mathbb{E}[\theta_c], \mathbb{E}[z]\right)
+$$
 * **"Thick" Numbers (Probability Distributions Over Markov Transition Matrices Modeled in the VFI Toolkit):** In our model, household state variables are not scalars; they are probability distributions $`\mu_k(a, h, \theta_c, z, j)`$ defined over a discrete state tensor of $`61 \times 7 \times 9 \times 7 = 26,901`$ states per age cohort $`j \in \{1, \dots, J\}`$ and region $`k \in \{\mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland}\}`$. (Note that `26,901` is a *single* `(j, k)` cohort-region slice: across `J = 27` adult cohorts and `4` regions at production `dt = 3`, the 5D household solver tracks **`726,327` states per region, `2,905,308` in steady state, and `58.11M` across a 60-year transition**—validated against an explicit `107,604`-per-slice / `2.91M`-per-region 7D `[Tenure, Health]` Bellman expansion in [Document 2C, Section 9.4](Document%202C.md).) At every age step, the Bellman operator integrates the nonlinear value function across the $`7 \times 7`$ Markov transition matrix $`\pi_{z,k}(z^{\prime}\mid z)`$:
 
-$$Y_{\mathrm{VFI}} = \mathbb{E}_{\mu_k}\left[f\left(a, h, \theta_c, z\right)\right] = \sum_{a, h, \theta_c, z} \mu_k\left(a, h, \theta_c, z, j\right) f\left(a, h, \theta_c, z\right)$$
-
+$$
+Y_{\mathrm{VFI}} = \mathbb{E}_{\mu_k}\left[f\left(a, h, \theta_c, z\right)\right] = \sum_{a, h, \theta_c, z} \mu_k\left(a, h, \theta_c, z, j\right) f\left(a, h, \theta_c, z\right)
+$$
 Whenever the structural law of motion $`f(\cdot)`$ is strongly concave, features kinked corner constraints (*i_c* = 0, $`a^{\prime} \ge 0`$), or exhibits harmonic-mean bottlenecks ($`\varphi_2 = -0.95 < 0`$), **Jensen's Inequality** guarantees a massive divergence between the function of the average and the average of the function:
 
 $$
@@ -169,8 +171,9 @@ When a policy simulation raises the NZ Superannuation eligibility age (`Jr`) abo
 
 In a deterministic spreadsheet, a regional household transfer ($`T_k`$) is treated as a permanent fiscal subsidy against a static average wage $`\bar{w}_k`$. Under our 7-point Rouwenhorst Markov discretization (`n_z = 7`), breaking wholesale farm-gate monopsony and retail duopoly markups [Ref 49] while anchoring `1.60x–2.16x` local food-hub procurement multipliers [Ref 56] applies a dimension-free upward drift $`\Delta \mu_{z,k} = \lbrack +0.0408, +0.0307, +0.0170, +0.0102 \rbrack`$ directly to the regional Rouwenhorst grid `z_grid_k`:
 
-$$z_{k}^{\mathrm{eff}}(i_z) = z_{k,\mathrm{base}}(i_z) + \Delta \mu_{z,k}, \qquad T_k^{\mathrm{SS2}} = T_k^{\mathrm{SS0}} + (1 - \psi_{\mathrm{retire},T})\bigl(T_k^{\mathrm{SS1}} - T_k^{\mathrm{SS0}}\bigr)$$
-
+$$
+z_{k}^{\mathrm{eff}}(i_z) = z_{k,\mathrm{base}}(i_z) + \Delta \mu_{z,k}, \qquad T_k^{\mathrm{SS2}} = T_k^{\mathrm{SS0}} + (1 - \psi_{\mathrm{retire},T})\bigl(T_k^{\mathrm{SS1}} - T_k^{\mathrm{SS0}}\bigr)
+$$
 Because the Labrousse–Perdereau transfer schedule is concentrated in the lower tail `(z_1, z_2)` where $`a < 0.12 Q_k`$, shifting probability mass $`\mu_k(a,h,\theta_c,z,j)`$ out of low-wage `z_l` monopsony states into high-productivity `z_h` enterprise jobs raises Rural welfare by **+2.81 pp in `SS1`** and **+2.42 pp in `SS2`**, allowing **$`\psi_{\mathrm{retire},T} = 0.85`$ (`85%`) of the Phase-1 geographic transfer top-up to retire in `SS2`** and recycling **`-0.64 pp`** into the working-age PAYE tax cut ($`\tau_l: 0.220 \to 0.1825`$, i.e. `22.0% -> 18.25%`) without adding a single exogenous grid dimension.
 
 ---
@@ -237,8 +240,9 @@ In a "thin" spreadsheet where policies add scalar percentages to aggregate GDP, 
 
 In [Document 1F](Document%201F.md) and `Run_Contingency_Suite.m` (`Compute_Assembly_Clearinghouse_Ledger.m` and `Compute_Contract_Shock_Sensitivity_Ledger.m`), national policy coordination is partitioned across **Five Parallel Citizens' Assemblies** (`m` in `{1..5}`), linked by **15 bilateral contingent contracts** (`K01`–`K15` in `citizens_assembly_contracts.csv`). Each Assembly submits a **ranged contingent bid**:
 
-$$\mathrm{Bid}_m : \quad \mathrm{Provided\ Inputs}\ \mathbf{X}_m \in \left\lbrack \underline{\mathbf{X}}_m, \overline{\mathbf{X}}_m \right\rbrack \quad \Longrightarrow \quad \mathrm{We\ Enact}\ \mathbf{u}_m\ \mathrm{to\ Deliver}\ \mathbf{U}_m\left(\mu_k\right) \in \left\lbrack \underline{\mathbf{U}}_m, \overline{\mathbf{U}}_m \right\rbrack$$
-
+$$
+\mathrm{Bid}_m : \quad \mathrm{Provided\ Inputs}\ \mathbf{X}_m \in \left\lbrack \underline{\mathbf{X}}_m, \overline{\mathbf{X}}_m \right\rbrack \quad \Longrightarrow \quad \mathrm{We\ Enact}\ \mathbf{u}_m\ \mathrm{to\ Deliver}\ \mathbf{U}_m\left(\mu_k\right) \in \left\lbrack \underline{\mathbf{U}}_m, \overline{\mathbf{U}}_m \right\rbrack
+$$
 In economic mechanism design (Milgrom, 2004; Cramton, Shoham, & Steinberg, 2006), reconciling five assembly mandates on a shared national balance sheet is formally a **multi-party combinatorial contract auction**. Whether that auction deadlocks in partisan austerity or discovers a shock-resilient positive-sum core depends entirely on whether the clearinghouse runs on **thin spreadsheet numbers** or **thick state-contingent numbers**:
 
 ### T6.1 Thin-Spreadsheet Double Auction vs. Thick Supermodular Combinatorial Clearinghouse

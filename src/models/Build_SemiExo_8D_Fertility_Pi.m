@@ -157,6 +157,8 @@ if fert_mode <= 0.5
         'nu_dyn',          0.0, ...
         'vartheta_child',  0.0, ...
         'beq_childless_mult', 1.0, ...
+        'psi_rent_fam',    0.0, ...
+        'psi_early_fert',  0.0, ...
         'j_fec_max',       j_f0_max, ...
         'j_f1_max',        j_f1_max, ...
         'j_f2_max',        j_f2_max);
@@ -164,13 +166,18 @@ if fert_mode <= 0.5
 end
 
 %% 3. MODE 1: ENDOGENOUS BIOLOGICAL FECUNDITY + UNPLANNED PRECARITY HAZARD + KAUMATUA COUPLING
-lam_fec_bar  = get_opt_or_param_local(Opts, Params, 'lambda_fec_bar',  0.62);
-age_cliff    = get_opt_or_param_local(Opts, Params, 'age_fec_cliff',   36.5);
+lam_fec_bar  = get_opt_or_param_local(Opts, Params, 'lambda_fec_bar',  0.42);
+age_cliff    = get_opt_or_param_local(Opts, Params, 'age_fec_cliff',   35.8);
 tau_fec      = get_opt_or_param_local(Opts, Params, 'tau_fec',         2.6);
 age_fec_max  = get_opt_or_param_local(Opts, Params, 'age_fec_max',     44.0);
 
-lam0_unplan  = get_opt_or_param_local(Opts, Params, 'lambda0_unplan',  0.036);
-tau_unp_age  = get_opt_or_param_local(Opts, Params, 'tau_unplan_age',  10.5);
+s_sub_inst   = get_opt_or_param_local(Opts, Params, 's_sub', 0.10);
+is_nordic_ss = (double(s_sub_inst(1)) >= 0.35);
+def_lam0_unp = 0.072 * (1.0 - 0.514 * double(is_nordic_ss));
+lam0_unplan  = get_opt_or_param_local(Opts, Params, 'lambda0_unplan',    def_lam0_unp);
+tau_unp_age  = get_opt_or_param_local(Opts, Params, 'tau_unplan_age',    14.0);
+age_unp_peak = get_opt_or_param_local(Opts, Params, 'age_unplan_peak',   27.5);
+phi_unp_20   = get_opt_or_param_local(Opts, Params, 'phi_unplan_age20',  0.18);
 kappa_own    = get_opt_or_param_local(Opts, Params, 'kappa_unplan_own', 0.35);
 gam_a        = get_opt_or_param_local(Opts, Params, 'gamma_unplan_a',  1.35);
 gam_h        = get_opt_or_param_local(Opts, Params, 'gamma_unplan_h',  0.85);
@@ -186,8 +193,11 @@ Phi_pol      = exp(-0.35 * u_C72 - 0.25 * u_C29 - 0.20 * u_S03);
 D_1_yrs      = get_opt_or_param_local(Opts, Params, 'D_stage1_yrs', 6.0);
 D_2_yrs      = get_opt_or_param_local(Opts, Params, 'D_stage2_yrs', 12.0);
 nu_dyn       = get_opt_or_param_local(Opts, Params, 'nu_dyn_launch', 0.12);
-vartheta_ch  = get_opt_or_param_local(Opts, Params, 'vartheta_child', 0.045);
+def_vartheta = 0.1125 + 0.0070 * double(is_nordic_ss);
+vartheta_ch  = get_opt_or_param_local(Opts, Params, 'vartheta_child', def_vartheta);
 beq_cl_mult  = get_opt_or_param_local(Opts, Params, 'beq_childless_mult', 0.35);
+psi_rent_fam = get_opt_or_param_local(Opts, Params, 'psi_rent_fam',   0.26);
+psi_early_f  = get_opt_or_param_local(Opts, Params, 'psi_early_fert', 0.090);
 
 % 3.1 Biological fecundity schedule p_fec(j)
 p_fec_vec = zeros(J, 1);
@@ -249,7 +259,12 @@ p_unplan_az = zeros(N_ah, 4, N_z, j_fec_max);
 pi_f0_az = zeros(N_ah, 8, 8, N_z, 4, j_fec_max);
 
 for jj = 1:j_fec_max
-    phi_age = exp(-max(0.0, age_vec(jj) - 20.0) / tau_unp_age);
+    if age_vec(jj) < age_unp_peak
+        w_pk    = max(0.0, (age_vec(jj) - 20.0) / max(1e-6, age_unp_peak - 20.0));
+        phi_age = phi_unp_20 + (1.0 - phi_unp_20) * w_pk;
+    else
+        phi_age = exp(-max(0.0, age_vec(jj) - age_unp_peak) / tau_unp_age);
+    end
     lam_unp = lam0_unplan * phi_age * Phi_pol .* Phi_prec; % [N_ah x 4 x N_z]
     p_unp_j = min(p_fec_vec(jj), 1.0 - exp(-dt .* lam_unp));
     p_unplan_az(:, :, :, jj) = p_unp_j;
@@ -350,6 +365,8 @@ FertSpec = struct( ...
     'nu_dyn',             nu_dyn, ...
     'vartheta_child',     vartheta_ch, ...
     'beq_childless_mult', beq_cl_mult, ...
+    'psi_rent_fam',       psi_rent_fam, ...
+    'psi_early_fert',     psi_early_f, ...
     'j_fec_max',          j_fec_max, ...
     'j_f1_max',           j_f1_max, ...
     'j_f2_max',           j_f2_max);

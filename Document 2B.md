@@ -2,7 +2,7 @@
 *A GPU-Accelerated Mixed Finite/Infinite-Horizon 4-Region + Abroad Spatial Overlapping Generations Framework (Sections 5–7: Fiscal & Fertility Incidence, SMM Calibration, Transition Dynamics, & Supermodular Attribution)*
 
 **Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
-**Date:** November 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
 *Companion to [Document 2A](Document%202A.md) (Part A: Micro-Foundations, Core Agent Problems, & Sectoral Operators, Sections 1–4), [Document 2C](Document%202C.md) (Part C: Compositional Policy Algebra, Combinatorial Citizens' Assembly Clearinghouse, Cross-Country Validation, & Master Annexes, Sections 8–12), [Document 1A](Document%201A.md) (Strategic Monograph), [Document 1B](Document%201B.md) (Strategy & Policy Answer Key), [Document 1C](Document%201C.md) (Executive Brief), [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial), and [Document 3](Document%203.md) (Leaving Our Silos, Lifting All Boats)*
 
 *Disclaimer:* No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
@@ -88,8 +88,9 @@ $$
 
 **4. Why We Couple `vfoptions.experienceasset = 1` with Analytical Period-2 $`\beta_{\mathrm{hyp}}`$ Evaluation Rather Than Global `vfoptions.exoticpreferences = 'QuasiHyperbolic'`:** While VFI Toolkit natively supports pairing `experienceasset = 1` (for the child's skill stock $`\theta_c`$) with `vfoptions.exoticpreferences = 'QuasiHyperbolic'`, enabling global quasi-hyperbolic discounting applies $`\beta_{\mathrm{hyp}} = 0.72`$ to every continuous choice $`(a^{\prime}, i_c, \ell, I_h)`$ across all `J = 27` ages. Doing so would (i) misattribute the early-childhood `i_c = 0` investment corner to parental myopia rather than binding credit and housing-subsistence constraints ($`\bar{g}_{\mathrm{ECE}} > 0`$), (ii) counterfactually depress mortgage and KiwiSaver wealth accumulation (`aprime`) that are anchored by institutional commitment devices in New Zealand, and (iii) require tracking dual value functions $`(V_j, W_j)`$ under non-monotone Markov-perfect policy gaming across the 60-year transition path. Evaluating the Period-2 fertility continuation objective:
 
-$$W_f(n_f) = u_f(n_f) + \beta_{\mathrm{hyp}} \delta V_f^{\prime}(n_f)$$
-
+$$
+W_f(n_f) = u_f(n_f) + \beta_{\mathrm{hyp}} \delta V_f^{\prime}(n_f)
+$$
 directly on the uncommitted fertility margin inside `Compute_FiscalSolvency_And_Fertility.m` (paired with our `experienceasset = 1` child skill law of motion and $`\mathcal{T}_{\mathrm{IG}}`$ dynastic closure) achieves exact mathematical equivalence on the Cao and Li (2022) fertility wedge while keeping the `i_c = 0` hardship corner purely credit- and rent-driven.
 
 ### 5.4 Endogenous NZ Superannuation Solvency & The Retirement-Age U-Curve (Ages 60 to 75 in `Compute_FiscalSolvency_And_Fertility.m`)
@@ -369,7 +370,7 @@ Consequently, simultaneous expansion across complementary bottlenecks $`\mathcal
 Differentiating the CES aggregator $`Y(\mathbf{X})`$ with respect to $`X_k`$ yields:
 
 $$
-\frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{Y}{X_k} \right)^{\frac{1}{\sigma}} \implies \eta_k = \frac{X_k}{Y} \frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{X_k}{Y} \right)^{\frac{\sigma - 1}{\sigma}}
+\frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{Y}{X_k} \right)^{\frac{1}{\sigma}} \Rightarrow \eta_k = \frac{X_k}{Y} \frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{X_k}{Y} \right)^{\frac{\sigma - 1}{\sigma}}
 $$
 
 Substituting $`X_k = \varepsilon_k B_k / P_k`$ and $`s_{B,k} = B_k / Y`$ into the ratio $`\eta_k / s_{B,k}`$ establishes exact equivalence with the shadow-to-market wedge $`\mu_k`$:
@@ -391,7 +392,7 @@ $$
 $$
 
 **Part 2 (Regime Limits and Supermodular Synergy Wedge).**
-1. Under competitive marginal-product pricing ($`P_k = \varepsilon_k \, \partial Y / \partial X_k`$), $`\mu_k = 1 \iff \eta_k = s_{B,k}`$ [Ref 9, 33, 60]. Setting $`d \ln \varepsilon_k = d \ln P_k = 0`$ immediately gives $`\Lambda_k^Y = 1`$.
+1. Under competitive marginal-product pricing ($`P_k = \varepsilon_k \, \partial Y / \partial X_k`$), $`\mu_k = 1 \Leftrightarrow \eta_k = s_{B,k}`$ [Ref 9, 33, 60]. Setting $`d \ln \varepsilon_k = d \ln P_k = 0`$ immediately gives $`\Lambda_k^Y = 1`$.
 2. Setting $`d \ln \varepsilon_k = 0`$ and $`d \ln P_k = \kappa_k \, d \ln B_k`$ gives $`\Lambda_k^Y = \mu_k (1 - \kappa_k)`$, which equals $`0`$ at $`\kappa_k = 1`$.
 3. Under strict complementarity ($`0 < \sigma < 1`$), the exponent $`\frac{\sigma - 1}{\sigma} < 0`$. Thus $`\eta_k = A^{\frac{\sigma - 1}{\sigma}} \omega_k (X_k / Y)^{\frac{\sigma - 1}{\sigma}}`$ is strictly decreasing in $`X_k / Y`$: as any rationed input $`X_k`$ becomes scarce relative to aggregate output ($`X_k / Y \to 0`$), its structural elasticity $`\eta_k \to 1`$ even as its nominal budget share $`s_{B,k} = P_k Q_k / Y`$ remains bounded or small under statutory rationing or unpriced Waring/volunteer inputs, forcing $`\eta_k / s_{B,k} = \mu_k \gg 1`$.
 
@@ -404,10 +405,10 @@ $$
 By Topkis's Monotonicity / Taylor's Theorem on $`\mathbb{R}_{++}^K`$, strict positivity of all off-diagonal Hessians guarantees that joint policy activation over $`\mathcal{S}`$ ($`\vert \mathcal{S} \vert \ge 2`$) strictly exceeds the sum of isolated single-lever perturbations:
 
 $$
-\Delta Y_{\mathcal{S}} - \sum_{k \in \mathcal{S}} \Delta Y_{\lbrace k \rbrace} = \sum_{\substack{j, k \in \mathcal{S} \\ j < k}} \int_{0}^{1} \int_{0}^{1} \frac{\partial^2 Y(\mathbf{X}_0 + u \Delta \mathbf{X}_{\lbrace j \rbrace} + v \Delta \mathbf{X}_{\lbrace k \rbrace})}{\partial X_j \partial X_k} \Delta X_j \Delta X_k \, du \, dv + \mathcal{O}(\Vert \Delta \mathbf{X} \Vert^3) > 0
+\Delta Y_{\mathcal{S}} - \sum_{k \in \mathcal{S}} \Delta Y_{\lbrace k \rbrace} = \sum_{{j, k \in \mathcal{S}, j < k}} \int_{0}^{1} \int_{0}^{1} \frac{\partial^2 Y(\mathbf{X}_0 + u \Delta \mathbf{X}_{\lbrace j \rbrace} + v \Delta \mathbf{X}_{\lbrace k \rbrace})}{\partial X_j \partial X_k} \Delta X_j \Delta X_k \, du \, dv + \mathcal{O}(\Vert \Delta \mathbf{X} \Vert^3) > 0
 $$
 
-with first-order cross-synergy scaling proportionally to $`1 / \sigma`$. $`\blacksquare`$
+with first-order cross-synergy scaling proportionally to $`1 / \sigma`$. $`\mathrm{Q.E.D.}`$
 
 #### 7.4.2 Tier-by-Tier Decomposition of the Rationalized 11-Layer Hierarchy (`Table 19` & `Table 19E`)
 
@@ -529,7 +530,7 @@ Applying the 16,275-node Safeguarded Newton + Kuhn–Tucker solver formalized in
 
 | Jurisdiction & Initial Fiscal/Physical State (`Year 0`) | Kuhn–Tucker Phase I (`Years 0–11`) | Long-Run Portfolio Optimum (`s_infra*` / `s_debt*`) | Statutory `50/50` Rule Comparison (`Year 60`) |
 | :--- | :--- | :---: | :--- |
-| **`NZ_Dunedin1972`**<br>`Debt_0 = 42.0%` GDP, `Backlog_0 = 60.0%` | `R_infra` (`9.95% -> 12.79%`) `> R_debt` (`7.05% -> 7.25%`) $\implies$ **`s_infra* = 100%`** renewal sprint | **`55.2%` Infra / `44.8%` Debt**<br>(`I_pub* = 6.57%` GDP) | Statutory **`50/50`** captures within **`+0.098 pp` CE** of unconstrained GE optimum; blocks `9.6%` wish-list waste |
+| **`NZ_Dunedin1972`**<br>`Debt_0 = 42.0%` GDP, `Backlog_0 = 60.0%` | `R_infra` (`9.95% -> 12.79%`) `> R_debt` (`7.05% -> 7.25%`) $`\Rightarrow`$ **`s_infra* = 100%`** renewal sprint | **`55.2%` Infra / `44.8%` Debt**<br>(`I_pub* = 6.57%` GDP) | Statutory **`50/50`** captures within **`+0.098 pp` CE** of unconstrained GE optimum; blocks `9.6%` wish-list waste |
 | **`FI_FBC1987`**<br>`Debt_0 = 84.5%` GDP, `Backlog_0 = 32.5%` | `R_debt` (`10.19%`) `> R_infra` (`9.20%`) in Yrs 0–4 (`s_debt* = 100%`); interior `10.30%` arbitrage at Yr 5 | **`19.0%` Infra / `81.0%` Debt**<br>(`I_pub* = 5.05%–5.21%` GDP) | Drives Year-60 debt to **`56.8%` GDP** (`<60%` EU `SGP` ceiling), vs. **`68.5%` GDP** under naive `50/50` |
 
 ### 7.9 Cohort-Lagged `BODE³` Lifetable & `K = 16` UN `SDG` Transition Accounting (`Compute_Spatial_Transition_Path.m` & `Project_SDG_Ledger.m`)

@@ -1,5 +1,7 @@
 # Document 2E: Unified Contributions to the Literature, Cross-Country Synthesis, Codebase Manifest, and Master Reference Library
 
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
+
 > **Monograph Suite Navigation:** [Document 2A](Document%202A.md) | [Document 2B](Document%202B.md) | [Document 2C](Document%202C.md) | [Document 2D](Document%202D.md) | **Document 2E (Contributions, Manifest & Master References)** | [Document 2T](Document%202T.md)
 
 ---

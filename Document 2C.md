@@ -2,7 +2,7 @@
 *A GPU-Accelerated Mixed Finite/Infinite-Horizon 4-Region + Abroad Spatial Overlapping Generations Framework (Sections 8–12: Policy Composition, Deliberative Clearinghouses, International Twins, Codebase Manifest, & Reference Library)*
 
 **Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
-**Date:** November 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
 *Companion to [Document 2A](Document%202A.md) (Part A: Micro-Foundations, Core Agent Problems, & Sectoral Operators, Sections 1–4), [Document 2B](Document%202B.md) (Part B: Coupled General-Equilibrium Synthesis, Fiscal/Fertility Incidence, SMM Calibration, Transition Dynamics, & Supermodular Attribution, Sections 5–7), [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial, Sections T1–T7), [Document 1A](Document%201A.md)–[Document 1F](Document%201F.md), and [Document 3](Document%203.md)*
 
 *Disclaimer:* No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
@@ -56,9 +56,9 @@ To enforce global economic and physical defensibility across both `Plot_LTFM_Coa
 
 $$
 u_i\left(s_i\right) = \begin{cases}
-  d_i^{\mathrm{ref}} & \text{if } s_i = -1 \quad \left(\mathrm{Calibrated\ 2024\text{--}2026\ Shock},\ C_i^{\mathrm{shk}},\ \tau_i^{\mathrm{shk}}\right) \\
-  0 & \text{if } s_i = 0 \quad \left(\mathrm{Pre\text{-}Shock\ 2023\ Baseline}\ \mathrm{SS0}\right) \\
-  -m_i^{\mathrm{pos}} d_i^{\mathrm{ref}} & \text{if } s_i = +1 \quad \left(\mathrm{Regime\text{-}Bounded\ +Reform},\ C_i^{\mathrm{pos}},\ \tau_i^{\mathrm{pos}}\right)
+  d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = -1 \quad \left(\mathrm{Calibrated\ 2024\text{--}2026\ Shock},\ C_i^{\mathrm{shk}},\ \tau_i^{\mathrm{shk}}\right) \\
+  0 & \mathrm{if}\  s_i = 0 \quad \left(\mathrm{Pre\text{-}Shock\ 2023\ Baseline}\ \mathrm{SS0}\right) \\
+  -m_i^{\mathrm{pos}} d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = +1 \quad \left(\mathrm{Regime\text{-}Bounded\ +Reform},\ C_i^{\mathrm{pos}},\ \tau_i^{\mathrm{pos}}\right)
 \end{cases}
 $$
 

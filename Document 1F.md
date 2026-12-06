@@ -3,7 +3,7 @@
 **Document 1F: Building Credible Political Permission and Economic Continuity Beyond Zero-Sum Party Bargaining**
 
 **Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
-**Date:** November 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
 **Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Answer Key)](./Document%201B.md) | [Document 1C (Executive Brief)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Mycelium)](./Document%201E.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Documents 2A](./Document%202A.md), [2B](./Document%202B.md), [2C (Unified Model Specs)](./Document%202C.md) & [2T (Thick vs. Thin Tutorial)](./Document%202T.md)
 

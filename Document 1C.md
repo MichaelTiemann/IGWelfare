@@ -3,7 +3,7 @@
 *Broad-Circulation Executive Brief & Guide to the Monograph Suite (4-Region + Abroad Multiphase Edition)*
 
 **Author:** [Michael Tiemann](https://github.com/MichaelTiemann) ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
-**Date:** November 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
 *A shared foundation for Philanthropists, Iwi & Community Leaders, Venture & Growth Investors, Policy-Makers, Economists, Creatives & Storytellers, and Everyday Whānau*

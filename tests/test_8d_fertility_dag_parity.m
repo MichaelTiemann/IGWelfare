@@ -69,8 +69,12 @@ fprintf('[MODE-1 ENDOGENOUS 8D DAG | NZ_Dunedin1972 | dt=3 (%s)] VFI: %.2fs | Bi
 
 assert(FL.MaxMassConservationErr < 1e-14, 'IGW:WaveF1Mode1Mass', 'Mode-1 mass conservation failed (%.3e)', FL.MaxMassConservationErr);
 assert(abs(sum(FL.M_launch_theta) - 1.0) < 1e-13, 'IGW:WaveF1LaunchMass', 'Launch skill distribution failed to sum to 1');
-assert(FL.TotalBirthRateCohort > 0.20 && FL.TotalBirthRateCohort <= 1.00, 'IGW:WaveF1BirthRange', 'Unexpected Mode-1 cohort birth rate: %.4f', FL.TotalBirthRateCohort);
-assert(FL.Omega_unplan > 0.05 && FL.Omega_unplan < 0.90, 'IGW:WaveF1UnplanRange', 'Unexpected Mode-1 unplanned share: %.4f', FL.Omega_unplan);
+assert(FL.Omega_childless >= 0.15 && FL.Omega_childless <= 0.21, 'IGW:WaveF2ChildlessTarget', ...
+    'Mode-1 NZ_Dunedin1972 childlessness outside [15%%, 21%%] calibration band: %.4f', FL.Omega_childless);
+assert(FL.Omega_unplan >= 0.36 && FL.Omega_unplan <= 0.43, 'IGW:WaveF2UnplanTarget', ...
+    'Mode-1 NZ_Dunedin1972 unplanned share outside [36%%, 43%%] calibration band: %.4f', FL.Omega_unplan);
+assert(FL.MeanAgeFirstBirth >= 28.5 && FL.MeanAgeFirstBirth <= 30.5, 'IGW:WaveF2MeanAgeTarget', ...
+    'Mode-1 NZ_Dunedin1972 mean age at first birth outside [28.5, 30.5] yr band: %.2f', FL.MeanAgeFirstBirth);
 
 fprintf('====================================================================================\n');
 fprintf('  ALL WAVE F1 GATE-0 PARITY, CONSERVATION, & PLATFORM CONTRACT TESTS PASSED.\n');

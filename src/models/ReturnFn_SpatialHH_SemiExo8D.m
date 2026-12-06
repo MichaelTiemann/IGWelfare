@@ -6,7 +6,7 @@ function F = ReturnFn_SpatialHH_SemiExo8D(l, Ih, ic, d_bid, d_fert, aprime, hpri
     delta_hc, alpha_I, alpha_H, b1_beq, b2_beq, YouthGrant, ...
     tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
     n_stage1_steps, n_stage2_steps, Q_reg_base, K_whanau, semiz_mode, ...
-    fert_mode, vartheta_child, beq_childless_mult)
+    fert_mode, vartheta_child, beq_childless_mult, psi_rent_fam, psi_early_fert)
 %% 8D HOUSEHOLD RETURN FUNCTION WITH EXPLICIT [TENURE, HEALTH, FERTILITY] SEMI-EXOGENOUS STATES
 % File: src/models/ReturnFn_SpatialHH_SemiExo8D.m
 % Replaces calendar-age parenting indicators (j_s1_start..j_s2_end) with explicit fertility phase
@@ -164,8 +164,9 @@ R_ann  = (1 + r) .^ (1 ./ dt);
 rr_reg = max(0.010 * Q_reg, (1 + mu_maint - (G_reg / R_ann)) * Q_reg);
 rh_reg = max(0.008 * Q_reg, (1 + mu_maint - upsilon_h - (G_reg / R_ann)) * Q_reg);
 
-yg_cap_skill = ((agej == 1) * YouthGrant) * min(1.20, max(0.35, (h ./ 1.00) .^ 0.75));
-rent_uc      = (rr_reg / (0.5 * chi_bar)) .* (1.0 + 0.04 .* double(a < 0.08 .* Q_reg) .* double(z < 0.85));
+yg_cap_skill  = ((agej == 1) * YouthGrant) * min(1.20, max(0.35, (h ./ 1.00) .^ 0.75));
+rent_fam_mult = 1.0 + double(fert_mode > 0.5) .* psi_rent_fam .* (double(is_f1) + 0.70 .* double(is_f2));
+rent_uc       = (rr_reg / (0.5 * chi_bar)) .* (1.0 + 0.04 .* double(a < 0.08 .* Q_reg) .* double(z < 0.85)) .* rent_fam_mult;
 
 lev_share  = max(0.0, 1.0 - (a ./ max(1e-4, 0.45 * Q_reg)));
 reval_drag = max(-0.05, min(0.06, 0.18 * ((Q_reg_base / max(0.50, Q_reg)) - 1.0))) .* lev_share;
@@ -247,8 +248,14 @@ is_corner_stress = double(ic < 0.005) + 0.55 .* double((ic >= 0.005) & (ic < 0.0
 Psi_perc         = -0.038 .* is_corner_stress .* max(0.0, (1 - 0.55 .* K_whanau_net) .* (1 - 0.80 .* M_trust_gated)) + 0.035 .* max(0.0, M_trust_gated - 0.173);
 u_ch_f2          = (omega_ic / max(1, n_stage2_steps)) .* log(max(1e-4, th_3 .* exp(Psi_perc)));
 
-u_warm_parent = scale_dt .* double(fert_mode > 0.5) .* vartheta_child .* double(is_f1 | is_f2 | is_f3);
-u_child       = double(is_f1) .* u_ch_f1 + double(is_f2) .* u_ch_f2 + u_warm_parent;
+% Mature dynastic / completed-family fulfillment (age >= 32 on parous f in {1,2,3} -> peaks intended entry at ages 26..32)
+u_warm_parent = scale_dt .* double(fert_mode > 0.5) .* double(age_start_yrs >= 32.0 - 1e-4) .* vartheta_child .* double(is_f1 | is_f2 | is_f3);
+
+% Young-adult career & tenure settlement readiness wedge on intended d_fert == 1 before age 26:
+unsettled_wt  = max(0.0, (26.0 - age_start_yrs) / 6.0) .* (0.35 + 0.65 .* double(~is_owner) + 0.30 .* double((a + yg_cap_skill) < 0.15 * Q_reg));
+u_early_plan  = -scale_dt .* double(fert_mode > 0.5) .* psi_early_fert .* double(is_f0 & (d_fert > 0.5)) .* unsettled_wt;
+
+u_child       = double(is_f1) .* u_ch_f1 + double(is_f2) .* u_ch_f2 + u_warm_parent + u_early_plan;
 
 %% 6. END-OF-LIFE WARM-GLOW BEQUEST (PARENT vs. CHILDLESS MOTIVE IN MODE 1)
 u_beq = 0;
