@@ -2,7 +2,7 @@
 ## Exact Cross-Reference Guide Linking Strategic Claims in Document 1A & Document 1C to VFI Toolkit Variables, Structural Equations, 6-Gate Fiscal Ledgers, and CSV/PNG/HTML Outputs (4-Region + Abroad Multiphase Edition)
 
 **Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
-**Date:** November 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise.  This is the work of the author, and all errors and omissions are his alone.
 
@@ -37,11 +37,11 @@ Every strategic claim, welfare percentage, fertility shift, migration flow, weal
 
 | Methodological Pillar | Primary MATLAB Script(s) & Operators | *SS0* Status Quo Baseline | *SS1* Foundation & Incubation (Phase 1) | *SS2* Solvency & Dividend Harvest (Phase 2 — 2050) | Primary Output CSV / Figure |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Dual-Gate Capability** *(First 2000 Days + Montessori / Tuakana)* | `HumanCapital_Lifecycle_aprimeFn.m`, `Build_IntergenTransitionMatrix.m` ($`\varphi_1 = 0.35, \varphi_2 = -0.95, \Delta_{\mathrm{Tuakana}} = +0.11`$) | 22.0%–28.5% Struggling; 23.5% Thriving; 17.3% Mentored | **4.0%–4.5% Struggling; 57.3%–61.0% Thriving; 57.3% Mentored** | **1.5% Struggling; 65.0% Thriving; 65.0%+ Mentored** (-33.4% IGE) | `Table12A–12C`, `Table15`, `Fig_ChildFates_5Stage_*` |
-| **2. Coupled Markets** *(Property-to-Enterprise Tax Shift)* | `ReturnFn_Firm.m`, `Run_Welfare_Decomposition.m` ($`\tau_a = 1.5\%, \tau_b = 25\% \to 18\%, E = 0.065 \to 0.080`$) | +0.0% Wage; 28.0% Young Own; 10.93% Nat. Emig ($`S_t = 100`$) | **+3.2% to +5.5% Wage; 38.2% Own; 8.56% Emig** ($`S_t = 112.0\text{--}118.4`$) | **+6.8% to +9.6% Wage; 41.2%–41.5% Own; 7.60% Emig** ($`S_t = 126.0`$) | `Table1`, `Table3`, `Fig2_Kiyotaki_*`, `Fig3_BrainDrain_*` |
+| **1. Dual-Gate Capability** *(First 2000 Days + Montessori / Tuakana)* | `HumanCapital_Lifecycle_aprimeFn.m`, `Build_IntergenTransitionMatrix.m` ($`\varphi_1 = 0.35, \varphi_2 = -0.95, \Delta_{\mathrm{Tuakana}} = +0.11`$) | 22.0%–28.5% Struggling; 23.5% Thriving; 17.3% Mentored | **4.0%–4.5% Struggling; 57.3%–61.0% Thriving; 57.3% Mentored** | **1.5% Struggling; 65.0% Thriving; 65.0%+ Mentored** (-5.6% to -9.7% IGE) | `Table12A–12C`, `Table15`, `Fig_ChildFates_5Stage_*` |
+| **2. Coupled Markets** *(Property-to-Enterprise Tax Shift)* | `ReturnFn_Firm.m`, `Run_Welfare_Decomposition.m` ($`\tau_a = 1.5\%, \tau_b = 25\% \to 18\%, E = 0.065 \to 0.080`$) | +0.0% Wage; 28.0% Young Own; 10.93% Nat. Emig ($`S_t = 100`$) | **+3.2% to +5.5% Wage; 37.4% Own; 8.56% Emig** ($`S_t = 112.0\text{--}118.4`$) | **+6.8% to +9.6% Wage; 41.2%–41.5% Own; 7.60% Emig** ($`S_t = 126.0`$) | `Table1`, `Table3`, `Fig2_Kiyotaki_*`, `Fig3_BrainDrain_*` |
 | **3. Sankey Fiscal Ledger** *(18-Node Pop & 29-Node Fiscal)* | `Plot_ChildFates_SSankey.m`, `Plot_ChildFiscal_SSankey.m` ($`\Omega_{\mathrm{fiscal}}`$) | 14.0%–14.6% `z_l` Rent-Seekers vs. 6.8%–7.1% `z_h` Builders; +2.1 to +3.2 kNZD/yr Base Balance (NZD 17.7B/yr Exits) | *39.9% `z_h` Builders (7.7% `z_l`); +27.0 to +28.0 kNZD/yr Net Surplus (+13.5k–14.0k Debt Sink + Reinvest)* | *52.0% `z_h` Builders (3.6% `z_l`); +29.9 to +31.2 kNZD/yr Net Surplus (+15.0k–15.6k Debt Sink + Reinvest; `+319.7 kFTE` net jobs)* | `Table14`, `Table15`, `Table27`, `Fig_ChildFiscal_6Gate_*` |
 | **4. Actuarial Valuation** *(ACC-Style Continuation Value)* | `Plot_ActuarialContinuationValuation.m`, `Compute_Referee_Macro_StressTests.m` ($`\mathcal{V}_{k,t_0}^{(L)}, r_{\mathrm{disc}} = 0.02`$) | Cash breakeven takes **18.8 yrs** (46.4 yrs direct savings) | **Yr 5: NZD 35.25B Fiscal (3.83x–3.84x Whole-Compact; 2.26x pure Stack-1 `BCR_2`, `psi*_2pct = 0.28`)** | **60-Yr Cash: NZD 702.3B Fiscal / NZD 1,510.7B GDP (6.86x)** | `Table16_Actuarial_*`, `Table29_*`, `Fig_Actuarial_*` |
-| **5. The *SS2* Dividend Harvest** *(2050 50/50 Debt & Infra + `Table 36` FOC + Super U-Curve)* | `FertilityBargaining_Module.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`, `Plot_Counterfactuals_And_MirrorInvestments.m` ($`s_{\mathrm{debt}}^{\ast}, s_{\mathrm{infra}}^{\ast}`$) | 1.66 TFR; **23.60%–28.20% PAYE req.**; 22.0% actual PAYE | 1.85–1.93 TFR; **20.84% PAYE req.** (`+9.47% CE` `SS1`; Sinks Debt) | **Super Age 64 (+17.99% CE Core Peak / +19.88% Arts-Enabled, 18.25% PAYE) or Age 65 (17.97% PAYE Min)**; `s_infra* = 55.2%` within `+0.098 pp` of 50/50 | `Table7`–`8B`, `Table19`–`20`, `Table36`, `FigFert_*` |
+| **5. The *SS2* Dividend Harvest** *(2050 50/50 Debt & Infra + `Table 36` FOC + Super U-Curve)* | `FertilityBargaining_Module.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`, `Plot_Counterfactuals_And_MirrorInvestments.m` ($`s_{\mathrm{debt}}^{\ast}, s_{\mathrm{infra}}^{\ast}`$) | 1.66 TFR; **23.62%–28.20% PAYE req.**; 22.0% actual PAYE | 1.85–1.93 TFR; **20.90% PAYE req.** (`+11.25% CE` `SS1`; Sinks Debt) | **Super Age 64 (+20.19% CE Core Peak / +22.06% Arts-Enabled, 18.88% PAYE) or Age 65 (18.60% PAYE Min)**; `s_infra* = 55.2%` within `+0.098 pp` of 50/50 | `Table7`–`8B`, `Table19`–`20`, `Table36`, `FigFert_*` |
 
 ```text
 +-----------------------------------------------------------------------------------+
@@ -322,8 +322,8 @@ The two endogenous multipliers are defined as follows:
 
 $$
 \Phi_{\mathrm{time}}\left(A_{\mathrm{super}}\right) = \begin{cases}
-\exp\left(-\eta_{\mathrm{elder}}\left(A_{\mathrm{super}} - 65.0\right)\right) & \text{if } A_{\mathrm{super}} \ge 65.0 \\
-1.0 + \kappa_{\mathrm{kuia}}^{\max} \tanh\left(\frac{65.0 - A_{\mathrm{super}}}{\tau_{\mathrm{kuia}}}\right) & \text{if } A_{\mathrm{super}} < 65.0
+\exp\left(-\eta_{\mathrm{elder}}\left(A_{\mathrm{super}} - 65.0\right)\right) & \mathrm{if}\  A_{\mathrm{super}} \ge 65.0 \\
+1.0 + \kappa_{\mathrm{kuia}}^{\max} \tanh\left(\frac{65.0 - A_{\mathrm{super}}}{\tau_{\mathrm{kuia}}}\right) & \mathrm{if}\  A_{\mathrm{super}} < 65.0
 \end{cases}
 $$
 
@@ -467,26 +467,26 @@ Every behavioral, demographic, and fiscal elasticity governing the statutory ret
 
 #### 3.4.7 Audited Retirement-Age U-Curve (`Table8B_SuperAge_UCurve_60to75.csv` from `FertilityBargaining_Module.m`)
 
-Evaluating the unified government budget identity and rationalized 5D Bellman household welfare decomposition across statutory retirement ages $`A_{\mathrm{super}} \in \lbrack 60, 75\rbrack`$ (re-anchored via `FertOut` to `Table 1` = **+17.99% CE** at Age 64) reveals a textbook **U-curve in required working-age PAYE taxation** (minimized at **Age 65 = 17.97%** and **Age 64 = 18.25%**) and an **Inverted-U in national household welfare** (peaking at **Age 64 = +17.99% CE**):
+Evaluating the unified government budget identity and rationalized 5D Bellman household welfare decomposition across statutory retirement ages $`A_{\mathrm{super}} \in \lbrack 60, 75\rbrack`$ (re-anchored via `FertOut` to `Table 1` = **+20.19% CE** at Age 64) reveals a textbook **U-curve in required working-age PAYE taxation** (minimized at **Age 65 = 18.60%** and **Age 64 = 18.88%**) and an **Inverted-U in national household welfare** (peaking at **Age 64 = +20.19% CE**):
 
 | **Statutory NZ Super Age ($`A_{\mathrm{super}}`$)** | **SS2 Required PAYE Tax ($`\tau_l`$)** | **SS2 Effective Dependency Ratio** | **SS2 National TFR** | **SS2 Mean Struggling Share** | **SS2 National Welfare Gain (CE%)** | **SS0 Status Quo Required PAYE Tax** | **Structural & Fiscal Regime Interpretation** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Age 60** | 20.45% | 39.80% | 1.871 | 2.22% | +16.55% | 26.40% | *Too Early:* Moving 60–64 peak earners onto Super swells DepRatio to 39.8%, consuming +2.48 pp of the PAYE tax cut. |
-| **Age 61** | 19.83% | 36.95% | 1.871 | 2.23% | +17.20% | 25.68% | Prime-earner denominator loss still outweighs marginal *Kuia* time gain. |
-| **Age 62** | 19.25% | 34.31% | 1.871 | 2.24% | +17.77% | 25.03% | Unlocks a -2.75 pp PAYE cut alongside 3 years of early retirement. |
-| **Age 63** | 18.72% | 31.87% | 1.870 | 2.29% | +17.89% | 24.45% | Strong +12.9% *Kuia/Koroua* time boost + -3.28 pp PAYE tax cut. |
-| **★ Age 64** | **18.25%** | **29.68%** | **1.869** | **2.41%** | **+17.99% (PEAK)** | 23.97% | **★ Global Welfare Peak:** 1 yr early retirement + +8.1% *Kuia* boost + **-3.75 pp PAYE cut** (incl. -0.64 pp from 85% $`T_k`$ retirement). |
-| **★ Age 65** | **17.97% (MIN)** | **27.81%** | **1.866** | **2.60%** | **+17.82%** | 23.61% | **★ Global Tax Minimum:** Full **-4.03 pp PAYE cut** at current statutory retirement age 65. |
-| **Age 66** | 18.38% | 27.45% | 1.864 | 3.21% | +16.56% | 23.65% | *Inflection Point:* Losing grandparent care (-8.6%) & late-life wear turns tax curve UP and welfare DOWN. |
-| **Age 67** | 19.03% | 27.55% | 1.861 | 4.06% | +14.17% | 23.81% | Disability leak & *whānau* squeeze (-16.5%) erode +1.06 pp of tax relief and -3.82% CE of welfare. |
-| **Age 68** | 19.85% | 28.10% | 1.859 | 5.00% | +11.43% | 24.10% | Sandwich care drag on 40–55-year-old adult children begins shrinking the effective working denominator. |
-| **Age 69** | 20.80% | 29.07% | 1.857 | 6.01% | +8.43% | 24.50% | Almost the entire *SS2* PAYE cut is wiped out by geriatric/disability leaks and hardship rebound. |
-| **Age 70** | **21.88%** | 30.44% | 1.855 | 7.07% | +5.21% | 25.01% | *Wipes Out Tax Relief:* Forcing 65–69-year-olds to work (-36.2% *whānau* care) destroys the PAYE dividend. |
-| **Age 71** | 23.06% | 32.11% | 1.853 | 8.19% | +1.80% | 25.60% | Crosses above 22.0% baseline PAYE while eroding >90% of the generational welfare gain. |
-| **Age 72** | 24.34% | 34.10% | 1.851 | 9.34% | -1.78% | 26.28% | Severe pension confiscation + sandwich drag pulls long-run household welfare negative (-1.78% CE). |
-| **Age 73** | 25.72% | 36.39% | 1.849 | 10.52% | -5.51% | 27.05% | Compounding morbidity and benefit substitution drive required PAYE above 25.7%. |
-| **Age 74** | 27.18% | 38.99% | 1.848 | 11.73% | -9.40% | 27.89% | Approaches Status Quo LTFM tax cliff while confiscating 9 years of retirement. |
-| **Age 75** | **28.73%** | 41.89% | 1.847 | 12.95% | -13.42% | 28.82% | Total collapse of intergenerational *whānau* scaffolding and geriatric safety-net overload (+6.73 pp tax hike). |
+| **Age 60** | 21.08% | 39.87% | 1.868 | 2.31% | +17.55% | 26.41% | *Too Early:* Moving 60–64 peak earners onto Super swells DepRatio to 39.9%, consuming +2.48 pp of the PAYE tax cut. |
+| **Age 61** | 20.45% | 37.01% | 1.868 | 2.32% | +18.45% | 25.69% | Prime-earner denominator loss still outweighs marginal *Kuia* time gain. |
+| **Age 62** | 19.87% | 34.37% | 1.868 | 2.34% | +19.23% | 25.04% | Unlocks a -2.13 pp PAYE cut alongside 3 years of early retirement. |
+| **Age 63** | 19.35% | 31.93% | 1.867 | 2.39% | +19.85% | 24.46% | Strong +12.9% *Kuia/Koroua* time boost + -2.65 pp PAYE tax cut. |
+| **★ Age 64** | **18.88%** | **29.73%** | **1.866** | **2.50%** | **+20.19% (PEAK)** | 23.98% | **★ Global Welfare Peak:** 1 yr early retirement + +8.1% *Kuia* boost + **-3.12 pp PAYE cut** (incl. -0.64 pp from 85% $`T_k`$ retirement). |
+| **★ Age 65** | **18.60% (MIN)** | **27.86%** | **1.863** | **2.69%** | **+20.01%** | 23.62% | **★ Global Tax Minimum:** Full **-3.40 pp PAYE cut** at current statutory retirement age 65. |
+| **Age 66** | 19.01% | 27.50% | 1.861 | 3.32% | +17.57% | 23.65% | *Inflection Point:* Losing grandparent care (-8.6%) & late-life wear turns tax curve UP and welfare DOWN. |
+| **Age 67** | 19.66% | 27.61% | 1.858 | 4.17% | +14.28% | 23.82% | Disability leak & *whānau* squeeze (-16.5%) erode +1.06 pp of tax relief and -5.73% CE of welfare vs. Age 65. |
+| **Age 68** | 20.47% | 28.16% | 1.856 | 5.11% | +10.53% | 24.11% | Sandwich care drag on 40–55-year-old adult children begins shrinking the effective working denominator. |
+| **Age 69** | 21.43% | 29.13% | 1.854 | 6.12% | +6.41% | 24.51% | Almost the entire *SS2* PAYE cut is wiped out by geriatric/disability leaks and hardship rebound. |
+| **Age 70** | **22.51%** | 30.50% | 1.852 | 7.18% | +1.98% | 25.02% | *Wipes Out Tax Relief:* Forcing 65–69-year-olds to work (-36.2% *whānau* care) pushes PAYE above 22.0% baseline. |
+| **Age 71** | 23.69% | 32.17% | 1.850 | 8.30% | -2.70% | 25.61% | Crosses +1.69 pp above baseline PAYE and pulls long-run household welfare negative (-2.70% CE). |
+| **Age 72** | 24.98% | 34.16% | 1.848 | 9.45% | -7.61% | 26.29% | Severe pension confiscation + sandwich drag deepens household welfare loss (-7.61% CE). |
+| **Age 73** | 26.35% | 36.47% | 1.846 | 10.63% | -12.74% | 27.06% | Compounding morbidity and benefit substitution drive required PAYE above 26.3%. |
+| **Age 74** | 27.81% | 39.07% | 1.845 | 11.84% | -18.07% | 27.90% | Approaches Status Quo LTFM tax cliff while confiscating 9 years of retirement. |
+| **Age 75** | **29.36%** | 41.98% | 1.843 | 13.06% | -23.59% | 28.83% | Total collapse of intergenerational *whānau* scaffolding and geriatric safety-net overload (+7.36 pp tax hike). |
 
 ### 
 #### 3.4.8 Cohort Distribution Drift and Transience Haircuts Across the 4-Region + Abroad Framework (`Dunedin_22` vs. `MetroSqueeze_GUiNZ`)
@@ -550,9 +550,9 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 | **`5A. CivicCut_C15m` (`C15 = -1` Private Bellman)** | `-0.01%` | `-0.40%` | `-0.39%` | **`-0.62%`** | `-0.39%` | **`-0.45%`** (`-1.74%` 4-Wedge*) |
 | **`3B. Domestic_15` (`1 (+) 2 (+) 4 (+) 5A`)** | `-1.08%` | `-3.07%` | `-3.74%` | **`-6.63%`** | `-5.81%` | **`-5.09%`** (`-21.30%`) |
 | **`5B. CivicInv_Doc1E` (`C15 = +1` Private Bellman)** | `+0.03%` | **`+0.80%`** | `+0.78%` | **`+0.80%`** | `+0.69%` | **`+0.76%`** (`+1.89%` `Table 19E`*) |
-| **`6. Sequenced Reform` (`SS1 -> SS2 + Doc 1E`)** | `+2.59%` | **`+17.50%`** | **`+20.36%`** | **`+20.20%`** | **`+20.51%`** | **`+19.88%`** (`+17.99%` Base) |
+| **`6. Sequenced Reform` (`SS1 -> SS2 + Doc 1E`)** | `+2.59%` | **`+17.50%`** | **`+20.36%`** | **`+20.20%`** | **`+20.51%`** | **`+22.06%`** (`+20.19%` Base) |
 
-*\*Note on Two-Sided Civic Gearing (`Compute_Civic_Gearing_Ledger.m`):* Inside the purely private 5D Bellman and $`4 \times 5`$ migration solver, `C15 = -1` (`CivicCut_C15m`, `+0.07% CE` / `+NZD 0.16B/yr` claimed cash saving) inflicts `-0.45% CE` nationally (`-0.62%` in `Large`), while `C15 = +1` (`CivicInv_Doc1E`, `-0.14% CE` / `-NZD 0.33B/yr` Joiner Passport seed) generates `+0.76% CE` in private household utility alone (`+0.80%` in both `Rural` and `Large`). Including the rationalized 4-wedge social-cohesion and *Price of Privilege* externalities (`Table 19E` in [Document 1E](./Document%201E.md)) yields **`-1.74% CE`** at $`u_{15} = -1`$ versus **`+1.89% CE` (`13.5x` rationalized net additionality above the `+17.99% CE` 50/50 baseline, reaching `+19.88% CE`)** at $`u_{15} = +1`$.
+*\*Note on Two-Sided Civic Gearing (`Compute_Civic_Gearing_Ledger.m`):* Inside the purely private 5D Bellman and $`4 \times 5`$ migration solver, `C15 = -1` (`CivicCut_C15m`, `+0.07% CE` / `+NZD 0.16B/yr` claimed cash saving) inflicts `-0.45% CE` nationally (`-0.62%` in `Large`), while `C15 = +1` (`CivicInv_Doc1E`, `-0.14% CE` / `-NZD 0.33B/yr` Joiner Passport seed) generates `+0.76% CE` in private household utility alone (`+0.80%` in both `Rural` and `Large`). Including the rationalized 4-wedge social-cohesion and *Price of Privilege* externalities (`Table 19E` in [Document 1E](./Document%201E.md)) yields **`-1.74% CE`** at $`u_{15} = -1`$ versus **`+1.89% CE` (`13.5x` rationalized net additionality above the `+20.19% CE` 50/50 baseline, reaching `+22.06% CE`)** at $`u_{15} = +1`$.
 
 #### 3.5.2 Three Structural Takeaways from Compositional Stress-Testing
 
@@ -577,21 +577,21 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 | **Row Label (`T1`)** | **Rural_CE_Pct** | **Small_CE_Pct** | **Large_CE_Pct** | **Auckland_CE_Pct** | **National_CE_Pct** | **Share of Phase Gain from Endogenous Intergenerational Matrix** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`SS1_1_ShortRun_PE`** | **+1.33%** (`1.3320`) | **+1.04%** (`1.0358`) | **+0.81%** (`0.8145`) | **+0.69%** (`0.6923`) | **+0.91%** (`0.9089`) | Direct policy levers ($`G_{\mathrm{ece},1} = 0.110`$, $`G_{\mathrm{ece},2} = 0.085`$, $`E = 0.065`$, `Transfer_Geo`) at fixed *SS0* prices & $`\mu_1`$ |
-| **`SS1_2_LongRun_GE_ExoSkills`** | **+6.51%** (`6.5052`) | **+5.85%** (`5.8518`) | **+5.44%** (`5.4398`) | **+6.13%** (`6.1337`) | **+5.95%** (`5.9457`) | Guvenen firm reallocation ($`w_k \uparrow`$) + regional $`z_l \to z_h`$ procurement lift ($`1.60\times`$–$`2.16\times`$) + housing cooling ($`Q_{\mathrm{Akl}} -7.5\\%`$) at fixed $`\mu_1^{\mathrm{SS0}}`$ |
-| **`SS1_3_LongRun_GE_EndoIntergen`** | **+7.15%** (`7.1492`) | **+9.59%** (`9.5932`) | **+9.68%** (`9.6833`) | **+10.30%** (`10.2973`) | **+9.47%** (`9.4656`) | **37.2% (`National`, `+3.52 pp` out of `+9.47%`; `40.4%` in `Auckland`)** from $`\mu_1^{\mathrm{SS1}}`$ shift |
-| **`SS2_1_ShortRun_PE`** | **+2.90%** (`2.8952`) | **+2.75%** (`2.7488`) | **+2.52%** (`2.5225`) | **+2.30%** (`2.3011`) | **+2.56%** (`2.5610`) | Retires 85% of SS1 `Transfer_Geo` top-up to fund **-3.75 pp PAYE tax cut** ($`\tau_l: 22.0\\% \to 18.25\\%`$), Super Age 64, $`G_{\mathrm{ece},1} = 0.130`$, $`G_{\mathrm{ece},2} = 0.105`$, $`E = 0.080`$ |
-| **`SS2_2_LongRun_GE_ExoSkills`** | **+11.28%** (`11.2837`) | **+10.67%** (`10.6682`) | **+9.99%** (`9.9869`) | **+10.79%** (`10.7899`) | **+10.63%** (`10.6318`) | Adds 2050 50/50 Debt-Sinking (`-36 to -60 bps`), `I_pub = 6.65%` GDP springboard (`+319.7 kFTE` net jobs), & $`Q_{\mathrm{Akl}} -10.5\\%`$ |
-| **`SS2_3_LongRun_GE_EndoIntergen`** | **+15.77%** (`15.7692`) | **+18.49%** (`18.4930`) | **+18.24%** (`18.2384`) | **+18.48%** (`18.4849`) | **+17.99%** (`17.9885`) | **40.9% of Total National `SS2` Gain (`+7.36 pp` out of `+17.99%`; FI twin `FI_FBC1987` = `+12.66%`)** stems from $`\mu_1^{\mathrm{SS2}}`$ dynastic & *Kuia/Whānau* compounding |
+| **`SS1_1_ShortRun_PE`** | **+1.37%** (`1.3721`) | **+1.05%** (`1.0453`) | **+0.82%** (`0.8177`) | **+0.70%** (`0.6951`) | **+0.92%** (`0.9192`) | Direct policy levers ($`G_{\mathrm{ece},1} = 0.110`$, $`G_{\mathrm{ece},2} = 0.085`$, $`E = 0.065`$, `Transfer_Geo`) at fixed *SS0* prices & $`\mu_1`$ |
+| **`SS1_2_LongRun_GE_ExoSkills`** | **+6.79%** (`6.7907`) | **+5.95%** (`5.9491`) | **+5.49%** (`5.4870`) | **+6.17%** (`6.1671`) | **+6.04%** (`6.0384`) | Guvenen firm reallocation ($`w_k \uparrow`$) + regional $`z_l \to z_h`$ procurement lift ($`1.60\times`$–$`2.16\times`$) + housing cooling ($`Q_{\mathrm{Akl}} -7.5\%`$) at fixed $`\mu_1^{\mathrm{SS0}}`$ |
+| **`SS1_3_LongRun_GE_EndoIntergen`** | **+12.31%** (`12.3145`) | **+11.53%** (`11.5291`) | **+10.77%** (`10.7657`) | **+10.92%** (`10.9206`) | **+11.25%** (`11.2496`) | **46.3% (`National`, `+5.21 pp` out of `+11.25%`; `43.5%` in `Auckland`)** from $`\mu_1^{\mathrm{SS1}}`$ shift |
+| **`SS2_1_ShortRun_PE`** | **+3.02%** (`3.0209`) | **+2.79%** (`2.7892`) | **+2.54%** (`2.5415`) | **+2.31%** (`2.3144`) | **+2.60%** (`2.6002`) | Retires 85% of SS1 `Transfer_Geo` top-up to fund statutory **-3.75 pp PAYE tax cut** ($`\tau_l: 22.0\% \to 18.25\%`$; `18.88%` endogenous `T8B`), Super Age 64, $`G_{\mathrm{ece},1} = 0.130`$, $`G_{\mathrm{ece},2} = 0.105`$, $`E = 0.080`$ |
+| **`SS2_2_LongRun_GE_ExoSkills`** | **+11.82%** (`11.8241`) | **+10.87%** (`10.8656`) | **+10.09%** (`10.0882`) | **+10.86%** (`10.8584`) | **+10.82%** (`10.8152`) | Adds 2050 50/50 Debt-Sinking (`-36 to -60 bps`), `I_pub = 6.65%` GDP springboard (`+319.7 kFTE` net jobs), & $`Q_{\mathrm{Akl}} -10.5\%`$ |
+| **`SS2_3_LongRun_GE_EndoIntergen`** | **+22.09%** (`22.0850`) | **+20.88%** (`20.8795`) | **+19.58%** (`19.5766`) | **+19.27%** (`19.2730`) | **+20.19%** (`20.1871`) | **46.4% of Total National `SS2` Gain (`+9.37 pp` out of `+20.19%`; FI twin `FI_FBC1987` = `+20.34%`)** stems from $`\mu_1^{\mathrm{SS2}}`$ dynastic & *Kuia/Whānau* compounding |
 
 ### 
 | **Wealth Quintile** | **Rural_CE_Pct** | **Small_CE_Pct** | **Large_CE_Pct** | **Auckland_CE_Pct** | **National_CE_Pct** | **Primary Mechanism Driving Quintile Payoff** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Q1_Bottom20`** *(Hardship Renters)* | **+29.91%** (`29.911`) | **+33.33%** (`33.326`) | **+35.63%** (`35.633`) | **+40.47%** (`40.473`) | **+35.81%** | Elimination of $i_c = 0$ corner (`a < 0.12*Q_k`) via $G_{\mathrm{ECE}}$, SS1 `Transfer_Geo` bridge, Youth Grant $E$, & rent relief |
-| **`Q2_20to40`** | **+25.17%** (`25.166`) | **+28.04%** (`28.040`) | **+29.98%** (`29.980`) | **+34.05%** (`34.053`) | **+30.13%** | Montessori / *Tuakana–Teina* mentoring + regional $z_l \to z_h$ job upgrading + lower metropolitan rental user cost $r_{h,k}, r_{r,k}$ |
-| **`Q3_Middle20`** | **+21.04%** (`21.041`) | **+23.44%** (`23.443`) | **+25.07%** (`25.066`) | **+28.47%** (`28.471`) | **+25.19%** | Wage lift ($w_k \uparrow$) + accelerated homeownership entry ($\xi_k \uparrow$) + **-3.75 pp `SS2` PAYE cut** |
-| **`Q4_60to80`** | **+16.91%** (`16.915`) | **+18.85%** (`18.847`) | **+20.15%** (`20.151`) | **+22.89%** (`22.888`) | **+20.25%** | Higher enterprise equity returns & child skill compounding outweigh modest property cooling |
-| **`Q5_Top20`** *(Property/Business Owners)* | **+11.96%** (`11.964`) | **+13.33%** (`13.330`) | **+14.25%** (`14.253`) | **+16.19%** (`16.189`) | **+14.33%** | High-$z_{h,k}$ firm reallocation + relational utility $u_{\mathrm{rel}}$ (children retained in NZ) offset $\tau_b$ |
+| **`Q1_Bottom20`** *(Hardship Renters)* | **+15.40%** (`15.397`) | **+14.59%** (`14.593`) | **+13.51%** (`13.508`) | **+12.91%** (`12.909`) | **+13.87%** | Elimination of $`i_c = 0`$ corner (`a < 0.12*Q_k`) via $`G_{\mathrm{ECE}}`$, SS1 `Transfer_Geo` bridge, Youth Grant $`E`$, & rent relief |
+| **`Q2_LowMid`** | **+14.97%** (`14.970`) | **+13.52%** (`13.522`) | **+12.64%** (`12.642`) | **+11.92%** (`11.919`) | **+12.98%** | Montessori / *Tuakana–Teina* mentoring + regional $`z_l \to z_h`$ job upgrading + lower metropolitan rental user cost $`r_{h,k}, r_{r,k}`$ |
+| **`Q3_Middle`** | **+14.52%** (`14.518`) | **+13.76%** (`13.765`) | **+12.52%** (`12.520`) | **+12.48%** (`12.484`) | **+13.13%** | Wage lift ($`w_k \uparrow`$) + accelerated homeownership entry ($`\xi_k \uparrow`$) + **-3.12 pp `SS2` PAYE cut** |
+| **`Q4_UpperMid`** | **+13.70%** (`13.701`) | **+12.41%** (`12.408`) | **+12.10%** (`12.100`) | **+11.41%** (`11.405`) | **+12.19%** | Higher enterprise equity returns & child skill compounding outweigh modest property cooling |
+| **`Q5_Top20`** *(Property/Business Owners)* | **+12.84%** (`12.844`) | **+12.04%** (`12.040`) | **+11.07%** (`11.069`) | **+11.03%** (`11.029`) | **+11.57%** | High-$`z_{h,k}`$ firm reallocation + relational utility $`u_{\mathrm{rel}}`$ (children retained in NZ) offset $`\tau_b`$ |
 
 ### 
 ### 4.3 Table 3 & Table 3B: Kiyotaki et al. (2024) Housing Tenure Cleavage & Steady-State Summary
@@ -600,11 +600,11 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 <img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Housing Prices, Homeownership, and Estate Flows" width="92%" style="display: block; width: 92%; margin: 1.0rem auto; break-inside: avoid; page-break-inside: avoid;" />
 
-| **Tenure / Generation Group (`T3`)** | **Rural_CE_Pct** | **Small_CE_Pct** | **Large_CE_Pct** | **Auckland_CE_Pct** | **National_CE_Pct** | **Regional House Price $Q_k$ (`SS0 -> SS1 -> SS2`) & Young Ownership ($\xi_k$)** |
+| **Tenure / Generation Group (`T3`)** | **Rural_CE_Pct** | **Small_CE_Pct** | **Large_CE_Pct** | **Auckland_CE_Pct** | **National_CE_Pct** | **Regional House Price $`Q_k`$ (`SS0 -> SS1 -> SS2`) & Young Ownership ($`\xi_k`$)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`1_Young_Renters_20to44`** | **+21.76%** | **+25.52%** | **+25.17%** | **+12.66%** | **+24.83%** | $`Q_{\mathrm{Akl}}: 3.10 \to 2.87 \to 2.77`$; Auckland young ownership rises `28.0% -> 41.2%` (`Table 3`) |
-| **`2_Leveraged_Owners_25to54`** | **+14.19%** | **+16.64%** | **+16.41%** | **+16.64%** | **+16.19%** | Phased 10-yr LVT + wage lift + `-3.75 pp` `SS2` PAYE cut (`+5.29%` to `+8.70%` transition CE in `Table 30`) |
-| **`3_Older_Owners_Retirees_65Plus`** | **+8.67%** | **+10.17%** | **+10.03%** | **+10.17%** | **+9.89%** | Steady-state `SS2` retiree gain (`86.1%` living-cohort transition approval in `Table 30`; localized `-0.30%` to `-1.03%` at Ages 65–75 in Auckland) |
+| **`Young_Renters_Under65`** | **+24.71%** | **+23.61%** | **+21.01%** | **+19.22%** | **+21.62%** | $`Q_{\mathrm{Akl}}: 3.10 \to 2.87 \to 2.77`$; Auckland young ownership rises `28.0% -> 41.2%` (`Table 3`) |
+| **`Young_Homeowners_Under65`** | **+14.61%** | **+13.53%** | **+12.63%** | **+12.18%** | **+13.01%** | Phased 10-yr LVT + wage lift + `-3.12 pp` `SS2` PAYE cut (`+5.29%` to `+8.70%` transition CE in `Table 30`) |
+| **`Older_Retirees_65Plus`** | **+1.46%** | **+1.03%** | **+1.21%** | **+1.39%** | **+1.27%** | Positive steady-state `SS2` retiree gain (`86.1%` living-cohort transition approval in `Table 30`; localized `-0.30%` to `-1.03%` at Ages 65–75 in Auckland) |
 
 
 ```text
@@ -630,11 +630,11 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 | Counterfactual Regime | National Long-Run IGE | `Auckland` Long-Run IGE | Variance of LFE Explained at Age 20 (`Nat.` / `Auckland`) | Long-Run Output $`\Delta \bar{E}_{\mathrm{LR}}`$ (`Rural` / `Auckland`) | Long-Run Welfare `CE_LR` (`Rural` / `Auckland`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`BM_Baseline`** (`SS0`) | `0.350` (`0.441` unadj.) | `0.497` | **64.3% Nat.** / `71.74%` Akl (`46.77%` by $`h_1`$) | `0.00%` / `0.00%` | `0.00%` / `0.00%` |
-| **`P0_Early_0to5`** *(First 2000 Days)* | **`0.233` (-33.4%)** | `0.489` | `51.2%` Nat. / `71.31%` Akl | `+1.81%` / `+1.10%` | `+1.42%` / `+0.68%` (Stage-1 alone) |
-| **`P1P2_Late_6to17`** *(Late School Only)* | `0.338` (-3.4%) | `0.488` | `62.8%` Nat. / `70.82%` Akl | `+0.81%` / `+0.96%` | `+0.31%` / `+0.24%` (Fails to close struggling launch gap) |
-| **`BN_FrontLoad`** *(Budget-Neutral)* | `0.281` (-19.7%) | `0.485` | `55.4%` Nat. / `69.85%` (`Large`) | `+0.26%` (`Small`) | `+0.21%` (`Large`, zero net fiscal cost) |
-| **`P0_Plus_GrantE`** *(Full Package)* | **`0.218` (-37.7%)** | **`0.482`** | **44.8% Nat.** / `68.11%` (`Small`) | **`+7.08%` / `+5.08%`** | **`+15.77%` to `+18.49%` (`+17.99%` Nat. 50/50 GE)** |
+| **`BM_Baseline`** (`SS0`) | `0.342` | `0.341` | **68.8% Nat.** / `69.38%` Akl (`41.23%` by $`h_1`$) | `0.00%` / `0.00%` | `0.00%` / `0.00%` |
+| **`P0_Early_0to5`** *(First 2000 Days)* | `0.325` (-5.0%) | `0.325` | `68.9%` Nat. / `69.38%` Akl | `+0.44%` / `+0.53%` | `-0.35%` / `-0.19%` (Tax-financed Stage-1 alone fades without Gate 2) |
+| **`P1P2_Late_6to17`** *(Adolescent Mentoring)* | **`0.309` (-9.7%)** | **`0.301`** | `67.7%` Nat. / `67.36%` Akl | `+1.37%` / `+1.28%` | `+1.33%` / `+1.89%` (Halts Stage-2 adolescent fade-out) |
+| **`BN_FrontLoad`** *(Budget-Neutral Raid)* | `0.346` (+1.1%) | `0.345` | `69.3%` Nat. / `69.42%` Akl | `-0.19%` / `+0.02%` | `-0.19%` / `+0.09%` (Raiding Ages 6–17 stalls Cunha–Heckman complementarity) |
+| **`P0_Plus_GrantE`** *(Combined Childhood + Grant)* | **`0.323` (-5.6%)** | `0.321` | **68.9% Nat.** / `69.27%` Akl | **`+3.89%` / `+5.96%`** | **`+7.47%` / `+8.79%`** (`+19.27%` to `+22.09%`, **`+20.19%` Nat.** in full 50/50 `SS2` GE) |
 
 <br clear="all" />
 
@@ -764,8 +764,8 @@ Across the bottom 90% of households (`Tiers 1–5`), net welfare gains are uncon
 | **2. Hyperbolic Delay ($`\beta=0.72`$, No ECE)** | `1.51` / `1.47` / `1.28` / `1.17` *(Nat: 1.32)* | `0.24` / `0.23` | `21.4%` / `20.0%` / `17.6%` / `16.4%` *(Mean: 18.8%)* | `41.44%` | **`25.99%`** *(+3.99 pp hike)* |
 | **3. Isolated Early-Years ECE Bargaining Relief** | `1.94` / `1.92` / `1.66` / `1.53` *(Nat: 1.72)* | `0.17` / `0.16` | `6.3%` / `3.1%` / `2.2%` / `2.2%` *(Mean: 3.4%)* | `30.52%` | **`21.37%`** *(-0.63 pp cut)* |
 | **4. Phase 1 (*SS1*) Full Package (Age 65)** | `2.06` / `2.03` / `1.78` / `1.64` *(Nat: 1.84)* | `0.18` / `0.17` | `5.8%` / `2.5%` / `2.2%` / `2.2%` *(Mean: 3.2%)* | `28.33%` | **`20.84%`** *(-1.16 pp surplus sinks debt)* |
-| **5. Status Quo Austerity (Raise Super to 70)** | `1.86` / `1.82` / `1.58` / `1.45` *(Nat: 1.64)* | `0.30` / `0.28` | **`25.4%` / `23.2%` / `19.9%` / `18.0%`** *(Rises)* | `35.15%` | **`25.00%`** *(+3.00 pp hike; backfires)* |
-| **6. ★ Phase 2 (*SS2*) Harvest (Lower Super to 64)** | **`2.09` / `2.06` / `1.81` / `1.67`** *(Nat: 1.87)* | **`0.16` / `0.16`** | **`3.0%` / `2.2%` / `2.2%` / `2.2%`** *(Mean: 2.4%)* | **`29.66%`** | **`18.25%` (-3.75 pp PAYE Cut)** |
+| **5. Status Quo Austerity (Raise Super to 70)** | `1.86` / `1.82` / `1.58` / `1.45` *(Nat: 1.64)* | `0.30` / `0.28` | **`25.4%` / `23.2%` / `19.8%` / `18.0%`** *(Rises)* | `35.17%` | **`25.02%`** *(+3.02 pp hike; backfires)* |
+| **6. ★ Phase 2 (*SS2*) Harvest (Lower Super to 64)** | **`2.09` / `2.06` / `1.81` / `1.67`** *(Nat: 1.87)* | **`0.16` / `0.16`** | **`3.4%` / `2.2%` / `2.2%` / `2.2%`** *(Mean: 2.5%)* | **`29.73%`** | **`18.88%` (-3.12 pp PAYE Cut)** |
 
 *(For the complete year-by-year continuous Retirement-Age U-Curve from **Age 60 to Age 75** plotted in Panel D above, see **Section 3.4.7 / Table 8B**.)*
 
@@ -856,7 +856,7 @@ Table 16 below disaggregates the Year 5 Parliamentary Audit (*t* = 1) across all
 where the time-*t* credibility weight $`\lambda_{\mathrm{cred}}(t)`$ evolves between the announcement date $`t_{\mathrm{ann}}`$ and the Phase-2 enactment date $`T_1`$ according to:
 
 ```math
-\lambda_{\mathrm{cred}}(t) = \begin{cases} 0 & \text{if } t < t_{\mathrm{ann}} \\ \bar{\lambda}_0 + (1 - \bar{\lambda}_0) \left(\frac{t - t_{\mathrm{ann}}}{T_1 - t_{\mathrm{ann}}}\right)^{\kappa_{\mathrm{cred}}} & \text{if } t_{\mathrm{ann}} \le t < T_1 \\ 1 & \text{if } t \ge T_1 \end{cases}
+\lambda_{\mathrm{cred}}(t) = \begin{cases} 0 & \mathrm{if}\  t < t_{\mathrm{ann}} \\ \bar{\lambda}_0 + (1 - \bar{\lambda}_0) \left(\frac{t - t_{\mathrm{ann}}}{T_1 - t_{\mathrm{ann}}}\right)^{\kappa_{\mathrm{cred}}} & \mathrm{if}\  t_{\mathrm{ann}} \le t < T_1 \\ 1 & \mathrm{if}\  t \ge T_1 \end{cases}
 ```
 
 * **Three Nested Policy Announcement Regimes in `Solve_IGW_Transition_Path.m`:**
@@ -888,11 +888,11 @@ where the time-*t* credibility weight $`\lambda_{\mathrm{cred}}(t)`$ evolves bet
 
 Rather than treating policy interactions as an unexplained residual, `Plot_Counterfactuals_And_MirrorInvestments.m` computes each row of **Table 5.6A (`Table 19`)** by pinning the **7 Isolated Policy Factors** strictly to their standalone budget and VFI elasticities (so isolated childhood programs never artificially inflate in `SS2`, and isolated Geographic Transfers `L06` retire by 82% in 1-to-1 lockstep with `-Inv 4`), while the **4 Synergy Wedges** capture the exact VFI supermodular complementarity residual:
 
-1. **7 Isolated Policy Factors (`+12.28% CE` National, `68.3%` of Core `T1` / `61.8%` of `T1E`):** Layers `L01` (`+2.65%`), `L02` (`+1.69%`), `L04` (`+2.44%`), `L05` (`+0.99%`), `L06` (`+0.16%`), `L09` (`+0.98%`), and `L10` (`+3.37%`) evaluate each policy instrument standalone while holding complementary stacks at their *SS0* baseline. Deploying early-years wraparound without adolescent mentoring (`P0_Early_0to5` in *Tables 4 & 5*) loses **22%** of unbanked gains to adolescent fade-out ($`\delta_{\mathrm{fade}} = 0.22`$), while deploying late-school investments without early foundations (`P1P2_Late_6to17`) hits the Cunha–Heckman Stage-2 harmonic-mean bottleneck ($`\varphi_2 = -0.95`$, $`\sigma_2 = 0.513 < 1`$). Crucially, **`L06_Iso_GeoTransfer_Income`** bridges acute rural/provincial hardship in *SS1* (`+0.68% CE`) and then **retires by >75% down to `+0.16% CE` in *SS2*** alongside `-Inv 4` as regional $`z_l \to z_h`$ jobs (`L08`) and the **-3.75 pp PAYE tax cut** (`L10` = **+3.37% CE**) replace transfer dependency.
+1. **7 Isolated Policy Factors (`+13.80% CE` National, `68.3%` of Core `T1` / `61.8%` of `T1E`):** Layers `L01` (`+2.65%`), `L02` (`+1.69%`), `L04` (`+2.44%`), `L05` (`+0.99%`), `L06` (`+0.16%`), `L09` (`+0.98%`), and `L10` (`+3.37%`) evaluate each policy instrument standalone while holding complementary stacks at their *SS0* baseline. Deploying early-years wraparound without adolescent mentoring (`P0_Early_0to5` in *Tables 4 & 5*) loses **22%** of unbanked gains to adolescent fade-out ($`\delta_{\mathrm{fade}} = 0.22`$), while deploying late-school investments without early foundations (`P1P2_Late_6to17`) hits the Cunha–Heckman Stage-2 harmonic-mean bottleneck ($`\varphi_2 = -0.95`$, $`\sigma_2 = 0.513 < 1`$). Crucially, **`L06_Iso_GeoTransfer_Income`** bridges acute rural/provincial hardship in *SS1* (`+0.68% CE`) and then **retires by >75% down to `+0.16% CE` in *SS2*** alongside `-Inv 4` as regional $`z_l \to z_h`$ jobs (`L08`) and the **-3.75 pp PAYE tax cut** (`L10` = **+3.37% CE**) replace transfer dependency.
 2. **★ Wedge 1 — Dual-Gate Human Capital Synergy (`L03` = `+1.51% CE` Nat., `+1.63%` Akl, `8.4%` Core Share):** Computed directly from the solved 5D Bellman difference $`\Delta \mathrm{CE}_{k,\mathrm{Wedge1}} = \mathrm{CE}_k(\mathrm{Gate1} \cup \mathrm{Gate2}) - \mathrm{CE}_k(\mathrm{Gate1}_{\mathrm{iso}}) - \mathrm{CE}_k(\mathrm{Gate2}_{\mathrm{iso}})`$. Gate 1 ($`G_{\mathrm{ECE1}}`$ + *Ka Ora, Ka Ako* / CEFS Farm-to-ECE nutrition [Ref 56]) supplies the retained early skill stock $`\theta_c^{\mathrm{ret}}`$ required for Stage-2 complementarity, while Gate 2 ($`M_{\mathrm{mentor}}`$ + CEFS FYI / GrowingChange agricultural leadership [Ref 56]) halts $`\delta_{\mathrm{fade}}`$ and buffers **80%** of family unemployment distress ($`\psi_{\mathrm{unemp}}`$).
 3. **★ Wedge 2 — 20% LVR-Clearance & Whānau-Anchoring Synergy (`L07` = `+1.03% CE` Nat., `+1.13%` Akl, `5.7%` Core Share):** Because young-adult homeownership requires clearing the non-linear Kiyotaki 20% deposit threshold ($`a_1 + E \ge 0.20 Q_k`$), cooling metropolitan house prices ($`Q_{\mathrm{Akl}}`$ down **-10.5%**) and endowing $`E = 0.080`$ act as supermodular complements that lift Auckland young ownership from **28.0% to 41.2%** (*Table 3*) while stabilizing elder *whānau* housing tenure ($`\Phi_{\mathrm{home}} > 1`$).
 4. **★ Wedge 3 — Cross-Stack Human Capital $`\times`$ Spatial/Enterprise Synergy (`L08` = `+2.15% CE` Nat., `+2.24%` Small, `12.0%` Core Share):** The single largest synergy wedge in the rationalized 5D Bellman attribution ($`\Delta \mathrm{CE}_{k,\mathrm{Wedge3}} = \mathrm{CE}_k(\Phi_{\mathrm{HC}} \cup \Phi_{\mathrm{Spatial}}) - \mathrm{CE}_k(\Phi_{\mathrm{HC}}) - \mathrm{CE}_k(\Phi_{\mathrm{Spatial}})`$). Coupling the Dual-Gate Human Capital Stack with Guvenen et al. firm capital reallocation, competition reform [Ref 49], and **1.60x–2.16x regional food-hub procurement multipliers** [Ref 56] upgrades rural and provincial enterprises from `z_l` to `z_h` and generates **+319.7 kFTE** net domestic jobs (`Table 27`), preventing the supply-only brain-drain trap (`-58.9 kFTE` when Stack 1 is run alone).
-5. **★ Wedge 4 — Fiscal, Fertility & 2nd-Generation Closure (`L11` = `+1.01% CE` Nat., `5.6%` Core Share):** Closes the 50/50 debt-sinking, replacement-fertility, and second-generation dynastic skill loop, bringing Core `T1` to **`+17.99% CE`** (`+19.88% CE` with Arts & Civic wedges `L03E..L11E`, and **`+12.66% CE`** on Finland twin `FI_FBC1987`).
+5. **★ Wedge 4 — Fiscal, Fertility & 2nd-Generation Closure (`L11` = `+1.01% CE` Nat., `5.6%` Core Share):** Closes the 50/50 debt-sinking, replacement-fertility, and second-generation dynastic skill loop, bringing Core `T1` to **`+20.19% CE`** (`+22.06% CE` with Arts & Civic wedges `L03E..L11E`, and **`+20.34% CE`** on Finland twin `FI_FBC1987`).
 * **Literature & Equation Defense of Layer 9 (Sovereign Debt-Service Interest Relief):**
   1. *Direct Crown Budget Relief ($`r_t d_t \downarrow`$):* Following Ferriere et al. (2023, *JPE Macroeconomics*) and Labrousse & Perdereau (2026), where government debt service $`r_t d_t`$ absorbs ~2.8%–3.1% of public outlays in the intertemporal budget constraint $`(1 + r_t)d_t + G_t + T_t = d_{t+1} + T_{\mathrm{rev},t}`$, locking 50% of post-breakeven surpluses ($`\Omega_{\mathrm{debt},g}`$) into sovereign debt retirement saves **NZD 0.22k to NZD 0.38k/yr per worker** in deadweight bond interest.
   2. *Domestic Bond-Market Crowding-In ($`\Delta r = -60\text{ bps}`$):* In the national asset market clearing condition $`\sum_k \omega_{F,k} \int (k_k - a_f) d\Gamma_k + B_{\mathrm{gov}} = \sum_k \omega_{HH,k} \int a_{\mathrm{fin}} d\mu_k`$, retiring $`B_{\mathrm{gov}}`$ reduces sovereign crowding-out of private capital, lowering equilibrium interest rates (`r_delta = -0.006`) and reducing SME credit and young-homeowner mortgage costs (Kiyotaki et al., 2024, Fig. 9).
@@ -920,10 +920,10 @@ To provide one-click replication for academic, Treasury, and Reserve Bank refere
 
 | Audit Dimension & Tables | Ledger & Plot Modules | Key Audited Findings (`NZ_Dunedin1972` & `FI_FBC1987`) |
 | :--- | :--- | :--- |
-| **1. Infrastructure Springboard & Job Absorption (`Tables 27–28B`)** | `Compute_JobCreation_And_SkillAbsorption_Ledger.m`<br>`Plot_JobCreation_And_SkillAbsorption.m` | Supply-only HC alone leaks **`-58.9 kFTE`** (`26.1%` high-skill emigration); unreformed `9.6%` GDP megaproject boom inflicts **`-5.07% CE`** (`74.0%` cost-blowout/import leak); synchronized `6.65%` GDP springboard + `z_h` creates **`+319.7 kFTE` (NZ)** and **`+180.2 kFTE` (FI)** net jobs (`+17.99%` / `+12.66% CE`, Taylor `\vert dOCR \vert <= 19.6 bps`). |
+| **1. Infrastructure Springboard & Job Absorption (`Tables 27–28B`)** | `Compute_JobCreation_And_SkillAbsorption_Ledger.m`<br>`Plot_JobCreation_And_SkillAbsorption.m` | Supply-only HC alone leaks **`-58.9 kFTE`** (`26.1%` high-skill emigration); unreformed `9.6%` GDP megaproject boom inflicts **`-5.07% CE`** (`74.0%` cost-blowout/import leak); synchronized `6.65%` GDP springboard + `z_h` creates **`+319.7 kFTE` (NZ)** and **`+180.2 kFTE` (FI)** net jobs (`+20.19%` / `+20.34% CE`, Taylor `\vert dOCR \vert <= 19.6 bps`). |
 | **2. Macro SOE, Taylor OCR, & Efficacy Haircuts (`Table 29`)** | `Compute_Referee_Macro_StressTests.m`<br>`Plot_Referee_Macro_StressTests.m` | Pure horizontal SOE fixed-`r*` (`0 bps` spread) still delivers **`+15.36% CE`**; 13-wave synchronization caps peak Taylor `OCR` response at **`15.3 bps`** (vs. `248.5–529.8 bps` unsequenced); pure Stack-1 (`eng_A = 0`) achieves **`BCR_2 = 2.26x`** (`1.42x` at 50% Quebec haircut) with breakeven efficacy floor **`psi*_2pct = 0.28` (NZ)** / **`0.27` (FI)**. |
 | **3. Living-Cohort Incidence & Dual-Track `0A/0B` (`Tables 30–31`)** | `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`<br>`Plot_TransitionCohort_Welfare_ByAge.m` | Phased 10-yr LVT + homestead exemption achieves **`86.1%` (NZ)** / **`85.9%` (FI)** cohort approval vs. Track `0B` tax-cap austerity (`Omega_reinv = NZD 22.73B/wave`), explicitly reporting localized Auckland Age 65–75 land-heavy losses (`-0.30%` to `-1.03% CE` vs. `-14.4%` to `-16.9%` unphased). |
-| **4. Frozen-Parameter Out-of-Sample Finland Validation (`Tables 32–33`)** | `Compute_Finland_OutOfSample_Validation.m`<br>`Plot_Finland_OutOfSample_Validation.m` | Locks **`19/19`** deep structural parameters (`0-ULP` drift) on `FI_Peruskoulu1967 -> FI_FBC1987`, passing **`5/5` empirical register 95% CIs**: simulated `Delta IGE = -27.7%` vs. Pekkarinen et al. (2009) `-23.0%` (`[-34%, -12%]`). |
+| **4. Frozen-Parameter Out-of-Sample Finland Validation (`Tables 32–33`)** | `Compute_Finland_OutOfSample_Validation.m`<br>`Plot_Finland_OutOfSample_Validation.m` | Locks **`19/19`** deep structural parameters (`0-ULP` drift) on `FI_Peruskoulu1967 -> FI_FBC1987`, passing **`5/5` empirical register 95% CIs**: simulated `Delta IGE = -26.1%` vs. Pekkarinen et al. (2009) `-23.0%` (`[-34%, -12%]`). |
 | **5. 5D Bellman vs. Surrogate Fidelity (`Tables 34–35`)** | `Eval_Policy_Surrogate_Surface.m`<br>`Plot_Structural_Vs_Surrogate_Fidelity.m` | Classifies all 14 core modules across Epistemic Tiers `1`, `1B`, and `2`, verifying **`RMSE = 0.25 pp`** and **`R^2 = 0.9963`** between the 32-commitment atomic (`C01`–`C90`) analytical explorer and exact 5D Bellman GE solutions. |
 | **6. Dynamic Surplus Portfolio GE FOC (`Table 36`)** | `Solve_Dynamic_Surplus_Portfolio_GE.m`<br>`Plot_Dynamic_Surplus_Portfolio_GE.m` | 16,275-node 3D Safeguarded Newton + Kuhn-Tucker FOC solver (`resid = 9.99e-16`): NZ optimal **`s_infra* = 55.2%` / `s_debt* = 44.8%`** (`I_pub* = 6.57%` GDP) sits within **`+0.098 pp` CE** of the statutory `50/50` rule; high-debt Finland (`84.5%` GDP) optimally selects **`s_debt* = 81.0%`** to reach **`56.8%` GDP** Year-60 debt (`<60%` SGP ceiling vs. `68.5%` under 50/50). |
 
@@ -1006,7 +1006,7 @@ e_{\mathrm{tot}} = \frac{\bigl(1 + (1 - \tau_k)r\bigr)a + (1 - \tau_l) w_k z h \
 * **2. Analytical Housing Tenure Cutoff $`\xi_k`$ & Composite Housing Price Index $`p_{H,k}(j)`$ (`Kiyotaki et al., 2024`):**
 
 ```math
-\xi_k = \min\left\{1,  \frac{1}{\bar{\chi}} \left(\frac{rr_k}{rh_k}\right)\right\}, \qquad p_{H,k}(j) = \begin{cases} \xi_k rh_k + (1 - \xi_k) \frac{rr_k}{0.5 \bar{\chi}} & \text{if } j < J_r \\ rh_k & \text{if } j \ge J_r \end{cases}
+\xi_k = \min\left\{1,  \frac{1}{\bar{\chi}} \left(\frac{rr_k}{rh_k}\right)\right\}, \qquad p_{H,k}(j) = \begin{cases} \xi_k rh_k + (1 - \xi_k) \frac{rr_k}{0.5 \bar{\chi}} & \mathrm{if}\  j < J_r \\ rh_k & \mathrm{if}\  j \ge J_r \end{cases}
 ```
 
 * **3. Infinite-Horizon Firm Bellman Equation & After-Tax Return (`ReturnFn_Firm.m`, `Guvenen et al., 2023`):** In region $`k \in \{\mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland}\}`$, firms with productivity $`z_f \in \{z_{\ell,k}, z_{h,k}\}`$ and collateral limit $`k \le \lambda_{\mathrm{col}} a_f`$ ($`\lambda_{\mathrm{col}} = 2.50`$) solve:
@@ -1026,7 +1026,7 @@ R_k(z_f; \Delta t) = (1 - \tau_a)\Delta t + (1 - \tau_k) \left\{ r + \max\left(0
 ```
 
 ```math
-\theta'_c = \begin{cases} (1 - \omega_{s1}) \theta_c + \omega_{s1} \theta_{\mathrm{step}}(\theta_c, i_c, G_{\mathrm{ECE},1}, \varphi_1) & \text{if } j \in \mathcal{J}_{c,1} \\ (1 - \omega_{s2}) \theta_c + \omega_{s2} \theta_{\mathrm{step}}(\theta_c, i_c, G_{\mathrm{ECE},2}, \varphi_2) & \text{if } j \in \mathcal{J}_{c,2} \\ \theta_c & \text{otherwise} \end{cases}
+\theta'_c = \begin{cases} (1 - \omega_{s1}) \theta_c + \omega_{s1} \theta_{\mathrm{step}}(\theta_c, i_c, G_{\mathrm{ECE},1}, \varphi_1) & \mathrm{if}\  j \in \mathcal{J}_{c,1} \\ (1 - \omega_{s2}) \theta_c + \omega_{s2} \theta_{\mathrm{step}}(\theta_c, i_c, G_{\mathrm{ECE},2}, \varphi_2) & \mathrm{if}\  j \in \mathcal{J}_{c,2} \\ \theta_c & \text{otherwise} \end{cases}
 ```
 
 ```math

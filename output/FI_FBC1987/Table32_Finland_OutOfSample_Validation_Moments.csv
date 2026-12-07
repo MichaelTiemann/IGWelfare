@@ -1,6 +1,6 @@
 Moment_ID,Moment_Label,Model_Untuned_Pred,Empirical_Register_Val,Empirical_CI95_Lo,Empirical_CI95_Hi,Z_Score,Inside_95CI,Register_Source
-M1_Delta_IGE_Pct,"1. Intergenerational Elasticity Drop (dIGE / IGE_0, %)",-27.7187060917315,-23,-34,-12,-0.840787630890331,1,"Pekkarinen, Uusitalo & Kerr (2009, JPubE)"
-M2_Delta_VarLogSkill_Pct,"2. Entry Skill Variance Compression (dVar(ln h), %)",-18.6857540121407,-24,-33,-15,1.15732468180046,1,"OECD PISA / Finnish National Board of Education"
+M1_Delta_IGE_Pct,"1. Intergenerational Elasticity Drop (dIGE / IGE_0, %)",-26.1109152576176,-23,-34,-12,-0.554308536811864,1,"Pekkarinen, Uusitalo & Kerr (2009, JPubE)"
+M2_Delta_VarLogSkill_Pct,"2. Entry Skill Variance Compression (dVar(ln h), %)",-19.7848206037397,-24,-33,-15,0.917972401852242,1,"OECD PISA / Finnish National Board of Education"
 M3_PostReform_Struggling_Pct,"3. Post-Reform Struggling / NEET Launch Share (FBC1987, %)",5.55518126156157,7.2,5.5,9.2,-1.74261877153477,1,"Paananen et al. (2012) THL FBC1987 / StatFin NEET"
-M4_Thriving_Launch_Lift_pp,"4. Post-Secondary / Tertiary Skill Launch Lift (pp)",16.552691433408,15,11,19.5,0.71606475517169,1,"Statistics Finland Tertiary Attainment Registers"
+M4_Thriving_Launch_Lift_pp,"4. Post-Secondary / Tertiary Skill Launch Lift (pp)",16.6869503054616,15,11,19.5,0.777981787930543,1,"Statistics Finland Tertiary Attainment Registers"
 M5_Public_Edu_Spend_PctGDP,"5. Public ECEC + Peruskoulu Outlay (% of GDP)",5.54475122435943,5.8,5.2,6.4,-0.833812667092527,1,"OECD Education at a Glance / Tilastokeskus"

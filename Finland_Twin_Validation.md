@@ -28,7 +28,7 @@ Solving the 5D Bellman lifecycle steady state (`Solve_IGW_Baseline_SteadyState.m
 
 | 5D / 4D Bellman & Empirical Metric (`dt = 3`, `J = 27`) | `FI_Peruskoulu1967` ($`t_0 = 1967`$) | `FI_FBC1987` (`2025` Base) | Structural Mechanism Verified |
 | :--- | :---: | :---: | :--- |
-| **Empirical Baseline Struggling Share (`h1–h2`)** | `23.05%` | `7.15%` *(5D out-of-sample pred = `5.56%` vs `7.2%` THL CI `[5.5%, 9.2%]`)* | Pekkarinen, Uusitalo & Kerr (2009) IGE compression (`-23.0%` empirical vs `-27.7%` untuned 5D model) + THL `FBC 1987` registry. |
+| **Empirical Baseline Struggling Share (`h1–h2`)** | `23.05%` | `7.15%` *(5D out-of-sample pred = `5.56%` vs `7.2%` THL CI `[5.5%, 9.2%]`)* | Pekkarinen, Uusitalo & Kerr (2009) IGE compression (`-23.0%` empirical vs `-26.1%` untuned 5D model) + THL `FBC 1987` registry. |
 | **Solved 5D Bellman Stage-1 Skill ($`\bar{h}_1`$)** | `0.920` *(at `dt=5`)* | **`1.011`** (`Rural 1.027`, `Helsinki 0.992`) | 1973 universal municipal `ECEC` (`s_sub = 0.48`) + *Neuvola* infant wraparound (`99.5%` reach). |
 | **Solved 5D Bellman Completed Launch Skill ($`\bar{h}_2`$)** | `0.869` *(at `dt=5`)* | **`1.002`** (`Rural 1.036`, `Small 1.026`, `Large 1.004`) | Unified 9-year *peruskoulu* lifts all three non-primate regions above unity; only rent-squeezed `Helsinki` (`0.953`, `Q = 2.45`) lags! |
 | **Adolescent Skill Compounding ($`\bar{h}_2 - \bar{h}_1`$)** | `-0.051` *(all 4 regions `< 0`)* | **`+0.009` (`Rural`), `+0.008` (`Small`)** vs. `-0.039` (`Helsinki`) | Eliminating age-10 tracking flips non-primate adolescence to net compounding, isolating Greater Helsinki's housing deflator. |
@@ -80,8 +80,8 @@ Running the reentrant `Run_IGW_Spatial_Suite(struct('Profile_Name','FI_FBC1987')
 | **Greater Helsinki House-Price Ratio (`Q`) & Wage (`w`)** | `Q = 2.450`, `w = 1.120` | `Q = 2.279` (`-7.0%`), `w = 1.174` | **`Q = 2.193` (`-10.5%`), `w = 1.219` (`+8.8%`)** |
 | **Youth / High-Skill Emigration & Net Job Creation (`Table 27`)** | `7.13%` youth / `11.04%` high-skill | `-32.1 kFTE` if Stack-1 alone (`15.9%` emig) | **`4.71%` youth / `7.30%` high-skill; `+180.2 kFTE` net jobs (`I_pub = 5.89%` GDP)** |
 | **Helsinki Age-30 "Stay & Do Better Than Parents" (`Table 11`)** | **`26.07%`** *(`66.61%` Stay & Worse)* | **`68.12%` (`+42.05 pp` surge)** | **`85.9%` living-cohort transition approval (`Table 30`)** |
-| **Daruich 5D Welfare Decomposition (`T1` & `T19E`, Pop.-Wtd. `CE %`)** | `0.00%` | `+0.93%` (`PE`) -> `+5.62%` (`Exo GE`) -> **`+4.97%` (`Endo IG`: `+1.39%` Rural .. `+7.58%` Helsinki)** | `+3.17%` (`PE`) -> `+11.05%` (`Exo GE`) -> **`+12.66%` (`+7.86%` Rural .. `+16.23%` Helsinki; `0.70x` NZ; `+14.51%` w/ Arts)** |
-| **Constructive 11-Layer Split (`Table 19E`, `FI_FBC1987`)** | — | `+3.23%` Iso + `+1.70%` Wedges | **`+8.60% CE` Isolated (`67.9%`) + `+4.06% CE` Synergy Wedges (`32.1%`) = `+12.66% CE`** |
+| **Daruich 5D Welfare Decomposition (`T1` & `T19E`, Pop.-Wtd. `CE %`)** | `0.00%` | `+1.00%` (`PE`) -> `+6.01%` (`Exo GE`) -> **`+10.30%` (`Endo IG`: `+9.73%` Large .. `+10.90%` Rural; `+10.33%` Helsinki)** | `+3.38%` (`PE`) -> `+11.80%` (`Exo GE`) -> **`+20.34%` (`+19.59%` Large .. `+21.27%` Rural; `+20.26%` Helsinki; `1.01x` NZ; `+22.19%` w/ Arts)** |
+| **Constructive 11-Layer Split (`Table 19` & `19E`, `FI_FBC1987`)** | — | `+7.08%` Iso (`68.7%`) + `+3.22%` Wedges (`31.3%`) | **`+13.91% CE` Isolated (`68.4%`) + `+6.43% CE` Synergy Wedges (`31.6%`) = `+20.34% CE`** |
 
 * **Stage-2 vs. Stage-1 Mobility Bottleneck Inversion (`T_IGE` on `FI_FBC1987`, `dt = 3`):** Under scale-free 5D Stage-3 launch persistence, baseline long-run `IGE_LR` averages **`0.3538`** (peaking at `0.4018` in post-industrial `Small` mill towns and `0.3593` in rent-squeezed `Helsinki`). Whereas Stage-1 front-loading dominates in under-invested `NZ_Dunedin1972`, in 2025 Finland **Stage-2 adolescent mentoring (`P1P2_Late_6to17`) delivers `2.7x` larger `IGE_LR` compression (`-4.15 pp` national to `0.3123`; `-4.84 pp` to `0.3109` in Helsinki) than Stage-1 expansion (`P0_Early_0to5`, `-1.53 pp` to `0.3385`)**, while raiding `6–17` for `0–5` (`BN_FrontLoad`, `0.3496`) stalls mobility—directly confirming Cunha–Heckman dynamic complementarity ($`\varphi_2 = -0.95`$) once early-childhood infrastructure is already universal.
 * **Lee–Seshadri Childhood Counterfactual Contrast (`T_Out` on `FI_FBC1987` vs. `NZ_Dunedin1972`):** Expanding Stage-1 `0–5` spending alone (`P0_Early_0to5`, tax-financed `+0.8 pp tau_l`) yields **`-0.04%` to `-0.05% CE`** in 2025 Finland because universal `ECEC` (`G_ece1 = 0.102`, `s_sub = 0.48`) is already near Stage-1 saturation, and raiding `6–17` schooling (`BN_FrontLoad`) reduces welfare by **`-0.23%` to `-0.37% CE`**. Conversely, pairing childhood skill with **Age-20 `YouthGrant E` + LVT/firm tax rotation (`P0_Plus_GrantE`)** jumps newborn welfare **`+3.61%` (`Rural`) to `+4.81% CE` (`Helsinki`)**.
@@ -93,10 +93,10 @@ Running the reentrant `Run_IGW_Spatial_Suite(struct('Profile_Name','FI_FBC1987')
 
 | Moment ID (`Table 32`) | Untuned 5D Model Prediction | Empirical Register Estimate (`95% CI`) | Z-Score | Primary Finnish Register Source |
 | :--- | :---: | :---: | :---: | :--- |
-| **`M1_Delta_IGE_Pct`** (`dIGE / IGE_0`) | **`-27.72%`** | `-23.0%` (`[-34.0%, -12.0%]`) | `-0.84` | Pekkarinen, Uusitalo & Kerr (2009, *JPubE*) |
-| **`M2_Delta_VarLogSkill_Pct`** (`dVar(ln h)`) | **`-18.69%`** | `-24.0%` (`[-33.0%, -15.0%]`) | `+1.16` | OECD PISA / Finnish National Agency for Education |
+| **`M1_Delta_IGE_Pct`** (`dIGE / IGE_0`) | **`-26.11%`** | `-23.0%` (`[-34.0%, -12.0%]`) | `-0.55` | Pekkarinen, Uusitalo & Kerr (2009, *JPubE*) |
+| **`M2_Delta_VarLogSkill_Pct`** (`dVar(ln h)`) | **`-19.78%`** | `-24.0%` (`[-33.0%, -15.0%]`) | `+0.92` | OECD PISA / Finnish National Agency for Education |
 | **`M3_PostReform_Struggling_Pct`** (`FBC1987`) | **`5.56%`** | `7.2%` (`[5.5%, 9.2%]`) | `-1.74` | Paananen et al. (2012) THL `FBC 1987` / StatFin NEET |
-| **`M4_Thriving_Launch_Lift_pp`** | **`+16.55 pp`** | `+15.0 pp` (`[+11.0, +19.5]`) | `+0.72` | Statistics Finland Tertiary Attainment Registers |
+| **`M4_Thriving_Launch_Lift_pp`** | **`+16.69 pp`** | `+15.0 pp` (`[+11.0, +19.5]`) | `+0.78` | Statistics Finland Tertiary Attainment Registers |
 | **`M5_Public_Edu_Spend_PctGDP`** | **`5.54%` GDP** | `5.8%` GDP (`[5.2%, 6.4%]`) | `-0.83` | OECD *Education at a Glance* / Tilastokeskus |
 
 2. **State-Contingent Dynamic Surplus Portfolio Divergence (`Solve_Dynamic_Surplus_Portfolio_GE.m`, `Table 36`):** Solving the exact same 16,275-node Safeguarded Newton + Kuhn–Tucker portfolio FOC (`resid = 9.99e-16`) across both countries demonstrates why optimal fiscal rules are state-contingent on initial debt and physical renewal backlogs:

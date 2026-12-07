@@ -12,6 +12,8 @@ doc2  = fileread(fullfile(repoRoot, 'Document 2.md'));
 doc2A = fileread(fullfile(repoRoot, 'Document 2A.md'));
 doc2B = fileread(fullfile(repoRoot, 'Document 2B.md'));
 doc2C = fileread(fullfile(repoRoot, 'Document 2C.md'));
+doc2D = fileread(fullfile(repoRoot, 'Document 2D.md'));
+doc2E = fileread(fullfile(repoRoot, 'Document 2E.md'));
 doc2T = fileread(fullfile(repoRoot, 'Document 2T.md'));
 
 %% 1. Canonical 5D Internal Code Parity (ReturnFn_SpatialHH vs aprimeFn)
@@ -36,14 +38,15 @@ assert(isempty(strfind(doc2B, '\left\lbrack -1, +1 \right\rbrack^{18}')) && isem
     'Stale [-1, +1]^18 lattice dimension found in Document 2B/2C.md.');
 assert(~isempty(strfind(doc2A, 'Solve_Spatial_GE_Loop')) && ~isempty(strfind(doc2B, 'D_{\mathrm{eff}}(j)')), ...
     'Document 2A/2B missing Wave C Solve_Spatial_GE_Loop or horizon-normalized D_eff equations.');
-assert(~isempty(strfind(doc2C, '## 8.')) && ~isempty(strfind(doc2C, '## 12.')) && ~isempty(strfind(doc2T, '## T1.')), ...
-    'Document 2C (Sections 8-12) or Document 2T (T1-T7 namespace) heading contract violated.');
+assert(~isempty(strfind(doc2C, '## 8.')) && ~isempty(strfind(doc2C, '## 9.')) && ...
+       ~isempty(strfind(doc2D, '## 4.')) && ~isempty(strfind(doc2E, '## 1.')) && ~isempty(strfind(doc2T, '## T1.')), ...
+    'Document 2C/2D/2E or Document 2T (T1-T7 namespace) heading contract violated.');
 assert(isempty(strfind(doc2T, '\lbrack -1, +1 \rbrack^{18}')), ...
     'Stale [-1, +1]^18 lattice dimension found in Document 2T.md.');
 
 %% 3. Retired Compact4D Reference & GFM MathJax Hygiene Guard
-docs = {doc2, doc2A, doc2B, doc2C, doc2T};
-docNames = {'Document 2.md', 'Document 2A.md', 'Document 2B.md', 'Document 2C.md', 'Document 2T.md'};
+docs = {doc2, doc2A, doc2B, doc2C, doc2D, doc2E, doc2T};
+docNames = {'Document 2.md', 'Document 2A.md', 'Document 2B.md', 'Document 2C.md', 'Document 2D.md', 'Document 2E.md', 'Document 2T.md'};
 for k = 1:numel(docs)
     txt = docs{k};
     nm  = docNames{k};

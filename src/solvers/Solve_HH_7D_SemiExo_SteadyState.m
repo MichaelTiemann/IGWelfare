@@ -228,8 +228,8 @@ end
 
 if Backend.UseGPU
     budget_bytes = 0.82 * avail_bytes;
-    elem_cap_0   = 1.8e9 * 8; % 14.4 GB single-tensor ceiling on GPU
-    elem_cap_1   = 1.8e9 * 8;
+    elem_cap_0   = 1.5e9; % <= 1.5 GB slice activates fused vectorized gpuArray broadcasting in vfi_arrayfun
+    elem_cap_1   = 5.5e9;
 elseif Backend.IsOctave
     % Persistent Octave UFHorz pool tiles (a1, z) across RAMDisk workers without monolithic RM allocation:
     if Backend.n_workers > 1

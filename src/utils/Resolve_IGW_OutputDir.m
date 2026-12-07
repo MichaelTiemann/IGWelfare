@@ -3,6 +3,15 @@ function OutputDir = Resolve_IGW_OutputDir(ExplicitDir, Profile_ID)
 % File: src/utils/Resolve_IGW_OutputDir.m
 
 if nargin < 1, ExplicitDir = ''; end
+if nargin >= 2 && isstruct(Profile_ID)
+    if isfield(Profile_ID, 'Profile_ID') && ~isempty(Profile_ID.Profile_ID)
+        Profile_ID = Profile_ID.Profile_ID;
+    elseif isfield(Profile_ID, 'Profile_Name') && ~isempty(Profile_ID.Profile_Name)
+        Profile_ID = Profile_ID.Profile_Name;
+    else
+        Profile_ID = '';
+    end
+end
 if nargin < 2 || isempty(Profile_ID), Profile_ID = 'NZ_Dunedin1972'; end
 
 igw_root = getappdata(0, 'IGW_ROOT_DIR');
