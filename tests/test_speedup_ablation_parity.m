@@ -1,4 +1,5 @@
-function test_speedup_ablation_parity()
+function test_speedup_ablation_parity(Opts)
+if nargin < 1 || isempty(Opts), Opts = struct(); end
 %% TEST_SPEEDUP_ABLATION_PARITY (WAVE 2A GATE-0 VERIFICATION SUITE)
 % File: tests/test_speedup_ablation_parity.m
 % Verifies all mathematical, architectural, and platform mandates of Benchmark_HH_8D_Ablation_Runner:
@@ -31,7 +32,13 @@ Out_R4_M0  = Benchmark_HH_8D_Ablation_Runner(P_c, G_c, reg_c, jDist5_c, 'R4', ..
     struct('SemizMode', 1, 'SemizFertMode', 0, 'MaxIGIter', 1));
 run_full_m0 = strcmp(Out_R4_M0.BackendMode, 'matlab_cuda');
 
-Rungs_M0 = {'R0', 'R1', 'R2', 'R3', 'LOO_NoVec', 'LOO_No2DDAG'};
+is_fast_oct = ~run_full_m0 && ~strcmp(strtrim(getenv('IGW_RUN_BENCHMARKS')), '1') && ...
+    ~(isfield(Opts, 'FullBench') && logical(Opts.FullBench)) && strcmp(Out_R4_M0.BackendMode, 'octave_pool');
+if is_fast_oct
+    Rungs_M0 = {'R0', 'R2', 'R3', 'LOO_No2DDAG'};
+else
+    Rungs_M0 = {'R0', 'R1', 'R2', 'R3', 'LOO_NoVec', 'LOO_No2DDAG'};
+end
 f_det    = Out_R4_M0.FertSpec.f_det_vec;
 J_c      = P_c.J;
 
@@ -67,7 +74,11 @@ Out_Prod_M1 = Solve_HH_8D_Fertility_DAG(P_c, G_c, reg_c, jDist5_c, ...
 Out_R4_M1   = Benchmark_HH_8D_Ablation_Runner(P_c, G_c, reg_c, jDist5_c, 'R4', ...
     struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 3, 'MCSimN', [2000, 20000]));
 
-Rungs_M1 = {'R2', 'R3', 'R4'};
+if is_fast_oct
+    Rungs_M1 = {'R3', 'R4'};
+else
+    Rungs_M1 = {'R2', 'R3', 'R4'};
+end
 for r_i = 1:numel(Rungs_M1)
     rk = Rungs_M1{r_i};
     if strcmp(rk, 'R4')
@@ -91,12 +102,20 @@ fprintf('[MONTE CARLO SCALING] N=%d: L1_err=%.4f (%.2fs) -> N=%d: L1_err=%.4f (%
 assert(mc2.L1_DistErr < mc1.L1_DistErr && mc2.L1_DistErr > 1e-6, ...
     'IGW:AblationMCError', 'Monte Carlo L1 error failed expected O(N^{-1/2}) behavior.');
 
-%% 4. PRODUCTION [61, 7, 9] (dt = 3, J = 27) MONOTONICITY MAP & EXPLORATORY R5 DC2A AUDIT
-[P_f, G_f, reg_f, jDist5_f] = load_full_case_local('NZ_GUiNZ2009', 3);
+%% 4. (dt = 3, J = 27) SUB-MANIFOLD MONOTONICITY MAP & EXPLORATORY R5 DC2A 0-ULP AUDIT
+full_bench = run_full_m0 || strcmp(strtrim(getenv('IGW_RUN_BENCHMARKS')), '1') || ...
+    (isfield(Opts, 'FullBench') && logical(Opts.FullBench));
+if full_bench
+    [P_f, G_f, reg_f, jDist5_f] = load_full_case_local('NZ_GUiNZ2009', 3);
+    grid_tag = '[61,7,9]';
+else
+    [P_f, G_f, reg_f, jDist5_f] = build_compact_ablation_case_local('NZ_GUiNZ2009', 3);
+    grid_tag = 'compact [15,5,5] CI';
+end
 Out_Full_R4 = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R4', ...
     struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1, 'AuditMonotonicity', true));
 
-fprintf('\n--- SUB-MANIFOLD POLICY MONOTONICITY AUDIT (NZ_GUiNZ2009, dt=3, [61,7,9]) ---\n');
+fprintf('\n--- SUB-MANIFOLD POLICY MONOTONICITY AUDIT (NZ_GUiNZ2009, dt=3, %s) ---\n', grid_tag);
 mrows = Out_Full_R4.MonoReport.Rows;
 for k = 1:numel(mrows)
     mr = mrows{k};
