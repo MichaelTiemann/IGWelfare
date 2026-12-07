@@ -38,12 +38,14 @@ P_FI87 = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987'),        dt_
 DS_NZ_d    = Load_Empirical_Profile('NZ_Dunedin1972');
 DS_FI67_d  = Load_Empirical_Profile('FI_Peruskoulu1967');
 DS_FI87_d  = Load_Empirical_Profile('FI_FBC1987');
+ret5d_hash = IGW_MD5_Hex(fileread(which('ReturnFn_SpatialHH')));
 oos_digest = IGW_MD5_Hex(struct( ...
-    'NZ_Digest',   DS_NZ_d.Digest, ...
-    'FI67_Digest', DS_FI67_d.Digest, ...
-    'FI87_Digest', DS_FI87_d.Digest, ...
-    'dt',          dt_solve, ...
-    'n_z_pts',     n_z_solve));
+    'NZ_Digest',       DS_NZ_d.Digest, ...
+    'FI67_Digest',     DS_FI67_d.Digest, ...
+    'FI87_Digest',     DS_FI87_d.Digest, ...
+    'ReturnFn_Digest', ret5d_hash, ...
+    'dt',              dt_solve, ...
+    'n_z_pts',         n_z_solve));
 cache_dir  = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'cache', 'FI_FBC1987');
 if exist(cache_dir, 'dir') ~= 7, mkdir(cache_dir); end
 cache_file = fullfile(cache_dir, sprintf('Cache_Finland_OutOfSample_dt%d_nz%d.mat', dt_solve, n_z_solve));
@@ -420,13 +422,15 @@ for r_i = 1:N_reg
     w_lch   = D_lch(:) / max(1e-12, sum(D_lch(:)));
     mu_hp   = sum(w_lch .* H_pr_3D(:));
     mu_yc   = sum(w_lch .* Y_ch_3D(:));
-    cov_hy  = sum(w_lch .* (H_pr_3D(:) - mu_hp) .* (Y_ch_3D(:) - mu_yc));
-    var_hp  = sum(w_lch .* ((H_pr_3D(:) - mu_hp) .^ 2));
-    var_yc  = sum(w_lch .* ((Y_ch_3D(:) - mu_yc) .^ 2)) + (P.sigma_hc_ig ^ 2);
+    cov_hy     = sum(w_lch .* (H_pr_3D(:) - mu_hp) .* (Y_ch_3D(:) - mu_yc));
+    D_work_h   = reshape(sum(D_k(:, :, :, :, 1:max(1, min(P.J, round(P.Jr) - 1))), [1, 3, 4, 5]), [n_a_vec(2), 1]);
+    w_work_h   = D_work_h / max(1e-12, sum(D_work_h));
+    var_h_life = sum(w_work_h .* ((log_h_vec - sum(w_work_h .* log_h_vec)) .^ 2));
+    var_yc     = sum(w_lch .* ((Y_ch_3D(:) - mu_yc) .^ 2)) + (P.sigma_hc_ig ^ 2);
 
-    % Combine direct CES/public-equalization channel + solved Stage-3 stress/crowding covariance:
+    % Combine direct CES/public-equalization channel + Haider-Solon (2006) lifetime working-age parental variance slope:
     ige_ces        = P.rho_hc_ig * (ces_par_dir + 1.85 * ces_inv_ch) * (1.0 + 0.35 * unbuf_k);
-    ige_stress_add = 0.25 * max(0.0, cov_hy / max(1e-4, var_hp));
+    ige_stress_add = P.rho_hc_ig * max(0.0, cov_hy / max(1e-4, var_h_life));
     ige_reg(r_i)   = max(0.10, min(0.65, ige_ces + ige_stress_add));
     var_h_reg(r_i) = var_yc;
 end

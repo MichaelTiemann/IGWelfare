@@ -253,9 +253,9 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 
 | Cohort Profile & Primate Metro | Parous Share ($`1 - \Omega_{\text{childless}}`$) | Childless at 44+ ($`\Omega_{\text{childless}}`$) | Unplanned Birth Share ($`\Omega_{\text{unplan}}`$) | Stratified Unplanned (`h1-h2` Renter vs. `h5-h7` Owner) | Mean Age at 1st Birth (Plan / Unplan) | `K_whanau` (`Age 26` to `Age 38`, Active Mean) | Gen-2 Launch $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_Dunedin1972` (`Auckland`)** | `80.8%` | `19.2%` | `36.3%` | `100.0%` vs. `20.4%` | `29.11 yr` (`29.8` / `27.9`) | `0.289` to `0.217` (`-25.1%`, mean `0.200`) | `0.8285` (`72.9%`) |
-| **`NZ_GUiNZ2009` (`Auckland`)** | `79.6%` | `20.4%` | `38.7%` | `100.0%` vs. `21.9%` | `29.29 yr` (`30.1` / `28.0`) | `0.258` to `0.193` (`-25.1%`, mean `0.177`) | `0.8261` (`73.6%`) |
-| **`FI_FBC1987` (`Helsinki`)** | `79.7%` | `20.3%` | `18.1%` | `99.4%` vs. `8.7%` | `28.97 yr` (`29.2` / `28.0`) | `0.308` to `0.236` (`-23.5%`, mean `0.218`) | `0.8800` (`53.7%`) |
+| **`NZ_Dunedin1972` (`Auckland`)** | `80.6%` | `19.4%` | `36.4%` | `100.0%` vs. `20.5%` | `29.11 yr` (`29.8` / `27.9`) | `0.289` to `0.217` (`-25.1%`, mean `0.199`) | `0.8284` (`72.9%`) |
+| **`NZ_GUiNZ2009` (`Auckland`)** | `79.5%` | `20.5%` | `38.9%` | `100.0%` vs. `22.1%` | `29.29 yr` (`30.1` / `28.0`) | `0.258` to `0.193` (`-25.1%`, mean `0.177`) | `0.8260` (`73.7%`) |
+| **`FI_FBC1987` (`Helsinki`)** | `79.0%` | `21.0%` | `18.6%` | `100.0%` vs. `8.9%` | `28.99 yr` (`29.2` / `28.1`) | `0.308` to `0.236` (`-23.5%`, mean `0.218`) | `0.8796` (`53.9%`) |
 
 * Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `79%–84%` ($`\Omega_{\text{childless}} \in \lbrack 16\%, 21\% \rbrack`$), `GUiNZ` Unplanned Share `36%–42%` (Nordic universal reproductive/Neuvola baseline `< 22%`), Mean Age at First Birth `28.5–30.5 yr`.
 
@@ -266,34 +266,34 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 In the fixed-calendar 7D `[Tenure, Health]` benchmark ([Document 2C](Document%202C.md), Table 9.2), Partial-GE Wedge-2 interaction (`W2c_Joint_LVT_E` minus the sum of `W2a_LVT_Only` and `W2b_GrantE_Only`) relaxed slightly below zero (`-0.007 pp` in Auckland and `-0.240 pp` in Helsinki at `dt = 3`) because parenting windows were locked exogenously regardless of whether households cleared the Kiyotaki LVR threshold $`0.15 Q_k`$.
 
 Promoting fertility phase $`f \in \lbrace 0, 1, 2, 3 \rbrace`$ to an explicit endogenous DAG state restores **strictly positive Wedge-2 supermodularity** across all three cohort profiles in both Partial-GE (`MaxIG = 1`) and two-generation Dynasty-Closed equilibrium (`MaxIG = 5`, `pipelines/Audit_8D_Counterfactual_Synergy.m`):
-1. **LVR-Clearance x Fertility Tempo (`W2c - (W2a + W2b) > 0`):** Cooling `Q_reg` via `LVT` lowers the LVR entry hurdle while age-20 `YouthGrant` (`Params.YouthGrant_sched(2)`) capitalizes liquid equity *prior* to early-20s precarity exposure, generating `+0.014 pp` to `+0.016 pp` Partial-GE synergy and **`+0.040 pp` (`NZ_Dunedin1972`), `+0.039 pp` (`NZ_GUiNZ2009`), and `+0.021 pp` (`FI_FBC1987`)** Dynasty CEV supermodularity.
-2. **Two-Generation Compression of Mistimed Births (`Joint_W2_Cohesion`):** Pairing `W2c` with adolescent agency, reproductive access, and civic cohesion (`u_C72 = u_C29 = u_S03 = u_QH = 1.0`) compresses Auckland unplanned births $`\Omega_{\text{unplan}}`$ from `36.3%` to `17.3%` (`-19.0 pp`) in `NZ_Dunedin1972` and from `38.7%` to `18.6%` (`-20.1 pp`) in `NZ_GUiNZ2009`—converging New Zealand onto the Nordic baseline (`18.1%`) while raising Generation-2 mean launch skill $`\bar{\theta}_c^{\prime}`$ by `+0.0231` to `+0.0235` and cutting the low-skill launch tail (`<= 0.80`) by `-8.9 pp`.
+1. **LVR-Clearance x Fertility Tempo (`W2c - (W2a + W2b) > 0`):** Cooling `Q_reg` via `LVT` lowers the LVR entry hurdle while age-20 `YouthGrant` (`Params.YouthGrant_sched(2)`) capitalizes liquid equity *prior* to early-20s precarity exposure, generating `+0.013 pp` to `+0.016 pp` Partial-GE synergy and **`+0.042 pp` (`NZ_Dunedin1972`), `+0.037 pp` (`NZ_GUiNZ2009`), and `+0.018 pp` (`FI_FBC1987`)** Dynasty CEV supermodularity.
+2. **Two-Generation Compression of Mistimed Births (`Joint_W2_Cohesion`):** Pairing `W2c` with adolescent agency, reproductive access, and civic cohesion (`u_C72 = u_C29 = u_S03 = u_QH = 1.0`) compresses Auckland unplanned births $`\Omega_{\text{unplan}}`$ from `36.4%` to `17.4%` (`-19.1 pp`) in `NZ_Dunedin1972` and from `38.9%` to `18.7%` (`-20.2 pp`) in `NZ_GUiNZ2009`—converging New Zealand onto the Nordic baseline (`18.6%`) while raising Generation-2 mean launch skill $`\bar{\theta}_c^{\prime}`$ by `+0.0232` to `+0.0235` and cutting the low-skill launch tail (`<= 0.80`) by `-8.9 pp` to `-9.0 pp`.
 
 #### Table 2D.3: Wave F3 Wedge-2 (`LVT x Grant E`) & Social Cohesion (`C72 + C29 + S03`) Supermodularity Audit (`dt = 3`, `J = 27`)
 
 | Cohort Profile & Regime | PE Newborn CEV | Dynasty CEV (`MaxIG=5`) | Young Renter CEV (`h1-h2`) | Unplanned Share $`\Omega_{\text{unplan}}`$ ($`\Delta`$ pp) | Childless $`\Omega_{\text{childless}}`$ | Mean Age 1st Birth | Gen-2 $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_Dunedin1972` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `36.3%` (`+0.0 pp`) | `19.2%` | `29.11 yr` | `0.8285` (`72.9%`) |
-| **`NZ_Dunedin1972` — `W2a_LVT_Only`** | `+1.50%` | `+1.47%` | `+1.44%` | `34.8%` (`-1.5 pp`) | `19.6%` | `29.18 yr` | `0.8297` (`72.5%`) |
-| **`NZ_Dunedin1972` — `W2b_GrantE_Only`** | `+1.13%` | `+0.94%` | `+0.41%` | `35.5%` (`-0.8 pp`) | `19.0%` | `29.10 yr` | `0.8288` (`72.8%`) |
-| **`NZ_Dunedin1972` — `W2c_Joint_LVT_E`** | `+2.65%` | `+2.45%` | `+1.86%` | `33.9%` (`-2.3 pp`) | `19.4%` | `29.17 yr` | `0.8301` (`72.4%`) |
-| **`NZ_Dunedin1972` — `SC_Cohesion_Only`** | `+0.89%` | `+0.17%` | `+0.52%` | `18.9%` (`-17.4 pp`) | `26.7%` | `29.57 yr` | `0.8505` (`64.4%`) |
-| **`NZ_Dunedin1972` — `Joint_W2_Cohesion`** | `+3.50%` | `+2.75%` | `+2.35%` | `17.3%` (`-19.0 pp`) | `25.3%` | `29.52 yr` | `0.8516` (`64.0%`) |
-| *`NZ_Dunedin1972` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.014 pp`* | *`+0.040 pp`* | *`+0.009 pp`* | — | — | — | *`+0.0000` (`-0.01 pp` tail)* |
-| **`NZ_GUiNZ2009` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `38.7%` (`+0.0 pp`) | `20.4%` | `29.29 yr` | `0.8261` (`73.6%`) |
-| **`NZ_GUiNZ2009` — `W2a_LVT_Only`** | `+1.59%` | `+1.44%` | `+1.53%` | `37.0%` (`-1.7 pp`) | `20.9%` | `29.38 yr` | `0.8275` (`73.1%`) |
-| **`NZ_GUiNZ2009` — `W2b_GrantE_Only`** | `+1.15%` | `+0.93%` | `+0.41%` | `37.8%` (`-0.9 pp`) | `20.2%` | `29.29 yr` | `0.8265` (`73.5%`) |
-| **`NZ_GUiNZ2009` — `W2c_Joint_LVT_E`** | `+2.76%` | `+2.41%` | `+1.94%` | `36.2%` (`-2.5 pp`) | `20.6%` | `29.37 yr` | `0.8279` (`73.0%`) |
-| **`NZ_GUiNZ2009` — `SC_Cohesion_Only`** | `+0.92%` | `+0.16%` | `+0.54%` | `20.1%` (`-18.6 pp`) | `28.0%` | `29.71 yr` | `0.8483` (`65.1%`) |
-| **`NZ_GUiNZ2009` — `Joint_W2_Cohesion`** | `+3.64%` | `+2.68%` | `+2.45%` | `18.6%` (`-20.1 pp`) | `27.0%` | `29.66 yr` | `0.8496` (`64.7%`) |
-| *`NZ_GUiNZ2009` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.016 pp`* | *`+0.039 pp`* | *`+0.000 pp`* | — | — | — | *`-0.0001` (`+0.02 pp` tail)* |
-| **`FI_FBC1987` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `18.1%` (`+0.0 pp`) | `20.3%` | `28.97 yr` | `0.8800` (`53.7%`) |
-| **`FI_FBC1987` — `W2a_LVT_Only`** | `+1.30%` | `+1.26%` | `+1.22%` | `16.6%` (`-1.4 pp`) | `20.0%` | `28.92 yr` | `0.8834` (`52.1%`) |
-| **`FI_FBC1987` — `W2b_GrantE_Only`** | `+1.16%` | `+1.02%` | `+0.44%` | `17.2%` (`-0.9 pp`) | `19.6%` | `28.95 yr` | `0.8802` (`53.6%`) |
-| **`FI_FBC1987` — `W2c_Joint_LVT_E`** | `+2.47%` | `+2.30%` | `+1.67%` | `15.8%` (`-2.3 pp`) | `19.3%` | `28.90 yr` | `0.8835` (`52.0%`) |
-| **`FI_FBC1987` — `SC_Cohesion_Only`** | `+0.64%` | `+0.36%` | `+0.35%` | `8.7%` (`-9.4 pp`) | `22.7%` | `29.04 yr` | `0.9018` (`44.8%`) |
-| **`FI_FBC1987` — `Joint_W2_Cohesion`** | `+3.07%` | `+2.84%` | `+2.01%` | `7.5%` (`-10.6 pp`) | `20.3%` | `28.94 yr` | `0.9054` (`43.2%`) |
-| *`FI_FBC1987` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.013 pp`* | *`+0.021 pp`* | *`+0.007 pp`* | — | — | — | *`-0.0000` (`+0.01 pp` tail)* |
+| **`NZ_Dunedin1972` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `36.4%` (`+0.0 pp`) | `19.4%` | `29.11 yr` | `0.8284` (`72.9%`) |
+| **`NZ_Dunedin1972` — `W2a_LVT_Only`** | `+1.50%` | `+1.47%` | `+1.44%` | `34.9%` (`-1.5 pp`) | `19.8%` | `29.19 yr` | `0.8296` (`72.5%`) |
+| **`NZ_Dunedin1972` — `W2b_GrantE_Only`** | `+1.13%` | `+0.99%` | `+0.41%` | `35.6%` (`-0.8 pp`) | `19.1%` | `29.11 yr` | `0.8287` (`72.8%`) |
+| **`NZ_Dunedin1972` — `W2c_Joint_LVT_E`** | `+2.65%` | `+2.50%` | `+1.86%` | `34.1%` (`-2.4 pp`) | `19.5%` | `29.18 yr` | `0.8300` (`72.4%`) |
+| **`NZ_Dunedin1972` — `SC_Cohesion_Only`** | `+0.95%` | `+0.22%` | `+0.53%` | `19.0%` (`-17.5 pp`) | `26.9%` | `29.57 yr` | `0.8504` (`64.4%`) |
+| **`NZ_Dunedin1972` — `Joint_W2_Cohesion`** | `+3.57%` | `+2.84%` | `+2.37%` | `17.4%` (`-19.1 pp`) | `25.5%` | `29.52 yr` | `0.8516` (`64.0%`) |
+| *`NZ_Dunedin1972` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.014 pp`* | *`+0.042 pp`* | *`+0.009 pp`* | — | — | — | *`+0.0000` (`-0.01 pp` tail)* |
+| **`NZ_GUiNZ2009` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `38.9%` (`+0.0 pp`) | `20.5%` | `29.29 yr` | `0.8260` (`73.7%`) |
+| **`NZ_GUiNZ2009` — `W2a_LVT_Only`** | `+1.59%` | `+1.45%` | `+1.53%` | `37.2%` (`-1.7 pp`) | `21.0%` | `29.39 yr` | `0.8274` (`73.2%`) |
+| **`NZ_GUiNZ2009` — `W2b_GrantE_Only`** | `+1.15%` | `+0.98%` | `+0.42%` | `38.0%` (`-0.9 pp`) | `20.3%` | `29.29 yr` | `0.8264` (`73.5%`) |
+| **`NZ_GUiNZ2009` — `W2c_Joint_LVT_E`** | `+2.76%` | `+2.47%` | `+1.95%` | `36.3%` (`-2.6 pp`) | `20.7%` | `29.38 yr` | `0.8278` (`73.1%`) |
+| **`NZ_GUiNZ2009` — `SC_Cohesion_Only`** | `+0.98%` | `+0.21%` | `+0.55%` | `20.2%` (`-18.7 pp`) | `28.1%` | `29.72 yr` | `0.8482` (`65.1%`) |
+| **`NZ_GUiNZ2009` — `Joint_W2_Cohesion`** | `+3.70%` | `+2.77%` | `+2.47%` | `18.7%` (`-20.2 pp`) | `27.2%` | `29.66 yr` | `0.8495` (`64.7%`) |
+| *`NZ_GUiNZ2009` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.016 pp`* | *`+0.037 pp`* | *`-0.000 pp`* | — | — | — | *`-0.0001` (`+0.02 pp` tail)* |
+| **`FI_FBC1987` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `18.6%` (`+0.0 pp`) | `21.0%` | `28.99 yr` | `0.8796` (`53.9%`) |
+| **`FI_FBC1987` — `W2a_LVT_Only`** | `+1.31%` | `+1.30%` | `+1.23%` | `17.1%` (`-1.5 pp`) | `20.7%` | `28.94 yr` | `0.8831` (`52.2%`) |
+| **`FI_FBC1987` — `W2b_GrantE_Only`** | `+1.16%` | `+1.21%` | `+0.45%` | `17.6%` (`-1.1 pp`) | `20.2%` | `28.96 yr` | `0.8799` (`53.8%`) |
+| **`FI_FBC1987` — `W2c_Joint_LVT_E`** | `+2.49%` | `+2.53%` | `+1.69%` | `16.2%` (`-2.4 pp`) | `19.9%` | `28.92 yr` | `0.8833` (`52.1%`) |
+| **`FI_FBC1987` — `SC_Cohesion_Only`** | `+0.83%` | `+0.54%` | `+0.38%` | `8.8%` (`-9.8 pp`) | `23.4%` | `29.05 yr` | `0.9016` (`44.9%`) |
+| **`FI_FBC1987` — `Joint_W2_Cohesion`** | `+3.27%` | `+3.22%` | `+2.05%` | `7.6%` (`-11.0 pp`) | `20.9%` | `28.95 yr` | `0.9052` (`43.3%`) |
+| *`FI_FBC1987` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.013 pp`* | *`+0.018 pp`* | *`+0.009 pp`* | — | — | — | *`-0.0001` (`+0.02 pp` tail)* |
 
 ---
 
@@ -304,34 +304,34 @@ To test whether launching young adults into housing and career readiness outperf
 Under the real 2025 NZD numeraire ($`1.0 = \text{NZD } 95,000`$), a `NZD 5,000/yr` transfer across the 3-year infancy window corresponds to $`\Delta T_{\text{KKG}} = (5000 / 95000) \times 0.50 = 0.026316`$ units/yr averaged over the 6-year `f = 1` Stage-1 state, gated in `ReturnFn_SpatialHH_SemiExo8D.m` by `double(l > 0)`. Both instruments are evaluated across three exact iso-budget tiers (financed in every experiment by the endogenous budget-clearing $`\Delta \tau_l`$):
 
 1. **Tier A — `NZD 400M/yr` Wellbeing Silo Horse-Race (`0.00141–0.00143` Numeraire/Capita):**
-   * `1_Silo_KKG_400M` delivers only **`+0.35%`** Dynasty CEV (`+0.07%` `h1-h2` Young Renter CEV) in `NZ_GUiNZ2009` (`+0.42%` / `+0.07%` in `NZ_Dunedin1972`) and slightly *erodes* Generation-2 launch skill (`-0.0001` to `-0.0004`). Because intended births and paid work concentrate after tenure transition, **`90.6%` to `91.3%` of Kiwi Kids Grant dollars flow as intramarginal windfalls to existing `ten = 2` homeowners**, while non-employed (`l = 0`) distressed Stage-1 mothers are excluded by the work test.
-   * Redirecting the **exact same `0.00141` numeraire/capita** into an age-20 `YouthGrant` (`2_Silo_YouthGrant_400M`) generates **`+3.95%` (`GUiNZ`) to `+3.97%` (`Dunedin1972`) Dynasty CEV** (`11.3x` and `9.5x` higher welfare per fiscal dollar) and **`+1.40%` to `+1.43%` Young Renter CEV** (`20x` higher), with nearly `70%` of recipients still in the `ten = 1` renter state prior to the Kiyotaki LVR gate.
+   * `1_Silo_KKG_400M` delivers only **`+0.37%`** Dynasty CEV (`+0.07%` `h1-h2` Young Renter CEV) in `NZ_GUiNZ2009` (`+0.44%` / `+0.07%` in `NZ_Dunedin1972`) and slightly *erodes* Generation-2 launch skill (`-0.0001` to `-0.0003`). Because intended births and paid work concentrate after tenure transition, **`90.5%` to `91.3%` of Kiwi Kids Grant dollars flow as intramarginal windfalls to existing `ten = 2` homeowners**, while non-employed (`l = 0`) distressed Stage-1 mothers are excluded by the work test.
+   * Redirecting the **exact same `0.00141` numeraire/capita** into an age-20 `YouthGrant` (`2_Silo_YouthGrant_400M`) generates **`+4.10%` (`GUiNZ`) to `+4.11%` (`Dunedin1972`) Dynasty CEV** (`11.1x` and `9.3x` higher welfare per fiscal dollar) and **`+1.42%` to `+1.44%` Young Renter CEV** (`20x` higher), with nearly `70%` of recipients still in the `ten = 1` renter state prior to the Kiyotaki LVR gate.
 2. **Tier B — Canonical `SS1` Scale (`0.00056` Numeraire/Capita) & Wedge-2 Swap (`LVT` Cooling x Instrument):**
-   * At the canonical `YouthGrant_sched(2)` budget (`0.00056`/cap), `3_Silo_YouthGrant_SS1` outperforms `4_Silo_KKG_IsoSS1` by **`+0.86%` vs. `+0.11%`** in `NZ_GUiNZ2009` (`+0.88%` vs. `+0.17%` in `NZ_Dunedin1972`) and **`+0.36%` vs. `+0.03%`** for `h1-h2` Young Renters (`12x`).
-   * Swapping `YouthGrant` out for the iso-budget Baby Bonus inside Wedge-2 (`6_W2_LVT_plus_KKG` vs. `5_W2_LVT_plus_GrantE`) drops `NZ_GUiNZ2009` Dynasty CEV from `+2.34%` to `+1.56%` and collapses Wedge-2 supermodularity six-fold from **`+0.036 pp` to `+0.006 pp`**, because post-birth cash arrives *after* conception and cannot help young renters clear pre-birth LVR deposits.
+   * At the canonical `YouthGrant_sched(2)` budget (`0.00056`/cap), `3_Silo_YouthGrant_SS1` outperforms `4_Silo_KKG_IsoSS1` by **`+0.91%` vs. `+0.12%`** in `NZ_GUiNZ2009` (`+0.93%` vs. `+0.18%` in `NZ_Dunedin1972`) and **`+0.37%` vs. `+0.03%`** for `h1-h2` Young Renters (`12x`).
+   * Swapping `YouthGrant` out for the iso-budget Baby Bonus inside Wedge-2 (`6_W2_LVT_plus_KKG` vs. `5_W2_LVT_plus_GrantE`) drops `NZ_GUiNZ2009` Dynasty CEV from `+2.39%` to `+1.58%` and collapses Wedge-2 supermodularity eight-fold from **`+0.037 pp` to `+0.005 pp`**, because post-birth cash arrives *after* conception and cannot help young renters clear pre-birth LVR deposits.
 3. **Tier C — Full `SS1` (`Te Kahui Waka`) Systemic Complementarity Swap (`0.00055` Numeraire/Capita):**
-   * Adding `YouthGrant` (`8_SS1_with_YouthGrant`) to the grant-free `SS1` backbone (`7_SS1_NoGrant_Backbone`, `+8.61%` in `GUiNZ` / `+8.67%` in `Dunedin1972`) lifts Dynasty CEV to **`+10.41%` (`+1.80 pp` marginal gain)** and **`+10.48%` (`+1.81 pp` marginal gain)**—generating **`+0.939 pp` (`GUiNZ`) and `+0.925 pp` (`Dunedin1972`) of pure cross-stack complementarity** above its isolated silo return (`+0.86%` / `+0.88%`).
-   * Replacing `YouthGrant` inside `SS1` with an identical-budget Baby Bonus (`9_SS1_swap_KKG`, where `94.0%–94.2%` of recipients are already homeowners) lifts `SS1` from `+8.61%` to just **`+8.74%`** (`+0.021 pp` synergy in `GUiNZ`; `-0.054 pp` anti-synergy in `Dunedin1972`), forfeiting **`+1.67 pp` to `+1.69 pp` of permanent Dynasty CEV** and `+0.69 pp` to `+0.70 pp` of Young Renter CEV.
+   * Adding `YouthGrant` (`8_SS1_with_YouthGrant`) to the grant-free `SS1` backbone (`7_SS1_NoGrant_Backbone`, `+8.82%` in `GUiNZ` / `+8.87%` in `Dunedin1972`) lifts Dynasty CEV to **`+10.64%` (`+1.83 pp` marginal gain)** and **`+10.70%` (`+1.83 pp` marginal gain)**—generating **`+0.922 pp` (`GUiNZ`) and `+0.908 pp` (`Dunedin1972`) of pure cross-stack complementarity** above its isolated silo return (`+0.91%` / `+0.93%`).
+   * Replacing `YouthGrant` inside `SS1` with an identical-budget Baby Bonus (`9_SS1_swap_KKG`, where `94.0%–94.2%` of recipients are already homeowners) lifts `SS1` from `+8.82%` to just **`+8.95%`** (`+0.017 pp` synergy in `GUiNZ`; `-0.063 pp` anti-synergy in `Dunedin1972`), forfeiting **`+1.69 pp` to `+1.72 pp` of permanent Dynasty CEV** and `+0.69 pp` of Young Renter CEV.
 
 #### Table 2D.4: Iso-Budget Swap & Complementarity Horse-Race — Age-20 `YouthGrant` Launch vs. Work-Tested Ex-Post Baby Bonus ("Kiwi Kids Grant", `dt = 3`)
 
 | Profile & Iso-Budget Experiment | Annual Grant Cost (Numeraire/cap) | Overall Dynasty CEV | `h1-h2` Young Renter CEV | Non-Employed (`l = 0`) Stage-1 Mother CEV | Homeowner (`ten = 2`) Recipient Share | $`\Delta \Omega_{\text{unplan}}`$ ($`\Delta \Omega_{\text{childless}}`$) | Gen-2 $`\Delta \bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) | Wedge / `SS1` Synergy (`pp`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_GUiNZ2009` — `1_Silo_KKG_400M`** | `0.00141` | `+0.35%` | `+0.07%` | `+0.06%` | `90.6%` | `-4.3 pp` (`-3.2 pp`) | `-0.0001` (`73.6%`) | — |
-| **`NZ_GUiNZ2009` — `2_Silo_YouthGrant_400M`** | `0.00141` | `+3.95%` | `+1.40%` | `-0.06%` | `30.2%` | `-3.7 pp` (`-1.7 pp`) | `+0.0012` (`73.3%`) | — |
-| **`NZ_GUiNZ2009` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.86%` | `+0.36%` | `-0.02%` | `28.9%` | `-0.9 pp` (`-0.1 pp`) | `+0.0003` (`73.5%`) | — |
-| **`NZ_GUiNZ2009` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.11%` | `+0.03%` | `+0.01%` | `90.3%` | `-1.5 pp` (`-1.1 pp`) | `-0.0000` (`73.6%`) | — |
-| **`NZ_GUiNZ2009` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.34%` | `+1.89%` | `+1.68%` | `29.6%` | `-2.5 pp` (`+0.2 pp`) | `+0.0017` (`73.1%`) | `+0.036 pp` |
-| **`NZ_GUiNZ2009` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.56%` | `+1.56%` | `+1.73%` | `91.9%` | `-3.4 pp` (`-0.6 pp`) | `+0.0013` (`73.2%`) | `+0.006 pp` |
-| **`NZ_GUiNZ2009` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.61%` | `+6.46%` | `+4.40%` | `0.0%` | `-26.1 pp` (`-4.3 pp`) | `+0.0425` (`57.4%`) | — |
-| **`NZ_GUiNZ2009` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.41%` | `+7.17%` | `+4.37%` | `30.7%` | `-26.7 pp` (`-5.0 pp`) | `+0.0428` (`57.3%`) | `+0.939 pp` |
-| **`NZ_GUiNZ2009` — `9_SS1_swap_KKG`** | `0.00055` | `+8.74%` | `+6.47%` | `+4.41%` | `94.2%` | `-26.8 pp` (`-5.7 pp`) | `+0.0422` (`57.5%`) | `+0.021 pp` |
-| **`NZ_Dunedin1972` — `1_Silo_KKG_400M`** | `0.00143` | `+0.42%` | `+0.07%` | `+0.07%` | `91.3%` | `-4.7 pp` (`-3.8 pp`) | `-0.0004` (`73.0%`) | — |
-| **`NZ_Dunedin1972` — `2_Silo_YouthGrant_400M`** | `0.00143` | `+3.97%` | `+1.43%` | `-0.06%` | `30.9%` | `-3.5 pp` (`-1.9 pp`) | `+0.0011` (`72.6%`) | — |
-| **`NZ_Dunedin1972` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.88%` | `+0.35%` | `-0.02%` | `29.7%` | `-0.8 pp` (`-0.3 pp`) | `+0.0003` (`72.8%`) | — |
-| **`NZ_Dunedin1972` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.17%` | `+0.03%` | `+0.02%` | `91.0%` | `-1.7 pp` (`-1.4 pp`) | `-0.0001` (`72.9%`) | — |
-| **`NZ_Dunedin1972` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.39%` | `+1.81%` | `+1.61%` | `30.3%` | `-2.3 pp` (`+0.1 pp`) | `+0.0015` (`72.4%`) | `+0.043 pp` |
-| **`NZ_Dunedin1972` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.67%` | `+1.47%` | `+1.65%` | `92.2%` | `-3.7 pp` (`-1.5 pp`) | `+0.0011` (`72.5%`) | `+0.039 pp` |
-| **`NZ_Dunedin1972` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.67%` | `+6.33%` | `+4.35%` | `0.0%` | `-25.0 pp` (`-5.2 pp`) | `+0.0443` (`55.8%`) | — |
-| **`NZ_Dunedin1972` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.48%` | `+7.03%` | `+4.33%` | `31.4%` | `-25.6 pp` (`-6.0 pp`) | `+0.0445` (`55.7%`) | `+0.925 pp` |
-| **`NZ_Dunedin1972` — `9_SS1_swap_KKG`** | `0.00055` | `+8.79%` | `+6.34%` | `+4.36%` | `94.0%` | `-25.5 pp` (`-6.2 pp`) | `+0.0440` (`55.9%`) | `-0.054 pp` |
+| **`NZ_GUiNZ2009` — `1_Silo_KKG_400M`** | `0.00141` | `+0.37%` | `+0.07%` | `+0.06%` | `90.5%` | `-4.3 pp` (`-3.3 pp`) | `-0.0001` (`73.6%`) | — |
+| **`NZ_GUiNZ2009` — `2_Silo_YouthGrant_400M`** | `0.00141` | `+4.10%` | `+1.42%` | `-0.06%` | `30.2%` | `-3.9 pp` (`-1.8 pp`) | `+0.0013` (`73.3%`) | — |
+| **`NZ_GUiNZ2009` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.91%` | `+0.37%` | `-0.03%` | `28.9%` | `-0.9 pp` (`-0.1 pp`) | `+0.0004` (`73.5%`) | — |
+| **`NZ_GUiNZ2009` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.12%` | `+0.03%` | `+0.02%` | `90.2%` | `-1.5 pp` (`-1.1 pp`) | `-0.0000` (`73.6%`) | — |
+| **`NZ_GUiNZ2009` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.39%` | `+1.90%` | `+1.65%` | `29.5%` | `-2.6 pp` (`+0.2 pp`) | `+0.0017` (`73.1%`) | `+0.037 pp` |
+| **`NZ_GUiNZ2009` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.58%` | `+1.56%` | `+1.69%` | `91.8%` | `-3.4 pp` (`-0.6 pp`) | `+0.0013` (`73.2%`) | `+0.005 pp` |
+| **`NZ_GUiNZ2009` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.82%` | `+6.50%` | `+4.50%` | `0.0%` | `-26.3 pp` (`-4.3 pp`) | `+0.0426` (`57.4%`) | — |
+| **`NZ_GUiNZ2009` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.64%` | `+7.20%` | `+4.47%` | `30.6%` | `-26.9 pp` (`-5.1 pp`) | `+0.0429` (`57.3%`) | `+0.922 pp` |
+| **`NZ_GUiNZ2009` — `9_SS1_swap_KKG`** | `0.00055` | `+8.95%` | `+6.51%` | `+4.51%` | `94.2%` | `-26.9 pp` (`-5.8 pp`) | `+0.0423` (`57.5%`) | `+0.017 pp` |
+| **`NZ_Dunedin1972` — `1_Silo_KKG_400M`** | `0.00143` | `+0.44%` | `+0.07%` | `+0.07%` | `91.3%` | `-4.8 pp` (`-3.8 pp`) | `-0.0003` (`73.0%`) | — |
+| **`NZ_Dunedin1972` — `2_Silo_YouthGrant_400M`** | `0.00143` | `+4.11%` | `+1.44%` | `-0.06%` | `30.9%` | `-3.6 pp` (`-1.9 pp`) | `+0.0011` (`72.6%`) | — |
+| **`NZ_Dunedin1972` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.93%` | `+0.36%` | `-0.03%` | `29.7%` | `-0.8 pp` (`-0.3 pp`) | `+0.0003` (`72.8%`) | — |
+| **`NZ_Dunedin1972` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.18%` | `+0.03%` | `+0.02%` | `91.0%` | `-1.7 pp` (`-1.4 pp`) | `-0.0000` (`72.9%`) | — |
+| **`NZ_Dunedin1972` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.44%` | `+1.81%` | `+1.57%` | `30.3%` | `-2.4 pp` (`+0.1 pp`) | `+0.0016` (`72.4%`) | `+0.047 pp` |
+| **`NZ_Dunedin1972` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.69%` | `+1.47%` | `+1.62%` | `92.2%` | `-3.8 pp` (`-1.5 pp`) | `+0.0011` (`72.5%`) | `+0.044 pp` |
+| **`NZ_Dunedin1972` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.87%` | `+6.36%` | `+4.44%` | `0.0%` | `-25.2 pp` (`-5.3 pp`) | `+0.0444` (`55.8%`) | — |
+| **`NZ_Dunedin1972` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.70%` | `+7.07%` | `+4.42%` | `31.4%` | `-25.8 pp` (`-6.0 pp`) | `+0.0446` (`55.8%`) | `+0.908 pp` |
+| **`NZ_Dunedin1972` — `9_SS1_swap_KKG`** | `0.00055` | `+8.98%` | `+6.38%` | `+4.46%` | `94.0%` | `-25.7 pp` (`-6.3 pp`) | `+0.0441` (`55.9%`) | `-0.063 pp` |
