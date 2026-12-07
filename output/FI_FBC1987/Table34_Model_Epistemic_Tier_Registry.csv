@@ -10,6 +10,6 @@ src/ledgers/Compute_Referee_Macro_StressTests.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"S
 src/ledgers/Compute_Cohort_Incidence_And_TaxBase_Ledger.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"61-pt asset balance-sheet revaluation pushforward, post-cap LVT ceiling & Dual-Track 0A/0B debt law",Whole_Compact,1e-12
 src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"3-tier Katz-Murphy CES regional skill-demand & Gumbel emigration fixed point + K_pub^eta_G frontier",Whole_Compact,1e-07
 src/ledgers/Solve_Dynamic_Surplus_Portfolio_GE.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"Dynamic Ramsey/Barro-Aschauer debt-sinking vs deferred-infra renewal arbitrage R_infra(s_t*) = R_debt(1-s_t*)",Whole_Compact,1e-12
-src/ledgers/Eval_Policy_Surrogate_Surface.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"Commutative 26-commitment two-channel analytical surrogate & 2^m Shapley explorer anchored to 5D GE",Whole_Compact,0.7486
+src/ledgers/Eval_Policy_Surrogate_Surface.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"Commutative 32-commitment two-channel analytical surrogate & 2^m Shapley explorer anchored to 5D GE",Whole_Compact,0.7486
 src/ledgers/Compute_Synergy_And_Mirror_Ledger.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"11/15-layer supermodular attribution & 13-wave mirror trajectory splines anchored at solved T1",Whole_Compact,2.0917
 plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"2D Debt x Tax macro surface & 2-term stop-go sawtooth trajectories pinned to solved SS0/SS1/SS2",Whole_Compact,583121002944891

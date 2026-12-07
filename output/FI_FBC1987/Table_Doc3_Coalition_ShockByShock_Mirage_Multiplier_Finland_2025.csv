@@ -1,20 +1,24 @@
 Commitment_Or_Group,Scale_4Yr_BNZD,PV25_Welfare_Delta_BNZD,Outcome_Per_Dollar
-C01: Buy-to-Let Leverage Skew,1.4,-14.59,-10.42
-C02: 2015 University & Tekes R&D Cut,0.9,-10.95,-12.17
-C03: State & Sote Admin Redundancies,1.1,-9.79,-8.9
-C04: Regional Rail & Port Deferral,0.7,-7.31,-10.44
-C05: Sote Regional Night-ER Closures,0.65,-9.96,-15.33
-C06: Kotihoidontuki <3y ECEC Lock-In,0.95,-28,-29.47
-C07: 2024 Adult Ed Allowance Repeal,0.75,-12.58,-16.78
-C08: Alcohol Deregulation & Pouch Boom,0.25,-4.61,-18.45
-C09: Unpaired Earned-Income Tax Trim,3.2,-3.12,-0.97
-C10: Specialist Visa Fast-Track,1.2,-0.5,-0.41
-C11: Accelerated Machinery Expensing,1.1,1.82,1.65
-C12: Municipal Educator Wage Squeeze,0.6,-8.8,-14.67
-C13: 2024 Asumistuki & Welfare Cuts,1.8,-20.43,-11.35
-C14: Post-Sote Municipal Utility Squeeze,0.8,-9.05,-11.32
-C15: 2024 Culture & Civic NGO Cuts,0.3,-11.31,-37.71
-C16: LULUCF Forest Sink Shortfall,0.85,-31.84,-37.46
-COMBINED: Retrenchment/Tenure 10 (GE),9.1,-165.06,-18.14
-COMBINED: Full 15 Domestic Bundle (GE),15.7,-202.54,-12.9
-COMBINED: Full 16 Commitments Vector (GE),16.55,-244.57,-14.78
+"C01: Buy-to-Let Leverage Skew",1.4,-14.73,-10.52
+"C02: State & Sote Admin Redundancies",1.1,-9.23,-8.39
+"C03: Kotihoidontuki <3y ECEC Cash Trap",0.55,-14.89,-27.07
+"C04: 2024 Adult Ed Allowance Repeal",0.75,-11.58,-15.44
+"C05: Alcohol Deregulation & Pouch Boom",0.25,-4.17,-16.69
+"C06: Unpaired Earned-Income Tax Trim",3.2,-2.34,-0.73
+"C07: Specialist Visa Fast-Track",1.2,0.31,0.26
+"C08: Accelerated Machinery Expensing",1.1,2.08,1.89
+"C09: Municipal Educator Wage Squeeze",0.6,-6.73,-11.21
+"C10: Post-Sote Municipal Utility Squeeze",0.8,-11.08,-13.85
+"C11: Transport Distribution Mandate Cut",0.35,-8.96,-25.6
+"C21: Business Finland (Tekes) Grant Cut",0.4,-6.04,-15.1
+"C22: Academy of Finland & University Cut",0.5,-6.29,-12.58
+"C23: Regional Rail & Port Corridor Deferral",0.7,-11.45,-16.35
+"C24: Sote Regional Night-ER Closures",0.65,-13.71,-21.09
+"C25: Export-Driven Care Wage Cap Law",0.4,-12.07,-30.19
+"C27: 2025 ARA Abolition & Housing Build Halt",0.95,-15.95,-16.79
+"C28: 2024 Asumistuki & Youth Buffer Cuts",0.85,-9.54,-11.22
+"C29: 2024 Culture, Library & Youth NGO Cuts",0.3,-13.19,-43.95
+"C51: LULUCF Forest Sink Collapse Liability",0.5,-0.33,-0.66
+"COMBINED: Retrenchment/Tenure 10 (GE)",9.1,-181.63,-19.96
+"COMBINED: Full 15 Domestic Bundle (GE)",15.7,-223.86,-14.26
+"COMBINED: Full 16 Commitments Vector (GE)",16.55,-236.71,-14.3

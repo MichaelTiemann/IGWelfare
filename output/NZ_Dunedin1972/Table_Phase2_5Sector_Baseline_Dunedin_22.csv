@@ -1,4 +1,4 @@
-Macro_Sector,Annual_Spend_BNZD,Paid_kFTE,Volunteer_kFTE,Capital_BNZD,Import_FX_Share
+Macro_Sector,Annual_Spend_BCurr,Paid_kFTE,Volunteer_kFTE,Capital_BCurr,Import_FX_Share
 Sector_1_Primary,38.5,148,2.5,165,0.18
 Sector_2_Knowledge,54,305,1.5,92,0.12
 Sector_3_Market_NonTrad,211,1352,4,640,0.2

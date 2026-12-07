@@ -820,7 +820,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
 
     prof_btns_html = (
         '      <div class="btn-row" id="profileBtns">\n'
-        '        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Default NZ Anchor: +17.99% SS2 CE">NZ_Dunedin1972 (Dunedin_22)</button>\n'
+        '        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Default NZ Anchor: +20.19% SS2 CE">NZ_Dunedin1972 (Dunedin_22)</button>\n'
         '        <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="After-Housing-Cost Metropolitan Squeeze Sensitivity">NZ_GUiNZ2009 (MetroSqueeze)</button>\n'
         '        <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Out-of-Sample Finnish 1987 Birth Cohort Register Twin (+12.66% SS2 CE)">FI_FBC1987 (Finland Twin)</button>\n'
         '      </div>'
@@ -1688,9 +1688,9 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
     if 'id="chProfileBtns"' not in html:
         prof_strip = (
             '      <div class="era-btns" id="chProfileBtns" style="margin-bottom:7px;">\n'
-            '        <button type="button" class="ch-prof-btn active" data-prof="NZ_Dunedin1972">NZ: Dunedin_22 (+17.99% CE)</button>\n'
+            '        <button type="button" class="ch-prof-btn active" data-prof="NZ_Dunedin1972">NZ: Dunedin_22 (+20.19% CE)</button>\n'
             '        <button type="button" class="ch-prof-btn" data-prof="NZ_GUiNZ2009">NZ: MetroSqueeze (+19.45% CE)</button>\n'
-            '        <button type="button" class="ch-prof-btn" data-prof="FI_FBC1987">FI: Finland Twin (+12.66% CE)</button>\n'
+            '        <button type="button" class="ch-prof-btn" data-prof="FI_FBC1987">FI: Finland Twin (+20.34% CE)</button>\n'
             '      </div>\n'
         )
         html = html.replace('      <div class="slider-row">\n        <label for="psiSlider">', prof_strip + '      <div class="slider-row">\n        <label for="psiSlider">', 1)
