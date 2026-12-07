@@ -68,12 +68,13 @@ if isstruct(Params_for_hash) && (strncmpi(tag_str, 'SS0_', 4) || strncmpi(tag_st
     end
 end
 
-state_struct        = struct();
-state_struct.Params = skip_function_handles(Params_for_hash);
-state_struct.n_d    = skip_function_handles(n_d);
-state_struct.n_a    = skip_function_handles(n_a);
-state_struct.n_z    = skip_function_handles(n_z);
-state_struct.N_j    = skip_function_handles(N_j);
+state_struct                 = struct();
+state_struct.Params          = skip_function_handles(Params_for_hash);
+state_struct.n_d             = skip_function_handles(n_d);
+state_struct.n_a             = skip_function_handles(n_a);
+state_struct.n_z             = skip_function_handles(n_z);
+state_struct.N_j             = skip_function_handles(N_j);
+state_struct.ReturnFn_Digest = get_returnfn_code_digest_local();
 hash_hex = md5_hex(jsonencode(state_struct));
 
 clean_tag = regexprep(tag_str, '[^a-zA-Z0-9_]', '_');
@@ -116,4 +117,19 @@ elseif iscell(x)
         x{i} = skip_function_handles(x{i});
     end
 end
+end
+
+function digest = get_returnfn_code_digest_local()
+persistent cached_digest
+if isempty(cached_digest)
+    rf_names = {'ReturnFn_SpatialHH', 'ReturnFn_SpatialHH_SemiExo7D', 'ReturnFn_SpatialHH_SemiExo8D'};
+    acc = '';
+    for k = 1:numel(rf_names)
+        rf_path = which(rf_names{k});
+        assert(~isempty(rf_path), 'IGW:MissingReturnFn', 'Get_ModelConfigHash: %s not on path.', rf_names{k});
+        acc = [acc, '|', IGW_MD5_Hex(fileread(rf_path))]; %#ok<AGROW>
+    end
+    cached_digest = IGW_MD5_Hex(acc);
+end
+digest = cached_digest;
 end
