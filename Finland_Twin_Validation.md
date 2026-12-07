@@ -28,7 +28,7 @@ Solving the 5D Bellman lifecycle steady state (`Solve_IGW_Baseline_SteadyState.m
 
 | 5D / 4D Bellman & Empirical Metric (`dt = 3`, `J = 27`) | `FI_Peruskoulu1967` ($`t_0 = 1967`$) | `FI_FBC1987` (`2025` Base) | Structural Mechanism Verified |
 | :--- | :---: | :---: | :--- |
-| **Empirical Baseline Struggling Share (`h1–h2`)** | `23.05%` | `7.15%` *(5D out-of-sample pred = `5.56%` vs `7.2%` THL CI `[5.5%, 9.2%]`)* | Pekkarinen, Uusitalo & Kerr (2009) IGE compression (`-23.0%` empirical vs `-27.7%` untuned 5D model) + THL `FBC 1987` registry. |
+| **Empirical Baseline Struggling Share (`h1–h2`)** | `23.05%` | `7.15%` *(5D out-of-sample pred = `5.56%` vs `7.2%` THL CI `[5.5%, 9.2%]`)* | Pekkarinen, Uusitalo & Kerr (2009) IGE compression (`-23.0%` empirical vs `-26.1%` untuned 5D model) + THL `FBC 1987` registry. |
 | **Solved 5D Bellman Stage-1 Skill ($`\bar{h}_1`$)** | `0.920` *(at `dt=5`)* | **`1.011`** (`Rural 1.027`, `Helsinki 0.992`) | 1973 universal municipal `ECEC` (`s_sub = 0.48`) + *Neuvola* infant wraparound (`99.5%` reach). |
 | **Solved 5D Bellman Completed Launch Skill ($`\bar{h}_2`$)** | `0.869` *(at `dt=5`)* | **`1.002`** (`Rural 1.036`, `Small 1.026`, `Large 1.004`) | Unified 9-year *peruskoulu* lifts all three non-primate regions above unity; only rent-squeezed `Helsinki` (`0.953`, `Q = 2.45`) lags! |
 | **Adolescent Skill Compounding ($`\bar{h}_2 - \bar{h}_1`$)** | `-0.051` *(all 4 regions `< 0`)* | **`+0.009` (`Rural`), `+0.008` (`Small`)** vs. `-0.039` (`Helsinki`) | Eliminating age-10 tracking flips non-primate adolescence to net compounding, isolating Greater Helsinki's housing deflator. |
@@ -93,10 +93,10 @@ Running the reentrant `Run_IGW_Spatial_Suite(struct('Profile_Name','FI_FBC1987')
 
 | Moment ID (`Table 32`) | Untuned 5D Model Prediction | Empirical Register Estimate (`95% CI`) | Z-Score | Primary Finnish Register Source |
 | :--- | :---: | :---: | :---: | :--- |
-| **`M1_Delta_IGE_Pct`** (`dIGE / IGE_0`) | **`-27.72%`** | `-23.0%` (`[-34.0%, -12.0%]`) | `-0.84` | Pekkarinen, Uusitalo & Kerr (2009, *JPubE*) |
-| **`M2_Delta_VarLogSkill_Pct`** (`dVar(ln h)`) | **`-18.69%`** | `-24.0%` (`[-33.0%, -15.0%]`) | `+1.16` | OECD PISA / Finnish National Agency for Education |
+| **`M1_Delta_IGE_Pct`** (`dIGE / IGE_0`) | **`-26.11%`** | `-23.0%` (`[-34.0%, -12.0%]`) | `-0.55` | Pekkarinen, Uusitalo & Kerr (2009, *JPubE*) |
+| **`M2_Delta_VarLogSkill_Pct`** (`dVar(ln h)`) | **`-19.78%`** | `-24.0%` (`[-33.0%, -15.0%]`) | `+0.92` | OECD PISA / Finnish National Agency for Education |
 | **`M3_PostReform_Struggling_Pct`** (`FBC1987`) | **`5.56%`** | `7.2%` (`[5.5%, 9.2%]`) | `-1.74` | Paananen et al. (2012) THL `FBC 1987` / StatFin NEET |
-| **`M4_Thriving_Launch_Lift_pp`** | **`+16.55 pp`** | `+15.0 pp` (`[+11.0, +19.5]`) | `+0.72` | Statistics Finland Tertiary Attainment Registers |
+| **`M4_Thriving_Launch_Lift_pp`** | **`+16.69 pp`** | `+15.0 pp` (`[+11.0, +19.5]`) | `+0.78` | Statistics Finland Tertiary Attainment Registers |
 | **`M5_Public_Edu_Spend_PctGDP`** | **`5.54%` GDP** | `5.8%` GDP (`[5.2%, 6.4%]`) | `-0.83` | OECD *Education at a Glance* / Tilastokeskus |
 
 2. **State-Contingent Dynamic Surplus Portfolio Divergence (`Solve_Dynamic_Surplus_Portfolio_GE.m`, `Table 36`):** Solving the exact same 16,275-node Safeguarded Newton + Kuhn–Tucker portfolio FOC (`resid = 9.99e-16`) across both countries demonstrates why optimal fiscal rules are state-contingent on initial debt and physical renewal backlogs:

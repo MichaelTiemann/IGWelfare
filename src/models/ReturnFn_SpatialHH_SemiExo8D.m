@@ -91,7 +91,8 @@ if semiz_mode <= 0.5
     if ~is_full_ret
         valid_budg = ~((c_budget <= 0) & ((aprime > 0) | (ic > 0)));
     else
-        valid_budg = true;
+        c_floor_gross = scale_dt .* (1 + tau_c) .* c_floor;
+        valid_budg    = ~((c_budget <= c_floor_gross) & (aprime > 0));
     end
 
     %% 5. COMPOSITE CONSUMPTION, WORK WEAR, & FERTILITY-PHASE CHILD ALTRUISM
@@ -220,7 +221,8 @@ c_eff    = max(scale_dt * c_floor, c_budget ./ (1 + tau_c)) ./ scale_dt;
 if ~is_full_ret
     valid_budg = ~((c_budget <= 0) & ((aprime > 0) | (ic > 0)));
 else
-    valid_budg = true;
+    c_floor_gross = scale_dt .* (1 + tau_c) .* c_floor;
+    valid_budg    = ~((c_budget <= c_floor_gross) & (aprime > 0));
 end
 
 %% 5. COMPOSITE CONSUMPTION, DE-COMONOTONICIZED WORK WEAR, & FERTILITY-PHASE CHILD ALTRUISM
