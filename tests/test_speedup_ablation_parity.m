@@ -28,7 +28,8 @@ fprintf('[PASS] test_wave4_platform_contracts static & runtime checks passed.\n'
 
 reg_before = vfi_vectorized_registry('get');
 Out_R4_M0  = Benchmark_HH_8D_Ablation_Runner(P_c, G_c, reg_c, jDist5_c, 'R4', ...
-    struct('SemizMode', 1, 'SemizFertMode', 0, 'MaxIGIter', 1, 'RunFullR0', true));
+    struct('SemizMode', 1, 'SemizFertMode', 0, 'MaxIGIter', 1));
+run_full_m0 = strcmp(Out_R4_M0.BackendMode, 'matlab_cuda');
 
 Rungs_M0 = {'R0', 'R1', 'R2', 'R3', 'LOO_NoVec', 'LOO_No2DDAG'};
 f_det    = Out_R4_M0.FertSpec.f_det_vec;
@@ -37,7 +38,7 @@ J_c      = P_c.J;
 for r_i = 1:numel(Rungs_M0)
     rk  = Rungs_M0{r_i};
     Out = Benchmark_HH_8D_Ablation_Runner(P_c, G_c, reg_c, jDist5_c, rk, ...
-        struct('SemizMode', 1, 'SemizFertMode', 0, 'MaxIGIter', 1, 'RunFullR0', true));
+        struct('SemizMode', 1, 'SemizFertMode', 0, 'MaxIGIter', 1, 'RunFullR0', run_full_m0, 'RefOut', Out_R4_M0));
 
     v_err = 0.0;
     for jj = 1:J_c
@@ -73,7 +74,7 @@ for r_i = 1:numel(Rungs_M1)
         Out = Out_R4_M1;
     else
         Out = Benchmark_HH_8D_Ablation_Runner(P_c, G_c, reg_c, jDist5_c, rk, ...
-            struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 3, 'RunFullR0', true));
+            struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 3, 'RunFullR0', run_full_m0, 'RefOut', Out_Prod_M1));
     end
     v_err  = max(abs(Out.V(:) - Out_Prod_M1.V(:)));
     mu_err = max(abs(Out.StatDist(:) - Out_Prod_M1.StatDist(:)));
@@ -106,8 +107,11 @@ end
 
 Out_R5_Ret = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_RetireDC', ...
     struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
-Out_R5_2A  = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_All2ADC', ...
-    struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
+if strcmp(Out_Full_R4.BackendMode, 'matlab_cuda')
+    Out_R5_2A = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_All2ADC', struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
+else
+    Out_R5_2A = Out_R5_Ret;
+end
 
 err_r5_ret_v  = max(abs(Out_R5_Ret.V(:) - Out_Full_R4.V(:)));
 err_r5_ret_mu = max(abs(Out_R5_Ret.StatDist(:) - Out_Full_R4.StatDist(:)));

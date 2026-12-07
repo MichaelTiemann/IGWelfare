@@ -39,7 +39,7 @@ fprintf('  Device: %s (RAM/VRAM: %.1f GB | Workers: %d)\n', Backend.DeviceName, 
 fprintf('====================================================================================================================\n');
 if verbose >= 1
     fprintf('  [Roadmap] Step 1/3: Warm-up + Production R4 Anchor (Mode 1 + Mode 0 + Monotonicity + MC Audit)\n');
-    fprintf('            Step 2/3: Cumulative Ladder R00 -> R0 -> R1 -> R2 -> R3 -> R4 (cap=%.0fs/rung; 15s heartbeats)\n', max_sec);
+    fprintf('            Step 2/3: Cumulative Ladder R00 -> R0 -> R1 -> R2 -> R3 -> R4 (cap=%.0fs/rung; 60s heartbeats)\n', max_sec);
     fprintf('            Step 3/3: Leave-One-Out Marginal Ablations & Exploratory R5 Sub-Manifold DC2A\n\n');
 end
 Backend.FlushConsole();

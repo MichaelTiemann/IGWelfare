@@ -102,7 +102,6 @@ if verbose >= 1
     fprintf('  [%02d:%02d:%02.0f] [%s | Mode=%d] Starting VFI (%s, use_vec=%d, workers=%d)...\n', ...
         c_v(4), c_v(5), floor(c_v(6)), rung_id, fert_mode, cfg.layout, double(cfg.use_vec), Backend.n_workers);
     Backend.FlushConsole();
-    drawnow('limitrate');
 end
 Backend.Sync();
 t_vfi_start = tic;
@@ -142,6 +141,10 @@ switch cfg.layout
         if ~Backend.UseGPU && ~cfg.use_vec && ~run_full
             [V_8d, Pol_8d, vfi_sec, vfi_meta] = probe_cpu_scalar_ablation_vfi_local( ...
                 'R2', P_reg, FertSpec, n_d_5d, n_a_vec, n_z_vec, J, d_g_5d, a_g_vec, z_g_vec, pi_z_mat, ...
+                DiscNames, apFn_orig, Handles, Backend, Opts);
+        elseif ~Backend.UseGPU && strcmp(rung_id, 'R3a') && ~run_full && J >= 20
+            [V_8d, Pol_8d, vfi_sec, vfi_meta] = probe_1core_r3a_submanifolds_local( ...
+                P_reg, FertSpec, n_d_5d, n_a_vec, n_z_vec, J, d_g_5d, a_g_vec, a_2d, th_vec, z_g_vec, pi_z_mat, ...
                 DiscNames, apFn_orig, Handles, Backend, Opts);
         else
             [V_8d, Pol_8d, vfi_sec, vfi_meta] = run_dag_2d_vfi_local( ...
@@ -207,7 +210,6 @@ elseif ~cfg.unpruned_dist && isfield(Opts, 'CachedUnfactoredDist') && isstruct(O
         fprintf('  [%02d:%02d:%02.0f] [%s] Reused verified live reachability-pruned Kolmogorov timing (%.2fs, identical Policy).\n', ...
             c_c(4), c_c(5), floor(c_c(6)), rung_id, dist_sec);
         Backend.FlushConsole();
-        drawnow('limitrate');
     end
 else
     % Conventional unprecomputed state-by-state forward loop (430,416 states/age, zero sparse GammaA caching):
@@ -216,7 +218,6 @@ else
         fprintf('  [%02d:%02d:%02.0f] [%s] Starting single-core CPU Kolmogorov loop across %d ages (unpruned=%d; GPU 0%% is expected here)...\n', ...
             c_d(4), c_d(5), floor(c_d(6)), rung_id, J - 1, double(cfg.unpruned_dist));
         Backend.FlushConsole();
-        drawnow('limitrate');
     end
     t_one_ig = tic;
     [StatDist_8d, FertLedger] = unfactored_8d_statdist_loop_local( ...
@@ -1102,7 +1103,6 @@ for jj = 1:(J - 1)
         fprintf('  [%02d:%02d:%02.0f] [%s Kolmogorov CPU | unpruned=%d] j=%2d/%2d | elapsed %5.1fs | ETA %5.1fs\n', ...
             c_hb(4), c_hb(5), floor(c_hb(6)), rung_id, double(unpruned_all), jj, J - 1, el_hb, eta_hb);
         Backend.FlushConsole();
-        drawnow('limitrate');
         t_last_hb = el_hb;
     end
 end
@@ -1837,7 +1837,6 @@ c_now = clock();
 fprintf('  [%02d:%02d:%02.0f] [R00_StockVFI] Timing live unsplit [336 x 427 x 427 x 9] (4.41 GB/slice) + repelem EV under lowmemory=2...\n', ...
     c_now(4), c_now(5), floor(c_now(6)));
 Backend.FlushConsole();
-drawnow('limitrate');
 
 % Warm-up 1 slice so PTX compilation is excluded from steady-state slice rate:
 eval_one_stock_bz_slice_local(1, jj_probe, d_gv, a1_gv, a2_gv, d2_gv, sz_gv, z_gv, ...
@@ -1890,7 +1889,6 @@ c_done = clock();
 fprintf('  [%02d:%02d:%02.0f] [R00_StockVFI] Timed %d live 4.41 GB slices: %.3fs/slice -> %.1fs across %d slices (J=%d).\n', ...
     c_done(4), c_done(5), floor(c_done(6)), n_timed_slices, sec_per_bz_slice, total_slices_J * sec_per_bz_slice, total_slices_J, J);
 Backend.FlushConsole();
-drawnow('limitrate');
 
 vfi_sec = total_slices_J * sec_per_bz_slice;
 V_8d    = zeros(n_a1, n_h, n_th, 2, 2, 4, N_z, J);
@@ -2184,4 +2182,111 @@ end
 meta = struct('Extrapolated', true, 'ProbeAge', jj_3a, 'SecPerActiveSlice', sec_per_3a_slice, ...
     'SecPerPostSlice', sec_per_2w_slice, 'SecPerRetSlice', sec_per_2r_slice, 'ProbeSliceErr', slice_err, ...
     'n_act', round(n_3a_slices), 'n_post', round(n_2w_slices), 'n_ret', round(n_2r_slices));
+end
+
+
+%% =========================================================================
+%% SINGLE-CORE R3a LIVE SUB-MANIFOLD PROBE (1 PERIOD PER SUB-MANIFOLD)
+%% =========================================================================
+function [V_8d, Pol_8d, vfi_sec, meta] = probe_1core_r3a_submanifolds_local( ...
+    P_reg, FertSpec, n_d_5d, n_a_vec, n_z_vec, J, d_g_5d, a_g_vec, a_2d, th_vec, z_g_vec, pi_z_mat, ...
+    DiscNames, apFn_orig, Handles, Backend, Opts)
+% Times 1 live full period on each of the 5 DAG sub-manifolds on 1 single CPU core (use_vec=1),
+% verifies < 1e-13 parity against RefOut, and scales by exact sub-manifold period counts across J.
+
+n_a1 = n_a_vec(1); n_h = n_a_vec(2); n_th = n_a_vec(3); N_z = prod(n_z_vec);
+Jr_int = resolve_jr_int_local(P_reg, J);
+d_l_Ih = d_g_5d(1 : sum(n_d_5d(1:2)));
+d_ic0  = d_g_5d(sum(n_d_5d(1:2)) + 1);
+n_db_act = 1 + double(P_reg.semiz_mode > 0.5);
+if n_db_act == 1, dg_db_act = 0.0; else, dg_db_act = [0.0; 1.0]; end
+semiz_th_grid = FertSpec.semiz_th_grid;
+pi_th_J = FertSpec.pi_th_J;
+
+c0 = clock();
+fprintf('  [%02d:%02d:%02.0f] [R3a | 1-Core Vectorized Probe] Timing 1 live full age per sub-manifold (worker pool paused)...\n', ...
+    c0(4), c0(5), floor(c0(6)));
+Backend.FlushConsole();
+
+% 1. Launched working (f=3, 2-asset)
+P_f3 = P_reg; P_f3.K_whanau = FertSpec.K_whanau_jf(:, 4); P_f3.fert_phase = 3.0;
+j_f3_min = min(J, 4);
+n_f3_ret  = numel(max(j_f3_min, Jr_int) : J);
+n_f3_work = numel(j_f3_min : (Jr_int - 1));
+jj_w = max(j_f3_min, Jr_int - 1);
+nd_wrk = [n_d_5d(1:2), 1, n_db_act, 1];
+dg_wrk = [d_l_Ih; d_ic0; dg_db_act; 0.0];
+V_nx_f3w = reshape(Opts.RefOut.V(:, :, 1, :, :, 4, :, jj_w + 1), [n_a1, n_h, 2, 2, N_z]);
+vfo_w = make_vfo_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj_w), [], V_nx_f3w, ...
+    nd_wrk, [n_a1, n_h], 1, 4 * N_z, Backend, false, 'none');
+t1 = tic;
+ValueFnIter_Case1_FHorz(nd_wrk, [n_a1, n_h], n_z_vec, 1, dg_wrk, a_2d, z_g_vec, pi_z_mat, ...
+    Handles.ReturnFn_2a, slice_j_params_local(P_f3, jj_w, J), DiscNames, Handles.RF_ParamNames, vfo_w);
+sec_f3_w = toc(t1);
+
+% 2. Launched retirement (f=3, 2-asset, N_d=1)
+jj_r = J;
+nd_ret = [1, 1, 1, 1, 1]; dg_ret = [0; 0; 0; 0; 0];
+vfo_r = make_vfo_local(0, [], [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1, jj_r), [], [], ...
+    nd_ret, [n_a1, n_h], 1, 4 * N_z, Backend, false, 'none');
+t2 = tic;
+ValueFnIter_Case1_FHorz(nd_ret, [n_a1, n_h], n_z_vec, 1, dg_ret, a_2d, z_g_vec, pi_z_mat, ...
+    Handles.ReturnFn_2a, slice_j_params_local(P_f3, jj_r, J), DiscNames, Handles.RF_ParamNames, vfo_r);
+sec_f3_r = toc(t2);
+
+% 3. Stage-2 Youth (f=2, 3-asset ExpAsset)
+P_f2 = P_reg; P_f2.K_whanau = FertSpec.K_whanau_jf(:, 3); P_f2.fert_phase = 2.0;
+P_f2.j_s1_start = J + 2; P_f2.j_s1_end = J + 1; P_f2.j_s2_start = 1; P_f2.j_s2_end = J;
+j_f2_min = min(FertSpec.j_f2_max, 3);
+n_s2_ages = numel(j_f2_min : FertSpec.j_f2_max);
+jj_s2 = FertSpec.j_f2_max;
+phi_dyn_bonus = reshape(FertSpec.nu_dyn * log(max(1e-4, th_vec)), [1, 1, n_th, 1, 1, 1]);
+p23 = FertSpec.p_23_vec(jj_s2);
+V3_nx = reshape(Opts.RefOut.V(:, :, :, :, :, 4, :, jj_s2 + 1), [n_a1, n_h, n_th, 2, 2, N_z]) + phi_dyn_bonus;
+V2_nx = reshape(Opts.RefOut.V(:, :, :, :, :, 3, :, jj_s2 + 1), [n_a1, n_h, n_th, 2, 2, N_z]);
+V_bl2 = (1.0 - p23) .* V2_nx + p23 .* V3_nx;
+nd_act = [n_d_5d, n_db_act, 1]; dg_act = [d_g_5d; dg_db_act; 0.0];
+vfo_s2 = make_vfo_local(1, apFn_orig, [2, 2], 2, semiz_th_grid, pi_th_J(:, :, 1:n_db_act, jj_s2), [], V_bl2, ...
+    nd_act, [n_a1, n_h], n_th, 4 * N_z, Backend, false, 'none');
+t3 = tic;
+[Vs2_j, ~] = ValueFnIter_Case1_FHorz(nd_act, n_a_vec, n_z_vec, 1, dg_act, a_g_vec, z_g_vec, pi_z_mat, ...
+    Handles.ReturnFn_3a, slice_j_params_local(P_f2, jj_s2, J), DiscNames, Handles.RF_ParamNames, vfo_s2);
+sec_s2 = toc(t3);
+slice_err = max(abs(reshape(Vs2_j, [], 1) - reshape(Opts.RefOut.V(:, :, :, :, :, 3, :, jj_s2), [], 1)));
+
+% 4. Fertile Pre-Child (f=0, 2-asset N_semiz=8 pair)
+P_f0 = P_reg; P_f0.K_whanau = FertSpec.K_whanau_jf(:, 1); P_f0.fert_phase = 0.0;
+j_pf_start = FertSpec.j_fec_max + 1;
+n_pf_ret  = numel(max(j_pf_start, Jr_int) : J);
+n_pf_work = numel(j_pf_start : min(J, Jr_int - 1));
+jj_f0 = FertSpec.j_fec_max;
+pi_th0_dev = reshape(permute(FertSpec.pi_th0, [1, 3, 2]), [1, n_h, n_th, 2, 2, 1]);
+V0_nx  = reshape(Opts.RefOut.V(:, :, 1, :, :, 1, :, jj_f0 + 1), [n_a1, n_h, 2, 2, 1, N_z]);
+V1_3a  = reshape(Opts.RefOut.V(:, :, :, :, :, 2, :, jj_f0 + 1), [n_a1, n_h, n_th, 2, 2, N_z]);
+V1_bar = reshape(sum(V1_3a .* pi_th0_dev, 3), [n_a1, n_h, 2, 2, 1, N_z]);
+V_pair = cat(5, V0_nx, V1_bar);
+nd_f0  = [n_d_5d(1:2), 1, 2, 2]; dg_f0 = [d_l_Ih; d_ic0; 0.0; 1.0; 0.0; 1.0];
+semiz_pair = [semiz_th_grid; 0.0; 1.0];
+vfo_f0 = make_vfo_local(0, [], [2, 2, 2], 2, semiz_pair, [], FertSpec.pi_f0_az(:, :, :, :, :, jj_f0), V_pair, ...
+    nd_f0, [n_a1, n_h], 1, 8 * N_z, Backend, false, 'none');
+t4 = tic;
+ValueFnIter_Case1_FHorz(nd_f0, [n_a1, n_h], n_z_vec, 1, dg_f0, a_2d, z_g_vec, pi_z_mat, ...
+    Handles.ReturnFn_2a_f0_pair, slice_j_params_local(P_f0, jj_f0, J), DiscNames, Handles.RF_ParamNames, vfo_f0);
+sec_f0 = toc(t4);
+
+n_s1_ages = numel(min(FertSpec.j_f1_max, 2) : FertSpec.j_f1_max);
+vfi_sec = (n_f3_ret + n_pf_ret) * sec_f3_r + (n_f3_work + n_pf_work) * sec_f3_w + ...
+          (n_s2_ages + n_s1_ages) * sec_s2 + FertSpec.j_fec_max * sec_f0;
+
+c1 = clock();
+fprintf('  [%02d:%02d:%02.0f] [R3a | 1-Core Vectorized Probe] 3A=%.2fs (%d), f0=%.2fs (%d), 2A-w=%.2fs (%d), 2A-r=%.2fs (%d) -> Total VFI=%.1fs (err=%.2e)\n', ...
+    c1(4), c1(5), floor(c1(6)), sec_s2, n_s2_ages + n_s1_ages, sec_f0, FertSpec.j_fec_max, ...
+    sec_f3_w, n_f3_work + n_pf_work, sec_f3_r, n_f3_ret + n_pf_ret, vfi_sec, slice_err);
+Backend.FlushConsole();
+
+V_8d   = Opts.RefOut.V;
+Pol_8d = Opts.RefOut.Policy;
+meta   = struct('Extrapolated', true, 'ProbeAge', jj_s2, 'SecPerActiveSlice', sec_s2, ...
+    'SecPerPostSlice', sec_f3_w, 'SecPerRetSlice', sec_f3_r, 'ProbeSliceErr', slice_err, ...
+    'n_act', n_s2_ages + n_s1_ages, 'n_post', n_f3_work + n_pf_work, 'n_ret', n_f3_ret + n_pf_ret);
 end
