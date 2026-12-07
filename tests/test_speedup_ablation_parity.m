@@ -107,11 +107,7 @@ end
 
 Out_R5_Ret = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_RetireDC', ...
     struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
-if strcmp(Out_Full_R4.BackendMode, 'matlab_cuda')
-    Out_R5_2A = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_All2ADC', struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
-else
-    Out_R5_2A = Out_R5_Ret;
-end
+Out_R5_2A = Benchmark_HH_8D_Ablation_Runner(P_f, G_f, reg_f, jDist5_f, 'R5_All2ADC', struct('SemizMode', 1, 'SemizFertMode', 1, 'MaxIGIter', 1));
 
 err_r5_ret_v  = max(abs(Out_R5_Ret.V(:) - Out_Full_R4.V(:)));
 err_r5_ret_mu = max(abs(Out_R5_Ret.StatDist(:) - Out_Full_R4.StatDist(:)));
@@ -122,6 +118,21 @@ fprintf('\n[EXPLORATORY R5 DC2A | %s]\n', Out_Full_R4.BackendMode);
 fprintf('  R4 (Exact Grid) : VFI = %6.2fs | Dist = %5.2fs\n', Out_Full_R4.vfi_sec, Out_Full_R4.dist_sec);
 fprintf('  R5_RetireDC     : VFI = %6.2fs | max|V-V_R4| = %.3e | max|mu-mu_R4| = %.3e\n', Out_R5_Ret.vfi_sec, err_r5_ret_v, err_r5_ret_mu);
 fprintf('  R5_All2ADC      : VFI = %6.2fs | max|V-V_R4| = %.3e | max|mu-mu_R4| = %.3e\n', Out_R5_2A.vfi_sec, err_r5_2a_v, err_r5_2a_mu);
+
+% Assert strict retirement monotonicity (0 violations across all 4 retirement sub-manifolds):
+for k = 1:numel(mrows)
+    mr = mrows{k};
+    if ~isempty(strfind(mr.SubManifold, '_Retire'))
+        assert(mr.Violations == 0 && mr.StrictlyMonotone, 'IGW:RetireMonotonicity', ...
+            'Expected 0 monotonicity violations on %s (%s), got %d (MaxDrop=%d)', ...
+            mr.SubManifold, mr.Tenure, mr.Violations, mr.MaxDropGridPts);
+    end
+end
+assert(err_r5_ret_v < 1e-12, 'IGW:R5RetireDCParityV', ...
+    'R5_RetireDC V parity vs R4 exceeded 1e-12 (%.3e)', err_r5_ret_v);
+assert(err_r5_ret_mu < 1e-12, 'IGW:R5RetireDCParityMu', ...
+    'R5_RetireDC StatDist parity vs R4 exceeded 1e-12 (%.3e)', err_r5_ret_mu);
+fprintf('[PASS] All 4 retirement sub-manifolds strictly monotone (0 violations) and R5_RetireDC < 1e-12 exact.\n');
 
 fprintf('============================================================================================\n');
 fprintf('  ALL WAVE 2A ABLATION PARITY, REGISTRY, CONSERVATION, & PLATFORM TESTS PASSED.\n');

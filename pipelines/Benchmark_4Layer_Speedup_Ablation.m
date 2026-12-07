@@ -195,7 +195,11 @@ for k = 1:numel(LOO_Specs)
     else
         v_e = max(abs(Out_l.V(:) - Out_R4.V(:)));
     end
-    mu_e  = max(abs(Out_l.StatDist(:) - Out_R4.StatDist(:)));
+    if Out_l.DistExtrapolated
+        mu_e = max(abs(Out_l.StatDist(:) - Out_R4_IG1.StatDist(:)));
+    else
+        mu_e = max(abs(Out_l.StatDist(:) - Out_R4.StatDist(:)));
+    end
     row_l = pack_row_local(sp, describe_rung_local(sp, b_mode), Out_l, v_e, mu_e, n_suite);
     row_l.Marginal_VFI_x     = Out_l.vfi_sec   / max(1e-9, Out_R4.vfi_sec);
     row_l.Marginal_Total_x   = Out_l.total_sec / max(1e-9, Out_R4.total_sec);
