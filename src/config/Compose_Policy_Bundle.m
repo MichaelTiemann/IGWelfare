@@ -357,6 +357,21 @@ elseif u11 > 0
     zh_reg_mult = zh_reg_mult .* (1.0 + u11 * [0.020, 0.014, 0.006, 0.004]);
 end
 
+% C12: NZ First $5k Work-Tested Kiwi Kids Grant (u12 < 0) vs. Iso-Budget ($400M/yr) Age-20 Youth Launch Grant (u12 > 0)
+u12 = eC(12);
+if u12 < 0
+    q12       = -u12;
+    Q_mult    = Q_mult   .* (1.0 + q12 * [0.003, 0.005, 0.008, 0.012]);
+    gbar_mult = gbar_mult * (1.0 + q12 * 0.015);
+    alpI_mult = alpI_mult * max(0.50, 1.0 - q12 * 0.006);
+    coh_add   = coh_add   - q12 * 0.80;
+elseif u12 > 0
+    yg_mult   = yg_mult   * (1.0 + u12 * 0.245);
+    alpI_mult = alpI_mult * (1.0 + u12 * 0.032);
+    gbar_mult = gbar_mult * max(0.30, 1.0 - u12 * 0.045);
+    coh_add   = coh_add   + u12 * 1.80;
+end
+
 %% --- BLOCK B: UNANNOUNCED, URGENCY & OPERATIONAL SHOCKS (C21..C40) ---
 % C21: Callaghan Innovation Commercialization Abolition (translational half of old C02)
 u21 = eC(21);
@@ -514,6 +529,27 @@ if abs(u32) > 0
         zh_reg_mult  = zh_reg_mult  .* (1.0 + u32 * [0.004, 0.007, 0.015, 0.012]);
         coh_add      = coh_add      + u32 * 3.40;
     end
+end
+
+% C34: Budget 2026 $100k Donation Tax Credit Cap (u34 < 0) vs. Bloomsbury 50% Credit + 5-Yr Carry-Forward (u34 > 0)
+u34 = eC(34);
+if u34 < 0
+    q34         = -u34;
+    hosp_mult   = hosp_mult   * (1.0 + q34 * 0.016);
+    gbar_mult   = gbar_mult   * (1.0 + q34 * 0.024);
+    ment_mult   = ment_mult   * max(0.40, 1.0 - q34 * 0.035);
+    club_mult   = club_mult   .* max(0.65, 1.0 - q34 * [0.035, 0.032, 0.025, 0.022]);
+    zh_reg_mult = zh_reg_mult .* max(0.75, 1.0 - q34 * [0.003, 0.003, 0.002, 0.002]);
+    coh_add     = coh_add     - q34 * 1.85;
+elseif u34 > 0
+    hosp_mult   = hosp_mult   * max(0.60, 1.0 - u34 * 0.065);
+    gbar_mult   = gbar_mult   * max(0.30, 1.0 - u34 * 0.095);
+    ment_mult   = ment_mult   * (1.0 + u34 * 0.145);
+    G2_mult     = G2_mult     * (1.0 + u34 * 0.045);
+    club_mult   = club_mult   .* (1.0 + u34 * [0.085, 0.080, 0.068, 0.062]);
+    zh_reg_mult = zh_reg_mult .* (1.0 + u34 * [0.014, 0.013, 0.010, 0.009]);
+    ebar_mult   = ebar_mult   .* max(0.65, 1.0 - u34 * [0.018, 0.015, 0.010, 0.008]);
+    coh_add     = coh_add     + u34 * 5.80;
 end
 
 %% --- BLOCK C: BEHAVIORAL & HYPERBOLICALLY DISCOUNTED POLICY WEDGES (C41..C50) ---

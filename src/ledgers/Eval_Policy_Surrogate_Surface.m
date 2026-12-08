@@ -438,6 +438,38 @@ if ~isReanchor
         cohAdd    = cohAdd    + u32 * 3.40;
     end
 
+    % C12 (Kiwi Kids Baby Bonus vs Iso-Budget Youth Launch) & C34 ($100k Donation Cap vs 50% Credit + Carry-Forward)
+    u12 = eC(12);
+    if u12 < 0
+        q12       = -u12;
+        QMult     = QMult    .* (1.0 + q12 * [0.003; 0.005; 0.008; 0.012]);
+        gbarMult  = gbarMult  * (1.0 + q12 * 0.015);
+        alpIMult  = alpIMult  * max(0.50, 1.0 - q12 * 0.006);
+        cohAdd    = cohAdd    - q12 * 0.80;
+    elseif u12 > 0
+        ygMult    = ygMult    * (1.0 + u12 * 0.245);
+        alpIMult  = alpIMult  * (1.0 + u12 * 0.032);
+        gbarMult  = gbarMult  * max(0.30, 1.0 - u12 * 0.045);
+        cohAdd    = cohAdd    + u12 * 1.80;
+    end
+    u34 = eC(34);
+    if u34 < 0
+        q34       = -u34;
+        hospMult  = hospMult  * (1.0 + q34 * 0.016);
+        gbarMult  = gbarMult  * (1.0 + q34 * 0.024);
+        mentMult  = mentMult  * max(0.40, 1.0 - q34 * 0.035);
+        zhRegMult = zhRegMult .* max(0.75, 1.0 - q34 * [0.003; 0.003; 0.002; 0.002]);
+        cohAdd    = cohAdd    - q34 * 1.85;
+    elseif u34 > 0
+        hospMult  = hospMult  * max(0.60, 1.0 - u34 * 0.065);
+        gbarMult  = gbarMult  * max(0.30, 1.0 - u34 * 0.095);
+        mentMult  = mentMult  * (1.0 + u34 * 0.145);
+        G2Mult    = G2Mult    * (1.0 + u34 * 0.045);
+        zhRegMult = zhRegMult .* (1.0 + u34 * [0.014; 0.013; 0.010; 0.009]);
+        ebarMult  = ebarMult  .* max(0.65, 1.0 - u34 * [0.018; 0.015; 0.010; 0.008]);
+        cohAdd    = cohAdd    + u34 * 5.80;
+    end
+
     % Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
     u41 = eC(41);
     if abs(u41) > 0
@@ -878,10 +910,16 @@ if isnumeric(u_in)
     v = double(u_in(:));
     if numel(v) == nC
         u = v;
+    elseif numel(v) == nC - 1
+        u(1:(nC - 1)) = v; % Full domestic vector with bordered C33 geopolitical boundary = 0
+    elseif numel(v) == 34
+        keep34 = ~ismember(Cat.CodeNum, [12, 34]);
+        u(keep34) = v;
     elseif numel(v) == 33
-        u(1:33) = v; % 33-commitment domestic vector with C33 geopolitical boundary = 0
+        keep33 = ~ismember(Cat.CodeNum, [12, 33, 34]);
+        u(keep33) = v;
     elseif numel(v) == 32
-        keep32 = (Cat.CodeNum ~= 32 & Cat.CodeNum ~= 33);
+        keep32 = ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
         u(keep32) = v;
     elseif numel(v) == 26
         u = map_legacy_26_to_32(v, Cat);
@@ -889,7 +927,7 @@ if isnumeric(u_in)
         v26 = zeros(26, 1); v26(1:18) = v;
         u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
     end
 elseif isstruct(u_in)
     fns    = fieldnames(u_in);

@@ -30,8 +30,8 @@ assert(D_FI87.Time_Ledger_Baseline.Active_Commute_Share_Base_4x1(4) > D_NZ.Time_
 % 2. Verify M=34 Catalog Split: Rows 1..33 = Domestic Block (C31 NIWA + C32 Cycleways), Row 34 = C33 Defence
 CatNZ = Load_SDG_Capability_Catalog('NZ_Dunedin1972', true);
 CatFI = Load_SDG_Capability_Catalog('FI_FBC1987', true);
-assert(CatNZ.M == 34 && CatNZ.M_Domestic == 33 && CatNZ.Code_Nums(34) == 33, 'Expected M=34 with C33 at row 34.');
-assert(CatFI.M == 34 && CatFI.M_Domestic == 33 && CatFI.Code_Nums(34) == 33, 'Expected FI M=34 with C33 at row 34.');
+assert(CatNZ.M == 36 && CatNZ.M_Domestic == 35 && CatNZ.Code_Nums(end) == 33, 'Expected M=36 with C33 at bordered final row 36.');
+assert(CatFI.M == 36 && CatFI.M_Domestic == 35 && CatFI.Code_Nums(end) == 33, 'Expected FI M=36 with C33 at bordered final row 36.');
 
 c2p = CatNZ.Code_To_Pos;
 assert(strcmp(CatNZ.Commitment_IDs{c2p(31)}, 'C31_niwa_earth_telemetry_restructuring'), 'C31 must be NIWA.');
