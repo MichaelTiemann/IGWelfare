@@ -27,9 +27,8 @@ base_out = '';
 if evalin('base', 'exist(''OutputDir'', ''var'')')
     cand_b = evalin('base', 'OutputDir');
     if (ischar(cand_b) || isstring(cand_b)) && ~isempty(cand_b)
-        [~, leaf_b] = fileparts(char(cand_b));
         % Ignore stale base-workspace OutputDir if it points to a different canonical profile subfolder:
-        if nargin < 2 || isempty(Profile_ID) || strcmpi(leaf_b, char(Profile_ID)) || ~startsWith(char(cand_b), fullfile(igw_root, 'output'))
+        if is_compatible_override(cand_b, igw_root, Profile_ID, nargin >= 2)
             base_out = char(cand_b);
         end
     end
@@ -57,9 +56,13 @@ end
 end
 
 function ok = is_compatible_override(cand_dir, igw_root, Profile_ID, has_explicit_prof)
-cand_str = char(cand_dir);
+cand_str = regexprep(char(cand_dir), '[\\/]+$', '');
 [~, leaf] = fileparts(cand_str);
-in_std_out = strncmpi(cand_str, fullfile(igw_root, 'output'), numel(fullfile(igw_root, 'output')));
-% Allow non-standard test/temp overrides, or matching profile leaf, or 0/1-arg default calls:
-ok = ~has_explicit_prof || isempty(Profile_ID) || ~in_std_out || strcmpi(leaf, char(Profile_ID));
+std_out_root = fullfile(igw_root, 'output');
+in_std_out = strncmpi(cand_str, std_out_root, numel(std_out_root));
+prof_str = char(Profile_ID);
+prof_pref = [prof_str, '_'];
+% Allow non-standard test/temp overrides, exact profile leaf, suffixed variant leaf (<Profile_ID>_*), or 0/1-arg calls:
+is_same_or_variant = strcmpi(leaf, prof_str) || strncmpi(leaf, prof_pref, numel(prof_pref));
+ok = ~has_explicit_prof || isempty(prof_str) || ~in_std_out || is_same_or_variant;
 end
