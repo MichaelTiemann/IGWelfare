@@ -244,26 +244,196 @@ adol_mult = 1.0; sj_mult   = 1.0;
 
 % Catalog-driven baseline skilled & metro migration elasticity vector product (zero magic numbers):
 % Excludes C71..C90 pillars (handled in explicit SS1/SS2 Topkis wedges below) and C29 (two-sided regional weights)
+GP = Catalog.Gate_Params;
+CI = Catalog.Channel_Impacts;
 non_compact_mask = (Catalog.Code_Nums < 70);
 c29_mask         = (Catalog.Code_Nums == 29);
 v_abr_s_add = v_abr_s_add - sum(eff_u(non_compact_mask) .* Catalog.Skill_Emig_Elast(non_compact_mask));
-metro_wt_4  = [0.25, 0.45, 1.85, 1.15];
+metro_wt_4  = [GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate];
 v_abr_r_add = v_abr_r_add - sum(eff_u(non_compact_mask & ~c29_mask) .* Catalog.Metro_Emig_Elast(non_compact_mask & ~c29_mask)) * metro_wt_4;
 
-%% --- BLOCK A: ANNOUNCED MANIFESTO COMMITMENTS (C01..C20) ---
-% C01: Landlord Interest Deductibility
-u01 = eC(1);
-if abs(u01) > 0
-    ups_h_add  = ups_h_add  + u01 * 0.0035;
-    Q_mult     = Q_mult    .* max(0.50, 1.0 - u01 * [0.025, 0.035, 0.052, 0.068]);
-    zl_sub_add = zl_sub_add - u01 * 0.045;
-    debt_add   = debt_add   - u01 * 0.007;
+%% --- TABLE-DRIVEN CHANNEL & TOPKIS WEDGE OPERATOR EVALUATION (ZERO MAGIC NUMBERS) ---
+% All linear/piecewise elasticities for C01..C78, bordered C33, and Topkis wedges W1..W4
+% are loaded from profiles/<Profile_ID>/policies/commitment_channel_impacts.csv
+% and commitment_gate_params.csv via Load_Commitment_Catalog.
+u06 = eC(6);  u11 = eC(11); u24 = eC(24); u29 = eC(29);
+u30 = eC(30); u31 = eC(31); u32 = eC(32); u33 = eC(33); u51 = eC(51);
+u71 = eC(71); u72 = eC(72); u73 = eC(73); u74 = eC(74);
+u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
+
+% Diagnostic & downstream metadata flags preserved identically on Params_Out:
+if u29 < 0
+    Params_Out.Civic_Hysteresis_Mult = 1.08;
+elseif u29 > 0
+    Params_Out.Civic_Commitment_Scale = u29;
+    Params_Out.Enable_Arts_Civic      = true;
+end
+if abs(u30) > 0, Params_Out.Asset_Stewardship_Dial         = u30; end
+if abs(u31) > 0, Params_Out.Public_Science_Telemetry_Dial  = u31; end
+if abs(u32) > 0, Params_Out.Active_Transport_Cycleway_Dial = u32; end
+
+clean_exergy_scale = max(0.0, 0.5 * max(0.0, u11) + 0.5 * max(0.0, u51));
+if u51 > 0
+    Params_Out.Clean_Exergy_Scale = clean_exergy_scale;
+end
+if u33 > 0
+    Params_Out.Defence_Posture_Dial = u33;
+    Params_Out.Defence_PctGDP       = 0.012 + u33 * 0.018;
+elseif u33 < 0
+    Params_Out.Defence_Posture_Dial = u33;
+    Params_Out.Defence_PctGDP       = 0.012;
 end
 
-% C02: Core Public Service Workforce Cuts
-u02 = eC(2);
-if abs(u02) > 0
-    hazard_shift_vec = (-u02) * [0.004, 0.008, 0.028, 0.015];
+% Source vector [1..90 = atomic commitments C01..C90; 91..94 = Topkis wedges W1..W4]
+src_94 = zeros(94, 1);
+for idx_c = 1:numel(Catalog.Code_Nums)
+    cn_i = Catalog.Code_Nums(idx_c);
+    if cn_i >= 1 && cn_i <= 90
+        src_94(cn_i) = eff_u(idx_c);
+    end
+end
+st1_hc = 0.5 * (max(0.0, u71) + max(0.0, u72));
+st2_sp = 0.5 * (max(0.0, u73) + max(0.0, u74));
+src_94(91) = max(0.0, u71) * max(0.0, u72);
+src_94(92) = max(0.0, u73) * max(0.0, u74) * (1.0 + GP.W2_C75_Boost_Coeff * max(0.0, u75));
+src_94(93) = st1_hc * st2_sp * max(0.0, u76);
+src_94(94) = st1_hc * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
+
+% Cross-commitment gate vector [1..13 matching CI.Gate_Vocab]
+c06_tax_persist = 1.0 - double(u06 > 0) * GP.C06_C73_TaxPersist_Offset * min(1.0, max(0.0, u73));
+enable_ndc_c51  = logical(get_opt(Opts, 'Enable_NDC', get_def(Params_Out, 'Enable_NDC', false)));
+if enable_ndc_c51
+    ndc_mode = lower(strtrim(char(get_opt(Opts, 'NDC_Settlement_Mode', 'hybrid'))));
+    w_pay    = double(strcmp(ndc_mode, 'offshore_pay')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
+    w_def    = double(strcmp(ndc_mode, 'default_fta_penalty')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
+else
+    w_pay = 0.0; w_def = 0.0;
+end
+dyn_ss2_ledger = logical(get_opt(Opts, 'DynamicSS2Ledger', false));
+theta_ss1_cap  = min(1.0, (st1_hc + st2_sp + max(0.0, u76)) / 3.0);
+ss2_stat_gate  = double(~dyn_ss2_ledger) * theta_ss1_cap;
+retire_t_share = GP.C75_SS2_GeoRetire_Share * min(1.0, max(0.0, u76) * max(0.0, u78));
+def_tax_gate   = 1.0;
+if u33 > 0
+    def_tax_gate = (u33 * 0.0175 - GP.C33_CleanExergy_Tax_Offset * clean_exergy_scale) / (u33 * 0.0175);
+end
+
+gate_13 = [ ...
+    1.0; ...                                                                   %  1: none
+    c06_tax_persist; ...                                                       %  2: c06_persist
+    GP.C06_SunkDebt_BaseShare + (1.0 - GP.C06_SunkDebt_BaseShare) * c06_tax_persist; ... %  3: c06_debt
+    w_pay; ...                                                                 %  4: ndc_pay
+    w_def; ...                                                                 %  5: ndc_def
+    1.0; ...                                                                   %  6: w1_scale (1.0 in structural VFI)
+    1.0 - retire_t_share; ...                                                  %  7: c75_retire
+    ss2_stat_gate; ...                                                         %  8: ss2_stat_gate
+    double(~dyn_ss2_ledger); ...                                               %  9: no_dyn_ss2
+    1.0; ...                                                                   % 10: kuia_scale
+    (0.0311 + GP.C78_GeoRetire_PAYE_Bonus * max(0.0, u75) * max(0.0, u76)) / 0.0311; ... % 11: c78_georet
+    max(0.0, 1.0 - GP.C33_CleanExergy_FX_Shield * clean_exergy_scale); ...     % 12: def_fx_pos
+    def_tax_gate];                                                             % 13: def_tax_pos
+
+% Evaluate all VFI-scoped rows in commitment_channel_impacts.csv
+sc_acc  = [zeros(1, 10), ones(1, 9), 0.0, 1.0, zeros(1, 6)]; % Channels 1..27 (11..19 & 21 mult; 20 morb_add = 0)
+vec_acc = [zeros(1, 4); ones(3, 4); zeros(2, 4); ones(3, 4); zeros(1, 4); ones(2, 4); zeros(1, 4)]; % Channels 28..40 (13 x 4)
+
+vfi_rows = find(CI.Is_VFI);
+for k_r = 1:numel(vfi_rows)
+    r  = vfi_rows(k_r);
+    u  = src_94(CI.Source_Code(r));
+    sb = CI.Sign_Code(r);
+    if sb == 0
+        if abs(u) == 0.0, continue; end
+        act = u;
+    elseif sb > 0
+        if u <= 0.0, continue; end
+        act = u;
+    else
+        if u >= 0.0, continue; end
+        act = -u;
+    end
+    eff_act = act * gate_13(CI.Gate_ID(r));
+    cid     = CI.Channel_ID(r);
+    op      = CI.Op_Code(r);
+    fl      = CI.Floor(r);
+    c4      = CI.Coefs_4(r, :);
+
+    if cid <= 27
+        c0 = c4(1);
+        if op == 1
+            sc_acc(cid) = sc_acc(cid) + eff_act * c0;
+        elseif op == 2
+            fac = 1.0 + eff_act * c0;
+            if isfinite(fl), fac = max(fl, fac); end
+            sc_acc(cid) = sc_acc(cid) * fac;
+        else
+            fac = 1.0 + eff_act * c0;
+            if isfinite(fl), fac = max(fl, fac); end
+            sc_acc(cid) = sc_acc(cid) * (fac ^ scale_dt);
+        end
+    else
+        vid = cid - 27;
+        if op == 1
+            vec_acc(vid, :) = vec_acc(vid, :) + eff_act * c4;
+        else
+            fac4 = 1.0 + eff_act * c4;
+            if isfinite(fl), fac4 = max(fl, fac4); end
+            vec_acc(vid, :) = vec_acc(vid, :) .* fac4;
+        end
+    end
+end
+
+% Unpack canonical accumulators
+debt_add    = debt_add    + sc_acc(1);
+tau_l_add   = tau_l_add   + sc_acc(2);
+tau_k_add   = tau_k_add   + sc_acc(3);
+lam_add     = lam_add     + sc_acc(4);
+v_abr_s_add = v_abr_s_add + sc_acc(5);
+ups_h_add   = ups_h_add   + sc_acc(6);
+coh_add     = coh_add     + sc_acc(7);
+rspr_add    = rspr_add    + sc_acc(8);
+ndc_add     = ndc_add     + sc_acc(9);
+eps_e_add   = eps_e_add   + sc_acc(10);
+sj_mult     = sj_mult     * sc_acc(11);
+G1_mult     = G1_mult     * sc_acc(12);
+G2_mult     = G2_mult     * sc_acc(13);
+gbar_mult   = gbar_mult   * sc_acc(14);
+yg_mult     = yg_mult     * sc_acc(15);
+ment_mult   = ment_mult   * sc_acc(16);
+alpI_mult   = alpI_mult   * sc_acc(17);
+dhc_mult    = dhc_mult    * sc_acc(18);
+hosp_mult   = hosp_mult   * sc_acc(19);
+morb_add    = morb_add    + sc_acc(20);
+adol_mult   = adol_mult   * sc_acc(21);
+zl_sub_add  = zl_sub_add  + sc_acc(22);
+tau_af_add  = tau_af_add  + sc_acc(23);
+tau_b_add   = tau_b_add   + sc_acc(24);
+if abs(sc_acc(25)) > 0.0
+    yg_span = max(0.22, get_sched_span(Params_Out, 'YouthGrant_sched', 0.25));
+    yg_add  = yg_add + sc_acc(25) * yg_span;
+end
+r_add       = r_add       + sc_acc(26);
+sup_age_add = sup_age_add + sc_acc(27);
+
+mu_wed_add   = mu_wed_add   + vec_acc(1, :);
+Q_mult       = Q_mult      .* vec_acc(2, :);
+w_mult       = w_mult      .* vec_acc(3, :);
+ebar_mult    = ebar_mult   .* vec_acc(4, :);
+ebar_add     = ebar_add     + vec_acc(5, :);
+hazard_shift_vec = vec_acc(6, :);
+zfl_mult     = zfl_mult    .* vec_acc(7, :);
+zfh_mult     = zfh_mult    .* vec_acc(8, :);
+zh_reg_mult  = zh_reg_mult .* vec_acc(9, :);
+v_abr_r_add  = v_abr_r_add  + vec_acc(10, :);
+lam_psy_mult = lam_psy_mult .* vec_acc(11, :);
+club_mult    = club_mult   .* vec_acc(12, :);
+tgeo_add     = tgeo_add     + vec_acc(13, :);
+
+if abs(u24) > 0
+    Params_Out.G_Health_Regional_Drag = vec_acc(5, :);
+end
+if any(abs(hazard_shift_vec) > 0)
+    z1_sh = GP.C02_PubSec_Haz_Z1_Share;
     for r_idx = 1:numel(Regions)
         hh_type = ['HH_', Regions{r_idx}];
         if isstruct(pi_z_Out) && isfield(pi_z_Out, hh_type)
@@ -271,472 +441,14 @@ if abs(u02) > 0
             sh    = hazard_shift_vec(r_idx);
             nz_r  = size(P_mat, 2);
             if nz_r >= 4
-                P_mat(:, 1)      = max(1e-5, P_mat(:, 1) + 0.45 * sh);
-                P_mat(:, 2)      = max(1e-5, P_mat(:, 2) + 0.55 * sh);
+                P_mat(:, 1)      = max(1e-5, P_mat(:, 1) + z1_sh * sh);
+                P_mat(:, 2)      = max(1e-5, P_mat(:, 2) + (1.0 - z1_sh) * sh);
                 P_mat(:, 3:nz_r) = max(1e-5, P_mat(:, 3:nz_r) - sh / (nz_r - 2));
                 P_mat            = P_mat ./ sum(P_mat, 2);
                 pi_z_Out.(hh_type) = P_mat;
             end
         end
     end
-    adol_mult = adol_mult * max(0.40, 1.0 - u02 * 0.15);
-end
-
-% C03: 2-Year-Old 20-Hours ECE Repeal & FamilyBoost Friction (split from old C06)
-u03 = eC(3);
-if abs(u03) > 0
-    G1_mult   = G1_mult   * max(0.25, 1.0 + u03 * 0.220);
-    gbar_mult = gbar_mult * max(0.20, 1.0 - u03 * 0.200);
-end
-
-% C04: Tertiary Fees-Free Repeal & Adult Upskilling Squeeze (was C07)
-u04 = eC(4);
-if abs(u04) > 0
-    yg_mult   = yg_mult   * max(0.15, 1.0 + u04 * 0.350);
-    alpI_mult = alpI_mult * max(0.30, 1.0 + u04 * 0.075);
-end
-
-% C05: Smokefree Repeal & Heated-Tobacco Tax Cut (was C08; zero migration)
-u05 = eC(5);
-if abs(u05) > 0
-    hosp_mult = hosp_mult * max(0.50, 1.0 - u05 * 0.045);
-    morb_add  = morb_add  - u05 * 0.008;
-    sj_mult   = sj_mult   * (max(0.50, 1.0 + u05 * 0.008) ^ scale_dt);
-end
-
-% C06: Working-Age Income Tax Threshold Relief (was C09; closed post-2026 when C73 Land/Estate active)
-u06 = eC(6);
-u73 = eC(73);
-if abs(u06) > 0
-    c06_tax_persist = 1.0;
-    if u06 > 0
-        c06_tax_persist = 1.0 - 0.85 * min(1.0, max(0.0, u73));
-    end
-    tau_l_add = tau_l_add - u06 * 0.012 * c06_tax_persist;
-    debt_add  = debt_add  + u06 * 0.024 * (0.45 + 0.55 * c06_tax_persist);
-end
-
-% C07: Active Investor Plus Visa Inflow (was C10)
-u07 = eC(7);
-if abs(u07) > 0
-    lam_add     = lam_add + u07 * 0.045;
-    Q_mult      = Q_mult .* max(0.50, 1.0 + u07 * [0.012, 0.010, 0.008, 0.018]);
-    zfh_mult(3) = zfh_mult(3) * max(0.50, 1.0 + u07 * 0.012);
-    zfh_mult(4) = zfh_mult(4) * max(0.50, 1.0 + u07 * 0.018);
-end
-
-% C08: 20% Immediate Business Asset Expensing (was C11)
-u08 = eC(8);
-if abs(u08) > 0
-    tau_k_add = tau_k_add - u08 * 0.022;
-    debt_add  = debt_add  + u08 * 0.011;
-end
-
-% C09: Educator / Kaiako Real Remuneration Squeeze (was C12)
-u09 = eC(9);
-if abs(u09) > 0
-    G1_mult = G1_mult * max(0.30, 1.0 + u09 * 0.065);
-    G2_mult = G2_mult * max(0.30, 1.0 + u09 * 0.080);
-end
-
-% C10: Three Waters Repeal & Municipal Rates Cap (was C14)
-u10 = eC(10);
-if abs(u10) > 0
-    mu_wed_add = mu_wed_add - u10 * [0.0022, 0.0030, 0.0042, 0.0026];
-end
-
-% C11: Domestic Clean Car EV Feebate Repeal (decoupled domestic half of old C16)
-u11 = eC(11);
-if u11 < 0
-    q_ev      = -u11;
-    eps_e_add = eps_e_add - q_ev * 0.120;
-    ebar_mult = ebar_mult .* (1.0 + q_ev * [0.065, 0.052, 0.030, 0.022]);
-elseif u11 > 0
-    eps_e_add   = eps_e_add + u11 * 0.160;
-    ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u11 * [0.115, 0.100, 0.075, 0.060]);
-    zh_reg_mult = zh_reg_mult .* (1.0 + u11 * [0.020, 0.014, 0.006, 0.004]);
-end
-
-% C12: NZ First $5k Work-Tested Kiwi Kids Grant (u12 < 0) vs. Iso-Budget ($400M/yr) Age-20 Youth Launch Grant (u12 > 0)
-u12 = eC(12);
-if u12 < 0
-    q12       = -u12;
-    Q_mult    = Q_mult   .* (1.0 + q12 * [0.003, 0.005, 0.008, 0.012]);
-    gbar_mult = gbar_mult * (1.0 + q12 * 0.015);
-    alpI_mult = alpI_mult * max(0.50, 1.0 - q12 * 0.006);
-    coh_add   = coh_add   - q12 * 0.80;
-elseif u12 > 0
-    yg_mult   = yg_mult   * (1.0 + u12 * 0.245);
-    alpI_mult = alpI_mult * (1.0 + u12 * 0.032);
-    gbar_mult = gbar_mult * max(0.30, 1.0 - u12 * 0.045);
-    coh_add   = coh_add   + u12 * 1.80;
-end
-
-%% --- BLOCK B: UNANNOUNCED, URGENCY & OPERATIONAL SHOCKS (C21..C40) ---
-% C21: Callaghan Innovation Commercialization Abolition (translational half of old C02)
-u21 = eC(21);
-if abs(u21) > 0
-    zfh_mult = zfh_mult .* max(0.60, 1.0 + u21 * [0.007, 0.012, 0.035, 0.033]);
-    zfl_mult = zfl_mult .* max(0.60, 1.0 - u21 * [0.010, 0.012, 0.017, 0.022]);
-end
-
-% C22: Marsden & Endeavour Pure/Mission Science Cuts (discovery half of old C02; C21*C22 = exact old C02)
-u22 = eC(22);
-if abs(u22) > 0
-    zfh_mult = zfh_mult .* max(0.60, 1.0 + u22 * [0.008, 0.013, 0.040, 0.035]);
-    zfl_mult = zfl_mult .* max(0.60, 1.0 - u22 * [0.010, 0.013, 0.018, 0.023]);
-end
-
-% C23: iReX Rail-Ferry & Port Civil Cancellation (was C04; civil engineer brain drain via Catalog)
-u23 = eC(23);
-if abs(u23) > 0
-    debt_add  = debt_add - min(0.0, u23) * 0.0035;
-    ebar_mult = ebar_mult .* max(0.50, 1.0 - u23 * [0.065, 0.055, 0.040, 0.015]);
-    w_mult    = w_mult    .* max(0.50, 1.0 + u23 * [0.011, 0.009, 0.008, 0.002]);
-end
-
-% C24: Dunedin Hospital Deferral & Clinical Hiring Freeze (was C05; clinical brain drain via Catalog)
-u24 = eC(24);
-if abs(u24) > 0
-    dhc_mult  = dhc_mult  * max(0.60, 1.0 - u24 * 0.085);
-    hosp_mult = hosp_mult * max(0.50, 1.0 - u24 * 0.140);
-    Params_Out.G_Health_Regional_Drag = (-u24) * [0.0012, 0.0010, 0.0018, 0.0008];
-    ebar_add  = ebar_add  + Params_Out.G_Health_Regional_Drag;
-end
-
-% C25: Urgent Repeal of 33 Pay Equity Claims & Care Wraparound (care/equity half of old C06)
-u25 = eC(25);
-if abs(u25) > 0
-    G2_mult   = G2_mult   * max(0.25, 1.0 + u25 * 0.160);
-    ment_mult = ment_mult * max(0.20, 1.0 + u25 * 0.250);
-    w_mult    = w_mult   .* max(0.50, 1.0 + u25 * [0.006, 0.010, 0.012, 0.008]);
-end
-
-% C26: Ka Ora, Ka Ako $3 School Lunch Outsourcing & Local Food System Cut (NEW; FI twin: 1948 Kouluruokailu)
-u26 = eC(26);
-if abs(u26) > 0
-    G2_mult     = G2_mult     * max(0.35, 1.0 + u26 * 0.095);
-    gbar_mult   = gbar_mult   * max(0.25, 1.0 - u26 * 0.115);
-    hosp_mult   = hosp_mult   * max(0.60, 1.0 - u26 * 0.040);
-    zh_reg_mult = zh_reg_mult .* max(0.70, 1.0 + u26 * [0.022, 0.018, 0.008, 0.006]);
-    club_mult   = club_mult   .* max(0.65, 1.0 + u26 * [0.045, 0.038, 0.020, 0.015]);
-    debt_add    = debt_add    + u26 * 0.0012;
-    coh_add     = coh_add     + u26 * 2.85;
-end
-
-% C27: Kainga Ora Public Housing Build Freeze & Social Rent Squeeze (social-housing half of old C13; FI twin: 2025 ARA freeze)
-u27 = eC(27);
-if abs(u27) > 0
-    gbar_mult = gbar_mult * max(0.20, 1.0 - u27 * 0.085);
-    Q_mult    = Q_mult   .* max(0.65, 1.0 - u27 * [0.008, 0.012, 0.018, 0.024]);
-    adol_mult = adol_mult * max(0.45, 1.0 - u27 * 0.065);
-    hosp_mult = hosp_mult * max(0.65, 1.0 - u27 * 0.035);
-end
-
-% C28: KiwiSaver Government Match Halving (retirement-saving half of old C13)
-u28 = eC(28);
-if abs(u28) > 0
-    yg_mult = yg_mult * max(0.20, 1.0 + u28 * 0.150);
-end
-
-% C29: Grassroots Arts, Sport & Civic Commons (was C15; two-sided Doc 1E Joiner Passport)
-u29 = eC(29);
-if u29 < 0
-    q_cut        = -u29;
-    reg_civic_wt = [0.75, 0.85, 2.10, 1.35];
-    debt_add     = debt_add - q_cut * 0.0004;
-    G2_mult      = G2_mult  * max(0.30, 1.0 - q_cut * 0.038);
-    lam_psy_mult = lam_psy_mult .* (1.0 + q_cut * 0.085 * reg_civic_wt);
-    club_mult    = club_mult    .* max(0.50, 1.0 - q_cut * 0.065 * [1.15, 1.10, 1.45, 0.95]);
-    zh_reg_mult  = zh_reg_mult  .* max(0.60, 1.0 - q_cut * 0.011 * reg_civic_wt);
-    v_abr_r_add  = v_abr_r_add  + q_cut * 0.018 * reg_civic_wt;
-    Params_Out.Civic_Hysteresis_Mult = 1.08;
-    coh_add      = coh_add - q_cut * 4.80;
-elseif u29 > 0
-    reg_pos_wt   = [1.05, 1.08, 1.18, 1.20];
-    Params_Out.Civic_Commitment_Scale = u29;
-    Params_Out.Enable_Arts_Civic      = true;
-    debt_add     = debt_add + u29 * 0.00077;
-    G2_mult      = G2_mult  * (1.0 + u29 * 0.075);
-    lam_psy_mult = lam_psy_mult .* max(0.25, 1.0 - u29 * 0.160 * reg_pos_wt);
-    club_mult    = club_mult    .* (1.0 + u29 * 0.125 * [1.22, 1.18, 1.06, 1.02]);
-    zh_reg_mult  = zh_reg_mult  .* (1.0 + u29 * 0.020 * [0.85, 0.95, 1.25, 1.28]);
-    v_abr_r_add  = v_abr_r_add  - u29 * 0.032 * [0.80, 0.90, 1.30, 1.25];
-    coh_add      = coh_add + u29 * 8.50;
-end
-
-% C30: Distressed Public Network & Grid Asset Privatization (was C17)
-u30 = eC(30);
-if abs(u30) > 0
-    Params_Out.Asset_Stewardship_Dial = u30;
-    if u30 < 0
-        q_priv      = -u30;
-        debt_add    = debt_add   - q_priv * 0.018;
-        ebar_mult   = ebar_mult   .* (1.0 + q_priv * [0.140, 0.125, 0.105, 0.095]);
-        mu_wed_add  = mu_wed_add + q_priv * [0.0028, 0.0032, 0.0038, 0.0034];
-        zh_reg_mult = zh_reg_mult .* max(0.65, 1.0 - q_priv * [0.028, 0.026, 0.024, 0.022]);
-        coh_add     = coh_add    - q_priv * 3.20;
-    else
-        ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u30 * [0.085, 0.080, 0.070, 0.065]);
-        mu_wed_add  = mu_wed_add - u30 * [0.0018, 0.0020, 0.0024, 0.0020];
-        zh_reg_mult = zh_reg_mult .* (1.0 + u30 * [0.022, 0.020, 0.018, 0.016]);
-        coh_add     = coh_add    + u30 * 2.40;
-    end
-end
-
-% C31: Public-Good Earth/Bioeconomy Science, Open Telemetry & CRI-University Field Pipeline (NIWA/GNS/SYKE)
-u31 = eC(31);
-if abs(u31) > 0
-    Params_Out.Public_Science_Telemetry_Dial = u31;
-    if u31 < 0
-        q31      = -u31;
-        debt_add = debt_add - q31 * 0.0010;
-    else
-        debt_add = debt_add + u31 * 0.0022;
-    end
-    zfh_mult    = zfh_mult    .* max(0.60, 1.0 + u31 * [0.009, 0.010, 0.022, 0.012]);
-    zh_reg_mult = zh_reg_mult .* max(0.65, 1.0 + u31 * [0.010, 0.009, 0.012, 0.006]);
-    mu_wed_add  = mu_wed_add  - u31 * [0.0004, 0.0005, 0.0007, 0.0004];
-    ebar_mult   = ebar_mult   .* max(0.60, 1.0 - u31 * [0.008, 0.007, 0.006, 0.005]);
-    alpI_mult   = alpI_mult   * max(0.40, 1.0 + u31 * 0.025);
-    coh_add     = coh_add     + u31 * 2.10;
-end
-
-% C32: Protected Urban Cycleways, Safe School Routes & Multimodal Corridors (Paneke Poneke / LGWM / Baana)
-u32 = eC(32);
-if abs(u32) > 0
-    Params_Out.Active_Transport_Cycleway_Dial = u32;
-    cyc_wt_4 = [0.35, 0.65, 1.85, 1.45]; % Strongest in compact metro Wellington/Chch (Large) & Auckland
-    if u32 < 0
-        q32          = -u32;
-        debt_add     = debt_add - q32 * 0.0011;
-        ebar_mult    = ebar_mult    .* (1.0 + q32 * [0.006, 0.010, 0.022, 0.018]);
-        eps_e_add    = eps_e_add    - q32 * 0.045;
-        dhc_mult     = dhc_mult     * (1.0 + q32 * 0.018);
-        hosp_mult    = hosp_mult    * (1.0 + q32 * 0.025);
-        lam_psy_mult = lam_psy_mult .* (1.0 + q32 * 0.035 * cyc_wt_4);
-        club_mult    = club_mult    .* max(0.65, 1.0 - q32 * 0.030 * cyc_wt_4);
-        zh_reg_mult  = zh_reg_mult  .* max(0.75, 1.0 - q32 * [0.003, 0.005, 0.012, 0.010]);
-        coh_add      = coh_add      - q32 * 2.40;
-    else
-        debt_add     = debt_add + u32 * 0.0014;
-        ebar_mult    = ebar_mult    .* max(0.60, 1.0 - u32 * [0.008, 0.014, 0.028, 0.022]);
-        eps_e_add    = eps_e_add    + u32 * 0.065;
-        dhc_mult     = dhc_mult     * max(0.65, 1.0 - u32 * 0.022);
-        hosp_mult    = hosp_mult    * max(0.60, 1.0 - u32 * 0.032);
-        lam_psy_mult = lam_psy_mult .* max(0.40, 1.0 - u32 * 0.055 * cyc_wt_4);
-        club_mult    = club_mult    .* (1.0 + u32 * 0.048 * cyc_wt_4);
-        zh_reg_mult  = zh_reg_mult  .* (1.0 + u32 * [0.004, 0.007, 0.015, 0.012]);
-        coh_add      = coh_add      + u32 * 3.40;
-    end
-end
-
-% C34: Budget 2026 $100k Donation Tax Credit Cap (u34 < 0) vs. Bloomsbury 50% Credit + 5-Yr Carry-Forward (u34 > 0)
-u34 = eC(34);
-if u34 < 0
-    q34         = -u34;
-    hosp_mult   = hosp_mult   * (1.0 + q34 * 0.016);
-    gbar_mult   = gbar_mult   * (1.0 + q34 * 0.024);
-    ment_mult   = ment_mult   * max(0.40, 1.0 - q34 * 0.035);
-    club_mult   = club_mult   .* max(0.65, 1.0 - q34 * [0.035, 0.032, 0.025, 0.022]);
-    zh_reg_mult = zh_reg_mult .* max(0.75, 1.0 - q34 * [0.003, 0.003, 0.002, 0.002]);
-    coh_add     = coh_add     - q34 * 1.85;
-elseif u34 > 0
-    hosp_mult   = hosp_mult   * max(0.60, 1.0 - u34 * 0.065);
-    gbar_mult   = gbar_mult   * max(0.30, 1.0 - u34 * 0.095);
-    ment_mult   = ment_mult   * (1.0 + u34 * 0.145);
-    G2_mult     = G2_mult     * (1.0 + u34 * 0.045);
-    club_mult   = club_mult   .* (1.0 + u34 * [0.085, 0.080, 0.068, 0.062]);
-    zh_reg_mult = zh_reg_mult .* (1.0 + u34 * [0.014, 0.013, 0.010, 0.009]);
-    ebar_mult   = ebar_mult   .* max(0.65, 1.0 - u34 * [0.018, 0.015, 0.010, 0.008]);
-    coh_add     = coh_add     + u34 * 5.80;
-end
-
-%% --- BLOCK C: BEHAVIORAL & HYPERBOLICALLY DISCOUNTED POLICY WEDGES (C41..C50) ---
-% C41: Hyperbolic Asset-Sweating & Administrative Ordeal Trap
-u41 = eC(41);
-if abs(u41) > 0
-    debt_add   = debt_add   + u41 * 0.0045;
-    mu_wed_add = mu_wed_add - u41 * [0.0018, 0.0020, 0.0022, 0.0018];
-    hosp_mult  = hosp_mult  * max(0.65, 1.0 - u41 * 0.055);
-    gbar_mult  = gbar_mult  * max(0.30, 1.0 - u41 * 0.075);
-    coh_add    = coh_add    + u41 * 1.90;
-end
-
-%% --- BLOCK D: CLIMATE, BIOPHYSICAL EXERGY & PARIS NDC (C51..C70) ---
-% C51: Paris NDC Offshore Liability & CERF Upgrade (decoupled international half of old C16)
-u51 = eC(51);
-clean_exergy_scale = max(0.0, 0.5 * max(0.0, u11) + 0.5 * max(0.0, u51));
-enable_ndc_c51 = logical(get_opt(Opts, 'Enable_NDC', get_def(Params_Out, 'Enable_NDC', false)));
-if u51 < 0
-    q_ndc = -u51;
-    if enable_ndc_c51
-        ndc_mode = lower(strtrim(char(get_opt(Opts, 'NDC_Settlement_Mode', 'hybrid'))));
-        w_pay    = double(strcmp(ndc_mode, 'offshore_pay')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
-        w_def    = double(strcmp(ndc_mode, 'default_fta_penalty')) + 0.5 * double(strcmp(ndc_mode, 'hybrid'));
-    else
-        w_pay    = 0.0;
-        w_def    = 0.0;
-    end
-    ndc_q       = q_ndc * w_pay * 1.45;
-    rspr_q      = q_ndc * w_def * 0.0022;
-    debt_add    = debt_add  + q_ndc * w_pay * 0.0185;
-    ndc_add     = ndc_add   + ndc_q;
-    zh_reg_mult = zh_reg_mult .* max(0.60, 1.0 - q_ndc * w_def * [0.034, 0.024, 0.008, 0.006]);
-    rspr_add    = rspr_add  + rspr_q;
-    tau_l_add   = tau_l_add + 0.0025 * (ndc_q / 0.725) + 0.80 * rspr_q;
-elseif u51 > 0
-    eps_e_add   = eps_e_add + u51 * 0.140;
-    ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u51 * [0.115, 0.100, 0.070, 0.055]);
-    zh_reg_mult = zh_reg_mult .* (1.0 + u51 * [0.025, 0.016, 0.006, 0.004]);
-    rspr_add    = rspr_add  - u51 * 0.0015;
-    Params_Out.Clean_Exergy_Scale = clean_exergy_scale;
-end
-
-%% --- BLOCK F: GEOPOLITICAL & SOVEREIGN SECURITY BOUNDARY (C33) ---
-% C33: Sovereign Defence Capability Posture (moved from C31 outside the 32-commit domestic cube; was legacy C18)
-u33 = eC(33);
-if u33 > 0
-    Params_Out.Defence_Posture_Dial = u33;
-    Params_Out.Defence_PctGDP       = 0.012 + u33 * 0.018;
-    net_fx_strain = max(0.0, u33 * (1.0 - 0.65 * clean_exergy_scale));
-    debt_add      = debt_add  + net_fx_strain * 0.028;
-    rspr_add      = rspr_add  + net_fx_strain * 0.0018;
-    tau_l_add     = tau_l_add + u33 * 0.0175 - 0.0040 * clean_exergy_scale;
-elseif u33 < 0
-    q_ref = -u33;
-    Params_Out.Defence_Posture_Dial = u33;
-    Params_Out.Defence_PctGDP       = 0.012;
-    ebar_mult   = ebar_mult   .* max(0.60, 1.0 - q_ref * [0.032, 0.038, 0.042, 0.030]);
-    zh_reg_mult = zh_reg_mult .* (1.0 + q_ref * [0.008, 0.014, 0.018, 0.015]);
-    v_abr_s_add = v_abr_s_add - q_ref * 0.018;
-    rspr_add    = rspr_add    - q_ref * 0.00045;
-end
-
-%% --- BLOCK E: CONSTRUCTIVE SS1 & SS2 PILLARS (C71..C78) + SYNERGY WEDGES 1..4 ---
-u71 = eC(71); u72 = eC(72); u74 = eC(74); u75 = eC(75);
-u76 = eC(76); u77 = eC(77); u78 = eC(78);
-
-% C71 [SS1 Lane 1]: First-2,000-Days Universal ECE & Farm-to-ECE
-if u71 > 0
-    G1_mult   = G1_mult   * (1.0 + u71 * 0.720);
-    gbar_mult = gbar_mult * max(0.25, 1.0 - u71 * 0.340);
-    hosp_mult = hosp_mult * max(0.55, 1.0 - u71 * 0.115);
-    coh_add   = coh_add   + u71 * 4.20;
-end
-
-% C72 [SS1 Lane 1]: Adolescent Tuakana-Teina, Montessori & FYI Mentoring
-if u72 > 0
-    G2_mult   = G2_mult   * (1.0 + u72 * 0.420);
-    ment_mult = ment_mult * (1.0 + u72 * 0.780);
-    adol_mult = adol_mult * max(0.35, 1.0 - u72 * 0.250);
-    coh_add   = coh_add   + u72 * 3.10;
-end
-
-% ★ WEDGE 1 (Intra-Lane 1: Cunha-Heckman phi_2 = -0.95 Dual-Gate Synergy, C71 x C72)
-w1_syn = max(0.0, u71) * max(0.0, u72);
-if w1_syn > 0
-    G1_mult   = G1_mult   * (1.0 + w1_syn * 0.420);
-    G2_mult   = G2_mult   * (1.0 + w1_syn * 0.350);
-    ment_mult = ment_mult * (1.0 + w1_syn * 0.600);
-    dhc_mult  = dhc_mult  * max(0.55, 1.0 - w1_syn * 0.135);
-    hosp_mult = hosp_mult * max(0.50, 1.0 - w1_syn * 0.115);
-    coh_add   = coh_add   + w1_syn * 5.40;
-end
-
-% C73 [SS1 Lane 2]: 1.5% Commercial/SpeculativLand & 18% Progressive Estate Rebalance + Base Floor
-if u73 > 0
-    tau_af_add = tau_af_add + u73 * 0.015;
-    tau_b_add  = tau_b_add  + u73 * 0.180;
-    Q_mult     = Q_mult    .* max(0.60, 1.0 - u73 * [0.020, 0.045, 0.075, 0.105]);
-    tgeo_add   = tgeo_add   + u73 * [0.022, 0.020, 0.016, 0.014];
-    w_mult     = w_mult    .* (1.0 + u73 * [0.018, 0.016, 0.014, 0.012]);
-    debt_add   = debt_add   - u73 * 0.012;
-    coh_add    = coh_add    + u73 * 3.20;
-end
-
-% C74 [SS1 Lane 2]: Universal Age-20 Youth Capital Grant (E)
-if u74 > 0
-    yg_span   = max(0.22, get_sched_span(Params_Out, 'YouthGrant_sched', 0.25));
-    yg_add    = yg_add    + u74 * 0.72 * yg_span;
-    alpI_mult = alpI_mult * (1.0 + u74 * 0.065);
-end
-
-% C75 [SS1 Lane 2]: Income x Geography Household Bridge (85% retired in SS2 when C76 & C78 active)
-if u75 > 0
-    retire_t_share = 0.85 * min(1.0, max(0.0, u76) * max(0.0, u78));
-    tgeo_add  = tgeo_add  + u75 * (1.0 - retire_t_share) * [0.042, 0.036, 0.024, 0.018];
-    gbar_mult = gbar_mult * max(0.25, 1.0 - u75 * 0.120);
-    adol_mult = adol_mult * max(0.40, 1.0 - u75 * 0.080);
-    coh_add   = coh_add   + u75 * 2.20;
-end
-
-% ★ WEDGE 2 (Intra-Lane 2: 20% Kiyotaki LVR Cliff Clearance & Whanau Anchoring, C73 x C74 [x C75])
-w2_syn = max(0.0, u73) * max(0.0, u74) * (1.0 + 0.25 * max(0.0, u75));
-if w2_syn > 0
-    yg_span     = max(0.22, get_sched_span(Params_Out, 'YouthGrant_sched', 0.25));
-    yg_add      = yg_add      + w2_syn * 0.28 * yg_span;
-    v_abr_s_add = v_abr_s_add - w2_syn * 0.075;
-    coh_add   = coh_add     + w2_syn * 4.80;
-end
-
-% C76 [SS1 Lane 3]: Productive z_l -> z_h Firm Tax Shift & Local Food-Hub Procurement
-if u76 > 0
-    tau_k_add   = tau_k_add   - u76 * 0.038;
-    lam_add     = lam_add     + u76 * 0.085;
-    zh_reg_mult = zh_reg_mult .* (1.0 + u76 * [0.065, 0.068, 0.062, 0.058]);
-    w_mult      = w_mult      .* (1.0 + u76 * [0.028, 0.026, 0.022, 0.020]);
-end
-
-% ★ WEDGE 3 (Cross-Stack L1 x L2 x L3: Thriving Talent Pool x Land De-Hoarding x Regional z_h Builders)
-st1_hc = 0.5 * (max(0.0, u71) + max(0.0, u72));
-st2_sp = 0.5 * (max(0.0, u73) + max(0.0, u74));
-w3_syn = st1_hc * st2_sp * max(0.0, u76);
-if w3_syn > 0
-    zh_reg_mult = zh_reg_mult .* (1.0 + w3_syn * [0.085, 0.082, 0.075, 0.072]);
-    v_abr_s_add = v_abr_s_add - w3_syn * 0.110;
-    coh_add     = coh_add     + w3_syn * 5.50;
-end
-
-% C77 [SS2 Lane 4]: 2050 50/50 Sovereign Debt-Sinking (-36 bps OECD spread) & 1.65x Infrastructure Pool
-% Stationary OLG mode gates debt/spread reduction on SS1 fiscal capacity theta_ss1 (preserving ss2_clean_base = 1.0
-% while blocking unbacked SS0 + C77 free lunches); DynamicSS2Ledger mode defers spread/debt to realized dDebt(t) < 0.
-dyn_ss2_ledger = logical(get_opt(Opts, 'DynamicSS2Ledger', false));
-theta_ss1_cap  = min(1.0, (st1_hc + st2_sp + max(0.0, u76)) / 3.0);
-ss2_stat_gate  = double(~dyn_ss2_ledger) * theta_ss1_cap;
-if u77 > 0
-    r_add       = r_add       - u77 * 0.0036 * ss2_stat_gate;
-    debt_add    = debt_add    - u77 * 0.028  * ss2_stat_gate;
-    rspr_add    = rspr_add    - u77 * 0.0065 * ss2_stat_gate;
-    ebar_mult   = ebar_mult   .* max(0.55, 1.0 - u77 * [0.105, 0.095, 0.082, 0.072]);
-    zh_reg_mult = zh_reg_mult .* (1.0 + u77 * [0.038, 0.038, 0.040, 0.042]);
-end
-
-% C78 [SS2 Lane 4]: -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Dividend vs u78 < 0 Super-70 Trap
-if u78 > 0
-    geo_ret_bonus = 0.0064 * max(0.0, u75) * max(0.0, u76);
-    tau_l_add     = tau_l_add   - u78 * (0.0311 + geo_ret_bonus);
-    sup_age_add   = sup_age_add - u78 * 1.0;
-    G1_mult       = G1_mult     * (1.0 + u78 * 0.120);
-    hosp_mult     = hosp_mult   * max(0.55, 1.0 - u78 * 0.055);
-    sj_mult       = sj_mult     * ((1.0 + u78 * 0.006) ^ scale_dt);
-    coh_add       = coh_add     + u78 * 5.20;
-elseif u78 < 0
-    q78         = -u78;
-    sup_age_add = sup_age_add + q78 * 5.0;
-    debt_add    = debt_add    + q78 * 0.012;
-    hosp_mult   = hosp_mult   * (1.0 + q78 * 0.185);
-    adol_mult   = adol_mult   * (1.0 + q78 * 0.280);
-    G1_mult     = G1_mult     * max(0.40, 1.0 - q78 * 0.200);
-    coh_add     = coh_add     - q78 * 8.40;
-end
-
-% ★ WEDGE 4 (All-4-Coalition Solvency, Replacement TFR & 2nd-Gen Closure)
-w4_syn = st1_hc * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
-if w4_syn > 0
-    debt_add    = debt_add    - w4_syn * 0.024 * double(~dyn_ss2_ledger);
-    zh_reg_mult = zh_reg_mult .* (1.0 + w4_syn * [0.048, 0.048, 0.044, 0.042]);
-    coh_add     = coh_add     + w4_syn * 4.50;
 end
 
 %% ========================================================================

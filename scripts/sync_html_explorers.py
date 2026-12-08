@@ -1417,6 +1417,37 @@ def apply_mirage_kpi_two_line(html: str) -> str:
     return html
 
 
+
+def load_channel_impacts_js_payload(repo_root: Path) -> Dict[str, Any]:
+    pol_dir = repo_root / "profiles" / "NZ_Dunedin1972" / "policies"
+    imp_rows = read_csv_rows(pol_dir / "commitment_channel_impacts.csv")
+    gate_rows = read_csv_rows(pol_dir / "commitment_gate_params.csv")
+
+    gates = {r["Param_Name"].strip(): float(r["Value"]) for r in gate_rows}
+    js_scopes = {"all", "surrogate_and_js"}
+    rows_compact = []
+    for r in imp_rows:
+        if r["Engine_Scope"].strip() not in js_scopes:
+            continue
+        sid = r["Source_ID"].strip()
+        if sid.startswith("W1_"):
+            scode = 91
+        elif sid.startswith("W2_"):
+            scode = 92
+        elif sid.startswith("W3_"):
+            scode = 93
+        elif sid.startswith("W4_"):
+            scode = 94
+        else:
+            scode = int(sid[1:])
+        sb = 0 if r["Sign_Branch"] == "signed" else (1 if r["Sign_Branch"] == "pos" else -1)
+        op = 1 if r["Op"] == "add" else (2 if r["Op"] == "mult" else 3)
+        fl = None if r["Floor"].strip() == "-Inf" else float(r["Floor"])
+        c4 = [round(float(r["R1_Rural"]), 6), round(float(r["R2_Small"]), 6), round(float(r["R3_Large"]), 6), round(float(r["R4_Primate"]), 6)]
+        rows_compact.append([scode, sb, r["Target_Channel"].strip(), op, fl, c4, r["Gate_Rule"].strip()])
+    return {"gates": gates, "rows": rows_compact}
+
+
 def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sdg_payload: Dict[str, Any]) -> None:
     html = path.read_text(encoding="utf-8")
 
@@ -1771,6 +1802,91 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
     html = apply_mirage_bento_layout(html)
     html = patch_mirage_sdg_lane1(html)
     html = apply_mirage_kpi_two_line(html)
+    # Wave 2B: Sync CSV-driven CHANNEL_IMPACTS_SPEC into composePolicyBundle (zero magic numbers in JS)
+    ch_imp_payload = load_channel_impacts_js_payload(path.resolve().parent.parent)
+    ch_imp_json = json.dumps(ch_imp_payload, separators=(",", ":"))
+    js_table_block = f"""    if (!isReanchor) {{
+      // WAVE_2B_CHANNEL_IMPACTS_START (Synchronized from profiles/NZ_Dunedin1972/policies/commitment_channel_impacts.csv)
+      const CH_SPEC = {ch_imp_json};
+      const GP = CH_SPEC.gates;
+      const metroWt4 = [GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate];
+      for (let i = 0; i < CATALOG.length; i++) {{
+        const c = CATALOG[i];
+        if (c.codeNum < 70) {{
+          vAbrSkillAdd -= eff[i] * c.skillEmig;
+          if (c.codeNum !== 29 && c.metroEmig > 0) {{
+            for (let k = 0; k < 4; k++) vAbrRegAdd[k] -= eff[i] * c.metroEmig * metroWt4[k];
+          }}
+        }}
+      }}
+      const u06 = eC(6), u11 = eC(11), u33 = eC(33), u51 = eC(51);
+      const u71 = eC(71), u72 = eC(72), u73 = eC(73), u74 = eC(74), u75 = eC(75), u76 = eC(76), u77 = eC(77), u78 = eC(78);
+      const st1 = 0.5 * (Math.max(0.0, u71) + Math.max(0.0, u72));
+      const st2 = 0.5 * (Math.max(0.0, u73) + Math.max(0.0, u74));
+      const srcVal = {{ 91: Math.max(0.0, u71) * Math.max(0.0, u72), 92: Math.max(0.0, u73) * Math.max(0.0, u74) * (1.0 + GP.W2_C75_Boost_Coeff * Math.max(0.0, u75)), 93: st1 * st2 * Math.max(0.0, u76), 94: st1 * Math.max(0.0, u76) * 0.5 * (Math.max(0.0, u77) + Math.max(0.0, u78)) }};
+      for (let i = 0; i < CATALOG.length; i++) srcVal[CATALOG[i].codeNum] = eff[i];
+      const cleanExergy = Math.max(0.0, 0.5 * Math.max(0.0, u11) + 0.5 * Math.max(0.0, u51));
+      const c06p = (u06 > 0) ? (1.0 - GP.C06_C73_TaxPersist_Offset * Math.min(1.0, Math.max(0.0, u73))) : 1.0;
+      const gateMap = {{
+        none: 1.0,
+        c06_persist: c06p,
+        c06_debt: GP.C06_SunkDebt_BaseShare + (1.0 - GP.C06_SunkDebt_BaseShare) * c06p,
+        ndc_pay: 0.5,
+        ndc_def: 0.5,
+        w1_scale: 1.0,
+        kuia_scale: 1.0,
+        c78_georet: (0.0311 + GP.C78_GeoRetire_PAYE_Bonus * Math.max(0.0, u75) * Math.max(0.0, u76)) / 0.0311,
+        def_fx_pos: Math.max(0.0, 1.0 - GP.C33_CleanExergy_FX_Shield * cleanExergy),
+        def_tax_pos: (u33 > 0) ? ((u33 * 0.0175 - GP.C33_CleanExergy_Tax_Offset * cleanExergy) / (u33 * 0.0175)) : 1.0
+      }};
+      const scBox = {{ debt_add:0, tau_l_add:0, tau_k_add:0, lam_add:0, v_abr_s_add:0, ups_h_add:0, coh_add:0, rspr_add:0, ndc_add:0, eps_e_add:0, sj_mult:1, G1_mult:1, G2_mult:1, gbar_mult:1, yg_mult:1, ment_mult:1, alpI_mult:1, dhc_mult:1, hosp_mult:1, morb_add:0, adol_mult:1 }};
+      const vecBox = {{ mu_wed_add:muRatesAdd, Q_mult:QMult, w_mult:wMult, ebar_mult:ebarMult, ebar_add:ebarAdd, pubsec_haz:pubsecHaz, zfl_mult:zflMult, zfh_mult:zfhMult, zh_reg_mult:zhRegMult, v_abr_r_add:vAbrRegAdd }};
+      for (let r = 0; r < CH_SPEC.rows.length; r++) {{
+        const [scode, sb, ch, op, fl, c4, grule] = CH_SPEC.rows[r];
+        const u = srcVal[scode] || 0.0;
+        let act = 0.0;
+        if (sb === 0) {{ if (Math.abs(u) === 0.0) continue; act = u; }}
+        else if (sb > 0) {{ if (u <= 0.0) continue; act = u; }}
+        else {{ if (u >= 0.0) continue; act = -u; }}
+        const effAct = act * (gateMap[grule] !== undefined ? gateMap[grule] : 1.0);
+        if (vecBox[ch] !== undefined) {{
+          const arr = vecBox[ch];
+          for (let k = 0; k < 4; k++) {{
+            if (op === 1) arr[k] += effAct * c4[k];
+            else {{
+              const fac = 1.0 + effAct * c4[k];
+              arr[k] *= (fl !== null) ? Math.max(fl, fac) : fac;
+            }}
+          }}
+        }} else {{
+          const c0 = c4[0];
+          if (op === 1) scBox[ch] += effAct * c0;
+          else if (op === 2) {{
+            const fac = 1.0 + effAct * c0;
+            scBox[ch] *= (fl !== null) ? Math.max(fl, fac) : fac;
+          }} else {{
+            const fac = 1.0 + effAct * c0;
+            scBox[ch] *= Math.pow((fl !== null) ? Math.max(fl, fac) : fac, SCALE_DT);
+          }}
+        }}
+      }}
+      debtAdd += scBox.debt_add; tauLAdd += scBox.tau_l_add; tauKAdd += scBox.tau_k_add; lamAdd += scBox.lam_add;
+      vAbrSkillAdd += scBox.v_abr_s_add; upsHAdd += scBox.ups_h_add; cohAdd += scBox.coh_add; rsprAdd += scBox.rspr_add;
+      ndcAdd += scBox.ndc_add; epsEAdd += scBox.eps_e_add; sjMult *= scBox.sj_mult; G1Mult *= scBox.G1_mult;
+      G2Mult *= scBox.G2_mult; gbarMult *= scBox.gbar_mult; ygMult *= scBox.yg_mult; mentMult *= scBox.ment_mult;
+      alpIMult *= scBox.alpI_mult; dhcMult *= scBox.dhc_mult; hospMult *= scBox.hosp_mult; morbidAdd += scBox.morb_add;
+      adolMult *= scBox.adol_mult;
+      // WAVE_2B_CHANNEL_IMPACTS_END
+    }}
+
+"""
+    html = re.sub(
+        r"    if \(!isReanchor\) \{.*?(?=    const QBase = \[1\.03, 1\.37, 2\.00, 3\.02\];)",
+        lambda _: js_table_block,
+        html,
+        count=1,
+        flags=re.S,
+    )
     path.write_text(html, encoding="utf-8")
 
 

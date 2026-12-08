@@ -1102,8 +1102,10 @@ const IGW_ENGINE = (function() {
     const zflMult = [1, 1, 1, 1], zfhMult = [1, 1, 1, 1], zhRegMult = [1, 1, 1, 1], vAbrRegAdd = [0, 0, 0, 0];
 
     if (!isReanchor) {
-      // Catalog-driven skilled & metro emigration elasticities (zero magic numbers):
-      const metroWt4 = [0.25, 0.45, 1.85, 1.15];
+      // WAVE_2B_CHANNEL_IMPACTS_START (Synchronized from profiles/NZ_Dunedin1972/policies/commitment_channel_impacts.csv)
+      const CH_SPEC = {"gates":{"C06_C73_TaxPersist_Offset":0.85,"C06_SunkDebt_BaseShare":0.45,"C75_SS2_GeoRetire_Share":0.85,"W2_C75_Boost_Coeff":0.25,"C78_GeoRetire_PAYE_Bonus":0.0064,"C33_CleanExergy_FX_Shield":0.65,"C33_CleanExergy_Tax_Offset":0.004,"Metro_Emig_Wt_Rural":0.25,"Metro_Emig_Wt_Small":0.45,"Metro_Emig_Wt_Large":1.85,"Metro_Emig_Wt_Primate":1.15,"C02_PubSec_Haz_Z1_Share":0.45},"rows":[[1,0,"ups_h_add",1,null,[0.0035,0.0035,0.0035,0.0035],"none"],[1,0,"Q_mult",2,0.5,[-0.025,-0.035,-0.052,-0.068],"none"],[1,0,"debt_add",1,null,[-0.007,-0.007,-0.007,-0.007],"none"],[2,0,"pubsec_haz",1,null,[-0.004,-0.008,-0.028,-0.015],"none"],[2,0,"adol_mult",2,0.4,[-0.15,-0.15,-0.15,-0.15],"none"],[3,0,"G1_mult",2,0.25,[0.22,0.22,0.22,0.22],"none"],[3,0,"gbar_mult",2,0.2,[-0.2,-0.2,-0.2,-0.2],"none"],[4,0,"yg_mult",2,0.15,[0.35,0.35,0.35,0.35],"none"],[4,0,"alpI_mult",2,0.3,[0.075,0.075,0.075,0.075],"none"],[5,0,"hosp_mult",2,0.5,[-0.045,-0.045,-0.045,-0.045],"none"],[5,0,"morb_add",1,null,[-0.008,-0.008,-0.008,-0.008],"none"],[5,0,"sj_mult",3,0.5,[0.008,0.008,0.008,0.008],"none"],[6,0,"tau_l_add",1,null,[-0.012,-0.012,-0.012,-0.012],"c06_persist"],[6,0,"debt_add",1,null,[0.024,0.024,0.024,0.024],"c06_debt"],[7,0,"lam_add",1,null,[0.045,0.045,0.045,0.045],"none"],[7,0,"Q_mult",2,0.5,[0.012,0.01,0.008,0.018],"none"],[7,0,"zfh_mult",2,0.5,[0.0,0.0,0.012,0.018],"none"],[8,0,"tau_k_add",1,null,[-0.022,-0.022,-0.022,-0.022],"none"],[8,0,"debt_add",1,null,[0.011,0.011,0.011,0.011],"none"],[9,0,"G1_mult",2,0.3,[0.065,0.065,0.065,0.065],"none"],[9,0,"G2_mult",2,0.3,[0.08,0.08,0.08,0.08],"none"],[10,0,"mu_wed_add",1,null,[-0.0022,-0.003,-0.0042,-0.0026],"none"],[11,-1,"eps_e_add",1,null,[-0.12,-0.12,-0.12,-0.12],"none"],[11,-1,"ebar_mult",2,null,[0.065,0.052,0.03,0.022],"none"],[11,1,"eps_e_add",1,null,[0.16,0.16,0.16,0.16],"none"],[11,1,"ebar_mult",2,0.55,[-0.115,-0.1,-0.075,-0.06],"none"],[11,1,"zh_reg_mult",2,null,[0.02,0.014,0.006,0.004],"none"],[12,-1,"Q_mult",2,null,[0.003,0.005,0.008,0.012],"none"],[12,-1,"gbar_mult",2,null,[0.015,0.015,0.015,0.015],"none"],[12,-1,"alpI_mult",2,0.5,[-0.006,-0.006,-0.006,-0.006],"none"],[12,-1,"coh_add",1,null,[-0.8,-0.8,-0.8,-0.8],"none"],[12,1,"yg_mult",2,null,[0.245,0.245,0.245,0.245],"none"],[12,1,"alpI_mult",2,null,[0.032,0.032,0.032,0.032],"none"],[12,1,"gbar_mult",2,0.3,[-0.045,-0.045,-0.045,-0.045],"none"],[12,1,"coh_add",1,null,[1.8,1.8,1.8,1.8],"none"],[21,0,"zfh_mult",2,0.6,[0.007,0.012,0.035,0.033],"none"],[21,0,"zfl_mult",2,0.6,[-0.01,-0.012,-0.017,-0.022],"none"],[22,0,"zfh_mult",2,0.6,[0.008,0.013,0.04,0.035],"none"],[22,0,"zfl_mult",2,0.6,[-0.01,-0.013,-0.018,-0.023],"none"],[23,-1,"debt_add",1,null,[0.0035,0.0035,0.0035,0.0035],"none"],[23,0,"ebar_mult",2,0.5,[-0.065,-0.055,-0.04,-0.015],"none"],[23,0,"w_mult",2,0.5,[0.011,0.009,0.008,0.002],"none"],[24,0,"dhc_mult",2,0.6,[-0.085,-0.085,-0.085,-0.085],"none"],[24,0,"hosp_mult",2,0.5,[-0.14,-0.14,-0.14,-0.14],"none"],[24,0,"ebar_add",1,null,[-0.0012,-0.001,-0.0018,-0.0008],"none"],[25,0,"G2_mult",2,0.25,[0.16,0.16,0.16,0.16],"none"],[25,0,"ment_mult",2,0.2,[0.25,0.25,0.25,0.25],"none"],[25,0,"w_mult",2,0.5,[0.006,0.01,0.012,0.008],"none"],[26,0,"G2_mult",2,0.35,[0.095,0.095,0.095,0.095],"none"],[26,0,"gbar_mult",2,0.25,[-0.115,-0.115,-0.115,-0.115],"none"],[26,0,"hosp_mult",2,0.6,[-0.04,-0.04,-0.04,-0.04],"none"],[26,0,"zh_reg_mult",2,0.7,[0.022,0.018,0.008,0.006],"none"],[26,0,"debt_add",1,null,[0.0012,0.0012,0.0012,0.0012],"none"],[26,0,"coh_add",1,null,[2.85,2.85,2.85,2.85],"none"],[27,0,"gbar_mult",2,0.2,[-0.085,-0.085,-0.085,-0.085],"none"],[27,0,"Q_mult",2,0.65,[-0.008,-0.012,-0.018,-0.024],"none"],[27,0,"adol_mult",2,0.45,[-0.065,-0.065,-0.065,-0.065],"none"],[27,0,"hosp_mult",2,0.65,[-0.035,-0.035,-0.035,-0.035],"none"],[28,0,"yg_mult",2,0.2,[0.15,0.15,0.15,0.15],"none"],[29,-1,"debt_add",1,null,[-0.0004,-0.0004,-0.0004,-0.0004],"none"],[29,-1,"G2_mult",2,0.3,[-0.038,-0.038,-0.038,-0.038],"none"],[29,-1,"zh_reg_mult",2,0.6,[-0.00825,-0.00935,-0.0231,-0.01485],"none"],[29,-1,"v_abr_r_add",1,null,[0.0135,0.0153,0.0378,0.0243],"none"],[29,-1,"coh_add",1,null,[-4.8,-4.8,-4.8,-4.8],"none"],[29,1,"debt_add",1,null,[0.00077,0.00077,0.00077,0.00077],"none"],[29,1,"G2_mult",2,null,[0.075,0.075,0.075,0.075],"none"],[29,1,"zh_reg_mult",2,null,[0.017,0.019,0.025,0.0256],"none"],[29,1,"v_abr_r_add",1,null,[-0.0256,-0.0288,-0.0416,-0.04],"none"],[29,1,"coh_add",1,null,[8.5,8.5,8.5,8.5],"none"],[30,-1,"debt_add",1,null,[-0.018,-0.018,-0.018,-0.018],"none"],[30,-1,"ebar_mult",2,null,[0.14,0.125,0.105,0.095],"none"],[30,-1,"mu_wed_add",1,null,[0.0028,0.0032,0.0038,0.0034],"none"],[30,-1,"zh_reg_mult",2,0.65,[-0.028,-0.026,-0.024,-0.022],"none"],[30,-1,"coh_add",1,null,[-3.2,-3.2,-3.2,-3.2],"none"],[30,1,"ebar_mult",2,0.55,[-0.085,-0.08,-0.07,-0.065],"none"],[30,1,"mu_wed_add",1,null,[-0.0018,-0.002,-0.0024,-0.002],"none"],[30,1,"zh_reg_mult",2,null,[0.022,0.02,0.018,0.016],"none"],[30,1,"coh_add",1,null,[2.4,2.4,2.4,2.4],"none"],[31,-1,"debt_add",1,null,[-0.001,-0.001,-0.001,-0.001],"none"],[31,1,"debt_add",1,null,[0.0022,0.0022,0.0022,0.0022],"none"],[31,0,"zfh_mult",2,0.6,[0.009,0.01,0.022,0.012],"none"],[31,0,"zh_reg_mult",2,0.65,[0.01,0.009,0.012,0.006],"none"],[31,0,"mu_wed_add",1,null,[-0.0004,-0.0005,-0.0007,-0.0004],"none"],[31,0,"ebar_mult",2,0.6,[-0.008,-0.007,-0.006,-0.005],"none"],[31,0,"alpI_mult",2,0.4,[0.025,0.025,0.025,0.025],"none"],[31,0,"coh_add",1,null,[2.1,2.1,2.1,2.1],"none"],[32,-1,"debt_add",1,null,[-0.0011,-0.0011,-0.0011,-0.0011],"none"],[32,-1,"ebar_mult",2,null,[0.006,0.01,0.022,0.018],"none"],[32,-1,"eps_e_add",1,null,[-0.045,-0.045,-0.045,-0.045],"none"],[32,-1,"dhc_mult",2,null,[0.018,0.018,0.018,0.018],"none"],[32,-1,"hosp_mult",2,null,[0.025,0.025,0.025,0.025],"none"],[32,-1,"zh_reg_mult",2,0.75,[-0.003,-0.005,-0.012,-0.01],"none"],[32,-1,"coh_add",1,null,[-2.4,-2.4,-2.4,-2.4],"none"],[32,1,"debt_add",1,null,[0.0014,0.0014,0.0014,0.0014],"none"],[32,1,"ebar_mult",2,0.6,[-0.008,-0.014,-0.028,-0.022],"none"],[32,1,"eps_e_add",1,null,[0.065,0.065,0.065,0.065],"none"],[32,1,"dhc_mult",2,0.65,[-0.022,-0.022,-0.022,-0.022],"none"],[32,1,"hosp_mult",2,0.6,[-0.032,-0.032,-0.032,-0.032],"none"],[32,1,"zh_reg_mult",2,null,[0.004,0.007,0.015,0.012],"none"],[32,1,"coh_add",1,null,[3.4,3.4,3.4,3.4],"none"],[34,-1,"hosp_mult",2,null,[0.016,0.016,0.016,0.016],"none"],[34,-1,"gbar_mult",2,null,[0.024,0.024,0.024,0.024],"none"],[34,-1,"ment_mult",2,0.4,[-0.035,-0.035,-0.035,-0.035],"none"],[34,-1,"zh_reg_mult",2,0.75,[-0.003,-0.003,-0.002,-0.002],"none"],[34,-1,"coh_add",1,null,[-1.85,-1.85,-1.85,-1.85],"none"],[34,1,"hosp_mult",2,0.6,[-0.065,-0.065,-0.065,-0.065],"none"],[34,1,"gbar_mult",2,0.3,[-0.095,-0.095,-0.095,-0.095],"none"],[34,1,"ment_mult",2,null,[0.145,0.145,0.145,0.145],"none"],[34,1,"G2_mult",2,null,[0.045,0.045,0.045,0.045],"none"],[34,1,"zh_reg_mult",2,null,[0.014,0.013,0.01,0.009],"none"],[34,1,"ebar_mult",2,0.65,[-0.018,-0.015,-0.01,-0.008],"none"],[34,1,"coh_add",1,null,[5.8,5.8,5.8,5.8],"none"],[41,0,"debt_add",1,null,[0.0045,0.0045,0.0045,0.0045],"none"],[41,0,"mu_wed_add",1,null,[-0.0018,-0.002,-0.0022,-0.0018],"none"],[41,0,"hosp_mult",2,0.65,[-0.055,-0.055,-0.055,-0.055],"none"],[41,0,"gbar_mult",2,0.3,[-0.075,-0.075,-0.075,-0.075],"none"],[41,0,"coh_add",1,null,[1.9,1.9,1.9,1.9],"none"],[51,-1,"zh_reg_mult",2,0.6,[-0.034,-0.024,-0.008,-0.006],"ndc_def"],[51,-1,"ndc_add",1,null,[1.45,1.45,1.45,1.45],"ndc_pay"],[51,-1,"debt_add",1,null,[0.0185,0.0185,0.0185,0.0185],"ndc_pay"],[51,-1,"rspr_add",1,null,[0.0022,0.0022,0.0022,0.0022],"ndc_def"],[51,-1,"tau_l_add",1,null,[0.005,0.005,0.005,0.005],"ndc_pay"],[51,-1,"tau_l_add",1,null,[0.00176,0.00176,0.00176,0.00176],"ndc_def"],[51,1,"eps_e_add",1,null,[0.14,0.14,0.14,0.14],"none"],[51,1,"ebar_mult",2,0.55,[-0.115,-0.1,-0.07,-0.055],"none"],[51,1,"zh_reg_mult",2,null,[0.025,0.016,0.006,0.004],"none"],[51,1,"rspr_add",1,null,[-0.0015,-0.0015,-0.0015,-0.0015],"none"],[71,1,"G1_mult",2,null,[0.72,0.72,0.72,0.72],"none"],[71,1,"gbar_mult",2,0.25,[-0.34,-0.34,-0.34,-0.34],"none"],[71,1,"hosp_mult",2,0.55,[-0.115,-0.115,-0.115,-0.115],"none"],[71,1,"coh_add",1,null,[4.2,4.2,4.2,4.2],"none"],[72,1,"G2_mult",2,null,[0.42,0.42,0.42,0.42],"none"],[72,1,"ment_mult",2,null,[0.78,0.78,0.78,0.78],"none"],[72,1,"adol_mult",2,0.35,[-0.25,-0.25,-0.25,-0.25],"none"],[72,1,"coh_add",1,null,[3.1,3.1,3.1,3.1],"none"],[91,1,"G1_mult",2,null,[0.42,0.42,0.42,0.42],"w1_scale"],[91,1,"G2_mult",2,null,[0.35,0.35,0.35,0.35],"w1_scale"],[91,1,"ment_mult",2,null,[0.6,0.6,0.6,0.6],"w1_scale"],[91,1,"dhc_mult",2,0.55,[-0.135,-0.135,-0.135,-0.135],"w1_scale"],[91,1,"hosp_mult",2,0.5,[-0.115,-0.115,-0.115,-0.115],"w1_scale"],[91,1,"coh_add",1,null,[5.4,5.4,5.4,5.4],"w1_scale"],[73,1,"Q_mult",2,0.6,[-0.02,-0.045,-0.075,-0.105],"none"],[73,1,"debt_add",1,null,[-0.012,-0.012,-0.012,-0.012],"none"],[73,1,"coh_add",1,null,[3.2,3.2,3.2,3.2],"none"],[74,1,"yg_mult",2,null,[0.55,0.55,0.55,0.55],"none"],[74,1,"alpI_mult",2,null,[0.065,0.065,0.065,0.065],"none"],[75,1,"gbar_mult",2,0.25,[-0.12,-0.12,-0.12,-0.12],"none"],[75,1,"adol_mult",2,0.4,[-0.08,-0.08,-0.08,-0.08],"none"],[75,1,"coh_add",1,null,[2.2,2.2,2.2,2.2],"none"],[92,1,"yg_mult",2,null,[0.68,0.68,0.68,0.68],"none"],[92,1,"v_abr_s_add",1,null,[-0.075,-0.075,-0.075,-0.075],"none"],[92,1,"coh_add",1,null,[4.8,4.8,4.8,4.8],"none"],[76,1,"tau_k_add",1,null,[-0.038,-0.038,-0.038,-0.038],"none"],[76,1,"lam_add",1,null,[0.085,0.085,0.085,0.085],"none"],[76,1,"zh_reg_mult",2,null,[0.065,0.068,0.062,0.058],"none"],[76,1,"w_mult",2,null,[0.028,0.026,0.022,0.02],"none"],[93,1,"zh_reg_mult",2,null,[0.085,0.082,0.075,0.072],"none"],[93,1,"v_abr_s_add",1,null,[-0.11,-0.11,-0.11,-0.11],"none"],[93,1,"coh_add",1,null,[5.5,5.5,5.5,5.5],"none"],[77,1,"ebar_mult",2,0.55,[-0.105,-0.095,-0.082,-0.072],"none"],[77,1,"zh_reg_mult",2,null,[0.038,0.038,0.04,0.042],"none"],[78,1,"tau_l_add",1,null,[-0.0311,-0.0311,-0.0311,-0.0311],"c78_georet"],[78,1,"G1_mult",2,null,[0.12,0.12,0.12,0.12],"kuia_scale"],[78,1,"hosp_mult",2,0.55,[-0.055,-0.055,-0.055,-0.055],"kuia_scale"],[78,1,"sj_mult",3,null,[0.006,0.006,0.006,0.006],"kuia_scale"],[78,1,"coh_add",1,null,[5.2,5.2,5.2,5.2],"kuia_scale"],[78,-1,"debt_add",1,null,[0.012,0.012,0.012,0.012],"none"],[78,-1,"hosp_mult",2,null,[0.185,0.185,0.185,0.185],"kuia_scale"],[78,-1,"adol_mult",2,null,[0.28,0.28,0.28,0.28],"kuia_scale"],[78,-1,"G1_mult",2,0.4,[-0.2,-0.2,-0.2,-0.2],"kuia_scale"],[78,-1,"coh_add",1,null,[-8.4,-8.4,-8.4,-8.4],"kuia_scale"],[94,1,"zh_reg_mult",2,null,[0.048,0.048,0.044,0.042],"none"],[94,1,"coh_add",1,null,[4.5,4.5,4.5,4.5],"none"],[33,1,"debt_add",1,null,[0.028,0.028,0.028,0.028],"def_fx_pos"],[33,1,"rspr_add",1,null,[0.0018,0.0018,0.0018,0.0018],"def_fx_pos"],[33,1,"tau_l_add",1,null,[0.0175,0.0175,0.0175,0.0175],"def_tax_pos"],[33,-1,"debt_add",1,null,[-0.028,-0.028,-0.028,-0.028],"none"],[33,-1,"rspr_add",1,null,[-0.0018,-0.0018,-0.0018,-0.0018],"none"],[33,-1,"tau_l_add",1,null,[-0.0175,-0.0175,-0.0175,-0.0175],"none"]]};
+      const GP = CH_SPEC.gates;
+      const metroWt4 = [GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate];
       for (let i = 0; i < CATALOG.length; i++) {
         const c = CATALOG[i];
         if (c.codeNum < 70) {
@@ -1113,385 +1115,64 @@ const IGW_ENGINE = (function() {
           }
         }
       }
-
-      // Block A: Announced Manifesto (C01..C11)
-      const u01 = eC(1);
-      if (Math.abs(u01) > 0) {
-        upsHAdd += u01 * 0.0035;
-        const m = [0.025, 0.035, 0.052, 0.068];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.50, 1.0 - u01 * m[k]);
-        debtAdd -= u01 * 0.007;
-      }
-      const u02 = eC(2);
-      if (Math.abs(u02) > 0) {
-        adolMult *= Math.max(0.40, 1.0 - u02 * 0.15);
-        const hz = [0.004, 0.008, 0.028, 0.015];
-        for (let k = 0; k < 4; k++) pubsecHaz[k] += (-u02) * hz[k];
-      }
-      const u03 = eC(3);
-      if (Math.abs(u03) > 0) {
-        G1Mult   *= Math.max(0.25, 1.0 + u03 * 0.220);
-        gbarMult *= Math.max(0.20, 1.0 - u03 * 0.200);
-      }
-      const u04 = eC(4);
-      if (Math.abs(u04) > 0) {
-        ygMult   *= Math.max(0.15, 1.0 + u04 * 0.350);
-        alpIMult *= Math.max(0.30, 1.0 + u04 * 0.075);
-      }
-      const u05 = eC(5);
-      if (Math.abs(u05) > 0) {
-        hospMult  *= Math.max(0.50, 1.0 - u05 * 0.045);
-        morbidAdd -= u05 * 0.008;
-        sjMult    *= Math.pow(Math.max(0.50, 1.0 + u05 * 0.008), SCALE_DT);
-      }
-      const u06 = eC(6), u73 = eC(73);
-      if (Math.abs(u06) > 0) {
-        const c06Persist = (u06 > 0) ? (1.0 - 0.85 * Math.min(1.0, Math.max(0.0, u73))) : 1.0;
-        tauLAdd -= u06 * 0.012 * c06Persist;
-        debtAdd += u06 * 0.024 * (0.45 + 0.55 * c06Persist);
-      }
-      const u07 = eC(7);
-      if (Math.abs(u07) > 0) {
-        lamAdd += u07 * 0.045;
-        const mq = [0.012, 0.010, 0.008, 0.018];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.50, 1.0 + u07 * mq[k]);
-        zfhMult[2] *= Math.max(0.50, 1.0 + u07 * 0.012);
-        zfhMult[3] *= Math.max(0.50, 1.0 + u07 * 0.018);
-      }
-      const u08 = eC(8);
-      if (Math.abs(u08) > 0) {
-        tauKAdd -= u08 * 0.022;
-        debtAdd += u08 * 0.011;
-      }
-      const u09 = eC(9);
-      if (Math.abs(u09) > 0) {
-        G1Mult *= Math.max(0.30, 1.0 + u09 * 0.065);
-        G2Mult *= Math.max(0.30, 1.0 + u09 * 0.080);
-      }
-      const u10 = eC(10);
-      if (Math.abs(u10) > 0) {
-        const mr = [0.0022, 0.0030, 0.0042, 0.0026];
-        for (let k = 0; k < 4; k++) muRatesAdd[k] -= u10 * mr[k];
-      }
-      const u11 = eC(11);
-      if (u11 < 0) {
-        const q = -u11, me = [0.065, 0.052, 0.030, 0.022];
-        epsEAdd -= q * 0.120;
-        for (let k = 0; k < 4; k++) ebarMult[k] *= (1.0 + q * me[k]);
-      } else if (u11 > 0) {
-        const me = [0.115, 0.100, 0.075, 0.060], mz = [0.020, 0.014, 0.006, 0.004];
-        epsEAdd += u11 * 0.160;
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.55, 1.0 - u11 * me[k]);
-          zhRegMult[k] *= (1.0 + u11 * mz[k]);
-        }
-      }
-      const u12 = eC(12);
-      if (u12 < 0) {
-        const q12 = -u12, mq12 = [0.003, 0.005, 0.008, 0.012];
-        for (let k = 0; k < 4; k++) QMult[k] *= (1.0 + q12 * mq12[k]);
-        gbarMult *= (1.0 + q12 * 0.015);
-        alpIMult *= Math.max(0.50, 1.0 - q12 * 0.006);
-        cohAdd   -= q12 * 0.80;
-      } else if (u12 > 0) {
-        ygMult   *= (1.0 + u12 * 0.245);
-        alpIMult *= (1.0 + u12 * 0.032);
-        gbarMult *= Math.max(0.30, 1.0 - u12 * 0.045);
-        cohAdd   += u12 * 1.80;
-      }
-
-      // Block B: Unannounced, Urgency & Operational Shocks (C21..C31)
-      const u21 = eC(21);
-      if (Math.abs(u21) > 0) {
-        const mh = [0.007, 0.012, 0.035, 0.033], ml = [0.010, 0.012, 0.017, 0.022];
-        for (let k = 0; k < 4; k++) {
-          zflMult[k] *= Math.max(0.60, 1.0 - u21 * ml[k]);
-          zfhMult[k] *= Math.max(0.60, 1.0 + u21 * mh[k]);
-        }
-      }
-      const u22 = eC(22);
-      if (Math.abs(u22) > 0) {
-        const mh = [0.008, 0.013, 0.040, 0.035], ml = [0.010, 0.013, 0.018, 0.023];
-        for (let k = 0; k < 4; k++) {
-          zflMult[k] *= Math.max(0.60, 1.0 - u22 * ml[k]);
-          zfhMult[k] *= Math.max(0.60, 1.0 + u22 * mh[k]);
-        }
-      }
-      const u23 = eC(23);
-      if (Math.abs(u23) > 0) {
-        debtAdd -= Math.min(0.0, u23) * 0.0035;
-        const me = [0.065, 0.055, 0.040, 0.015], mw = [0.011, 0.009, 0.008, 0.002];
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k] *= Math.max(0.50, 1.0 - u23 * me[k]);
-          wMult[k]    *= Math.max(0.50, 1.0 + u23 * mw[k]);
-        }
-      }
-      const u24 = eC(24);
-      if (Math.abs(u24) > 0) {
-        dhcMult  *= Math.max(0.60, 1.0 - u24 * 0.085);
-        hospMult *= Math.max(0.50, 1.0 - u24 * 0.140);
-        const hd = [0.0012, 0.0010, 0.0018, 0.0008];
-        for (let k = 0; k < 4; k++) ebarAdd[k] += (-u24) * hd[k];
-      }
-      const u25 = eC(25);
-      if (Math.abs(u25) > 0) {
-        G2Mult   *= Math.max(0.25, 1.0 + u25 * 0.160);
-        mentMult *= Math.max(0.20, 1.0 + u25 * 0.250);
-        const mw = [0.006, 0.010, 0.012, 0.008];
-        for (let k = 0; k < 4; k++) wMult[k] *= Math.max(0.50, 1.0 + u25 * mw[k]);
-      }
-      const u26 = eC(26);
-      if (Math.abs(u26) > 0) {
-        G2Mult   *= Math.max(0.35, 1.0 + u26 * 0.095);
-        gbarMult *= Math.max(0.25, 1.0 - u26 * 0.115);
-        hospMult *= Math.max(0.60, 1.0 - u26 * 0.040);
-        const mz = [0.022, 0.018, 0.008, 0.006];
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= Math.max(0.70, 1.0 + u26 * mz[k]);
-        debtAdd += u26 * 0.0012;
-        cohAdd  += u26 * 2.85;
-      }
-      const u27 = eC(27);
-      if (Math.abs(u27) > 0) {
-        gbarMult *= Math.max(0.20, 1.0 - u27 * 0.085);
-        const mq = [0.008, 0.012, 0.018, 0.024];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.65, 1.0 - u27 * mq[k]);
-        adolMult *= Math.max(0.45, 1.0 - u27 * 0.065);
-        hospMult *= Math.max(0.65, 1.0 - u27 * 0.035);
-      }
-      const u28 = eC(28);
-      if (Math.abs(u28) > 0) {
-        ygMult *= Math.max(0.20, 1.0 + u28 * 0.150);
-      }
-      const u29 = eC(29);
-      if (u29 < 0) {
-        const q = -u29, rw = [0.75, 0.85, 2.10, 1.35];
-        debtAdd -= q * 0.0004;
-        G2Mult  *= Math.max(0.30, 1.0 - q * 0.038);
-        for (let k = 0; k < 4; k++) {
-          zhRegMult[k]  *= Math.max(0.60, 1.0 - q * 0.011 * rw[k]);
-          vAbrRegAdd[k] += q * 0.018 * rw[k];
-        }
-        cohAdd -= q * 4.80;
-      } else if (u29 > 0) {
-        debtAdd += u29 * 0.00077;
-        G2Mult  *= (1.0 + u29 * 0.075);
-        const mz = [0.85, 0.95, 1.25, 1.28], mv = [0.80, 0.90, 1.30, 1.25];
-        for (let k = 0; k < 4; k++) {
-          zhRegMult[k]  *= (1.0 + u29 * 0.020 * mz[k]);
-          vAbrRegAdd[k] -= u29 * 0.032 * mv[k];
-        }
-        cohAdd += u29 * 8.50;
-      }
-      const u30 = eC(30);
-      if (u30 < 0) {
-        const q = -u30, me = [0.140, 0.125, 0.105, 0.095], mr = [0.0028, 0.0032, 0.0038, 0.0034], mz = [0.028, 0.026, 0.024, 0.022];
-        debtAdd -= q * 0.018;
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]   *= (1.0 + q * me[k]);
-          muRatesAdd[k] += q * mr[k];
-          zhRegMult[k]  *= Math.max(0.65, 1.0 - q * mz[k]);
-        }
-        cohAdd -= q * 3.20;
-      } else if (u30 > 0) {
-        const me = [0.085, 0.080, 0.070, 0.065], mr = [0.0018, 0.0020, 0.0024, 0.0020], mz = [0.022, 0.020, 0.018, 0.016];
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]   *= Math.max(0.55, 1.0 - u30 * me[k]);
-          muRatesAdd[k] -= u30 * mr[k];
-          zhRegMult[k]  *= (1.0 + u30 * mz[k]);
-        }
-        cohAdd += u30 * 2.40;
-      }
-      const u31 = eC(31);
-      if (Math.abs(u31) > 0) {
-        debtAdd += (u31 < 0) ? (-(-u31) * 0.0010) : (u31 * 0.0022);
-        const mzf = [0.009, 0.010, 0.022, 0.012], mzh = [0.010, 0.009, 0.012, 0.006];
-        const mr  = [0.0004, 0.0005, 0.0007, 0.0004], me = [0.008, 0.007, 0.006, 0.005];
-        for (let k = 0; k < 4; k++) {
-          zfhMult[k]    *= Math.max(0.60, 1.0 + u31 * mzf[k]);
-          zhRegMult[k]  *= Math.max(0.65, 1.0 + u31 * mzh[k]);
-          muRatesAdd[k] -= u31 * mr[k];
-          ebarMult[k]   *= Math.max(0.60, 1.0 - u31 * me[k]);
-        }
-        alpIMult *= Math.max(0.40, 1.0 + u31 * 0.025);
-        cohAdd   += u31 * 2.10;
-      }
-      const u32 = eC(32);
-      if (u32 < 0) {
-        const q32 = -u32, me = [0.006, 0.010, 0.022, 0.018], mz = [0.003, 0.005, 0.012, 0.010];
-        debtAdd  -= q32 * 0.0011;
-        epsEAdd  -= q32 * 0.045;
-        dhcMult  *= (1.0 + q32 * 0.018);
-        hospMult *= (1.0 + q32 * 0.025);
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= (1.0 + q32 * me[k]);
-          zhRegMult[k] *= Math.max(0.75, 1.0 - q32 * mz[k]);
-        }
-        cohAdd -= q32 * 2.40;
-      } else if (u32 > 0) {
-        const me = [0.008, 0.014, 0.028, 0.022], mz = [0.004, 0.007, 0.015, 0.012];
-        debtAdd  += u32 * 0.0014;
-        epsEAdd  += u32 * 0.065;
-        dhcMult  *= Math.max(0.65, 1.0 - u32 * 0.022);
-        hospMult *= Math.max(0.60, 1.0 - u32 * 0.032);
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.60, 1.0 - u32 * me[k]);
-          zhRegMult[k] *= (1.0 + u32 * mz[k]);
-        }
-        cohAdd += u32 * 3.40;
-      }
-      const u34 = eC(34);
-      if (u34 < 0) {
-        const q34 = -u34, mz34 = [0.003, 0.003, 0.002, 0.002];
-        hospMult *= (1.0 + q34 * 0.016);
-        gbarMult *= (1.0 + q34 * 0.024);
-        mentMult *= Math.max(0.40, 1.0 - q34 * 0.035);
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= Math.max(0.75, 1.0 - q34 * mz34[k]);
-        cohAdd   -= q34 * 1.85;
-      } else if (u34 > 0) {
-        const mz34 = [0.014, 0.013, 0.010, 0.009], me34 = [0.018, 0.015, 0.010, 0.008];
-        hospMult *= Math.max(0.60, 1.0 - u34 * 0.065);
-        gbarMult *= Math.max(0.30, 1.0 - u34 * 0.095);
-        mentMult *= (1.0 + u34 * 0.145);
-        G2Mult   *= (1.0 + u34 * 0.045);
-        for (let k = 0; k < 4; k++) {
-          zhRegMult[k] *= (1.0 + u34 * mz34[k]);
-          ebarMult[k]  *= Math.max(0.65, 1.0 - u34 * me34[k]);
-        }
-        cohAdd   += u34 * 5.80;
-      }
-
-      // Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
-      const u41 = eC(41);
-      if (Math.abs(u41) > 0) {
-        debtAdd += u41 * 0.0045;
-        const mr = [0.0018, 0.0020, 0.0022, 0.0018];
-        for (let k = 0; k < 4; k++) muRatesAdd[k] -= u41 * mr[k];
-        hospMult *= Math.max(0.65, 1.0 - u41 * 0.055);
-        gbarMult *= Math.max(0.30, 1.0 - u41 * 0.075);
-        cohAdd   += u41 * 1.90;
-      }
-
-      // Block D: Climate & Paris NDC Liability (C51) + Defence (C31)
-      const u51 = eC(51);
-      const cleanExergy = Math.max(0.0, 0.5 * Math.max(0.0, u11) + 0.5 * Math.max(0.0, u51));
-      if (u51 < 0) {
-        const q = -u51, mz = [0.034, 0.024, 0.008, 0.006];
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= Math.max(0.60, 1.0 - q * 0.5 * mz[k]);
-        const ndcQ = q * 0.5 * 1.45, rsprQ = q * 0.5 * 0.0022;
-        debtAdd += q * 0.5 * 0.0185;
-        ndcAdd  += ndcQ;
-        rsprAdd += rsprQ;
-        tauLAdd += 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
-      } else if (u51 > 0) {
-        const me = [0.115, 0.100, 0.070, 0.055], mz = [0.025, 0.016, 0.006, 0.004];
-        epsEAdd += u51 * 0.140;
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.55, 1.0 - u51 * me[k]);
-          zhRegMult[k] *= (1.0 + u51 * mz[k]);
-        }
-        rsprAdd -= u51 * 0.0015;
-      }
-      const u33 = eC(33);
-      if (Math.abs(u33) > 0) {
-        const netFx = u33 > 0 ? Math.max(0.0, u33 * (1.0 - 0.65 * cleanExergy)) : u33;
-        debtAdd += netFx * 0.028;
-        rsprAdd += netFx * 0.0018;
-        tauLAdd += u33 * 0.0175 - (u33 > 0 ? 0.0040 * cleanExergy : 0.0);
-      }
-
-      // Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges
-      const u71 = eC(71), u72 = eC(72), u74 = eC(74), u75 = eC(75), u76 = eC(76), u77 = eC(77), u78 = eC(78);
-
-      if (u71 > 0) {
-        G1Mult   *= (1.0 + u71 * 0.720);
-        gbarMult *= Math.max(0.25, 1.0 - u71 * 0.340);
-        hospMult *= Math.max(0.55, 1.0 - u71 * 0.115);
-        cohAdd   += u71 * 4.20;
-      }
-      if (u72 > 0) {
-        G2Mult   *= (1.0 + u72 * 0.420);
-        mentMult *= (1.0 + u72 * 0.780);
-        adolMult *= Math.max(0.35, 1.0 - u72 * 0.250);
-        cohAdd   += u72 * 3.10;
-      }
-      const w1Syn = Math.max(0.0, u71) * Math.max(0.0, u72);
-      if (w1Syn > 0) {
-        G1Mult   *= (1.0 + w1Syn * 0.420);
-        G2Mult   *= (1.0 + w1Syn * 0.350);
-        mentMult *= (1.0 + w1Syn * 0.600);
-        dhcMult  *= Math.max(0.55, 1.0 - w1Syn * 0.135);
-        hospMult *= Math.max(0.50, 1.0 - w1Syn * 0.115);
-        cohAdd   += w1Syn * 5.40;
-      }
-      if (u73 > 0) {
-        const mq73 = [0.020, 0.045, 0.075, 0.105];
-        for (let k = 0; k < 4; k++) QMult[k] *= Math.max(0.60, 1.0 - u73 * mq73[k]);
-        debtAdd -= u73 * 0.012;
-        cohAdd  += u73 * 3.20;
-      }
-      if (u74 > 0) {
-        ygMult   *= (1.0 + u74 * 0.550);
-        alpIMult *= (1.0 + u74 * 0.065);
-      }
-      if (u75 > 0) {
-        gbarMult *= Math.max(0.25, 1.0 - u75 * 0.120);
-        adolMult *= Math.max(0.40, 1.0 - u75 * 0.080);
-        cohAdd   += u75 * 2.20;
-      }
-      const w2Syn = Math.max(0.0, u73) * Math.max(0.0, u74) * (1.0 + 0.25 * Math.max(0.0, u75));
-      if (w2Syn > 0) {
-        ygMult       *= (1.0 + w2Syn * 0.680);
-        vAbrSkillAdd -= w2Syn * 0.075;
-        cohAdd       += w2Syn * 4.80;
-      }
-      if (u76 > 0) {
-        tauKAdd -= u76 * 0.038;
-        lamAdd  += u76 * 0.085;
-        const mzh76 = [0.065, 0.068, 0.062, 0.058], mw76 = [0.028, 0.026, 0.022, 0.020];
-        for (let k = 0; k < 4; k++) {
-          zhRegMult[k] *= (1.0 + u76 * mzh76[k]);
-          wMult[k]     *= (1.0 + u76 * mw76[k]);
-        }
-      }
+      const u06 = eC(6), u11 = eC(11), u33 = eC(33), u51 = eC(51);
+      const u71 = eC(71), u72 = eC(72), u73 = eC(73), u74 = eC(74), u75 = eC(75), u76 = eC(76), u77 = eC(77), u78 = eC(78);
       const st1 = 0.5 * (Math.max(0.0, u71) + Math.max(0.0, u72));
       const st2 = 0.5 * (Math.max(0.0, u73) + Math.max(0.0, u74));
-      const w3Syn = st1 * st2 * Math.max(0.0, u76);
-      if (w3Syn > 0) {
-        const mzhW3 = [0.085, 0.082, 0.075, 0.072];
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= (1.0 + w3Syn * mzhW3[k]);
-        vAbrSkillAdd -= w3Syn * 0.110;
-        cohAdd       += w3Syn * 5.50;
-      }
-      // Option B Double-Entry SS2: C77/C78 never alter 2023 initial debt or grant free spread cuts upfront;
-      // sovereign spread compression (-65 bps) is earned dynamically in evalVectorLedger only when dDebt < 0.
-      if (u77 > 0) {
-        const me77 = [0.105, 0.095, 0.082, 0.072], mz77 = [0.038, 0.038, 0.040, 0.042];
-        for (let k = 0; k < 4; k++) {
-          ebarMult[k]  *= Math.max(0.55, 1.0 - u77 * me77[k]);
-          zhRegMult[k] *= (1.0 + u77 * mz77[k]);
+      const srcVal = { 91: Math.max(0.0, u71) * Math.max(0.0, u72), 92: Math.max(0.0, u73) * Math.max(0.0, u74) * (1.0 + GP.W2_C75_Boost_Coeff * Math.max(0.0, u75)), 93: st1 * st2 * Math.max(0.0, u76), 94: st1 * Math.max(0.0, u76) * 0.5 * (Math.max(0.0, u77) + Math.max(0.0, u78)) };
+      for (let i = 0; i < CATALOG.length; i++) srcVal[CATALOG[i].codeNum] = eff[i];
+      const cleanExergy = Math.max(0.0, 0.5 * Math.max(0.0, u11) + 0.5 * Math.max(0.0, u51));
+      const c06p = (u06 > 0) ? (1.0 - GP.C06_C73_TaxPersist_Offset * Math.min(1.0, Math.max(0.0, u73))) : 1.0;
+      const gateMap = {
+        none: 1.0,
+        c06_persist: c06p,
+        c06_debt: GP.C06_SunkDebt_BaseShare + (1.0 - GP.C06_SunkDebt_BaseShare) * c06p,
+        ndc_pay: 0.5,
+        ndc_def: 0.5,
+        w1_scale: 1.0,
+        kuia_scale: 1.0,
+        c78_georet: (0.0311 + GP.C78_GeoRetire_PAYE_Bonus * Math.max(0.0, u75) * Math.max(0.0, u76)) / 0.0311,
+        def_fx_pos: Math.max(0.0, 1.0 - GP.C33_CleanExergy_FX_Shield * cleanExergy),
+        def_tax_pos: (u33 > 0) ? ((u33 * 0.0175 - GP.C33_CleanExergy_Tax_Offset * cleanExergy) / (u33 * 0.0175)) : 1.0
+      };
+      const scBox = { debt_add:0, tau_l_add:0, tau_k_add:0, lam_add:0, v_abr_s_add:0, ups_h_add:0, coh_add:0, rspr_add:0, ndc_add:0, eps_e_add:0, sj_mult:1, G1_mult:1, G2_mult:1, gbar_mult:1, yg_mult:1, ment_mult:1, alpI_mult:1, dhc_mult:1, hosp_mult:1, morb_add:0, adol_mult:1 };
+      const vecBox = { mu_wed_add:muRatesAdd, Q_mult:QMult, w_mult:wMult, ebar_mult:ebarMult, ebar_add:ebarAdd, pubsec_haz:pubsecHaz, zfl_mult:zflMult, zfh_mult:zfhMult, zh_reg_mult:zhRegMult, v_abr_r_add:vAbrRegAdd };
+      for (let r = 0; r < CH_SPEC.rows.length; r++) {
+        const [scode, sb, ch, op, fl, c4, grule] = CH_SPEC.rows[r];
+        const u = srcVal[scode] || 0.0;
+        let act = 0.0;
+        if (sb === 0) { if (Math.abs(u) === 0.0) continue; act = u; }
+        else if (sb > 0) { if (u <= 0.0) continue; act = u; }
+        else { if (u >= 0.0) continue; act = -u; }
+        const effAct = act * (gateMap[grule] !== undefined ? gateMap[grule] : 1.0);
+        if (vecBox[ch] !== undefined) {
+          const arr = vecBox[ch];
+          for (let k = 0; k < 4; k++) {
+            if (op === 1) arr[k] += effAct * c4[k];
+            else {
+              const fac = 1.0 + effAct * c4[k];
+              arr[k] *= (fl !== null) ? Math.max(fl, fac) : fac;
+            }
+          }
+        } else {
+          const c0 = c4[0];
+          if (op === 1) scBox[ch] += effAct * c0;
+          else if (op === 2) {
+            const fac = 1.0 + effAct * c0;
+            scBox[ch] *= (fl !== null) ? Math.max(fl, fac) : fac;
+          } else {
+            const fac = 1.0 + effAct * c0;
+            scBox[ch] *= Math.pow((fl !== null) ? Math.max(fl, fac) : fac, SCALE_DT);
+          }
         }
       }
-      if (u78 > 0) {
-        const geoRetBonus = 0.0064 * Math.max(0.0, u75) * Math.max(0.0, u76);
-        tauLAdd  -= u78 * (0.0311 + geoRetBonus);
-        G1Mult   *= (1.0 + u78 * 0.120);
-        hospMult *= Math.max(0.55, 1.0 - u78 * 0.055);
-        sjMult   *= Math.pow(1.0 + u78 * 0.006, SCALE_DT);
-        cohAdd   += u78 * 5.20;
-      } else if (u78 < 0) {
-        const q78 = -u78;
-        debtAdd  += q78 * 0.012;
-        hospMult *= (1.0 + q78 * 0.185);
-        adolMult *= (1.0 + q78 * 0.280);
-        G1Mult   *= Math.max(0.40, 1.0 - q78 * 0.200);
-        cohAdd   -= q78 * 8.40;
-      }
-      const w4Syn = st1 * Math.max(0.0, u76) * 0.5 * (Math.max(0.0, u77) + Math.max(0.0, u78));
-      if (w4Syn > 0) {
-        const mzW4 = [0.048, 0.048, 0.044, 0.042];
-        for (let k = 0; k < 4; k++) zhRegMult[k] *= (1.0 + w4Syn * mzW4[k]);
-        cohAdd += w4Syn * 4.50;
-      }
+      debtAdd += scBox.debt_add; tauLAdd += scBox.tau_l_add; tauKAdd += scBox.tau_k_add; lamAdd += scBox.lam_add;
+      vAbrSkillAdd += scBox.v_abr_s_add; upsHAdd += scBox.ups_h_add; cohAdd += scBox.coh_add; rsprAdd += scBox.rspr_add;
+      ndcAdd += scBox.ndc_add; epsEAdd += scBox.eps_e_add; sjMult *= scBox.sj_mult; G1Mult *= scBox.G1_mult;
+      G2Mult *= scBox.G2_mult; gbarMult *= scBox.gbar_mult; ygMult *= scBox.yg_mult; mentMult *= scBox.ment_mult;
+      alpIMult *= scBox.alpI_mult; dhcMult *= scBox.dhc_mult; hospMult *= scBox.hosp_mult; morbidAdd += scBox.morb_add;
+      adolMult *= scBox.adol_mult;
+      // WAVE_2B_CHANNEL_IMPACTS_END
     }
 
     const QBase = [1.03, 1.37, 2.00, 3.02];
