@@ -73,6 +73,7 @@
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .badge-pos { background: var(--pos-lt); color: var(--pos); }
   .badge-plum { background: var(--plum-lt); color: var(--plum); }
@@ -208,8 +209,8 @@
     <!-- Card 1: Empirical Profile, Sankey Ledger & Wall-Poster Layout -->
     <div class="card">
       <h2>
-        <span>1. Empirical Profile, Ledger &amp; Poster Layout</span>
-        <span class="badge badge-pos" id="ledgerBadge">Dunedin_22 — Fiscal</span>
+        <span style="white-space:nowrap;">1. Empirical Profile &amp; Layout</span>
+        <span class="badge badge-pos" id="ledgerBadge">Dunedin_22</span>
       </h2>
       <div class="btn-row" id="profileBtns">
         <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Default NZ Anchor: +20.19% SS2 CE">NZ_Dunedin1972 (Dunedin_22)</button>
@@ -1049,7 +1050,7 @@
     const bT0 = document.getElementById("btnPhaseT0");
     if (bT0 && P.t0Btn) bT0.textContent = P.t0Btn;
     document.getElementById("ledgerBadge").textContent =
-      `${P.anchor}${activeSdgMode ? " (+SDG/BODE³)" : ""} — ${activeLedger === "fiscal" ? "Fiscal (29N)" : "Fates (18N)"}`;
+      `${P.anchor}${activeSdgMode ? " +SDG" : ""}`;
     document.getElementById("regPhaseBadge").textContent =
       activeLayout === "single" ? `${activeRegion} — ${activePhase}` : `${activeRegion} — ${phasesToShow.join(" → ")}`;
 

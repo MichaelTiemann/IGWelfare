@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGWelfare — Thick vs. Thin Citizens' Assembly Clearinghouse Explorer (1972–2026)</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
   :root {
     --bg: #f6f8fa;
@@ -263,13 +273,183 @@
     gap: 5px;
     flex-wrap: wrap;
   }
-  .readme-doc-pill {
+  button.readme-doc-pill {
     font-size: 10.8px;
     font-weight: 700;
-    padding: 1.5px 7px;
+    padding: 2px 8.5px;
     border-radius: 999px;
     background: #e2e8f0;
     color: #1e3a5f;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  button.readme-doc-pill:hover {
+    background: var(--thick);
+    color: #ffffff;
+    border-color: var(--thick);
+  }
+  .doc-ref-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--thick);
+    font-weight: 800;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .doc-ref-link:hover {
+    background: none;
+    color: #0d3b33;
+  }
+  .doc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .doc-modal-backdrop.open {
+    display: flex;
+  }
+  .doc-modal-win {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    width: min(1080px, 96vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .doc-modal-hdr {
+    background: linear-gradient(135deg, #0d3b33 0%, #134e5e 100%);
+    color: #ffffff;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .doc-modal-hdr h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .doc-modal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 18px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .doc-tab-btn {
+    padding: 4.5px 10px;
+    border-radius: 6px;
+    font-size: 11.8px;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+  }
+  .doc-tab-btn.active {
+    background: var(--thick);
+    color: #ffffff;
+    border-color: var(--thick);
+  }
+  .doc-modal-body {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    overflow: hidden;
+    flex: 1;
+    min-height: 340px;
+  }
+  @media (max-width: 820px) {
+    .doc-modal-body { grid-template-columns: 1fr; }
+    .doc-modal-toc { display: none; }
+  }
+  .doc-modal-toc {
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 12px 14px;
+    overflow-y: auto;
+    font-size: 11.5px;
+  }
+  .doc-modal-toc h4 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+  }
+  .doc-toc-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-left: 2.5px solid transparent;
+    border-radius: 0 5px 5px 0;
+    padding: 5px 7px;
+    margin-bottom: 3px;
+    font-size: 11.4px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+  }
+  .doc-toc-item:hover, .doc-toc-item.active {
+    background: #e6f5f1;
+    color: var(--thick);
+    border-left-color: var(--thick);
+  }
+  .doc-modal-content {
+    padding: 16px 22px 24px 22px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.56;
+    color: #1e293b;
+  }
+  .doc-sec-block {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .doc-sec-block:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+  .doc-sec-block h4 {
+    margin: 0 0 8px 0;
+    font-size: 14.2px;
+    color: #0f293a;
+  }
+  .doc-sec-block p {
+    margin: 0 0 9px 0;
+  }
+  .doc-sec-block ul {
+    margin: 4px 0 9px 0;
+    padding-left: 19px;
+  }
+  .doc-sec-block li {
+    margin-bottom: 5px;
+  }
+  .doc-sec-block code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #0f293a;
   }
   .readme-toggle-hint {
     font-size: 11.5px;
@@ -580,9 +760,10 @@
       <span class="readme-sum-left">
         <span>Assembly &amp; Clearinghouse Guide — Characters, Simplex Weights, Protocols &amp; Consequences</span>
         <span class="readme-doc-pills">
-          <span class="readme-doc-pill">Doc 2T Sec. 2–6</span>
-          <span class="readme-doc-pill">Doc 2C Charter &amp; §8.7 SDG/BODE³</span>
-          <span class="readme-doc-pill">Doc 1F Part V</span>
+          <button type="button" class="readme-doc-pill" data-doc="doc2t" title="Open Document 2T sections on 26,901-state Thick Numbers, Topkis supermodularity &amp; homotopy">Doc 2T (§§T5, T6.4) &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2B sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">Doc 2B (§§5.2, 7.7) &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2C sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">Doc 2C (§§8.7, 10) &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc1f" title="Open Document 1F sections on Citizens&#39; Assemblies, Deliberative Sortition &amp; 13-Wave Bridging">Doc 1F (Part I–Part VI) &#8599;</button>
         </span>
       </span>
       <span class="readme-toggle-hint">
@@ -657,10 +838,11 @@
           </ul>
           <p style="margin-top:6px;"><strong>Repository References:</strong></p>
           <ul>
-            <li><strong>Document 2T (Sec. 2–6 &amp; Fig. 2T):</strong> Formal 26,901-state Topkis supermodular lattice (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> homotopy, and 1,000-trial Monte Carlo benchmarks.</li>
-            <li><strong>Document 2C:</strong> Constitutional charter for the five parallel Citizens' Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>
-            <li><strong>Document 1F (Part V):</strong> Deliberative sortition archetypes, citizen coalition bargaining, 13-wave early-adopter bridging, and polycentric stewardship mechanics.</li>
-            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C §8.7 &amp; Doc 2T §T6.4):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2t">Document 2T (26,901-State Lattice &amp; Telemetry)</button>: Formal Topkis supermodular matrices (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> backlog homotopy, and 1,000-trial Monte Carlo benchmarks.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2B (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2C (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc1f">Document 1F (Deliberative Sortition &amp; Bridging)</button>: Deliberative sortition archetypes, Te Tiriti co-governance anchoring, citizen coalition bargaining, and 13-wave early-adopter bridging mechanics.</li>
+            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>
           </ul>
         </div>
 
@@ -716,8 +898,8 @@
     <!-- Card 2: Assembly Cohort Presets, Auction Protocol & CBAx Haircut -->
     <div class="card">
       <h2>
-        <span>2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>
-        <span class="badge badge-thick" id="protoBadge">Simultaneous Package</span>
+        <span style="white-space:nowrap;">2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>
+        <span class="badge badge-thick" id="protoBadge">Simultaneous A1–A5</span>
       </h2>
       <div class="preset-btns" style="margin-top:0;">
         <button type="button" class="preset-btn active" data-preset="sortition">Balanced Sortition</button>
@@ -890,8 +1072,37 @@
     </div>
   </div>
 
+  <!-- MONOGRAPH SECTION READER MODAL (Doc 2T, Doc 2B, Doc 2C, Doc 1F) -->
+  <div class="doc-modal-backdrop" id="docModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="doc-modal-win">
+      <div class="doc-modal-hdr">
+        <div>
+          <h3 id="docModalTitle">Monograph Reference Reader</h3>
+          <div style="font-size:11.3px; color:#d6ece6; margin-top:2px;" id="docModalSourceSub">Synced Monograph Sections</div>
+        </div>
+        <button type="button" id="docModalCloseBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.35); padding:4px 10px; font-size:12px;">Close &times;</button>
+      </div>
+      <div class="doc-modal-tabs">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="docModalTabBtns">
+          <button type="button" class="doc-tab-btn active" data-doc="doc2t">Doc 2T: Thick Numbers &amp; Topkis</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2B: Vickrey-Core Auctions</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2C: Assembly Charter &amp; K01–15</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc1f">Doc 1F: Citizens' Assemblies</button>
+        </div>
+        <a id="docModalRawLink" href="Document%202T.md" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--thick); text-decoration:none;">Pop Out Fresh Tab &#8599;</a>
+      </div>
+      <div class="doc-modal-body">
+        <div class="doc-modal-toc">
+          <h4>Matched Sections &amp; Outline</h4>
+          <div id="docModalTocList"></div>
+        </div>
+        <div class="doc-modal-content" id="docModalContent"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
+<script id="clearinghouse-doc-excerpts" type="application/json">{"doc2t":{"key":"doc2t","filename":"Document 2T.md","shortDoc":"Doc 2T","pillLabel":"Doc 2T (\u00a7\u00a7T5, T6.4)","title":"Document 2T: \"Thick\" vs. \"Thin\" Numbers in Quantitative Public Policy","themeBadge":"26,901-State Thick Numbers, Topkis Lattice & Homotopy","sourceMode":"Synced live from docs/Document 2T.md","toc":["Why Dimension-Free State-Contingent Conditioning Captures Comonotonic Tail Risks, Unlocks Topkis Policy Synergies, and Clears Multi-Party Citizens' Assembly Auctions Without Expanding GPU Grid Dimensions","T1. Pedagogical Motivation: Why \"Thin\" Spreadsheet Numbers Miss the Real Policy Story","T2. The Curse of Dimensionality Trap vs. Zero-Cost State Conditioning","T3. Audit of the Four State-Contingent Structural Operators (Uniting the MBA and MPP Lenses Across Thick and Thin)","T4. Mathematical Specification of the Four State-Contingent Operators","T5. From Static Tail Risks to Policy Composition: How Stage-Contingent \"Thick\" Numbers Power Topkis Bundling and Non-Commuting Sequencing","T6. Deliberative Mechanism Design: How \"Thick\" Numbers Transform the Five-Assembly Clearinghouse into a Supermodular Combinatorial Auction and Shock-Resilient Dashboard","T7. Extending \"Thick\" State Conditioning Beyond Dollars: The 4-Ring `[Asset, Time, Nature, Innovation]` Bordered Telescope (`Project_FourRing_Telescope.m` & `Build_FourRing_Telescope_Report.m`)","T8. Companion Codebase & Suite Navigation"],"sections":[{"heading":"T5. From Static Tail Risks to Policy Composition: How Stage-Contingent \"Thick\" Numbers Power Topkis Bundling and Non-Commuting Sequencing","body_md":"Sections T1\u2013T4 demonstrated why \"thin\" deterministic averages fail **Jensen's Inequality** inside a single policy regime: evaluating concave or kinked laws of motion at scalar means conceals comonotonic tail damage. Yet an equally consequential failure occurs when policymakers compare **isolated silos** against **coupled policy bundles** and **phased rollout sequences** (formalized in [Document 2B, Section 7.4](Document%202B.md) and [Document 2C, Section 8](Document%202C.md)).\n\nConventional cost-benefit spreadsheets (`CBAx` scorecards and linear fiscal trackers) treat policy levers as **additive scalars**: if Reform \\(A\\) yields `+2.5%` and Reform \\(B\\) yields `+1.6%`, a linear spreadsheet predicts their combination yields `+4.1%` regardless of whether they are enacted together, enacted ten years apart, or enacted in reverse order. In our rationalized 50/50 4-region OLG general equilibrium, **31.6% of core national welfare gains (`+6.39 pp CE` out of `+20.19 pp CE` in `SS2`; `37.4%` or `+8.26 pp CE` out of `+22.06 pp CE` with Arts & Civic)** arise not from isolated policy main effects (`+12.28 pp CE`), but from **non-linear policy composition**\u2014governed by two distinct mathematical structures that exist *only* because our operators are stage- and state-contingent across the 26,901-point distribution \\(\\mu_k(a, h, \\theta_c, z, j)\\):"},{"heading":"T5.1 Symmetric Bundling: Why Topkis (1998) Supermodularity Vanishes Under \"Thin\" Means","body_md":"Let \\(\\mathbf{u} = (u_c)_{c \\in \\mathcal{C}}\\) denote the sparse signed policy commitment vector over the 32-code atomic institutional catalog \\(\\mathcal{C}\\) (`Compose_Policy_Bundle.m`: announced manifesto levers `C01`\u2013`C11`, unannounced/urgency shocks `C21`\u2013`C31`, behavioral traps `C41`, and climate/`NDC` `C51` in \\(\\lbrack -1, +1 \\rbrack\\), plus constructive `SS1`/`SS2` pillars `C71`\u2013`C78` in \\(\\lbrack 0, +1 \\rbrack\\)). Under **Convention 2**, `u_c = 0` represents the baseline status quo, `u_c > 0` strengthens public capability/civic/stewardship commitments (`C01`\u2013`C05`, `C09`\u2013`C11`, `C21`\u2013`C30`, `C41`, `C51`, `C71`\u2013`C78`) while `u_c < 0` retrenches them (and on the four tax-cut/visa/expensing/defence-lift dials `C06`\u2013`C08` and `C31`, `u_c = +1` enacts the 2024\u20132026 expansion/shock direction while `u_c < 0` tightens screening or shifts procurement onshore; [Document 2C, Sections 8.1\u20138.2](Document%202C.md)). By **Topkis's (1998) Lattice Supermodularity Theorem**, a welfare functional \\(W_k(\\mathbf{u})\\) exhibits strictly increasing differences (positive bundling synergies) between policy sub-vectors \\(\\mathbf{u}_A\\) and \\(\\mathbf{u}_B\\) if and only if the off-diagonal cross-partial Hessian block \\(\\mathbf{H}_{AB} = \\frac{\\partial^2 W_k}{\\partial \\mathbf{u}_A \\partial \\mathbf{u}_B}\\) is strictly positive:\n\n\\[\n\\Delta W_k\\left(\\mathbf{u}_A \\oplus \\mathbf{u}_B\\right) - \\Delta W_k\\left(\\mathbf{u}_A\\right) - \\Delta W_k\\left(\\mathbf{u}_B\\right) = \\mathbf{u}_A^{\\top} \\mathbf{H}_{AB} \\mathbf{u}_B > 0\n\\]\n\nWhy does a \"thin\" representative-agent model miss \\(\\mathbf{H}_{AB}\\) almost entirely? Consider a kinked or threshold-gated micro operator \\(g(s; u_A, u_B)\\) such as the 20% LVR homeownership gate \\(\\mathbb{I}\\left(a_1 + E(u_A) \\ge 0.20 Q_k(u_B)\\right)\\) in Section T4.3 or the distress corner \\(\\mathbb{I}\\left(i_c > 0\\right)\\) in Section T4.1:\n\n*(\u2026 continues in `docs/Document 2T.md`)*"},{"heading":"T6. Deliberative Mechanism Design: How \"Thick\" Numbers Transform the Five-Assembly Clearinghouse into a Supermodular Combinatorial Auction and Shock-Resilient Dashboard","body_md":"In [Document 1F](Document%201F.md) and `Run_Contingency_Suite.m` (`Compute_Assembly_Clearinghouse_Ledger.m` and `Compute_Contract_Shock_Sensitivity_Ledger.m`), national policy coordination is partitioned across **Five Parallel Citizens' Assemblies** (`m` in `{1..5}`), linked by **15 bilateral contingent contracts** (`K01`\u2013`K15` in `citizens_assembly_contracts.csv`). Each Assembly submits a **ranged contingent bid**:\n\n\\[\n\\mathrm{Bid}_m : \\quad \\mathrm{Provided\\ Inputs}\\ \\mathbf{X}_m \\in \\left\\lbrack \\underline{\\mathbf{X}}_m, \\overline{\\mathbf{X}}_m \\right\\rbrack \\quad \\Longrightarrow \\quad \\mathrm{We\\ Enact}\\ \\mathbf{u}_m\\ \\mathrm{to\\ Deliver}\\ \\mathbf{U}_m\\left(\\mu_k\\right) \\in \\left\\lbrack \\underline{\\mathbf{U}}_m, \\overline{\\mathbf{U}}_m \\right\\rbrack\n\\]\n\nIn economic mechanism design (Milgrom, 2004; Cramton, Shoham, & Steinberg, 2006), reconciling five assembly mandates on a shared national balance sheet is formally a **multi-party combinatorial contract auction**. Whether that auction deadlocks in partisan austerity or discovers a shock-resilient positive-sum core depends entirely on whether the clearinghouse runs on **thin spreadsheet numbers** or **thick state-contingent numbers**:"},{"heading":"T6.1 Thin-Spreadsheet Double Auction vs. Thick Supermodular Combinatorial Clearinghouse","body_md":"| Mechanism & Telemetry Feature | \"Thin\" Scalar Spreadsheet Auction (`CBAx` / 3-Yr Cash `OBEGAL`) | \"Thick\" State-Contingent Clearinghouse (`IGWelfare` 26,901-State Tensor) |\n| :--- | :--- | :--- |\n| **1. Auction Payoff Geometry & Core Existence** | **Zero-Sum Linear Double Auction (\\(\\mathbf{H}_{AB} = \\mathbf{0}\\)):** Every dollar bid by `Assembly 1` (ECE) or `Assembly 3` (Clubs) subtracts 1-for-1 from `Assembly 4` (Tax Cut) or `Assembly 5` (Debt). The bid-ask core is empty unless assemblies dilute ambition. | **Supermodular Package Auction (\\(\\mathbf{H}_{AB} > \\mathbf{0}\\)):** By Topkis's theorem, delivery correspondences are upward-sloping: `A2` cooling \\(Q_k\\) lowers `A1`'s *kaiako* cost; `A4`'s \\(\\Delta \\mu_{z,k}\\) drift retires `85%` of `A2`'s cash transfer; `A1`+`A3` release `~65,000` reactive FTEs. Opens a wide interior clearing core (`15/15` contracts clear). |\n| **2. Thresholds & The \"Exposure Problem\"** | **\"Splitting the Difference\" Exposure Trap:** Clearing scalar budgets by funding `50%` of `Grant E` or `50%` of `LVT` leaves cohorts short of the `0.20 Q_k` LVR cliff and inside the \\(\\varphi_2 = -0.95\\) bottleneck, destroying **31.6%\u201384.2%** of welfare gains. | **Sub-Manifold Match Discovery:** Evaluates exact cohort mass crossing kinks. Discovers targeted sub-manifold matches like the **Early-Adopter Bridge** (funding the `17.3%` already-mentored youth in `Waves 1\u20136` before universal `Waves 7\u201313`, saving **`NZD 3.8B`** in commutator waste). |\n| **3. Shock Testing & `Green`/`Amber`/`Red` Dials** | **Orthogonal Scalar Sliders:** Perturbs means one-at-a-time; blind to comonotonic tail clustering (**False Greens** before burst-pipe or eviction cascades) and panics during the `10.6-yr` cash `OBEGAL` J-curve lag (**Hair-Trigger Reds**). | **Comonotonic SOE Shock Manifolds & State-Contingent Stabilizers:** Propagates correlated open-economy shocks across all 5 sectors and 26,901 states, pricing exact breaking points (\\(\\lambda^{\\ast}_{\\mathrm{Rigid}} < \\lambda^{\\ast}_{\\mathrm{Cont}}\\)) and targeted `Amber` auto-remedies without reopening the compact. |"},{"heading":"T6.3 The 1972-to-2026 Backlog Bifurcation: Why Scalar Compromise Worked in 1972, Why Cash-Basis Mirages Spiral Today, and Epistemic Stress-Testing (`Run_ThickVsThin_Auction_Demo.m`)","body_md":"A natural skepticism confronts any institutional reform claiming near-universal clearing (`15/15` contracts) where status-quo bargaining deadlocks: *Why did conventional Westminster budget negotiation work reasonably well two generations ago, and how do we know our \"thick\" clearinghouse is not merely assuming overly optimistic synergies?*\n\nIn game-theoretic terms, tracing the `1972 -> 2026` backlog homotopy (`Table_Doc2T_BacklogHomotopy_Dunedin_22.csv`) explains why status-quo `SS0` is trapped in a Pareto-inferior non-cooperative Nash (1950a) equilibrium (`-16.21% CE`) and why axiomatic Nash Bargaining (Nash, 1950b)\u2014which achieved **`82.4%\u201385.9%` viable scalar closure** on `1972`'s locally convex interior (`1/16x` backlog)\u2014collapses to **`0.0%` by `2026`** (`1.0x` backlog) across four structural rocks: (i) non-convex Topkis complementarity cliffs (\\(\\varphi_2 = -0.95\\), `NZD 3.8B` unmentored grant waste) that steer scalar midpoints into the **`88.0%\u201396.4%` cash-`OBEGAL` \"Fool's Gold\" mirage**, (ii) Myerson\u2013Satterthwaite (1983) threshold shading (**`+NZD 1.06B\u20131.53B`** under split-the-slack rules), (iii) Nash (1953) variable-threat sabotage of public capacity, and (iv) pairwise *Nash-in-Nash* (Horn & Wolinsky, 1988) last-mover holdouts across the \\(2^5 = 32\\) coalition lattice. Replacing thin scalar compromises with the **Vickrey-Nearest-Core Pivot Rule** (Ausubel & Milgrom, 2002; Day & Milgrom, 2008; Day & Cramton, 2012; Milgrom & Wilson, 2020; Proposition `[2B-Prop-Core1]` in [Document 2B, Section 7.7](Document%202B.md), formal referee table in [Document 2C, Section 9.3](Document%202C.md), and deliberative architecture in [Document 1F, Part I](Document%201F.md))\u2014paired with public `Stats NZ IDI` verification\u2014minimizes maximum unilateral deviation incentives and drives audited unilateral floor-shading profit on the 15-contract lattice to **`0.000 BNZD` (\\(\\delta_r^{\\star} = 0\\))** with **`0/30` blocking sub-coalitions**.\n\n*(\u2026 continues in `docs/Document 2T.md`)*"},{"heading":"T6.4 The Secondary `K = 16` UN `SDG` & `BODE\u00b3` Dual-Ledger Lattice: Why Dimension-Free Lexis Convolution & Cotangent Dr\u00e8ze\u2013Stern Pullbacks Beat \"Ghost Commitments\" (`Project_SDG_Ledger.m` & `Build_SDG_Dual_Ledger_Report.m`)","body_md":"A fifth curse-of-dimensionality trap arises whenever macroeconomic lifecycle models attempt to evaluate slow-moving epidemiological, environmental, and cross-ministry UN Sustainable Development Goal (`SDG`) capabilities\u2014such as 20-year pack-year carcinogenesis (`C05`), 18-year drinking-water nitrate colorectal risk (`C10`), childhood rheumatic/respiratory housing scarring (`C01`, `C27`), and mental/musculoskeletal `IDI` earnings drag (`C29`, `C72`, `C78`). Promoting continuous adult health experience assets into the Bellman grid `n_a` would multiply `ReturnFn` and `AgentDist` memory by \\(N_h\\) to \\(N_h^2\\) across all four regions, while padding `commitment_catalog.csv` with hypothetical \"ghost bills\" for unlegislated `SDG` targets would contaminate Westminster budget credibility.\n\nWaves `H1`\u2013`H8` resolve both problems simultaneously through a **Lancaster\u2013Topkis / `BODE\u00b3` Dual-Ledger Architecture** (formal equations and `Tables 8.7A\u20138.7C` in [Document 2C, Section 8.7](Document%202C.md)):\n\n- **Zero-Grid-Cost \"Thick\" Lexis Tensor (\\(\\mathbf{S} \\in \\mathbb{R}^{J \\times R \\times 16 \\times T}\\)):** Keeps the statutory domain fixed at the **32 real enacted/tabled commitments** (\\(\\mathcal{U} \\subset \\mathbb{R}^{32}\\), or 26 historical commitments in `FI_Peruskoulu1967`) and projects policy trajectories via a full-rank Lancaster incidence matrix \\(\\mathbf{P} \\in \\mathbb{R}^{16 \\times 32}\\) (`cond = 4.84`) onto 8 `BODE\u00b3` Layer-1 health channels (`Block 1`) and 8 `LSF`/biophysical `SDG` channels (`Block 2`). Exact continuous-time Lexis-diagonal cohort convolution (\\(\\alpha_k = \\exp(-\\lambda_k \\Delta t)\\), zero scalar loops) tracks biological latency from birth to maximum adult age in `< 1 ms` on CPU\u2014so `C71` (*First-2,000-Days ECE*) exhibits identically zero adult-workforce stock during Years `0..9` before crossing age 20 at Year `12`, while `C05` (*Smokefree* repeal, `+0.30 BNZD` 4-year `OBEGAL` cash saving) reveals a **`-11.03 BNZD`** (`-10.50 BEUR` in `FI_FBC1987`) 60-year oncology and cardiorespiratory hole.\n- **Why Single-Ministry Stacking Congests While Cross-Portfolio Coalitions Super-Add (\\(\\mathbf{H}^{\\mathrm{Con}}_U\\)):** Parameterizing the `16 x 16` capability interaction matrix \\(\\mathbf{\\Gamma}_S\\) (`sdg_topkis_gamma.csv`) as the negative of a strictly diagonally dominant **symmetric Stieltjes M-matrix** (\\(\\Gamma_{kk} < 0\\), \\(\\Gamma_{k\\ell} \\ge 0\\) for \\(k \\neq \\ell\\), \\((-\\mathbf{\\Gamma}_S)^{-1} > \\mathbf{0}\\)) proves a core \"thick-number\" theorem in Constructive Reform space (\\(\\tilde{\\mathbf{P}} = \\mathbf{P}\\mathrm{diag}(\\mathbf{c})\\)):\n\n*(\u2026 continues in `docs/Document 2T.md`)*"}]},"doc2b":{"key":"doc2b","filename":"Document 2B.md","shortDoc":"Doc 2B","pillLabel":"Doc 2B (\u00a7\u00a75.2, 7.7)","title":"Document 2B: Intergenerational Welfare Technical Specification \u2014 Part B: Coupled General-Equilibrium Synthesis, Calibration, Transition Dynamics, & Supermodular Attribution","themeBadge":"Combinatorial Auction Theory & Mechanism Design","sourceMode":"Synced live from docs/Document 2B.md","toc":["5. Post-Hoc Lifecycle Operators: The 6-Gate Fiscal Ledger, Statutory Fiscal Rules, Fertility Bargaining, & 10-Tier Wealth Incidence","6. Calibration & Two-Stage SMM Identification (`Calibrate_Profile_Moments.m`)","7. Multiphase Transition Path, Actuarial Continuation Valuation, Credibility Blending, & Web SVG Architecture"],"sections":[{"heading":"5.2 Net Fiscal Balance (`Omega_fiscal`), The 2050 Sovereign Debt-Sinking Protocol, & New Zealand Statutory Law","body_md":"At *Gate 6 (the Annualized Adult Fiscal Ledger, `J = 10..16`, Nodes 22\u201329)*, the cohort-weighted *Net Fiscal Balance* \\(\\Omega_{\\mathrm{fiscal}}\\) (indicated visually by the single black breakeven bar with gold marker measured upward from the dotted Debit/Credit boundary between **Node 26** and **Node 27**) is:\n\n\\[\n\\Omega_{\\mathrm{fiscal}} = \\underbrace{\\left(\\mathrm{Tax}_{\\mathrm{GST+Cap+Beq},27} + \\mathrm{Tax}_{\\mathrm{PAYE},28}\\right)}_{\\mathrm{Good\\ Tax\\ Credits\\ (Nodes\\ 27+28)}} - \\underbrace{\\left(\\mathrm{Burden}_{\\mathrm{Exits\\ 1,2,4\\ (Nodes\\ 22,23,25)}} + \\mathrm{Outlay}_{\\mathrm{Infra+Health+Super},26}\\right)}_{\\mathrm{Direct\\ Crown\\ Outlay\\ Debits\\ (Nodes\\ 22,23,25,26)}}\n\\]\n\nUnder the *2050 Sovereign Debt-Sinking & Public Reinvestment Protocol* (`Build_Multiphase_2050_Protocol_Table`), any positive net fiscal surplus \\(\\Omega_{\\mathrm{reform}} = \\max(0, \\Omega_{\\mathrm{fiscal}})\\) is partitioned 50/50 in the centered callout badge between Nodes 27 and 28:\n\n\\[\n\\Omega_{\\mathrm{debt}} = 0.50 \\, \\Omega_{\\mathrm{reform}}, \\qquad \\Omega_{\\mathrm{reinv}} = 0.50 \\, \\Omega_{\\mathrm{reform}}\n\\]\n\n\\[\n\\Delta D_{2050}\\left(\\mathrm{reg}\\right) = \\left(\\omega_{\\mathrm{reg}} N_{\\mathrm{births}}\\right) \\Omega_{\\mathrm{debt}} \\sum_{\\tau=1}^{25} \\left(1 + r_{\\mathrm{bond}}\\right)^{\\tau - 1}, \\qquad S_{\\mathrm{reinv}} = \\mu_{\\mathrm{infra}} \\, \\Omega_{\\mathrm{reinv}}\n\\]\n\nwith national cohort births \\(N_{\\mathrm{births}} = 60,000\\text{/yr}\\) scaled by the regional population share \\(\\omega_{\\mathrm{reg}} \\in (0, 1\\rbrack\\) (`reg_pop_share`), sovereign bond yield \\(r_{\\mathrm{bond}} = 0.042\\), public infrastructure multiplier \\(\\mu_{\\mathrm{infra}} = 1.65\\) (`Omega_reinv = NZD 22.73B/wave` in `Table 31`), and dynamic Kuhn\u2013Tucker optimality verified in `Solve_Dynamic_Surplus_Portfolio_GE.m` (`Table 36`: NZ `s_infra* = 55.2%` / `s_debt* = 44.8%`, within `+0.098 pp` CE of 50/50).\n\n*(\u2026 continues in `docs/Document 2B.md`)*"},{"heading":"5.3 Cooperative Childcare Bargaining, Hyperbolic Fertility (`FertilityBargaining_Module.m`), & Cao & Li's (2022) Intended-vs.-Realized Fertility Wedge","body_md":"Following Doepke, Hannusch, Kindermann, and Tertilt (2022) and Cao and Li (2022, *Journal of Population Economics*), couples in fertile brackets \\(j \\in \\lbrace 2, 3, 4 \\rbrace\\) with female and male productivity \\((h_f, h_m)\\) and quasi-hyperbolic present-bias parameter \\(\\beta_{\\mathrm{hyp}} = 0.72\\) bargain cooperatively over fertility \\(n_f \\in \\lbrace 0, 1, 2, 3 \\rbrace\\). A birth occurs if and only if both partners achieve positive net marital surplus over their outside options:\n\n\\[\nS_f\\left(n_f; Q_k, G_{\\mathrm{ECE}}, \\theta_{\\tau}\\right) = u_f\\left(c_f\\left(n_f\\right)\\right) + \\beta_{\\mathrm{hyp}} \\delta V_f^{\\prime}\\left(n_f\\right) - \\theta_{\\tau} \\psi_{\\mathrm{time}} n_f + \\omega_{\\mathrm{ECE}} G_{\\mathrm{ECE}} n_f - \\psi_Q Q_k n_f \\ge \\underline{U}_f\n\\]\n\n**Theoretical & Empirical Identification via Jones & Schoonbroodt (2010) and Cao & Li (2022, Propositions 1\u20135) \u2014 Why We Evaluate \\(\\beta_{\\mathrm{hyp}} = 0.72\\) Analytically in `Compute_FiscalSolvency_And_Fertility.m` Rather Than Calling `vfoptions.exoticpreferences = 'QuasiHyperbolic'`:**\n\n**1. Reconciling Dynastic Curvature (\\(\\eta_c = 2.0 > 1\\)) via Jones & Schoonbroodt (2010) & The Intended (\\(n^c\\)) vs. Realized (\\(n^t\\)) Fertility Wedge (Cao & Li, 2022):** Standard Barro\u2013Becker (1989) formulations restrict utility to \\(U_{t+1} > 0\\) with \\(0 < \\eta_c < 1\\) (an unrealistically high intertemporal elasticity of substitution), which by Topkis (1998, Ch. 2) forces family size and child utility to be preference complements (\\(\\partial^2 U_t / \\partial n_t \\partial U_{t+1} > 0\\)) and counterfactually predicts rising fertility as productivity grows [Ref 22, 60]. Following **Jones and Schoonbroodt (2010, *IER* / NBER w13680)** [Ref 22], calibrating CRRA curvature in the standard macroeconomic range (\\(\\eta_c = 2.0 > 1\\) in `ReturnFn_SpatialHH.m` and \\(\\sigma_c \\in \\lbrack 2.0, 2.2 \\rbrack > 1\\) in dynastic fertility calibrations, so \\(u(c) < 0\\)) places dynastic altruism \\(\\Phi(n) = n^{1-\\epsilon} / (1-\\epsilon)\\) (equivalently \\(g(n) = n^{\\eta}\\) with \\(\\eta = 1 - \\epsilon \\le 1 - \\eta_c < 0\\), i.e., \\(\\epsilon > 1\\)) in the **Topkis substitutes regime** (\\(\\partial^2 U_t / \\partial n_t \\partial U_{t+1} < 0\\)): higher per-child human-capital continuation value induces families to shift from quantity toward child quality, while direct housing and childcare cost relief (\\(\\theta_{s,t} \\downarrow\\)) still lifts realized fertility (\\(\\partial n_t / \\partial \\theta_{s,t} < 0\\), Proposition 1.2). Incorporating quasi-hyperbolic discounting (\\(\\beta \\delta^{t^{\\prime}-t}\\)) into this dynastic structure, Cao and Li (2022, Eqs. 5\u20136) show that Period-1 *intended fertility* (\\(n^c\\)) satisfies \\(\\beta \\delta^2 R^2 \\Phi(n^c) / n^c = 1\\), whereas Period-2 *time-consistent realized fertility* (\\(n^t\\), without a childbearing commitment device) discounts Period-3 dynastic utility \\(\\Phi(n) V_1(e^{\\prime}, b^{\\prime})\\) by an additional factor \\(\\beta_{\\mathrm{hyp}}\\), yielding \\((\\beta_{\\mathrm{hyp}} \\delta R)^2 \\Phi(n^t) / n^t = 1\\). Dividing the two conditions yields Cao and Li's closed-form identification (*Proposition 5*, p. 997)\u2014where \\(\\epsilon > 1\\) (\\(\\eta < 0\\)) simultaneously satisfies Jones and Schoonbroodt's concavity restriction and matches New Zealand's empirical ratio between intended family size (\\(n^c \\approx 2.15\\)) and baseline realized Total Fertility Rate (\\(n^t = 1.66\\) nationally and `1.49` in Auckland, so \\(n^t / n^c \\in \\lbrack 0.693, 0.772 \\rbrack\\)) at \\(\\beta_{\\mathrm{hyp}} = 0.72\\):\n\n*(\u2026 continues in `docs/Document 2B.md`)*"},{"heading":"5.6 Three-Tier National-Accounts Scorecard, Ostrom Public-Asset Stewardship, & Paris NDC Exergy Ledger (`Run_Phase2_5Sector_Suite.m`)","body_md":"Adding `Sectors 4` and `5` ([Document 2A, Section 2.5](Document%202A.md)) exposes a classic pathology in System of National Accounts (`SNA`) reporting: because government and non-profit output lacks market prices and is booked **at paid input cost**, building more prisons (`Exit 4`) or acute hospital wards (`Exit 2`) artificially *inflates* conventional GDP, whereas shifting from expensive state remediation to Ostrom/NGO community co-production makes conventional public GDP appear to *shrink* [Ref 47, 58]. `Compute_ThreeTier_NationalAccounts_Ledger.m` resolves this via three strictly separated scorecards (guaranteed free of double-counting):\n\n| Reporting Tier | Valuation Basis & Accounting Boundary | Analytical Purpose in `IGWelfare` |\n| :--- | :--- | :--- |\n| **Tier 1: Conventional SNA Market + Input-Cost GDP (\\(Y_t^{\\mathrm{SNA}}\\))** | Values `Sectors 1\u20133` at market prices and `Sectors 4\u20135` strictly at paid input cost (\\(w_k H_{G,k} + w_k H_{D,k} + \\dots\\)), excluding unpaid household/volunteer work (`0%` cash transfers) [Ref 33, 58]. | Preserves exact denominator compatibility with RBNZ and NZ Treasury `LTFM` fiscal ratios (`Net Debt / Y_SNA`, `OBEGAL / Y_SNA`, `Defence % of Y_SNA` [Ref 31, 59]) so orthodox reviewers see the compact passes on conventional metrics alone. |\n| **Tier 2: Atkinson\u2013Waring Inclusive Output (\\(Y_t^{\\mathrm{AW}}\\))** | Following **Atkinson (2005)**, **Stiglitz\u2013Sen\u2013Fitoussi (2009)** [Ref 58], and **Waring (1988)** [Ref 47]: values `Sector 4A` capacitating services by **quality-adjusted human outcomes**, adds imputed household and `79,000-FTE` volunteer co-production (\\(w_k^{\\mathrm{shadow}} L_{u,k}\\) [Ref 30]), and **subtracts reactive remediation (\\(-Y_{G,k}^{\\mathrm{rem}}\\))** as a regrettable defensive intermediate cost. | Extends the 4-lane fiscal Sankey (`LaneB_WhanauTime` + `LaneC_PubDev` net of `LaneD_RemedRent`) into a macro National Wellbeing & Care Satellite Account [Ref 47, 50, 58]. |\n| **Tier 3: Newborn & Transition Consumption-Equivalent Welfare (`CE%`)** | **Zero double-counting:** `Sector 4` and `Sector 5` spending is *never* added ad hoc to household utility (in-kind `G_ece` relief is bounded by the Labrousse & Perdereau / Ferriere & Vardishvili MRS weight \\(\\omega_i \\le 1\\) [Ref 1]). Civic, exergy, and infrastructure payoffs enter `V_k` **solely through solved general-equilibrium outcomes**: higher adult skill `h`, lower PAYE taxes `tau_l`, cooled rents `Q_k`, lower energy subsistence `e_bar(k)`, and higher social cohesion `S_t`. | Remains the definitive micro-founded welfare criterion across both the 1-sector aggregate benchmark and the 5-sector open-economy equilibrium. |\n\n*(\u2026 continues in `docs/Document 2B.md`)*"},{"heading":"7.4 Constructive 11-Layer Supermodular Attribution, End-to-End Wedge Mechanics, & 3D LTFM Sinkhole Surface (`Plot_Counterfactuals_And_MirrorInvestments.m` & `Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m`)","body_md":"To decompose the multiphase Consumption-Equivalent welfare trajectory (`T1` rows `SS1_1..3` and `SS2_1..3`) into its underlying isolated policy levers and non-linear dynamic complementarity wedges across cohort entry years \\(c \\in \\lbrack -10, +60 \\rbrack\\) and regions \\(k \\in \\lbrace \\mathrm{Rural}, \\mathrm{Small}, \\mathrm{Large}, \\mathrm{Auckland}, \\mathrm{National} \\rbrace\\), `Plot_Counterfactuals_And_MirrorInvestments.m` evaluates a sequential Topkis (1998) supermodular policy lattice over the three-tier structural parameter vector:\n\n\\[\n\\Phi = \\left(\\Phi_{\\mathrm{HC}}, \\Phi_{\\mathrm{Spatial}}, \\Phi_{\\mathrm{Fiscal}}\\right)\n\\]\n\nLet \\(W_k(\\Phi)\\) denote the expected lifetime Consumption-Equivalent welfare functional of a newborn cohort launching in region *k* relative to the *SS0* baseline \\(\\Phi_0\\) (at CRRA curvature \\(\\eta_c = 2.0\\) in `ReturnFn_SpatialHH.m`):\n\n\\[\n\\mathrm{CE}_k\\left(\\Phi\\right) = \\left( \\frac{\\int V_k\\left(a_1, h_1, \\theta_{c,1}, z_1, j=1; \\Phi\\right) d\\mu_{1,k}\\left(\\Phi\\right)}{\\int V_k\\left(a_1, h_1, \\theta_{c,1}, z_1, j=1; \\Phi_0\\right) d\\mu_{1,k}\\left(\\Phi_0\\right)} \\right)^{\\frac{1}{\\phi_{nd}\\left(1 - \\eta_c\\right)}} - 1\n\\]\n\nRather than relying on an arbitrary path-dependent Shapley residual, `Plot_Counterfactuals_And_MirrorInvestments.m` constructs an **11-Layer Supermodular Hierarchy** (`Table 19` & `Table 19E`, rationalized under the 50/50 surplus rule with zero cross-stack double-counting) by evaluating the **7 Isolated Policy Factors** standalone (where equilibrium prices and the newborn distribution respond only to lever *m*) and interleaving the **4 Named Dynamic Complementarity Wedges**:\n\n\\[\n\\Delta \\mathrm{CE}_{k,m}^{\\mathrm{iso}} \\equiv \\mathrm{CE}_k\\left(\\Phi_0 + \\Delta \\Phi_m\\right), \\qquad \\Delta_{\\mathrm{syn},w} \\equiv \\mathrm{CE}_k\\left(A_w \\cup B_w\\right) - \\mathrm{CE}_k\\left(A_w\\right) - \\mathrm{CE}_k\\left(B_w\\right) > 0\n\\]\n\n*(\u2026 continues in `docs/Document 2B.md`)*"},{"heading":"7.7 Referee Defense Stress-Tests (`Tables 27\u201335`) & Core-Selecting Clearinghouse Verification (`Run_MATLAB_Test_And_Regen.m`)","body_md":"To subject every general-equilibrium, fiscal, and political-economy link to hostile referee stress-testing across both `NZ_Dunedin1972` and `FI_FBC1987`, `Run_MATLAB_Test_And_Regen.m` executes five dedicated verification ledgers (`Tables 27\u201335`) alongside the Citizens' Assembly Core-Selecting Pivot proof (`[2B-Prop-Core1]`):\n\n1. **Infrastructure Springboard, Katz\u2013Murphy 3-Tier Skill Absorption, & Brain-Drain Closure (`Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Tables 27\u201328B`):** Couples a 3-tier Katz\u2013Murphy CES regional skill-demand system (`Struggling`, `Core Trades`, `Thriving Graduates`) with the public-capital frontier \\(K_{\\mathrm{pub}}^{\\eta_G}\\) and Gumbel \\(4 \\times 5\\) emigration fixed point across five policy regimes:\n   * *Supply-Only Human Capital (`Stack 1` Alone, `I_pub = 4.87%` GDP):* Expanding graduate supply without domestic `z_h` capital rotation or infrastructure renewal depresses graduate relative wages (`w_Thriving = 0.795`), spikes high-skill emigration to **`26.1%`** (`15.9%` in FI), and loses **`-58.9 kFTE`** domestic jobs (`+3.97% CE`).\n   * *Unreformed `9.6%` GDP Megaproject Boom:* Doubling civil capex without procurement/capacity discipline collapses unit delivery yield to `0.260` (`74.0%` import and cost-blowout leakage), inflicting **`-313.3 kFTE`** crowding-out and **`-5.07% CE`** (`-4.79% CE` at `8.4%` GDP in FI).\n   * *Synchronized Springboard (`I_pub = 6.65%` GDP NZ / `5.89%` GDP FI + `z_h` Rotation, Optimal `I_pub = 6.25%` GDP):* Lifts unit delivery yield to `0.751`, expands `z_h` productive equity to `62.2%`, compresses high-skill emigration to `10.35%` (`7.30%` FI), and creates **`+319.7 kFTE` (NZ)** and **`+180.2 kFTE` (FI)** net domestic jobs (`\\vert \\Delta\\mathrm{OCR} \\vert \\le 19.6\\ \\mathrm{bps}`).\n2. **SOE Interest-Rate Floor, Taylor-Rule `OCR` Gauge, & Pure Stack-1 Efficacy Sweep (`Compute_Referee_Macro_StressTests.m`, `Table 29`):**\n   * *Block 1 (Horizontal SOE `r*` Stress):* Shutting off sovereign debt-spread compression entirely (`0 bps` pure small-open-economy horizontal `r*`) still delivers **`+8.80% CE` (`SS1`)** and **`+15.36% CE` (`SS2`)** at `18.80%` required PAYE (`+19.33% CE` under `-54 bps` net-creditor spread).\n   * *Block 2 (RBNZ Taylor-Rule Peak `OCR` Impulse, `Eval_SOE_TaylorRule_Impulse.m`):* Unfunded Day-1 big-bang spending (`+248.5 bps`), upfront tax cuts (`+108.8 bps`), or unprioritized `9.6%` GDP civil wish-lists (`+529.8 bps`) trigger severe monetary crowding-out, whereas the synchronized 13-wave *Te K\u0101hui Waka* + dual-speed tax ramp bounds peak Taylor `OCR` response to **`15.3 bps`** (`8.2 bps` mean).\n   * *Block 3 (Pure Stack-1 `CBAx` Isolation & Efficacy Breakeven `psi*_2pct`):* Setting Stack-2 enterprise/land engineering strictly to zero (`eng_A = 0`) isolates pure Stack-1 human-capital investment: `BCR_2 = 2.26x` at full fidelity (`3.83x` Whole-Compact memo), **`1.42x`** under a 50% Quebec scaling haircut (`psi = 0.50`, `+12.95% CE`), and breaks even (`BCR_2 = 1.00x` at `2%` real `SRTP`) at **`psi*_2pct = 0.28` (`28.1%` efficacy, `+10.73% CE`) in NZ** and **`0.27` in Finland**.\n3. **61-Point Transition Cohort Incidence & Dual-Track `0A/0B` Tax-Base Meters (`Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Tables 30\u201331`):** Evaluates balance-sheet revaluation across 22 birth/age cohorts (`Age 85` down to `Newborn` at \\(t_0\\)). Whereas an unphased Day-1 land-tax shock inflicts `-9.98%` to `-16.89% CE` on 65-to-85-year-olds, the **10-year phased LVT + homestead exemption** turns every national age cohort net positive (`+0.57%` at Age 65 to `+7.33%` at Age 30) relative to Track `0B` tax-cap austerity (`-0.67%` to `-2.64% CE`), achieving **`86.1%` (NZ)** and **`85.9%` (FI)** population-weighted living-cohort approval (`Omega_reinv = NZD 22.73B/wave`) while transparently reporting localized transition losses among land-heavy Auckland 65-to-75-year-olds (`-0.30%` to `-1.03% CE`).\n4. **Frozen-Parameter Finland Out-of-Sample Register Validation (`Compute_Finland_OutOfSample_Validation.m`, `Tables 32\u201333`):** Locking **`19/19`** deep structural parameters at `NZ_Dunedin1972` values (`0-ULP` drift) and feeding only 1967 -> 2025 Finnish institutional schedules passes **`5/5` empirical register 95% confidence intervals** (`\\vert Z \\vert \\le 1.74`): simulated `Delta IGE = -26.1%` vs. Pekkarinen et al. (2009) `-23.0%` (`[-34%, -12%]`), entry skill variance `-19.8%` vs. `-24.0%`, `FBC1987` struggling/NEET share `5.56%` vs. `7.2%` (`[5.5%, 9.2%]`), tertiary skill lift `+16.7 pp` vs. `+15.0 pp`, and public ECEC + *peruskoulu* spend `5.54%` vs. `5.8%` GDP.\n5. **5D Bellman vs. Surrogate Fidelity (`Eval_Policy_Surrogate_Surface.m`, `Tables 34\u201335` & `Benchmark_Surrogate_Fidelity.m`):** Along canonical interior policy bundles (`Table 35`), the calibrated `Tier 2` two-channel response surface matches `Tier 1` 5D Bellman GE within **`RMSE = 0.25 pp`** and **`R^2 = 0.9963`**; across wider \\(N = 48\\) Halton off-manifold stress sweeps (`Benchmark_Surrogate_Fidelity.m`), sign agreement remains **`100.0%`** (\\(R^2 = 0.9625\\) on Stage-3 `CE%`, \\(R^2 = 0.9835\\) on 42-year PV welfare).\n6. **Proposition `[2B-Prop-Core1]` \u2014 Minimax-Incentive-Compatible Vickrey-Nearest-Core Clearing & Sub-Manifold Jacobian (`Compute_Assembly_Clearinghouse_Ledger.m` & `Benchmark_SubManifold_Jacobian.m`):** Across all \\(2^5 = 32\\) Citizens' Assembly sub-coalitions (\\(v(\\mathcal{A}) = +38.10\\ \\mathrm{BNZD}\\)), the **Vickrey-Nearest-Core Pivot Rule** (Day & Milgrom, 2008; Day & Cramton, 2012) minimizes maximum unilateral misreporting incentives and drives unilateral floor-shading profit on the audited 15-contract lattice to zero (\\(\\delta_r^{\\ast} = 0\\), \\(\\max_{\\delta_r > 0} \\Delta V_r^{\\mathrm{core}}(\\delta_r) = 0.000\\ \\mathrm{BNZD}\\)) with **`0/30` blocking sub-coalitions**, invariant across \\(\\pm 25\\%\\) to \\(\\pm 50\\%\\) Morris screening of all 10 non-SMM structural elasticities. Whereas naive split-the-slack (\"Nash-style\") surplus division invites **`+NZD 1.06B\u20131.53B`** in Myerson\u2013Satterthwaite (1983) strategic floor-shading rents, collapses on `2026` non-convex Topkis cliffs (`0.0%` scalar Nash [1950b] viability vs. `88.0%\u201396.4%` cash-`OBEGAL` mirages), and rewards Nash (1953) variable-threat sabotage and pairwise *Nash-in-Nash* (Horn & Wolinsky, 1988) holdouts, pairing the Ausubel\u2013Milgrom (2002) / Day\u2013Cramton (2012) / Milgrom\u2013Wilson (2020) core-selecting package pivot with public `Stats NZ IDI` telemetry restores **`98.8%\u201399.9%` viable closure** (`88.0%\u201396.3%` under Treasury's `-30%` `CBAx` haircut; formal mechanism-design comparison in [Document 2C, Section 9.3](Document%202C.md), backlog homotopy in [Document 2T, Section T6.3](Document%202T.md), and sortition compact in [Document 1F, Part I](Document%201F.md)).\n\n*(\u2026 continues in `docs/Document 2B.md`)*"},{"heading":"Navigation to Part C, Part A, & Companion Tutorial","body_md":"* **Continue to [Document 2C (Sections 8\u201312)](Document%202C.md):** *Part C \u2014 Compositional Policy Algebra (`C01`\u2013`C90`), Non-Minimum-Phase Trim-Tab Control, Milgrom\u2013Topkis Combinatorial Citizens' Assembly Clearinghouse (`K01`\u2013`K15`), Cross-Country & Finnish Twin Validation, Consolidated Codebase Manifest, & Master 60-Reference Library.*\n* **Back to [Document 2A (Sections 1\u20134)](Document%202A.md):** *Part A \u2014 Micro-Foundations, Guvenen Firms & `Solve_Spatial_GE_Loop`, 5-Sector Exergy SOE, Epistemic Tiers & Dynamic Surplus Portfolio GE (`Table 36`), 5D Household Problem, & 4 \u00d7 5 Intergenerational Operators.*\n* **Companion Tutorial [Document 2T (Sections T1\u2013T7)](Document%202T.md):** *\"Thick\" vs. \"Thin\" Numbers in Quantitative Public Policy.*"}]},"doc2c":{"key":"doc2c","filename":"Document 2C.md","shortDoc":"Doc 2C","pillLabel":"Doc 2C (\u00a7\u00a78.7, 10)","title":"Document 2C: Intergenerational Welfare Technical Specification \u2014 Part C: Compositional Policy Algebra, Combinatorial Assembly Mechanism Design, Cross-Country Validation, & Master Annexes","themeBadge":"Citizens' Assembly Charter, K01\u2013K15 & BODE3","sourceMode":"Synced live from docs/Document 2C.md","toc":["8. Compositional Policy Algebra (Supermodular Lattice & Operator Commutators), Non-Minimum-Phase Control Dynamics, & Open Co-Design Sockets","9. Supermodular Combinatorial Citizens' Assembly Clearinghouse, Shock-Manifold Frontiers, & Unified Literature Contributions","10. Continuation in Companion Technical Volumes ([Document 2D](Document%202D.md) & [Document 2E](Document%202E.md))"],"sections":[{"heading":"8.7 Unified Lancaster\u2013Topkis Capability Lattice, BODE\u00b3 Lifetable Convolution, & Dr\u00e8ze\u2013Stern Shadow-Price Pullbacks (`Load_SDG_Capability_Catalog.m`, `Project_SDG_Ledger.m`, & `Build_SDG_Dual_Ledger_Report.m`)","body_md":"While `Compose_Policy_Bundle.m` maps the 32 statutory commitments directly onto core household and firm primitives (`Params`, `pi_z`, `z_grid`), short-horizon fiscal agendas systematically underprice slow-moving epidemiological, environmental, and cross-portfolio externalities without requiring synthetic \"ghost\" bills in `commitment_catalog.csv`. To preserve an exact 32-bill statutory domain \\(\\mathcal{U} \\subset \\mathbb{R}^{32}\\) for domestic budget appraisal while unlocking full UN Sustainable Development Goal (`SDG`) legibility, Waves `H1`\u2013`H8` introduce a secondary **`K = 16` Lancaster\u2013Topkis & `BODE\u00b3` Layer-1 Capability Lattice** \\(\\mathcal{S} \\subset \\mathbb{R}^{J \\times R \\times 16 \\times T}\\) (`policies/sdg/*.csv`, `Load_SDG_Capability_Catalog.m`, `Project_SDG_Ledger.m`, and `Build_SDG_Dual_Ledger_Report.m`) [Refs 61\u201364]:\n\n- **Block 1 \u2014 Eight `BODE\u00b3` Layer-1 Epidemiological & Health-System Capabilities (`S01`\u2013`S08`, `bode3_lifetable_residual`):** `S01_CleanAir_SmokeFree` (`SDG 3.9.1 / 3.a`, \\(T_{1/2} = 20\\mathrm{y}\\)), `S02_SafeWater_NitrateWASH` (`SDG 3.9.2 / 6.1 / 6.3`, \\(T_{1/2} = 18\\mathrm{y}\\)), `S03_Perinatal_EarlyChild` (`SDG 3.1 / 3.2 / 3.7`, \\(T_{1/2} = 35\\mathrm{y}\\)), `S04_Metabolic_Nutrition_Oral` (`SDG 2.2 / 3.4.1 / 3.8.2`, \\(T_{1/2} = 8\\mathrm{y}\\)), `S05_Mental_Substance_Guard` (`SDG 3.4.2 / 3.5`, \\(T_{1/2} = 9\\mathrm{y}\\), carrying 30.0% of New Zealand working-age `IDI` morbidity earnings drag [Ref 63]), `S06_SafeWork_ActiveMobility` (`SDG 3.6 / 8.8 / 11.2`, \\(T_{1/2} = 4.5\\mathrm{y}\\), 13.7% `IDI` share), `S07_Acute_Oncology_Capacity` (`SDG 3.8.1 / 3.c`, \\(T_{1/2} = 5\\mathrm{y}\\)), and `S08_Immunisation_Biosec_Meds` (`SDG 3.3 / 3.b / 3.d`, \\(T_{1/2} = 4\\mathrm{y}\\)). Consistent with Otago's `BODE\u00b3` equity protocol (`McLeod et al., 2014` [Ref 63]), excess lifetable costs and baseline survivorship envelopes exclude ethnic fixed effects from the Bellman continuation operator \\(\\beta s_j\\), preventing discounted-horizon downward bias on `M\u0101ori` and `Pacific` human-capital investment while retaining full regional (`Rural`, `Small`, `Large`, `Auckland` / `Helsinki`) exposure resolution at **zero additional `VFI` grid points**.\n- **Block 2 \u2014 Eight Macro, `LSF` & Biophysical `SDG` Capabilities (`S09`\u2013`S16`, `cross_topkis_only`):** `S09_Material_Adequacy_Floor` (`SDG 1.2 / 10.1`), `S10_Lifelong_Skill_Mastery` (`SDG 4.2 / 4.3 / 4.c`), `S11_Whanau_Care_GenderEq` (`SDG 5.4 / 5.5 / 8.5`), `S12_Housing_Tenure_Urban` (`SDG 11.1 / 11.3`), `S13_Clean_Exergy_Grid` (`SDG 7.1 / 7.2 / 13.2`), `S14_DeepTech_Productive_Firms` (`SDG 8.2 / 9.5`), `S15_Biosphere_Land_Sinks` (`SDG 13.1 / 15.1 / 15.5`), and `S16_Civic_Trust_FiscalCompact` (`SDG 16.6 / 17.1 / 17.13`). To guarantee **zero linear double-counting** against existing `VFI` primitives (`tau_l`, `Q_reg`, `G_ECE_1/2`, `z_f_grid`, `Wedge 1`\u2013`Wedge 4`), Block 2 carries identically zero linear lifetable elasticities and enters `BODE\u00b3` outcomes exclusively through off-diagonal cross-block Topkis complementarities.\n\n*(\u2026 continues in `docs/Document 2C.md`)*"},{"heading":"9.1 Supermodular Combinatorial Clearinghouse & Shock-Manifold Frontiers (`Compute_Assembly_Clearinghouse_Ledger.m` & `Compute_Contract_Shock_Sensitivity_Ledger.m`)","body_md":"To operationalize the Five-Assembly deliberative compact ([Document 1F](Document%201F.md); pedagogical intuition in [Document 2T, Section T6](Document%202T.md)), let the sparse 32-code atomic policy lattice \\(\\mathcal{U}_{\\mathcal{C}}\\) (`C01`\u2013`C11`, `C21`\u2013`C31`, `C41`, `C51` in \\(\\lbrack -1, +1 \\rbrack\\) plus `C71`\u2013`C78` in \\(\\lbrack 0, +1 \\rbrack\\)) partition into five disjoint assembly action sub-vectors \\(\\mathbf{u} = \\left(\\mathbf{u}_1, \\mathbf{u}_2, \\mathbf{u}_3, \\mathbf{u}_4, \\mathbf{u}_5\\right)\\) coupled by \\(R = 15\\) bilateral assumption-to-delivery contracts \\(K_r\\) (`K01`\u2013`K15` in `citizens_assembly_contracts.csv`). Each contract \\(r = (m \\to n)\\) pairs a downstream assumption interval \\(\\mathcal{I}_r^{\\mathrm{ass}} = \\left\\lbrack \\underline{X}_r, \\overline{X}_r \\right\\rbrack\\) required by Assembly \\(n\\) with an upstream state-contingent delivery functional \\(U_r\\left(\\mathbf{u}; \\mathbf{\\xi}(\\lambda)\\right) = \\int \\phi_r\\left(s; \\mathbf{u}, \\mathbf{\\xi}(\\lambda)\\right) d\\mu_k\\left(s; \\mathbf{u}, \\mathbf{\\xi}(\\lambda)\\right)\\) promised by Assembly \\(m\\) under correlated Small-Open-Economy (`SOE`) shock amplitude \\(\\lambda \\ge 0\\) along comonotonic macro-shock ray \\(\\mathbf{\\xi}(\\lambda)\\):\n\n\\[\n\\mathcal{C}_{\\mathrm{clear}}\\left(\\lambda; \\mathcal{R}_{\\mathrm{auto}}\\right) = \\left\\lbrace \\mathbf{u} \\in \\mathcal{U}_{\\mathcal{C}} : U_r\\left(\\mathbf{u} + \\Delta \\mathbf{u}_{\\mathrm{auto}}\\left(\\mu_k, \\lambda\\right); \\mathbf{\\xi}(\\lambda)\\right) \\in \\left\\lbrack \\underline{X}_r, \\overline{X}_r \\right\\rbrack, \\quad \\forall r \\in \\left\\lbrace 1, \\dots, 15 \\right\\rbrace \\right\\rbrace\n\\]\n\nBy **Topkis's Fixed-Point Theorem on Supermodular Games** (Milgrom & Roberts, 1990; Topkis, 1998), because the thick state-distribution cross-partials \\(\\frac{\\partial U_r}{\\partial \\mathbf{u}_{-m}} \\ge \\mathbf{0}\\) and \\(\\mathbf{H}_{mn} = \\frac{\\partial^2 W}{\\partial \\mathbf{u}_m \\partial \\mathbf{u}_n} > \\mathbf{0}\\) are strictly positive across `Wedges 1\u20134` ([Document 2B, Section 7.4](Document%202B.md)), the joint contract clearing correspondence is isotonic on the policy lattice and possesses a non-empty, Pareto-dominant fixed-point core \\(\\mathbf{u}^{\\star} \\in \\mathcal{C}_{\\mathrm{clear}}(0)\\) (`15/15` contracts cleared)\u2014whereas linearizing at scalar means (\\(\\mathbf{H}_{mn} \\equiv \\mathbf{0}\\)) collapses the core into an infeasible zero-sum double auction. Across any shock ray \\(\\mathbf{\\xi}(\\lambda)\\), `Compute_Contract_Shock_Sensitivity_Ledger.m` solves two exact structural frontiers per contract \\(K_r\\):\n\n*(\u2026 continues in `docs/Document 2C.md`)*"},{"heading":"9.2 Statement of Unified Contribution to the Quantitative Macroeconomic, Public Finance, & Mechanism-Design Literature","body_md":"> *To keep `Document 2C` focused on referee verification, 7D `[Tenure, Health]` Bellman sufficiency (Section 9.4), and UN SDG / BODE\u00b3 capability ledgers, the unified literature contributions (now expanded to 11 contributions), cross-country synthesis, codebase manifest, and master bibliography have been consolidated in capstone [Document 2E](Document%202E.md).*"},{"heading":"9.3 Mechanism-Design Positioning & Referee Defense: Why `[2B-Prop-Core1]` Replaces Axiomatic Nash (1950b), Variable-Threat Nash (1953), and Pairwise *Nash-in-Nash* (1988)","body_md":"Economic theory referees ask: *\"Why do you require a Milgrom\u2013Wilson combinatorial package clearinghouse (`Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_ThickVsThin_Auction_ABM.m`) rather than standard axiomatic Nash Bargaining (Nash, 1950b) or pairwise legislative Nash-in-Nash bargaining (Horn & Wolinsky, 1988)?\"*\n\nUniting Nash's three foundational equilibrium papers (Nash, 1950a, 1950b, 1953) with Myerson and Satterthwaite (1983), Topkis (1998), Ausubel and Milgrom (2002), Day and Milgrom (2008), Day and Cramton (2012), and Milgrom and Wilson (2020) [Ref 10, 29, 60] establishes a four-part mechanism-design result audited in `tests/test_clearinghouse_incentive_core.m`:\n\n1. **Non-Cooperative `SS0` Equilibrium Diagnosis (Nash, 1950a, *PNAS*):** New Zealand's status-quo `LTFM` trajectory (`-16.21% CE`, net Crown debt drifting toward `185%\u2013200%` of GDP, working-age PAYE rising toward `28.2%`, and `25.79%` of births trapped at the `i_c = 0` Stone\u2013Geary corner) is an interior/corner **Pareto-inferior Non-Cooperative Nash Equilibrium** [Ref 1, 31, 60]. Siloed New Public Management ministries (`32%` inter-agency contracting overhead) play myopic 3-year cash appropriation best responses taking rival departmental silos as given; liquidity-constrained households (`i_c = 0`) and collateral-constrained `z_l` firms play individually rational survival strategies against `Q_Auckland = 3.10` metropolitan land multiples; and two-term cabinets play electoral best responses inside the Years 1\u20138 `OBEGAL` non-minimum-phase trough (`6-year On/Off` Stop\u2013Go limit cycles destroying `84.2%` of the generational dividend, leaving `+2.84% CE` Core).\n2. **Why Axiomatic Nash Bargaining (Nash, 1950b) Cleared `1972` Yet Collapses to `0.0%` by `2026`:** Under Nash's (1950b) axiomatic Bargaining Solution (`NBS`), coalitions maximize the weighted geometric surplus product over feasible utility vectors \\(\\mathbf{u} \\in \\mathcal{F}\\) relative to disagreement threat payoffs \\(\\mathbf{d}(\\mathbf{a}_0) = (d_1, \\dots, d_n)\\):\n\n*(\u2026 continues in `docs/Document 2C.md`)*"},{"heading":"9.4 State-Space Sufficiency, Multi-Million-Node \"Thick-Number\" Scale, & Falsifiable 5D vs. 7D `[Tenure, Health]` Bellman Validation (`Solve_HH_7D_SemiExo_SteadyState.m` & `Benchmark_5D_vs_7D_SemiExo.m`)","body_md":"Quantitative macroeconomics referees rightly ask two linked questions of `IGWelfare`'s dimension-free sub-manifold conditioning ([Document 2T](Document%202T.md)): *(i) What is the true dimensionality of the \"thick\" distributions carried across space, age, and time beyond a single `26,901`-point cohort slice?* and *(ii) When housing tenure (`Renter` vs. `Owner`) and chronic health (`Healthy` vs. `Impaired`) are promoted into explicit dynamic stochastic `semiz` Bellman states\u2014allowing age-65+ retiree renters, underwriting-rationed liquid renters, and healthy low-skill / impaired high-skill workers\u2014how closely does the parsimonious 5D workhorse track the expanded 7D truth?*\n\n#### 1. The Multi-Manifold Scale of \"Thick Numbers\" Beyond a Single `26,901`-Node Slice\n\nIn tutorial shorthand ([Document 2T, Section T1](Document%202T.md)), `26,901` (\\(61 \\times 7 \\times 9 \\times 7\\)) denotes a **single age-cohort slice \\(j\\) in a single region \\(k\\)**\u2014analogous to quoting the pixel count of a single scanline rather than a full volumetric rendering. Across production spatial general equilibrium (`dt = 3`, `J = 27` adult cohorts aged 20\u201399, `N_reg = 4` domestic regions plus endogenous `Abroad`), `IGWelfare` evaluates coupled probability measures and shadow-price tensors spanning millions of coordinates:\n\n| Manifold Layer & Solver Module | Slice Granularity | Single-Region Lifecycle (`dt = 3`, `J = 27`) | 4-Region National Steady State | 60-Yr Transition (`T = 20` Steps) |\n| :--- | :--- | :---: | :---: | :---: |\n| **1. Canonical 5D Household Core** (`Solve_VFI_PhaseSplit.m`) | `61 x 7 x 9 x 7 = 26,901` `(a, h, theta_c, z)` | **`726,327`** (`430,416` at `dt = 5`) | **`2,905,308`** (`2.91M` states + `4 x 5` `Pi_mig`) | **`58,106,160`** (`58.11M` state-time nodes) |\n| **2. 7D `[Tenure, Health]` Validation Core** (`Solve_HH_7D_SemiExo_SteadyState.m`) | `26,901 x 2 x 2 = 107,604` `(a, h, theta_c, ten, hlth, z)` | **`2,905,308`** (`1.72M` at `dt = 5`) | **`11,621,232`** (`11.62M` 4-region equivalent) | Steady-state & intergenerational sufficiency audit |\n| **3. Infinite-Horizon Firm & Portfolio GE** (`ReturnFn_Firm.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`) | Entrepreneurial `(a_f, z_f)` `PType` + `3D` Kuhn\u2013Tucker grid | Regional `Firm_k` capital & `z_l / z_h` sorting | Coupled `8-PType` `MixHorz` factor clearing | **`16,275`** Safeguarded Newton FOC nodes (`Table 36`) |\n| **4. Orthogonal `UN SDG` / `BODE\u00b3` & `4-Ring` Ledgers** (`Project_SDG_Ledger.m`, `Project_FourRing_Telescope.m`) | `K = 16` `SDG` channels; `28`-stratum `168 hr/wk` & `4D SEEA` | Continuous Lexis birth-to-99 cohort diagonals | `4` regions \\(\\times\\) `16` `SDG`s + `112` `Time/Nature/Innov` cells | **`49,920+`** Lexis cells (`< 1 ms` vectorized CPU) |\n\n*(\u2026 continues in `docs/Document 2C.md`)*"},{"heading":"10. Continuation in Companion Technical Volumes ([Document 2D](Document%202D.md) & [Document 2E](Document%202E.md))","body_md":"* **[Document 2D: Endogenous & Unplanned Fertility, 2D `(j, f)` Sub-Manifold Bellman Recursion, and Two-Generation Dynasty Closure](Document%202D.md)** \u2014 Upgrades the 7D `[Tenure, Health]` solver to 8D (`n_semiz = [2, 2, 4]`), coupling planned biological fecundability `p_fec(j)`, scarcity/agency-conditioned unplanned hazard `p_unplan(s; u)`, grandparental `K_whanau` morbidity alignment, and arbitrary-arity `UFHorz` 2D `(j, f)` DAG sub-manifolds.\n* **[Document 2E: Unified Contributions, Cross-Country Synthesis, Codebase Manifest, and Master Reference Library](Document%202E.md)** \u2014 Houses the 11 unified contributions across `Documents 2A\u20132D`, Finnish twin validation & Deming-to-Tokyo synthesis, modular repository manifest, and the 84-source Master Reference Annex (Folders 1\u20139).\n* **[Document 2T: Companion Technical Tutorial](Document%202T.md)** \u2014 Worked pedagogical walkthrough of thick vs. thin numbers, Topkis supermodularity, and combinatorial assembly clearing."}]},"doc1f":{"key":"doc1f","filename":"Document 1F.md","shortDoc":"Doc 1F","pillLabel":"Doc 1F (Part I\u2013Part VI)","title":"Polycentric Democracy, Contingent Endorsements, and the Citizens' Assembly Compact","themeBadge":"Citizens' Assemblies, Sortition & Bridging","sourceMode":"Synced live from docs/Document 1F.md","toc":["Executive Summary: Solving the Twin Bottlenecks of Big Reform and Deliberative Democracy","Part I: Why Party Horse-Trading Breaks Coupled Systems","Part II: Shared Pre-Assembly Literacy \u2014 The \"Tooth Cavity\" Physics of Deferred Maintenance","Part III: Standing on Proven Ground \u2014 Lessons from Porirua, Tair\u0101whiti, Melbourne, Wales, and Paris","Part IV: Divide and Conquer Without Silos \u2014 The Five Contingent Citizens' Assemblies","Part V: Stitching the Pieces Together \u2014 Rational Economic Logic vs. Political Horse-Trading","Part VI: Practical Ignition Roadmap \u2014 An Invitation to Trust Democracy NZ & Civic Partners","References & Precedent Resources"],"sections":[{"heading":"Executive Summary: Solving the Twin Bottlenecks of Big Reform and Deliberative Democracy","body_md":"*A shared design blueprint for Trust Democracy NZ, Mana Whenua & Tangata Tiriti Facilitators, Civic Innovators, Local Councils, and Cross-Partisan Stewards*\n\n> *\"A political compromise is traditionally judged 'fair' when nobody leaves the room happy. A deliberative compact is successful when everyone sees how the whole system works\u2014and unlocks enough new value that every community gets what it genuinely needs.\"*\n\nAotearoa New Zealand is caught in a democratic catch-22.\n\nAcross [Documents 1A through 1E](./Document%201A.md) and [Document 3](./Document%203.md), our open-source intergenerational ledger proves that New Zealand does not suffer from a shortage of economic energy or fiscal capacity. If we implement Phase 1 (`SS1`) and Phase 2 (`SS2`) as a **connected whole**\u2014investing early in children and teenagers, cooling housing speculation, rotating tax pressure off productive businesses and onto dormant land, revitalizing neighborhood clubs, and booking verified long-term savings\u2014there is more than enough prosperity generated to give **every major political constituency** its core aspiration:\n* **World-class healthcare and thriving schools** (cutting childhood hardship and youth crisis inflows by more than three-quarters);\n* **Lower public debt** (sinking net Crown debt from a projected 185%\u2013200% of GDP down to 22% of GDP);\n* **Lower taxes on work and enterprise** (cutting corporate tax drag and lowering working-age PAYE taxes by nearly 4 percentage points to 18.25%);\n* **Dignified, universal retirement** (keeping universal New Zealand Superannuation at Age 65\u2014and earning the fiscal room to lower it to Age 64); and\n* **Resilient water, transport, and civic infrastructure** across every rural district, provincial town, regional city, and metropolitan suburb.\n\n**Why, then, can our political system not simply enact it?**\n\n*(\u2026 continues in `docs/Document 1F.md`)*"},{"heading":"Part I: Why Party Horse-Trading Breaks Coupled Systems","body_md":"To understand why Citizens' Assemblies are essential economic infrastructure\u2014not merely a \"nice-to-have\" consultation exercise\u2014we have to look honestly at how adversarial party bargaining mangles interconnected policy.\n\nAcross our monograph suite, **31.6% to 37.4% of the entire rationalized 50/50 national wellbeing gain** (`+6.39% CE` out of `+20.19% CE` core, or `+8.26% CE` out of `+22.06% CE` with Arts & Civic layers) comes not from individual policies acting alone, but from **synergy wedges**\u2014the compounding lift unlocked when early childhood care, teen mentoring, affordable housing, grassroots clubs, enterprise tax relief, and infrastructure work *together*.\n\nWhen party leaders negotiate a budget or post-election coalition agreement behind closed doors, three structural habits systematically destroy those synergies:\n\n1. **\"Splitting the Difference\" Starves Critical Thresholds:** If engineers calculate that a bridge needs 100 meters of steel to span a river, a political compromise to fund 50 meters of steel does not build half a bridge\u2014it drops steel into the river. Similarly, giving 20-year-olds a housing and startup grant *without* cooling speculative land prices or mentoring them at ages 12\u201314 wastes billions in landlord rent capture and skill mismatch ([Document 1D](./Document%201D.md)).\n2. **Regional and Sectoral Collateral Damage:** Adversarial coalitions routinely balance three-year cash budgets by targeting regions or sectors outside their voter base. As the Wellington shock illustrates\u2014where pulling back water-infrastructure finance collided with public-sector and creative/civic cuts to produce outcomes **40% worse than the national baseline**\u2014raiding one community's civic and physical foundations weakens an entire regional talent engine, accelerating youth emigration to Australia and shrinking the Crown's own future tax base.\n3. **The Three-Year Cash Blind Spot:** Politicians face voters every 36 months under Crown accounting rules that treat fixing a leaking pipe or supporting a newborn child as an immediate \"expense,\" while leaving the massive downstream cost of burst mains, emergency hospital admissions, and youth prisons completely off the books.\n\n*(\u2026 continues in `docs/Document 1F.md`)*"},{"heading":"Part III: Standing on Proven Ground \u2014 Lessons from Porirua, Tair\u0101whiti, Melbourne, Wales, and Paris","body_md":"Advocates at **Trust Democracy NZ** and across Aotearoa have already shown that deliberative democracy is not an untried theory; it is a working practice that adapts flexibly to local culture and constitutional context. Our Five-Assembly architecture draws directly on five real-world breakthroughs:\n\n1. **Porirua's 2025 *Te Tiriti* Citizens' Assembly (Indigenous Partnership, *Talanoa*, & Youth Voice):** Co-designed from the ground up by **Te R\u016bnanga o Toa Rangatira (Ng\u0101ti Toa)**, **Te Reo o Ng\u0101 T\u0101ngata / The People Speak**, and the **Porirua Community Leaders Forum**, Porirua pioneered Aotearoa's first explicitly *Te Tiriti o Waitangi*-grounded assembly. Fifty *Mana Whenua* participants and a 50-person demographically representative Whole Community lottery panel\u2014crucially **including *rangatahi* aged 15 and over** and weaving Pacific *talanoa* and *tikanga* throughout\u2014deliberated in parallel and together on complex climate resilience choices, publishing an open-source *koha* toolkit for the nation.\n2. **Tair\u0101whiti's 2024 Land-Use Citizens' Assembly (Navigating High-Stakes Regional Transitions):** Convened by Gisborne District Council and **Te Weu Charitable Trust**, everyday residents selected by civic lottery worked alongside *iwi*, forestry, farming, and ecological experts to forge consensus recommendations on contested post-cyclone land-use transitions\u2014proving sortition can bridge rural-provincial divides where adversarial submissions deadlock.\n3. **Melbourne's People's Panel (Everyday Citizens Mastering Multi-Billion-Dollar Infrastructure Finance):** Facilitated with oversight from Australia's **newDemocracy Foundation**, 43 randomly selected Melbourne residents, students, and business owners were handed the open financial books for a **AUD 5 billion, 10-year municipal financial plan**. Far from demanding free lunches, the citizens recommended disciplined rate increases, asset recycling, and targeted borrowing specifically for *\"major asset renewal where prompt action can prevent rapidly escalating costs\"*\u2014seeing the \"tooth cavity\" trap clearly and winning **10-out-of-11 adoption** from an unanimous City Council.\n4. **Wales's *Well-being of Future Generations Act* & Assemblies (Statutory Duty of Prevention):** Wales paired deliberative citizen panels (such as the Blaenau Gwent assembly and national future-trends forums) with a statutory **Future Generations Commissioner** and legal duties requiring every public body to demonstrate long-term thinking, prevention, and cross-sector integration\u2014creating a legal home for citizen mandates.\n5. **Paris's Permanent *Assembl\u00e9e citoyenne* (Institutional Permanence & Agenda-Setting Power):** Building on Belgium's *Ostbelgien* model, Paris established a permanent, rotating 100-member Citizens' Assembly drawn by lot\u2014explicitly including **16- and 17-year-olds** and non-EU residents alongside registered voters. Crucially, Paris gave its assembly formal legislative teeth: the right to question the executive, table official recommendations (*v\u0153ux*), and draft actual municipal resolutions (*propositions de d\u00e9lib\u00e9ration*) placed directly onto the *Conseil de Paris* voting agenda.\n\n*(\u2026 continues in `docs/Document 1F.md`)*"},{"heading":"Assembly 5: Sovereign Stewardship, Infrastructure Maintenance & Launch Sequencing","body_md":"*(Drawn from [Document 1A, Part V](./Document%201A.md) & [Document 1D](./Document%201D.md) \u2014 Keeping the Boat Stable and Paying Down the Debt)*\n\n* **Core Question Before Citizens:** *How do we pace these investments safely so we never blow out public debt, end deferred infrastructure decay permanently, handle geopolitical shocks (like a 3%-of-GDP defense requirement), and lock in tax cuts once the dividends arrive?*\n* **Policy Levers in Scope:** Adopting ACC-style `CBAx` Actuarial Valuation on the Crown books; pacing the **13-Wave *Te K\u0101hui Waka* rollout** (stepping regional capacity in thirds rather than risky Day-1 cannon shots); locking in the **2050 50/50 Surplus Rule** (half to Debt Sinking, half to ring-fenced Infrastructure & Health renewal); and setting the **Two-Key Trigger** for Phase-2 working-age PAYE tax cuts.\n* **Contingent Contract:**\n  * **Assumes (`X, Y, Z`):** Independent IDI-verified hardship exits at Age 5 and Age 14 from *Assemblies 1 & 3*; retirement of 82%\u201385% of temporary regional cash transfers in Phase 2 from *Assembly 2*; and reliable dual-speed land/estate tax revenue from *Assembly 4*.\n  * **Delivers (`U, V, W`):** Cuts Year-3 fiscal capital-at-risk by **75%** and eliminates **88.9% of workforce bottlenecks** via the 13-wave *Te K\u0101hui Waka* rollout; caps Crown debt gently at **~43.4% of GDP** before driving it down to **21%\u201322% of GDP**; books an audited **3.83x\u20133.84x Whole-Compact fiscal return by Year 5** (**2.26x** pure Stack-1 `BCR_2` down to a `28%` implementation-efficacy floor `psi*_2pct = 0.28` in `Table 29`, reaching cash self-financing by **Year 16.8\u201318.8**); permanently funds Three Waters, roading, and hospital maintenance via the 50% Infrastructure Pool (capturing within **`+0.098 pp` CE** of the unconstrained `55.2%` infrastructure GE optimum in `Table 36`); and triggers a **working-age PAYE tax cut down to 18.0%\u201318.25%** once statutory debt and breakeven keys turn.\n\n*(\u2026 continues in `docs/Document 1F.md`)*"},{"heading":"Bullet-Proofing Sortition Against Unlucky Draws & Privateer Capture (`Run_Sortition_Resilience_Demo.m`)","body_md":"Skeptics of deliberative democracy reasonably ask a tough fault-tolerance question: *Civic lotteries are random\u2014what happens if an unlucky draw, differential volunteer response rates, or organized astroturfing fills an Assembly with extractive \"Privateers\" who want to strip public monopolies for quick cash rather than steward long-term solvency?*\n\nIn `Compute_Sortition_Breakdown_Ledger.m` and [`Fig_Doc1F_Sortition_Byzantine_Resilience_Dunedin_22.png`](./output/NZ_Dunedin1972/Fig_Doc1F_Sortition_Byzantine_Resilience_Dunedin_22.png) (backed by [`Table_Doc1F_Sortition_ByzantineBreakdown_Dunedin_22.csv`](./output/NZ_Dunedin1972/Table_Doc1F_Sortition_ByzantineBreakdown_Dunedin_22.csv), [`Table_Doc1F_Sortition_SelectionBias_Dunedin_22.csv`](./output/NZ_Dunedin1972/Table_Doc1F_Sortition_SelectionBias_Dunedin_22.csv), and [`Table_Doc1F_Sortition_4of5_Quarantine_Dunedin_22.csv`](./output/NZ_Dunedin1972/Table_Doc1F_Sortition_4of5_Quarantine_Dunedin_22.csv)), we distinguish ideological **Supply-Side Deregulators** (who convert `100%` to the compact once `ACC` / `PBE IFRS 17` accounting blocks `-NZD 176.4B` asset fire-sales and funds an honest `20% -> 12%` corporate tax cut) from unconvertible **Extractive Privateers** who vote strategically to force privatization rents or sabotage cross-lane contracts:\n\n1. **High Byzantine Breakdown Thresholds Across All Five Parallel Assemblies (`Panel A`):** On a conventional Thin cash spreadsheet, good-faith citizens are already split by zero-sum trade-offs, so even a `5%\u201310%` Privateer faction tips the room into distressed asset sales. Because the Thick Clearinghouse aligns `~96.5%` of good-faith citizens across all six institutional personas, **all five** `N_A = 100` stratified assemblies simultaneously clear up to a **`26.6%` population-wide Privateer share** under a `67%` supermajority rule (`23.4%` even under a `30%` `CBAx` synergy haircut, **`43.6%`** under a `50%+1` majority paired with the `PBE IFRS 17` solvency lock, and `18.6%` under a strict `75%` supermajority).\n2. **Sample-Size & Stratification Shield Against Bad Lottery Tail Draws (`Panel B`):** Requiring five independent panels to clear simultaneously punishes tiny elite committees: if `15%` of the population are Privateers, five unstratified `12`-person select committees suffer a `22.1%` joint failure risk (`77.9%` clearance, plunging below `45%` at `22%` Privateers). Scaling each lane to the Porirua/Paris **`N_A = 100` quota-stratified standard** (stratified across region, age, income/tenure, and *whakapapa*) compresses hypergeometric sampling variance by `38%`, achieving **`100.00%` joint 5-lane clearance at `15%` Privateers** (and **`>94%`** even under `22%` Privateer stress).\n3. **Defeating Volunteer Self-Selection Skew (`Panel C`):** If wealthy asset-holders or partisans accept assembly invitations at `3x\u20135x` the rate of working renters, unweighted volunteer panels collapse once acceptance bias exceeds **`2.55x`**. Drawing replacements strictly inside `Stats NZ` / Electoral Roll demographic-and-tenure quotas neutralizes observable response skew, holding 5-lane viable clearance at **`100.0%` all the way to a `5.0x` invitation acceptance bias**.\n4. **Graceful `4-of-5` Sub-Lattice Quarantine If One Assembly Still Deadlocks (`Panel D`):** What if hostile boycotts still allow a `>50%` Privateer majority to capture one entire Assembly? Two institutional locks prevent contagion:\n   * **Zero Fire-Sale Poison Pills (`100%` Blocked):** Because `PBE IFRS 17` books the `-NZD 176.4B` net-worth loss immediately on the Clearinghouse ledger, a captured lane **cannot** pass distressed privatization disguised as \"savings\" (avoiding the `-4.60 pp CE` Thin omnibus loss).\n   * **Topkis Sub-Lattice Continuity (`+12.88` to `+19.20 pp CE` Preserved):** Rather than collapsing to zero like a partisan coalition crisis, the 30-delegate Joint Plenary quarantines the single deadlocked lane onto its statutory status-quo `Impact Bench` while enacting the remaining **`4-of-5` supermodular sub-compact**\u2014preserving **`+19.20 pp CE` (`77.7%` of the frontier)** if `Assembly 3` deadlocks, **`+17.23 pp CE` (`69.8%`)** if `Assembly 2` deadlocks, **`+16.70 pp CE` (`67.6%`)** if `Assembly 5` deadlocks, **`+15.09 pp CE` (`61.1%`)** if `Assembly 4` deadlocks, and **`+12.88 pp CE` (`52.1%`\u2014confirming early-childhood & teen capability as the central cornerstone)** if `Assembly 1` deadlocks, while referring *only* the deadlocked fifth lane to a fresh civic-lottery re-draw."},{"heading":"Part VI: Practical Ignition Roadmap \u2014 An Invitation to Trust Democracy NZ & Civic Partners","body_md":"We do not need to wait for a unanimous Act of Parliament to begin proving this architecture. Just as Porirua's *Te Tiriti* Assembly and Tair\u0101whiti's Land-Use Assembly were initiated by local *Mana Whenua*, community trusts, and civic innovators, Aotearoa's deliberative democracy community can prototype and scale this framework in four practical steps:\n\n1. **Step 1 \u2014 Convene a Methodological Design Table (Q1 2027):** Invite **Trust Democracy NZ**, facilitators and *Mana Whenua* architects from the **Porirua** and **Tair\u0101whiti** Assemblies, **Koi T\u016b: The Centre for Informed Futures**, **WEAll Aotearoa**, and *iwi* and youth networks to co-design the *Te Tiriti & Intergenerational Sortition Charter* (adapting Porirua's open-source *koha* toolkit and Paris's 15+ youth representation rule for national four-region balance).\n2. **Step 2 \u2014 Field-Test the \"Tooth Cavity\" Deferred Maintenance Module in Regional Workshops (Q2 2027):** Host half-day deliberative workshops\u2014starting in **Te Whanganui-a-Tara / Wellington**, where citizens have lived through the acute collision of water-pipe failures and civic/arts disinvestment, paired with a `Rural` and `Small` provincial catchment\u2014to refine which real-world maintenance analogies and `CBAx` visual dashboards communicate clearest across backgrounds.\n3. **Step 3 \u2014 Run a Two-Lane Contingent Prototype Assembly (Mid-2027):** Before launching all five lanes nationally, philanthropically seed a **Two-Lane Contingent Pilot** (for example, pairing *Assembly 1: Early Potential & Rangatahi* with *Assembly 4: Productive Enterprise & Tax Rotation*, or *Assembly 2: Housing* with *Assembly 5: Infrastructure & Debt*). Demonstrate live in front of media and MPs that two everyday citizen panels can negotiate contingent input/output ranges (`Assume X \u2192 Deliver U`) and reconcile them cleanly on the open-source `IGWelfare` ledger.\n4. **Step 4 \u2014 Scale to the Full Five-Assembly National Compact & Parliamentary Resolution:** Present the reconciled Five-Assembly Compact to all parliamentary parties ahead of the next Budget Policy Statement\u2014backed by statutory **Paris-style resolution rights** and the **Wales-style Future Generations / Two-Key Audit Lock** ([Document 1D](./Document%201D.md))\u2014turning an unsettled electoral landscape into Aotearoa's greatest democratic renewal.\n\n*(\u2026 continues in `docs/Document 1F.md`)*"}]}}</script>
 <script>
 (function() {
   "use strict";
@@ -1420,7 +1631,85 @@
     };
   }
 
-  // Fast Ensemble Perturbation around Active Persona (N=84 draws) so Panel A & Panel B reflect REAL closure %
+  // Shared N = 1,000 Monte Carlo Cohort Pool & Homotopy Cache (Unifies Panel A & MC Table)
+  let mcCohortCache = { seed: null, draws: [] };
+  let mcHomotopyCache = { key: "", logGrid: [], bucketsByGrid: [] };
+
+  function getMcCohortPool(seed) {
+    if (mcCohortCache.seed === seed && mcCohortCache.draws.length === 1000) {
+      return mcCohortCache.draws;
+    }
+    const rand = mulberry32(seed);
+    const N_MC = 1000;
+    const draws = new Array(N_MC);
+    for (let t = 0; t < N_MC; t++) {
+      const ag = [];
+      let mAlpha = 0, mW = [0, 0, 0, 0, 0];
+      for (let m = 0; m < 5; m++) {
+        const al = -0.15 + 1.15 * rand();
+        const g1 = -Math.log(Math.max(1e-9, rand()));
+        const g2 = -Math.log(Math.max(1e-9, rand()));
+        const g3 = -Math.log(Math.max(1e-9, rand()));
+        const g4 = -Math.log(Math.max(1e-9, rand()));
+        const g5 = -Math.log(Math.max(1e-9, rand()));
+        const gs = g1 + g2 + g3 + g4 + g5;
+        const w1 = g1 / gs, w2 = g2 / gs, w3 = g3 / gs, w4 = g4 / gs, w5 = g5 / gs;
+        const silo = w1 + 0.55 * w4;
+        const hawk = w2 + 0.65 * w3 + 0.20 * w4;
+        const coop = w5 + 0.35 * w3 + 0.25 * w4;
+        ag.push({ alpha: al, silo, hawk, coop, dereg: w3, pop: w4 });
+        mAlpha += al / 5;
+        mW[0] += w1 / 5; mW[1] += w2 / 5; mW[2] += w3 / 5; mW[3] += w4 / 5; mW[4] += w5 / 5;
+      }
+      let domIdx = 0;
+      for (let c = 1; c < 5; c++) { if (mW[c] > mW[domIdx]) domIdx = c; }
+      let arch = domIdx + 1;
+      if (mAlpha < 0.16) arch = 0;
+      draws[t] = { arch, ag };
+    }
+    mcCohortCache = { seed, draws };
+    return draws;
+  }
+
+  function getMcHomotopySeries() {
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+    const sdgChkEl = document.getElementById("chkSdgFeedback");
+    const sdgOn = !!(sdgChkEl && sdgChkEl.checked);
+    const key = `${mcSeed}|${activeChProfile}|${isSeq ? 1 : 0}|${waveChk ? 1 : 0}|${fireChk ? 1 : 0}|${sdgOn ? 1 : 0}`;
+    if (mcHomotopyCache.key === key && mcHomotopyCache.logGrid.length > 0) {
+      return mcHomotopyCache;
+    }
+    const draws = getMcCohortPool(mcSeed);
+    const logGrid = [];
+    for (let lp = -4.0; lp <= 0.001; lp += 0.25) logGrid.push(parseFloat(lp.toFixed(2)));
+
+    const bucketsByGrid = logGrid.map(lp => {
+      const p = Math.pow(2, lp);
+      const bkts = [0, 1, 2, 3, 4, 5, 6].map(() => ({ n: 0, tk0: 0, tk30: 0, tk50: 0, thNom: 0, thViab: 0 }));
+      for (let t = 0; t < draws.length; t++) {
+        const d = draws[t];
+        const rTk0  = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.00);
+        const rTk30 = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.30);
+        const rTk50 = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.50);
+        const rTh   = runSingleAuction(d.ag, p, false, isSeq, waveChk, fireChk, 0.00);
+
+        const bA = bkts[d.arch], bAll = bkts[6];
+        bA.n++; bAll.n++;
+        if (rTk0.viableClosed)  { bA.tk0++;    bAll.tk0++; }
+        if (rTk30.viableClosed) { bA.tk30++;   bAll.tk30++; }
+        if (rTk50.viableClosed) { bA.tk50++;   bAll.tk50++; }
+        if (rTh.nominalClosed)  { bA.thNom++;  bAll.thNom++; }
+        if (rTh.viableClosed)   { bA.thViab++; bAll.thViab++; }
+      }
+      return bkts;
+    });
+
+    mcHomotopyCache = { key, logGrid, bucketsByGrid };
+    return mcHomotopyCache;
+  }
+
+  // Fallback Local Ensemble Perturbation (N=84 draws) for Custom Agent Sliders / Compound Cuts (rowIdx < 0)
   function evalPersonaEnsembleRate(baseAgents, psiB, isThick, hcVal, sIdx, lam, applyShockFilter) {
     const rand = mulberry32(918273);
     const N = 84;
@@ -1486,29 +1775,43 @@
     });
   }
 
-  // PANEL A: 1972 -> 2026 Backlog Bifurcation & CBAx Haircut Stress-Test (Coupled to Active Controls & Shock λ)
+  // PANEL A: 1972 -> 2026 Backlog Bifurcation & CBAx Haircut Stress-Test (Unified with N=1,000 Monte Carlo Population & Archetype Buckets)
   function drawHomotopyCanvas(activePsi) {
     const { ctx, W, H } = prepCanvas("canvasHomotopy");
     const pad = { l: 42, r: 16, t: 14, b: 32 };
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
-    const logGrid = [];
-    for (let lp = -4.0; lp <= 0.001; lp += 0.40) logGrid.push(lp);
+    const pMeta = PRESET_META[activePresetKey];
+    const mcRowIdx = (pMeta && pMeta.rowIdx !== undefined) ? pMeta.rowIdx : -1;
 
-    const applyShock = (lambdaVal > 0.05);
     const ptsTk0 = [], ptsTk30 = [], ptsTk50 = [], ptsThinV = [], ptsThinNom = [];
-    logGrid.forEach(lp => {
-      const p = Math.pow(2, lp);
-      const e0  = evalPersonaEnsembleRate(agents, p, true,  0.00, shockIdx, lambdaVal, applyShock);
-      const e30 = evalPersonaEnsembleRate(agents, p, true,  0.30, shockIdx, lambdaVal, applyShock);
-      const e50 = evalPersonaEnsembleRate(agents, p, true,  0.50, shockIdx, lambdaVal, applyShock);
-      const eTh = evalPersonaEnsembleRate(agents, p, false, synergyHaircut, shockIdx, lambdaVal, applyShock);
-      ptsTk0.push({ lp, y: e0.viablePct });
-      ptsTk30.push({ lp, y: e30.viablePct });
-      ptsTk50.push({ lp, y: e50.viablePct });
-      ptsThinV.push({ lp, y: eTh.viablePct });
-      ptsThinNom.push({ lp, y: eTh.nominalPct });
-    });
+    if (mcRowIdx >= 0) {
+      const HMC = getMcHomotopySeries();
+      HMC.logGrid.forEach((lp, gi) => {
+        const b = HMC.bucketsByGrid[gi][mcRowIdx];
+        const denom = Math.max(1, b.n);
+        ptsTk0.push({ lp, y: (100.0 * b.tk0) / denom });
+        ptsTk30.push({ lp, y: (100.0 * b.tk30) / denom });
+        ptsTk50.push({ lp, y: (100.0 * b.tk50) / denom });
+        ptsThinV.push({ lp, y: (100.0 * b.thViab) / denom });
+        ptsThinNom.push({ lp, y: (100.0 * b.thNom) / denom });
+      });
+    } else {
+      const logGrid = [];
+      for (let lp = -4.0; lp <= 0.001; lp += 0.25) logGrid.push(parseFloat(lp.toFixed(2)));
+      logGrid.forEach(lp => {
+        const p = Math.pow(2, lp);
+        const e0  = evalPersonaEnsembleRate(agents, p, true,  0.00, shockIdx, 0.0, false);
+        const e30 = evalPersonaEnsembleRate(agents, p, true,  0.30, shockIdx, 0.0, false);
+        const e50 = evalPersonaEnsembleRate(agents, p, true,  0.50, shockIdx, 0.0, false);
+        const eTh = evalPersonaEnsembleRate(agents, p, false, 0.00, shockIdx, 0.0, false);
+        ptsTk0.push({ lp, y: e0.viablePct });
+        ptsTk30.push({ lp, y: e30.viablePct });
+        ptsTk50.push({ lp, y: e50.viablePct });
+        ptsThinV.push({ lp, y: eTh.viablePct });
+        ptsThinNom.push({ lp, y: eTh.nominalPct });
+      });
+    }
 
     const xOf = lp => pad.l + ((lp + 4.0) / 4.0) * pw;
     const yOf = val => pad.t + (1.0 - val / 104.0) * ph;
@@ -1900,7 +2203,9 @@
 
     // Update Panel Subtitles with live active-control context
     const hcPct = Math.round(synergyHaircut * 100);
-    document.getElementById("subPanelA").textContent = `${pMeta.label} | λ=${lambdaVal.toFixed(2)}σ ${SHOCK_SHORT_LBL[shockIdx]}`;
+    const mcRowA = (PRESET_META[activePresetKey] && PRESET_META[activePresetKey].rowIdx !== undefined) ? PRESET_META[activePresetKey].rowIdx : -1;
+    const mcN = (mcRowA >= 0) ? getMcHomotopySeries().bucketsByGrid[0][mcRowA].n : 84;
+    document.getElementById("subPanelA").textContent = (mcRowA === 6) ? `All Cohorts (N=${mcN} MC)` : `${pMeta.label} (N=${mcN}${mcRowA >= 0 ? " MC" : " Local"})`;
     document.getElementById("subPanelB").textContent = `${SHOCK_SHORT_LBL[shockIdx]} at ψ=${psiB.toFixed(2)}x (${hcPct}% Haircut)`;
     document.getElementById("subPanelC").textContent = `${pMeta.label}: Yr-6 Thin ${outSeries.thinActive[6].toFixed(0)} vs Thick ${outSeries.thickActive[6].toFixed(0)}`;
     document.getElementById("subPanelD").textContent = `${isSeq ? "Sequential A1→A5" : "Simultaneous"} | ${waveChk ? "13-Wave Bridge ON" : "No Wave Bridge"}`;
@@ -2152,7 +2457,7 @@
   document.querySelectorAll("input[name='seqMode']").forEach(rad => {
     rad.addEventListener("change", (e) => {
       isSeq = (e.target.value === "seq");
-      document.getElementById("protoBadge").textContent = isSeq ? "Sequential A1→A5" : "Simultaneous Package";
+      document.getElementById("protoBadge").textContent = isSeq ? "Sequential A1→A5" : "Simultaneous A1–A5";
       refreshAll(true);
     });
   });
@@ -2180,6 +2485,7 @@
 
   document.getElementById("btnRunMC").addEventListener("click", () => {
     mcSeed = (mcSeed + 104729) >>> 0;
+    drawHomotopyCanvas(Math.pow(2, log2Psi));
     runMonteCarlo();
   });
 
@@ -2230,6 +2536,275 @@
       runMonteCarlo();
     });
   }
+
+  // Monograph Section Reader Modal Controller (GFM-Safe MathJax v3 + Cross-Doc Links + Fresh-Tab Pop-Out)
+  function mapHrefToDocKey(href) {
+    const dec = decodeURIComponent(href || "").toLowerCase();
+    if (dec.includes("document 2t")) return "doc2t";
+    if (dec.includes("document 2b")) return "doc2b";
+    if (dec.includes("document 2c")) return "doc2c";
+    if (dec.includes("document 1f")) return "doc1f";
+    return "";
+  }
+
+  function renderInlineMarkdown(textStr) {
+    const codeSlots = [];
+    const mathSlots = [];
+    const linkSlots = [];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    let src = String(textStr || "").replace(/\$\s*`([^`\n]+?)`\$/g, (_, m) => "\\(" + m.trim() + "\\)");
+    const stashMath = m => {
+      const id = mathSlots.length;
+      mathSlots.push('<span class="mjx-src">' + esc(m) + '</span>');
+      return "@@IGWMATH" + id + "@@";
+    };
+    src = src.replace(/\\\[[\s\S]+?\\\]/g, stashMath);
+    src = src.replace(/\\\([\s\S]+?\\\)/g, stashMath);
+
+    src = src.replace(/`([^`\n]+)`/g, (_, c) => {
+      const id = codeSlots.length;
+      codeSlots.push("<code>" + esc(c) + "</code>");
+      return "@@IGWCODE" + id + "@@";
+    });
+
+    src = src.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, lbl, href) => {
+      const id = linkSlots.length;
+      const dKey = mapHrefToDocKey(href);
+      const innerLbl = esc(lbl)
+        .replace(/@@IGWCODE(\d+)@@/g, (__, i) => codeSlots[Number(i)])
+        .replace(/@@IGWMATH(\d+)@@/g, (__, i) => mathSlots[Number(i)]);
+      if (dKey) {
+        linkSlots.push('<button type="button" class="doc-ref-link" data-doc="' + dKey + '">' + innerLbl + '</button>');
+      } else {
+        linkSlots.push('<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:var(--thick);font-weight:700;">' + innerLbl + '</a>');
+      }
+      return "@@IGWLINK" + id + "@@";
+    });
+
+    return esc(src)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+      .replace(/@@IGWLINK(\d+)@@/g, (_, i) => linkSlots[Number(i)])
+      .replace(/@@IGWMATH(\d+)@@/g, (_, i) => mathSlots[Number(i)])
+      .replace(/@@IGWCODE(\d+)@@/g, (_, i) => codeSlots[Number(i)]);
+  }
+
+  function renderLiteMarkdown(mdText) {
+    const fenceSlots = [];
+    const dispMathSlots = [];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    let src = String(mdText || "").replace(/```([\s\S]*?)```/g, (_, c) => {
+      const id = fenceSlots.length;
+      fenceSlots.push('<pre style="background:#f1f5f9;padding:8px 10px;border-radius:6px;overflow-x:auto;"><code>' + esc(c.trim()) + '</code></pre>');
+      return "\n\n@@IGWFENCE" + id + "@@\n\n";
+    });
+
+    src = src.replace(/\\\[([\s\S]+?)\\\]/g, (full) => {
+      const id = dispMathSlots.length;
+      dispMathSlots.push('<div style="margin:10px 0;overflow-x:auto;">' + esc(full) + '</div>');
+      return "\n\n@@IGWDISP" + id + "@@\n\n";
+    });
+
+    const blocks = src.split(/\n\s*\n/);
+    return blocks.map(blk => {
+      const trimmed = blk.trim();
+      if (!trimmed) return "";
+      const mFence = trimmed.match(/^@@IGWFENCE(\d+)@@$/);
+      if (mFence) return fenceSlots[Number(mFence[1])];
+      const mDisp = trimmed.match(/^@@IGWDISP(\d+)@@$/);
+      if (mDisp) return dispMathSlots[Number(mDisp[1])];
+
+      const lines = trimmed.split("\n");
+      if (lines.length >= 2 && lines[0].includes("|") && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(lines[1])) {
+        const splitRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => renderInlineMarkdown(c.trim()));
+        const hdrCells = splitRow(lines[0]).map(c => '<th style="text-align:left;padding:5px 8px;background:#f1f5f9;border-bottom:1.5px solid #cbd5e1;">' + c + '</th>').join("");
+        const bodyRows = lines.slice(2).filter(r => r.trim()).map(r =>
+          "<tr>" + splitRow(r).map(c => '<td style="text-align:left;padding:5px 8px;border-bottom:1px solid #e2e8f0;">' + c + '</td>').join("") + "</tr>"
+        ).join("");
+        return '<div style="overflow-x:auto;margin:8px 0;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>' + hdrCells + '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>';
+      }
+      if (lines.every(l => /^[-*]\s+/.test(l.trim()))) {
+        const items = lines.map(l => "<li>" + renderInlineMarkdown(l.trim().replace(/^[-*]\s+/, "")) + "</li>").join("");
+        return "<ul>" + items + "</ul>";
+      }
+      if (lines.every(l => /^\d+\.\s+/.test(l.trim()))) {
+        const items = lines.map(l => "<li>" + renderInlineMarkdown(l.trim().replace(/^\d+\.\s+/, "")) + "</li>").join("");
+        return '<ol style="margin:4px 0 9px 0;padding-left:20px;">' + items + '</ol>';
+      }
+      return "<p>" + lines.map(renderInlineMarkdown).join("<br>") + "</p>";
+    }).join("");
+  }
+
+  function typesetModalElements(els) {
+    const valid = (els || []).filter(Boolean);
+    if (!valid.length) return;
+    const runTypeset = () => {
+      if (!window.MathJax || !window.MathJax.typesetPromise) return;
+      const basePromise = (window.MathJax.startup && window.MathJax.startup.promise)
+        ? window.MathJax.startup.promise
+        : Promise.resolve();
+      const chained = basePromise.then(() => {
+        if (window.MathJax.typesetClear) window.MathJax.typesetClear(valid);
+        return window.MathJax.typesetPromise(valid);
+      }).catch(err => console.error("MathJax modal typeset error:", err));
+      if (window.MathJax.startup) window.MathJax.startup.promise = chained;
+    };
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      runTypeset();
+    } else {
+      const mjScript = document.getElementById("MathJax-script");
+      if (mjScript) {
+        mjScript.addEventListener("load", runTypeset, { once: true });
+      }
+    }
+  }
+
+  function popOutDocFreshTab(docKey) {
+    const dbEl = document.getElementById("clearinghouse-doc-excerpts");
+    if (!dbEl) return;
+    const docDB = JSON.parse(dbEl.textContent);
+    const entry = docDB[docKey] || docDB.doc2t;
+    if (!entry) return;
+
+    const secsHtml = entry.sections.map((sec, idx) =>
+      '<section style="margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #e2e8f0;" id="sec_' + idx + '">' +
+        '<h2 style="font-size:17px;color:#0d3b33;margin:0 0 10px 0;">' + renderInlineMarkdown(sec.heading) + '</h2>' +
+        renderLiteMarkdown(sec.body_md) +
+      '</section>'
+    ).join("");
+
+    const tabHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+      '<title>' + entry.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</title>' +
+      '<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["\\\\[","\\\\]"]],processEscapes:true}};<' + '/script>' +
+      '<script async src="[https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js](https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js)"><' + '/script>' +
+      '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;background:#f6f8fa;color:#16202a;margin:0;padding:28px 20px;line-height:1.62;}' +
+      '.page{max-width:960px;margin:0 auto;background:#fff;border:1px solid #d8e0e8;border-radius:12px;padding:28px 36px;box-shadow:0 2px 8px rgba(15,23,42,0.05);}' +
+      'h1{font-size:22px;color:#0d3b33;margin:0 0 6px 0;} .sub{font-size:12.5px;color:#52606d;margin-bottom:22px;padding-bottom:12px;border-bottom:2px solid #27a386;}' +
+      'code{background:#f1f5f9;padding:1.5px 5px;border-radius:4px;font-size:12.5px;}' +
+      '.doc-ref-link{background:none;border:none;padding:0;color:#0f705c;font-weight:700;font-size:inherit;text-decoration:underline;}</style></head><body>' +
+      '<div class="page"><h1>' + entry.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</h1>' +
+      '<div class="sub"><strong>' + entry.themeBadge.replace(/&/g, "&amp;") + '</strong> &nbsp;&bull;&nbsp; ' + entry.sourceMode.replace(/&/g, "&amp;") + '</div>' +
+      secsHtml + '</div></body></html>';
+
+    const blob = new Blob([tabHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener");
+  }
+
+  let activeModalDocKey = "doc2t";
+  function openDocReaderModal(docKey) {
+    const dbEl = document.getElementById("clearinghouse-doc-excerpts");
+    if (!dbEl) return;
+    const docDB = JSON.parse(dbEl.textContent);
+    const entry = docDB[docKey] || docDB.doc2t;
+    if (!entry) return;
+    activeModalDocKey = entry.key;
+
+    document.getElementById("docModalTitle").textContent = entry.title;
+    document.getElementById("docModalSourceSub").textContent = entry.themeBadge + "  \u2022  " + entry.sourceMode;
+    const rawLink = document.getElementById("docModalRawLink");
+    if (rawLink) {
+      rawLink.href = "#";
+      rawLink.textContent = "Pop Out Fresh Tab \u2197";
+    }
+
+    document.querySelectorAll("#docModalTabBtns .doc-tab-btn").forEach(b => {
+      if (docDB[b.dataset.doc]) {
+        b.textContent = docDB[b.dataset.doc].pillLabel;
+      }
+      b.classList.toggle("active", b.dataset.doc === entry.key);
+    });
+
+    const contentEl = document.getElementById("docModalContent");
+    contentEl.innerHTML = entry.sections.map((sec, idx) =>
+      '<div class="doc-sec-block" id="docSec_' + idx + '">' +
+        '<h4>' + renderInlineMarkdown(sec.heading) + '</h4>' +
+        renderLiteMarkdown(sec.body_md) +
+      '</div>'
+    ).join("");
+    contentEl.scrollTop = 0;
+
+    contentEl.querySelectorAll(".doc-ref-link").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) popOutDocFreshTab(btn.dataset.doc);
+        else openDocReaderModal(btn.dataset.doc);
+      });
+    });
+
+    const tocEl = document.getElementById("docModalTocList");
+    const secButtons = entry.sections.map((sec, idx) =>
+      '<button type="button" class="doc-toc-item' + (idx === 0 ? ' active' : '') + '" data-secidx="' + idx + '">' +
+        renderInlineMarkdown(sec.heading) +
+      '</button>'
+    ).join("");
+    const fullOutline = (entry.toc && entry.toc.length > entry.sections.length)
+      ? '<div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; color:#64748b; font-size:10.8px;">' +
+          '<strong style="display:block; margin-bottom:4px; color:#475569;">Full Document H2 Outline:</strong>' +
+          entry.toc.map(h => '<div style="padding:2px 0;">\u2022 ' + renderInlineMarkdown(h) + '</div>').join("") +
+        '</div>'
+      : '';
+    tocEl.innerHTML = secButtons + fullOutline;
+
+    tocEl.querySelectorAll(".doc-toc-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tocEl.querySelectorAll(".doc-toc-item").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById("docSec_" + btn.dataset.secidx);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.getElementById("docModalBackdrop").classList.add("open");
+    typesetModalElements([contentEl, tocEl]);
+  }
+
+  function closeDocReaderModal() {
+    const bd = document.getElementById("docModalBackdrop");
+    if (bd) bd.classList.remove("open");
+  }
+
+  const readmeSummaryEl = document.querySelector("#assemblyReadmeCard > summary");
+  if (readmeSummaryEl) {
+    readmeSummaryEl.addEventListener("click", (e) => {
+      const pill = e.target.closest(".readme-doc-pill");
+      if (pill && pill.dataset.doc) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          popOutDocFreshTab(pill.dataset.doc);
+        } else {
+          openDocReaderModal(pill.dataset.doc);
+        }
+      }
+    });
+  }
+  const popRawLinkEl = document.getElementById("docModalRawLink");
+  if (popRawLinkEl) {
+    popRawLinkEl.addEventListener("click", (e) => {
+      e.preventDefault();
+      popOutDocFreshTab(activeModalDocKey);
+    });
+  }
+  document.querySelectorAll(".doc-ref-link").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) popOutDocFreshTab(btn.dataset.doc);
+      else openDocReaderModal(btn.dataset.doc);
+    });
+  });
+  document.querySelectorAll("#docModalTabBtns .doc-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => openDocReaderModal(btn.dataset.doc));
+  });
+  const closeBtnEl = document.getElementById("docModalCloseBtn");
+  if (closeBtnEl) closeBtnEl.addEventListener("click", closeDocReaderModal);
+  const bdEl = document.getElementById("docModalBackdrop");
+  if (bdEl) {
+    bdEl.addEventListener("click", (e) => { if (e.target === bdEl) closeDocReaderModal(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDocReaderModal();
+  });
 
   // Initialize
   buildAssemblyControls();
