@@ -932,8 +932,20 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
         html = html.replace(old_pd, new_pd, 1)
 
     html = html.replace(
+        "<span>1. Empirical Profile, Ledger &amp; Poster Layout</span>",
+        '<span style="white-space:nowrap;">1. Empirical Profile &amp; Layout</span>',
+    )
+    html = html.replace(
+        '<span class="badge badge-pos" id="ledgerBadge">Dunedin_22 — Fiscal</span>',
+        '<span class="badge badge-pos" id="ledgerBadge">Dunedin_22</span>',
+    )
+    html = html.replace(
+        "font-size: 11px;\n    font-weight: 700;\n  }",
+        "font-size: 11px;\n    font-weight: 700;\n    white-space: nowrap;\n  }",
+    )
+    html = html.replace(
         '`${P.anchor} — ${activeLedger === "fiscal" ? "Fiscal (29N)" : "Fates (18N)"}`',
-        '`${P.anchor}${activeSdgMode ? " (+SDG/BODE³)" : ""} — ${activeLedger === "fiscal" ? "Fiscal (29N)" : "Fates (18N)"}`',
+        '`${P.anchor}${activeSdgMode ? " +SDG" : ""}`',
     )
     html = html.replace(
         "(${activeRegion} — ${activeProfile})`",
@@ -1301,6 +1313,110 @@ def build_sdg_js_engine_block(sdg_payload: Dict[str, Any]) -> str:
     return JS_SDG_ENGINE_TEMPLATE.replace("__SDG_JSON__", sdg_json)
 
 
+BENTO_CSS_OLD = '  .top-controls {\n    display: grid;\n    grid-template-columns: 1.25fr 1.15fr 1.05fr;\n    gap: 14px;\n    margin-bottom: 14px;\n  }\n  @media (max-width: 1150px) { .top-controls { grid-template-columns: 1fr; } }'
+
+BENTO_CSS_NEW = '  .top-controls {\n    display: grid;\n    grid-template-columns: 1.25fr 1.15fr 1.05fr;\n    gap: 11px 14px;\n    margin-bottom: 14px;\n    align-items: stretch;\n  }\n  #pmCard1 {\n    grid-column: 1;\n    grid-row: 1 / span 2;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n  }\n  #pmCard4 {\n    grid-column: 2 / span 2;\n    grid-row: 2;\n    padding: 10px 14px;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    gap: 5px;\n  }\n  .pm-regime-strip {\n    display: flex;\n    flex-wrap: nowrap;\n    gap: 8px;\n    align-items: center;\n    justify-content: space-between;\n    padding: 4px 8px;\n    background: #f8fafc;\n    border: 1px solid #e2e8f0;\n    border-radius: 6px;\n  }\n  .pm-regime-left {\n    display: flex;\n    gap: 5px;\n    align-items: center;\n    flex-wrap: nowrap;\n    min-width: 0;\n  }\n  .pm-regime-lbl {\n    font-size: 11px;\n    font-weight: 700;\n    color: #334155;\n    min-width: 128px;\n    white-space: nowrap;\n  }\n  @media (max-width: 1150px) {\n    .top-controls { grid-template-columns: 1fr; }\n    #pmCard1, #pmCard4 { grid-column: 1; grid-row: auto; }\n    .pm-regime-strip, .pm-regime-left { flex-wrap: wrap; }\n  }'
+
+BADGE_CSS_OLD = '  .badge {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 999px;\n    font-size: 11px;\n    font-weight: 700;\n  }\n  .badge-pos { background: var(--pos-lt); color: var(--pos); }\n  .badge-neg { background: var(--neg-lt); color: var(--neg); }\n  .badge-plum { background: var(--plum-lt); color: var(--plum); }'
+
+BADGE_CSS_NEW = '  .badge {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 999px;\n    font-size: 11px;\n    font-weight: 700;\n    white-space: nowrap;\n  }\n  .badge-pos { background: var(--pos-lt); color: var(--pos); }\n  .badge-neg { background: var(--neg-lt); color: var(--neg); }\n  .badge-mirage { background: var(--mirage-lt); color: var(--mirage); }\n  .badge-plum { background: var(--plum-lt); color: var(--plum); }'
+
+CARD1_SELECTORS_OLD = '        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:7px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">\n          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">\n            <span style="font-size:11px; font-weight:700; color:#334155;">SS2 Schedule:</span>\n            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 7px; font-size:11px;">A: 15y (2039)</button>\n            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 7px; font-size:11px;">B: 20y (2044)</button>\n            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 7px; font-size:11px;">C: 25y (2049)</button>\n          </div>\n          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>\n        </div>\n        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">\n          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">\n            <span style="font-size:11px; font-weight:700; color:#334155;">Persistence:</span>\n            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 7px; font-size:11px;">Sustained (2024–65)</button>\n            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 7px; font-size:11px;">6-Yr (2-Term) Reversal</button>\n            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 7px; font-size:11px;">3-Yr (1-Term) Reversal</button>\n          </div>\n          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>\n        </div>\n        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">\n          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">\n            <span style="font-size:11px; font-weight:700; color:#334155;">SDG / BODE³ Feedback:</span>\n            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor (Off)</button>\n            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>\n          </div>\n          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>\n        </div>\n'
+
+CARD4_HTML = '      <!-- Card 4: SS2 Schedule, Persistence & SDG / BODE3 Coupling (Spans Under Cards 2 & 3) -->\n      <div class="card" id="pmCard4">\n        <div class="pm-regime-strip">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl">SS2 Schedule:</span>\n            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 8px; font-size:11px;">A: 15y (2039)</button>\n            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 8px; font-size:11px;">B: 20y (2044)</button>\n            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 8px; font-size:11px;">C: 25y (2049)</button>\n          </div>\n          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>\n        </div>\n        <div class="pm-regime-strip">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl">Persistence:</span>\n            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 8px; font-size:11px;">Sustained (2024–65)</button>\n            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 8px; font-size:11px;">6-Yr (2-Term) Reversal</button>\n            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 8px; font-size:11px;">3-Yr (1-Term) Reversal</button>\n          </div>\n          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>\n        </div>\n        <div class="pm-regime-strip">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl">SDG / BODE³ Feedback:</span>\n            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 8px; font-size:11px;">4-Lane Floor (Off)</button>\n            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 8px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>\n          </div>\n          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>\n        </div>\n      </div>'
+
+SS2_BADGE_JS_OLD = '        } else if (Lchk.ss2FundedShare >= 0.25) {\n          ss2BadgeEl.className = "badge";\n          ss2BadgeEl.style.background = "var(--mirage-lt)";\n          ss2BadgeEl.style.color = "var(--mirage)";\n          ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${Lchk.yHarv})`;\n        } else {'
+
+SS2_BADGE_JS_NEW = '        } else if (Lchk.ss2FundedShare >= 0.25) {\n          ss2BadgeEl.className = "badge badge-mirage";\n          ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${Lchk.yHarv})`;\n        } else {'
+
+
+def apply_mirage_bento_layout(html: str) -> str:
+    if BENTO_CSS_OLD in html:
+        html = html.replace(BENTO_CSS_OLD, BENTO_CSS_NEW, 1)
+    if BADGE_CSS_OLD in html:
+        html = html.replace(BADGE_CSS_OLD, BADGE_CSS_NEW, 1)
+    old_c1_open = '      <!-- Card 1: Preset Bundles & Signed Set Expression Parser -->\n      <div class="card">'
+    new_c1_open = '      <!-- Card 1: Preset Bundles & Signed Set Expression Parser -->\n      <div class="card" id="pmCard1">\n        <div>'
+    if 'id="pmCard1"' not in html:
+        assert old_c1_open in html, "Missing Card 1 opening anchor in Policy Mirage HTML"
+        html = html.replace(old_c1_open, new_c1_open, 1)
+    if 'id="pmCard4"' not in html:
+        assert CARD1_SELECTORS_OLD in html, "Missing 3 regime selector rows in Card 1 of Policy Mirage HTML"
+        html = html.replace(CARD1_SELECTORS_OLD, "        </div>\n", 1)
+        c3_close_anchor = (
+            '        <div style="font-size:11px; color:var(--muted); margin-top:5px;" id="cliPreviewTxt">\n'
+            "          CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('c01..c16')</code>\n"
+            "        </div>\n"
+            "      </div>\n\n"
+            "    </div>"
+        )
+        c3_close_new = (
+            '        <div style="font-size:11px; color:var(--muted); margin-top:5px;" id="cliPreviewTxt">\n'
+            "          CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('c01..c16')</code>\n"
+            "        </div>\n"
+            "      </div>\n\n"
+            + CARD4_HTML
+            + "\n\n    </div>"
+        )
+        assert c3_close_anchor in html, "Missing Card 3 closing anchor in Policy Mirage HTML"
+        html = html.replace(c3_close_anchor, c3_close_new, 1)
+    if SS2_BADGE_JS_OLD in html:
+        html = html.replace(SS2_BADGE_JS_OLD, SS2_BADGE_JS_NEW, 1)
+    return html
+
+
+OLD_CARD4_SDG_BLOCK = '        <div class="pm-regime-strip">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl">SDG / BODE³ Feedback:</span>\n            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 8px; font-size:11px;">4-Lane Floor (Off)</button>\n            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 8px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>\n          </div>\n          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>\n        </div>\n'
+
+LANE1_SDG_BLOCK = '        <div class="pm-regime-strip" style="margin-top:8px;">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl" style="min-width:auto;">SDG / BODE³:</span>\n            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor</button>\n            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG Coupled</button>\n          </div>\n          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>\n        </div>'
+
+EXPR_CLOSE_OLD = '          <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>\n        </div>\n        </div>'
+
+EXPR_CLOSE_NEW = '          <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>\n        </div>\n        <div class="pm-regime-strip" style="margin-top:8px;">\n          <div class="pm-regime-left">\n            <span class="pm-regime-lbl" style="min-width:auto;">SDG / BODE³:</span>\n            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor</button>\n            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG Coupled</button>\n          </div>\n          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>\n        </div>\n        </div>'
+
+OLD_SDG_BADGE_JS = 'fbBadge.textContent = onFlag ? "Coupled (+Morbidity & Health/ACC)" : "Lenses 1–7: 4-Lane Floor";'
+
+NEW_SDG_BADGE_JS = 'fbBadge.textContent = onFlag ? "+Health/ACC & Morb." : "Lenses 1–7 Floor";'
+
+
+def patch_mirage_sdg_lane1(html: str) -> str:
+    if OLD_CARD4_SDG_BLOCK in html:
+        html = html.replace(OLD_CARD4_SDG_BLOCK, "", 1)
+    if LANE1_SDG_BLOCK not in html:
+        assert EXPR_CLOSE_OLD in html, "Missing expr-row closing anchor in #pmCard1"
+        html = html.replace(EXPR_CLOSE_OLD, EXPR_CLOSE_NEW, 1)
+    html = html.replace("min-width: 128px;", "min-width: 92px;")
+    html = html.replace(OLD_SDG_BADGE_JS, NEW_SDG_BADGE_JS)
+    return html
+
+
+KPI_CSS_OLD = '  .kpi-sub   { font-size: 11.4px; color: var(--muted); }'
+KPI_CSS_NEW = '  .kpi-sub   { font-size: 11.4px; line-height: 1.35; min-height: 2.7em; color: var(--muted); font-variant-numeric: tabular-nums; }'
+OBEGAL_JS_OLD = '    document.getElementById("kpiObegalSub").textContent = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)} | 42Y PV Scale: ${fmtSignedB(pvScaleNow).slice(1)}`;'
+OBEGAL_JS_NEW = '    document.getElementById("kpiObegalSub").innerHTML = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)}<br>42Y PV: ${fmtSignedB(pvScaleNow).slice(1)}`;'
+SILO_JS_OLD = '    document.getElementById("kpiSiloSub").textContent = `${fmtMult(siloSumSameLens / Math.max(0.05, denomScale))} ${denomTag} (Siloed)`;'
+SILO_JS_NEW = '    document.getElementById("kpiSiloSub").innerHTML = `${fmtMult(siloSumSameLens / Math.max(0.05, denomScale))} ${denomTag}<br>Partial Eq. (Siloed)`;'
+GE_JS_OLD = '    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag} (${lInfo.tag})`;'
+GE_JS_NEW = '    document.getElementById("kpiGeSub").innerHTML = `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag}<br>${lInfo.tag}`;'
+WEDGE_JS_OLD = '    document.getElementById("kpiWedgeSub").textContent = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% Base)`;'
+WEDGE_JS_NEW = '    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP<br>vs ${baseDebtAtH.toFixed(1)}% LTFM Base`;'
+MIG_JS_OLD = '      document.getElementById("kpiMigSub").textContent = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr (Base ${baseK.toFixed(1)}k/yr)`;'
+MIG_JS_NEW = '      document.getElementById("kpiMigSub").innerHTML = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr<br>vs ${baseK.toFixed(1)}k/yr LTFM Base`;'
+
+
+def apply_mirage_kpi_two_line(html: str) -> str:
+    for old_s, new_s in (
+        (KPI_CSS_OLD, KPI_CSS_NEW),
+        (OBEGAL_JS_OLD, OBEGAL_JS_NEW),
+        (SILO_JS_OLD, SILO_JS_NEW),
+        (GE_JS_OLD, GE_JS_NEW),
+        (WEDGE_JS_OLD, WEDGE_JS_NEW),
+        (MIG_JS_OLD, MIG_JS_NEW),
+    ):
+        if old_s in html:
+            html = html.replace(old_s, new_s, 1)
+    return html
+
+
 def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sdg_payload: Dict[str, Any]) -> None:
     html = path.read_text(encoding="utf-8")
 
@@ -1652,7 +1768,1073 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         assert view_btn_anchor in html, "Missing .view-btn listener anchor in Policy Mirage HTML"
         html = html.replace(view_btn_anchor, sdg_pm_js + "\n\n" + view_btn_anchor, 1)
 
+    html = apply_mirage_bento_layout(html)
+    html = patch_mirage_sdg_lane1(html)
+    html = apply_mirage_kpi_two_line(html)
     path.write_text(html, encoding="utf-8")
+
+
+MC_UNIFIED_JS_BLOCK = r"""  // Shared N = 1,000 Monte Carlo Cohort Pool & Homotopy Cache (Unifies Panel A & MC Table)
+  let mcCohortCache = { seed: null, draws: [] };
+  let mcHomotopyCache = { key: "", logGrid: [], bucketsByGrid: [] };
+
+  function getMcCohortPool(seed) {
+    if (mcCohortCache.seed === seed && mcCohortCache.draws.length === 1000) {
+      return mcCohortCache.draws;
+    }
+    const rand = mulberry32(seed);
+    const N_MC = 1000;
+    const draws = new Array(N_MC);
+    for (let t = 0; t < N_MC; t++) {
+      const ag = [];
+      let mAlpha = 0, mW = [0, 0, 0, 0, 0];
+      for (let m = 0; m < 5; m++) {
+        const al = -0.15 + 1.15 * rand();
+        const g1 = -Math.log(Math.max(1e-9, rand()));
+        const g2 = -Math.log(Math.max(1e-9, rand()));
+        const g3 = -Math.log(Math.max(1e-9, rand()));
+        const g4 = -Math.log(Math.max(1e-9, rand()));
+        const g5 = -Math.log(Math.max(1e-9, rand()));
+        const gs = g1 + g2 + g3 + g4 + g5;
+        const w1 = g1 / gs, w2 = g2 / gs, w3 = g3 / gs, w4 = g4 / gs, w5 = g5 / gs;
+        const silo = w1 + 0.55 * w4;
+        const hawk = w2 + 0.65 * w3 + 0.20 * w4;
+        const coop = w5 + 0.35 * w3 + 0.25 * w4;
+        ag.push({ alpha: al, silo, hawk, coop, dereg: w3, pop: w4 });
+        mAlpha += al / 5;
+        mW[0] += w1 / 5; mW[1] += w2 / 5; mW[2] += w3 / 5; mW[3] += w4 / 5; mW[4] += w5 / 5;
+      }
+      let domIdx = 0;
+      for (let c = 1; c < 5; c++) { if (mW[c] > mW[domIdx]) domIdx = c; }
+      let arch = domIdx + 1;
+      if (mAlpha < 0.16) arch = 0;
+      draws[t] = { arch, ag };
+    }
+    mcCohortCache = { seed, draws };
+    return draws;
+  }
+
+  function getMcHomotopySeries() {
+    const waveChk = document.getElementById("chkWaveBridge").checked;
+    const fireChk = document.getElementById("chkAllowFireSale").checked;
+    const sdgChkEl = document.getElementById("chkSdgFeedback");
+    const sdgOn = !!(sdgChkEl && sdgChkEl.checked);
+    const key = `${mcSeed}|${activeChProfile}|${isSeq ? 1 : 0}|${waveChk ? 1 : 0}|${fireChk ? 1 : 0}|${sdgOn ? 1 : 0}`;
+    if (mcHomotopyCache.key === key && mcHomotopyCache.logGrid.length > 0) {
+      return mcHomotopyCache;
+    }
+    const draws = getMcCohortPool(mcSeed);
+    const logGrid = [];
+    for (let lp = -4.0; lp <= 0.001; lp += 0.25) logGrid.push(parseFloat(lp.toFixed(2)));
+
+    const bucketsByGrid = logGrid.map(lp => {
+      const p = Math.pow(2, lp);
+      const bkts = [0, 1, 2, 3, 4, 5, 6].map(() => ({ n: 0, tk0: 0, tk30: 0, tk50: 0, thNom: 0, thViab: 0 }));
+      for (let t = 0; t < draws.length; t++) {
+        const d = draws[t];
+        const rTk0  = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.00);
+        const rTk30 = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.30);
+        const rTk50 = runSingleAuction(d.ag, p, true,  isSeq, waveChk, fireChk, 0.50);
+        const rTh   = runSingleAuction(d.ag, p, false, isSeq, waveChk, fireChk, 0.00);
+
+        const bA = bkts[d.arch], bAll = bkts[6];
+        bA.n++; bAll.n++;
+        if (rTk0.viableClosed)  { bA.tk0++;    bAll.tk0++; }
+        if (rTk30.viableClosed) { bA.tk30++;   bAll.tk30++; }
+        if (rTk50.viableClosed) { bA.tk50++;   bAll.tk50++; }
+        if (rTh.nominalClosed)  { bA.thNom++;  bAll.thNom++; }
+        if (rTh.viableClosed)   { bA.thViab++; bAll.thViab++; }
+      }
+      return bkts;
+    });
+
+    mcHomotopyCache = { key, logGrid, bucketsByGrid };
+    return mcHomotopyCache;
+  }
+
+  // Fallback Local Ensemble Perturbation (N=84 draws) for Custom Agent Sliders / Compound Cuts (rowIdx < 0)
+  function evalPersonaEnsembleRate(baseAgents, psiB, isThick, hcVal, sIdx, lam, applyShockFilter) {"""
+
+DRAW_HOMOTOPY_OLD = r"""  // PANEL A: 1972 -> 2026 Backlog Bifurcation & CBAx Haircut Stress-Test (Coupled to Active Controls & Shock λ)
+  function drawHomotopyCanvas(activePsi) {
+    const { ctx, W, H } = prepCanvas("canvasHomotopy");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const logGrid = [];
+    for (let lp = -4.0; lp <= 0.001; lp += 0.40) logGrid.push(lp);
+
+    const applyShock = (lambdaVal > 0.05);
+    const ptsTk0 = [], ptsTk30 = [], ptsTk50 = [], ptsThinV = [], ptsThinNom = [];
+    logGrid.forEach(lp => {
+      const p = Math.pow(2, lp);
+      const e0  = evalPersonaEnsembleRate(agents, p, true,  0.00, shockIdx, lambdaVal, applyShock);
+      const e30 = evalPersonaEnsembleRate(agents, p, true,  0.30, shockIdx, lambdaVal, applyShock);
+      const e50 = evalPersonaEnsembleRate(agents, p, true,  0.50, shockIdx, lambdaVal, applyShock);
+      const eTh = evalPersonaEnsembleRate(agents, p, false, synergyHaircut, shockIdx, lambdaVal, applyShock);
+      ptsTk0.push({ lp, y: e0.viablePct });
+      ptsTk30.push({ lp, y: e30.viablePct });
+      ptsTk50.push({ lp, y: e50.viablePct });
+      ptsThinV.push({ lp, y: eTh.viablePct });
+      ptsThinNom.push({ lp, y: eTh.nominalPct });
+    });"""
+
+DRAW_HOMOTOPY_NEW = r"""  // PANEL A: 1972 -> 2026 Backlog Bifurcation & CBAx Haircut Stress-Test (Unified with N=1,000 Monte Carlo Population & Archetype Buckets)
+  function drawHomotopyCanvas(activePsi) {
+    const { ctx, W, H } = prepCanvas("canvasHomotopy");
+    const pad = { l: 42, r: 16, t: 14, b: 32 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const pMeta = PRESET_META[activePresetKey];
+    const mcRowIdx = (pMeta && pMeta.rowIdx !== undefined) ? pMeta.rowIdx : -1;
+
+    const ptsTk0 = [], ptsTk30 = [], ptsTk50 = [], ptsThinV = [], ptsThinNom = [];
+    if (mcRowIdx >= 0) {
+      const HMC = getMcHomotopySeries();
+      HMC.logGrid.forEach((lp, gi) => {
+        const b = HMC.bucketsByGrid[gi][mcRowIdx];
+        const denom = Math.max(1, b.n);
+        ptsTk0.push({ lp, y: (100.0 * b.tk0) / denom });
+        ptsTk30.push({ lp, y: (100.0 * b.tk30) / denom });
+        ptsTk50.push({ lp, y: (100.0 * b.tk50) / denom });
+        ptsThinV.push({ lp, y: (100.0 * b.thViab) / denom });
+        ptsThinNom.push({ lp, y: (100.0 * b.thNom) / denom });
+      });
+    } else {
+      const logGrid = [];
+      for (let lp = -4.0; lp <= 0.001; lp += 0.25) logGrid.push(parseFloat(lp.toFixed(2)));
+      logGrid.forEach(lp => {
+        const p = Math.pow(2, lp);
+        const e0  = evalPersonaEnsembleRate(agents, p, true,  0.00, shockIdx, 0.0, false);
+        const e30 = evalPersonaEnsembleRate(agents, p, true,  0.30, shockIdx, 0.0, false);
+        const e50 = evalPersonaEnsembleRate(agents, p, true,  0.50, shockIdx, 0.0, false);
+        const eTh = evalPersonaEnsembleRate(agents, p, false, 0.00, shockIdx, 0.0, false);
+        ptsTk0.push({ lp, y: e0.viablePct });
+        ptsTk30.push({ lp, y: e30.viablePct });
+        ptsTk50.push({ lp, y: e50.viablePct });
+        ptsThinV.push({ lp, y: eTh.viablePct });
+        ptsThinNom.push({ lp, y: eTh.nominalPct });
+      });
+    }"""
+
+RUN_MC_OLD = r"""    for (let t = 0; t < N_MC; t++) {
+      const ag = [];
+      let mAlpha = 0, mW = [0, 0, 0, 0, 0];
+      for (let m = 0; m < 5; m++) {
+        const al = -0.15 + 1.15 * rand();
+        const g1 = -Math.log(Math.max(1e-9, rand()));
+        const g2 = -Math.log(Math.max(1e-9, rand()));
+        const g3 = -Math.log(Math.max(1e-9, rand()));
+        const g4 = -Math.log(Math.max(1e-9, rand()));
+        const g5 = -Math.log(Math.max(1e-9, rand()));
+        const gs = g1 + g2 + g3 + g4 + g5;
+        const w1 = g1 / gs, w2 = g2 / gs, w3 = g3 / gs, w4 = g4 / gs, w5 = g5 / gs;
+        const silo = w1 + 0.55 * w4;
+        const hawk = w2 + 0.65 * w3 + 0.20 * w4;
+        const coop = w5 + 0.35 * w3 + 0.25 * w4;
+        ag.push({ alpha: al, silo, hawk, coop, dereg: w3, pop: w4 });
+        mAlpha += al / 5;
+        mW[0] += w1 / 5; mW[1] += w2 / 5; mW[2] += w3 / 5; mW[3] += w4 / 5; mW[4] += w5 / 5;
+      }
+      let domIdx = 0;
+      for (let c = 1; c < 5; c++) { if (mW[c] > mW[domIdx]) domIdx = c; }
+      let arch = domIdx + 1;
+      if (mAlpha < 0.16) arch = 0;"""
+
+RUN_MC_NEW = r"""    const draws = getMcCohortPool(mcSeed);
+    for (let t = 0; t < draws.length; t++) {
+      const ag = draws[t].ag;
+      const arch = draws[t].arch;"""
+
+
+def unify_clearinghouse_panel_a_html(html: str) -> str:
+    old_ens_hdr = (
+        "  // Fast Ensemble Perturbation around Active Persona (N=84 draws) so Panel A & Panel B reflect REAL closure %\n"
+        "  function evalPersonaEnsembleRate(baseAgents, psiB, isThick, hcVal, sIdx, lam, applyShockFilter) {"
+    )
+    if "function getMcCohortPool(" not in html:
+        assert old_ens_hdr in html, "Missing evalPersonaEnsembleRate anchor in Clearinghouse HTML"
+        html = html.replace(old_ens_hdr, MC_UNIFIED_JS_BLOCK, 1)
+    if "const HMC = getMcHomotopySeries();" not in html:
+        assert DRAW_HOMOTOPY_OLD in html, "Missing drawHomotopyCanvas anchor in Clearinghouse HTML"
+        html = html.replace(DRAW_HOMOTOPY_OLD, DRAW_HOMOTOPY_NEW, 1)
+    old_sub_a = '    document.getElementById("subPanelA").textContent = `${pMeta.label} | λ=${lambdaVal.toFixed(2)}σ ${SHOCK_SHORT_LBL[shockIdx]}`;'
+    new_sub_a = (
+        '    const mcRowA = (PRESET_META[activePresetKey] && PRESET_META[activePresetKey].rowIdx !== undefined) ? PRESET_META[activePresetKey].rowIdx : -1;\n'
+        '    const mcN = (mcRowA >= 0) ? getMcHomotopySeries().bucketsByGrid[0][mcRowA].n : 84;\n'
+        '    document.getElementById("subPanelA").textContent = (mcRowA === 6) ? `All Cohorts (N=${mcN} MC)` : `${pMeta.label} (N=${mcN}${mcRowA >= 0 ? " MC" : " Local"})`;'
+    )
+    if "const mcRowA =" not in html:
+        assert old_sub_a in html, "Missing subPanelA subtitle anchor in Clearinghouse HTML"
+        html = html.replace(old_sub_a, new_sub_a, 1)
+    old_mc_head = "    const rand = mulberry32(mcSeed);\n    const N_MC = 1000;\n"
+    if "const draws = getMcCohortPool(mcSeed);" not in html:
+        assert RUN_MC_OLD in html, "Missing runMonteCarlo draw loop anchor in Clearinghouse HTML"
+        html = html.replace(old_mc_head, "", 1)
+        html = html.replace(RUN_MC_OLD, RUN_MC_NEW, 1)
+    old_btn_mc = '  document.getElementById("btnRunMC").addEventListener("click", () => {\n    mcSeed = (mcSeed + 104729) >>> 0;\n    runMonteCarlo();\n  });'
+    new_btn_mc = '  document.getElementById("btnRunMC").addEventListener("click", () => {\n    mcSeed = (mcSeed + 104729) >>> 0;\n    drawHomotopyCanvas(Math.pow(2, log2Psi));\n    runMonteCarlo();\n  });'
+    if "drawHomotopyCanvas(Math.pow(2, log2Psi));" not in html:
+        assert old_btn_mc in html, "Missing btnRunMC click listener anchor in Clearinghouse HTML"
+        html = html.replace(old_btn_mc, new_btn_mc, 1)
+    return html
+
+
+DOC_READER_SPECS: List[Dict[str, Any]] = [
+    {
+        "key": "doc2t",
+        "filename": "Document 2T.md",
+        "short_doc": "Doc 2T",
+        "default_pill": "Doc 2T: Thick Numbers & Topkis",
+        "title": "Document 2T — Thick vs. Thin Combinatorial Clearinghouse & 26,901-State Telemetry",
+        "theme_badge": "26,901-State Thick Numbers, Topkis Lattice & Homotopy",
+        "keywords": [
+            "thick", "thin", "topkis", "26,901", "26901", "homotopy",
+            "auction", "tâtonnement", "tatonnement", "clearinghouse",
+            "mirage", "monte carlo", "sdg", "bode",
+        ],
+        "fallback_sections": [
+            {
+                "heading": "The 26,901-State OLG Tensor & Topkis Supermodular Lattice",
+                "body_md": (
+                    "Replaces flat 3-year cash-box rationing (`C_CASH_YR3`) with state-contingent general-equilibrium valuations across the **26,901-state** household, fertility, and spatial lattice `(a, h, z, j, f, k)`.\n\n"
+                    "- **Topkis Welfare Complementarity (`H_SYN`):** Cross-assembly investments satisfy positive mixed differences (`d2W / du_i du_j >= 0`), generating an upward supermodular fixed-point pull across Assemblies `A1`–`A5`.\n"
+                    "- **Cross-Sector Actuarial & Fiscal Relief (`V_ACTUARIAL`, `C_HELP`):** Early-years (`A1`), housing/alloparental (`A2`), and civic club (`A3`) commitments compress downstream hospital, truancy, justice, and debt-service drains (`A4`–`A5`)."
+                ),
+            },
+            {
+                "heading": "1972 -> 2026 Backlog Homotopy (psi), Tâtonnement & 1,000-Trial Monte Carlo",
+                "body_md": (
+                    "Mirrors `src/ledgers/Compute_ThickVsThin_Auction_ABM.m` across 28 tâtonnement rounds along `psi in [1/16, 1.0]` (`1972 Dunedin` -> `2026 LTFM`).\n\n"
+                    "- **Interior-to-Corner Bifurcation:** At `psi = 1/16x` (1972), smooth interior budgets allow `94.2%` of heterogeneous assembly draws to close viably even on flat spreadsheets. By `psi = 1.0x` (2026), 20% LVR cliffs and `25.8%` `i_c = 0` birth corners drive Thin viable closure to `0.0%` (`98.5%` 'Fool's Gold' cash mirages) while Thick package clearing holds `100.0%` (`97.0%` under `-30%` CBAx haircut).\n"
+                    "- **UN SDG & BODE3 Dual-Ledger Coupling:** Projects assembly bids onto the `K = 16` capability lattice via the negative-definite Stieltjes M-matrix (`sdg_topkis_gamma.csv`), locking in `+43.29 BNZD` (NZ) / `+31.72 BEUR` (FI) in 60-yr preventative Crown health & ACC savings with zero linear VFI double-counting."
+                ),
+            },
+        ],
+    },
+    {
+        "key": "doc2b",
+        "filename": "Document 2B.md",
+        "short_doc": "Doc 2B",
+        "default_pill": "Doc 2B: Vickrey-Core Auctions",
+        "title": "Document 2B — Auction Theory, Mechanism Design & Vickrey-Nearest-Core Clearing",
+        "theme_badge": "Combinatorial Auction Theory & Mechanism Design",
+        "keywords": [
+            "vickrey", "core", "auction", "mechanism", "nash", "myerson",
+            "satterthwaite", "topkis", "clearinghouse", "supermodular",
+            "dreze", "drèze", "lancaster",
+        ],
+        "fallback_sections": [
+            {
+                "heading": "Combinatorial Clearinghouse & Vickrey-Nearest-Core Pivot Rule ([2B-Prop-Core1])",
+                "body_md": (
+                    "Establishes why sequential bilateral horse-trading (`Nash-in-Nash`) and non-cooperative silo equilibrium (`SS0`) fail under fiscal externalities and non-convex threshold gates (`u_Crit`).\n\n"
+                    "- **Myerson–Satterthwaite & Variable-Threat Breakdown:** Under asymmetric silo information, non-convex LVR/birth corners, and 3-year cash caps, bilateral bargaining suffers holdout drag and retaliatory threat degradation.\n"
+                    "- **Vickrey-Nearest-Core Package Clearing (`[2B-Prop-Core1]`):** Simultaneous combinatorial bidding across `A1`–`A5` selects core-consistent package allocations that minimize coalition deviation incentives and flip `Hawk` reaction functions from cash brakes into long-horizon enablers."
+                ),
+            },
+            {
+                "heading": "Two-Space Capability Lattice & Cotangent Drèze–Stern Shadow Pricing",
+                "body_md": (
+                    "Couples statutory policy instruments (`M = 34`) to capability stocks (`K = 16`) via full-rank Lancaster incidence matrices `P_NZ, P_FI` (`cond = 4.84`), Hessian splitting, and Tikhonov / coalition-orthogonal blind-spot detection."
+                ),
+            },
+        ],
+    },
+    {
+        "key": "doc2c",
+        "filename": "Document 2C.md",
+        "short_doc": "Doc 2C",
+        "default_pill": "Doc 2C: Charter & K01–K15",
+        "title": "Document 2C — Five-Assembly Constitutional Charter, K01–K15 Compacts & Dual Ledger",
+        "theme_badge": "Citizens' Assembly Charter, K01–K15 & BODE3",
+        "keywords": [
+            "assembly", "assemblies", "charter", "k01", "k15", "two-key",
+            "plenary", "sdg", "bode", "vickrey", "core", "telescope", "contribution",
+        ],
+        "fallback_sections": [
+            {
+                "heading": "Constitutional Charter for Five Parallel Citizens' Assemblies (A1–A5 & K01–K15)",
+                "body_md": (
+                    "Partitions generational stewardship across five domain Citizens' Assemblies coupled by **15 bilateral physical and actuarial compacts (`K01`–`K15`)**:\n\n"
+                    "- **Domain Mandates:** `A1` Early Potential & Mentoring, `A2` Housing, Whānau & Super-64, `A3` Civic Mycelium & Joiner Passport, `A4` Enterprise Tax Shift & `z_h` Jobs, and `A5` Sovereign Stewardship & 50/50 Rule.\n"
+                    "- **Three-Zone Shock Governance:** `GREEN` self-clearing shock absorption, surgical Two-Key `AMBER` auto-remedies (such as `K15` deferring Phase-2 PAYE cuts while ring-fencing 50% pipe pools), and `RED` 30-delegate Citizen Plenary recall circuit-breakers."
+                ),
+            },
+            {
+                "heading": "4-Ring Capability Telescope, UN SDG / BODE3 Lifetables & Vickrey-Core Synthesis",
+                "body_md": (
+                    "Unifies household OLG general equilibrium, BODE3 cohort lifetable epidemiology (`+0.69y` adult `LE20` in NZ), Lancaster-Topkis SDG mapping, and combinatorial Vickrey-Nearest-Core clearing."
+                ),
+            },
+        ],
+    },
+    {
+        "key": "doc1f",
+        "filename": "Document 1F.md",
+        "short_doc": "Doc 1F",
+        "default_pill": "Doc 1F: Citizens' Assemblies",
+        "title": "Document 1F — Deliberative Citizens' Assemblies, Sortition & Polycentric Stewardship",
+        "theme_badge": "Citizens' Assemblies, Sortition & Bridging",
+        "keywords": [
+            "assembly", "assemblies", "sortition", "tiriti", "porirua",
+            "deliberat", "steward", "wave", "bridg", "coalition", "part v", "persona",
+        ],
+        "fallback_sections": [
+            {
+                "heading": "Deliberative Citizens' Assemblies, Sortition Archetypes & 13-Wave Bridging",
+                "body_md": (
+                    "Anchors the five-assembly architecture in empirical deliberative democracy (including Aotearoa Te Tiriti Citizens' Assembly practice and sortition design).\n\n"
+                    "- **Realistic Sortition Personas:** Tests closure across heterogeneous citizen dispositions (*Custodians*, *Mandate Advocates*, *Cash-Rule Hawks*, *Supply-Side Deregulators*, *Cost-of-Living Populists*, and *Polycentric Stewards*) rather than assuming saintly planners.\n"
+                    "- **13-Wave Early-Adopter Bridge:** Demonstrates how mentored early-adopter cohorts (`17.3%` -> Waves 7–13) bridge the generational gestation lag between `A1` early-childhood gates and `A2`/`A4` housing and high-skill enterprise absorption."
+                ),
+            },
+        ],
+    },
+]
+
+
+def gfm_math_to_html_mathjax(raw_md: str) -> str:
+    """Convert GitHub Markdown $`...`$ and $$...$$ into clean HTML MathJax \\(...\\) and \\[...\\]."""
+    s = re.sub(
+        r"```math\s*\n([\s\S]*?)\n```",
+        lambda m: "\n\n\\[\n" + m.group(1).strip() + "\n\\]\n\n",
+        raw_md,
+    )
+    fences: List[str] = []
+
+    def stash_fence(m: re.Match[str]) -> str:
+        fences.append(m.group(0))
+        return f"@@FENCE{len(fences) - 1}@@"
+
+    s = re.sub(r"```[\s\S]*?```", stash_fence, s)
+    s = re.sub(r"\$\s*`([^`\n]+?)`\$", lambda m: "\\(" + m.group(1).strip() + "\\)", s)
+
+    inlines: List[str] = []
+
+    def stash_inline(m: re.Match[str]) -> str:
+        inlines.append(m.group(0))
+        return f"@@INLCODE{len(inlines) - 1}@@"
+
+    s = re.sub(r"`[^`\n]+`", stash_inline, s)
+    s = re.sub(
+        r"\$\$\s*\n?([\s\S]+?)\n?\s*\$\$",
+        lambda m: "\n\n\\[\n" + m.group(1).strip() + "\n\\]\n\n",
+        s,
+    )
+    s = re.sub(
+        r"(?<!\\)\$(?!\s)(?!\d[\d,.]*\b)([^$\n]+?)(?<!\s)\$",
+        lambda m: "\\(" + m.group(1).strip() + "\\)",
+        s,
+    )
+    s = re.sub(r"@@INLCODE(\d+)@@", lambda m: inlines[int(m.group(1))], s)
+    s = re.sub(r"@@FENCE(\d+)@@", lambda m: fences[int(m.group(1))], s)
+    return s
+
+
+def build_clearinghouse_doc_excerpts(docs_dir: Path) -> Dict[str, Any]:
+    search_roots = [docs_dir, docs_dir.parent / "docs", docs_dir.parent]
+    out: Dict[str, Any] = {}
+    for spec in DOC_READER_SPECS:
+        md_path = None
+        for root in search_roots:
+            cand = root / spec["filename"]
+            if cand.is_file():
+                md_path = cand
+                break
+
+        if md_path is None:
+            out[spec["key"]] = {
+                "key": spec["key"],
+                "filename": spec["filename"],
+                "shortDoc": spec["short_doc"],
+                "pillLabel": spec["default_pill"],
+                "title": spec["title"],
+                "themeBadge": spec["theme_badge"],
+                "sourceMode": "Canonical Monograph Summary (syncs live when docs/*.md are present)",
+                "toc": [s["heading"] for s in spec["fallback_sections"]],
+                "sections": spec["fallback_sections"],
+            }
+            continue
+
+        raw_md = gfm_math_to_html_mathjax(md_path.read_text(encoding="utf-8", errors="replace"))
+        lines = raw_md.splitlines()
+        doc_h1 = spec["title"]
+        parsed_secs = []
+        curr_h = None
+        curr_lvl = 2
+        curr_buf: List[str] = []
+
+        for ln in lines:
+            m1 = re.match(r"^#\s+(.+)$", ln)
+            if m1 and doc_h1 == spec["title"]:
+                doc_h1 = m1.group(1).strip()
+                continue
+            m2 = re.match(r"^(#{2,3})\s+(.+)$", ln)
+            if m2:
+                if curr_h is not None:
+                    parsed_secs.append((curr_lvl, curr_h, "\n".join(curr_buf).strip()))
+                curr_lvl = len(m2.group(1))
+                curr_h = m2.group(2).strip()
+                curr_buf = []
+            else:
+                if curr_h is not None:
+                    curr_buf.append(ln)
+        if curr_h is not None:
+            parsed_secs.append((curr_lvl, curr_h, "\n".join(curr_buf).strip()))
+
+        all_h2 = [h for lvl, h, _ in parsed_secs if lvl == 2]
+        kws = spec["keywords"]
+        scored = []
+        for idx_s, (lvl, h, body) in enumerate(parsed_secs):
+            hay_h = h.lower()
+            hay_b = body[:3000].lower()
+            score = sum(3 for kw in kws if kw in hay_h) + sum(1 for kw in kws if kw in hay_b)
+            if score > 0 and len(body.strip()) > 35:
+                scored.append((score, idx_s))
+
+        top_indices = sorted([idx_s for _, idx_s in sorted(scored, key=lambda t: (-t[0], t[1]))[:6]])
+        if not top_indices and parsed_secs:
+            top_indices = list(range(min(4, len(parsed_secs))))
+
+        chosen_sections = []
+        sec_nums: List[str] = []
+        for idx_s in top_indices:
+            _, h, body = parsed_secs[idx_s]
+            m_num = re.match(r"^(?:Section\s+)?((?:Part\s+[IVX]+|[A-Z]?\d+(?:\.\d+)*))\b", h, flags=re.I)
+            if m_num:
+                tok = m_num.group(1)
+                if tok not in sec_nums:
+                    sec_nums.append(tok)
+            paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+            acc_p: List[str] = []
+            tot_c = 0
+            for p in paras:
+                acc_p.append(p)
+                tot_c += len(p)
+                if tot_c >= 1800:
+                    break
+            excerpt = "\n\n".join(acc_p)
+            if len(acc_p) < len(paras):
+                excerpt += f"\n\n*(… continues in `docs/{spec['filename']}`)*"
+            chosen_sections.append({"heading": h, "body_md": excerpt})
+
+        if sec_nums:
+            if len(sec_nums) == 1:
+                s0 = sec_nums[0]
+                sec_tag = s0 if s0.lower().startswith("part") else f"§{s0}"
+            else:
+                s0, s1 = sec_nums[0], sec_nums[-1]
+                sec_tag = f"{s0}–{s1}" if s0.lower().startswith("part") else f"§§{s0}, {s1}"
+            pill_lbl = f"{spec['short_doc']} ({sec_tag})"
+        else:
+            pill_lbl = spec["default_pill"]
+
+        out[spec["key"]] = {
+            "key": spec["key"],
+            "filename": spec["filename"],
+            "shortDoc": spec["short_doc"],
+            "pillLabel": pill_lbl,
+            "title": doc_h1,
+            "themeBadge": spec["theme_badge"],
+            "sourceMode": f"Synced live from docs/{md_path.name}",
+            "toc": all_h2[:16] if all_h2 else [s["heading"] for s in chosen_sections],
+            "sections": chosen_sections if chosen_sections else spec["fallback_sections"],
+        }
+    return out
+
+
+DOC_MODAL_CSS = """  button.readme-doc-pill {
+    font-size: 10.8px;
+    font-weight: 700;
+    padding: 2px 8.5px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e3a5f;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  button.readme-doc-pill:hover {
+    background: var(--thick);
+    color: #ffffff;
+    border-color: var(--thick);
+  }
+  .doc-ref-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--thick);
+    font-weight: 800;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .doc-ref-link:hover {
+    background: none;
+    color: #0d3b33;
+  }
+  .doc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .doc-modal-backdrop.open {
+    display: flex;
+  }
+  .doc-modal-win {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    width: min(1080px, 96vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .doc-modal-hdr {
+    background: linear-gradient(135deg, #0d3b33 0%, #134e5e 100%);
+    color: #ffffff;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .doc-modal-hdr h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .doc-modal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 18px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .doc-tab-btn {
+    padding: 4.5px 10px;
+    border-radius: 6px;
+    font-size: 11.8px;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+  }
+  .doc-tab-btn.active {
+    background: var(--thick);
+    color: #ffffff;
+    border-color: var(--thick);
+  }
+  .doc-modal-body {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    overflow: hidden;
+    flex: 1;
+    min-height: 340px;
+  }
+  @media (max-width: 820px) {
+    .doc-modal-body { grid-template-columns: 1fr; }
+    .doc-modal-toc { display: none; }
+  }
+  .doc-modal-toc {
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 12px 14px;
+    overflow-y: auto;
+    font-size: 11.5px;
+  }
+  .doc-modal-toc h4 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+  }
+  .doc-toc-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-left: 2.5px solid transparent;
+    border-radius: 0 5px 5px 0;
+    padding: 5px 7px;
+    margin-bottom: 3px;
+    font-size: 11.4px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+  }
+  .doc-toc-item:hover, .doc-toc-item.active {
+    background: #e6f5f1;
+    color: var(--thick);
+    border-left-color: var(--thick);
+  }
+  .doc-modal-content {
+    padding: 16px 22px 24px 22px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.56;
+    color: #1e293b;
+  }
+  .doc-sec-block {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .doc-sec-block:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+  .doc-sec-block h4 {
+    margin: 0 0 8px 0;
+    font-size: 14.2px;
+    color: #0f293a;
+  }
+  .doc-sec-block p {
+    margin: 0 0 9px 0;
+  }
+  .doc-sec-block ul {
+    margin: 4px 0 9px 0;
+    padding-left: 19px;
+  }
+  .doc-sec-block li {
+    margin-bottom: 5px;
+  }
+  .doc-sec-block code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #0f293a;
+  }"""
+
+
+DOC_MODAL_HTML = """  <!-- MONOGRAPH SECTION READER MODAL (Doc 2T, Doc 2B, Doc 2C, Doc 1F) -->
+  <div class="doc-modal-backdrop" id="docModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="doc-modal-win">
+      <div class="doc-modal-hdr">
+        <div>
+          <h3 id="docModalTitle">Monograph Reference Reader</h3>
+          <div style="font-size:11.3px; color:#d6ece6; margin-top:2px;" id="docModalSourceSub">Synced Monograph Sections</div>
+        </div>
+        <button type="button" id="docModalCloseBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.35); padding:4px 10px; font-size:12px;">Close &times;</button>
+      </div>
+      <div class="doc-modal-tabs">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="docModalTabBtns">
+          <button type="button" class="doc-tab-btn active" data-doc="doc2t">Doc 2T: Thick Numbers &amp; Topkis</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2B: Vickrey-Core Auctions</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2C: Assembly Charter &amp; K01–15</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc1f">Doc 1F: Citizens' Assemblies</button>
+        </div>
+        <a id="docModalRawLink" href="Document%202T.md" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--thick); text-decoration:none;">Pop Out Fresh Tab &#8599;</a>
+      </div>
+      <div class="doc-modal-body">
+        <div class="doc-modal-toc">
+          <h4>Matched Sections &amp; Outline</h4>
+          <div id="docModalTocList"></div>
+        </div>
+        <div class="doc-modal-content" id="docModalContent"></div>
+      </div>
+    </div>
+  </div>"""
+
+
+MATHJAX_HEAD_SNIPPET = r"""<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>"""
+
+
+DOC_MODAL_JS = r"""  // Monograph Section Reader Modal Controller (GFM-Safe MathJax v3 + Cross-Doc Links + Fresh-Tab Pop-Out)
+  function mapHrefToDocKey(href) {
+    const dec = decodeURIComponent(href || "").toLowerCase();
+    if (dec.includes("document 2t")) return "doc2t";
+    if (dec.includes("document 2b")) return "doc2b";
+    if (dec.includes("document 2c")) return "doc2c";
+    if (dec.includes("document 1f")) return "doc1f";
+    return "";
+  }
+
+  function renderInlineMarkdown(textStr) {
+    const codeSlots = [];
+    const mathSlots = [];
+    const linkSlots = [];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    let src = String(textStr || "").replace(/\$\s*`([^`\n]+?)`\$/g, (_, m) => "\\(" + m.trim() + "\\)");
+    const stashMath = m => {
+      const id = mathSlots.length;
+      mathSlots.push('<span class="mjx-src">' + esc(m) + '</span>');
+      return "@@IGWMATH" + id + "@@";
+    };
+    src = src.replace(/\\\[[\s\S]+?\\\]/g, stashMath);
+    src = src.replace(/\\\([\s\S]+?\\\)/g, stashMath);
+
+    src = src.replace(/`([^`\n]+)`/g, (_, c) => {
+      const id = codeSlots.length;
+      codeSlots.push("<code>" + esc(c) + "</code>");
+      return "@@IGWCODE" + id + "@@";
+    });
+
+    src = src.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, lbl, href) => {
+      const id = linkSlots.length;
+      const dKey = mapHrefToDocKey(href);
+      const innerLbl = esc(lbl)
+        .replace(/@@IGWCODE(\d+)@@/g, (__, i) => codeSlots[Number(i)])
+        .replace(/@@IGWMATH(\d+)@@/g, (__, i) => mathSlots[Number(i)]);
+      if (dKey) {
+        linkSlots.push('<button type="button" class="doc-ref-link" data-doc="' + dKey + '">' + innerLbl + '</button>');
+      } else {
+        linkSlots.push('<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:var(--thick);font-weight:700;">' + innerLbl + '</a>');
+      }
+      return "@@IGWLINK" + id + "@@";
+    });
+
+    return esc(src)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+      .replace(/@@IGWLINK(\d+)@@/g, (_, i) => linkSlots[Number(i)])
+      .replace(/@@IGWMATH(\d+)@@/g, (_, i) => mathSlots[Number(i)])
+      .replace(/@@IGWCODE(\d+)@@/g, (_, i) => codeSlots[Number(i)]);
+  }
+
+  function renderLiteMarkdown(mdText) {
+    const fenceSlots = [];
+    const dispMathSlots = [];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    let src = String(mdText || "").replace(/```([\s\S]*?)```/g, (_, c) => {
+      const id = fenceSlots.length;
+      fenceSlots.push('<pre style="background:#f1f5f9;padding:8px 10px;border-radius:6px;overflow-x:auto;"><code>' + esc(c.trim()) + '</code></pre>');
+      return "\n\n@@IGWFENCE" + id + "@@\n\n";
+    });
+
+    src = src.replace(/\\\[([\s\S]+?)\\\]/g, (full) => {
+      const id = dispMathSlots.length;
+      dispMathSlots.push('<div style="margin:10px 0;overflow-x:auto;">' + esc(full) + '</div>');
+      return "\n\n@@IGWDISP" + id + "@@\n\n";
+    });
+
+    const blocks = src.split(/\n\s*\n/);
+    return blocks.map(blk => {
+      const trimmed = blk.trim();
+      if (!trimmed) return "";
+      const mFence = trimmed.match(/^@@IGWFENCE(\d+)@@$/);
+      if (mFence) return fenceSlots[Number(mFence[1])];
+      const mDisp = trimmed.match(/^@@IGWDISP(\d+)@@$/);
+      if (mDisp) return dispMathSlots[Number(mDisp[1])];
+
+      const lines = trimmed.split("\n");
+      if (lines.length >= 2 && lines[0].includes("|") && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(lines[1])) {
+        const splitRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => renderInlineMarkdown(c.trim()));
+        const hdrCells = splitRow(lines[0]).map(c => '<th style="text-align:left;padding:5px 8px;background:#f1f5f9;border-bottom:1.5px solid #cbd5e1;">' + c + '</th>').join("");
+        const bodyRows = lines.slice(2).filter(r => r.trim()).map(r =>
+          "<tr>" + splitRow(r).map(c => '<td style="text-align:left;padding:5px 8px;border-bottom:1px solid #e2e8f0;">' + c + '</td>').join("") + "</tr>"
+        ).join("");
+        return '<div style="overflow-x:auto;margin:8px 0;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>' + hdrCells + '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>';
+      }
+      if (lines.every(l => /^[-*]\s+/.test(l.trim()))) {
+        const items = lines.map(l => "<li>" + renderInlineMarkdown(l.trim().replace(/^[-*]\s+/, "")) + "</li>").join("");
+        return "<ul>" + items + "</ul>";
+      }
+      if (lines.every(l => /^\d+\.\s+/.test(l.trim()))) {
+        const items = lines.map(l => "<li>" + renderInlineMarkdown(l.trim().replace(/^\d+\.\s+/, "")) + "</li>").join("");
+        return '<ol style="margin:4px 0 9px 0;padding-left:20px;">' + items + '</ol>';
+      }
+      return "<p>" + lines.map(renderInlineMarkdown).join("<br>") + "</p>";
+    }).join("");
+  }
+
+  function typesetModalElements(els) {
+    const valid = (els || []).filter(Boolean);
+    if (!valid.length) return;
+    const runTypeset = () => {
+      if (!window.MathJax || !window.MathJax.typesetPromise) return;
+      const basePromise = (window.MathJax.startup && window.MathJax.startup.promise)
+        ? window.MathJax.startup.promise
+        : Promise.resolve();
+      const chained = basePromise.then(() => {
+        if (window.MathJax.typesetClear) window.MathJax.typesetClear(valid);
+        return window.MathJax.typesetPromise(valid);
+      }).catch(err => console.error("MathJax modal typeset error:", err));
+      if (window.MathJax.startup) window.MathJax.startup.promise = chained;
+    };
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      runTypeset();
+    } else {
+      const mjScript = document.getElementById("MathJax-script");
+      if (mjScript) {
+        mjScript.addEventListener("load", runTypeset, { once: true });
+      }
+    }
+  }
+
+  function popOutDocFreshTab(docKey) {
+    const dbEl = document.getElementById("clearinghouse-doc-excerpts");
+    if (!dbEl) return;
+    const docDB = JSON.parse(dbEl.textContent);
+    const entry = docDB[docKey] || docDB.doc2t;
+    if (!entry) return;
+
+    const secsHtml = entry.sections.map((sec, idx) =>
+      '<section style="margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #e2e8f0;" id="sec_' + idx + '">' +
+        '<h2 style="font-size:17px;color:#0d3b33;margin:0 0 10px 0;">' + renderInlineMarkdown(sec.heading) + '</h2>' +
+        renderLiteMarkdown(sec.body_md) +
+      '</section>'
+    ).join("");
+
+    const tabHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+      '<title>' + entry.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</title>' +
+      '<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["\\\\[","\\\\]"]],processEscapes:true}};<' + '/script>' +
+      '<script async src="[https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js](https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js)"><' + '/script>' +
+      '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;background:#f6f8fa;color:#16202a;margin:0;padding:28px 20px;line-height:1.62;}' +
+      '.page{max-width:960px;margin:0 auto;background:#fff;border:1px solid #d8e0e8;border-radius:12px;padding:28px 36px;box-shadow:0 2px 8px rgba(15,23,42,0.05);}' +
+      'h1{font-size:22px;color:#0d3b33;margin:0 0 6px 0;} .sub{font-size:12.5px;color:#52606d;margin-bottom:22px;padding-bottom:12px;border-bottom:2px solid #27a386;}' +
+      'code{background:#f1f5f9;padding:1.5px 5px;border-radius:4px;font-size:12.5px;}' +
+      '.doc-ref-link{background:none;border:none;padding:0;color:#0f705c;font-weight:700;font-size:inherit;text-decoration:underline;}</style></head><body>' +
+      '<div class="page"><h1>' + entry.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</h1>' +
+      '<div class="sub"><strong>' + entry.themeBadge.replace(/&/g, "&amp;") + '</strong> &nbsp;&bull;&nbsp; ' + entry.sourceMode.replace(/&/g, "&amp;") + '</div>' +
+      secsHtml + '</div></body></html>';
+
+    const blob = new Blob([tabHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener");
+  }
+
+  let activeModalDocKey = "doc2t";
+  function openDocReaderModal(docKey) {
+    const dbEl = document.getElementById("clearinghouse-doc-excerpts");
+    if (!dbEl) return;
+    const docDB = JSON.parse(dbEl.textContent);
+    const entry = docDB[docKey] || docDB.doc2t;
+    if (!entry) return;
+    activeModalDocKey = entry.key;
+
+    document.getElementById("docModalTitle").textContent = entry.title;
+    document.getElementById("docModalSourceSub").textContent = entry.themeBadge + "  \u2022  " + entry.sourceMode;
+    const rawLink = document.getElementById("docModalRawLink");
+    if (rawLink) {
+      rawLink.href = "#";
+      rawLink.textContent = "Pop Out Fresh Tab \u2197";
+    }
+
+    document.querySelectorAll("#docModalTabBtns .doc-tab-btn").forEach(b => {
+      if (docDB[b.dataset.doc]) {
+        b.textContent = docDB[b.dataset.doc].pillLabel;
+      }
+      b.classList.toggle("active", b.dataset.doc === entry.key);
+    });
+
+    const contentEl = document.getElementById("docModalContent");
+    contentEl.innerHTML = entry.sections.map((sec, idx) =>
+      '<div class="doc-sec-block" id="docSec_' + idx + '">' +
+        '<h4>' + renderInlineMarkdown(sec.heading) + '</h4>' +
+        renderLiteMarkdown(sec.body_md) +
+      '</div>'
+    ).join("");
+    contentEl.scrollTop = 0;
+
+    contentEl.querySelectorAll(".doc-ref-link").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) popOutDocFreshTab(btn.dataset.doc);
+        else openDocReaderModal(btn.dataset.doc);
+      });
+    });
+
+    const tocEl = document.getElementById("docModalTocList");
+    const secButtons = entry.sections.map((sec, idx) =>
+      '<button type="button" class="doc-toc-item' + (idx === 0 ? ' active' : '') + '" data-secidx="' + idx + '">' +
+        renderInlineMarkdown(sec.heading) +
+      '</button>'
+    ).join("");
+    const fullOutline = (entry.toc && entry.toc.length > entry.sections.length)
+      ? '<div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; color:#64748b; font-size:10.8px;">' +
+          '<strong style="display:block; margin-bottom:4px; color:#475569;">Full Document H2 Outline:</strong>' +
+          entry.toc.map(h => '<div style="padding:2px 0;">\u2022 ' + renderInlineMarkdown(h) + '</div>').join("") +
+        '</div>'
+      : '';
+    tocEl.innerHTML = secButtons + fullOutline;
+
+    tocEl.querySelectorAll(".doc-toc-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tocEl.querySelectorAll(".doc-toc-item").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById("docSec_" + btn.dataset.secidx);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.getElementById("docModalBackdrop").classList.add("open");
+    typesetModalElements([contentEl, tocEl]);
+  }
+
+  function closeDocReaderModal() {
+    const bd = document.getElementById("docModalBackdrop");
+    if (bd) bd.classList.remove("open");
+  }
+
+  const readmeSummaryEl = document.querySelector("#assemblyReadmeCard > summary");
+  if (readmeSummaryEl) {
+    readmeSummaryEl.addEventListener("click", (e) => {
+      const pill = e.target.closest(".readme-doc-pill");
+      if (pill && pill.dataset.doc) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          popOutDocFreshTab(pill.dataset.doc);
+        } else {
+          openDocReaderModal(pill.dataset.doc);
+        }
+      }
+    });
+  }
+  const popRawLinkEl = document.getElementById("docModalRawLink");
+  if (popRawLinkEl) {
+    popRawLinkEl.addEventListener("click", (e) => {
+      e.preventDefault();
+      popOutDocFreshTab(activeModalDocKey);
+    });
+  }
+  document.querySelectorAll(".doc-ref-link").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) popOutDocFreshTab(btn.dataset.doc);
+      else openDocReaderModal(btn.dataset.doc);
+    });
+  });
+  document.querySelectorAll("#docModalTabBtns .doc-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => openDocReaderModal(btn.dataset.doc));
+  });
+  const closeBtnEl = document.getElementById("docModalCloseBtn");
+  if (closeBtnEl) closeBtnEl.addEventListener("click", closeDocReaderModal);
+  const bdEl = document.getElementById("docModalBackdrop");
+  if (bdEl) {
+    bdEl.addEventListener("click", (e) => { if (e.target === bdEl) closeDocReaderModal(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDocReaderModal();
+  });"""
+
+
+def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
+    # 1. Fix Card 2 protocol badge ("Simultaneous A1–A5") & prevent Card 2 H2 line-wrap reflow
+    html = html.replace(
+        '<span class="badge badge-thick" id="protoBadge">Simultaneous Package</span>',
+        '<span class="badge badge-thick" id="protoBadge">Simultaneous A1–A5</span>',
+    )
+    html = html.replace(
+        'document.getElementById("protoBadge").textContent = isSeq ? "Sequential A1→A5" : "Simultaneous Package";',
+        'document.getElementById("protoBadge").textContent = isSeq ? "Sequential A1→A5" : "Simultaneous A1–A5";',
+    )
+    html = html.replace(
+        '<span>2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>',
+        '<span style="white-space:nowrap;">2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>',
+    )
+
+    # 2. Inject Doc Reader Modal CSS
+    if "button.readme-doc-pill" not in html:
+        old_pill_css = """  .readme-doc-pill {
+    font-size: 10.8px;
+    font-weight: 700;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e3a5f;
+  }"""
+        assert old_pill_css in html, "Missing .readme-doc-pill CSS anchor in Clearinghouse HTML"
+        html = html.replace(old_pill_css, DOC_MODAL_CSS, 1)
+
+    # 3. Build live/fallback doc excerpts JSON & update the 4 clickable pills inside <summary>
+    doc_payload = build_clearinghouse_doc_excerpts(docs_dir)
+    pills_html = (
+        '        <span class="readme-doc-pills">\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2t" title="Open Document 2T sections on 26,901-state Thick Numbers, Topkis supermodularity &amp; homotopy">{doc_payload["doc2t"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2B sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{doc_payload["doc2b"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2C sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{doc_payload["doc2c"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc1f" title="Open Document 1F sections on Citizens&#39; Assemblies, Deliberative Sortition &amp; 13-Wave Bridging">{doc_payload["doc1f"]["pillLabel"]} &#8599;</button>\n'
+        '        </span>'
+    )
+    html = re.sub(
+        r' *<span class="readme-doc-pills">.*?</span>\s*(?=</span>\s*<span class="readme-toggle-hint">)',
+        pills_html + "\n      ",
+        html,
+        count=1,
+        flags=re.S,
+    )
+
+    # 4. Upgrade Repository References list inside Guide Sec. 4 with clickable modal links
+    new_repo_refs_ul = (
+        '          <ul>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2t">Document 2T (26,901-State Lattice &amp; Telemetry)</button>: Formal Topkis supermodular matrices (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> backlog homotopy, and 1,000-trial Monte Carlo benchmarks.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2B (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2C (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc1f">Document 1F (Deliberative Sortition &amp; Bridging)</button>: Deliberative sortition archetypes, Te Tiriti co-governance anchoring, citizen coalition bargaining, and 13-wave early-adopter bridging mechanics.</li>\n'
+        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>\n'
+        '          </ul>'
+    )
+    repo_ul_re = re.compile(
+        r'(<p style="margin-top:6px;"><strong>Repository References:</strong></p>\n) *<ul>.*?</ul>',
+        re.S,
+    )
+    assert repo_ul_re.search(html), "Missing Repository References <ul> anchor in Clearinghouse HTML"
+    html = repo_ul_re.sub(lambda m: m.group(1) + new_repo_refs_ul, html, count=1)
+
+    # 5. Embed or refresh <script id="clearinghouse-doc-excerpts" type="application/json"> + Modal HTML
+    doc_json_str = json.dumps(doc_payload, separators=(",", ":")).replace("</script>", "<\\/script>").replace("$`", "$ `")
+    doc_script_tag = f'<script id="clearinghouse-doc-excerpts" type="application/json">{doc_json_str}</script>'
+
+    if 'id="docModalBackdrop"' not in html:
+        main_script_anchor = "</div>\n\n<script>\n(function() {"
+        assert main_script_anchor in html, "Missing main <script> anchor in Clearinghouse HTML"
+        html = html.replace(
+            main_script_anchor,
+            DOC_MODAL_HTML + "\n</div>\n\n" + doc_script_tag + "\n<script>\n(function() {",
+            1,
+        )
+    else:
+        html = re.sub(
+            r'<script id="clearinghouse-doc-excerpts" type="application/json">.*?</script>',
+            lambda _: doc_script_tag,
+            html,
+            count=1,
+            flags=re.S,
+        )
+
+    # 6. Inject Modal JS controller before `// Initialize`
+    if 'id="MathJax-script"' not in html:
+        html = re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + "\n" + MATHJAX_HEAD_SNIPPET, html, count=1, flags=re.S)
+    modal_js_re = re.compile(
+        r"  // Monograph Section Reader Modal Controller.*?  document\.addEventListener\(\"keydown\", \(e\) => \{\n    if \(e\.key === \"Escape\"\) closeDocReaderModal\(\);\n  \}\);",
+        re.S,
+    )
+    if modal_js_re.search(html):
+        html = modal_js_re.sub(lambda _: DOC_MODAL_JS, html, count=1)
+    elif "function openDocReaderModal(" not in html:
+        init_anchor = "  // Initialize\n  buildAssemblyControls();"
+        assert init_anchor in html, "Missing buildAssemblyControls anchor in Clearinghouse HTML"
+        html = html.replace(init_anchor, DOC_MODAL_JS + "\n\n  // Initialize\n  buildAssemblyControls();", 1)
+
+    return html
 
 
 def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) -> None:
@@ -1906,11 +3088,13 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
         assert init_anchor in html, "Missing buildAssemblyControls anchor in Clearinghouse HTML"
         html = html.replace(init_anchor, ch_sdg_js + "\n\n  // Initialize\n  buildAssemblyControls();", 1)
 
+    html = unify_clearinghouse_panel_a_html(html)
+    html = apply_clearinghouse_ui_and_doc_modal(html, path.parent)
     path.write_text(html, encoding="utf-8")
 
 
 def verify_zero_stale_anchors(docs_dir: Path) -> None:
-    banned = ["+NZD 567.8B", "+NZD 661.2B", "+24.70% Nat CE", "Includes +13.47 pp Topkis Synergy", "$`"]
+    banned = ["+NZD 567.8B", "+NZD 661.2B", "+24.70% Nat CE", "Includes +13.47 pp Topkis Synergy", "$`", "Simultaneous Package"]
     for fn in ["igwelfare_sankey_explorer.html", "igwelfare_policy_mirage_explorer.html", "igwelfare_clearinghouse_explorer.html"]:
         txt = (docs_dir / fn).read_text(encoding="utf-8")
         for tok in banned:
@@ -1925,7 +3109,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
-    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights"):
+    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "getMcCohortPool", "getMcHomotopySeries"):
         assert ch_req in ch_txt, f"Clearinghouse 2x2 / Wave H7 hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
@@ -1951,6 +3135,9 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "blindSpotsAt",
         "sdg-fb-btn",
         "setSdgFeedback",
+        "pmCard1",
+        "pmCard4",
+        "badge-mirage",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"
 

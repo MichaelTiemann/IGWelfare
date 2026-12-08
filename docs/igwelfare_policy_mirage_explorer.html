@@ -103,10 +103,56 @@
   .top-controls {
     display: grid;
     grid-template-columns: 1.25fr 1.15fr 1.05fr;
-    gap: 14px;
+    gap: 11px 14px;
     margin-bottom: 14px;
+    align-items: stretch;
   }
-  @media (max-width: 1150px) { .top-controls { grid-template-columns: 1fr; } }
+  #pmCard1 {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #pmCard4 {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .pm-regime-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .pm-regime-left {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .pm-regime-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    min-width: 92px;
+    white-space: nowrap;
+  }
+  @media (max-width: 1150px) {
+    .top-controls { grid-template-columns: 1fr; }
+    #pmCard1, #pmCard4 { grid-column: 1; grid-row: auto; }
+    .pm-regime-strip, .pm-regime-left { flex-wrap: wrap; }
+  }
 
   .card {
     background: var(--card);
@@ -131,9 +177,11 @@
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .badge-pos { background: var(--pos-lt); color: var(--pos); }
   .badge-neg { background: var(--neg-lt); color: var(--neg); }
+  .badge-mirage { background: var(--mirage-lt); color: var(--mirage); }
   .badge-plum { background: var(--plum-lt); color: var(--plum); }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   button {
@@ -187,7 +235,7 @@
   }
   .kpi-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); }
   .kpi-main  { font-size: 18.5px; font-weight: 800; margin: 4px 0 2px 0; font-variant-numeric: tabular-nums; }
-  .kpi-sub   { font-size: 11.4px; color: var(--muted); }
+  .kpi-sub   { font-size: 11.4px; line-height: 1.35; min-height: 2.7em; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   .main-grid {
     display: grid;
@@ -326,7 +374,8 @@
     <div class="top-controls">
 
       <!-- Card 1: Preset Bundles & Signed Set Expression Parser -->
-      <div class="card">
+      <div class="card" id="pmCard1">
+        <div>
         <h2>
           <span>1. Policy Bundle Presets &amp; Signed Set Expression</span>
           <span class="badge badge-plum" id="setCardBadge">21 Active</span>
@@ -352,31 +401,14 @@
           <button type="button" id="btnApplyExpr" style="background:#134e5e;color:#fff;border-color:#134e5e;">Apply Set</button>
           <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:7px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:11px; font-weight:700; color:#334155;">SS2 Schedule:</span>
-            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 7px; font-size:11px;">A: 15y (2039)</button>
-            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 7px; font-size:11px;">B: 20y (2044)</button>
-            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 7px; font-size:11px;">C: 25y (2049)</button>
+        <div class="pm-regime-strip" style="margin-top:8px;">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl" style="min-width:auto;">SDG / BODE³:</span>
+            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor</button>
+            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG Coupled</button>
           </div>
-          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>
+          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:11px; font-weight:700; color:#334155;">Persistence:</span>
-            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 7px; font-size:11px;">Sustained (2024–65)</button>
-            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 7px; font-size:11px;">6-Yr (2-Term) Reversal</button>
-            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 7px; font-size:11px;">3-Yr (1-Term) Reversal</button>
-          </div>
-          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:space-between; margin-top:5px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:11px; font-weight:700; color:#334155;">SDG / BODE³ Feedback:</span>
-            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor (Off)</button>
-            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG &amp; BODE³ Coupled</button>
-          </div>
-          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7: 4-Lane Floor</span>
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;">
           Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
@@ -440,6 +472,28 @@
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:5px;" id="cliPreviewTxt">
           CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('c01..c16')</code>
+        </div>
+      </div>
+
+      <!-- Card 4: SS2 Schedule, Persistence & SDG / BODE3 Coupling (Spans Under Cards 2 & 3) -->
+      <div class="card" id="pmCard4">
+        <div class="pm-regime-strip">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl">SS2 Schedule:</span>
+            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 8px; font-size:11px;">A: 15y (2039)</button>
+            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 8px; font-size:11px;">B: 20y (2044)</button>
+            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 8px; font-size:11px;">C: 25y (2049)</button>
+          </div>
+          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>
+        </div>
+        <div class="pm-regime-strip">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl">Persistence:</span>
+            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 8px; font-size:11px;">Sustained (2024–65)</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 8px; font-size:11px;">6-Yr (2-Term) Reversal</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 8px; font-size:11px;">3-Yr (1-Term) Reversal</button>
+          </div>
+          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
         </div>
       </div>
 
@@ -3661,17 +3715,17 @@ const IGW_ENGINE = (function() {
     const pvScaleNow = rCoupledSameLens.ledger ? rCoupledSameLens.ledger.cumPVScale25B[activeAuditIdx] : rCoupledSameLens.claimed;
     const denomScale = (activeLens === "lens1") ? rCoupledSameLens.claimed : pvScaleNow;
     const denomTag   = (activeLens === "lens1") ? "4Y" : "PV Outlay";
-    document.getElementById("kpiObegalSub").textContent = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)} | 42Y PV Scale: ${fmtSignedB(pvScaleNow).slice(1)}`;
+    document.getElementById("kpiObegalSub").innerHTML = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)}<br>42Y PV: ${fmtSignedB(pvScaleNow).slice(1)}`;
 
     const elSi = document.getElementById("kpiSiloMain");
     elSi.textContent = fmtSignedB(siloSumSameLens);
     elSi.style.color = siloSumSameLens >= 0 ? "var(--pos)" : "var(--neg)";
-    document.getElementById("kpiSiloSub").textContent = `${fmtMult(siloSumSameLens / Math.max(0.05, denomScale))} ${denomTag} (Siloed)`;
+    document.getElementById("kpiSiloSub").innerHTML = `${fmtMult(siloSumSameLens / Math.max(0.05, denomScale))} ${denomTag}<br>Partial Eq. (Siloed)`;
 
     const elGe = document.getElementById("kpiGeMain");
     elGe.textContent = fmtSignedB(rLens.val);
     elGe.style.color = rLens.val >= 0 ? "var(--pos)" : "var(--plum)";
-    document.getElementById("kpiGeSub").textContent = `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag} (${lInfo.tag})`;
+    document.getElementById("kpiGeSub").innerHTML = `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag}<br>${lInfo.tag}`;
 
     const pBadgeEl = document.getElementById("persistBadge");
     if (pBadgeEl) {
@@ -3687,7 +3741,7 @@ const IGW_ENGINE = (function() {
     const elWd = document.getElementById("kpiWedgeMain");
     elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
     elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
-    document.getElementById("kpiWedgeSub").textContent = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% Base)`;
+    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP<br>vs ${baseDebtAtH.toFixed(1)}% LTFM Base`;
 
     const ss2BadgeEl = document.getElementById("ss2BackingBadge");
     if (ss2BadgeEl) {
@@ -3701,9 +3755,7 @@ const IGW_ENGINE = (function() {
           ss2BadgeEl.className = "badge badge-pos";
           ss2BadgeEl.textContent = `Earned Harvest (${pctBk}% Backed @ ${Lchk.yHarv})`;
         } else if (Lchk.ss2FundedShare >= 0.25) {
-          ss2BadgeEl.className = "badge";
-          ss2BadgeEl.style.background = "var(--mirage-lt)";
-          ss2BadgeEl.style.color = "var(--mirage)";
+          ss2BadgeEl.className = "badge badge-mirage";
           ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${Lchk.yHarv})`;
         } else {
           ss2BadgeEl.className = "badge badge-neg";
@@ -3719,7 +3771,7 @@ const IGW_ENGINE = (function() {
     if (elMg) {
       elMg.textContent = `${migPct >= 0 ? "+" : ""}${migPct.toFixed(1)}% vs LTFM`;
       elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
-      document.getElementById("kpiMigSub").textContent = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr (Base ${baseK.toFixed(1)}k/yr)`;
+      document.getElementById("kpiMigSub").innerHTML = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr<br>vs ${baseK.toFixed(1)}k/yr LTFM Base`;
     }
     const sdgStripEl = document.getElementById("sdgTelemetryStrip");
     if (sdgStripEl && LgeMig && LgeMig.sdgOut) {
@@ -3830,7 +3882,7 @@ const IGW_ENGINE = (function() {
       const fbBadge = document.getElementById("sdgFbBadge");
       if (fbBadge) {
         fbBadge.className = onFlag ? "badge badge-pos" : "badge badge-plum";
-        fbBadge.textContent = onFlag ? "Coupled (+Morbidity & Health/ACC)" : "Lenses 1–7: 4-Lane Floor";
+        fbBadge.textContent = onFlag ? "+Health/ACC & Morb." : "Lenses 1–7 Floor";
       }
       syncUIAndRender();
     });
