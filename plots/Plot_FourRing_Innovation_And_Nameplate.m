@@ -444,7 +444,7 @@ T2  = TC{3};
 T3  = TC{4};
 TAI = TC{5};
 
-u_zero = zeros(34, 1);
+u_zero = zeros(numel(Load_Commitment_Catalog(prof_id).Commitment_IDs), 1);
 s_opt  = struct('Profile_Tag', prof_id, 'Enable_NDC', en_NDC, 'Skip_Actuarial', true);
 
 o2 = s_opt; o2.Telescope_ResVFI = T2.Active_VFI_Shift;

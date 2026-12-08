@@ -54,18 +54,19 @@ end
 %  CORE VECTORIZED TWO-CHANNEL EVALUATOR (ZERO TIME LOOPS)
 %  ========================================================================
 function L = eval_core_vector(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25, disc_80, disc_srtp, prof_tag, audit_idx, Opts)
-qAct   = uVec .* Cat.RefDir; % >0 = 2024-26 Shock direction; <0 = +Reform / SS1 / SS2
-wAct   = abs(uVec) .* Cat.Claimed;
-sumW   = sum(wAct);
+qAct     = uVec .* Cat.RefDir; % >0 = 2024-26 Shock direction; <0 = +Reform / SS1 / SS2
+clmEff   = double(qAct >= 0) .* Cat.Claimed + double(qAct < 0) .* Cat.ClaimedPos;
+wAct     = abs(uVec) .* clmEff;
+sumW     = sum(wAct);
 
 uShk     = uVec .* double(qAct > 0);
 wShk     = abs(uShk) .* Cat.Claimed;
-wRef     = abs(uVec) .* double(qAct < 0) .* Cat.Claimed;
+wRef     = abs(uVec) .* double(qAct < 0) .* Cat.ClaimedPos;
 shockWt  = sum(wShk);
 reformWt = sum(wRef);
 
-tauShk = 5.5; if shockWt  > 0, tauShk = sum(wShk .* Cat.Tau) / shockWt;  end
-tauRef = 9.5; if reformWt > 0, tauRef = sum(wRef .* Cat.Tau) / reformWt; end
+tauShk = 5.5; if shockWt  > 0, tauShk = sum(wShk .* Cat.Tau)    / shockWt;  end
+tauRef = 9.5; if reformWt > 0, tauRef = sum(wRef .* Cat.TauPos) / reformWt; end
 
 lsNeg = zeros(4, 1); lsPos = zeros(4, 1);
 isRefPos = Cat.IsRefPos;
@@ -106,10 +107,11 @@ scGdp = GDP_B / 452.2;
 kMir  = double(yr >= 2024) .* exp(-max(0.0, yr - 2027.5) / 4.5);
 kStr  = double(yr >= 2024) .* (0.48 + 0.52 * exp(-max(0.0, yr - 2028.0) / 10.0)) .* scGdp;
 
-% Vectorized [43 x nC] Upfront Cash Kernel Matrix (32 domestic cube + C33 boundary):
-ms_row   = Cat.MirageSign(:)';                                     % [1 x nC]
-K_43x32  = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0); % [43 x nC]
-amp_32x1 = qAct .* Cat.MirageSign .* (Cat.Claimed / 4.0);          % [nC x 1]
+% Vectorized [43 x nC] Upfront Cash Kernel Matrix (35 domestic cube + C33 boundary):
+ms_row     = Cat.MirageSign(:)';                                     % [1 x nC]
+K_43x32    = kMir * double(ms_row >= 0) + kStr * double(ms_row < 0); % [43 x nC]
+signed_mir = double(qAct >= 0) .* (qAct .* Cat.MirageSign) + double(qAct < 0) .* ((-qAct) .* Cat.MiragePosSign);
+amp_32x1   = signed_mir .* (clmEff / 4.0);                           % [nC x 1]
 
 % Statutory SS1 Fiscal Rebalance (C73 > 0) closes post-2026 unbacked C06 income-tax bleed:
 u73Act = min(1.0, max(0.0, u_by_code(uVec, Cat, 73)));
@@ -254,320 +256,140 @@ ebarMult = ones(4,1); ebarAdd = zeros(4,1); pubsecHaz = zeros(4,1);
 zflMult = ones(4,1); zfhMult = ones(4,1); zhRegMult = ones(4,1); vAbrRegAdd = zeros(4,1);
 
 if ~isReanchor
-    % Catalog-driven baseline skilled & metro migration elasticity vector product:
-    non_comp   = (Cat.CodeNum < 70);
-    not_c29    = (Cat.CodeNum ~= 29);
+    % Catalog-driven baseline skilled & metro migration elasticity vector product (zero magic numbers):
+    GP = Cat.Gate_Params;
+    CI = Cat.Channel_Impacts;
+    non_comp     = (Cat.CodeNum < 70);
+    not_c29      = (Cat.CodeNum ~= 29);
     vAbrSkillAdd = vAbrSkillAdd - sum(eff(non_comp) .* Cat.SkillEmig(non_comp));
-    vAbrRegAdd   = vAbrRegAdd   - sum(eff(non_comp & not_c29) .* Cat.MetroEmig(non_comp & not_c29)) * [0.25; 0.45; 1.85; 1.15];
+    vAbrRegAdd   = vAbrRegAdd   - sum(eff(non_comp & not_c29) .* Cat.MetroEmig(non_comp & not_c29)) * ...
+                   [GP.Metro_Emig_Wt_Rural; GP.Metro_Emig_Wt_Small; GP.Metro_Emig_Wt_Large; GP.Metro_Emig_Wt_Primate];
 
-    % Block A: Announced Manifesto Commitments (C01..C11)
-    u01 = eC(1);
-    if abs(u01) > 0
-        upsHAdd = upsHAdd + u01 * 0.0035;
-        QMult   = QMult .* max(0.50, 1.0 - u01 * [0.025; 0.035; 0.052; 0.068]);
-        debtAdd = debtAdd - u01 * 0.007;
-    end
-    u02 = eC(2);
-    if abs(u02) > 0
-        adolMult  = adolMult * max(0.40, 1.0 - u02 * 0.15);
-        pubsecHaz = pubsecHaz + (-u02) * [0.004; 0.008; 0.028; 0.015];
-    end
-    u03 = eC(3);
-    if abs(u03) > 0
-        G1Mult   = G1Mult   * max(0.25, 1.0 + u03 * 0.220);
-        gbarMult = gbarMult * max(0.20, 1.0 - u03 * 0.200);
-    end
-    u04 = eC(4);
-    if abs(u04) > 0
-        ygMult   = ygMult   * max(0.15, 1.0 + u04 * 0.350);
-        alpIMult = alpIMult * max(0.30, 1.0 + u04 * 0.075);
-    end
-    u05 = eC(5);
-    if abs(u05) > 0
-        hospMult  = hospMult * max(0.50, 1.0 - u05 * 0.045);
-        morbidAdd = morbidAdd - u05 * 0.008;
-        sjMult    = sjMult * (max(0.50, 1.0 + u05 * 0.008) ^ scale_dt);
-    end
-    u06 = eC(6); u73 = eC(73);
-    if abs(u06) > 0
-        c06Persist = 1.0 - double(u06 > 0) * 0.85 * min(1.0, max(0.0, u73));
-        tauLAdd    = tauLAdd - u06 * 0.012 * c06Persist;
-        debtAdd    = debtAdd + u06 * 0.024 * (0.45 + 0.55 * c06Persist);
-    end
-    u07 = eC(7);
-    if abs(u07) > 0
-        lamAdd     = lamAdd + u07 * 0.045;
-        QMult      = QMult .* max(0.50, 1.0 + u07 * [0.012; 0.010; 0.008; 0.018]);
-        zfhMult(3) = zfhMult(3) * max(0.50, 1.0 + u07 * 0.012);
-        zfhMult(4) = zfhMult(4) * max(0.50, 1.0 + u07 * 0.018);
-    end
-    u08 = eC(8);
-    if abs(u08) > 0
-        tauKAdd = tauKAdd - u08 * 0.022;
-        debtAdd = debtAdd + u08 * 0.011;
-    end
-    u09 = eC(9);
-    if abs(u09) > 0
-        G1Mult = G1Mult * max(0.30, 1.0 + u09 * 0.065);
-        G2Mult = G2Mult * max(0.30, 1.0 + u09 * 0.080);
-    end
-    u10 = eC(10);
-    if abs(u10) > 0
-        muRatesAdd = muRatesAdd - u10 * [0.0022; 0.0030; 0.0042; 0.0026];
-    end
-    u11 = eC(11);
-    if u11 < 0
-        q = -u11;
-        epsEAdd  = epsEAdd - q * 0.120;
-        ebarMult = ebarMult .* (1.0 + q * [0.065; 0.052; 0.030; 0.022]);
-    elseif u11 > 0
-        epsEAdd   = epsEAdd + u11 * 0.160;
-        ebarMult  = ebarMult  .* max(0.55, 1.0 - u11 * [0.115; 0.100; 0.075; 0.060]);
-        zhRegMult = zhRegMult .* (1.0 + u11 * [0.020; 0.014; 0.006; 0.004]);
-    end
+    % Table-driven evaluation over commitment_channel_impacts.csv (Is_Surrogate scope)
+    u06 = eC(6);  u11 = eC(11); u33 = eC(33); u51 = eC(51);
+    u71 = eC(71); u72 = eC(72); u73 = eC(73); u74 = eC(74);
+    u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
 
-    % Block B: Unannounced, Urgency & Operational Shocks (C21..C31)
-    u21 = eC(21);
-    if abs(u21) > 0
-        zflMult = zflMult .* max(0.60, 1.0 - u21 * [0.010; 0.012; 0.017; 0.022]);
-        zfhMult = zfhMult .* max(0.60, 1.0 + u21 * [0.007; 0.012; 0.035; 0.033]);
-    end
-    u22 = eC(22);
-    if abs(u22) > 0
-        zflMult = zflMult .* max(0.60, 1.0 - u22 * [0.010; 0.013; 0.018; 0.023]);
-        zfhMult = zfhMult .* max(0.60, 1.0 + u22 * [0.008; 0.013; 0.040; 0.035]);
-    end
-    u23 = eC(23);
-    if abs(u23) > 0
-        debtAdd  = debtAdd - min(0.0, u23) * 0.0035;
-        ebarMult = ebarMult .* max(0.50, 1.0 - u23 * [0.065; 0.055; 0.040; 0.015]);
-        wMult    = wMult    .* max(0.50, 1.0 + u23 * [0.011; 0.009; 0.008; 0.002]);
-    end
-    u24 = eC(24);
-    if abs(u24) > 0
-        dhcMult  = dhcMult  * max(0.60, 1.0 - u24 * 0.085);
-        hospMult = hospMult * max(0.50, 1.0 - u24 * 0.140);
-        ebarAdd  = ebarAdd  + (-u24) * [0.0012; 0.0010; 0.0018; 0.0008];
-    end
-    u25 = eC(25);
-    if abs(u25) > 0
-        G2Mult   = G2Mult   * max(0.25, 1.0 + u25 * 0.160);
-        mentMult = mentMult * max(0.20, 1.0 + u25 * 0.250);
-        wMult    = wMult   .* max(0.50, 1.0 + u25 * [0.006; 0.010; 0.012; 0.008]);
-    end
-    u26 = eC(26);
-    if abs(u26) > 0
-        G2Mult    = G2Mult    * max(0.35, 1.0 + u26 * 0.095);
-        gbarMult  = gbarMult  * max(0.25, 1.0 - u26 * 0.115);
-        hospMult  = hospMult  * max(0.60, 1.0 - u26 * 0.040);
-        zhRegMult = zhRegMult .* max(0.70, 1.0 + u26 * [0.022; 0.018; 0.008; 0.006]);
-        debtAdd   = debtAdd   + u26 * 0.0012;
-        cohAdd    = cohAdd    + u26 * 2.85;
-    end
-    u27 = eC(27);
-    if abs(u27) > 0
-        gbarMult = gbarMult * max(0.20, 1.0 - u27 * 0.085);
-        QMult    = QMult   .* max(0.65, 1.0 - u27 * [0.008; 0.012; 0.018; 0.024]);
-        adolMult = adolMult * max(0.45, 1.0 - u27 * 0.065);
-        hospMult = hospMult * max(0.65, 1.0 - u27 * 0.035);
-    end
-    u28 = eC(28);
-    if abs(u28) > 0
-        ygMult = ygMult * max(0.20, 1.0 + u28 * 0.150);
-    end
-    u29 = eC(29);
-    if u29 < 0
-        q  = -u29; rw = [0.75; 0.85; 2.10; 1.35];
-        debtAdd    = debtAdd - q * 0.0004;
-        G2Mult     = G2Mult  * max(0.30, 1.0 - q * 0.038);
-        zhRegMult  = zhRegMult  .* max(0.60, 1.0 - q * 0.011 * rw);
-        vAbrRegAdd = vAbrRegAdd + q * 0.018 * rw;
-        cohAdd     = cohAdd - q * 4.80;
-    elseif u29 > 0
-        debtAdd    = debtAdd + u29 * 0.00077;
-        G2Mult     = G2Mult  * (1.0 + u29 * 0.075);
-        zhRegMult  = zhRegMult  .* (1.0 + u29 * 0.020 * [0.85; 0.95; 1.25; 1.28]);
-        vAbrRegAdd = vAbrRegAdd - u29 * 0.032 * [0.80; 0.90; 1.30; 1.25];
-        cohAdd     = cohAdd + u29 * 8.50;
-    end
-    u30 = eC(30);
-    if u30 < 0
-        q = -u30;
-        debtAdd    = debtAdd - q * 0.018;
-        ebarMult   = ebarMult   .* (1.0 + q * [0.140; 0.125; 0.105; 0.095]);
-        muRatesAdd = muRatesAdd + q * [0.0028; 0.0032; 0.0038; 0.0034];
-        zhRegMult  = zhRegMult  .* max(0.65, 1.0 - q * [0.028; 0.026; 0.024; 0.022]);
-        cohAdd     = cohAdd - q * 3.20;
-    elseif u30 > 0
-        ebarMult   = ebarMult   .* max(0.55, 1.0 - u30 * [0.085; 0.080; 0.070; 0.065]);
-        muRatesAdd = muRatesAdd - u30 * [0.0018; 0.0020; 0.0024; 0.0020];
-        zhRegMult  = zhRegMult  .* (1.0 + u30 * [0.022; 0.020; 0.018; 0.016]);
-        cohAdd     = cohAdd + u30 * 2.40;
-    end
-    u31 = eC(31);
-    if abs(u31) > 0
-        if u31 < 0
-            debtAdd = debtAdd - (-u31) * 0.0010;
-        else
-            debtAdd = debtAdd + u31 * 0.0022;
+    src_94 = zeros(94, 1);
+    for idx_c = 1:numel(Cat.CodeNum)
+        cn_i = Cat.CodeNum(idx_c);
+        if cn_i >= 1 && cn_i <= 90
+            src_94(cn_i) = eff(idx_c);
         end
-        zfhMult    = zfhMult    .* max(0.60, 1.0 + u31 * [0.009; 0.010; 0.022; 0.012]);
-        zhRegMult  = zhRegMult  .* max(0.65, 1.0 + u31 * [0.010; 0.009; 0.012; 0.006]);
-        muRatesAdd = muRatesAdd - u31 * [0.0004; 0.0005; 0.0007; 0.0004];
-        ebarMult   = ebarMult   .* max(0.60, 1.0 - u31 * [0.008; 0.007; 0.006; 0.005]);
-        alpIMult   = alpIMult   * max(0.40, 1.0 + u31 * 0.025);
-        cohAdd     = cohAdd     + u31 * 2.10;
     end
-    u32 = eC(32);
-    if u32 < 0
-        q32       = -u32;
-        debtAdd   = debtAdd - q32 * 0.0011;
-        ebarMult  = ebarMult  .* (1.0 + q32 * [0.006; 0.010; 0.022; 0.018]);
-        epsEAdd   = epsEAdd   - q32 * 0.045;
-        dhcMult   = dhcMult   * (1.0 + q32 * 0.018);
-        hospMult  = hospMult  * (1.0 + q32 * 0.025);
-        zhRegMult = zhRegMult .* max(0.75, 1.0 - q32 * [0.003; 0.005; 0.012; 0.010]);
-        cohAdd    = cohAdd    - q32 * 2.40;
-    elseif u32 > 0
-        debtAdd   = debtAdd + u32 * 0.0014;
-        ebarMult  = ebarMult  .* max(0.60, 1.0 - u32 * [0.008; 0.014; 0.028; 0.022]);
-        epsEAdd   = epsEAdd   + u32 * 0.065;
-        dhcMult   = dhcMult   * max(0.65, 1.0 - u32 * 0.022);
-        hospMult  = hospMult  * max(0.60, 1.0 - u32 * 0.032);
-        zhRegMult = zhRegMult .* (1.0 + u32 * [0.004; 0.007; 0.015; 0.012]);
-        cohAdd    = cohAdd    + u32 * 3.40;
-    end
+    st1 = 0.5 * (max(0.0, u71) + max(0.0, u72));
+    st2 = 0.5 * (max(0.0, u73) + max(0.0, u74));
+    src_94(91) = max(0.0, u71) * max(0.0, u72);
+    src_94(92) = max(0.0, u73) * max(0.0, u74) * (1.0 + GP.W2_C75_Boost_Coeff * max(0.0, u75));
+    src_94(93) = st1 * st2 * max(0.0, u76);
+    src_94(94) = st1 * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
 
-    % Block C: Behavioral & Hyperbolic Maintenance Trap (C41)
-    u41 = eC(41);
-    if abs(u41) > 0
-        debtAdd    = debtAdd    + u41 * 0.0045;
-        muRatesAdd = muRatesAdd - u41 * [0.0018; 0.0020; 0.0022; 0.0018];
-        hospMult   = hospMult   * max(0.65, 1.0 - u41 * 0.055);
-        gbarMult   = gbarMult   * max(0.30, 1.0 - u41 * 0.075);
-        cohAdd     = cohAdd     + u41 * 1.90;
-    end
-
-    % Block D: Climate & Paris NDC Liability (C51) + Defence (C31)
-    u51 = eC(51);
     cleanExergy = max(0.0, 0.5 * max(0.0, u11) + 0.5 * max(0.0, u51));
+    c06Persist  = 1.0 - double(u06 > 0) * GP.C06_C73_TaxPersist_Offset * min(1.0, max(0.0, u73));
     enableNdc51 = double(logical(get_opt(Opts, 'Enable_NDC', false)));
-    if u51 < 0
-        q = -u51;
-        zhRegMult = zhRegMult .* max(0.60, 1.0 - q * 0.5 * enableNdc51 * [0.034; 0.024; 0.008; 0.006]);
-        ndcQ    = q * 0.5 * 1.45 * enableNdc51; rsprQ = q * 0.5 * 0.0022 * enableNdc51;
-        debtAdd = debtAdd + q * 0.5 * 0.0185 * enableNdc51;
-        ndcAdd  = ndcAdd  + ndcQ;
-        rsprAdd = rsprAdd + rsprQ;
-        tauLAdd = tauLAdd + 0.0025 * (ndcQ / 0.725) + 0.80 * rsprQ;
-    elseif u51 > 0
-        epsEAdd   = epsEAdd + u51 * 0.140;
-        ebarMult  = ebarMult  .* max(0.55, 1.0 - u51 * [0.115; 0.100; 0.070; 0.055]);
-        zhRegMult = zhRegMult .* (1.0 + u51 * [0.025; 0.016; 0.006; 0.004]);
-        rsprAdd   = rsprAdd - u51 * 0.0015;
+    kuia_mult   = get_opt(Opts, 'Eps_Kuia_Scale', 1.0);
+    w1_scale    = get_opt(Opts, 'Daruich_W1_Scale', 1.0);
+    def_tax_g   = 1.0;
+    if u33 > 0
+        def_tax_g = (u33 * 0.0175 - GP.C33_CleanExergy_Tax_Offset * cleanExergy) / (u33 * 0.0175);
     end
-    % Block F: Sovereign Defence Capability Posture (C33 at bordered row 34)
-    u33 = eC(33);
-    if abs(u33) > 0
-        netFx   = double(u33 > 0) * max(0.0, u33 * (1.0 - 0.65 * cleanExergy)) + double(u33 <= 0) * u33;
-        debtAdd = debtAdd + netFx * 0.028;
-        rsprAdd = rsprAdd + netFx * 0.0018;
-        tauLAdd = tauLAdd + u33 * 0.0175 - double(u33 > 0) * 0.0040 * cleanExergy;
-        if u33 < 0
-            qRef33    = -u33;
-            ebarMult  = ebarMult  .* max(0.60, 1.0 - qRef33 * [0.032; 0.038; 0.042; 0.030]);
-            zhRegMult = zhRegMult .* (1.0 + qRef33 * [0.008; 0.014; 0.018; 0.015]);
-            vAbrRegAdd = vAbrRegAdd - qRef33 * 0.018;
+
+    gate_13 = [ ...
+        1.0; ...                                                                   %  1: none
+        c06Persist; ...                                                            %  2: c06_persist
+        GP.C06_SunkDebt_BaseShare + (1.0 - GP.C06_SunkDebt_BaseShare) * c06Persist;%  3: c06_debt
+        0.5 * enableNdc51; ...                                                     %  4: ndc_pay (hybrid 0.5)
+        0.5 * enableNdc51; ...                                                     %  5: ndc_def (hybrid 0.5)
+        w1_scale; ...                                                              %  6: w1_scale
+        1.0; ...                                                                   %  7: c75_retire
+        1.0; ...                                                                   %  8: ss2_stat_gate
+        1.0; ...                                                                   %  9: no_dyn_ss2
+        kuia_mult; ...                                                             % 10: kuia_scale
+        (0.0311 + GP.C78_GeoRetire_PAYE_Bonus * max(0.0, u75) * max(0.0, u76)) / 0.0311; ... % 11: c78_georet
+        max(0.0, 1.0 - GP.C33_CleanExergy_FX_Shield * cleanExergy); ...            % 12: def_fx_pos
+        def_tax_g];                                                                % 13: def_tax_pos
+
+    sc_acc  = [zeros(1, 10), ones(1, 9), 0.0, 1.0, zeros(1, 6)];
+    vec_acc = [zeros(1, 4); ones(3, 4); zeros(2, 4); ones(3, 4); zeros(1, 4); ones(2, 4); zeros(1, 4)];
+
+    surr_rows = find(CI.Is_Surrogate);
+    for k_r = 1:numel(surr_rows)
+        r  = surr_rows(k_r);
+        u  = src_94(CI.Source_Code(r));
+        sb = CI.Sign_Code(r);
+        if sb == 0
+            if abs(u) == 0.0, continue; end
+            act = u;
+        elseif sb > 0
+            if u <= 0.0, continue; end
+            act = u;
+        else
+            if u >= 0.0, continue; end
+            act = -u;
+        end
+        eff_act = act * gate_13(CI.Gate_ID(r));
+        cid     = CI.Channel_ID(r);
+        op      = CI.Op_Code(r);
+        fl      = CI.Floor(r);
+        c4      = CI.Coefs_4(r, :);
+
+        if cid <= 27
+            c0 = c4(1);
+            if op == 1
+                sc_acc(cid) = sc_acc(cid) + eff_act * c0;
+            elseif op == 2
+                fac = 1.0 + eff_act * c0;
+                if isfinite(fl), fac = max(fl, fac); end
+                sc_acc(cid) = sc_acc(cid) * fac;
+            else
+                fac = 1.0 + eff_act * c0;
+                if isfinite(fl), fac = max(fl, fac); end
+                sc_acc(cid) = sc_acc(cid) * (fac ^ scale_dt);
+            end
+        else
+            vid = cid - 27;
+            if op == 1
+                vec_acc(vid, :) = vec_acc(vid, :) + eff_act * c4;
+            else
+                fac4 = 1.0 + eff_act * c4;
+                if isfinite(fl), fac4 = max(fl, fac4); end
+                vec_acc(vid, :) = vec_acc(vid, :) .* fac4;
+            end
         end
     end
 
-    % Block E: Constructive SS1 & SS2 Pillars (C71..C78) + Explicit Topkis Wedges
-    u71 = eC(71); u72 = eC(72); u74 = eC(74); u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
-    kuia_mult = get_opt(Opts, 'Eps_Kuia_Scale', 1.0);
-    w1_scale  = get_opt(Opts, 'Daruich_W1_Scale', 1.0);
+    debtAdd      = debtAdd      + sc_acc(1);
+    tauLAdd      = tauLAdd      + sc_acc(2);
+    tauKAdd      = tauKAdd      + sc_acc(3);
+    lamAdd       = lamAdd       + sc_acc(4);
+    vAbrSkillAdd = vAbrSkillAdd + sc_acc(5);
+    upsHAdd      = upsHAdd      + sc_acc(6);
+    cohAdd       = cohAdd       + sc_acc(7);
+    rsprAdd      = rsprAdd      + sc_acc(8);
+    ndcAdd       = ndcAdd       + sc_acc(9);
+    epsEAdd      = epsEAdd      + sc_acc(10);
+    sjMult       = sjMult       * sc_acc(11);
+    G1Mult       = G1Mult       * sc_acc(12);
+    G2Mult       = G2Mult       * sc_acc(13);
+    gbarMult     = gbarMult     * sc_acc(14);
+    ygMult       = ygMult       * sc_acc(15);
+    mentMult     = mentMult     * sc_acc(16);
+    alpIMult     = alpIMult     * sc_acc(17);
+    dhcMult      = dhcMult      * sc_acc(18);
+    hospMult     = hospMult     * sc_acc(19);
+    morbidAdd    = morbidAdd    + sc_acc(20);
+    adolMult     = adolMult     * sc_acc(21);
 
-    if u71 > 0
-        G1Mult   = G1Mult   * (1.0 + u71 * 0.720);
-        gbarMult = gbarMult * max(0.25, 1.0 - u71 * 0.340);
-        hospMult = hospMult * max(0.55, 1.0 - u71 * 0.115);
-        cohAdd   = cohAdd   + u71 * 4.20;
-    end
-    if u72 > 0
-        G2Mult   = G2Mult   * (1.0 + u72 * 0.420);
-        mentMult = mentMult * (1.0 + u72 * 0.780);
-        adolMult = adolMult * max(0.35, 1.0 - u72 * 0.250);
-        cohAdd   = cohAdd   + u72 * 3.10;
-    end
-    w1Syn = w1_scale * max(0.0, u71) * max(0.0, u72);
-    if w1Syn > 0
-        G1Mult   = G1Mult   * (1.0 + w1Syn * 0.420);
-        G2Mult   = G2Mult   * (1.0 + w1Syn * 0.350);
-        mentMult = mentMult * (1.0 + w1Syn * 0.600);
-        dhcMult  = dhcMult  * max(0.55, 1.0 - w1Syn * 0.135);
-        hospMult = hospMult * max(0.50, 1.0 - w1Syn * 0.115);
-        cohAdd   = cohAdd   + w1Syn * 5.40;
-    end
-    if u73 > 0
-        QMult   = QMult .* max(0.60, 1.0 - u73 * [0.020; 0.045; 0.075; 0.105]);
-        debtAdd = debtAdd - u73 * 0.012;
-        cohAdd  = cohAdd  + u73 * 3.20;
-    end
-    if u74 > 0
-        ygMult   = ygMult   * (1.0 + u74 * 0.550);
-        alpIMult = alpIMult * (1.0 + u74 * 0.065);
-    end
-    if u75 > 0
-        gbarMult = gbarMult * max(0.25, 1.0 - u75 * 0.120);
-        adolMult = adolMult * max(0.40, 1.0 - u75 * 0.080);
-        cohAdd   = cohAdd   + u75 * 2.20;
-    end
-    w2Syn = max(0.0, u73) * max(0.0, u74) * (1.0 + 0.25 * max(0.0, u75));
-    if w2Syn > 0
-        ygMult       = ygMult * (1.0 + w2Syn * 0.680);
-        vAbrSkillAdd = vAbrSkillAdd - w2Syn * 0.075;
-        cohAdd       = cohAdd + w2Syn * 4.80;
-    end
-    if u76 > 0
-        tauKAdd   = tauKAdd - u76 * 0.038;
-        lamAdd    = lamAdd  + u76 * 0.085;
-        zhRegMult = zhRegMult .* (1.0 + u76 * [0.065; 0.068; 0.062; 0.058]);
-        wMult     = wMult     .* (1.0 + u76 * [0.028; 0.026; 0.022; 0.020]);
-    end
-    st1   = 0.5 * (max(0.0, u71) + max(0.0, u72));
-    st2   = 0.5 * (max(0.0, u73) + max(0.0, u74));
-    w3Syn = st1 * st2 * max(0.0, u76);
-    if w3Syn > 0
-        zhRegMult    = zhRegMult .* (1.0 + w3Syn * [0.085; 0.082; 0.075; 0.072]);
-        vAbrSkillAdd = vAbrSkillAdd - w3Syn * 0.110;
-        cohAdd       = cohAdd + w3Syn * 5.50;
-    end
-    if u77 > 0
-        debtAdd   = debtAdd - u77 * 0.028;
-        rsprAdd   = rsprAdd - u77 * 0.0065;
-        ebarMult  = ebarMult  .* max(0.55, 1.0 - u77 * [0.105; 0.095; 0.082; 0.072]);
-        zhRegMult = zhRegMult .* (1.0 + u77 * [0.038; 0.038; 0.040; 0.042]);
-    end
-    if u78 > 0
-        geoRetBonus = 0.0064 * max(0.0, u75) * max(0.0, u76);
-        tauLAdd     = tauLAdd  - u78 * (0.0311 + geoRetBonus);
-        G1Mult      = G1Mult   * (1.0 + u78 * 0.120 * kuia_mult);
-        hospMult    = hospMult * max(0.55, 1.0 - u78 * 0.055 * kuia_mult);
-        sjMult      = sjMult   * ((1.0 + u78 * 0.006 * kuia_mult) ^ scale_dt);
-        cohAdd      = cohAdd   + u78 * 5.20 * kuia_mult;
-    elseif u78 < 0
-        q78      = -u78;
-        debtAdd  = debtAdd  + q78 * 0.012;
-        hospMult = hospMult * (1.0 + q78 * 0.185 * kuia_mult);
-        adolMult = adolMult * (1.0 + q78 * 0.280 * kuia_mult);
-        G1Mult   = G1Mult   * max(0.40, 1.0 - q78 * 0.200 * kuia_mult);
-        cohAdd   = cohAdd   - q78 * 8.40 * kuia_mult;
-    end
-    w4Syn = st1 * max(0.0, u76) * 0.5 * (max(0.0, u77) + max(0.0, u78));
-    if w4Syn > 0
-        debtAdd   = debtAdd - w4Syn * 0.024;
-        zhRegMult = zhRegMult .* (1.0 + w4Syn * [0.048; 0.048; 0.044; 0.042]);
-        cohAdd    = cohAdd + w4Syn * 4.50;
-    end
+    muRatesAdd = muRatesAdd + vec_acc(1, :)';
+    QMult      = QMult     .* vec_acc(2, :)';
+    wMult      = wMult     .* vec_acc(3, :)';
+    ebarMult   = ebarMult  .* vec_acc(4, :)';
+    ebarAdd    = ebarAdd    + vec_acc(5, :)';
+    pubsecHaz  = pubsecHaz  + vec_acc(6, :)';
+    zflMult    = zflMult   .* vec_acc(7, :)';
+    zfhMult    = zfhMult   .* vec_acc(8, :)';
+    zhRegMult  = zhRegMult .* vec_acc(9, :)';
+    vAbrRegAdd = vAbrRegAdd + vec_acc(10, :)';
 
     % Optional Tier-2 Closed-Loop 4-Ring Telescope Residual Coupling (zero effect unless Opts.Telescope_ResVFI supplied)
     if isfield(Opts, 'Telescope_ResVFI') && isstruct(Opts.Telescope_ResVFI)
@@ -800,56 +622,66 @@ end
 %  CANONICAL 32-COMMITMENT CATALOG & FLEXIBLE INPUT NORMALIZER
 %  ========================================================================
 function Cat = get_canonical_32_catalog()
-% [CodeNum, Lane, Claimed_4Yr_BNZD, MirageSign, Tau_Yrs, RefDir, PosOnly, IsCore13, SkillEmig, MetroEmig, PairScale]
-M = [ ...
-     1, 2,  2.90, -1.00,  5.5, -1, 0, 1, 0.005, 0.000, 1.0; ...
-     2, 3,  1.50, +1.00,  4.5, -1, 0, 1, 0.010, 0.022, 1.0; ...
-     3, 1,  0.55, +1.00, 10.5, -1, 0, 1, 0.008, 0.000, 0.5; ...
-     4, 1,  0.85, +1.00,  6.5, -1, 0, 1, 0.020, 0.000, 1.0; ...
-     5, 1,  0.30, +1.00,  8.0, -1, 0, 1, 0.000, 0.000, 1.0; ...
-     6, 4, 14.70, -1.00,  3.5, +1, 0, 1, 0.000, 0.000, 1.0; ...
-     7, 3,  4.40, +0.08,  6.0, +1, 0, 1, 0.000, 0.000, 1.0; ...
-     8, 3,  1.70, -1.00,  4.5, +1, 0, 1, 0.000, 0.000, 1.0; ...
-     9, 1,  0.75, +1.00,  9.0, -1, 0, 1, 0.025, 0.000, 1.0; ...
-    10, 2,  1.20, +0.80,  7.0, -1, 0, 0, 0.018, 0.000, 1.0; ...
-    11, 3,  0.45, +0.45,  5.0, -1, 0, 0, 0.000, 0.000, 0.5; ...
-    21, 3,  0.30, +1.00,  5.5, -1, 0, 1, 0.035, 0.000, 0.5; ...
-    22, 3,  0.35, +1.00,  9.5, -1, 0, 1, 0.050, 0.000, 0.5; ...
-    23, 3,  0.80, +0.35,  5.5, -1, 0, 1, 0.045, 0.000, 1.0; ...
-    24, 1,  0.55, +1.00,  6.5, -1, 0, 1, 0.055, 0.000, 1.0; ...
-    25, 1,  0.85, +1.00,  9.5, -1, 0, 1, 0.025, 0.000, 0.5; ...
-    26, 1,  0.52, +0.86,  8.5, -1, 0, 0, 0.002, 0.000, 1.0; ...
-    27, 2,  1.30, +1.00,  9.0, -1, 0, 1, 0.030, 0.000, 0.5; ...
-    28, 2,  1.30, +1.00, 11.5, -1, 0, 1, 0.008, 0.000, 0.5; ...
-    29, 2,  0.35, +1.00,  8.5, -1, 0, 0, 0.005, 0.018, 1.0; ...
-    30, 2,  3.20, +1.00,  6.5, -1, 0, 0, 0.010, 0.000, 1.0; ...
-    31, 3,  0.42, +0.88, 11.5, -1, 0, 0, 0.032, 0.010, 0.5; ...
-    32, 2,  0.48, +0.85,  7.5, -1, 0, 0, 0.006, 0.010, 0.5; ...
-    41, 2,  0.90, +1.00, 11.0, -1, 0, 0, 0.012, 0.000, 1.0; ...
-    51, 3,  0.50, +0.45,  6.0, -1, 0, 0, 0.005, 0.000, 0.5; ...
-    71, 1,  5.20, +1.00, 11.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    72, 1,  3.20, +1.00,  9.5, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    73, 2,  6.40, -0.58,  8.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    74, 2,  3.80, +0.85, 10.0, -1, 1, 0, 0.025, 0.000, 1.0; ...
-    75, 2,  2.20, +0.75,  6.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    76, 3,  3.40, +0.35,  9.5, -1, 1, 0, 0.020, 0.000, 1.0; ...
-    77, 4,  4.00, -0.10, 12.0, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    78, 4,  4.60, +0.15, 13.5, -1, 1, 0, 0.000, 0.000, 1.0; ...
-    33, 4,  8.00, -1.00,  3.0, +1, 0, 0, 0.000, 0.000, 1.0];
+% Loads canonical commitment catalog, channel impacts, and gate scalars directly from CSVs (zero hardcoded matrices):
+PC = Load_Commitment_Catalog('NZ_Dunedin1972');
+T  = PC.Catalog_Table;
+nC = numel(PC.Code_Nums);
+
+orient_str = cellstr(T.Orientation_Convention(:));
+ref_dir    = -ones(nC, 1);
+ref_dir(strcmp(orient_str, 'tax_and_capital_relief')) = +1.0;
+
+pt_str     = cellstr(PC.PassThrough_Regimes(:));
+is_core13  = strcmp(pt_str, 'core13');
+
+pair_scale = ones(nC, 1);
+half_codes = [3, 11, 12, 21, 22, 25, 27, 28, 31, 32, 34, 51];
+pair_scale(ismember(PC.Code_Nums, half_codes)) = 0.5;
+
+clm_shk = double(T.Claimed_4Yr_BCurr(:));
+if isfield(T, 'Claimed_Pos_4Yr_BCurr')
+    clm_pos = double(T.Claimed_Pos_4Yr_BCurr(:));
+else
+    clm_pos = clm_shk;
+end
+% Only asymmetric-scale proposals (C12, C34) override Claimed on +Reform in the surrogate ledger;
+% legacy core commitments retain symmetric Claimed scale for bit-for-bit historical parity:
+asym_mask = ismember(PC.Code_Nums, [12, 34]);
+clm_pos_surr = clm_shk;
+clm_pos_surr(asym_mask) = clm_pos(asym_mask);
+
+mir_shk = double(T.Fiscal_Mirage_Sign(:));
+mir_pos = -mir_shk;
+if isfield(T, 'Mirage_Pos_Sign')
+    mp_csv = double(T.Mirage_Pos_Sign(:));
+    mir_pos(asym_mask) = mp_csv(asym_mask);
+end
+
+tau_shk = double(T.Tau_Onset_Yrs(:));
+tau_pos = tau_shk;
+if isfield(T, 'Tau_Pos_Yrs')
+    tp_csv = double(T.Tau_Pos_Yrs(:));
+    tau_pos(asym_mask) = tp_csv(asym_mask);
+end
 
 Cat = struct();
-Cat.CodeNum    = M(:, 1);
-Cat.Codes      = arrayfun(@(n) sprintf('C%02d', n), M(:, 1), 'UniformOutput', false);
-Cat.Lane       = M(:, 2);
-Cat.Claimed    = M(:, 3);
-Cat.MirageSign = M(:, 4);
-Cat.Tau        = M(:, 5);
-Cat.RefDir     = M(:, 6);
-Cat.PosOnly    = logical(M(:, 7));
-Cat.IsCore13   = logical(M(:, 8));
-Cat.SkillEmig  = M(:, 9);
-Cat.MetroEmig  = M(:, 10);
-Cat.PairScale  = M(:, 11);
+Cat.CodeNum         = double(PC.Code_Nums(:));
+Cat.Codes           = arrayfun(@(n) sprintf('C%02d', n), Cat.CodeNum, 'UniformOutput', false);
+Cat.Lane            = double(PC.Portfolio_Lanes(:));
+Cat.Claimed         = clm_shk;
+Cat.ClaimedPos      = clm_pos_surr;
+Cat.MirageSign      = mir_shk;
+Cat.MiragePosSign   = mir_pos;
+Cat.Tau             = tau_shk;
+Cat.TauPos          = tau_pos;
+Cat.RefDir          = ref_dir;
+Cat.PosOnly         = logical(PC.Is_Positive_Only(:));
+Cat.IsCore13        = is_core13;
+Cat.SkillEmig       = double(PC.Skill_Emig_Elast(:));
+Cat.MetroEmig       = double(PC.Metro_Emig_Elast(:));
+Cat.PairScale       = pair_scale;
+Cat.Channel_Impacts = PC.Channel_Impacts;
+Cat.Gate_Params     = PC.Gate_Params;
 end
 
 function u = map_legacy_26_to_32(v26, Cat)
@@ -878,10 +710,16 @@ if isnumeric(u_in)
     v = double(u_in(:));
     if numel(v) == nC
         u = v;
+    elseif numel(v) == nC - 1
+        u(1:(nC - 1)) = v; % Full domestic vector with bordered C33 geopolitical boundary = 0
+    elseif numel(v) == 34
+        keep34 = ~ismember(Cat.CodeNum, [12, 34]);
+        u(keep34) = v;
     elseif numel(v) == 33
-        u(1:33) = v; % 33-commitment domestic vector with C33 geopolitical boundary = 0
+        keep33 = ~ismember(Cat.CodeNum, [12, 33, 34]);
+        u(keep33) = v;
     elseif numel(v) == 32
-        keep32 = (Cat.CodeNum ~= 32 & Cat.CodeNum ~= 33);
+        keep32 = ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
         u(keep32) = v;
     elseif numel(v) == 26
         u = map_legacy_26_to_32(v, Cat);
@@ -889,7 +727,7 @@ if isnumeric(u_in)
         v26 = zeros(26, 1); v26(1:18) = v;
         u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
     end
 elseif isstruct(u_in)
     fns    = fieldnames(u_in);

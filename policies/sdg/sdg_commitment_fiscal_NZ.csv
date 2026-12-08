@@ -10,6 +10,7 @@ C08_immediate_asset_expensing_20pct,1.7000,0.6800,-1.0000,1.0000,4.5000
 C09_educator_kaiako_pay_squeeze,0.7500,0.3800,1.0000,-1.0000,9.0000
 C10_three_waters_repeal_rates_cap,1.2000,0.6600,0.8000,-0.8000,7.0000
 C11_clean_car_ev_discount_repeal,0.4500,0.9000,0.4500,-0.4500,5.0000
+C12_nzfirst_kiwi_kids_baby_bonus,1.60,1.60,-1.00,-1.00,6.5
 C21_callaghan_commercialization_abolition,0.3000,0.8000,1.0000,-1.0000,5.5000
 C22_marsden_endeavour_science_cuts,0.3500,1.0000,1.0000,-1.0000,9.5000
 C23_irex_ferry_port_cancellation,0.8000,0.4500,0.3500,-0.3500,5.5000
@@ -22,6 +23,7 @@ C29_grassroots_arts_sport_civic_cuts,0.3500,1.3200,1.0000,-1.0000,8.5000
 C30_distressed_grid_asset_privatization,3.2000,0.4000,1.0000,-1.0000,6.5000
 C31_niwa_earth_telemetry_restructuring,0.4200,0.9500,0.8800,-1.0000,11.5000
 C32_active_transport_cycleway_cuts,0.4800,0.6200,0.8500,-1.0000,7.5000
+C34_charitable_donation_credit_cap,0.08,1.66,0.95,-1.00,6.5
 C41_hyperbolic_deferred_maintenance_trap,0.9000,0.5000,1.0000,-1.0000,11.0000
 C51_paris_ndc_offshore_liability_and_cerf,0.5000,0.9000,0.4500,-0.4500,6.0000
 C71_ss1_first_2000_days_universal_ece,5.2000,5.2000,1.0000,-1.0000,11.0000

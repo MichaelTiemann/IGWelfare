@@ -182,7 +182,7 @@ $$
 \end{aligned}
 $$
 
-where $`\kappa = \mathrm{tr}(\mathbf{P}\mathbf{P}^{\top}) / 16 = 0.2277`$ benchmarks bounded-effort statutory reachability across all 32 enacted/tabled bills, while $`\mathbf{r}^{\mathrm{Coal}}_{\perp}(\mathbf{u})`$ projects onto the exact nullspace of the active coalition's columns $`\mathbf{P}_{\mathrm{act}}`$.
+where $`\kappa = \mathrm{tr}(\mathbf{P}\mathbf{P}^{\top}) / 16 = 0.2652`$ benchmarks bounded-effort statutory reachability across all 32 enacted/tabled bills, while $`\mathbf{r}^{\mathrm{Coal}}_{\perp}(\mathbf{u})`$ projects onto the exact nullspace of the active coalition's columns $`\mathbf{P}_{\mathrm{act}}`$.
 
 #### Table 8.7A: `NZ` Treasury & Finnish `Sote` Actuarial Mirage Bridge — 4-Year Cash `OBEGAL` vs. 60-Year `BODE³` Lifetable Trajectory (`NZ_Dunedin1972` in `BNZD` & `FI_FBC1987` in `BEUR`, `dt = 3`)
 
@@ -215,16 +215,16 @@ To ensure baseline manuscript tables remain locked unless household health-to-sk
 
 #### Table 8.7B: `LSE` `STICERD` / Turing `PPI` Blind-Spot & Shadow-Price Ranking Under `SS1_Compact` (`NZ_Dunedin1972`, Top 8 by 32-Bill Tikhonov Statutory Gap)
 
-| Rank | `SDG_ID` (`Block`) | `UN SDG` Targets | Statutory Span $`L_2`$ | `SS1` Stock $`\bar{s}_k`$ | `BODE³` Save (`BNZD/yr`) | Marginal Shadow $`\partial \Phi / \partial s_k`$ | 32-Bill Blind Spot $`r^{\mathrm{Tikh}}_{\perp,k}`$ | `SS1` Coalition Gap $`r^{\mathrm{Coal}}_{\perp,k}`$ | Primary Real Statutory Lever (`Constructive_Loading`) |
+| Rank | `SDG_ID` (`Block`) | `UN SDG` Targets | Statutory Span $`L_2`$ | `SS1` Stock $`\bar{s}_k`$ | `BODE³` Save (`BNZD/yr`) | Marginal Shadow $`\partial \Phi / \partial s_k`$ | `M=36` Blind Spot $`r^{\mathrm{Tikh}}_{\perp,k}`$ | `SS1` Coalition Gap $`r^{\mathrm{Coal}}_{\perp,k}`$ | Primary Real Statutory Lever (`Constructive_Loading`) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1** | **`S08_Immunisation_Biosec_Meds`** (`B1`) | `3.3 / 3.b / 3.d` | `0.210` | `0.000` | `0.000` | `1.092` | **`0.817`** | `1.092` | `C02_core_public_service_cuts` (`+0.14`) |
-| **2** | **`S02_SafeWater_NitrateWASH`** (`B1`) | `3.9.2 / 6.1 / 6.3` | `0.361` | `0.000` | `0.000` | `0.994` | **`0.575`** | `0.994` | `C10_three_waters_repeal_rates_cap` (`+0.34`) |
-| **3** | **`S06_SafeWork_ActiveMobility`** (`B1`) | `3.6 / 8.8 / 11.2` | `0.303` | `0.000` | `0.000` | `1.045` | **`0.552`** | `1.045` | `C23_irex_ferry_port_cancellation` (`+0.22`) |
-| **4** | **`S07_Acute_Oncology_Capacity`** (`B1`) | `3.8.1 / 3.c` | `0.443` | `0.000` | `0.000` | `1.200` | **`0.535`** | **`1.200`** | `C24_dunedin_hospital_clinical_freeze` (`+0.38`) |
-| **5** | **`S05_Mental_Substance_Guard`** (`B1`) | `3.4.2 / 3.5` | `0.381` | `0.249` | `+0.310` | `1.144` | **`0.514`** | `0.201` | `C29_grassroots_arts_sport_civic_cuts` (`+0.26`) |
-| **6** | **`S03_Perinatal_EarlyChild`** (`B1`) | `3.1 / 3.2 / 3.7` | `0.522` | `0.062` | `+0.042` | `1.263` | **`0.510`** | `0.024` | `C71_ss1_first_2000_days_universal_ece` (`+0.44`) |
-| **7** | **`S04_Metabolic_Nutrition_Oral`** (`B1`) | `2.2 / 3.4.1 / 3.8.2` | `0.402` | `0.330` | `+0.421` | `1.034` | **`0.456`** | `-0.105` | `C26_ka_ora_ka_ako_school_lunch_outsource` (`+0.34`) |
-| **8** | **`S15_Biosphere_Land_Sinks`** (`B2`) | `13.1 / 15.1 / 15.5` | `0.406` | `0.155` | `0.000` | `0.970` | **`0.384`** | `0.155` | `C51_paris_ndc_offshore_liability_and_cerf` (`+0.38`) |
+| **1** | **`S08_Immunisation_Biosec_Meds`** (`B1`) | `3.3 / 3.b / 3.d` | `0.224` | `0.000` | `0.000` | `1.092` | **`0.788`** | `1.092` | `C02_core_public_service_cuts` (`+0.14`) |
+| **2** | **`S03_Perinatal_EarlyChild`** (`B1`) | `3.1 / 3.2 / 3.7` | `0.528` | `0.062` | `+0.042` | `1.263` | **`0.558`** | `0.024` | `C71_ss1_first_2000_days_universal_ece` (`+0.44`) |
+| **3** | **`S07_Acute_Oncology_Capacity`** (`B1`) | `3.8.1 / 3.c` | `0.459` | `0.000` | `0.000` | `1.200` | **`0.542`** | **`1.200`** | `C24_dunedin_hospital_clinical_freeze` (`+0.38`) |
+| **4** | **`S05_Mental_Substance_Guard`** (`B1`) | `3.4.2 / 3.5` | `0.423` | `0.249` | `+0.310` | `1.144` | **`0.426`** | `0.201` | `C29_grassroots_arts_sport_civic_cuts` (`+0.26`) |
+| **5** | **`S02_SafeWater_NitrateWASH`** (`B1`) | `3.9.2 / 6.1 / 6.3` | `0.411` | `0.000` | `0.000` | `0.994` | **`0.397`** | `0.994` | `C10_three_waters_repeal_rates_cap` (`+0.34`) |
+| **6** | **`S11_Whanau_Care_GenderEq`** (`B2`) | `5.4 / 5.5 / 8.5` | `0.508` | `0.000` | `0.000` | `1.139` | **`0.355`** | **`1.139`** | `C25_pay_equity_33_claims_urgency_repeal` (`+0.34`) |
+| **7** | **`S10_Lifelong_Skill_Mastery`** (`B2`) | `4.2 / 4.3 / 4.c` | `0.542` | `0.298` | `0.000` | `1.080` | **`0.300`** | `-0.153` | `C72_ss1_adolescent_tuakana_mentoring` (`+0.34`) |
+| **8** | **`S04_Metabolic_Nutrition_Oral`** (`B1`) | `2.2 / 3.4.1 / 3.8.2` | `0.452` | `0.330` | `+0.422` | `1.034` | **`0.293`** | `-0.105` | `C26_ka_ora_ka_ako_school_lunch_outsource` (`+0.34`) |
 
 *(Note: Under `SS1_Compact` alone, the coalition-orthogonal detector $`r^{\mathrm{Coal}}_{\perp}`$ simultaneously flags **`S07_Acute_Oncology_Capacity` (`1.200`)** and **`S11_Whanau_Care_GenderEq` (`1.139`, `Rank 12` in 32-bill Tikhonov span)** as the two highest-return unaddressed complements—mathematically motivating `C24` clinical capacity protection and `SS2` Pillar `C78` Super-64 *Kuia* care. Across all 32 statutory bills in `T_LSE_Policy_Shadow_Pullback`, 29 capability/stewardship bills carry strictly positive private shadow value $`\tilde{\lambda}_m \in \lbrack +0.253, +0.756 \rbrack`$ led by `C51` (`+0.756`), `C29` (`+0.753`), and `C78` (`+0.719`), with `C05` Smokefree delivering the highest shadow value per 4-year `BNZD` (`3.471/BNZD`), whereas the three `TaxVisaExp_3` consolidation levers (`-C07 = -0.016`, `-C06 = -0.074`, `-C08 = -0.241`) exhibit private tax-tightening drag before turning strongly positive (`+1.576` on `-C06`) once the Drèze–Stern marginal value of public funds $`\mu_F = 0.25`$ credits `+6.60 BNZD` of retained `PAYE` revenue.)*
 
