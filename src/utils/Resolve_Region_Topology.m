@@ -127,17 +127,26 @@ else
     small_n_sh   = 0.68; % NZ Small provincial towns sit ~68% North Island, ~32% South Island
 end
 
-Node_North_Share = zeros(1, N_reg);
+Node_North_Share      = zeros(1, N_reg);
+Node_Firm_North_Share = zeros(1, N_reg);
 if is_5reg
-    Node_North_Share(idx_rn) = 1.0;
-    Node_North_Share(idx_rs) = 0.0;
+    Node_North_Share(idx_rn)      = 1.0;
+    Node_North_Share(idx_rs)      = 0.0;
+    Node_Firm_North_Share(idx_rn) = 1.0;
+    Node_Firm_North_Share(idx_rs) = 0.0;
 else
-    Node_North_Share(idx_r_leg) = rur_n_pop_split;
+    Node_North_Share(idx_r_leg)      = rur_n_pop_split;
+    Node_Firm_North_Share(idx_r_leg) = rur_n_firm_split;
 end
-Node_North_Share(idx_small)   = small_n_sh;
-Node_North_Share(idx_large)   = large_n_share;
-Node_North_Share(idx_primate) = primate_n_sh;
-Node_South_Share              = 1.0 - Node_North_Share;
+Node_North_Share(idx_small)        = small_n_sh;
+Node_North_Share(idx_large)        = large_n_share;
+Node_North_Share(idx_primate)      = primate_n_sh;
+Node_South_Share                   = 1.0 - Node_North_Share;
+
+Node_Firm_North_Share(idx_small)   = small_n_sh;
+Node_Firm_North_Share(idx_large)   = large_n_share;
+Node_Firm_North_Share(idx_primate) = primate_n_sh;
+Node_Firm_South_Share              = 1.0 - Node_Firm_North_Share;
 
 Topo                          = struct();
 Topo.Is_5Reg                  = is_5reg;
@@ -170,5 +179,8 @@ Topo.P_pop_Report6            = P_pop_Report6;
 Topo.Node_North_Share         = Node_North_Share;
 Topo.Node_South_Share         = Node_South_Share;
 Topo.Node_Incidence_2xN       = [Node_North_Share; Node_South_Share];
+Topo.Node_Firm_North_Share    = Node_Firm_North_Share;
+Topo.Node_Firm_South_Share    = Node_Firm_South_Share;
+Topo.Node_Firm_Incidence_2xN  = [Node_Firm_North_Share; Node_Firm_South_Share];
 
 end

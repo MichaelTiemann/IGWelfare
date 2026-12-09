@@ -15,7 +15,7 @@ Refine the 60-year `IGWelfare` energy transition and spatial architecture with t
 
 ## 3. Wave Checklist & Leaf-Chat Protocol
 - [x] **Wave NS1 (Schema, Profiles & `Rural` Rollup):** `validate_dataspec_schema`, `Load_Empirical_Profile.m`, `Apply_Empirical_Data.m`, all `profile.yaml` files, and `Aggregate_Rural_Regions.m`.
-- [ ] **Wave NS2 (2-Node HVDC Exergy & `phi_DC` Solver):** `Compute_5Sector_Exergy_Equilibrium.m` + `tests/test_ns2_hvdc_exergy_parity.m`.
+- [x] **Wave NS2 (2-Node HVDC Exergy & `phi_DC` Solver):** `Compute_5Sector_Exergy_Equilibrium.m` + `tests/test_ns2_hvdc_exergy_parity.m`.
 - [ ] **Wave NS3 (5-Region Bellman, `5x6` Gumbel & GE Path):** Household/Firm permanent types, Gumbel IIA migration calibration, `Solve_IGW_Baseline_SteadyState.m`, `Solve_IGW_Transition_Path.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m` + `tests/test_ns3_5region_ge_parity.m`.
 - [ ] **Wave NS4 (Ledgers, `S3` Frontiers, Surrogate & HTML5 Explorers):** Clearinghouse (`S3` shock), Three-Tier Scorecard, NDC ledger, surrogate surface, and `sync_html_explorers.py` / dual N/S UI sliders.
 - [ ] **Wave NS5 (Monograph Suite, Glossary & Spec-Doc Parity Tests):** Full prose/table refresh across `GLOSSARY.md`, `README.md`, `Document 1A–1F`, `Document 2/2A/2B/2C/2D/2E/2T`, `Document 3`, `Finland_Twin_Validation.md`, and parity tests.

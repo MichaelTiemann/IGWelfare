@@ -71,13 +71,35 @@ else
 end
 
 % Normalize Digest struct keys to canonical _BCurr only so MD5 stays deterministic:
+YamlCfg_Raw = YamlCfg;
 DigestSec = struct('SubSector_ID', {SecTable.SubSector_ID}, 'Macro_Sector', {SecTable.Macro_Sector}, ...
     'Spend', SecTable.Annual_Spend_BCurr, 'Paid', SecTable.Paid_Workforce_kFTE, ...
     'Vol', SecTable.Unpaid_Volunteer_kFTE, 'Cap', SecTable.Capital_Stock_BCurr, ...
     'Imp', SecTable.Import_FX_Share, 'ExInt', SecTable.Exergy_Intensity, ...
     'Foss', SecTable.Fossil_Share_Base, 'Skill', SecTable.Skill_High_Share);
 
-% Schema & thermodynamic / accounting sanity checks:
+% Schema & thermodynamic / accounting sanity checks (computed after Digest struct capture
+% above so 4-region Spec.Digest MD5 remains 100% invariant, while '5reg' DataSpec cleanly
+% disaggregates canonical 4-region sectoral YAML vectors onto [Rural_North, Rural_South, ...]):
+if DataSpec.N_reg == 5 && numel(YamlCfg.Exergy_And_Grid.gamma_h_reg) == 4
+    r_n_split = DataSpec.Energy_Grid_Overlay.Rural_North_Pop_Split;
+    expand_intensive_4to5 = @(v) [v(1), v(1), v(2), v(3), v(4)];
+    expand_extensive_4to5 = @(v) [r_n_split * v(1), (1.0 - r_n_split) * v(1), v(2), v(3), v(4)];
+
+    ex_int_fns = {'gamma_h_reg', 'omega_y_reg', 'ebar_subsistence_reg'};
+    for kf = 1:numel(ex_int_fns)
+        fn = ex_int_fns{kf};
+        YamlCfg.Exergy_And_Grid.(fn) = expand_intensive_4to5(YamlCfg.Exergy_And_Grid.(fn)(:)');
+    end
+
+    ndc_int_fns = {'pi_green_reg', 'chi_CBAM_reg', 'Pi_trade_SS0', 'Pi_trade_SS1', 'Pi_trade_SS2', 'xk_geo_rebate'};
+    for kf = 1:numel(ndc_int_fns)
+        fn = ndc_int_fns{kf};
+        YamlCfg.Paris_NDC_And_Trade.(fn) = expand_intensive_4to5(YamlCfg.Paris_NDC_And_Trade.(fn)(:)');
+    end
+    YamlCfg.Paris_NDC_And_Trade.MtCO2e_2025_reg = expand_extensive_4to5(YamlCfg.Paris_NDC_And_Trade.MtCO2e_2025_reg(:)');
+end
+
 Ex = YamlCfg.Exergy_And_Grid;
 if ~(Ex.e_N_elec > Ex.e_F_fossil && Ex.e_F_fossil > 0)
     error('IGWelfare:InvalidExergyPhysics', 'Second-Law exergy efficiency requires e_N_elec > e_F_fossil > 0.');
@@ -118,6 +140,6 @@ Spec.Civic_Def_Share_Paid= sum(Paid_M(4:6)) / max(1e-8, Spec.Total_Paid_kFTE); %
 Spec.Civic_Volunteer_kFTE= sum(Vol_M(4:5));                                    % ~79.0 kFTE JBWere benchmark!
 Spec.Currency_ISO        = DataSpec.Monetary.Currency_ISO;
 Spec.Currency_Symbol     = DataSpec.Monetary.Currency_Symbol;
-Spec.Digest              = IGW_MD5_Hex(struct('Sec', DigestSec, 'Yaml', YamlCfg));
+Spec.Digest              = IGW_MD5_Hex(struct('Sec', DigestSec, 'Yaml', YamlCfg_Raw));
 
 end
