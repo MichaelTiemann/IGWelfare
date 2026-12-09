@@ -22,21 +22,26 @@ end
 Topo = Resolve_Region_Topology(Source);
 N    = Topo.N_reg;
 
+opt_dim = [];
+if ~isempty(varargin) && isnumeric(varargin{1}) && isscalar(varargin{1})
+    opt_dim = double(varargin{1});
+end
+
 switch lower(strtrim(char(Mode)))
     case 'mean4'
-        Out = apply_linear_op(Val, Topo.P_pop_to_4, N);
+        Out = apply_linear_op(Val, Topo.P_pop_to_4, N, opt_dim);
 
     case 'firm_mean4'
-        Out = apply_linear_op(Val, Topo.P_firm_to_4, N);
+        Out = apply_linear_op(Val, Topo.P_firm_to_4, N, opt_dim);
 
     case 'sum4'
-        Out = apply_linear_op(Val, Topo.S_to_4, N);
+        Out = apply_linear_op(Val, Topo.S_to_4, N, opt_dim);
 
     case 'report6'
-        Out = apply_linear_op(Val, Topo.P_pop_Report6, N);
+        Out = apply_linear_op(Val, Topo.P_pop_Report6, N, opt_dim);
 
     case 'report6_sum'
-        Out = apply_linear_op(Val, Topo.S_to_Report6, N);
+        Out = apply_linear_op(Val, Topo.S_to_Report6, N, opt_dim);
 
     case 'scalars'
         v_col        = double(Val(:));
@@ -61,6 +66,14 @@ switch lower(strtrim(char(Mode)))
             error('IGWelfare:RollupDimMismatch', 'markov4 expects [%d x %d] matrix.', N, N);
         end
         Out = Topo.P_pop_to_4 * double(Val) * (Topo.S_to_4');
+
+    case 'markov_ext4'
+        % Origin rows weighted by Pop_Shares; domestic Rural_N + Rural_S summed; External destination preserved
+        if ~isequal(size(Val), [N, N + 1])
+            error('IGWelfare:RollupDimMismatch', 'markov_ext4 expects [%d x %d] matrix.', N, N + 1);
+        end
+        S_dest = blkdiag(Topo.S_to_4, 1.0);
+        Out    = Topo.P_pop_to_4 * double(Val) * (S_dest');
 
     case 'gumbel4x5'
         % Exact Gumbel IIA rollup of [5 x 6] utility matrix -> [4 x 5] using scale varrho (default 0.85)
@@ -114,9 +127,22 @@ end
 end
 
 %% --- LOCAL VECTORIZED OPERATOR APPLICATION ---
-function Y = apply_linear_op(X, M, N)
+function Y = apply_linear_op(X, M, N, opt_dim)
+if nargin < 4, opt_dim = []; end
 X_d = double(X);
 sz  = size(X_d);
+if ~isempty(opt_dim)
+    if opt_dim == 1 && sz(1) == N
+        Y = M * X_d;
+        return;
+    elseif opt_dim == 2 && sz(2) == N
+        Y = X_d * (M');
+        return;
+    else
+        error('IGWelfare:RollupDimMismatch', ...
+            'Input array size [%d x %d] does not match N_reg = %d along requested dim %d.', sz(1), sz(2), N, opt_dim);
+    end
+end
 if isvector(X_d) && numel(X_d) == N
     if sz(1) == 1
         Y = (M * X_d(:))'; % Preserve row vector [1 x M_rows]

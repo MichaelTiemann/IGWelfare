@@ -234,9 +234,18 @@ for r_d = 1:N_reg
 end
 
 % Normalize regional j=1 value differences to unit dispersion so Gumbel probabilities
-% are invariant to dt (dt=5 vs dt=3) and calibrated to empirical Stats NZ 4x5 sorting
-V_scale = max(0.50, std(V_mean_j1));
-V_norm  = (V_mean_j1 - mean(V_mean_j1)) / V_scale;
+% are invariant to dt (dt=5 vs dt=3), calibrated to empirical 4x5 sorting, and strictly
+% invariant to disaggregating Rural -> Rural_North + Rural_South (zero double-weighting):
+if N_reg == 5
+    pw_v    = double(gather(Params.PTypeWeights(1:N_reg)));
+    src_v4  = struct('Regions', {Regions}, 'Pop_Shares', pw_v(:)' / sum(pw_v));
+    V_ref_4 = Aggregate_Rural_Regions(V_mean_j1, src_v4, 'mean4');
+    V_scale = max(0.50, std(V_ref_4));
+    V_norm  = (V_mean_j1 - mean(V_ref_4)) / V_scale;
+else
+    V_scale = max(0.50, std(V_mean_j1));
+    V_norm  = (V_mean_j1 - mean(V_mean_j1)) / V_scale;
+end
 
 % Ensure immutable SS0 baseline K_whanau_base and active K_whanau exist in Params
 if ~isfield(Params, 'K_whanau_base')
@@ -271,7 +280,13 @@ Q_prim_ratio = Params.Q_reg.(prim_hh) / Q_prim_base;
 reform_pull  = 3.20 * (w_prim_ratio - 1.0) - 2.40 * (Q_prim_ratio - 1.0) ...
     + 2.50 * (Params.YouthGrant - Params.YouthGrant_sched(1));
 
-u_target_4x5 = Params.u_target_4x5;
+if isfield(Params, 'u_target_4x5') && isequal(size(Params.u_target_4x5), [N_reg, N_reg + 1])
+    u_target_4x5 = Params.u_target_4x5;
+elseif N_reg == 5 && isfield(Params, 'u_target_5x6') && isequal(size(Params.u_target_5x6), [5, 6])
+    u_target_4x5 = Params.u_target_5x6;
+else
+    u_target_4x5 = Params.u_target_4x5;
+end
 
 Pi_mig_4x5     = zeros(N_reg, N_reg + 1);
 skill_emig_w   = linspace(0.45, 1.65, n_h)'; % Positive selection on skill h_1
@@ -320,13 +335,23 @@ end
 
 Pi_dom = Pi_mig_4x5(:, 1:N_reg) ./ max(1e-12, sum(Pi_mig_4x5(:, 1:N_reg), 2));
 
+orig_lump_w = ones(N_reg, 1);
+if N_reg == 5
+    Topo_inw = Resolve_Region_Topology(struct('Regions', {Regions}, 'Pop_Shares', pop_weights(:)'));
+    irn      = Topo_inw.Idx_Rural_North;
+    irs      = Topo_inw.Idx_Rural_South;
+    w_r_sum  = max(1e-15, pop_weights(irn) + pop_weights(irs));
+    orig_lump_w(irn) = pop_weights(irn) / w_r_sum;
+    orig_lump_w(irs) = pop_weights(irs) / w_r_sum;
+end
+
 jequaloneDist_new = struct();
 for r_dest = 1:N_reg
     dest_reg  = Regions{r_dest};
     dest_type = ['HH_', dest_reg];
     dist_3d   = zeros(n_a1, n_h, n_z1);
     for r_orig = 1:N_reg
-        dist_3d = dist_3d + Pi_dom(r_orig, r_dest) * NewbornDist_PreMig.(Regions{r_orig});
+        dist_3d = dist_3d + (orig_lump_w(r_orig) * Pi_dom(r_orig, r_dest)) * NewbornDist_PreMig.(Regions{r_orig});
     end
     dist_3d = dist_3d / max(1e-12, sum(dist_3d(:)));
 
@@ -339,9 +364,13 @@ for r_dest = 1:N_reg
 end
 
 %% STORE DIAGNOSTICS
-Diag.MigrationMatrix_3x4   = Pi_mig_4x5;
-Diag.MigrationMatrix_4x5   = Pi_mig_4x5;
-Diag.MigrationMatrix       = Pi_dom;
+Diag.MigrationMatrix_3x4    = Pi_mig_4x5;
+Diag.MigrationMatrix_4x5    = Pi_mig_4x5;
+Diag.MigrationMatrix_DomExt = Pi_mig_4x5;
+if N_reg == 5
+    Diag.MigrationMatrix_5x6 = Pi_mig_4x5;
+end
+Diag.MigrationMatrix        = Pi_dom;
 Diag.Emig_By_Region        = Pi_mig_4x5(:, N_reg + 1)';
 for r_i = 1:N_reg
     reg = Regions{r_i};
@@ -365,5 +394,22 @@ rel_util = Params_Mig.gamma_thrive * log(max(0.01, 1 - nat_struggling)) ...
     + Params_Mig.gamma_proximity * log(max(0.01, 1 - Diag.EmigRate_Youth));
 Diag.ParentalRelational_CE = 100 * (exp(rel_util + 0.22) - 1);
 
+if N_reg == 5
+    src_ig  = struct('Regions', {Regions}, 'Pop_Shares', pop_weights(:)');
+    Topo_ig = Resolve_Region_Topology(src_ig);
+    strug_5 = cellfun(@(r) Diag.StrugglingShare.(r), Regions);
+    thriv_5 = cellfun(@(r) Diag.ThrivingShare.(r),   Regions);
+    mbeq_5  = cellfun(@(r) Diag.MeanBequest.(r),     Regions);
+    emig_5  = Diag.Emig_By_Region;
+    Diag.Rollup_4Reg = struct( ...
+        'Regions_4',         {Topo_ig.Regions_4}, ...
+        'Pop_Shares_4',      Topo_ig.Pop_Shares_4, ...
+        'Pi_mig_4x5',        Aggregate_Rural_Regions(Pi_mig_4x5, src_ig, 'markov_ext4'), ...
+        'Pi_dom_4x4',        Aggregate_Rural_Regions(Pi_dom,     src_ig, 'markov4'), ...
+        'Struggling_4',      Aggregate_Rural_Regions(strug_5,    src_ig, 'mean4'), ...
+        'Thriving_4',        Aggregate_Rural_Regions(thriv_5,    src_ig, 'mean4'), ...
+        'MeanBequest_4',     Aggregate_Rural_Regions(mbeq_5,     src_ig, 'mean4'), ...
+        'Emig_By_Region_4',  Aggregate_Rural_Regions(emig_5,     src_ig, 'mean4'));
+end
 
 end

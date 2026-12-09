@@ -74,7 +74,10 @@ Phi_Clin_JK = 0.20 + 0.80 ./ (1.0 + exp(-(age_mid_ad - onset_row) ./ slope_row))
 % Normalize regional exposure weights so baseline national population-weighted mean == 1.0
 w_pop_0  = Params.Pop_Weights_4(:);
 w_pop_0  = w_pop_0 / sum(w_pop_0);                          % [R x 1]
-W_Raw_KR = SDGCat.Reg_Weights_Kx4;                          % [K x R]
+W_Raw_KR = SDGCat.Reg_Weights_Kx4;                          % [K x 4] or [K x R]
+if size(W_Raw_KR, 2) == 4 && R == 5
+    W_Raw_KR = W_Raw_KR(:, [1, 1, 2, 3, 4]);                % Project Rural intensive incidence onto [Rural_North, Rural_South]
+end
 W_Norm_RK = (W_Raw_KR ./ max(1e-8, W_Raw_KR * w_pop_0))';   % [R x K]
 
 alpha_row = exp(-SDGCat.Lambda_Decay_Yr(:)' * dt);          % [1 x K] step retention

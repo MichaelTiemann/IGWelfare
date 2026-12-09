@@ -229,10 +229,14 @@ if ~(diff_ig < 1e-5)
     IGW_Log('IGW:NoConvergence', 'Solve_IGW_Baseline_SteadyState intergenerational newborn-distribution fixed point: %d iterations, residual %.3g', ig_iter, double(gather(diff_ig)));
 end
 
-fprintf('\n=== 4-REGION + ABROAD STEADY-STATE DIAGNOSTICS (dt = %d yr, J = %d) ===\n', Params.dt, Params.J);
+ext_lbl_ss = 'ABROAD';
+if isfield(Params, 'External_Dest_Label') && ~isempty(Params.External_Dest_Label)
+    ext_lbl_ss = upper(char(Params.External_Dest_Label));
+end
+fprintf('\n=== %d-REGION + %s STEADY-STATE DIAGNOSTICS (dt = %d yr, J = %d) ===\n', N_reg, ext_lbl_ss, Params.dt, Params.J);
 for r_idx = 1:N_reg
     reg = Regions{r_idx};
-    fprintf('Region: %-9s (Pop %4.1f%%) | Stage-1 Skill: %.3f | Completed Skill: %.3f | Struggling: %4.1f%% | Mean Bequest: %.3f | Emig: %4.1f%%\n', ...
+    fprintf('Region: %-11s (Pop %4.1f%%) | Stage-1 Skill: %.3f | Completed Skill: %.3f | Struggling: %4.1f%% | Mean Bequest: %.3f | Emig: %4.1f%%\n', ...
         reg, 100*Reg_HH_Shares(r_idx), IG_Diagnostics.MeanTheta2.(reg), ...
         IG_Diagnostics.MeanTheta3.(reg), 100*IG_Diagnostics.StrugglingShare.(reg), ...
         IG_Diagnostics.MeanBequest.(reg), 100*IG_Diagnostics.EmigRate.(reg));

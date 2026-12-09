@@ -81,10 +81,15 @@ BundleMeta.Core13Scale      = s_core13;
 BundleMeta.DirectScale      = s_direct;
 BundleMeta.Catalog_Digest   = Catalog.Digest;
 
+N_reg_cpb    = numel(Regions);
 HH_Names_4   = strcat('HH_',   Regions);
 Firm_Names_4 = strcat('Firm_', Regions);
-zf4_field    = ['z_f_', Regions{4}];
 is_nz_prof   = strncmpi(get_def(Params_Out, 'Profile_ID', 'NZ_Dunedin1972'), 'NZ_', 3);
+def_Q_row    = proj_1x4_to_nreg([1.03, 1.37, 2.00, 3.02], N_reg_cpb);
+def_w_row    = proj_1x4_to_nreg([0.85, 0.93, 1.05, 1.18], N_reg_cpb);
+def_e_row    = proj_1x4_to_nreg([0.048, 0.036, 0.022, 0.016], N_reg_cpb);
+def_zf_mat_n = [proj_1x4_to_nreg([0.70, 0.75, 0.83, 0.90], N_reg_cpb); ...
+                proj_1x4_to_nreg([1.15, 1.28, 1.50, 1.75], N_reg_cpb)];
 
 %% ========================================================================
 %  ANCHOR MODE: PRE-SHOCK 2023 BASELINE ECONOMY (SS0_2023)
@@ -101,11 +106,21 @@ if is_reanchor
 
         Params_Out.upsilon_h                = 0.0095;
         Params_Out.mu_maint_base            = 0.0400;
-        Params_Out.mu_rates_wedge_vec       = [0.0, 0.0, 0.0, 0.0];
-        Params_Out.Q_k_vec                  = [1.03, 1.37, 2.00, 3.02];
-        Params_Out.Q_reg_base_vec           = [1.03, 1.37, 2.00, 3.02];
-        Params_Out.w_k_vec                  = [0.85, 0.93, 1.05, 1.18];
-        Params_Out.ebar_k_vec               = [0.048, 0.036, 0.022, 0.016];
+        Params_Out.mu_rates_wedge_vec       = zeros(1, N_reg_cpb);
+        if N_reg_cpb == 4
+            Params_Out.Q_k_vec        = [1.03, 1.37, 2.00, 3.02];
+            Params_Out.Q_reg_base_vec = [1.03, 1.37, 2.00, 3.02];
+            Params_Out.w_k_vec        = [0.85, 0.93, 1.05, 1.18];
+            Params_Out.ebar_k_vec     = [0.048, 0.036, 0.022, 0.016];
+        else
+            Q_prof_nz                 = ptype_to_row(get_def(Params_Out, 'Q_reg_base', get_def(Params_Out, 'Q_reg', struct())), HH_Names_4, def_Q_row);
+            w_prof_nz                 = ptype_to_row(get_def(Params_Out, 'w_reg_base', get_def(Params_Out, 'w_reg', struct())), HH_Names_4, def_w_row);
+            e_prof_nz                 = ptype_to_row(get_def(Params_Out, 'ebar_energy', struct()), HH_Names_4, def_e_row);
+            Params_Out.Q_k_vec        = Q_prof_nz;
+            Params_Out.Q_reg_base_vec = Q_prof_nz;
+            Params_Out.w_k_vec        = w_prof_nz;
+            Params_Out.ebar_k_vec     = e_prof_nz;
+        end
         Params_Out.sj_base                  = Params_Out.sj;
 
         Params_Out.G_ECE_1                  = 0.045;
@@ -117,16 +132,23 @@ if is_reanchor
         Params_Out.alpha_I                  = 0.090;
         Params_Out.delta_hc_mult            = 1.000;
 
-        Params_Out.z_f_Rural                = [0.70, 1.15];
-        Params_Out.z_f_Small                = [0.75, 1.28];
-        Params_Out.z_f_Large                = [0.83, 1.50];
-        Params_Out.z_f_Auckland             = [0.90, 1.75];
+        for r_i = 1:N_reg_cpb
+            fn_z = ['z_f_', Regions{r_i}];
+            if N_reg_cpb ~= 4 && isfield(Params_Out, 'z_firm_low_vec') && numel(Params_Out.z_firm_low_vec) == N_reg_cpb
+                Params_Out.(fn_z) = [Params_Out.z_firm_low_vec(r_i), Params_Out.z_firm_high_vec(r_i)];
+            else
+                Params_Out.(fn_z) = def_zf_mat_n(:, r_i)';
+            end
+        end
+        if N_reg_cpb ~= 4
+            Params_Out.zh_ref_base_row = cellfun(@(r) Params_Out.(['z_f_', r])(2), Regions);
+        end
     else
-        Q_prof_row = ptype_to_row(get_def(Params_Out, 'Q_reg',       struct()), HH_Names_4, [1.03, 1.37, 2.00, 3.02]);
-        w_prof_row = ptype_to_row(get_def(Params_Out, 'w_reg',       struct()), HH_Names_4, [0.85, 0.93, 1.05, 1.18]);
-        e_prof_row = ptype_to_row(get_def(Params_Out, 'ebar_energy', struct()), HH_Names_4, [0.048, 0.036, 0.022, 0.016]);
+        Q_prof_row = ptype_to_row(get_def(Params_Out, 'Q_reg',       struct()), HH_Names_4, def_Q_row);
+        w_prof_row = ptype_to_row(get_def(Params_Out, 'w_reg',       struct()), HH_Names_4, def_w_row);
+        e_prof_row = ptype_to_row(get_def(Params_Out, 'ebar_energy', struct()), HH_Names_4, def_e_row);
         Params_Out.V_Abroad_SkillPrem_Shift = 0.000;
-        Params_Out.mu_rates_wedge_vec       = [0.0, 0.0, 0.0, 0.0];
+        Params_Out.mu_rates_wedge_vec       = zeros(1, N_reg_cpb);
         Params_Out.Q_k_vec                  = Q_prof_row;
         Params_Out.Q_reg_base_vec           = Q_prof_row;
         Params_Out.w_k_vec                  = w_prof_row;
@@ -138,14 +160,15 @@ if is_reanchor
         Params_Out.G_ECE_2                  = Params_Out.G_ece2_sched(1);
         Params_Out.YouthGrant               = Params_Out.YouthGrant_sched(1);
         Params_Out.delta_hc_mult            = 1.000;
-        def_zf = [0.70, 0.75, 0.83, 0.90; 1.15, 1.28, 1.50, 1.75];
-        for r_i = 1:4
+        for r_i = 1:N_reg_cpb
             fn_z = ['z_f_', Regions{r_i}];
             ft_z = Firm_Names_4{r_i};
             if isfield(Params_Out, 'z_f_grid') && isfield(Params_Out.z_f_grid, ft_z)
                 Params_Out.(fn_z) = Params_Out.z_f_grid.(ft_z)(:)';
+            elseif isfield(Params_Out, 'z_firm_low_vec') && numel(Params_Out.z_firm_low_vec) == N_reg_cpb
+                Params_Out.(fn_z) = [Params_Out.z_firm_low_vec(r_i), Params_Out.z_firm_high_vec(r_i)];
             else
-                Params_Out.(fn_z) = def_zf(:, r_i)';
+                Params_Out.(fn_z) = def_zf_mat_n(:, r_i)';
             end
         end
         Params_Out.zh_ref_base_row = cellfun(@(r) Params_Out.(['z_f_', r])(2), Regions);
@@ -174,15 +197,15 @@ tau_af_0  = scalar_or_ptype_val(get_def(Params_Out, 'tau_a', 0.000), Firm_Names_
 tau_b_0   = get_def(Params_Out, 'tau_b',                    0.000);
 r_base_0  = get_def(Params_Out, 'r',                        0.035);
 sup_age_0 = get_def(Params_Out, 'super_age',                65.0);
-tgeo_0    = ptype_to_row(get_def(Params_Out, 'Transfer_Geo', struct()), HH_Names_4, [0.0, 0.0, 0.0, 0.0]);
+tgeo_0    = ptype_to_row(get_def(Params_Out, 'Transfer_Geo', struct()), HH_Names_4, zeros(1, N_reg_cpb));
 lam_col_0 = get_def(Params_Out, 'lambda_col',               1.800);
 v_abr_s_0 = get_def(Params_Out, 'V_Abroad_SkillPrem_Shift', 0.000);
 ups_h_0   = get_def(Params_Out, 'upsilon_h',                0.0095);
 zl_sub_0  = get_def(Params_Out, 'z_l_subsidy_wedge',        0.000);
-Q_0       = get_def(Params_Out, 'Q_k_vec',                  ptype_to_row(get_def(Params_Out, 'Q_reg', struct()), HH_Names_4, [1.03, 1.37, 2.00, 3.02]));
-w_0       = get_def(Params_Out, 'w_k_vec',                  ptype_to_row(get_def(Params_Out, 'w_reg', struct()), HH_Names_4, [0.85, 0.93, 1.05, 1.18]));
-ebar_0    = get_def(Params_Out, 'ebar_k_vec',               ptype_to_row(get_def(Params_Out, 'ebar_energy', struct()), HH_Names_4, [0.048, 0.036, 0.022, 0.016]));
-mu_wed_0  = get_def(Params_Out, 'mu_rates_wedge_vec',       [0.0, 0.0, 0.0, 0.0]);
+Q_0       = proj_1x4_to_nreg(get_def(Params_Out, 'Q_k_vec',                  ptype_to_row(get_def(Params_Out, 'Q_reg', struct()), HH_Names_4, def_Q_row)), N_reg_cpb);
+w_0       = proj_1x4_to_nreg(get_def(Params_Out, 'w_k_vec',                  ptype_to_row(get_def(Params_Out, 'w_reg', struct()), HH_Names_4, def_w_row)), N_reg_cpb);
+ebar_0    = proj_1x4_to_nreg(get_def(Params_Out, 'ebar_k_vec',               ptype_to_row(get_def(Params_Out, 'ebar_energy', struct()), HH_Names_4, def_e_row)), N_reg_cpb);
+mu_wed_0  = proj_1x4_to_nreg(get_def(Params_Out, 'mu_rates_wedge_vec',       zeros(1, N_reg_cpb)), N_reg_cpb);
 sj_ref    = get_def(Params_Out, 'sj_base',                  Params_Out.sj);
 G1_0      = get_def(Params_Out, 'G_ECE_1',                  Params_Out.G_ece1_sched(1));
 G2_0      = get_def(Params_Out, 'G_ECE_2',                  Params_Out.G_ece2_sched(1));
@@ -203,40 +226,50 @@ dhc_0     = get_def(Params_Out, 'delta_hc_mult',            1.000);
 hosp_0    = get_def(Params_Out, 'Exit2_Hosp_Mult',          1.000);
 morb_0    = get_def(Params_Out, 'Senescence_Morbid_Add',    0.000);
 adol_0    = get_def(Params_Out, 'psi_unemp_adol',           0.220);
-lam_psy_0 = get_def(Params_Out, 'lambda_psy_vec',           [0.38, 0.38, 0.38, 0.38]);
-club_0    = get_def(Params_Out, 'psi_club_buffer_vec',      [1.0, 1.0, 1.0, 1.0]);
-zh_reg_0  = get_def(Params_Out, 'Z_h_reg_mult',             [1.0, 1.0, 1.0, 1.0]);
-v_abr_r_0 = get_def(Params_Out, 'V_Abroad_Reg_Shift',       [0.0, 0.0, 0.0, 0.0]);
+lam_psy_0 = proj_1x4_to_nreg(get_def(Params_Out, 'lambda_psy_vec',     0.38 * ones(1, N_reg_cpb)), N_reg_cpb);
+club_0    = proj_1x4_to_nreg(get_def(Params_Out, 'psi_club_buffer_vec', ones(1, N_reg_cpb)),       N_reg_cpb);
+zh_reg_0  = proj_1x4_to_nreg(get_def(Params_Out, 'Z_h_reg_mult',        ones(1, N_reg_cpb)),       N_reg_cpb);
+v_abr_r_0 = proj_1x4_to_nreg(get_def(Params_Out, 'V_Abroad_Reg_Shift',  zeros(1, N_reg_cpb)),      N_reg_cpb);
 coh_0     = get_def(Params_Out, 'Cohesion_Shock_Pts',       0.000);
 rspr_0    = get_def(Params_Out, 'r_sov_spread',             0.000);
 ndc_dr_0  = get_def(Params_Out, 'Offshore_NDC_Drain_BCurr', get_def(Params_Out, 'Offshore_NDC_Drain_BNZD', 0.000));
 eps_e_0   = get_def(Params_Out, 'eps_h_energy',             0.350);
 
-zf_R_0 = get_def(Params_Out, 'z_f_Rural',    get_def(get_def(Params_Out, 'z_f_grid', struct()), Firm_Names_4{1}, [0.70, 1.15]));
-zf_S_0 = get_def(Params_Out, 'z_f_Small',    get_def(get_def(Params_Out, 'z_f_grid', struct()), Firm_Names_4{2}, [0.75, 1.28]));
-zf_L_0 = get_def(Params_Out, 'z_f_Large',    get_def(get_def(Params_Out, 'z_f_grid', struct()), Firm_Names_4{3}, [0.83, 1.50]));
-zf_A_0 = get_def(Params_Out, zf4_field,      get_def(get_def(Params_Out, 'z_f_grid', struct()), Firm_Names_4{4}, [0.90, 1.75]));
-if ~isfield(Params_Out, 'zh_ref_base_row') || isempty(Params_Out.zh_ref_base_row)
-    Params_Out.zh_ref_base_row = [zf_R_0(2), zf_S_0(2), zf_L_0(2), zf_A_0(2)];
+zf_0_mat  = zeros(2, N_reg_cpb);
+zfg_in    = get_def(Params_Out, 'z_f_grid', struct());
+for r_i = 1:N_reg_cpb
+    fn_z = ['z_f_', Regions{r_i}];
+    if isfield(Params_Out, fn_z) && numel(Params_Out.(fn_z)) >= 2
+        zf_0_mat(:, r_i) = Params_Out.(fn_z)(1:2);
+    elseif isstruct(zfg_in) && isfield(zfg_in, Firm_Names_4{r_i}) && numel(zfg_in.(Firm_Names_4{r_i})) >= 2
+        zf_0_mat(:, r_i) = zfg_in.(Firm_Names_4{r_i})(1:2);
+    elseif isfield(Params_Out, 'z_firm_low_vec') && numel(Params_Out.z_firm_low_vec) == N_reg_cpb
+        zf_0_mat(:, r_i) = [Params_Out.z_firm_low_vec(r_i); Params_Out.z_firm_high_vec(r_i)];
+    else
+        zf_0_mat(:, r_i) = def_zf_mat_n(:, r_i);
+    end
+end
+if ~isfield(Params_Out, 'zh_ref_base_row') || numel(Params_Out.zh_ref_base_row) ~= N_reg_cpb
+    Params_Out.zh_ref_base_row = zf_0_mat(2, :);
 end
 
 debt_add   = 0.0; tau_l_add  = 0.0; tau_k_add  = 0.0; tau_af_add = 0.0; tau_b_add = 0.0;
 r_add      = 0.0; sup_age_add= 0.0; yg_add     = 0.0;
-tgeo_add   = [0.0, 0.0, 0.0, 0.0];
+tgeo_add   = zeros(1, N_reg_cpb);
 lam_add    = 0.0; v_abr_s_add= 0.0; ups_h_add  = 0.0; zl_sub_add = 0.0;
 morb_add   = 0.0; coh_add    = 0.0; rspr_add   = 0.0; ndc_add    = 0.0; eps_e_add = 0.0;
-mu_wed_add = [0.0, 0.0, 0.0, 0.0];
-ebar_add   = [0.0, 0.0, 0.0, 0.0];
-v_abr_r_add= [0.0, 0.0, 0.0, 0.0];
+mu_wed_add = zeros(1, N_reg_cpb);
+ebar_add   = zeros(1, N_reg_cpb);
+v_abr_r_add= zeros(1, N_reg_cpb);
 
-Q_mult       = [1.0, 1.0, 1.0, 1.0];
-w_mult       = [1.0, 1.0, 1.0, 1.0];
-ebar_mult    = [1.0, 1.0, 1.0, 1.0];
-zfl_mult     = [1.0, 1.0, 1.0, 1.0];
-zfh_mult     = [1.0, 1.0, 1.0, 1.0];
-zh_reg_mult  = [1.0, 1.0, 1.0, 1.0];
-lam_psy_mult = [1.0, 1.0, 1.0, 1.0];
-club_mult    = [1.0, 1.0, 1.0, 1.0];
+Q_mult       = ones(1, N_reg_cpb);
+w_mult       = ones(1, N_reg_cpb);
+ebar_mult    = ones(1, N_reg_cpb);
+zfl_mult     = ones(1, N_reg_cpb);
+zfh_mult     = ones(1, N_reg_cpb);
+zh_reg_mult  = ones(1, N_reg_cpb);
+lam_psy_mult = ones(1, N_reg_cpb);
+club_mult    = ones(1, N_reg_cpb);
 
 G1_mult   = 1.0; G2_mult   = 1.0; gbar_mult = 1.0; yg_mult   = 1.0;
 ment_mult = 1.0; alpI_mult = 1.0; dhc_mult  = 1.0; hosp_mult = 1.0;
@@ -249,8 +282,8 @@ CI = Catalog.Channel_Impacts;
 non_compact_mask = (Catalog.Code_Nums < 70);
 c29_mask         = (Catalog.Code_Nums == 29);
 v_abr_s_add = v_abr_s_add - sum(eff_u(non_compact_mask) .* Catalog.Skill_Emig_Elast(non_compact_mask));
-metro_wt_4  = [GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate];
-v_abr_r_add = v_abr_r_add - sum(eff_u(non_compact_mask & ~c29_mask) .* Catalog.Metro_Emig_Elast(non_compact_mask & ~c29_mask)) * metro_wt_4;
+metro_wt_n  = proj_1x4_to_nreg([GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate], N_reg_cpb);
+v_abr_r_add = v_abr_r_add - sum(eff_u(non_compact_mask & ~c29_mask) .* Catalog.Metro_Emig_Elast(non_compact_mask & ~c29_mask)) * metro_wt_n;
 
 %% --- TABLE-DRIVEN CHANNEL & TOPKIS WEDGE OPERATOR EVALUATION (ZERO MAGIC NUMBERS) ---
 % All linear/piecewise elasticities for C01..C78, bordered C33, and Topkis wedges W1..W4
@@ -335,7 +368,7 @@ gate_13 = [ ...
 
 % Evaluate all VFI-scoped rows in commitment_channel_impacts.csv
 sc_acc  = [zeros(1, 10), ones(1, 9), 0.0, 1.0, zeros(1, 6)]; % Channels 1..27 (11..19 & 21 mult; 20 morb_add = 0)
-vec_acc = [zeros(1, 4); ones(3, 4); zeros(2, 4); ones(3, 4); zeros(1, 4); ones(2, 4); zeros(1, 4)]; % Channels 28..40 (13 x 4)
+vec_acc = [zeros(1, N_reg_cpb); ones(3, N_reg_cpb); zeros(2, N_reg_cpb); ones(3, N_reg_cpb); zeros(1, N_reg_cpb); ones(2, N_reg_cpb); zeros(1, N_reg_cpb)]; % Channels 28..40 (13 x N_reg)
 
 vfi_rows = find(CI.Is_VFI);
 for k_r = 1:numel(vfi_rows)
@@ -373,10 +406,11 @@ for k_r = 1:numel(vfi_rows)
         end
     else
         vid = cid - 27;
+        c_n = proj_1x4_to_nreg(c4, N_reg_cpb);
         if op == 1
-            vec_acc(vid, :) = vec_acc(vid, :) + eff_act * c4;
+            vec_acc(vid, :) = vec_acc(vid, :) + eff_act * c_n;
         else
-            fac4 = 1.0 + eff_act * c4;
+            fac4 = 1.0 + eff_act * c_n;
             if isfinite(fl), fac4 = max(fl, fac4); end
             vec_acc(vid, :) = vec_acc(vid, :) .* fac4;
         end
@@ -461,8 +495,8 @@ Params_Out.Jr                       = 1 + (Params_Out.super_age - 20.0) / Params
 Params_Out.tau_l                    = max(0.05, tau_l_0 + tau_l_add);
 Params_Out.tau_k                    = max(0.05, tau_k_0 + tau_k_add);
 if abs(tau_af_add) > 1e-12 || isstruct(Params_In.tau_a)
-    Params_Out.tau_a = row_to_ptype(repmat(max(0.0, tau_a_0), 1, 4), HH_Names_4);
-    for rr = 1:4
+    Params_Out.tau_a = row_to_ptype(repmat(max(0.0, tau_a_0), 1, N_reg_cpb), HH_Names_4);
+    for rr = 1:N_reg_cpb
         Params_Out.tau_a.(Firm_Names_4{rr}) = max(0.0, tau_af_0 + tau_af_add);
     end
 else
@@ -495,10 +529,9 @@ Params_Out.Exit2_Hosp_Mult          = hosp_0 * hosp_mult;
 Params_Out.Senescence_Morbid_Add    = max(-0.02, morb_0 + morb_add);
 Params_Out.psi_unemp_adol           = adol_0 * adol_mult;
 
-Params_Out.z_f_Rural                = [zf_R_0(1) * zfl_mult(1), zf_R_0(2) * zfh_mult(1)];
-Params_Out.z_f_Small                = [zf_S_0(1) * zfl_mult(2), zf_S_0(2) * zfh_mult(2)];
-Params_Out.z_f_Large                = [zf_L_0(1) * zfl_mult(3), zf_L_0(2) * zfh_mult(3)];
-Params_Out.(zf4_field)              = [zf_A_0(1) * zfl_mult(4), zf_A_0(2) * zfh_mult(4)];
+for r_i = 1:N_reg_cpb
+    Params_Out.(['z_f_', Regions{r_i}]) = [zf_0_mat(1, r_i) * zfl_mult(r_i), zf_0_mat(2, r_i) * zfh_mult(r_i)];
+end
 
 Params_Out.lambda_psy_vec           = min(0.65, max(0.16, lam_psy_0 .* lam_psy_mult));
 Params_Out.psi_club_buffer_vec      = club_0   .* club_mult;
@@ -869,7 +902,7 @@ if attach_sdg || enable_sdg_fb
             P.delta_hc_mult         = max(0.45, get_def(P, 'delta_hc_mult', 1.000) * ResVFI.DeltaHC_Mult_Nat_T(1));
             P.delta_hc_reg_mult_vec = ResVFI.DeltaHC_Mult_RT(:, 1)';
 
-            ebar_cur     = get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, [0.048, 0.036, 0.022, 0.016]));
+            ebar_cur     = proj_1x4_to_nreg(get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, proj_1x4_to_nreg([0.048, 0.036, 0.022, 0.016], numel(Regions)))), numel(Regions));
             P.ebar_k_vec = max(0.002, ebar_cur + ResVFI.OOP_Drag_Add_RT(:, 1)');
         else
             P.sj_reg_mat            = repmat(double(P.sj(:)), 1, numel(Regions));
@@ -899,24 +932,31 @@ if attach_tele
     Tele_Out  = Project_FourRing_Telescope(P, u_tel_col, tel_opts);
     if any_tele_fb && ~is_reanchor
         ActSh = Tele_Out.Active_VFI_Shift;
-        P.delta_hc_mult            = max(0.45, get_def(P, 'delta_hc_mult', 1.000) * (ActSh.Time_DeltaHC_Mult_4x1(:)' * w_hh_col));
-        P.G_ECE_1                  = get_def(P, 'G_ECE_1', P.G_ece1_sched(1)) * (ActSh.Time_Whanau_Mult_4x1(:)' * w_hh_col);
-        ebar_t                     = get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, [0.048, 0.036, 0.022, 0.016]));
-        P.ebar_k_vec               = max(0.002, ebar_t + ActSh.Nature_Ebar_Add_4x1(:)');
-        mu_t                       = get_def(P, 'mu_rates_wedge_vec', [0.0, 0.0, 0.0, 0.0]);
-        P.mu_rates_wedge_vec       = max(-0.02, mu_t + ActSh.Nature_Rates_Add_4x1(:)');
-        zh_t                       = get_def(P, 'Z_h_reg_mult', [1.0, 1.0, 1.0, 1.0]);
-        P.Z_h_reg_mult             = zh_t .* (ActSh.Innov_Zh_Mult_4x1(:)');
+        n_reg_sd = numel(Regions);
+        tdhc_row = proj_1x4_to_nreg(ActSh.Time_DeltaHC_Mult_4x1(:)', n_reg_sd);
+        twh_row  = proj_1x4_to_nreg(ActSh.Time_Whanau_Mult_4x1(:)',  n_reg_sd);
+        nebar_row= proj_1x4_to_nreg(ActSh.Nature_Ebar_Add_4x1(:)',   n_reg_sd);
+        nrat_row = proj_1x4_to_nreg(ActSh.Nature_Rates_Add_4x1(:)',  n_reg_sd);
+        izh_row  = proj_1x4_to_nreg(ActSh.Innov_Zh_Mult_4x1(:)',     n_reg_sd);
+        P.delta_hc_mult            = max(0.45, get_def(P, 'delta_hc_mult', 1.000) * (tdhc_row * w_hh_col));
+        P.G_ECE_1                  = get_def(P, 'G_ECE_1', P.G_ece1_sched(1)) * (twh_row * w_hh_col);
+        ebar_t                     = proj_1x4_to_nreg(get_def(P, 'ebar_k_vec', ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, proj_1x4_to_nreg([0.048, 0.036, 0.022, 0.016], n_reg_sd))), n_reg_sd);
+        P.ebar_k_vec               = max(0.002, ebar_t + nebar_row);
+        mu_t                       = proj_1x4_to_nreg(get_def(P, 'mu_rates_wedge_vec', zeros(1, n_reg_sd)), n_reg_sd);
+        P.mu_rates_wedge_vec       = max(-0.02, mu_t + nrat_row);
+        zh_t                       = proj_1x4_to_nreg(get_def(P, 'Z_h_reg_mult', ones(1, n_reg_sd)), n_reg_sd);
+        P.Z_h_reg_mult             = zh_t .* izh_row;
         P.V_Abroad_SkillPrem_Shift = get_def(P, 'V_Abroad_SkillPrem_Shift', 0.0) + ActSh.Innov_SkillEmig_Add;
     end
 end
 
+n_reg_sd = numel(Regions);
 if isfield(P, 'Q_reg_base_vec') && ~isempty(P.Q_reg_base_vec)
-    Q_base_row = P.Q_reg_base_vec(:)';
+    Q_base_row = proj_1x4_to_nreg(P.Q_reg_base_vec(:)', n_reg_sd);
 else
-    Q_base_row = ptype_to_row(get_def(P, 'Q_reg_base', struct()), HH_Names, [1.03, 1.37, 2.00, 3.02]);
+    Q_base_row = ptype_to_row(get_def(P, 'Q_reg_base', struct()), HH_Names, proj_1x4_to_nreg([1.03, 1.37, 2.00, 3.02], n_reg_sd));
 end
-Q_now_row = get_def(P, 'Q_k_vec', ptype_to_row(get_def(P, 'Q_reg', struct()), HH_Names, Q_base_row));
+Q_now_row = proj_1x4_to_nreg(get_def(P, 'Q_k_vec', ptype_to_row(get_def(P, 'Q_reg', struct()), HH_Names, Q_base_row)), n_reg_sd);
 nu_k      = get_def(P, 'nu_kaiako', 0.350);
 
 P.Kaiako_Deflator_Vec = (Q_base_row ./ Q_now_row) .^ nu_k;
@@ -927,11 +967,11 @@ P.Kaiako_Deflator     = row_to_ptype(P.Kaiako_Deflator_Vec, HH_Names);
 g1_sched0  = P.G_ece1_sched(1);
 ygr_sched0 = P.YouthGrant_sched(1);
 
-G1_eff_row = ptype_to_row(P.G_ECE_1_eff,  HH_Names, repmat(g1_sched0, 1, 4));
+G1_eff_row = ptype_to_row(P.G_ECE_1_eff,  HH_Names, repmat(g1_sched0, 1, n_reg_sd));
 Q_reg_row  = ptype_to_row(P.Q_reg,        HH_Names, Q_base_row);
-v_abr_row  = ptype_to_row(P.V_Abroad_Add, HH_Names, zeros(1, 4));
+v_abr_row  = ptype_to_row(P.V_Abroad_Add, HH_Names, zeros(1, n_reg_sd));
 zh_now_row = cellfun(@(f) P.z_f_grid.(f)(2), Firm_Names);
-zh_ref_row = get_def(P, 'zh_ref_base_row', [1.15, 1.28, 1.50, 1.75]);
+zh_ref_row = proj_1x4_to_nreg(get_def(P, 'zh_ref_base_row', [1.15, 1.28, 1.50, 1.75]), n_reg_sd);
 
 tau_l_ref   = get_def(P, 'tau_l_base_anchor', 0.220);
 tau_k_ref   = get_def(P, 'tau_k_base_anchor', 0.250);
@@ -953,16 +993,17 @@ d_Emig_row  = max(-0.050,  0.32  * (v_abroad_sc + v_abr_row) ...
     - 0.06  * (zh_now_row - zh_ref_row));
 d_Churn_row = max(0.0, 0.65 * d_Emig_row);
 
-base_strug_row = 0.01 * get_def(P, 'base_struggle_vec', [19.8, 18.2, 15.6, 14.3]);
-if isfield(P, 'u_target_4x5') && isequal(size(P.u_target_4x5), [4, 5])
+base_strug_row = 0.01 * proj_1x4_to_nreg(get_def(P, 'base_struggle_vec', [19.8, 18.2, 15.6, 14.3]), n_reg_sd);
+if isfield(P, 'u_target_4x5') && isequal(size(P.u_target_4x5), [n_reg_sd, n_reg_sd + 1])
     exp_u         = exp(P.u_target_4x5);
-    base_emig_row = (exp_u(:, 5) ./ sum(exp_u, 2))';
+    base_emig_row = (exp_u(:, n_reg_sd + 1) ./ sum(exp_u, 2))';
 else
-    base_emig_row = [0.018, 0.091, 0.234, 0.070];
+    base_emig_row = proj_1x4_to_nreg([0.018, 0.091, 0.234, 0.070], n_reg_sd);
 end
 base_emig_nat = base_emig_row * w_hh_col;
 
-civic_norm_row = [0.75, 0.85, 2.10, 1.35] / ([0.75, 0.85, 2.10, 1.35] * w_hh_col);
+civ_raw_row    = proj_1x4_to_nreg([0.75, 0.85, 2.10, 1.35], n_reg_sd);
+civic_norm_row = civ_raw_row / (civ_raw_row * w_hh_col);
 St_reg_row     = 100.0 - 125.0 * d_Strug_row - 160.0 * d_Emig_row - 85.0 * d_Churn_row + coh_direct * civic_norm_row;
 
 strug_bounded_row            = max(0.005, base_strug_row + d_Strug_row);
@@ -1003,20 +1044,22 @@ end
 end
 
 function [P, z_grid_Out] = sync_regional_ptypes(P, Regions, HH_Names, Firm_Names, Q_base_row, Q_vec, scale_dt, z_grid_Out, is_reanchor)
-w_direct_vec = get_def(P, 'w_k_vec',            ptype_to_row(get_def(P, 'w_reg',       struct()), HH_Names, [0.85, 0.93, 1.05, 1.18]));
-ebar_vec     = get_def(P, 'ebar_k_vec',         ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, [0.048, 0.036, 0.022, 0.016]));
+n_reg_sp     = numel(Regions);
+w_direct_vec = proj_1x4_to_nreg(get_def(P, 'w_k_vec',            ptype_to_row(get_def(P, 'w_reg',       struct()), HH_Names, proj_1x4_to_nreg([0.85, 0.93, 1.05, 1.18], n_reg_sp))), n_reg_sp);
+ebar_vec     = proj_1x4_to_nreg(get_def(P, 'ebar_k_vec',         ptype_to_row(get_def(P, 'ebar_energy', struct()), HH_Names, proj_1x4_to_nreg([0.048, 0.036, 0.022, 0.016], n_reg_sp))), n_reg_sp);
 mu_base      = get_def(P, 'mu_maint_base',      0.0400);
-mu_wedge_vec = get_def(P, 'mu_rates_wedge_vec', [0.0, 0.0, 0.0, 0.0]);
-k_defl       = get_def(P, 'Kaiako_Deflator_Vec',[1, 1, 1, 1]);
+mu_wedge_vec = proj_1x4_to_nreg(get_def(P, 'mu_rates_wedge_vec', zeros(1, n_reg_sp)), n_reg_sp);
+k_defl       = proj_1x4_to_nreg(get_def(P, 'Kaiako_Deflator_Vec',ones(1, n_reg_sp)),  n_reg_sp);
 G1_base      = get_def(P, 'G_ECE_1',            P.G_ece1_sched(1));
 G2_base      = get_def(P, 'G_ECE_2',            P.G_ece2_sched(1));
-zh_reg_mult  = get_def(P, 'Z_h_reg_mult',       [1, 1, 1, 1]);
-v_abr_vec    = get_def(P, 'V_Abroad_Reg_Shift', [0, 0, 0, 0]);
-lam_psy_vec  = get_def(P, 'lambda_psy_vec',     [0.38, 0.38, 0.38, 0.38]);
-club_vec     = get_def(P, 'psi_club_buffer_vec',[1, 1, 1, 1]);
+zh_reg_mult  = proj_1x4_to_nreg(get_def(P, 'Z_h_reg_mult',       ones(1, n_reg_sp)),  n_reg_sp);
+v_abr_vec    = proj_1x4_to_nreg(get_def(P, 'V_Abroad_Reg_Shift', zeros(1, n_reg_sp)), n_reg_sp);
+lam_psy_vec  = proj_1x4_to_nreg(get_def(P, 'lambda_psy_vec',     0.38 * ones(1, n_reg_sp)), n_reg_sp);
+club_vec     = proj_1x4_to_nreg(get_def(P, 'psi_club_buffer_vec',ones(1, n_reg_sp)),  n_reg_sp);
 
-def_zf_mat    = [0.70, 0.75, 0.83, 0.90; 1.15, 1.28, 1.50, 1.75];
-zh_ref_vec    = get_def(P, 'zh_ref_base_row', [1.15, 1.28, 1.50, 1.75]);
+def_zf_mat    = [proj_1x4_to_nreg([0.70, 0.75, 0.83, 0.90], n_reg_sp); ...
+                 proj_1x4_to_nreg([1.15, 1.28, 1.50, 1.75], n_reg_sp)];
+zh_ref_vec    = proj_1x4_to_nreg(get_def(P, 'zh_ref_base_row', [1.15, 1.28, 1.50, 1.75]), n_reg_sp);
 tau_k_ref     = get_def(P, 'tau_k_base_anchor', 0.250);
 tau_k_delta   = get_def(P, 'tau_k', tau_k_ref)  - tau_k_ref;
 lam_col_delta = get_def(P, 'lambda_col', 1.800) - 1.800;
@@ -1135,5 +1178,21 @@ if isfield(P, fld) && numel(P.(fld)) >= 2
     sp = max(0.0, double(P.(fld)(2) - P.(fld)(1)));
 else
     sp = def_sp;
+end
+end
+
+function out_row = proj_1x4_to_nreg(in_vec, n_reg_target)
+row_in = double(in_vec(:)');
+if numel(row_in) == n_reg_target
+    out_row = row_in;
+elseif numel(row_in) == 4 && n_reg_target == 5
+    out_row = row_in([1, 1, 2, 3, 4]);
+elseif numel(row_in) == 1
+    out_row = repmat(row_in, 1, n_reg_target);
+else
+    out_row = row_in(1:min(numel(row_in), n_reg_target));
+    if numel(out_row) < n_reg_target
+        out_row = [out_row, repmat(out_row(end), 1, n_reg_target - numel(out_row))];
+    end
 end
 end

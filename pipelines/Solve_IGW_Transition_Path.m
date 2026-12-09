@@ -66,7 +66,11 @@ S_native_path            = TransOut.S_native_path;
 r_bond_path              = TransOut.r_bond_path;
 
 %% 2. PLOT TRANSITION FIGURES (FIGURES 1, 2, AND 3)
-cols = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.93 0.69 0.13; 0.49 0.18 0.56];
+if N_reg == 5
+    cols = [0.00 0.45 0.74; 0.13 0.62 0.47; 0.85 0.33 0.10; 0.93 0.69 0.13; 0.49 0.18 0.56];
+else
+    cols = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.93 0.69 0.13; 0.49 0.18 0.56];
+end
 
 % --- FIGURE 1: DARUICH COHORT WELFARE TRAJECTORY ---
 fig1 = figure('Name', 'Fig1_Daruich_Cohort_Welfare_4Region', 'Color', 'w', 'Position', [80, 80, 920, 540]);
@@ -88,12 +92,12 @@ if has_SS2
     xline(T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], ...
         'Label', sprintf('Year %d (SS2: 2050 Debt-Sinking & Tax-Relief Dividend)', T_phase2_yr), ...
         'LineWidth', 1.6, 'FontWeight', 'bold', 'HandleVisibility', 'off');
-    title(sprintf('Multiphase 4-Region Cohort Welfare Transition Path: SS0 \\rightarrow SS1 \\rightarrow SS2 (dt = %d yr)', dt));
+    title(sprintf('Multiphase %d-Region Cohort Welfare Transition Path: SS0 \\rightarrow SS1 \\rightarrow SS2 (dt = %d yr)', N_reg, dt));
     h_ann = plot(NaN, NaN, '-ok', 'LineWidth', 1.8, 'MarkerSize', 5);
     h_mit = plot(NaN, NaN, '--k', 'LineWidth', 1.3);
     legend([h_lines; h_ann; h_mit], [Regions(:)', {'Pre-Announced SS2 (\lambda_{cred}=1)', 'Unannounced MIT Shock (\lambda_{cred}=0)'}], 'Location', 'northwest');
 else
-    title(sprintf('4-Region Cohort Welfare Transition Path (dt = %d yr)', dt));
+    title(sprintf('%d-Region Cohort Welfare Transition Path (dt = %d yr)', N_reg, dt));
     legend(h_lines, Regions, 'Location', 'northwest');
 end
 grid on;
@@ -122,7 +126,7 @@ if has_SS2
     xline(T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], 'Label', 'SS2 Retention Lift', 'LineWidth', 1.3, 'HandleVisibility', 'off');
 end
 grid on; xlabel('Years Post-Reform'); ylabel('Share of National Households (%)');
-title('Endogenous 4-Region Population Shares'); legend(Regions, 'Location', 'best');
+title(sprintf('Endogenous %d-Region Population Shares', N_reg)); legend(Regions, 'Location', 'best');
 
 % --- FIGURE 3: BRAIN-DRAIN CLOSURE & SOCIAL COHESION ---
 fig3 = figure('Name', 'Fig3_BrainDrain_Cohesion_4Region', 'Color', 'w', 'Position', [160, 160, 980, 480]);

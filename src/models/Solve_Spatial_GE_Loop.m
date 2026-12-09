@@ -100,6 +100,34 @@ end
 % Sector-4B 50/50 public infrastructure & Keen exergy productivity lift:
 % (SS1 reflects early grid/firming efficiency; SS2 adds the 50% Omega_reinv public capital harvest)
 infra_exergy_lift = (0.008 * (m_idx == 1) + 0.020 * (m_idx >= 2)) * eta_deliv;
+
+% Optional 2-Node HVDC & Regionalized (phi_DC_N, phi_DC_S) Exergy Overlay Coupling:
+% Zero-diff invariant when CoupleExergyOverlay is false (default baseline parity), while propagating
+% regional nodal exergy gains & datacenter PPA additionality vs. unbacked grid crowding when enabled
+% or when spec supplies phi_DC_N / phi_DC_S overrides:
+couple_exergy_ge = (isfield(Opts, 'CoupleExergyOverlay') && logical(Opts.CoupleExergyOverlay)) ...
+    || isfield(spec, 'phi_DC_N') || isfield(spec, 'phi_DC_S');
+Exergy_GE_Snap = struct();
+if couple_exergy_ge
+    P_ex_0 = Params_SS0;
+    P_ex_m = Params_SS0;
+    if isfield(spec, 'phi_DC_N') && ~isempty(spec.phi_DC_N), P_ex_m.phi_DC_N = double(spec.phi_DC_N); end
+    if isfield(spec, 'phi_DC_S') && ~isempty(spec.phi_DC_S), P_ex_m.phi_DC_S = double(spec.phi_DC_S); end
+    reg_code_m = ternary_ge_code(m_idx);
+    ex_o0      = struct();
+    ex_om      = struct();
+    if isfield(spec, 'phi_DC_N') && ~isempty(spec.phi_DC_N), ex_om.phi_DC_N = double(spec.phi_DC_N); end
+    if isfield(spec, 'phi_DC_S') && ~isempty(spec.phi_DC_S), ex_om.phi_DC_S = double(spec.phi_DC_S); end
+    Ex0_ge = Compute_5Sector_Exergy_Equilibrium(P_ex_0, 'SS0',      ex_o0);
+    ExM_ge = Compute_5Sector_Exergy_Equilibrium(P_ex_m, reg_code_m, ex_om);
+    t_ex   = min(size(ExM_ge.Exergy_Gain_Reg_TxN, 1), max(1, round(25.0 / max(1.0, double(dt))) + 1));
+    d_ex_r = ExM_ge.Exergy_Gain_Reg_TxN(t_ex, :) - Ex0_ge.Exergy_Gain_Reg_TxN(t_ex, :);
+    d_mk_r = ExM_ge.M_Olig_Reg_TxN(t_ex, :)      - Ex0_ge.M_Olig_Reg_TxN(t_ex, :);
+    % Map incremental regional exergy gain minus nodal scarcity markup drag onto firm productivity lift:
+    infra_exergy_lift = max(-0.035, infra_exergy_lift + 0.18 * d_ex_r - 0.12 * d_mk_r);
+    Exergy_GE_Snap = struct('t_probe_idx', t_ex, 'd_Exergy_Gain_Reg', d_ex_r, ...
+        'd_M_Olig_Reg', d_mk_r, 'mu_HVDC_probe', ExM_ge.mu_HVDC_t(t_ex));
+end
 % Active lever share in SS1 (~76%: full ECE/Tuakana/YouthGrant/tau_a + partial debt/collat) vs SS2 (100%):
 col_frac          = min(1.0, max(0.0, (lam_col_m - lam_col_0) / max(0.10, 2.50 - lam_col_0)));
 prog_scale        = min(1.0, 0.52 + 0.48 * col_frac);
@@ -201,6 +229,15 @@ GE.tau_k_firm        = tau_k_m;
 GE.lambda_col_firm   = lam_col_m;
 GE.Gamma_SS0         = Gamma_SS0;
 GE.Gamma_Reform      = Gamma_Reform;
+GE.Exergy_Overlay    = Exergy_GE_Snap;
+end
+
+function c = ternary_ge_code(m_idx)
+if m_idx >= 2
+    c = 'SS2';
+else
+    c = 'SS1';
+end
 end
 
 %% ---- VECTORIZED GUVENEN FIRM BELLMAN & STATIONARY EIGENVECTOR ----
@@ -294,18 +331,24 @@ end
 
 function zf_pair = extract_firm_z_pair(P, reg, k)
 def_mat = [0.70, 0.75, 0.83, 0.90; 1.15, 1.28, 1.50, 1.75];
+if isfield(P, 'Regions') && numel(P.Regions) == 5
+    def_mat = def_mat(:, [1, 1, 2, 3, 4]);
+end
 ft      = ['Firm_', reg];
 fn_reg  = ['z_f_',  reg];
 if isfield(P, 'z_f_grid') && isstruct(P.z_f_grid) && isfield(P.z_f_grid, ft) && numel(P.z_f_grid.(ft)) >= 2
     zf_pair = P.z_f_grid.(ft)(1:2);
 elseif isfield(P, fn_reg) && numel(P.(fn_reg)) >= 2
     zf_pair = P.(fn_reg)(1:2);
+elseif isfield(P, 'z_firm_low_vec') && isfield(P, 'z_firm_high_vec') ...
+        && numel(P.z_firm_low_vec) >= k && numel(P.z_firm_high_vec) >= k
+    zf_pair = [P.z_firm_low_vec(k), P.z_firm_high_vec(k)];
 elseif isfield(P, 'DataSpec') && isstruct(P.DataSpec) && isfield(P.DataSpec, 'Regions_Table') ...
         && ismember('z_firm_low', P.DataSpec.Regions_Table.Properties.VariableNames)
     T_r     = P.DataSpec.Regions_Table;
     zf_pair = [T_r.z_firm_low(k), T_r.z_firm_high(k)];
 else
-    zf_pair = def_mat(:, min(k, 4))';
+    zf_pair = def_mat(:, min(k, size(def_mat, 2)))';
 end
 zf_pair = double(zf_pair(:)');
 end

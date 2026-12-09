@@ -611,7 +611,11 @@ pz_wrap = struct(hh_type, pi_z);
 P_single = Params;
 P_single.PTypeWeights = 1.0;
 if size(Params.u_target_4x5, 1) > 1
-    reg_idx = find(strcmp(fieldnames(Params.Q_reg), hh_type), 1);
+    if isfield(Params, 'Regions') && any(strcmp(Params.Regions, reg))
+        reg_idx = find(strcmp(Params.Regions, reg), 1);
+    else
+        reg_idx = find(strcmp(fieldnames(Params.Q_reg), hh_type), 1);
+    end
     P_single.u_target_4x5 = [0.0, Params.u_target_4x5(reg_idx, end)];
 end
 
