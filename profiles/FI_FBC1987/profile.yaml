@@ -132,3 +132,16 @@ Innovation_Ledger_Baseline:
   GERD_Base_PctGDP: 2.98
   Public_Telemetry_Share: 0.42
   Idea_Flow_Base_4x1: [0.84, 0.96, 1.28, 1.42]
+
+Files:
+  Regions_CSV: "regions.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
+  Migration_5Reg_CSV: "migration_utility_5x6.csv"
+  Trans_Sorting_5Reg_CSV: "transition_sorting_5x5.csv"
+
+Energy_Grid_Overlay:
+  # Modern Fingrid North-South 400 kV / Aurora Line Corridor & Post-2025 Hyperscale / District-Heat Datacenter Wedge
+  DC_Load_Sched_N: [0.010, 0.048, 0.075]
+  DC_Load_Sched_S: [0.018, 0.068, 0.105]
+  phi_DC_N: 0.000
+  phi_DC_S: 0.000

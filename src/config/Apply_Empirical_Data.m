@@ -25,18 +25,23 @@ for k = 1:numel(legacy_non_ptype)
     end
 end
 
+if isfield(Params, 'Spatial_Mode') && ~isempty(Params.Spatial_Mode)
+    sp_mode_req = Params.Spatial_Mode;
+else
+    sp_mode_req = '4reg';
+end
 if nargin >= 2 && ~isempty(DataSpec)
     if ischar(DataSpec) || isstring(DataSpec)
-        DataSpec = Load_Empirical_Profile(DataSpec);
+        DataSpec = Load_Empirical_Profile(DataSpec, sp_mode_req);
     end
 elseif isfield(Params, 'Profile_Name') && ~isempty(Params.Profile_Name)
-    DataSpec = Load_Empirical_Profile(Params.Profile_Name);
+    DataSpec = Load_Empirical_Profile(Params.Profile_Name, sp_mode_req);
 elseif isfield(Params, 'Profile_ID') && ~isempty(Params.Profile_ID)
-    DataSpec = Load_Empirical_Profile(Params.Profile_ID);
+    DataSpec = Load_Empirical_Profile(Params.Profile_ID, sp_mode_req);
 elseif isfield(Params, 'Calibration_Anchor') && ~isempty(Params.Calibration_Anchor)
-    DataSpec = Load_Empirical_Profile(Params.Calibration_Anchor);
+    DataSpec = Load_Empirical_Profile(Params.Calibration_Anchor, sp_mode_req);
 else
-    DataSpec = Load_Empirical_Profile('NZ_Dunedin1972');
+    DataSpec = Load_Empirical_Profile('NZ_Dunedin1972', sp_mode_req);
 end
 
 Params.Profile_ID         = DataSpec.Profile_ID;
@@ -93,14 +98,25 @@ for k = 1:numel(inst_fields)
     end
 end
 
-%% 3. SPATIAL TOPOLOGY, MONETARY REPORTING ANCHORS & PTYPE BASELINE GRIDS
+%% 3. SPATIAL TOPOLOGY, 2-NODE HVDC/DATACENTER OVERLAY, MONETARY ANCHORS & PTYPE GRIDS
 N_reg_ds                    = DataSpec.N_reg;
 Reg_Names_ds                = DataSpec.Regions;
 RT_ds                       = DataSpec.Reg_Table;
+Topo_ds                     = Resolve_Region_Topology(DataSpec);
+Params.Spatial_Mode         = DataSpec.Spatial_Mode;
 Params.N_reg                = N_reg_ds;
 Params.Regions              = Reg_Names_ds;
-Params.Reg_Names_4          = Reg_Names_ds;
-Params.Reg_Names_5          = DataSpec.Reg_Names_Plus_Nat;
+Params.Reg_Names_4          = DataSpec.Spatial_4Reg.Regions;
+Params.Reg_Names_5          = [DataSpec.Spatial_4Reg.Regions, {'National'}];
+Params.Regions_5Reg         = DataSpec.Spatial_5Reg.Regions;
+Params.Reg_Names_5Reg_Nat   = [DataSpec.Spatial_5Reg.Regions, {'National'}];
+Params.Pop_Shares           = DataSpec.Pop_Shares;
+Params.Firm_Shares          = DataSpec.Firm_Shares;
+Params.Pop_Weights_5Reg     = DataSpec.Spatial_5Reg.Pop_Shares;
+Params.Firm_Weights_5Reg    = DataSpec.Spatial_5Reg.Firm_Shares;
+Params.u_target_5x6         = DataSpec.Spatial_5Reg.u_target_mig;
+Params.Node_North_Share     = Topo_ds.Node_North_Share;
+Params.Node_South_Share     = Topo_ds.Node_South_Share;
 Params.External_Dest_Label  = DataSpec.External_Dest_Label;
 Params.Primate_Region_ID    = DataSpec.Primate_Region_ID;
 Params.Primate_Region_Idx   = DataSpec.Primate_Region_Idx;
@@ -108,11 +124,32 @@ Params.Primate_HH_Type      = ['HH_', DataSpec.Primate_Region_ID];
 Params.Representative_Urban_ID  = DataSpec.Representative_Urban_ID;
 Params.Representative_Urban_Idx = DataSpec.Representative_Urban_Idx;
 
-if ~isfield(Params, 'Pop_Weights_4'),  Params.Pop_Weights_4  = DataSpec.Pop_Shares;  end
-if ~isfield(Params, 'Firm_Weights_4'), Params.Firm_Weights_4 = DataSpec.Firm_Shares; end
+% Flat 2-node HVDC & datacenter overlay parameters (zero non-PType structs on Params; respects caller overrides!)
+eg = DataSpec.Energy_Grid_Overlay;
+Params.Grid_Node_Labels               = eg.Grid_Node_Labels(:)';
+Params.Primary_Hydro_Export_Direction = char(eg.Primary_Hydro_Export_Direction);
+if ~isfield(Params, 'Rural_North_Pop_Split'),    Params.Rural_North_Pop_Split    = eg.Rural_North_Pop_Split;       end
+if ~isfield(Params, 'Rural_North_Firm_Split'),   Params.Rural_North_Firm_Split   = eg.Rural_North_Firm_Split;      end
+if ~isfield(Params, 'Large_North_Energy_Share'), Params.Large_North_Energy_Share = eg.Large_North_Energy_Share;    end
+if ~isfield(Params, 'HVDC_Cap_S2N_Share'),       Params.HVDC_Cap_S2N_Share       = eg.HVDC_Cap_S2N_Share;          end
+if ~isfield(Params, 'HVDC_Cap_N2S_Share'),       Params.HVDC_Cap_N2S_Share       = eg.HVDC_Cap_N2S_Share;          end
+if ~isfield(Params, 'HVDC_Loss_Quad'),           Params.HVDC_Loss_Quad           = eg.HVDC_Loss_Quad;              end
+if ~isfield(Params, 'DC_Load_Sched_N'),          Params.DC_Load_Sched_N          = eg.DC_Load_Sched_N(:)';         end
+if ~isfield(Params, 'DC_Load_Sched_S'),          Params.DC_Load_Sched_S          = eg.DC_Load_Sched_S(:)';         end
+if ~isfield(Params, 'phi_DC_N'),                 Params.phi_DC_N                 = eg.phi_DC_N;                    end
+if ~isfield(Params, 'phi_DC_S'),                 Params.phi_DC_S                 = eg.phi_DC_S;                    end
+
+if ~isfield(Params, 'Pop_Weights_4') || numel(Params.Pop_Weights_4) ~= N_reg_ds
+    Params.Pop_Weights_4 = DataSpec.Pop_Shares;
+end
+if ~isfield(Params, 'Firm_Weights_4') || numel(Params.Firm_Weights_4) ~= N_reg_ds
+    Params.Firm_Weights_4 = DataSpec.Firm_Shares;
+end
+Params.Pop_Weights_4Reg_Canon  = DataSpec.Spatial_4Reg.Pop_Shares;
+Params.Firm_Weights_4Reg_Canon = DataSpec.Spatial_4Reg.Firm_Shares;
 Params.Pop_Weights_5 = [Params.Pop_Weights_4, 1.000];
 ech_idx_col          = DataSpec.Echelon_Idx(:);
-Params.Pop_Weights_3 = accumarray(ech_idx_col, Params.Pop_Weights_4(:), [DataSpec.N_Echelons, 1])';
+Params.Pop_Weights_3 = accumarray(ech_idx_col, DataSpec.Pop_Shares(:), [DataSpec.N_Echelons, 1])';
 
 Params.Currency_ISO           = DataSpec.Monetary.Currency_ISO;
 Params.Currency_Symbol        = DataSpec.Monetary.Currency_Symbol;

@@ -1,4 +1,4 @@
-function DataSpec = Load_Empirical_Profile(Profile_Name)
+function DataSpec = Load_Empirical_Profile(Profile_Name, Spatial_Mode)
 %% LAYER 1 CONTRACT: PURE, IDEMPOTENT EMPIRICAL DATA & COUNTRY PROFILE LOADER
 % File: src/data/Load_Empirical_Profile.m
 % Usage:
@@ -14,6 +14,17 @@ function DataSpec = Load_Empirical_Profile(Profile_Name)
 persistent cache_map;
 if isempty(cache_map)
     cache_map = struct();
+end
+if nargin < 2 || isempty(Spatial_Mode)
+    if nargin >= 1 && isstruct(Profile_Name) && isfield(Profile_Name, 'Spatial_Mode') && ~isempty(Profile_Name.Spatial_Mode)
+        Spatial_Mode = Profile_Name.Spatial_Mode;
+    else
+        Spatial_Mode = '4reg';
+    end
+end
+Spatial_Mode = lower(strtrim(char(Spatial_Mode)));
+if ~ismember(Spatial_Mode, {'4reg', '5reg'})
+    error('IGWelfare:InvalidSpatialMode', 'Spatial_Mode must be ''4reg'' or ''5reg'' (got "%s").', Spatial_Mode);
 end
 if nargin < 1 || isempty(Profile_Name)
     Profile_Name = 'NZ_Dunedin1972';
@@ -31,7 +42,8 @@ end
 if isstring(Profile_Name)
     Profile_Name = char(Profile_Name);
 end
-cache_key = regexprep(strtrim(Profile_Name), '[^a-zA-Z0-9_]', '_');
+base_key  = regexprep(strtrim(Profile_Name), '[^a-zA-Z0-9_]', '_');
+cache_key = [base_key, '_', Spatial_Mode];
 if ~isempty(cache_key) && isvarname(cache_key) && isfield(cache_map, cache_key)
     DataSpec = cache_map.(cache_key);
     return;
@@ -64,13 +76,26 @@ else
     cfg_yaml    = raw_yaml;
 end
 
-% Load tabular CSVs (child folder takes precedence over parent folder)
-files_cfg = cfg_yaml.Files;
-Reg_CSV   = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_CSV,      prof_dir, parent_dir));
-Demo_CSV  = Read_IGW_CSV(resolve_profile_file(files_cfg.Demography_CSV,   prof_dir, parent_dir));
-Mig_CSV   = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_CSV,    prof_dir, parent_dir));
-Mom_CSV   = Read_IGW_CSV(resolve_profile_file(files_cfg.Moments_CSV,      prof_dir, parent_dir));
-Trans_CSV = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_CSV, prof_dir, parent_dir));
+% Load tabular CSVs (child folder takes precedence over parent folder; both 4-region & 5-region assets loaded)
+files_cfg     = cfg_yaml.Files;
+Reg4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_CSV,            prof_dir, parent_dir));
+Mig4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_CSV,          prof_dir, parent_dir));
+Trans4_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_CSV,      prof_dir, parent_dir));
+Reg5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_5Reg_CSV,       prof_dir, parent_dir));
+Mig5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_5Reg_CSV,     prof_dir, parent_dir));
+Trans5_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_5Reg_CSV, prof_dir, parent_dir));
+Demo_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Demography_CSV,         prof_dir, parent_dir));
+Mom_CSV       = Read_IGW_CSV(resolve_profile_file(files_cfg.Moments_CSV,            prof_dir, parent_dir));
+
+if strcmp(Spatial_Mode, '5reg')
+    Reg_CSV   = Reg5_CSV;
+    Mig_CSV   = Mig5_CSV;
+    Trans_CSV = Trans5_CSV;
+else
+    Reg_CSV   = Reg4_CSV;
+    Mig_CSV   = Mig4_CSV;
+    Trans_CSV = Trans4_CSV;
+end
 
 % Assemble standardized DataSpec contract
 DataSpec                     = struct();
@@ -104,18 +129,21 @@ if isempty(rep_urb_ix), rep_urb_ix = max(1, N_reg - 1); end
 DataSpec.Representative_Urban_ID  = Regions{rep_urb_ix};
 DataSpec.Representative_Urban_Idx = rep_urb_ix;
 
-% Monetary, Institutional, Fiscal_Baseline, Regime, and Actuarial sections (strictly validated; zero silent defaults)
+% Monetary, Institutional, Fiscal_Baseline, Regime, Actuarial, and Energy_Grid_Overlay sections (strictly validated; zero silent defaults)
 if ~isfield(cfg_yaml, 'Monetary') || ~isfield(cfg_yaml, 'Institutions') || ...
-   ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ~isfield(cfg_yaml, 'Actuarial')
+   ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ...
+   ~isfield(cfg_yaml, 'Actuarial') || ~isfield(cfg_yaml, 'Energy_Grid_Overlay')
     error('IGWelfare:IncompleteProfileSchema', ...
-        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, and Actuarial sections in profile.yaml.', ...
+        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, and Energy_Grid_Overlay sections in profile.yaml.', ...
         DataSpec.Profile_ID);
 end
-DataSpec.Monetary         = cfg_yaml.Monetary;
-DataSpec.Institutions     = cfg_yaml.Institutions;
-DataSpec.Fiscal_Baseline  = cfg_yaml.Fiscal_Baseline;
-DataSpec.Regime_Schedules = cfg_yaml.Regime_Schedules;
-DataSpec.Actuarial        = cfg_yaml.Actuarial;
+DataSpec.Spatial_Mode        = Spatial_Mode;
+DataSpec.Monetary            = cfg_yaml.Monetary;
+DataSpec.Institutions        = cfg_yaml.Institutions;
+DataSpec.Fiscal_Baseline     = cfg_yaml.Fiscal_Baseline;
+DataSpec.Regime_Schedules    = cfg_yaml.Regime_Schedules;
+DataSpec.Actuarial           = cfg_yaml.Actuarial;
+DataSpec.Energy_Grid_Overlay = cfg_yaml.Energy_Grid_Overlay;
 DataSpec.Infrastructure_Baseline = get_field_def(cfg_yaml, 'Infrastructure_Baseline', struct());
 DataSpec.Headline_Targets        = get_field_def(cfg_yaml, 'Headline_Targets', struct());
 DataSpec.Sankey_Priors           = get_field_def(cfg_yaml, 'Sankey_Priors', struct());
@@ -173,14 +201,57 @@ DataSpec.TargetMoments = struct( ...
     'Weight',      Mom_CSV.Weight(:), ...
     'Description', {Mom_CSV.Description(:)});
 
-% Compute deterministic MD5 digest over data payload (excluding local filesystem paths so digest is machine-portable!)
-hash_payload = rmfield(DataSpec, {'Profile_Dir', 'Parent_Profile_Dir', 'Infrastructure_Baseline', 'Headline_Targets', 'Sankey_Priors', 'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline'});
+% Pre-assemble companion 5-region disaggregated bundle (Rural_North, Rural_South, Small, Large, Primate)
+Regions5 = Reg5_CSV.Region_ID(:)';
+N_reg5   = numel(Regions5);
+u_mig5   = zeros(N_reg5, N_reg5 + 1);
+Pi5_SS1  = zeros(N_reg5, N_reg5);
+Pi5_SS2  = zeros(N_reg5, N_reg5);
+for c5 = 1:N_reg5
+    u_mig5(:, c5)  = Mig5_CSV.(['To_', Regions5{c5}])(:);
+    Pi5_SS1(:, c5) = Trans5_CSV.(['Pi_SS1_', Regions5{c5}])(:);
+    Pi5_SS2(:, c5) = Trans5_CSV.(['Pi_SS2_', Regions5{c5}])(:);
+end
+u_mig5(:, N_reg5 + 1) = Mig5_CSV.To_External(:);
+DataSpec.Spatial_5Reg = struct( ...
+    'Regions',      {Regions5}, ...
+    'N_reg',        N_reg5, ...
+    'Echelon_Idx',  Reg5_CSV.Echelon_Idx(:)', ...
+    'Pop_Shares',   Reg5_CSV.Pop_Share(:)'  / sum(Reg5_CSV.Pop_Share(:)), ...
+    'Firm_Shares',  Reg5_CSV.Firm_Share(:)' / sum(Reg5_CSV.Firm_Share(:)), ...
+    'Reg_Table',    rmfield(Reg5_CSV, {'Headers', 'N_Rows'}), ...
+    'u_target_mig', u_mig5, ...
+    'Transition',   struct( ...
+        'Pi_dom_SS1',        Pi5_SS1, ...
+        'Pi_dom_SS2',        Pi5_SS2, ...
+        'Intl_Inflow_Share', Trans5_CSV.Intl_Inflow_Share(:)', ...
+        'Q_init_trans',      Trans5_CSV.Q_init_trans(:)', ...
+        'Emig_0',            Trans5_CSV.Emig_0(:)', ...
+        'Emig_SS1',          Trans5_CSV.Emig_SS1(:)', ...
+        'Emig_SS2',          Trans5_CSV.Emig_SS2(:)'));
+
+% Also attach 4-region reference bundle for fast O(1) bridge verification when Spatial_Mode == '5reg'
+Regions4 = Reg4_CSV.Region_ID(:)';
+DataSpec.Spatial_4Reg = struct( ...
+    'Regions',     {Regions4}, ...
+    'N_reg',       numel(Regions4), ...
+    'Echelon_Idx', Reg4_CSV.Echelon_Idx(:)', ...
+    'Pop_Shares',  Reg4_CSV.Pop_Share(:)'  / sum(Reg4_CSV.Pop_Share(:)), ...
+    'Firm_Shares', Reg4_CSV.Firm_Share(:)' / sum(Reg4_CSV.Firm_Share(:)), ...
+    'Reg_Table',   rmfield(Reg4_CSV, {'Headers', 'N_Rows'}));
+
+% Compute deterministic MD5 digest over data payload (excluding local filesystem paths & auxiliary overlay structs in 4reg mode)
+exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
+    'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', 'Sankey_Priors', ...
+    'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline'};
+hash_payload = rmfield(DataSpec, exclude_hash_fields);
 DataSpec.Digest = compute_struct_md5(hash_payload);
 if ~isempty(cache_key) && isvarname(cache_key)
     cache_map.(cache_key) = DataSpec;
 end
-if isvarname(DataSpec.Profile_ID)
-    cache_map.(DataSpec.Profile_ID) = DataSpec;
+canon_cache_key = [DataSpec.Profile_ID, '_', Spatial_Mode];
+if isvarname(canon_cache_key)
+    cache_map.(canon_cache_key) = DataSpec;
 end
 
 end
@@ -277,12 +348,29 @@ req_fsc = {'Debt0_PctGDP', 'Debt60_Delta_PctGDP', 'Debt_Curvature', ...
 req_reg = {'G_ece1_sched', 'G_ece2_sched', 'YouthGrant_sched'};
 req_act = {'H_Window_Yrs', 'Attribution_Haircut', 'Real_Cost_Growth', ...
            'Discount_Central', 'Discount_Sensitivity', 'Sav_Multiplier', 'GDP_Wave_Multiplier'};
+req_ego = {'Grid_Node_Labels', 'Primary_Hydro_Export_Direction', ...
+           'Rural_North_Pop_Split', 'Rural_North_Firm_Split', 'Large_North_Energy_Share', ...
+           'HVDC_Cap_S2N_Share', 'HVDC_Cap_N2S_Share', 'HVDC_Loss_Quad', ...
+           'DC_Load_Sched_N', 'DC_Load_Sched_S', 'phi_DC_N', 'phi_DC_S'};
 
-assert_section_complete(DS.Monetary,         'Monetary',         req_mon, DS.Profile_ID);
-assert_section_complete(DS.Institutions,     'Institutions',     req_ins, DS.Profile_ID);
-assert_section_complete(DS.Fiscal_Baseline,  'Fiscal_Baseline',  req_fsc, DS.Profile_ID);
-assert_section_complete(DS.Regime_Schedules, 'Regime_Schedules', req_reg, DS.Profile_ID);
-assert_section_complete(DS.Actuarial,        'Actuarial',        req_act, DS.Profile_ID);
+assert_section_complete(DS.Monetary,            'Monetary',            req_mon, DS.Profile_ID);
+assert_section_complete(DS.Institutions,        'Institutions',        req_ins, DS.Profile_ID);
+assert_section_complete(DS.Fiscal_Baseline,     'Fiscal_Baseline',     req_fsc, DS.Profile_ID);
+assert_section_complete(DS.Regime_Schedules,    'Regime_Schedules',    req_reg, DS.Profile_ID);
+assert_section_complete(DS.Actuarial,           'Actuarial',           req_act, DS.Profile_ID);
+assert_section_complete(DS.Energy_Grid_Overlay, 'Energy_Grid_Overlay', req_ego, DS.Profile_ID);
+
+eg = DS.Energy_Grid_Overlay;
+if ~(eg.Rural_North_Pop_Split > 0.0 && eg.Rural_North_Pop_Split < 1.0) || ...
+   ~(eg.Rural_North_Firm_Split > 0.0 && eg.Rural_North_Firm_Split < 1.0) || ...
+   ~(eg.Large_North_Energy_Share >= 0.0 && eg.Large_North_Energy_Share <= 1.0)
+    error('IGWelfare:InvalidEnergyOverlay', ...
+        'Profile "%s" Energy_Grid_Overlay split shares must lie strictly in (0,1) [Large in [0,1]].', DS.Profile_ID);
+end
+if numel(eg.DC_Load_Sched_N) ~= 3 || numel(eg.DC_Load_Sched_S) ~= 3
+    error('IGWelfare:InvalidEnergyOverlay', ...
+        'Profile "%s" DC_Load_Sched_N and DC_Load_Sched_S must be 3-element [SS0_2026, Mid_2056, End_2086] schedules.', DS.Profile_ID);
+end
 end
 
 function assert_section_complete(S, sec_name, req_fields, prof_id)

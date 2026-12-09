@@ -1,0 +1,7 @@
+# Canonical 5x5 Macro Transition Law-of-Motion Anchors (NZ_Dunedin1972: exact Rural Markov lumpability)
+Origin_ID,Pi_SS1_Rural_North,Pi_SS1_Rural_South,Pi_SS1_Small,Pi_SS1_Large,Pi_SS1_Auckland,Pi_SS2_Rural_North,Pi_SS2_Rural_South,Pi_SS2_Small,Pi_SS2_Large,Pi_SS2_Auckland,Intl_Inflow_Share,Q_init_trans,Emig_0,Emig_SS1,Emig_SS2
+Rural_North,0.8077,0.0123,0.08,0.06,0.04,0.83725,0.01275,0.07,0.05,0.03,0.05,0.982,0.068,0.032,0.021
+Rural_South,0.0205,0.7995,0.08,0.06,0.04,0.02125,0.82875,0.07,0.05,0.03,0.03,1.03,0.068,0.032,0.021
+Small,0.03125,0.01875,0.80,0.09,0.06,0.025,0.015,0.83,0.08,0.05,0.14,1.40,0.082,0.038,0.025
+Large,0.01875,0.01125,0.06,0.82,0.09,0.01875,0.01125,0.05,0.84,0.08,0.28,2.05,0.105,0.046,0.030
+Auckland,0.025,0.015,0.07,0.09,0.80,0.025,0.015,0.07,0.09,0.80,0.50,3.10,0.118,0.051,0.033

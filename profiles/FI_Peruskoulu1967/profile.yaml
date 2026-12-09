@@ -133,6 +133,9 @@ Files:
   Migration_CSV: "migration_utility.csv"
   Moments_CSV: "target_moments.csv"
   Trans_Sorting_CSV: "transition_sorting.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
+  Migration_5Reg_CSV: "migration_utility_5x6.csv"
+  Trans_Sorting_5Reg_CSV: "transition_sorting_5x5.csv"
 Time_Ledger_Baseline:
   Source_Survey_Label: "Statistics Finland Ajankaytto (Time Use Survey) & Jokaisenoikeudet Baseline"
   Sleep_Personal_Maint_HrWk: 67.0
@@ -171,3 +174,18 @@ Innovation_Ledger_Baseline:
   Nature_Walk_Insight_Elast: 0.24
   Biomimetic_Library_Elast: 0.18
   Telemetry_Obs_Noise_Base: 0.06
+
+Energy_Grid_Overlay:
+  # 2-Node (Northern Hydro-Wind Kemijoki/Oulujoki vs Southern Load/Nuclear) Fingrid P1/P2 Trunk Overlay
+  Grid_Node_Labels: ["North_Finland", "South_Finland"]
+  Primary_Hydro_Export_Direction: "N2S"
+  Rural_North_Pop_Split: 0.380
+  Rural_North_Firm_Split: 0.350
+  Large_North_Energy_Share: 0.180
+  HVDC_Cap_S2N_Share: 0.380
+  HVDC_Cap_N2S_Share: 0.420
+  HVDC_Loss_Quad: 0.028
+  DC_Load_Sched_N: [0.000, 0.015, 0.045]
+  DC_Load_Sched_S: [0.000, 0.025, 0.065]
+  phi_DC_N: 0.000
+  phi_DC_S: 0.000
