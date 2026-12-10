@@ -65,9 +65,7 @@ else
     pos_D   = [0.545, 0.195, 0.425, 0.630];
 end
 
-fig = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [25, 25, fig_w, fig_h], ...
-    'PaperUnits', 'inches', 'PaperSize', [fig_w/100, fig_h/100], 'PaperPosition', [0, 0, fig_w/100, fig_h/100]);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 ax_hdr = axes('Parent', fig, 'Position', pos_hdr, 'Visible', 'off');
 hdr_main = sprintf('5-Sector Sovereign Security Split, Absorptive Dual-Use Retention & Non-Commutative Sequencing (%s)', Params.Profile_ID);
@@ -100,8 +98,8 @@ if strcmp(layout_m, '4up')
         'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.36, 0.18, 0.56], 'Interpreter', 'none');
 end
 
-IGW_UI_Style('export_png', fig, png_path, 220);
-if strcmpi(vis_m, 'off'), close(fig); end
+IGW_UI_Style('export_png', fig, png_path, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 
 Out = struct('Ledger', Led, 'FigurePNG', png_path);
 end

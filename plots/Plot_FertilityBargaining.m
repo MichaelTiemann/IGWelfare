@@ -30,8 +30,8 @@ if log_unanchored && isfield(FertOut, 'ce_anchor_fallback') && ~isempty(FertOut.
         FertOut.ce_anchor_64, FertOut.ce_anchor_fallback);
 end
 
-figFert = figure('Name', '4-Region Fertility Bargaining, Whanau Networks & NZ Super U-Curve', ...
-    'Color', 'w', 'Position', [60, 35, 1520, 940]);
+figFert = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', '4-Region Fertility Bargaining, Whanau Networks & NZ Super U-Curve');
 tiledlayout(2, 2, 'TileSpacing', 'loose', 'Padding', 'loose');
 
 scen_labels = {'1. Baseline (65)', '2. Hyperbolic', '3. ECE Relief', '4. SS1 Pkg (65)', ...
@@ -154,7 +154,7 @@ if do_export
         explicit_dir = Opts.OutputDir;
     end
     out_dir = Resolve_IGW_OutputDir(explicit_dir, Params.Profile_ID);
-    exportgraphics(figFert, fullfile(out_dir, 'FigFert_4Region_Bargaining_Solvency.png'), 'Resolution', 300, 'BackgroundColor', 'white');
+    IGW_UI_Style('export_png', figFert, fullfile(out_dir, 'FigFert_4Region_Bargaining_Solvency.png'), 300);
     writetable(FertOut.T_Fert1,  fullfile(out_dir, 'Table7_4Region_Fertility_Bargaining_TFR.csv'), 'WriteRowNames', true);
     writetable(FertOut.T_Fert2,  fullfile(out_dir, 'Table8_4Region_Fertility_Struggling_NZSuperTax.csv'), 'WriteRowNames', true);
     writetable(FertOut.T_UCurve, fullfile(out_dir, 'Table8B_SuperAge_UCurve_60to75.csv'));

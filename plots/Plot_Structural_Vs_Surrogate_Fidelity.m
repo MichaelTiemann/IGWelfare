@@ -29,8 +29,9 @@ A = Compute_Structural_Vs_Surrogate_Fidelity_Audit(Params, struct('Write_CSV', t
 
 font_sans = 'Helvetica';
 vis_m     = IGW_UI_Style('headless_vis');
-fig       = figure('Name', sprintf('Epistemic Boundary & Surrogate Fidelity Audit (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [35, 35, 1820, 1040], 'Visible', vis_m);
+fig       = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Epistemic Boundary & Surrogate Fidelity Audit (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 posA  = [0.060, 0.545, 0.405, 0.375];
 posB  = [0.545, 0.545, 0.395, 0.375];

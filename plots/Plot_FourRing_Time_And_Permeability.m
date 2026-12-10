@@ -120,9 +120,7 @@ end
 %% 3. Render 2-Panel Ring 2 Deep-Dive Figure
 vis_m   = IGW_UI_Style('headless_vis');
 font_nm = 'Helvetica';
-fig     = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [30, 35, 1840, 940], ...
-    'PaperUnits', 'inches', 'PaperSize', [18.4, 9.4], 'PaperPosition', [0, 0, 18.4, 9.4]);
+fig     = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 c_thin   = [0.88, 0.56, 0.12]; % Thin Scalar-Mean Amber
 c_thick  = [0.78, 0.18, 0.20]; % Thick 28-Stratum Crimson
@@ -304,8 +302,8 @@ auto_legend_box(ax2, 0.46, yl2(2) * 0.975, {c_comm, c_bound, c_jtau, c_stress}, 
     '3A. Restorative Joint-Production Yield J_tau (Unstressed Co-Benefits)', ...
     '3B. Compressive Permeability Loss (Conscripted Care Crowds Out J_tau)'}, font_nm, 6.9);
 
-IGW_UI_Style('export_png', fig, png_path, 220);
-if strcmpi(vis_m, 'off'), close(fig); end
+IGW_UI_Style('export_png', fig, png_path, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 
 Out = struct('Table', T_TimeLedger, 'Burnout_Thin_B1', Thin_B1, 'Burnout_Thick_B1', Thick_B1, ...
              'Decomp', Decomp, 'Mirror_C32Cut', Dec_C32Cut, 'FigurePNG', png_path, 'CSVPath', csv_path);

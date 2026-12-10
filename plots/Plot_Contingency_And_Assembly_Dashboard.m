@@ -18,8 +18,9 @@ CT = L7.Compact.Contract_Table;
 ST = L7.StressTestTable;
 
 vis_m = IGW_UI_Style('headless_vis');
-fig   = figure('Name', sprintf('Document 1F: Five-Assembly Clearinghouse & 5-Risk Contingency Stress-Test (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1780, 1040], 'Visible', vis_m);
+fig   = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Document 1F: Five-Assembly Clearinghouse & 5-Risk Contingency Stress-Test (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 % --- PANEL A: 15x4 Clearinghouse Contract Satisfaction Matrix ---
 ax1 = subplot('Position', [0.075, 0.545, 0.390, 0.375]);
@@ -114,7 +115,8 @@ lgd4 = legend(ax4, 'Location', 'northeast', 'FontSize', 7.8);
 IGW_UI_Style('legend_alpha', lgd4, 0.92);
 
 Out_PNG = fullfile(OutputDir, sprintf('Fig_Doc1F_Contingency_And_Clearinghouse_%s.png', AnchorTag));
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 fprintf('  -> Saved Document 1F Contingency & Clearinghouse Dashboard to: %s\n', Out_PNG);
 
 Out = struct('Ledger', L7, 'Fig_Path', Out_PNG);

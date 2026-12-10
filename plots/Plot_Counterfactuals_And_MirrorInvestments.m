@@ -97,8 +97,9 @@ wedge_colors_4 = layer_colors(Wed_Idx, :);
 % 3. RENDER FIGURE A: 2-PANEL CONSTRUCTIVE SYNERGY ATTRIBUTION (DEFAULT + ARTS CAP)
 % =========================================================================
 vis_m  = IGW_UI_Style('headless_vis');
-fig_cf = figure('Name', sprintf('Fig_Constructive_Synergy_Attribution_%s', Reg_File_Suffix), ...
-    'Color', 'w', 'Position', [35, 45, 1680, 840], 'Visible', vis_m);
+fig_cf = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_Constructive_Synergy_Attribution_%s', Reg_File_Suffix), ...
+    'Visible', vis_m);
 tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 SS2_15x5  = [SS2_11x5; Arts_SS2_5];
@@ -291,7 +292,8 @@ xlim(axB, [0.4, 6.55]); ylim(axB, [y_bot_lim, y_top_lim]);
 grid(axB, 'on'); box(axB, 'on');
 
 f_cf_out = fullfile(OutputDir, sprintf('Fig_Counterfactual_8Scenarios_SS1_SS2_%s.png', Reg_File_Suffix));
-exportgraphics(fig_cf, f_cf_out, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_cf, f_cf_out, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig_cf), close(fig_cf); end
 fprintf('  -> Saved 2-Panel Constructive Synergy Attribution Figure (%s) to: %s\n', r_sel, f_cf_out);
 
 % =========================================================================
@@ -303,8 +305,9 @@ Pos_16_Kh   = [L.Pos_12_Kahui, L.Pos_Arts_Mir];
 Neg_5_Mir   = L.Neg_5_Mir;
 Neg_6_Kh    = [L.Neg_5_Kahui, L.Neg_JoinerPassport_CE];
 
-fig_mir = figure('Name', sprintf('Fig_11Layer_Welfare_And_MirrorInvestments_%s', Reg_File_Suffix), ...
-    'Color', 'w', 'Position', [40, 35, 1640, 880], 'Visible', vis_m);
+fig_mir = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_11Layer_Welfare_And_MirrorInvestments_%s', Reg_File_Suffix), ...
+    'Visible', vis_m);
 axM = axes(fig_mir); hold(axM, 'on');
 
 m_split = Yr_Mir <  t_join;
@@ -473,10 +476,12 @@ if enable_arts
 else
     leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6];
 end
-legend(axM, leg_handles, 'Location', 'northwest', 'FontSize', 5.6, 'NumColumns', 2);
+lgd_mir = legend(axM, leg_handles, 'Location', 'northwest', 'FontSize', 6.4, 'NumColumns', 2);
+IGW_UI_Style('legend_alpha', lgd_mir, 0.76);
 
 f_mir_out = fullfile(OutputDir, sprintf('Fig_11Layer_Welfare_And_MirrorInvestments_%s.png', Reg_File_Suffix));
-exportgraphics(fig_mir, f_mir_out, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_mir, f_mir_out, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig_mir), close(fig_mir); end
 fprintf('  -> Saved Split-Column + Hatched Arts Cap Mirror-Image Figure (%s) to: %s\n', r_sel, f_mir_out);
 
 Out = struct();

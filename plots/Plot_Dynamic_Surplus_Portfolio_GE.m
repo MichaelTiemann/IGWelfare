@@ -28,8 +28,9 @@ Port_FI      = Solve_Dynamic_Surplus_Portfolio_GE(P_FI, struct('Write_CSV', fals
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', sprintf('Dynamic Surplus Portfolio GE Arbitrage (%s)', Params.Profile_ID), ...
-    'Color', 'w', 'Position', [40, 50, 1860, 660], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Dynamic Surplus Portfolio GE Arbitrage (%s)', Params.Profile_ID), ...
+    'Visible', vis_m);
 
 c_navy  = [0.10, 0.28, 0.58];
 c_teal  = [0.02, 0.54, 0.40];

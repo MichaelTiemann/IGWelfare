@@ -140,24 +140,20 @@ vis_m   = IGW_UI_Style('headless_vis');
 font_nm = 'Helvetica';
 
 if strcmp(layout_m, '4up')
-    fig_w = 1920; fig_h = 1480;
-    pos_hdr = [0.03, 0.942, 0.94, 0.048];
-    pos_A   = [0.055, 0.565, 0.425, 0.330];
-    pos_B   = [0.545, 0.565, 0.425, 0.330];
-    pos_C   = [0.075, 0.105, 0.385, 0.355];
-    pos_D   = [0.545, 0.105, 0.425, 0.355];
+    pos_hdr = [0.03, 0.944, 0.94, 0.046];
+    pos_A   = [0.055, 0.592, 0.422, 0.300];
+    pos_B   = [0.545, 0.592, 0.422, 0.300];
+    pos_C   = [0.082, 0.098, 0.380, 0.334];
+    pos_D   = [0.545, 0.098, 0.422, 0.334];
 else
-    fig_w = 1860; fig_h = 940;
-    pos_hdr = [0.03, 0.918, 0.94, 0.068];
-    pos_A   = [0.055, 0.185, 0.425, 0.635];
-    pos_B   = [0.545, 0.185, 0.425, 0.635];
-    pos_C   = [0.075, 0.185, 0.385, 0.635];
-    pos_D   = [0.545, 0.185, 0.425, 0.635];
+    pos_hdr = [0.03, 0.895, 0.94, 0.072];
+    pos_A   = [0.055, 0.175, 0.422, 0.645];
+    pos_B   = [0.545, 0.175, 0.422, 0.645];
+    pos_C   = [0.082, 0.175, 0.380, 0.645];
+    pos_D   = [0.545, 0.175, 0.422, 0.645];
 end
 
-fig = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [25, 25, fig_w, fig_h], ...
-    'PaperUnits', 'inches', 'PaperSize', [fig_w/100, fig_h/100], 'PaperPosition', [0, 0, fig_w/100, fig_h/100]);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 % Header Banner with Counter-Clockwise Reading Guide
 ax_hdr = axes('Parent', fig, 'Position', pos_hdr, 'Visible', 'off');
@@ -187,19 +183,19 @@ end
 if strcmp(layout_m, '4up')
     ax_cue = axes('Parent', fig, 'Position', [0.0, 0.0, 1.0, 1.0], 'Visible', 'off');
     xlim(ax_cue, [0, 1]); ylim(ax_cue, [0, 1]);
-    text(ax_cue, 0.265, 0.483, 'v  1. Dive into Pairwise Matrix Mechanics (NW -> SW)  v', ...
+    text(ax_cue, 0.270, 0.472, 'v  1. Dive into Pairwise Matrix Mechanics (NW -> SW)  v', ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'FontName', font_nm, ...
-        'FontSize', 8.1, 'FontWeight', 'bold', 'Color', [0.14, 0.36, 0.56], 'Interpreter', 'none');
-    text(ax_cue, 0.500, 0.280, '2. Chain ->', ...
+        'FontSize', 7.9, 'FontWeight', 'bold', 'Color', [0.14, 0.36, 0.56], 'Interpreter', 'none');
+    text(ax_cue, 0.503, 0.265, '2. Chain ->', ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Rotation', 90, 'FontName', font_nm, ...
-        'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.08, 0.44, 0.32], 'Interpreter', 'none');
-    text(ax_cue, 0.755, 0.483, '^  3. Feed Assembled Engine into Fiscal Ledger (SE -> NE)  ^', ...
+        'FontSize', 7.9, 'FontWeight', 'bold', 'Color', [0.08, 0.44, 0.32], 'Interpreter', 'none');
+    text(ax_cue, 0.755, 0.472, '^  3. Feed Assembled Engine into Fiscal Ledger (SE -> NE)  ^', ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'FontName', font_nm, ...
         'FontSize', 8.1, 'FontWeight', 'bold', 'Color', [0.36, 0.18, 0.56], 'Interpreter', 'none');
 end
 
-IGW_UI_Style('export_png', fig, png_path, 220);
-if strcmpi(vis_m, 'off'), close(fig); end
+IGW_UI_Style('export_png', fig, png_path, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 
 Out = struct();
 Out.Table          = T_Bridge;
@@ -485,7 +481,7 @@ for j = 1:n
 end
 
 title(axM, sprintf('C. Two-Block Pullback Hessian & Complementarity Matrix (d^2 V / du_i du_j, Doc 2C s8.3)\nDiagonal = Standalone Spillover (%s B)  |  Off-Diagonal = Pairwise Topkis Wedge', curr_lbl), ...
-    'FontName', font_nm, 'FontSize', 9.3, 'FontWeight', 'bold', 'Interpreter', 'none');
+    'FontName', font_nm, 'FontSize', 8.9, 'FontWeight', 'bold', 'Interpreter', 'none');
 end
 
 %% ========================================================================

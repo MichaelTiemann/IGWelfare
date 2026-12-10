@@ -56,9 +56,7 @@ fclose(fid);
 
 %% 2. Render 4-Panel Sans-Serif Publication Figure
 vis_m = IGW_UI_Style('headless_vis');
-fig = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [50, 50, 1580, 1040], ...
-    'PaperUnits', 'inches', 'PaperSize', [15.8, 10.4], 'PaperPosition', [0, 0, 15.8, 10.4]);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 c_thick_dk = [0.05, 0.43, 0.35]; % Deep Pounamu / Teal
 c_thick_30 = [0.14, 0.63, 0.50]; % Emerald (30% CBAx Haircut)
@@ -375,7 +373,7 @@ end
 grid(ax4, 'on');
 
 fig_path = fullfile(OutputDir, sprintf('Fig_Doc2T_ThickVsThin_Assembly_Auction_%s.png', AnchorTag));
-print(fig, fig_path, '-dpng', '-r220');
+IGW_UI_Style('export_png', fig, fig_path, 300);
 close(fig);
 
 Out = struct();

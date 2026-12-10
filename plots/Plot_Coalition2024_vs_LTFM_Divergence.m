@@ -23,8 +23,8 @@ Col_Cash   = [0.85, 0.52, 0.12];
 Col_CPI    = [0.18, 0.12, 0.42];
 
 vis_m = IGW_UI_Style('headless_vis');
-fig   = figure('Name', '4-Regime Policy Composition vs. LTFM & Sequenced Reform', ...
-    'Color', 'w', 'Position', [25, 25, 1780, 1050], 'Visible', vis_m);
+fig   = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', '4-Regime Policy Composition vs. LTFM & Sequenced Reform', 'Visible', vis_m);
 
 % --- PANEL A: Cash OBEGAL vs. ACC Actuarial Valuation (2% SRTP) ---
 ax1 = subplot('Position', [0.055, 0.545, 0.410, 0.375]);
@@ -157,7 +157,8 @@ lgd4 = legend(ax4, [p_ce3, p_tax3, p_ce0, p_tax0, p_ce2, p_tax2, p_ce1, p_tax1],
 IGW_UI_Style('legend_alpha', lgd4, 0.92);
 
 Out_PNG = fullfile(OutputDir, 'Fig_Coalition2024_vs_LTFM_4Panel_Divergence.png');
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 Out_CSV = fullfile(OutputDir, 'Table_Coalition2024_vs_LTFM_Divergence.csv');
 writetable(D.Table_Divergence, Out_CSV);
 fprintf('  -> Saved 4-Panel Policy Divergence Figure & CSV to: %s\n', OutputDir);

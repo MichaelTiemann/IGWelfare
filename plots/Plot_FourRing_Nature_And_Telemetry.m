@@ -171,9 +171,7 @@ end
 %% 4. Render 2-Panel Ring 3 Deep-Dive Figure
 vis_m   = IGW_UI_Style('headless_vis');
 font_nm = 'Helvetica';
-fig     = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [28, 32, 1860, 960], ...
-    'PaperUnits', 'inches', 'PaperSize', [18.6, 9.6], 'PaperPosition', [0, 0, 18.6, 9.6]);
+fig     = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 c_true  = [0.08, 0.56, 0.41];
 c_rep   = [0.85, 0.51, 0.09];
@@ -347,8 +345,8 @@ auto_legend_box(ax2, 0.46, yl2(2) * 0.975, lgd2_cols, { ...
     'Bright Upper Cap = Ecological Percolation (H_NN) + Citizen Tiakitanga (H_TN)'}, ...
     lgd2_ec, false(1, 5), font_nm, 6.7);
 
-IGW_UI_Style('export_png', fig, png_path, 220);
-if strcmpi(vis_m, 'off'), close(fig); end
+IGW_UI_Style('export_png', fig, png_path, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 
 Out = struct('Table_Telemetry', T_C1, 'Table_4D', T_C2, 'C1', C1_Row, ...
              'Mirror_C31', Mir_C31, 'Mirror_C32', Mir_C32, ...

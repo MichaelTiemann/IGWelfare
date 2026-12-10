@@ -169,9 +169,7 @@ end
 %% 4. Render 2-Panel Ring 4 Deep-Dive Figure (Matching Ring 2 & Ring 3 1840x940 Template)
 vis_m   = IGW_UI_Style('headless_vis');
 font_nm = 'Helvetica';
-fig     = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [30, 35, 1840, 940], ...
-    'PaperUnits', 'inches', 'PaperSize', [18.4, 9.4], 'PaperPosition', [0, 0, 18.4, 9.4]);
+fig     = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 ax_hdr = axes('Parent', fig, 'Position', [0.03, 0.918, 0.94, 0.068], 'Visible', 'off');
 text(ax_hdr, 0.50, 0.68, ...
@@ -189,8 +187,8 @@ pos_B = [0.545, 0.195, 0.425, 0.635];
 render_view_D1_nameplate(fig, pos_A, D1_Specs, Met_D1, Met_C31m, curr_lbl, font_nm);
 render_view_D2_gerd_targets(fig, pos_B, D2_Specs, Met_NZ, Met_FI, font_nm);
 
-IGW_UI_Style('export_png', fig, png_path, 220);
-if strcmpi(vis_m, 'off'), close(fig); end
+IGW_UI_Style('export_png', fig, png_path, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 
 Out = struct();
 Out.Table             = T_Innov;

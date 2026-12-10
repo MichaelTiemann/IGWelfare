@@ -134,8 +134,10 @@ fprintf('  -> Exported 10-Tier Survey-Anchored Earn+Own Welfare & Wealth Retenti
 % =========================================================================
 % 4. RENDER 2-PANEL FIGURE: Give VS. Gain (PANEL A) & Wealth Retention (PANEL B)
 % =========================================================================
-fig_wb = figure('Name', sprintf('Fig_WealthBrackets_GiveAndRetain_%s', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 40, 1820, 780]);
+vis_wb = IGW_UI_Style('headless_vis');
+fig_wb = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_WealthBrackets_GiveAndRetain_%s', AnchorTag), ...
+    'Visible', vis_wb);
 
 x_idx = 1:N_tiers;
 
@@ -321,9 +323,10 @@ f_2p   = fullfile(OutputDir, sprintf('Fig_WealthBrackets_2Panel_GiveAndGain_%s.p
 f_panA = fullfile(OutputDir, sprintf('Fig_WealthBrackets_PanelA_GiveVsGain_%s.png',         AnchorTag));
 f_panB = fullfile(OutputDir, sprintf('Fig_WealthBrackets_PanelB_WealthResilience_%s.png',    AnchorTag));
 
-exportgraphics(fig_wb, f_2p,   'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax1,    f_panA, 'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax2,    f_panB, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png',    fig_wb,       f_2p,   300);
+IGW_UI_Style('export_ax_png', [ax1, lgd1], f_panA, 300, 'A4_landscape');
+IGW_UI_Style('export_ax_png', [ax2, lgd2], f_panB, 300, 'A4_landscape');
+if strcmpi(vis_wb, 'off') && ishandle(fig_wb), close(fig_wb); end
 fprintf('  -> Saved 10-Tier Survey-Anchored Wealth Bracket Give & Gain sibling plots:\n     1) %s\n     2) %s\n     3) %s\n', f_2p, f_panA, f_panB);
 
 Out.T17_Table = T17;

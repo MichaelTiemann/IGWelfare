@@ -29,8 +29,9 @@ T33 = ValOut.Deep_Param_Parity_Table;
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', 'Out-of-Sample Finland Over-Identification Validation (Frozen NZ Deep Parameters)', ...
-    'Color', 'w', 'Position', [35, 45, 1860, 680], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', 'Out-of-Sample Finland Over-Identification Validation (Frozen NZ Deep Parameters)', ...
+    'Visible', vis_m);
 
 posA = [0.055, 0.145, 0.275, 0.745];
 posB = [0.385, 0.145, 0.275, 0.745];

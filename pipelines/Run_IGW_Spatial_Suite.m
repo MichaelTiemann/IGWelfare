@@ -219,6 +219,34 @@ if Use_ExpAsset_Pipeline && Run_LeeSeshadri_Exp
         fprintf('    [CACHE HIT] Loading Step 2 Counterfactual Results from %s...\n', Cache_Step2);
         load(Cache_Step2);
         [T_IGE, T_VarExpl, T_Out] = IGW_Restore_Tables(T_IGE, T_VarExpl, T_Out);
+        if Export_Tables_Figures
+            N_pol_c = size(IGE_LR, 1);
+            figE8 = IGW_UI_Style('figure_iso', 'A3_landscape', 'Name', 'Lee & Seshadri 4-Region Counterfactuals');
+            tiledlayout(2, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
+            CleanLabels_c  = {'BM Baseline'; 'P0 Early (0-5)'; 'P1/P2 Late (6-17)'; 'BN Front-Load'; 'P0 + Grant E'};
+            ActiveLabels_c = CleanLabels_c(1:N_pol_c);
+            [x_all_c, x_sub_c] = IGW_UI_Style('bar_x', ActiveLabels_c);
+            ax1_c = nexttile; b_ige_c = bar(x_all_c, IGE_LR, 'grouped');
+            ylim([0, max(0.62, max(IGE_LR(:)) * 1.25)]); ylabel('Long-Run IGE');
+            title({'A. Intergenerational Elasticity of Earnings', '(IGE\_LR)'}, 'FontSize', 10.5);
+            IGW_UI_Style('bar_xticks', ax1_c, ActiveLabels_c); grid on;
+            lgd_c = legend(b_ige_c, Regions, 'Orientation', 'horizontal', 'Location', 'northoutside');
+            IGW_UI_Style('dock_north', lgd_c);
+            ax2_c = nexttile; bar(x_all_c, VarExpl_LFE, 'grouped');
+            ylim([0, max(88, max(VarExpl_LFE(:)) * 1.20)]); ylabel('Variance Explained (%)');
+            title({'B. Lifetime Earnings Variance Explained', 'by Parents at Age 30-35'}, 'FontSize', 10.5);
+            IGW_UI_Style('bar_xticks', ax2_c, ActiveLabels_c); grid on;
+            ax3_c = nexttile; bar(x_sub_c, Ebar_LR(2:end, :), 'grouped');
+            ylim([min(0, min(Ebar_LR(:)) * 1.2), max(9.0, max(Ebar_LR(:)) * 1.22)]); ylabel('\Delta Lifetime Earnings (%)');
+            title({'C. Long-Run Average Lifetime Earnings Gain', '(Ebar\_LR %)'}, 'FontSize', 10.5);
+            IGW_UI_Style('bar_xticks', ax3_c, ActiveLabels_c(2:end)); grid on;
+            ax4_c = nexttile; bar(x_sub_c, CE_LR(2:end, :), 'grouped');
+            ylim([min(0, min(CE_LR(:)) * 1.2), max(8.0, max(CE_LR(:)) * 1.22)]); ylabel('Consumption Equivalent CE\_LR (%)');
+            title({'D. Long-Run Newborn Welfare Gain', '(CE\_LR %)'}, 'FontSize', 10.5);
+            IGW_UI_Style('bar_xticks', ax4_c, ActiveLabels_c(2:end)); grid on;
+            IGW_UI_Style('export_png', figE8, fullfile(OutputDir, 'FigE8_LeeSeshadri_4Region_Counterfactuals.png'), 300);
+            if strcmpi(IGW_UI_Style('headless_vis'), 'off') && ishandle(figE8), close(figE8); end
+        end
     else
         run(which('Run_LeeSeshadri_Counterfactuals.m'));
         old_warn = warning('query', 'all');

@@ -18,8 +18,9 @@ CST = S7C.ContractSecurityTable;
 ART = S7C.AssemblyRoadmapTable;
 
 vis_m = IGW_UI_Style('headless_vis');
-fig   = figure('Name', sprintf('SOE Exogenous Shock Frontiers & 5-Assembly Contract Security (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1780, 1040], 'Visible', vis_m);
+fig   = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('SOE Exogenous Shock Frontiers & 5-Assembly Contract Security (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 % --- PANEL A: 15-Contract Breaking-Point Frontier (Dumbbell Range Plot) ---
 ax1 = subplot('Position', [0.085, 0.545, 0.385, 0.375]);
@@ -123,7 +124,8 @@ lgd4 = legend(ax4, 'Location', 'northwest', 'NumColumns', 2, 'FontSize', 7.3);
 IGW_UI_Style('legend_alpha', lgd4, 0.92);
 
 Out_PNG = fullfile(OutputDir, sprintf('Fig_Doc1F_SOE_Shock_Contract_Frontiers_%s.png', AnchorTag));
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
+if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
 fprintf('  -> Saved SOE Shock-Frontier & Assembly Telemetry Dashboard to: %s\n', Out_PNG);
 
 Out = struct('Sensitivity', S7C, 'Fig_Path', Out_PNG);

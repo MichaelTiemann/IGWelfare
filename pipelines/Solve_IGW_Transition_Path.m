@@ -73,7 +73,8 @@ else
 end
 
 % --- FIGURE 1: DARUICH COHORT WELFARE TRAJECTORY ---
-fig1 = figure('Name', 'Fig1_Daruich_Cohort_Welfare_4Region', 'Color', 'w', 'Position', [80, 80, 920, 540]);
+vis_tp = IGW_UI_Style('headless_vis');
+fig1 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig1_Daruich_Cohort_Welfare_4Region', 'Visible', vis_tp);
 hold on;
 h_lines = gobjects(N_reg, 1);
 for r_idx = 1:N_reg
@@ -105,7 +106,7 @@ xlabel('Cohort Birth/Entry Year Relative to Reform');
 ylabel('Lifetime Consumption Equivalent Welfare (CE %)');
 
 % --- FIGURE 2: KIYOTAKI HOUSING & REGIONAL POPULATION SHARES ---
-fig2 = figure('Name', 'Fig2_Kiyotaki_Housing_Estates_4Region', 'Color', 'w', 'Position', [120, 120, 980, 480]);
+fig2 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig2_Kiyotaki_Housing_Estates_4Region', 'Visible', vis_tp);
 subplot(1, 2, 1); hold on;
 for r_idx = 1:N_reg
     c_rgb = cols(mod(r_idx - 1, size(cols, 1)) + 1, :);
@@ -129,7 +130,7 @@ grid on; xlabel('Years Post-Reform'); ylabel('Share of National Households (%)')
 title(sprintf('Endogenous %d-Region Population Shares', N_reg)); legend(Regions, 'Location', 'best');
 
 % --- FIGURE 3: BRAIN-DRAIN CLOSURE & SOCIAL COHESION ---
-fig3 = figure('Name', 'Fig3_BrainDrain_Cohesion_4Region', 'Color', 'w', 'Position', [160, 160, 980, 480]);
+fig3 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig3_BrainDrain_Cohesion_4Region', 'Visible', vis_tp);
 subplot(1, 2, 1); hold on;
 for r_idx = 1:N_reg
     c_rgb = cols(mod(r_idx - 1, size(cols, 1)) + 1, :);
@@ -156,10 +157,11 @@ if do_export_tp
     if exist('OutputDir', 'var') && ~isempty(OutputDir), explicit_out = OutputDir; end
     OutputDir = Resolve_IGW_OutputDir(explicit_out, Params.Profile_ID);
     for fh = [fig1, fig2, fig3]
-        if isgraphics(fh)
+        if ishandle(fh)
             out_png = fullfile(OutputDir, [get(fh, 'Name'), '.png']);
-            exportgraphics(fh, out_png, 'Resolution', 300, 'BackgroundColor', 'white');
+            IGW_UI_Style('export_png', fh, out_png, 300);
             fprintf('  -> Auto-saved: %s\n', out_png);
+            if strcmpi(vis_tp, 'off'), close(fh); end
         end
     end
 end

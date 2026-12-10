@@ -26,8 +26,9 @@ Eq_Ref = L_3T.Trajectories.Phase2_Reform;
 Eq_Def = L_3T.Trajectories.Phase2_Defence_3Pct;
 
 vis_m = IGW_UI_Style('headless_vis');
-fig   = figure('Name', sprintf('Unified 5-Sector SOE, Exergy, Waring & Asset Stewardship (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1840, 1080], 'Visible', vis_m);
+fig   = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Unified 5-Sector SOE, Exergy, Waring & Asset Stewardship (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 pos1 = [0.062, 0.565, 0.405, 0.365];
 pos2 = [0.545, 0.565, 0.390, 0.365];
@@ -158,7 +159,7 @@ title(ax4, 'D. Public Assets on the Block: Privatization Mirage vs. Governance R
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.3, 'FontWeight', 'bold');
 
 Out_PNG = fullfile(OutputDir, sprintf('Fig_Phase2_5Sector_Exergy_Waring_Dashboard_%s.png', AnchorTag));
-exportgraphics(fig, Out_PNG, 'Resolution', 260, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
 fprintf('  -> Saved Phase II 5-Sector, Exergy, Waring & Asset Dashboard to: %s\n', Out_PNG);
 
 if strcmpi(vis_m, 'off') && ishghandle(fig), close(fig); end

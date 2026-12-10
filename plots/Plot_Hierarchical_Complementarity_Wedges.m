@@ -70,11 +70,13 @@ fprintf('  -> Exported Table 21 (12-Layer Hierarchical Complementarity Decomposi
 % =========================================================================
 % 2. FIGURE 1: BLOCK-DIAGONAL HESSIAN HEATMAP (PANEL A) & 12-STEP WATERFALL (PANEL B)
 % =========================================================================
-fig_wf = figure('Name', sprintf('Fig_Hierarchical_Complementarity_StepWaterfall_%s', AnchorTag), ...
-                'Color', 'w', 'Position', [40, 40, 1660, 760]);
+vis_hw = IGW_UI_Style('headless_vis');
+fig_wf = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_Hierarchical_Complementarity_StepWaterfall_%s', AnchorTag), ...
+    'Visible', vis_hw);
 
 % --- PANEL A: 7x7 PAIRWISE DYNAMIC COMPLEMENTARITY HESSIAN MATRIX ---
-axA = subplot(1, 2, 1); hold(axA, 'on');
+axA = subplot('Position', [0.060, 0.165, 0.410, 0.690]); hold(axA, 'on');
 
 Factor7_Names = { ...
     'I.1 ECE+Tuakana', ...
@@ -130,12 +132,13 @@ text(axA, 5.5, 4.28, 'COHORT II: Capital Block (+1.10%)', ...
 set(axA, 'YDir', 'reverse', 'XTick', 1:7, 'XTickLabel', Factor7_Names, 'XTickLabelRotation', 28, ...
          'YTick', 1:7, 'YTickLabel', Factor7_Names, 'FontSize', 8.3);
 xlim(axA, [0.4, 7.6]); ylim(axA, [0.1, 7.6]);
+axis(axA, 'square');
 title(axA, 'A. Block-Diagonal Dynamic Complementarity Matrix (\partial^2 CE / \partial x_i \partial x_j)', ...
       'FontSize', 10.6, 'FontWeight', 'bold');
 box(axA, 'on');
 
 % --- PANEL B: 12-STEP HIERARCHICAL BUILD WATERFALL (BASE + COMPLEMENTARITY WEDGES) ---
-axB = subplot(1, 2, 2); hold(axB, 'on');
+axB = subplot('Position', [0.530, 0.165, 0.430, 0.690]); hold(axB, 'on');
 
 Cum_SS2 = [0; cumsum(SS2_Layer_CE)];
 x_12    = 1:12;
@@ -210,10 +213,12 @@ ylabel(axB, 'Cumulative Long-Run National Welfare Gain (CE %)', 'FontSize', 10.5
 set(axB, 'XTick', x_12, 'XTickLabel', Layer_ShortLabels, 'XTickLabelRotation', 32, 'FontSize', 7.8);
 xlim(axB, [0.3, 12.7]); ylim(axB, [0, 22.8]);
 grid(axB, 'on'); box(axB, 'on');
-legend(axB, [h_c1, h_w1, h_c2, h_w2, h_amp], 'Location', 'southeast', 'FontSize', 7.3);
+lgd_wf = legend(axB, [h_c1, h_w1, h_c2, h_w2, h_amp], 'Location', 'southeast', 'FontSize', 7.3);
+IGW_UI_Style('legend_alpha', lgd_wf, 0.85);
 
 f_wf_out = fullfile(OutputDir, sprintf('Fig_Hierarchical_Complementarity_StepWaterfall_%s.png', AnchorTag));
-exportgraphics(fig_wf, f_wf_out, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_wf, f_wf_out, 300);
+if strcmpi(vis_hw, 'off') && ishandle(fig_wf), close(fig_wf); end
 fprintf('  -> Saved Hierarchical Complementarity Heatmap & Step-Waterfall to: %s\n', f_wf_out);
 
 % =========================================================================
@@ -263,8 +268,9 @@ for i = 1:n_yr
 end
 Net_Fiscal_Outlay_Mirror_CE = min(0, sum(Neg_4Investments_CE, 2) + Remediation_Savings_CE);
 
-fig_hm = figure('Name', sprintf('Fig_Hierarchical_Wedges_And_MirrorInvestments_%s', AnchorTag), ...
-                'Color', 'w', 'Position', [50, 50, 1540, 800]);
+fig_hm = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_Hierarchical_Wedges_And_MirrorInvestments_%s', AnchorTag), ...
+    'Visible', vis_hw);
 axM = axes(fig_hm); hold(axM, 'on');
 
 b_pos12 = bar(axM, Yr_Grid, Pos_12Layers_CE, 'stacked', 'BarWidth', 0.82, ...
@@ -318,10 +324,12 @@ xlabel(axM, 'Years Relative to Reform Launch (SS1 Years 0-24 -> SS2 Harvest Year
        'FontSize', 10.5, 'FontWeight', 'bold');
 xlim(axM, [-11, 61.5]);
 grid(axM, 'on'); box(axM, 'on');
-legend(axM, 'Location', 'northwest', 'FontSize', 6.6, 'NumColumns', 2);
+lgd_hm = legend(axM, 'Location', 'northwest', 'FontSize', 7.2, 'NumColumns', 2);
+IGW_UI_Style('legend_alpha', lgd_hm, 0.76);
 
 f_hm_out = fullfile(OutputDir, sprintf('Fig_Hierarchical_Wedges_And_MirrorInvestments_%s.png', AnchorTag));
-exportgraphics(fig_hm, f_hm_out, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_hm, f_hm_out, 300);
+if strcmpi(vis_hw, 'off') && ishandle(fig_hm), close(fig_hm); end
 fprintf('  -> Saved 12-Layer Hierarchical Stack + Mirror Investments Figure to: %s\n', f_hm_out);
 
 Out.Table21_HierarchicalWedges = T21;

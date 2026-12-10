@@ -199,7 +199,7 @@ c_ss0  = [0.70, 0.09, 0.17];
 %  FIGURE 1: INTEGRATED 2-PANEL ORBITAL MECHANICS & DEBT ALIGNMENT
 %% ====================================================================
 vis_m = IGW_UI_Style('headless_vis');
-fig1 = figure('Color', 'w', 'Position', [50, 50, 1500, 1280], 'Visible', vis_m);
+fig1 = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 tl1  = tiledlayout(2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 % --- TOP PANEL: WELFARE, ACTUARIAL & CASH OVERLAYS ---
@@ -253,11 +253,11 @@ add_callout(ax1, 50.0, w_s1_60, 45.8, 19.0, sprintf('Plan B @ Yr 50: %+.2f%% CE 
 add_callout(ax1, 60.0, w_s1_60, 55.8, 14.2, sprintf('Plan C @ Yr 60:\n%+.2f%% CE (%.1f%%)\nConservative 60-Yr Target', w_s1_60, 100*w_s1_60/SS2_Tot), c_s1, bg_s1);
 
 xlim(ax1, [-3, 63]); xticks(ax1, 0:10:60);
-ylim(ax1, [-6.6, 36.0]);
+ylim(ax1, [-6.4, 31.2]);
 ylabel(ax1, 'Annual Welfare & Fiscal Flow (% CE/yr)', 'FontSize', 11, 'FontWeight', 'bold');
 
 yyaxis(ax1, 'right');
-ylim(ax1, [-6.6 * NZD_Per_CE, 36.0 * NZD_Per_CE]);
+ylim(ax1, [-6.4 * NZD_Per_CE, 31.2 * NZD_Per_CE]);
 set(vfi_active_ax(ax1), 'YColor', [0.10, 0.28, 0.16]);
 ylabel(ax1, sprintf('%s Annual Equivalent Flow (Real 2025 BNZD/yr)', r_sel), 'FontSize', 11, 'FontWeight', 'bold', 'Color', [0.10, 0.28, 0.16]);
 yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
@@ -265,7 +265,8 @@ yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
 title(ax1, {sprintf('A. Orbital Mechanics of Te Kāhui Waka (%s): Three SS2 Launch Windows (Yr 15, Yr 20, Yr 25) vs. CBAx, Cash & LTFM Flows', r_sel), ...
     '[Endpoints Solved in 5D Spatial OLG-GE; Transition Interpolated via Cohort-Stock Surrogate]'}, ...
     'FontSize', 10.8, 'FontWeight', 'bold');
-legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
+lgd_lp1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
+IGW_UI_Style('legend_alpha', lgd_lp1, 0.82);
 
 % --- BOTTOM PANEL: CORE CROWN DEBT (% OF GDP) ORBITAL ALIGNMENT ---
 ax2 = nexttile(2); hold(ax2, 'on'); grid(ax2, 'on'); box(ax2, 'on');
@@ -306,14 +307,14 @@ title(ax2, 'B. Sovereign Debt-to-GDP Alignment: Why Te Kāhui Waka De-Risks Both
 legend(ax2, 'Location', 'northwest', 'FontSize', 8.2, 'Color', 'w');
 
 f_out1 = fullfile(OutputDir, sprintf('Fig_Doc1D_Integrated_Orbital_Launch_Comparison_%s.png', Reg_File_Suffix));
-exportgraphics(fig1, f_out1, 'Resolution', 300);
+IGW_UI_Style('export_png', fig1, f_out1, 300);
 close(fig1);
 fprintf('  -> Saved Fig1_IntegratedLaunchComparison (%s) to: %s\n', r_sel, f_out1);
 
 %% ====================================================================
 %  FIGURE 2: 3-PANEL INDIVIDUAL LAUNCH PLANS (PLANS A, B, AND C)
 %% ====================================================================
-fig2 = figure('Color', 'w', 'Position', [50, 30, 1500, 1550], 'Visible', vis_m);
+fig2 = IGW_UI_Style('figure_iso', 'A3_portrait', 'Visible', vis_m);
 tl2  = tiledlayout(3, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 w1_40 = interp1(y_all, w1, 40.0);
@@ -391,7 +392,7 @@ for idx_p = 1:3
 end
 
 f_out2 = fullfile(OutputDir, sprintf('Fig_Doc1D_3Panel_Individual_Launch_Plans_%s.png', Reg_File_Suffix));
-exportgraphics(fig2, f_out2, 'Resolution', 300);
+IGW_UI_Style('export_png', fig2, f_out2, 300);
 close(fig2);
 fprintf('  -> Saved Fig2_3PanelOrbitalLaunchPlans (%s) to: %s\n', r_sel, f_out2);
 

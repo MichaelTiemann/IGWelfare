@@ -27,8 +27,9 @@ S = Compute_Referee_Macro_StressTests(Params, struct('Write_CSV', true, 'OutputD
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', sprintf('Referee Macro, Taylor-Rule OCR & Quebec ECE Stress-Tests (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1840, 1060], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Referee Macro, Taylor-Rule OCR & Quebec ECE Stress-Tests (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 posA = [0.060, 0.560, 0.405, 0.365];
 posB = [0.545, 0.560, 0.395, 0.365];

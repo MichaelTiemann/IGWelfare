@@ -12,6 +12,7 @@ end
 skip_tests = isfield(Opts, 'SkipTests') && logical(Opts.SkipTests);
 skip_suite = isfield(Opts, 'SkipSpatialSuite') && logical(Opts.SkipSpatialSuite);
 force_recomp = isfield(Opts, 'ForceRecomputeSuite') && logical(Opts.ForceRecomputeSuite);
+regen_all_figs = isfield(Opts, 'RegenAllTrackedFigures') && logical(Opts.RegenAllTrackedFigures);
 if isfield(Opts, 'Profiles') && ~isempty(Opts.Profiles)
     Profiles = Opts.Profiles;
 else
@@ -83,6 +84,11 @@ for p_i = 1:numel(Profiles)
     Plot_Structural_Vs_Surrogate_Fidelity(P, POpts);       % Tables 34, 35
     Plot_Dynamic_Surplus_Portfolio_GE(P, POpts);           % Table 36
 
+    if regen_all_figs && strcmpi(prof, 'NZ_Dunedin1972')
+        fprintf('\n--- [Stage 2c] Regenerating All Tracked Monograph & Sankey ISO Figures (%s) ---\n', prof);
+        regen_all_monograph_and_sankey_figs(P, od, figs_before);
+    end
+
     close_newly_opened_figs(figs_before);
 end
 
@@ -98,6 +104,56 @@ end
 elapsed_s = toc(t_start);
 Summary = struct('Profiles', {Profiles}, 'SuiteSummaries', {SuiteSummaries}, 'Elapsed_Sec', elapsed_s);
 fprintf('\n[MATLAB-TEST-AND-REGEN-OK] Completed in %.1f s.\n', elapsed_s);
+end
+
+function regen_all_monograph_and_sankey_figs(P, od, figs_before)
+POpts = struct('OutputDir', od);
+Plot_Coalition2024_vs_LTFM_Divergence(P);
+Plot_Contingency_And_Assembly_Dashboard(P);
+Plot_SOE_Shock_Sensitivity_Dashboard(P);
+Plot_Doc1F_Sortition_Resilience(P, POpts);
+Plot_Doc2T_FourRing_Telescope(P, POpts);
+Plot_FourRing_Time_And_Permeability(P, POpts);
+Plot_FourRing_Nature_And_Telemetry(P, POpts);
+Plot_FourRing_Innovation_And_Nameplate(P, POpts);
+Plot_FourRing_System_And_Fiscal_Bridge(P, POpts);
+Plot_FourRing_System_And_Fiscal_Bridge(P, struct('OutputDir', od, 'Layout', '2up_bottom'));
+Plot_ThickVsThin_Assembly_Auction(P, POpts);
+Plot_Defense_DualUse_And_Sequencing(P, POpts);
+Plot_HelmPhysics_TrimTabs_And_CounterSteering(P, struct('OutputDir', od, 'Verbose', false));
+Plot_Phase2_5Sector_Dashboard(P);
+Plot_Hierarchical_Complementarity_Wedges(P);
+Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole(P);
+Plot_Doc1D_LaunchPlans(P);
+Plot_Doc1D_TeKahuiWakaSequencing(P);
+Plot_LTFM_Coalition_Shock_Mirage('all',            P, POpts);
+Plot_LTFM_Coalition_Shock_Mirage('coalition_2026', P, POpts);
+Plot_LTFM_Coalition_Shock_Mirage('+c21, +c22, +c29, +c31, +c32, +c51, +c71, +c72, +c73, +c74, +c75, +c76, +c77, +c78', P, POpts);
+Plot_LTFM_Coalition_Shock_Mirage('lenses',         P, POpts);
+close_newly_opened_figs(figs_before);
+
+% Regenerate tracked 2-, 3-, and 4-panel SSankey PNGs onto ISO A3_portrait / A1_portrait frames:
+if exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0
+    Sankey_Panel_Cache('clear');
+    run_sankey_iso_pass(P.Profile_ID, {'National'}, {'SS0', 'SS1'}, true, true);
+    run_sankey_iso_pass(P.Profile_ID, {'National'}, {'SS0', 'SS1', 'SS2'}, true, true);
+    dom_r = reshape(P.Regions(~strcmpi(P.Regions, 'Abroad')), 1, []);
+    all_r = [{'National'}, fliplr(dom_r), {'Urban'}];
+    run_sankey_iso_pass(P.Profile_ID, all_r, {'T0', 'SS0', 'SS1', 'SS2'}, false, true);
+    Regen_Sankey_CSVs_Isolated({P.Profile_ID}, false);
+    close_newly_opened_figs(figs_before);
+end
+end
+
+function run_sankey_iso_pass(Profile_Name, Target_Regions, Active_Phases, do_fates, do_fiscal) %#ok<INUSL>
+Params = Configure_Model_Params(struct('Profile_Name', Profile_Name, 'dt', 3)); %#ok<NASGU>
+Interactive_Hover_Mode = false; %#ok<NASGU>
+if do_fates
+    Plot_ChildFates_SSankey;
+end
+if do_fiscal
+    Plot_ChildFiscal_SSankey;
+end
 end
 
 function close_newly_opened_figs(figs_before)
