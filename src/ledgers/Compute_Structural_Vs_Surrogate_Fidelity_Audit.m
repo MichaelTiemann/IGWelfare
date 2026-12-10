@@ -534,8 +534,8 @@ for t = 1:(nT - 1)
     dRev_tax  = 1.05 * tax_cov_t(t) + 0.92 * h_prog(t) - 0.52 ./ (1.0 + exp(-(yr - 26.5) / 2.8));
     prim_def  = dG_inv - dRev_tax;
     G_pct_t(t)    = base_rev_0 + dG_inv;
-    Rev_pct_t(t)  = base_rev_0 + dRev_tax - r_minus_g_t(t) * B_stock_t(t) ...
-                  + ((Spline_Debt_t(t+1) - B_stock_t(t)) - prim_def) * 0.82;
+    Rev_pct_t(t)  = base_rev_0 + dRev_tax + r_minus_g_t(t) * B_stock_t(t) ...
+                  - ((Spline_Debt_t(t+1) - B_stock_t(t)) - prim_def) * 0.82;
     % Exact stock-flow update B_{t+1} = (1 + r_net_t) * B_t + G_t - Rev_t:
     B_stock_t(t+1) = (1.0 + r_minus_g_t(t)) * B_stock_t(t) + G_pct_t(t) - Rev_pct_t(t);
 end

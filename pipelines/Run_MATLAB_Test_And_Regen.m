@@ -86,6 +86,15 @@ for p_i = 1:numel(Profiles)
     close_newly_opened_figs(figs_before);
 end
 
+norm_py = fullfile(repo_root, 'scripts', 'normalize_artifacts.py');
+if isfile(norm_py)
+    fprintf('\n--- Normalizing CSV LF line endings & filtering zero-diff PNG metadata churn ---\n');
+    [st_n, out_n] = system(sprintf('python3 "%s"', norm_py));
+    if st_n == 0 && ~isempty(strtrim(out_n))
+        fprintf('%s\n', strtrim(out_n));
+    end
+end
+
 elapsed_s = toc(t_start);
 Summary = struct('Profiles', {Profiles}, 'SuiteSummaries', {SuiteSummaries}, 'Elapsed_Sec', elapsed_s);
 fprintf('\n[MATLAB-TEST-AND-REGEN-OK] Completed in %.1f s.\n', elapsed_s);

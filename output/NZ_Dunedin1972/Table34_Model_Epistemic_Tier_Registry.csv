@@ -4,12 +4,12 @@ src/models/HumanCapital_Lifecycle_aprimeFn.m,TIER_1_STRUCTURAL_BELLMAN_GE,"Two-s
 src/models/Solve_Spatial_GE_Loop.m,TIER_1_STRUCTURAL_BELLMAN_GE,"Stationary Guvenen firm distribution Gamma_k(a_f,z_f), MPL wage fixed point & Hirano-Toda Q_k",Whole_Compact,1e-09
 src/models/Compute_Policy_Composition_Batch.m,TIER_1_STRUCTURAL_BELLMAN_GE,"Phase-split 5D VFI + sparse Tan pushforward + 4x5 intergenerational transition fixed point",Whole_Compact,1e-05
 src/ledgers/Compute_Finland_OutOfSample_Validation.m,TIER_1_STRUCTURAL_BELLMAN_GE,"Frozen-parameter 5D Bellman out-of-sample over-identification on FI_Peruskoulu1967 -> FI_FBC1987",Whole_Compact,1e-05
-src/models/Compute_Spatial_Transition_Path.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"Row-stochastic Markov regional population law of motion s_{HH,t+1} + solved SS0/SS1/SS2 anchors",Whole_Compact,2.0917
+src/models/Compute_Spatial_Transition_Path.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"Row-stochastic Markov regional population law of motion s_{HH,t+1} + solved SS0/SS1/SS2 anchors",Whole_Compact,2.4362
 src/ledgers/Compute_Actuarial_Ledger.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"Treasury Circular 2024/15 2% SRTP / 8% Hurdle 25-yr continuation PV ledger (Whole-Compact default)",Whole_Compact,0
 src/ledgers/Compute_Referee_Macro_StressTests.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"SOE r*=const GE sweep, Taylor-rule OCR gauge, & Pure Stack-1 (eng_A=0) vs Whole-Compact CBAx split",Stack1_Separated_And_Whole_Compact,0
 src/ledgers/Compute_Cohort_Incidence_And_TaxBase_Ledger.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"61-pt asset balance-sheet revaluation pushforward, post-cap LVT ceiling & Dual-Track 0A/0B debt law",Whole_Compact,1e-12
 src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"3-tier Katz-Murphy CES regional skill-demand & Gumbel emigration fixed point + K_pub^eta_G frontier",Whole_Compact,1e-07
 src/ledgers/Solve_Dynamic_Surplus_Portfolio_GE.m,TIER_1B_STOCK_FLOW_ACCOUNTING,"Dynamic Ramsey/Barro-Aschauer debt-sinking vs deferred-infra renewal arbitrage R_infra(s_t*) = R_debt(1-s_t*)",Whole_Compact,1e-12
-src/ledgers/Eval_Policy_Surrogate_Surface.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"Commutative 32-commitment two-channel analytical surrogate & 2^m Shapley explorer anchored to 5D GE",Whole_Compact,0.7486
-src/ledgers/Compute_Synergy_And_Mirror_Ledger.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"11/15-layer supermodular attribution & 13-wave mirror trajectory splines anchored at solved T1",Whole_Compact,2.0917
-plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"2D Debt x Tax macro surface & 2-term stop-go sawtooth trajectories pinned to solved SS0/SS1/SS2",Whole_Compact,583121002944891
+src/ledgers/Eval_Policy_Surrogate_Surface.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"Commutative 32-commitment two-channel analytical surrogate & 2^m Shapley explorer anchored to 5D GE",Whole_Compact,0.7328
+src/ledgers/Compute_Synergy_And_Mirror_Ledger.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"11/15-layer supermodular attribution & 13-wave mirror trajectory splines anchored at solved T1",Whole_Compact,2.4362
+plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m,TIER_2_CALIBRATED_SURROGATE_EMULATOR,"2D Debt x Tax macro surface & 2-term stop-go sawtooth trajectories pinned to solved SS0/SS1/SS2",Whole_Compact,0.1989

@@ -120,6 +120,7 @@ switch lower(strtrim(char(action)))
             dpi_val = varargin{3};
         end
         if ~is_oct
+            drawnow();
             exportgraphics(fig, out_png, 'Resolution', dpi_val, 'BackgroundColor', 'white');
         else
             if ishandle(fig) && exist('graphics_toolkit', 'file') ~= 0 && strcmp(graphics_toolkit(), 'fltk')

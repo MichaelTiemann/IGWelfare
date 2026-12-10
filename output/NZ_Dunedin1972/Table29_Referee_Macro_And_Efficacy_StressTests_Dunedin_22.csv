@@ -1,6 +1,6 @@
 Scenario_ID,Stress_Block,Scenario_Label,Rate_Or_PeakOCR_bps,Psi_Efficacy,SS1_National_CE_Pct,SS2_National_CE_Pct,Req_LaborTax_SS2_Pct,Metric_A_BCR2_Or_CrowdOut,Metric_B_BCR8_Or_MeanOCR,Metric_C_Zh_Or_Strug_Or_PiNT
 Pure_SOE_ZeroSpread,Block1_SOE_Rate,"1a. Pessimistic Pure SOE Horizontal r* (0 / 0 bps)",0,1,10.5416407385378,17.3988696479081,18.7975,NaN,NaN,62.2139935173925
-Canonical_Baseline,Block1_SOE_Rate,"1b. Central OECD Debt/NFA Spread (-12 / -36 bps vs t0)",-36,1,11.2388782385391,20.187087157,18.2475,NaN,NaN,62.2139935173925
+Canonical_Baseline,Block1_SOE_Rate,"1b. Central OECD Debt/NFA Spread (-12 / -36 bps vs t0)",-36,1,11.2388782385392,20.187087157,18.2475,NaN,NaN,62.2139935173925
 Optimistic_NFA_Spread,Block1_SOE_Rate,"1c. Optimistic Net-Creditor Spread (-24 / -54 bps vs t0)",-54,1,11.9800285378641,21.611162790088,17.9725,NaN,NaN,62.2139935173925
 Unfunded_BigBang_Day1,Block2_Taylor_OCR,"2a. Unfunded Day-1 Big-Bang Surge",248.47705125602,1,NaN,NaN,NaN,39.3909349303236,234.624361321714,0.768344976638419
 Unsequenced_TaxCut_First,Block2_Taylor_OCR,"2b. Unsequenced Upfront Tax-Cut Impulse",108.75100506242,1,NaN,NaN,NaN,12.1265193952736,85.4326895849713,0.316551231180768
