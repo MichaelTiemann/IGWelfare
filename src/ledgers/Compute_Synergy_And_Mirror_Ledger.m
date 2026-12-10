@@ -26,13 +26,25 @@ else
 end
 enable_arts = (u_civic > 1e-6);
 
-Pop_Weights    = Params.Pop_Weights_4(:)';
+is_5reg_syn    = isfield(Params, 'N_reg') && Params.N_reg == 5;
+if numel(Params.Pop_Weights_4) == 5
+    Pop_Weights = Aggregate_Rural_Regions(Params.Pop_Weights_4(:)', Params, 'sum4', 2);
+else
+    Pop_Weights = Params.Pop_Weights_4(:)';
+end
 HT_Res         = Resolve_Profile_Headline_Targets(Params, '', struct('T1', T1_Override));
 has_t1_stages  = HT_Res.has_t1_stages;
-SS1_PE_Reg     = HT_Res.SS1_PE_Reg;
-SS1_Target_Reg = HT_Res.SS1_Target_Reg;
-SS2_PE_Reg     = HT_Res.SS2_PE_Reg;
-SS2_Target_Reg = HT_Res.SS2_Target_Reg;
+if numel(HT_Res.SS1_Target_Reg) == 5
+    SS1_PE_Reg     = Aggregate_Rural_Regions(HT_Res.SS1_PE_Reg(:)',     Params, 'mean4', 2);
+    SS1_Target_Reg = Aggregate_Rural_Regions(HT_Res.SS1_Target_Reg(:)', Params, 'mean4', 2);
+    SS2_PE_Reg     = Aggregate_Rural_Regions(HT_Res.SS2_PE_Reg(:)',     Params, 'mean4', 2);
+    SS2_Target_Reg = Aggregate_Rural_Regions(HT_Res.SS2_Target_Reg(:)', Params, 'mean4', 2);
+else
+    SS1_PE_Reg     = HT_Res.SS1_PE_Reg(:)';
+    SS1_Target_Reg = HT_Res.SS1_Target_Reg(:)';
+    SS2_PE_Reg     = HT_Res.SS2_PE_Reg(:)';
+    SS2_Target_Reg = HT_Res.SS2_Target_Reg(:)';
+end
 
 SS1_Nat_Total = sum(SS1_Target_Reg .* Pop_Weights);
 SS2_Nat_Total = sum(SS2_Target_Reg .* Pop_Weights);
@@ -211,8 +223,13 @@ Share_Of_Total_Pct = 100 * SS2_Nat_11 / max(1e-6, sum(SS2_Nat_11));
 Layer_Type = repmat({'Isolated_Factor'}, 11, 1);
 Layer_Type(Is_Wedge) = {'SYNERGY_WEDGE'};
 
-ss1_t19_cols = cellfun(@(r) ['SS1_', r, '_CE'], Params.Reg_Names_5, 'UniformOutput', false);
-ss2_t19_cols = cellfun(@(r) ['SS2_', r, '_CE'], Params.Reg_Names_5, 'UniformOutput', false);
+if is_5reg_syn
+    reg_names_4_plus_nat = [{'Rural'}, Params.Regions(3:5), {'National'}];
+else
+    reg_names_4_plus_nat = Params.Reg_Names_5;
+end
+ss1_t19_cols = cellfun(@(r) ['SS1_', r, '_CE'], reg_names_4_plus_nat, 'UniformOutput', false);
+ss2_t19_cols = cellfun(@(r) ['SS2_', r, '_CE'], reg_names_4_plus_nat, 'UniformOutput', false);
 T19 = table(Layer_Codes, Layer_Type, ...
     SS1_11x4(:,1), SS1_11x4(:,2), SS1_11x4(:,3), SS1_11x4(:,4), SS1_Nat_11, ...
     SS2_11x4(:,1), SS2_11x4(:,2), SS2_11x4(:,3), SS2_11x4(:,4), SS2_Nat_11, ...
@@ -279,24 +296,54 @@ elseif isfield(Params, 'Target_Regions') && ~isempty(Params.Target_Regions)
         r_sel = char(Params.Target_Regions);
     end
 end
-col_idx = find(strcmpi(r_sel, Params.Reg_Names_5), 1);
-if isempty(col_idx), col_idx = 5; end
-r_sel   = Params.Reg_Names_5{col_idx};
+if is_5reg_syn && any(strcmpi(r_sel, {'Rural_North', 'Rural_South'}))
+    col_idx_4   = 1;
+    col_idx_raw = find(strcmpi(r_sel, Params.Reg_Names_5), 1);
+else
+    col_idx_4 = find(strcmpi(r_sel, reg_names_4_plus_nat), 1);
+    if isempty(col_idx_4), col_idx_4 = 5; end
+    r_sel       = reg_names_4_plus_nat{col_idx_4};
+    col_idx_raw = find(strcmpi(r_sel, Params.Reg_Names_5), 1);
+    if isempty(col_idx_raw)
+        if col_idx_4 == 5
+            col_idx_raw = numel(Params.Reg_Names_5);
+        else
+            col_idx_raw = 1;
+        end
+    end
+end
+col_idx = col_idx_4;
 
-SS1_Sel_11    = SS1_11x5(:, col_idx);
-SS2_Sel_11    = SS2_11x5(:, col_idx);
-Arts_SS1_Sel  = Arts_SS1_5(:, col_idx);
-Arts_SS2_Sel  = Arts_SS2_5(:, col_idx);
+SS1_Sel_11    = SS1_11x5(:, col_idx_4);
+SS2_Sel_11    = SS2_11x5(:, col_idx_4);
+Arts_SS1_Sel  = Arts_SS1_5(:, col_idx_4);
+Arts_SS2_Sel  = Arts_SS2_5(:, col_idx_4);
 SS2_Sel_Total = sum(SS2_Sel_11);
-reg_pop_wt    = Params.Pop_Weights_5(col_idx);
+
+pop_w_4_plus_nat = [Pop_Weights, 1.0];
+if is_5reg_syn && any(strcmpi(r_sel, {'Rural_North', 'Rural_South'}))
+    reg_pop_wt   = Params.Pop_Weights_5(col_idx_raw);
+    sh_ygr_base0 = Params.sh_ygr_base0_5(col_idx_raw);
+    ECE_13_Share     = Params.Kahui_ECE_13x5(:, col_idx_raw);
+    YGr_New_Share    = Params.Kahui_YGr_New_13x5(:, col_idx_raw);
+    Elc_13_Share     = Params.Kahui_Elc_13x5(:, col_idx_raw);
+elseif is_5reg_syn && col_idx_4 == 1
+    reg_pop_wt   = pop_w_4_plus_nat(1);
+    rn_w         = Params.Pop_Weights_Reg(1) / max(1e-12, Params.Pop_Weights_Reg(1) + Params.Pop_Weights_Reg(2));
+    sh_ygr_base0 = rn_w * Params.sh_ygr_base0_5(1) + (1.0 - rn_w) * Params.sh_ygr_base0_5(2);
+    ECE_13_Share     = rn_w * Params.Kahui_ECE_13x5(:, 1)     + (1.0 - rn_w) * Params.Kahui_ECE_13x5(:, 2);
+    YGr_New_Share    = rn_w * Params.Kahui_YGr_New_13x5(:, 1) + (1.0 - rn_w) * Params.Kahui_YGr_New_13x5(:, 2);
+    Elc_13_Share     = rn_w * Params.Kahui_Elc_13x5(:, 1)     + (1.0 - rn_w) * Params.Kahui_Elc_13x5(:, 2);
+else
+    reg_pop_wt   = pop_w_4_plus_nat(col_idx_4);
+    sh_ygr_base0 = Params.sh_ygr_base0_5(col_idx_raw);
+    ECE_13_Share     = Params.Kahui_ECE_13x5(:, col_idx_raw);
+    YGr_New_Share    = Params.Kahui_YGr_New_13x5(:, col_idx_raw);
+    Elc_13_Share     = Params.Kahui_Elc_13x5(:, col_idx_raw);
+end
 NZD_Per_CE    = Params.NZD_Per_CE_Nat * reg_pop_wt;
 GDP_Sel_BNZD  = Params.GDP_2026_BNZD  * reg_pop_wt;
-sh_ygr_base0  = Params.sh_ygr_base0_5(col_idx);
-
 Waves_13      = Params.Waves_13;
-ECE_13_Share  = Params.Kahui_ECE_13x5(:, col_idx);
-YGr_New_Share = Params.Kahui_YGr_New_13x5(:, col_idx);
-Elc_13_Share  = Params.Kahui_Elc_13x5(:, col_idx);
 
 % Vectorized Cohort Grid Evaluation (Years -10 to +60, 0 Loops)
 Yr_Grid              = (-10:0.5:60)';

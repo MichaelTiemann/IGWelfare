@@ -1887,6 +1887,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         count=1,
         flags=re.S,
     )
+    html = apply_ns4_policy_mirage_hooks(html)
     path.write_text(html, encoding="utf-8")
 
 
@@ -3206,7 +3207,564 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
 
     html = unify_clearinghouse_panel_a_html(html)
     html = apply_clearinghouse_ui_and_doc_modal(html, path.parent)
+    html = apply_ns4_clearinghouse_hooks(html)
     path.write_text(html, encoding="utf-8")
+
+
+# ============================================================================
+# WAVE NS4: DUAL (phi_DC_N, phi_DC_S) SLIDERS, Y_ExDC & 5-REGION EXPLORER SYNC
+# ============================================================================
+def apply_ns4_policy_mirage_hooks(html: str) -> str:
+    # 1. Inject DC conditionality state & helper inside IGW_ENGINE (default off -> 0-ULP baseline invariance):
+    dc_engine_js = """  // WAVE_NS4_DC_ENGINE_START
+  let dcCoupleEnabled = false;
+  let phiDcN = 0.00;
+  let phiDcS = 0.00;
+  function setDcConditionality(enabled, pN, pS) {
+    dcCoupleEnabled = !!enabled;
+    if (pN !== undefined && pN !== null) phiDcN = Math.min(1.0, Math.max(0.0, Number(pN)));
+    if (pS !== undefined && pS !== null) phiDcS = Math.min(1.0, Math.max(0.0, Number(pS)));
+  }
+  function getDcConditionality() {
+    return { enabled: dcCoupleEnabled, phiDcN, phiDcS };
+  }
+  function resolveDcConfigJS(profileTag) {
+    const isFi = (profileTag === "Finland_2025");
+    const scN  = isFi ? [0.008, 0.026, 0.048] : [0.014, 0.048, 0.082];
+    const scS  = isFi ? [0.018, 0.056, 0.094] : [0.004, 0.018, 0.034];
+    const rn   = isFi ? 0.480 : 0.625;
+    const ln   = isFi ? 0.350 : 0.580;
+    return { active: dcCoupleEnabled, phiN: phiDcN, phiS: phiDcS, scN, scS, dcSS2N: scN[2], dcSS2S: scS[2], rn, ln };
+  }
+  // WAVE_NS4_DC_ENGINE_END"""
+
+    if "// WAVE_NS4_DC_ENGINE_START" not in html:
+        anch = "  // WAVE_H7_SDG_ENGINE_START"
+        assert anch in html, "Missing WAVE_H7_SDG_ENGINE_START in Policy Mirage HTML"
+        html = html.replace(anch, dc_engine_js + "\n\n" + anch, 1)
+
+    # 2. Wire nodal (phi_DC_N, phi_DC_S) wedge into composePolicyBundle(uVecIn, isReanchor, profileTagOpt):
+    html = html.replace(
+        "  function composePolicyBundle(uVecIn, isReanchor) {",
+        "  function composePolicyBundle(uVecIn, isReanchor, profileTagOpt) {",
+    )
+    dc_bundle_js = """      // WAVE_NS4_DC_BUNDLE_WEDGE_START
+      const dcCfg = resolveDcConfigJS(profileTagOpt || "Dunedin_22");
+      if (dcCfg.active) {
+        const unbN = (1.0 - dcCfg.phiN) * dcCfg.dcSS2N;
+        const unbS = (1.0 - dcCfg.phiS) * dcCfg.dcSS2S;
+        const bckN = dcCfg.phiN * dcCfg.dcSS2N;
+        const bckS = dcCfg.phiS * dcCfg.dcSS2S;
+        const congHvdc = Math.max(0.0, unbN + 0.35 * bckN - 0.45 * bckS);
+        const wNodeN4 = [dcCfg.rn, 1.0, dcCfg.ln, 1.0];
+        const wNodeS4 = [1.0 - dcCfg.rn, 0.0, 1.0 - dcCfg.ln, 0.0];
+        const ebarN  = 0.042 * unbN + 0.028 * congHvdc - 0.008 * bckN;
+        const ebarS  = 0.036 * unbS + 0.012 * congHvdc - 0.010 * bckS;
+        const ratesN = 0.018 * unbN + 0.014 * congHvdc - 0.003 * bckN;
+        const ratesS = 0.015 * unbS + 0.005 * congHvdc - 0.004 * bckS;
+        for (let k = 0; k < 4; k++) {
+          ebarAdd[k]    += wNodeN4[k] * ebarN  + wNodeS4[k] * ebarS;
+          muRatesAdd[k] += wNodeN4[k] * ratesN + wNodeS4[k] * ratesS;
+          zhRegMult[k]  *= (1.0 + wNodeN4[k] * (0.14 * bckN - 0.10 * unbN) + wNodeS4[k] * (0.16 * bckS - 0.08 * unbS));
+        }
+        rsprAdd += 0.012 * (unbN + unbS) + 0.008 * congHvdc - 0.0025 * (bckN + bckS);
+      }
+      // WAVE_NS4_DC_BUNDLE_WEDGE_END"""
+
+    if "// WAVE_NS4_DC_BUNDLE_WEDGE_START" not in html:
+        anch_cb = "      // WAVE_2B_CHANNEL_IMPACTS_END\n    }"
+        assert anch_cb in html, "Missing WAVE_2B_CHANNEL_IMPACTS_END in Policy Mirage HTML"
+        html = html.replace(anch_cb, "      // WAVE_2B_CHANNEL_IMPACTS_END\n" + dc_bundle_js + "\n    }", 1)
+
+    html = html.replace(
+        "    const P1   = composePolicyBundle(uVec, false);\n    const RAll = extractRawStateCoefs(P1, uVec);\n    const PPre = hasSS2Pos ? composePolicyBundle(uPreSS2, false) : P1;",
+        "    const P1   = composePolicyBundle(uVec, false, profileTag);\n    const RAll = extractRawStateCoefs(P1, uVec);\n    const PPre = hasSS2Pos ? composePolicyBundle(uPreSS2, false, profileTag) : P1;",
+    )
+    html = html.replace(
+        "      RShk  = extractRawStateCoefs(composePolicyBundle(uShk, false), uShk);",
+        "      RShk  = extractRawStateCoefs(composePolicyBundle(uShk, false, profileTag), uShk);",
+    )
+
+    # 3. Add Rural_North / Rural_South actuarial split + Y_SNA vs Y_ExDC diagnostics in evalVectorLedger:
+    act5_js = """    const dcCfgOut = resolveDcConfigJS(profileTag);
+    const rnSplit = dcCfgOut.rn;
+    const scaleLedger = (src, wt) => {
+      const out = {};
+      Object.keys(src).forEach(fk => { out[fk] = src[fk].map(v => v * wt); });
+      return out;
+    };
+    actReg["Rural_North"] = scaleLedger(actReg["Rural"], rnSplit);
+    actReg["Rural_South"] = scaleLedger(actReg["Rural"], 1.0 - rnSplit);
+    const ySna2050 = GDP_B[27] * pSpec.gdpScale;
+    const dcShare2050 = (dcCfgOut.scN[0] + (dcCfgOut.scN[1] - dcCfgOut.scN[0]) * (1.0 - Math.exp(-24.0 / 9.0)) + (dcCfgOut.scN[2] - dcCfgOut.scN[1]) * (1.0 - Math.exp(-6.0 / 14.0)))
+                      + (dcCfgOut.scS[0] + (dcCfgOut.scS[1] - dcCfgOut.scS[0]) * (1.0 - Math.exp(-24.0 / 9.0)) + (dcCfgOut.scS[2] - dcCfgOut.scS[1]) * (1.0 - Math.exp(-6.0 / 14.0)));
+    const dcEnclave2050 = 0.32 * (1.0 - 0.15 * 0.5 * (dcCfgOut.phiN + dcCfgOut.phiS)) * dcShare2050 * ySna2050;
+    const yExDc2050 = ySna2050 - dcEnclave2050;
+    const unbN2 = (1.0 - dcCfgOut.phiN) * dcCfgOut.dcSS2N, unbS2 = (1.0 - dcCfgOut.phiS) * dcCfgOut.dcSS2S;
+    const bckN2 = dcCfgOut.phiN * dcCfgOut.dcSS2N, bckS2 = dcCfgOut.phiS * dcCfgOut.dcSS2S;
+    const congN2 = Math.max(0.0, unbN2 - 0.35 * bckS2);
+    const ruralNsTiltPp = dcCfgOut.active ? (14.5 * ((bckN2 - 1.35 * unbN2 - 0.80 * congN2) - (bckS2 - 1.35 * unbS2))) : 0.0;
+    const dcDiag = { active: dcCfgOut.active, phiDcN: dcCfgOut.phiN, phiDcS: dcCfgOut.phiS, ySna2050, yExDc2050, dcEnclave2050, ruralNsTiltPp, rnSplit };"""
+
+    if "const dcCfgOut = resolveDcConfigJS(profileTag);" not in html:
+        anch_act = '    const sumAct = fld => YEARS.map((_, i) => ACT_REGIONS.reduce((acc, rn) => acc + actReg[rn][fld][i], 0.0));'
+        assert anch_act in html, "Missing sumAct anchor in Policy Mirage HTML"
+        html = html.replace(anch_act, act5_js + "\n    " + anch_act.lstrip(), 1)
+        html = html.replace(
+            "      sdgUndisc42B: sdgOut.sdgUndisc42B\n    };",
+            "      sdgUndisc42B: sdgOut.sdgUndisc42B,\n      dcDiag\n    };",
+            1,
+        )
+
+    html = html.replace(
+        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };",
+        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback, setDcConditionality, getDcConditionality };",
+    )
+
+    # 4. Inject Dual (phi_DC_N, phi_DC_S) UI Slider Strip into Card 4 (#pmCard4) & Rural_North/Rural_South buttons in View E:
+    pm_dc_strip = """        <div class="pm-regime-strip" id="pmDcStrip">
+          <div class="pm-regime-left" style="flex-wrap:wrap; gap:6px 10px;">
+            <span class="pm-regime-lbl">2-Node DC Grid:</span>
+            <label style="font-size:11px; font-weight:700; color:#0f293a; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Couple 2-node HVDC &amp; hyperscale datacenter load schedule into surrogate state wedges">
+              <input type="checkbox" id="chkPmDcCouple"> Couple HVDC/DC
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="North Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_N in [0, 1])">
+              <span>&phi;<sub>DC,N</sub>:</span>
+              <input type="range" id="pmPhiDcNSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcNTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="South Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_S in [0, 1])">
+              <span>&phi;<sub>DC,S</sub>:</span>
+              <input type="range" id="pmPhiDcSSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcSTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+          </div>
+          <span id="pmDcTelemetryBadge" class="badge badge-plum" style="font-size:10.3px;">Y_SNA vs Y_ExDC: Uncoupled Floor</span>
+        </div>"""
+
+    if 'id="pmDcStrip"' not in html:
+        anch_c4 = '          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>\n        </div>\n      </div>'
+        assert anch_c4 in html, "Missing pmCard4 closing anchor in Policy Mirage HTML"
+        html = html.replace(
+            anch_c4,
+            '          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>\n        </div>\n' + pm_dc_strip + '\n      </div>',
+            1,
+        )
+
+    if 'data-reg="Rural_North"' not in html:
+        old_rur_btn = '<button type="button" class="act-reg-btn" data-reg="Rural">Rural (16.0%)</button>'
+        new_rur_btns = (
+            old_rur_btn
+            + '\n                <button type="button" class="act-reg-btn" data-reg="Rural_North">Rural_North (10.0%)</button>'
+            + '\n                <button type="button" class="act-reg-btn" data-reg="Rural_South">Rural_South (6.0%)</button>'
+        )
+        assert old_rur_btn in html, "Missing Rural act-reg-btn in Policy Mirage HTML"
+        html = html.replace(old_rur_btn, new_rur_btns, 1)
+
+    # 5. Wire live UI telemetry badge + slider listeners in Policy Mirage controller:
+    pm_dc_ui_js = """    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");
+    if (dcBadgeEl && LgeMig && LgeMig.dcDiag) {
+      const D = LgeMig.dcDiag;
+      const sym = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
+      if (!D.active) {
+        dcBadgeEl.className = "badge badge-plum";
+        dcBadgeEl.textContent = `2050 Y_ExDC ${sym}${D.yExDc2050.toFixed(1)}B (Enclave ${sym}${D.dcEnclave2050.toFixed(1)}B | Uncoupled)`;
+      } else {
+        dcBadgeEl.className = (D.phiDcN + D.phiDcS >= 1.2) ? "badge badge-pos" : "badge badge-mirage";
+        const tiltSgn = D.ruralNsTiltPp >= 0 ? "+" : "";
+        dcBadgeEl.textContent = `Y_ExDC ${sym}${D.yExDc2050.toFixed(1)}B vs Y_SNA ${sym}${D.ySna2050.toFixed(1)}B | Rural N-S: ${tiltSgn}${D.ruralNsTiltPp.toFixed(2)}pp`;
+      }
+    }"""
+
+    if 'document.getElementById("pmDcTelemetryBadge")' not in html:
+        anch_sdg_ui = '    const sdgStripEl = document.getElementById("sdgTelemetryStrip");'
+        assert anch_sdg_ui in html, "Missing sdgTelemetryStrip UI anchor in Policy Mirage HTML"
+        html = html.replace(anch_sdg_ui, pm_dc_ui_js + "\n    " + anch_sdg_ui.lstrip(), 1)
+
+    pm_dc_listeners = """  // Wave NS4 Dual (phi_DC_N, phi_DC_S) Slider & Coupling Listeners
+  const chkPmDc = document.getElementById("chkPmDcCouple");
+  const sldPmN  = document.getElementById("pmPhiDcNSlider");
+  const sldPmS  = document.getElementById("pmPhiDcSSlider");
+  function syncPmDcControls(autoEnable) {
+    if (!chkPmDc || !sldPmN || !sldPmS) return;
+    if (autoEnable && !chkPmDc.checked) chkPmDc.checked = true;
+    const pN = parseFloat(sldPmN.value);
+    const pS = parseFloat(sldPmS.value);
+    document.getElementById("pmPhiDcNTxt").textContent = pN.toFixed(2);
+    document.getElementById("pmPhiDcSTxt").textContent = pS.toFixed(2);
+    if (IGW_ENGINE.setDcConditionality) IGW_ENGINE.setDcConditionality(chkPmDc.checked, pN, pS);
+    syncUIAndRender();
+  }
+  if (chkPmDc) chkPmDc.addEventListener("change", () => syncPmDcControls(false));
+  if (sldPmN)  sldPmN.addEventListener("input",  () => syncPmDcControls(true));
+  if (sldPmS)  sldPmS.addEventListener("input",  () => syncPmDcControls(true));
+"""
+    if "syncPmDcControls" not in html:
+        anch_init = "  buildSidebar();\n  syncUIAndRender();"
+        assert anch_init in html, "Missing buildSidebar() anchor in Policy Mirage HTML"
+        html = html.replace(anch_init, pm_dc_listeners + "\n  " + anch_init.lstrip(), 1)
+
+
+    # 6. Sub-Wave NS4D: Collapsible Portfolio Lane Blocks + "Focus Energy/Sci (L3-L4)" Quick Bar
+    pm_collapse_css = """  .lane-group.collapsed .c-row { display: none; }
+  .lane-hdr-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lane-hdr-title:hover { color: var(--pos); }
+  .lane-chev {
+    display: inline-block;
+    width: 12px;
+    font-size: 11px;
+    transition: transform 0.14s ease;
+  }
+  .lane-group.collapsed .lane-chev { transform: rotate(-90deg); }
+  .lane-cnt-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .sidebar-fold-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    margin: -2px 0 8px 0;
+    padding: 4px 7px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 10.8px;
+  }"""
+
+    if ".lane-group.collapsed .c-row" not in html:
+        anch_css = "  .lane-hdr {"
+        assert anch_css in html, "Missing .lane-hdr CSS anchor in Policy Mirage HTML"
+        html = html.replace(anch_css, pm_collapse_css + "\n" + anch_css, 1)
+
+    pm_fold_bar_html = """        <div class="sidebar-fold-bar" id="pmLaneFoldBar">
+          <span style="font-weight:700; color:#334155;">Minimize Lanes:</span>
+          <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" id="btnExpandAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Expand all 4 portfolio lanes">Expand All</button>
+            <button type="button" id="btnFocusEnergyLanes" class="pos-btn" style="padding:2px 7px; font-size:10.5px;" title="Minimize Lanes 1 &amp; 2 (Child/Youth &amp; Housing/Wellbeing) to bring Lane 3 (Exergy/Sci/NDC) &amp; Lane 4 next to the charts">Focus Energy/Sci (L3–L4)</button>
+            <button type="button" id="btnCollapseAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Minimize all 4 portfolio lanes to header bars">Collapse All</button>
+          </span>
+        </div>"""
+
+    if 'id="pmLaneFoldBar"' not in html:
+        anch_sb = '        <div id="lanesSidebarContainer"></div>'
+        assert anch_sb in html, "Missing lanesSidebarContainer in Policy Mirage HTML"
+        html = html.replace(anch_sb, pm_fold_bar_html + "\n" + anch_sb, 1)
+
+    old_grp_hdr = """      const grp = document.createElement("div");
+      grp.className = "lane-group";
+      grp.innerHTML = `
+        <div class="lane-hdr">
+          <span>${LANE_META[laneId].full}</span>"""
+
+    new_grp_hdr = """      const grp = document.createElement("div");
+      grp.className = "lane-group" + (collapsedLanes.has(laneId) ? " collapsed" : "");
+      grp.id = `laneGrp_${laneId}`;
+      grp.innerHTML = `
+        <div class="lane-hdr">
+          <span class="lane-hdr-title lane-collapse-btn" data-lane="${laneId}" title="Click to minimize or expand ${LANE_META[laneId].full}">
+            <span class="lane-chev">&#9662;</span>
+            <span>${LANE_META[laneId].full}</span>
+            <span class="lane-cnt-pill" id="laneCnt_${laneId}">0/${members.length}</span>
+          </span>"""
+
+    if "lane-collapse-btn" not in html:
+        assert old_grp_hdr in html, "Missing lane-group header template in Policy Mirage HTML"
+        html = html.replace(old_grp_hdr, new_grp_hdr, 1)
+
+        anch_state_pm = '  let activeView     = "multipliers";'
+        assert anch_state_pm in html, "Missing activeView state in Policy Mirage HTML"
+        html = html.replace(
+            anch_state_pm,
+            anch_state_pm + "\n  const collapsedLanes = new Set();",
+            1,
+        )
+
+        collapse_bind_js = """    container.querySelectorAll(".lane-collapse-btn").forEach(hdrEl => {
+      hdrEl.addEventListener("click", () => {
+        const ln = parseInt(hdrEl.dataset.lane, 10);
+        if (collapsedLanes.has(ln)) collapsedLanes.delete(ln);
+        else collapsedLanes.add(ln);
+        const grpEl = document.getElementById(`laneGrp_${ln}`);
+        if (grpEl) grpEl.classList.toggle("collapsed", collapsedLanes.has(ln));
+      });
+    });"""
+
+        anch_bulk = '    container.querySelectorAll(".lane-bulk").forEach(btn => {'
+        assert anch_bulk in html, "Missing .lane-bulk listener in Policy Mirage HTML"
+        html = html.replace(anch_bulk, collapse_bind_js + "\n\n    " + anch_bulk.lstrip(), 1)
+
+        cnt_sync_js = """    [1, 2, 3, 4].forEach(ln => {
+      const members = CAT.filter(c => c.lane === ln);
+      const nActLn  = members.filter(c => itemState[c.pos] !== 0).length;
+      const pillEl  = document.getElementById(`laneCnt_${ln}`);
+      if (pillEl) {
+        pillEl.textContent = `${nActLn}/${members.length}`;
+        pillEl.style.background = nActLn > 0 ? "#d1fae5" : "#e2e8f0";
+        pillEl.style.color      = nActLn > 0 ? "#065f46" : "#475569";
+      }
+      const grpEl = document.getElementById(`laneGrp_${ln}`);
+      if (grpEl) grpEl.classList.toggle("collapsed", collapsedLanes.has(ln));
+    });"""
+
+        anch_vis_end = "        btns[2].className = (s === +1) ? \"sel-reform\" : \"\";\n      }\n    });"
+        assert anch_vis_end in html, "Missing syncSidebarVisuals end in Policy Mirage HTML"
+        html = html.replace(anch_vis_end, anch_vis_end + "\n" + cnt_sync_js, 1)
+
+        fold_btns_js = """  const btnExpLanes = document.getElementById("btnExpandAllLanes");
+  const btnFocLanes = document.getElementById("btnFocusEnergyLanes");
+  const btnColLanes = document.getElementById("btnCollapseAllLanes");
+  function applyLaneSet(toCollapse) {
+    collapsedLanes.clear();
+    toCollapse.forEach(ln => collapsedLanes.add(ln));
+    [1, 2, 3, 4].forEach(ln => {
+      const g = document.getElementById(`laneGrp_${ln}`);
+      if (g) g.classList.toggle("collapsed", collapsedLanes.has(ln));
+    });
+    if (btnFocLanes) btnFocLanes.classList.toggle("active", collapsedLanes.has(1) && collapsedLanes.has(2) && !collapsedLanes.has(3));
+  }
+  if (btnExpLanes) btnExpLanes.addEventListener("click", () => applyLaneSet([]));
+  if (btnFocLanes) btnFocLanes.addEventListener("click", () => {
+    const alreadyFocused = collapsedLanes.has(1) && collapsedLanes.has(2) && !collapsedLanes.has(3);
+    applyLaneSet(alreadyFocused ? [] : [1, 2]);
+  });
+  if (btnColLanes) btnColLanes.addEventListener("click", () => applyLaneSet([1, 2, 3, 4]));
+"""
+        anch_pm_init = "  buildSidebar();\n  syncUIAndRender();"
+        assert anch_pm_init in html, "Missing buildSidebar() init anchor in Policy Mirage HTML"
+        html = html.replace(anch_pm_init, fold_btns_js + "\n  " + anch_pm_init.lstrip(), 1)
+
+    return html
+
+
+def apply_ns4_clearinghouse_hooks(html: str) -> str:
+    # 1. Inject Dual North/South Datacenter Conditionality Sliders (phiDcNSlider, phiDcSSlider) in Card 3:
+    ch_dc_ui = """      <div class="slider-row" style="margin-top:4px;" title="North &amp; South Node Datacenter PPA Renewable Firming Additionality &amp; Dry-Year Interruptibility (phi_DC_N, phi_DC_S in [0, 1]^2)">
+        <label for="phiDcNSlider" style="min-width:110px;">DC PPA (&phi;<sub>N</sub> / &phi;<sub>S</sub>):</label>
+        <input type="range" id="phiDcNSlider" min="0" max="1" step="0.05" value="0.00" style="flex:1;">
+        <span class="slider-val" id="phiDcNValTxt" style="min-width:34px;">0.00</span>
+        <input type="range" id="phiDcSSlider" min="0" max="1" step="0.05" value="0.00" style="flex:1;">
+        <span class="slider-val" id="phiDcSValTxt" style="min-width:34px;">0.00</span>
+      </div>
+      <div id="dcS3DiagStrip" style="font-size:10.9px; color:#0f293a; background:#f0fdf9; border:1px solid #cbd5e1; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>2-Node HVDC &amp; DC Wedge:</strong> &phi;<sub>N</sub>=0.00, &phi;<sub>S</sub>=0.00 &rarr; Unbacked S3/Hydro Amp: +0.38x
+      </div>"""
+
+    if 'id="phiDcNSlider"' not in html:
+        anch_lam = """      <div class="slider-row">
+        <label for="lamSlider">Shock Severity (λ):</label>
+        <input type="range" id="lamSlider" min="0" max="2.5" step="0.05" value="0.60">
+        <span class="slider-val" id="lamValTxt">0.60 σ</span>
+      </div>"""
+        assert anch_lam in html, "Missing lamSlider row in Clearinghouse HTML"
+        html = html.replace(anch_lam, anch_lam + "\n" + ch_dc_ui, 1)
+
+    # 2. Inject phiDcN / phiDcS state + effShockMult(isThick, sIdx) helper coupling S2 (Exergy) & S4 (Dry-Hydro):
+    ch_dc_state_js = """  let phiDcN = 0.00;
+  let phiDcS = 0.00;
+  function computeChDcWedge() {
+    const isFi = (activeChProfile === "FI_FBC1987");
+    const scN = isFi ? 0.048 : 0.082;
+    const scS = isFi ? 0.094 : 0.034;
+    const unbN = (1.0 - phiDcN) * scN, unbS = (1.0 - phiDcS) * scS;
+    const bckN = phiDcN * scN,         bckS = phiDcS * scS;
+    const congHvdc = isFi ? Math.max(0.0, unbS - 0.35 * bckN) : Math.max(0.0, unbN - 0.35 * bckS);
+    const s3Amp = Math.max(-0.08, Math.min(0.65, 3.10 * (unbN + unbS) + 1.45 * congHvdc - 0.32 * (bckN + bckS)));
+    const baselineAmp = isFi ? 0.481 : 0.378;
+    // Relative delta vs baseline (phi_N=0, phi_S=0) so initial load is 0-ULP identical while phi -> 1 expands shock buffer:
+    const deltaAmp = s3Amp - baselineAmp;
+    const ySna2050 = isFi ? 464.0 : 711.2;
+    const dcEnclaveB = 0.32 * (1.0 - 0.15 * 0.5 * (phiDcN + phiDcS)) * (scN + scS) * ySna2050;
+    const yExDc2050 = ySna2050 - dcEnclaveB;
+    return { s3Amp, deltaAmp, congHvdc, ySna2050, yExDc2050, dcEnclaveB };
+  }
+  function effShockMult(isThick, sIdx) {
+    const base = isThick ? SHOCK_MULT_THICK[sIdx] : SHOCK_MULT_THIN[sIdx];
+    if (sIdx !== 1 && sIdx !== 3 && sIdx !== 4) return base;
+    const w = (sIdx === 3) ? 1.00 : ((sIdx === 1) ? 0.72 : 0.55);
+    const dc = computeChDcWedge();
+    // Lower s3Amp (when phi_DC -> 1) increases shock survival ceiling (base * >1):
+    return base * Math.max(0.65, 1.0 - w * (isThick ? 0.42 : 0.55) * dc.deltaAmp);
+  }"""
+
+    if "function effShockMult(" not in html:
+        anch_state = "  let lambdaVal = 0.60;"
+        assert anch_state in html, "Missing lambdaVal state in Clearinghouse HTML"
+        html = html.replace(anch_state, anch_state + "\n" + ch_dc_state_js, 1)
+
+        html = html.replace(
+            "const mult = isThick ? SHOCK_MULT_THICK[sIdx] : SHOCK_MULT_THIN[sIdx];",
+            "const mult = effShockMult(isThick, sIdx);",
+        )
+        html = html.replace(
+            "const shockDragTk = Math.max(0.0, lam - 1.15 * SHOCK_MULT_THICK[sIdx]) * 14.0;\n    const shockDragTh = lam * (18.0 / Math.max(0.55, SHOCK_MULT_THIN[sIdx])) * (0.35 + 0.65 * psiB);",
+            "const shockDragTk = Math.max(0.0, lam - 1.15 * effShockMult(true, sIdx)) * 14.0;\n    const shockDragTh = lam * (18.0 / Math.max(0.55, effShockMult(false, sIdx))) * (0.35 + 0.65 * psiB);",
+        )
+        html = html.replace(
+            "const key = `${mcSeed}|${activeChProfile}|${isSeq ? 1 : 0}|${waveChk ? 1 : 0}|${fireChk ? 1 : 0}|${sdgOn ? 1 : 0}`;",
+            "const key = `${mcSeed}|${activeChProfile}|${isSeq ? 1 : 0}|${waveChk ? 1 : 0}|${fireChk ? 1 : 0}|${sdgOn ? 1 : 0}|${phiDcN.toFixed(2)}|${phiDcS.toFixed(2)}`;",
+        )
+
+    # 3. Update dcS3DiagStrip during refreshInteractive() and bind slider listeners:
+    ch_diag_upd = """    const dcStripEl = document.getElementById("dcS3DiagStrip");
+    if (dcStripEl) {
+      const dcW = computeChDcWedge();
+      const bcurr = CH_PROFILES[activeChProfile].bcurr;
+      const ampSgn = dcW.s3Amp >= 0 ? "+" : "";
+      dcStripEl.innerHTML = `<strong>2-Node HVDC &amp; DC Wedge:</strong> &phi;<sub>N</sub>=${phiDcN.toFixed(2)}, &phi;<sub>S</sub>=${phiDcS.toFixed(2)} &rarr; S3/Hydro Amp: <strong>${ampSgn}${dcW.s3Amp.toFixed(3)}</strong> | 2050 Y_ExDC: ${dcW.yExDc2050.toFixed(1)} vs Y_SNA ${dcW.ySna2050.toFixed(1)} ${bcurr}`;
+    }"""
+
+    if 'document.getElementById("dcS3DiagStrip")' not in html:
+        anch_zbadge = '    const zBadge = document.getElementById("shockZoneBadge");'
+        assert anch_zbadge in html, "Missing shockZoneBadge anchor in Clearinghouse HTML"
+        html = html.replace(anch_zbadge, ch_diag_upd + "\n    " + anch_zbadge.lstrip(), 1)
+
+    ch_listeners = """  const sldChPhiN = document.getElementById("phiDcNSlider");
+  const sldChPhiS = document.getElementById("phiDcSSlider");
+  if (sldChPhiN) {
+    sldChPhiN.addEventListener("input", (e) => {
+      phiDcN = parseFloat(e.target.value);
+      document.getElementById("phiDcNValTxt").textContent = phiDcN.toFixed(2);
+      refreshAll(false);
+    });
+  }
+  if (sldChPhiS) {
+    sldChPhiS.addEventListener("input", (e) => {
+      phiDcS = parseFloat(e.target.value);
+      document.getElementById("phiDcSValTxt").textContent = phiDcS.toFixed(2);
+      refreshAll(false);
+    });
+  }"""
+
+    if 'document.getElementById("phiDcNSlider")' not in html:
+        anch_lam_ev = '  document.getElementById("lamSlider").addEventListener("input", (e) => {'
+        assert anch_lam_ev in html, "Missing lamSlider event listener in Clearinghouse HTML"
+        html = html.replace(anch_lam_ev, ch_listeners + "\n\n  " + anch_lam_ev.lstrip(), 1)
+
+
+    # 4. Sub-Wave NS4D: Collapsible Citizens' Assembly Blocks (A1..A5) + "Focus Enterprise & Grid (A4-A5)"
+    ch_collapse_css = """  .assembly-item.collapsed .asm-sliders { display: none; }
+  .assembly-item.collapsed .asm-head { margin-bottom: 0; }
+  .asm-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .asm-collapse-btn:hover { color: var(--thick); }
+  .asm-chev {
+    display: inline-block;
+    width: 11px;
+    font-size: 11px;
+    transition: transform 0.14s ease;
+  }
+  .assembly-item.collapsed .asm-chev { transform: rotate(-90deg); }
+  .asm-fold-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px 0;
+    padding: 4px 7px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 10.8px;
+  }"""
+
+    if ".assembly-item.collapsed .asm-sliders" not in html:
+        anch_asm_css = "  .assembly-item {"
+        assert anch_asm_css in html, "Missing .assembly-item CSS in Clearinghouse HTML"
+        html = html.replace(anch_asm_css, ch_collapse_css + "\n" + anch_asm_css, 1)
+
+    ch_fold_bar_html = """      <div class="asm-fold-bar" id="chAsmFoldBar">
+        <span style="font-weight:700; color:#334155;">Minimize Blocks:</span>
+        <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+          <button type="button" id="btnExpandAllAsm" style="padding:2px 6px; font-size:10.5px;">Expand A1–A5</button>
+          <button type="button" id="btnFocusGridAsm" style="padding:2px 7px; font-size:10.5px;" title="Minimize A1–A3 (Child/Youth, Housing &amp; Civic) to bring A4–A5 (Enterprise/Exergy &amp; Stewardship) flush with the charts">Focus A4–A5</button>
+          <button type="button" id="btnCollapseAllAsm" style="padding:2px 6px; font-size:10.5px;">Collapse All</button>
+        </span>
+      </div>"""
+
+    if 'id="chAsmFoldBar"' not in html:
+        anch_ch_cont = '      <div id="assembliesContainer"></div>'
+        assert anch_ch_cont in html, "Missing assembliesContainer in Clearinghouse HTML"
+        html = html.replace(anch_ch_cont, ch_fold_bar_html + "\n" + anch_ch_cont, 1)
+
+    old_asm_item = """      const div = document.createElement("div");
+      div.className = "assembly-item";
+      div.innerHTML = `
+        <div class="asm-head">
+          <span>${m.code}: ${m.name}</span>"""
+
+    new_asm_item = """      const div = document.createElement("div");
+      div.className = "assembly-item" + (collapsedAssemblies.has(idx) ? " collapsed" : "");
+      div.id = `asmItem_${idx}`;
+      div.innerHTML = `
+        <div class="asm-head">
+          <span class="asm-collapse-btn" data-aidx="${idx}" title="Click to minimize or expand ${m.code}: ${m.name}"><span class="asm-chev">&#9662;</span><span>${m.code}: ${m.name}</span></span>"""
+
+    if "asm-collapse-btn" not in html:
+        assert old_asm_item in html, "Missing assembly-item template in Clearinghouse HTML"
+        html = html.replace(old_asm_item, new_asm_item, 1)
+
+        anch_ch_st = '  let kViewMode = "thick";'
+        assert anch_ch_st in html, "Missing kViewMode state in Clearinghouse HTML"
+        html = html.replace(anch_ch_st, anch_ch_st + "\n  const collapsedAssemblies = new Set();", 1)
+
+        asm_bind_js = """    asmContainer.querySelectorAll(".asm-collapse-btn").forEach(hdr => {
+      hdr.addEventListener("click", () => {
+        const idx = parseInt(hdr.dataset.aidx, 10);
+        if (collapsedAssemblies.has(idx)) collapsedAssemblies.delete(idx);
+        else collapsedAssemblies.add(idx);
+        const itemEl = document.getElementById(`asmItem_${idx}`);
+        if (itemEl) itemEl.classList.toggle("collapsed", collapsedAssemblies.has(idx));
+      });
+    });"""
+
+        anch_asm_inp = '    asmContainer.querySelectorAll("input[type=\'range\']").forEach(inp => {'
+        assert anch_asm_inp in html, "Missing asmContainer input listener in Clearinghouse HTML"
+        html = html.replace(anch_asm_inp, asm_bind_js + "\n\n    " + anch_asm_inp.lstrip(), 1)
+
+        ch_fold_js = """  function applyAsmCollapseSet(idxList) {
+    collapsedAssemblies.clear();
+    idxList.forEach(i => collapsedAssemblies.add(i));
+    for (let i = 0; i < 5; i++) {
+      const el = document.getElementById(`asmItem_${i}`);
+      if (el) el.classList.toggle("collapsed", collapsedAssemblies.has(i));
+    }
+    const focBtn = document.getElementById("btnFocusGridAsm");
+    if (focBtn) focBtn.classList.toggle("active", collapsedAssemblies.has(0) && collapsedAssemblies.has(1) && collapsedAssemblies.has(2) && !collapsedAssemblies.has(3));
+  }
+  const btnExpAsm = document.getElementById("btnExpandAllAsm");
+  const btnFocAsm = document.getElementById("btnFocusGridAsm");
+  const btnColAsm = document.getElementById("btnCollapseAllAsm");
+  if (btnExpAsm) btnExpAsm.addEventListener("click", () => applyAsmCollapseSet([]));
+  if (btnFocAsm) btnFocAsm.addEventListener("click", () => {
+    const isFoc = collapsedAssemblies.has(0) && collapsedAssemblies.has(1) && collapsedAssemblies.has(2) && !collapsedAssemblies.has(3);
+    applyAsmCollapseSet(isFoc ? [] : [0, 1, 2]);
+  });
+  if (btnColAsm) btnColAsm.addEventListener("click", () => applyAsmCollapseSet([0, 1, 2, 3, 4]));"""
+
+        anch_ch_init = "  // Initialize\n  buildAssemblyControls();"
+        assert anch_ch_init in html, "Missing buildAssemblyControls init in Clearinghouse HTML"
+        html = html.replace(anch_ch_init, ch_fold_js + "\n\n  " + anch_ch_init.lstrip(), 1)
+
+    return html
 
 
 def verify_zero_stale_anchors(docs_dir: Path) -> None:
@@ -3225,7 +3783,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
-    for ch_req in ("canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "getMcCohortPool", "getMcHomotopySeries"):
+    for ch_req in ("phiDcNSlider", "phiDcSSlider", "asm-collapse-btn", "btnFocusGridAsm", "effShockMult", "Y_ExDC", "canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "getMcCohortPool", "getMcHomotopySeries"):
         assert ch_req in ch_txt, f"Clearinghouse 2x2 / Wave H7 hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
@@ -3253,6 +3811,14 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "setSdgFeedback",
         "pmCard1",
         "pmCard4",
+        "pmPhiDcNSlider",
+        "pmPhiDcSSlider",
+        "lane-collapse-btn",
+        "btnFocusEnergyLanes",
+        "setDcConditionality",
+        "Rural_North",
+        "Rural_South",
+        "Y_ExDC",
         "badge-mirage",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"

@@ -39,8 +39,14 @@ write_csv  = ~isfield(Opts, 'Write_CSV') || logical(Opts.Write_CSV);
 out_dir_in = get_str_opt(Opts, 'OutputDir', '');
 AnchorTag  = Params.Calibration_Anchor;
 
-P_NZ = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));
-P_FI = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987',     'dt', 3));
+sp_mode_aud = '4reg';
+if isfield(Params, 'Spatial_Mode') && ~isempty(Params.Spatial_Mode)
+    sp_mode_aud = char(Params.Spatial_Mode);
+elseif isfield(Params, 'N_reg') && Params.N_reg == 5
+    sp_mode_aud = '5reg';
+end
+P_NZ = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'Spatial_Mode', sp_mode_aud, 'dt', 3));
+P_FI = Configure_Model_Params(struct('Profile_Name', 'FI_FBC1987',     'Spatial_Mode', sp_mode_aud, 'dt', 3));
 
 NZ_Sub = eval_or_fetch_country_subaudit(P_NZ, CountryAuditCache, force_recomp);
 CountryAuditCache.(NZ_Sub.CacheKey) = NZ_Sub;
@@ -156,8 +162,17 @@ end
 %% =========================================================================
 function [T_Man, T_Shap, RegConc] = eval_country_12regime_manifold(P)
 prof_id = P.Profile_ID;
-pop_w   = P.Pop_Weights_4(:)';
+if numel(P.Pop_Weights_4) == 5
+    pop_w = Aggregate_Rural_Regions(P.Pop_Weights_4(:)', P, 'sum4', 2);
+else
+    pop_w = P.Pop_Weights_4(:)';
+end
 HT      = Resolve_Profile_Headline_Targets(P);
+if numel(HT.SS1_Target_Reg) == 5
+    HT_SS1_Reg_4 = Aggregate_Rural_Regions(HT.SS1_Target_Reg(:)', P, 'mean4', 2);
+else
+    HT_SS1_Reg_4 = HT.SS1_Target_Reg(:)';
+end
 L_Syn   = Compute_Synergy_And_Mirror_Ledger(P);
 RPS     = Default_Reform_Phase_Specs(P, true);
 
@@ -218,10 +233,15 @@ v_surr_nat_16   = X_surr_16 * theta_2ch;
 % Two-channel regional spatial capitalization & provincial z_h/PAYE convergence tilt:
 %   - Channel 1 (Phase-1 Q_k housing-cooling gradient): captures metro rent relief in SS1
 %   - Channel 2 (Phase-2 z_h enterprise + 50/50 fiscal harvest gradient): captures provincial Small/Large catch-up in SS2
-reg_ss1_st  = HT.SS1_Target_Reg - sum(pop_w .* HT.SS1_Target_Reg);
+reg_ss1_st  = HT_SS1_Reg_4 - sum(pop_w .* HT_SS1_Reg_4);
 reg_ss2_st  = v_struct_16x4(16, :) - v_struct_nat_16(16);
-Q_cool_tilt = cellfun(@(r) P.Q_reg_base.(['HH_', r]), P.Regions) .* (1.0 - P.Q_mult_SS2);
-Q_cool_tilt = Q_cool_tilt - sum(pop_w .* Q_cool_tilt);
+Q_cool_raw  = cellfun(@(r) P.Q_reg_base.(['HH_', r]), P.Regions(:)') .* (1.0 - P.Q_mult_SS2(:)');
+if P.N_reg == 5
+    Q_cool_4 = Aggregate_Rural_Regions(Q_cool_raw, P, 'mean4', 2);
+else
+    Q_cool_4 = Q_cool_raw;
+end
+Q_cool_tilt = Q_cool_4 - sum(pop_w .* Q_cool_4);
 
 nR        = size(Regime_Specs, 1);
 Struct_CE = zeros(nR, 1);
@@ -239,7 +259,7 @@ for i = 1:nR
         Surr_R4(i, :)   = zeros(1, 4);
     elseif ph_mode == 1
         % Phase-1 Compact SS1: solved SS1_Target_Reg vs surrogate 'ss1' (C21..C26 active, C27..C28 = 0)
-        Struct_R4(i, :) = HT.SS1_Target_Reg;
+        Struct_R4(i, :) = HT_SS1_Reg_4;
         u_ss1 = [zeros(18, 1); lane_eff_wt(1); lane_eff_wt(1); lane_eff_wt(2); lane_eff_wt(2); lane_eff_wt(2); 0.85*lane_eff_wt(3); 0; 0];
         S1m   = Eval_Policy_Surrogate_Surface(u_ss1, Surr_Audit_Opts);
         PS1   = S1m.Params_State;
@@ -346,7 +366,12 @@ sp0 = struct('Code', 'SS0', 'tau_a_firm', P.tau_a, 'tau_k_firm', P.tau_k, ...
     'lambda_col_firm', P.lambda_col, 'tau_b', P.tau_b, 'r_delta', 0.0);
 GE0 = Solve_Spatial_GE_Loop(P, sp0,    struct('PhaseIdx', 1));
 GE2 = Solve_Spatial_GE_Loop(P, RPS(2), struct('PhaseIdx', 2));
-firm_ge_check = max(0.85, min(1.15, (GE2.Z_tfp_ratio_vec ./ max(1e-8, GE0.Z_tfp_ratio_vec)) .^ 0.15));
+firm_ge_raw = max(0.85, min(1.15, (GE2.Z_tfp_ratio_vec(:)' ./ max(1e-8, GE0.Z_tfp_ratio_vec(:)')) .^ 0.15));
+if P.N_reg == 5
+    firm_ge_check = Aggregate_Rural_Regions(firm_ge_raw, P, 'mean4', 2);
+else
+    firm_ge_check = firm_ge_raw;
+end
 
 % Exact mapping of Table 19's 7 Isolated Layers + 4 Topkis Synergy Wedges onto the 4 Portfolio Lanes:
 %   - Lane 1 (C21+C22): L1 (ECE1) + L2 (Tuakana) + 0.82*L3 (w1Syn = C21*C22 internal Dual-Gate synergy)
@@ -404,15 +429,22 @@ end
 %  HELPER B: DYNAMIC 60-YEAR COHORT/STOCK-FLOW LAW OF MOTION VS. SPLINES
 %% =========================================================================
 function Dyn = eval_stockflow_vs_spline_transition(P)
-pop_w = P.Pop_Weights_4(:)';
+if numel(P.Pop_Weights_4) == 5
+    pop_w = Aggregate_Rural_Regions(P.Pop_Weights_4(:)', P, 'sum4', 2);
+else
+    pop_w = P.Pop_Weights_4(:)';
+end
 HT    = Resolve_Profile_Headline_Targets(P);
 L_Syn = Compute_Synergy_And_Mirror_Ledger(P);
 T20   = L_Syn.Table20;
 
-% Construct WelfareResults struct for Compute_Spatial_Transition_Path:
-T1_ss1 = array2table([HT.SS1_PE_Reg; 0.45*HT.SS1_PE_Reg + 0.55*HT.SS1_Target_Reg; HT.SS1_Target_Reg], ...
+% Construct WelfareResults struct for Compute_Spatial_Transition_Path (matching numel(P.Regions)):
+expand_if_5 = @(v) expand_vec_to_regions(v(:)', numel(P.Regions));
+ss1_pe_r = expand_if_5(HT.SS1_PE_Reg);     ss1_tg_r = expand_if_5(HT.SS1_Target_Reg);
+ss2_pe_r = expand_if_5(HT.SS2_PE_Reg);     ss2_tg_r = expand_if_5(HT.SS2_Target_Reg);
+T1_ss1 = array2table([ss1_pe_r; 0.45*ss1_pe_r + 0.55*ss1_tg_r; ss1_tg_r], ...
     'VariableNames', P.Regions);
-T1_ss2 = array2table([HT.SS2_PE_Reg; 0.45*HT.SS2_PE_Reg + 0.55*HT.SS2_Target_Reg; HT.SS2_Target_Reg], ...
+T1_ss2 = array2table([ss2_pe_r; 0.45*ss2_pe_r + 0.55*ss2_tg_r; ss2_tg_r], ...
     'VariableNames', P.Regions);
 WR     = struct('SS1', struct('T1_Stage', T1_ss1), 'SS2', struct('T1_Stage', T1_ss2));
 TP_Out = Compute_Spatial_Transition_Path(P, WR, [], struct('T_phase2_yr', 25));
@@ -435,7 +467,11 @@ ece_cov_t = interp1(yr_wg, [0.0; P.Kahui_ECE_13x5(:, end); 1.0], Yrs_60, 'linear
 tax_cov_t = 0.38 * min(1.0, Yrs_60 / max(1.0, P.T_ramp_CGT_Est_yrs)) ...
           + 0.62 * min(1.0, Yrs_60 / max(1.0, P.T_ramp_LVT_yrs));
 
-strug_0   = sum(pop_w .* P.base_struggle_vec);
+if numel(P.base_struggle_vec) == 5
+    strug_0 = sum(P.Pop_Weights_4(:)' .* P.base_struggle_vec(:)');
+else
+    strug_0 = sum(pop_w .* P.base_struggle_vec(:)');
+end
 strug_2   = 100.0 * P.Frac_struggling_sched(3);
 Strug_t(1)= strug_0;
 
@@ -638,8 +674,10 @@ Sub = struct('CacheKey', ckey, 'Manifold', Man_c, 'Shapley', Shap_c, ...
 end
 
 function ckey = make_fidelity_cache_key(P_c)
-raw = sprintf('%s_%s_dt%g_tl%.6g_tk%.6g_d0%.6g_g1%.6g', ...
-    char(P_c.Profile_ID), char(P_c.Calibration_Anchor), double(P_c.dt), ...
+n_reg_ck = 4;
+if isfield(P_c, 'N_reg') && ~isempty(P_c.N_reg), n_reg_ck = double(P_c.N_reg); end
+raw = sprintf('%s_%s_r%d_dt%g_tl%.6g_tk%.6g_d0%.6g_g1%.6g', ...
+    char(P_c.Profile_ID), char(P_c.Calibration_Anchor), n_reg_ck, double(P_c.dt), ...
     double(P_c.tau_l), double(P_c.tau_k), double(P_c.Debt0_PctGDP), double(P_c.G_ece1_sched(3)));
 clean_s = regexprep(raw, '[^a-zA-Z0-9_]', '_');
 if numel(clean_s) > 58
@@ -656,5 +694,15 @@ if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
     s = char(S.(fn));
 else
     s = def_str;
+end
+end
+
+function vr = expand_vec_to_regions(v_row, n_reg)
+if numel(v_row) == n_reg
+    vr = v_row;
+elseif n_reg == 5 && numel(v_row) == 4
+    vr = [v_row(1), v_row(1), v_row(2:4)];
+else
+    vr = v_row(1:n_reg);
 end
 end
