@@ -44,8 +44,9 @@ LR_Twin = Compute_Local_Rates_And_Infra_Dividend_Ledger(P_Twin, struct('Write_CS
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', sprintf('Local Council Rates & Sector 4B Infrastructure Dividend (%s)', LR.Profile_ID), ...
-    'Color', 'w', 'Position', [35, 45, 1880, 920], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Local Council Rates & Sector 4B Infrastructure Dividend (%s)', LR.Profile_ID), ...
+    'Visible', vis_m);
 
 c_navy  = [0.10, 0.28, 0.58];
 c_teal  = [0.02, 0.54, 0.40];

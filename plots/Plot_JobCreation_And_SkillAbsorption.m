@@ -30,8 +30,9 @@ J = Compute_JobCreation_And_SkillAbsorption_Ledger(Params, led_opts);
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', sprintf('Infrastructure Springboard, z_l->z_h Firm Entry & Skill Absorption (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1860, 1060], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Infrastructure Springboard, z_l->z_h Firm Entry & Skill Absorption (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 posA = [0.060, 0.560, 0.405, 0.365];
 posB = [0.545, 0.560, 0.395, 0.365];

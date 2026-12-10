@@ -44,8 +44,8 @@ T_VarExpl   = LSOut.T_VarExpl;
 T_Out       = LSOut.T_Out;
 
 %% 2. PLOT 4-PANEL FIGURE E8 & EXPORT CSV TABLES
-figE8 = figure('Name', 'Lee & Seshadri 4-Region Counterfactuals', 'Color', 'w', ...
-    'Visible', IGW_UI_Style('headless_vis'), 'Position', [100, 80, 1280, 880]);
+figE8 = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', 'Lee & Seshadri 4-Region Counterfactuals');
 t_e8  = tiledlayout(2, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
 
 CleanLabels    = {'BM Baseline'; 'P0 Early (0-5)'; 'P1/P2 Late (6-17)'; 'BN Front-Load'; 'P0 + Grant E'};

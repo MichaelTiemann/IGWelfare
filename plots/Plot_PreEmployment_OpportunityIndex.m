@@ -109,8 +109,10 @@ if ~exist('Export_Tables_Figures', 'var') || Export_Tables_Figures
 end
 
 %% 4. PLOT 2-PANEL PRE-EMPLOYMENT OPPORTUNITY INDEX FIGURE
-figOpp = figure('Name', 'Pre-Employment Cohort Opportunity Index (Age 30)', ...
-                'Color', 'w', 'Position', [100, 100, 1220, 560]);
+vis_opp = IGW_UI_Style('headless_vis');
+figOpp = IGW_UI_Style('figure_iso', 'A4_landscape', ...
+    'Name', 'Pre-Employment Cohort Opportunity Index (Age 30)', ...
+    'Visible', vis_opp);
 tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 [cats_reg, ~] = IGW_UI_Style('bar_x', Regions);
 
@@ -175,5 +177,6 @@ for r_idx = 1:N_reg
 end
 
 if ~exist('Export_Tables_Figures', 'var') || Export_Tables_Figures
-    exportgraphics(figOpp, fullfile(OutputDir, 'Fig4_PreEmployment_Opportunity_Index.png'), 'Resolution', 300);
+    IGW_UI_Style('export_png', figOpp, fullfile(OutputDir, 'Fig4_PreEmployment_Opportunity_Index.png'), 300);
 end
+if strcmpi(vis_opp, 'off') && ishandle(figOpp), close(figOpp); end

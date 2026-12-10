@@ -51,9 +51,7 @@ fclose(fid);
 
 %% 2. Render 4-Panel Sans-Serif Publication Figure
 vis_m = IGW_UI_Style('headless_vis');
-fig = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [50, 50, 1580, 1020], ...
-    'PaperUnits', 'inches', 'PaperSize', [15.8, 10.2], 'PaperPosition', [0, 0, 15.8, 10.2]);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 c_teal   = [0.05, 0.43, 0.35]; % Canonical Thick (N_A=100, 67%)
 c_emrld  = [0.14, 0.63, 0.50]; % Thick -30% CBAx Haircut / 4-of-5 Quarantine
@@ -231,7 +229,7 @@ title(ax4, 'D. Graceful 4-of-5 Sub-Lattice Quarantine If 1 Lane Deadlocks', ...
 grid(ax4, 'on');
 
 fig_path = fullfile(OutputDir, sprintf('Fig_Doc1F_Sortition_Byzantine_Resilience_%s.png', AnchorTag));
-print(fig, fig_path, '-dpng', '-r220');
+IGW_UI_Style('export_png', fig, fig_path, 300);
 close(fig);
 
 Out = struct();

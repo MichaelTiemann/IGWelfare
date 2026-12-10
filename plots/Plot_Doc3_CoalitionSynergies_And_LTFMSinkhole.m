@@ -195,8 +195,10 @@ fprintf('  -> Exported Table 21 (LTFM Drift, 3%% GDP Defense & Stop-Go Trajector
 % =========================================================================
 % 3. RENDER FIGURE 1: 3D LTFM DRIFT SURFACE + 60-YR COALITION TRAJECTORIES
 % =========================================================================
-fig1 = figure('Name', sprintf('Fig_Doc3_2Panel_LTFM_Surface_and_Sinkhole_%s', AnchorTag), ...
-    'Color', 'w', 'Position', [40, 40, 1680, 840]);
+vis_d3 = IGW_UI_Style('headless_vis');
+fig1 = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_Doc3_2Panel_LTFM_Surface_and_Sinkhole_%s', AnchorTag), ...
+    'Visible', vis_d3);
 tiledlayout(1, 2, 'TileSpacing', 'loose', 'Padding', 'loose');
 
 % --- PANEL A: 3D MACROECONOMIC SURFACE (DEBT/GDP x PAYE TAX -> WELFARE CE%) ---
@@ -322,17 +324,22 @@ grid(ax2, 'on'); box(ax2, 'on');
 legend(ax2, 'Location', 'northwest', 'FontSize', 6.8);
 
 f_out1 = fullfile(OutputDir, sprintf('Fig_Doc3_LTFM_Surface_And_Sinkhole_%s.png', AnchorTag));
-exportgraphics(fig1, f_out1, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig1, f_out1, 300);
 fprintf('  -> Saved Figure 1 (3D LTFM Surface + LTFM Sinkhole) to: %s\n', f_out1);
 
-fig1b = figure('Name', sprintf('Fig_Doc3_LTFM_Sinkhole_And_DefenseShock_%s', AnchorTag), ...
-    'Color', 'w', 'Position', [40, 40, 1280, 720]);
-ax_copied = copyobj(ax2,fig1b);
+fig1b = IGW_UI_Style('figure_iso', 'A4_landscape', ...
+    'Name', sprintf('Fig_Doc3_LTFM_Sinkhole_And_DefenseShock_%s', AnchorTag), ...
+    'Visible', vis_d3);
+ax_copied = copyobj(ax2, fig1b);
 legend(ax_copied, 'Location', 'northwest', 'FontSize', 6.8);
 set(ax_copied, 'Position', [0.09, 0.12, 0.86, 0.80]);
 
 f_out1b = fullfile(OutputDir, sprintf('Fig_Doc3_LTFM_Sinkhole_And_DefenseShock_%s.png', AnchorTag));
-exportgraphics(fig1b, f_out1b, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig1b, f_out1b, 300);
+if strcmpi(vis_d3, 'off')
+    if ishandle(fig1),  close(fig1);  end
+    if ishandle(fig1b), close(fig1b); end
+end
 fprintf('  -> Saved Figure 1b (LTFM + Defense Commitment + Policy Cycling) to: %s\n', f_out1b);
 
 % =========================================================================
@@ -403,12 +410,12 @@ fprintf('  -> Exported Table 22 (2D Coalition Complementarity Matrix) to: %s\n',
 % =========================================================================
 % 5. RENDER FIGURE 2: 2D COALITION MATRIX & SILO-VS-COALITION COMPARISON
 % =========================================================================
-fig2 = figure('Name', sprintf('Fig_Doc3_2D_Coalition_Migration_Matrix_%s', AnchorTag), ...
-    'Color', 'w', 'Position', [55, 55, 1680, 830]);
-tiledlayout(1, 2, 'TileSpacing', 'loose', 'Padding', 'loose');
+fig2 = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_Doc3_2D_Coalition_Migration_Matrix_%s', AnchorTag), ...
+    'Visible', vis_d3);
 
 % --- PANEL A: THE 4x4 COALITION COMPLEMENTARITY & DEPENDENCY MATRIX ---
-axA = nexttile(1); hold(axA, 'on');
+axA = subplot('Position', [0.055, 0.165, 0.420, 0.690]); hold(axA, 'on');
 imagesc(axA, 1:4, 1:4, Mat_4x4);
 set(axA, 'YDir', 'reverse');
 
@@ -440,6 +447,7 @@ short_names = {'1. Children & Youth', '2. WellBeing/Housing', '3. GrowthNZ/Ventu
 set(axA, 'XTick', 1:4, 'XTickLabel', short_names, 'XTickLabelRotation', 15, ...
     'YTick', 1:4, 'YTickLabel', short_names, 'FontSize', 9.2, 'FontWeight', 'bold');
 xlim(axA, [0.45, 4.55]); ylim(axA, [0.45, 4.95]);
+pbaspect(axA, [4.10, 4.50, 1]);
 
 diag_sum = trace(Mat_4x4);
 wedg_sum = sum(triu(Mat_4x4, 1), 'all');
@@ -454,7 +462,7 @@ title(axA, 'A. The 2D Coalition Matrix: Own-Lane Silos (Diagonal) vs. Neighbour 
 box(axA, 'on');
 
 % --- PANEL B: HOW EACH CONSTITUENCY FARES ALONE VS. UNDER LTFM DRIFT VS. UNIFIED ---
-axB = nexttile(2); hold(axB, 'on');
+axB = subplot('Position', [0.535, 0.165, 0.425, 0.690]); hold(axB, 'on');
 x_c = 1:4;
 Bar_Mat_4x4 = [Silo_Swamped_4, StopGo_Interf_4, Silo_Static_4, Full_Coalit_4];
 b_fate = bar(axB, x_c, Bar_Mat_4x4, 'grouped', 'BarWidth', 0.82);
@@ -505,10 +513,12 @@ title(axB, 'B. Constituency Outcomes: Standalone Under LTFM Drift vs. Unified Co
     'FontSize', 10.5, 'FontWeight', 'bold');
 xlim(axB, [0.4, 4.6]); ylim(axB, [-13.0, 18.5]);
 grid(axB, 'on'); box(axB, 'on');
-legend(axB, 'Location', 'northwest', 'FontSize', 7.4);
+lgd_d3b = legend(axB, 'Location', 'northwest', 'FontSize', 7.6);
+IGW_UI_Style('legend_alpha', lgd_d3b, 0.85);
 
 f_out2 = fullfile(OutputDir, sprintf('Fig_Doc3_2D_Coalition_Migration_Matrix_%s.png', AnchorTag));
-exportgraphics(fig2, f_out2, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig2, f_out2, 300);
+if strcmpi(vis_d3, 'off') && ishandle(fig2), close(fig2); end
 fprintf('  -> Saved Figure 2 (2D Coalition Matrix & Constituency Outcome Comparison) to: %s\n', f_out2);
 
 Out.Table21_SinkholeTrajectories = T21;

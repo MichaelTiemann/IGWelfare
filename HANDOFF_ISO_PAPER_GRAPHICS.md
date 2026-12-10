@@ -6,10 +6,10 @@
   - `[x]` **Wave ISO-0:** Full audit of all 36 figure-creating/exporting MATLAB/Octave files across `pipelines/` (3) and `plots/` (33).
   - `[x]` **Wave ISO-1:** Extended `src/utils/IGW_UI_Style.m` with physical ISO 216 paper presets (`'iso_dims'`, `'figure_iso'`, `'apply_iso'`, `'export_png'`, `'export_ax_png'`) and deterministic even-pixel white-sheet framing (`enforce_exact_iso_png_frame`), verified by `tests/test_iso_paper_graphics.m`.
 - **Remaining:**
-  - `[ ]` **Wave ISO-2a (Core Referee & `2x2` / `1x3` Dashboards -> `A3_landscape`):** Migrate the 14 `NW/NE/SW/SE` and `1x3` dashboards + `Run_LeeSeshadri_Counterfactuals.m`.
-  - `[ ]` **Wave ISO-2b (FourRing, Defense, Doc1D/1F/3 & Multi-Figure Plotters -> `A3_landscape` / `A3_portrait` / `A4_landscape`):** Migrate multi-mode FourRing/Defense scripts (preserving `get(fig, 'Position')` pixel helpers), `Doc1D` vertical stacks (`A3_portrait`), and single-axis sub-exports (`'export_ax_png'`).
-  - `[ ]` **Wave ISO-2c (Single-Panel & Compact `1x2` -> `A4_landscape`, Sankeys -> `A3_landscape` / `A3_portrait` / `A1_portrait`):** Migrate `Plot_ChildFates_SSankey.m`, `Plot_ChildFiscal_SSankey.m` (`N_phases == 1` -> `A3_landscape`, `N_phases == 2` -> `A3_portrait`, `N_phases >= 3` -> `A1_portrait` at `220 DPI` for the A1 roll plotter), and remaining single/2-panel scripts.
-  - `[ ]` **Wave ISO-3 (Verification & Reference Regeneration):** Register `test_iso_paper_graphics` in `tests/run_all_tests.m` (updating manifest count guards), run full Octave test gate, and run `Run_MATLAB_Test_And_Regen` + `scripts/normalize_artifacts.py`.
+  - `[x]` **Wave ISO-2a (Core Referee & `2x2` / `1x3` Dashboards -> `A3_landscape`):** Migrate the 14 `NW/NE/SW/SE` and `1x3` dashboards + `Run_LeeSeshadri_Counterfactuals.m`.
+  - `[x]` **Wave ISO-2b (FourRing, Defense, Doc1D/1F/3 & Multi-Figure Plotters -> `A3_landscape` / `A3_portrait` / `A4_landscape`):** Migrate multi-mode FourRing/Defense scripts (preserving `get(fig, 'Position')` pixel helpers), `Doc1D` vertical stacks (`A3_portrait`), and single-axis sub-exports (`'export_ax_png'`).
+  - `[x]` **Wave ISO-2c (Single-Panel & Compact `1x2` -> `A4_landscape`, Sankeys -> `A3_landscape` / `A3_portrait` / `A1_portrait`):** Migrate `Plot_ChildFates_SSankey.m`, `Plot_ChildFiscal_SSankey.m` (`N_phases == 1` -> `A3_landscape`, `N_phases == 2` -> `A3_landscape`, `N_phases >= 3` -> `A1_portrait` at `220 DPI` for the A1 roll plotter), and remaining single/2-panel scripts.
+  - `[x]` **Wave ISO-3 (Verification & Reference Regeneration):** Register `test_iso_paper_graphics` in `tests/run_all_tests.m` (updating manifest count guards), run full Octave test gate, and run `Run_MATLAB_Test_And_Regen` + `scripts/normalize_artifacts.py`.
 
 ---
 
@@ -19,10 +19,10 @@ All presets maintain the ISO $\sqrt{2} : 1$ (`1.414 : 1`) aspect lattice with ~1
 
 | Preset | Printable Frame (`cm`) | Default DPI | Locked PNG Pixels | Target Layouts |
 | :--- | :---: | :---: | :---: | :--- |
-| `'A4_landscape'` | `27.70 x 19.60` | `300` | `3272 x 2316` | Single-panel figures, single-axis sub-exports (`export_ax_png`), & compact `1x2` plots |
-| `'A4_portrait'` | `19.60 x 27.70` | `300` | `2316 x 3272` | Single-column tall waterfalls |
-| `'A3_landscape'` | `39.60 x 28.00` | `300` | `4678 x 3308` | All `2x2` (`NW, NE, SW, SE`), `1x3`, `2x4`, wide `1x2` dashboards, & 1-panel Sankeys |
-| `'A3_portrait'` | `28.00 x 39.60` | `300` | `3308 x 4678` | Vertically stacked `2x1` / `3x1` sequencing plots (`Doc1D`) & 2-panel stacked Sankeys |
+| `'A4_landscape'` | `27.70 x 19.60` | `300` | `3272 x 2314` | Single-panel figures, single-axis sub-exports (`export_ax_png`), & compact `1x2` plots |
+| `'A4_portrait'` | `19.60 x 27.70` | `300` | `2314 x 3272` | Single-column tall waterfalls |
+| `'A3_landscape'` | `39.60 x 28.00` | `300` | `4678 x 3308` | All `2x2` (`NW, NE, SW, SE`), `1x3`, `2x4`, wide `1x2` dashboards, & 1- or 2-panel Sankeys |
+| `'A3_portrait'` | `28.00 x 39.60` | `300` | `3308 x 4678` | Vertically stacked `2x1` / `3x1` sequencing plots (`Doc1D`)  |
 | `'A1_portrait'` | `56.00 x 79.20` | `220` | `4850 x 6860` | 3- and 4-panel vertically stacked Sankey posters (`Plot_ChildFates_SSankey`, `Plot_ChildFiscal_SSankey`) for A1 roll plotter |
 
 ---
@@ -68,11 +68,11 @@ All presets maintain the ISO $\sqrt{2} : 1$ (`1.414 : 1`) aspect lattice with ~1
 29. `pipelines/Run_WealthTax_Exemption_Sensitivity.m` (`1x2`) -> `'A3_landscape'`, `export_png` @ `300`
 30. `pipelines/Solve_IGW_Transition_Path.m` (`fig1` 1-panel, `fig2` & `fig3` compact `1x2`) -> `'A4_landscape'`, `export_png` @ `300`
 31. `plots/Plot_PreEmployment_OpportunityIndex.m` (compact `1x2`) -> `'A4_landscape'`, `export_png` @ `300`
-32. `plots/Plot_Counterfactuals_And_MirrorInvestments.m`: `fig_cf` (`1x2`) -> `'A3_landscape'`; `fig_mir` (1-panel) -> `'A4_landscape'`
+32. `plots/Plot_Counterfactuals_And_MirrorInvestments.m`: `fig_cf` (`1x2`) -> `'A3_landscape'`; `fig_mir` (wide 2-col legend) -> `'A3_landscape'`
 33. `plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m`: `fig1` (`1x2`) & `fig2` (`1x2`) -> `'A3_landscape'`; `fig1b` (1-panel) -> `'A4_landscape'`
-34. `plots/Plot_Hierarchical_Complementarity_Wedges.m`: `fig_wf` (`1x2`) -> `'A3_landscape'`; `fig_hm` (1-panel) -> `'A4_landscape'`
-35. `plots/Plot_ChildFates_SSankey.m`: per-phase render `figP` + merged export `fig_Merged` routed by `N_phases` (`1` -> `'A3_landscape'`, `2` -> `'A3_portrait'`, `>= 3` -> `'A1_portrait'` @ `220 DPI`)
-36. `plots/Plot_ChildFiscal_SSankey.m`: per-phase render `figP` + merged export `fig_Merged` routed by `N_phases` (`1` -> `'A3_landscape'`, `2` -> `'A3_portrait'`, `>= 3` -> `'A1_portrait'` @ `220 DPI`)
+34. `plots/Plot_Hierarchical_Complementarity_Wedges.m`: `fig_wf` (`1x2`) -> `'A3_landscape'`; `fig_hm` (wide 2-col legend) -> `'A3_landscape'`
+35. `plots/Plot_ChildFates_SSankey.m`: per-phase render `figP` + merged export `fig_Merged` routed by `N_phases` (`1` -> `'A3_landscape'`, `2` -> `'A3_landscape'`, `>= 3` -> `'A1_portrait'` @ `220 DPI`)
+36. `plots/Plot_ChildFiscal_SSankey.m`: per-phase render `figP` + merged export `fig_Merged` routed by `N_phases` (`1` -> `'A3_landscape'`, `2` -> `'A3_landscape'`, `>= 3` -> `'A1_portrait'` @ `220 DPI`)
 
 ---
 

@@ -5,14 +5,14 @@ ws  = cellfun(@(x) size(x, 2), Panel_Imgs);
 
 if strcmpi(Merge_Orientation, 'Vertical')
     W_max    = max(ws);
-    pad_L    = 65; pad_R = 95;
+    pad_L    = 40; pad_R = 50;
     W_canvas = W_max + pad_L + pad_R;
 
-    top_pad  = uint8(255 * ones(90, W_canvas, 3));
-    bot_pad  = uint8(255 * ones(90, W_canvas, 3));
-    gap_pre  = uint8(255 * ones(80, W_canvas, 3));
+    top_pad  = uint8(255 * ones(36, W_canvas, 3));
+    bot_pad  = uint8(255 * ones(36, W_canvas, 3));
+    gap_pre  = uint8(255 * ones(34, W_canvas, 3));
     div_line = uint8(220 * ones(4,  W_canvas, 3));
-    gap_post = uint8(255 * ones(90, W_canvas, 3));
+    gap_post = uint8(255 * ones(38, W_canvas, 3));
 
     blocks = {top_pad};
     for p = 1:N_p

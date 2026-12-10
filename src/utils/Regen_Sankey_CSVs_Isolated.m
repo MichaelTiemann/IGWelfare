@@ -37,6 +37,7 @@ Params = Configure_Model_Params(struct('Profile_Name', Profile_Name, 'dt', 3)); 
 dom_r  = reshape(DS_chk.Regions(~strcmpi(DS_chk.Regions, 'Abroad')), 1, []);
 Target_Regions = [{'National'}, fliplr(dom_r), {'Urban'}]; %#ok<NASGU>
 Interactive_Hover_Mode = false; %#ok<NASGU>
+Skip_Sankey_PNG_Export = ~logical(RenderFigures); %#ok<NASGU>
 orig_vis = get(0, 'DefaultFigureVisible');
 if ~RenderFigures
     set(0, 'DefaultFigureVisible', 'off');

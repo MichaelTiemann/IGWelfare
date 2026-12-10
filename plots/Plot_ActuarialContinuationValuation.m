@@ -66,9 +66,11 @@ years = L.years;
 idx_y5 = find(years == 5, 1);
 if isempty(idx_y5), idx_y5 = 2; end
 
-% Wide 1860 x 720 canvas so each panel has a generous horizontal aspect ratio
-fig_2p = figure('Name', ['Actuarial Continuation Valuation: ', TitleLabel, ' (', AnchorTag, ')'], ...
-    'Color', 'w', 'Position', [40, 50, 1860, 720]);
+% ISO A3_landscape canvas so each panel has a generous horizontal aspect ratio
+vis_act = IGW_UI_Style('headless_vis');
+fig_2p = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', ['Actuarial Continuation Valuation: ', TitleLabel, ' (', AnchorTag, ')'], ...
+    'Visible', vis_act);
 
 % --- PANEL A: CROWN FISCAL LEDGER ---
 ax1 = subplot('Position', [0.055, 0.130, 0.420, 0.785]); hold(ax1, 'on');
@@ -167,21 +169,12 @@ f_2panel = fullfile(OutputDir, sprintf('Fig_Actuarial_2Panel_%s_%s.png',  ShortT
 f_fiscal = fullfile(OutputDir, sprintf('Fig_Actuarial_Fiscal_%s_%s.png',  ShortTag, AnchorTag));
 f_wide   = fullfile(OutputDir, sprintf('Fig_Actuarial_WideGDP_%s_%s.png', ShortTag, AnchorTag));
 
-exportgraphics(fig_2p, f_2panel, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_2p, f_2panel, 300);
 
-% Before exporting the standalone single-panel charts (f_fiscal and f_wide),
-% give each standalone panel a wider 4:3 aspect ratio so the title, legend,
-% and Year-5 callout box have generous horizontal room when viewed by itself!
-single_vis = IGW_UI_Style('headless_vis');
-fig_single = figure('Visible', single_vis, 'Color', 'w', 'Position', [60, 60, 1020, 680]);
-ax2_copy = copyobj([ax2, lgd2], fig_single);
-set(ax2_copy(1), 'Position', [0.10, 0.13, 0.85, 0.78]);
-exportgraphics(fig_single, f_wide, 'Resolution', 300, 'BackgroundColor', 'white');
-clf(fig_single);
-ax1_copy = copyobj([ax1, lgd1], fig_single);
-set(ax1_copy(1), 'Position', [0.10, 0.13, 0.85, 0.78]);
-exportgraphics(fig_single, f_fiscal, 'Resolution', 300, 'BackgroundColor', 'white');
-close(fig_single);
+% Export standalone single-panel sibling charts onto ISO A4_landscape canvases:
+IGW_UI_Style('export_ax_png', [ax2, lgd2], f_wide,   300, 'A4_landscape');
+IGW_UI_Style('export_ax_png', [ax1, lgd1], f_fiscal, 300, 'A4_landscape');
+if strcmpi(vis_act, 'off') && ishandle(fig_2p), close(fig_2p); end
 
 fprintf('  -> Saved sibling plots:\n     1) %s\n     2) %s\n     3) %s\n', f_2panel, f_fiscal, f_wide);
 end
@@ -203,8 +196,10 @@ else
     pop_labels = arrayfun(@(k) sprintf('Reg %d', k), 1:n_r, 'UniformOutput', false);
 end
 
-fig_dash = figure('Name', [sprintf('%d-Region Actuarial Continuation Dashboard (', n_r), AnchorTag, ')'], ...
-    'Color', 'w', 'Position', [40, 40, 1650, 780]);
+vis_dash = IGW_UI_Style('headless_vis');
+fig_dash = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', [sprintf('%d-Region Actuarial Continuation Dashboard (', n_r), AnchorTag, ')'], ...
+    'Visible', vis_dash);
 
 for r = 1:n_r
     reg = regions{r};
@@ -255,7 +250,8 @@ for r = 1:n_r
 end
 
 f_dash = fullfile(OutputDir, sprintf('Fig_Actuarial_Dashboard_All4_%s.png', AnchorTag));
-exportgraphics(fig_dash, f_dash, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_dash, f_dash, 300);
+if strcmpi(vis_dash, 'off') && ishandle(fig_dash), close(fig_dash); end
 fprintf('  -> Saved 4-Region Dashboard: %s\n', f_dash);
 
 end
@@ -281,8 +277,10 @@ for r = 1:n_r
     M_gdp(r, :)  = [L.Cum_Inv(idx_y5), L.Cum_dGDP(idx_y5), L.Booked_GDP_8pct(idx_y5), L.Booked_GDP_2pct(idx_y5)];
 end
 
-fig_bar = figure('Name', ['Year 5 Parliamentary Audit by Region (', AnchorTag, ')'], ...
-    'Color', 'w', 'Position', [120, 120, 1320, 520]);
+vis_bar = IGW_UI_Style('headless_vis');
+fig_bar = IGW_UI_Style('figure_iso', 'A4_landscape', ...
+    'Name', ['Year 5 Parliamentary Audit by Region (', AnchorTag, ')'], ...
+    'Visible', vis_bar);
 
 ax_b1 = subplot(1, 2, 1);
 b1 = bar(categorical(regions, regions), M_fisc, 'grouped');
@@ -293,7 +291,7 @@ set(b1(4), 'FaceColor', [0.25 0.67 0.36]);
 set(b1(5), 'FaceColor', [0.00 0.43 0.17]);
 ylabel(Out.Currency_Unit);
 title('A. Year 5 Fiscal Audit by Region: Cash vs. Booked Return');
-legend({'Cum Outlay', 'Cash Fiscal Return', 'Booked Cost Avoidance Alone (2%)', ...
+lgd_b1 = legend({'Cum Outlay', 'Cash Fiscal Return', 'Booked Cost Avoidance Alone (2%)', ...
     'Booked Total Fiscal (8% Sens.)', 'Booked Total Fiscal (2% Central)'}, 'Location', 'northwest', 'FontSize', 8.2);
 grid on;
 
@@ -305,7 +303,7 @@ set(b2(3), 'FaceColor', [0.25 0.67 0.36]);
 set(b2(4), 'FaceColor', [0.00 0.43 0.17]);
 ylabel(Out.Currency_Unit);
 title('B. Year 5 Economy-Wide GDP Prize by Region');
-legend({'Cum Outlay', 'Realized Cash GDP Gain', 'Booked 25-Yr GDP Prize (8% Sens.)', ...
+lgd_b2 = legend({'Cum Outlay', 'Realized Cash GDP Gain', 'Booked 25-Yr GDP Prize (8% Sens.)', ...
     'Booked 25-Yr GDP Prize (2% Central)'}, 'Location', 'northwest', 'FontSize', 8.5);
 grid on;
 
@@ -313,9 +311,10 @@ f_bar_2p   = fullfile(OutputDir, sprintf('Fig_Actuarial_Year5Audit_All4_%s.png',
 f_bar_fisc = fullfile(OutputDir, sprintf('Fig_Actuarial_Year5Audit_Fiscal_All4_%s.png',  AnchorTag));
 f_bar_wide = fullfile(OutputDir, sprintf('Fig_Actuarial_Year5Audit_WideGDP_All4_%s.png', AnchorTag));
 
-exportgraphics(fig_bar, f_bar_2p,   'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax_b1,   f_bar_fisc, 'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax_b2,   f_bar_wide, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png',    fig_bar,          f_bar_2p,   300);
+IGW_UI_Style('export_ax_png', [ax_b1, lgd_b1], f_bar_fisc, 300, 'A4_landscape');
+IGW_UI_Style('export_ax_png', [ax_b2, lgd_b2], f_bar_wide, 300, 'A4_landscape');
+if strcmpi(vis_bar, 'off') && ishandle(fig_bar), close(fig_bar); end
 fprintf('  -> Saved Year 5 Audit Bar Plots:\n     1) %s\n     2) %s\n     3) %s\n', f_bar_2p, f_bar_fisc, f_bar_wide);
 
 end

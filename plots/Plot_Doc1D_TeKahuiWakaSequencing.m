@@ -266,7 +266,7 @@ fprintf('  -> Exported Table 24 (Te Kāhui Waka vs Single-Shot Trajectories) to:
 %  3. FIGURE 1: THE 13-WAVE ARMADA SCHEDULE & TAX RAMP MATRIX (YEARS 1-13)
 %% =========================================================================
 vis_m = IGW_UI_Style('headless_vis');
-fig1 = figure('Color', 'w', 'Position', [50, 40, 1540, 1280], 'Visible', vis_m);
+fig1 = IGW_UI_Style('figure_iso', 'A3_portrait', 'Visible', vis_m);
 tl1  = tiledlayout(2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 % --- PANEL A: 11-TRACK REGIONAL & TAX-RAMP MATRIX ACROSS WAVES 1..13 ---
@@ -401,7 +401,7 @@ title(axB, 'B. Synchronizing the Te Kāhui Waka Expenditure Rollout (ECE, Mentor
 legend(axB, 'Location', 'southeast', 'FontSize', 7.8, 'Color', 'w');
 
 f_out1 = fullfile(OutputDir, sprintf('Fig_Doc1D_13Wave_TeKahuiWaka_Schedule_%s.png', AnchorTag));
-exportgraphics(fig1, f_out1, 'Resolution', 300);
+IGW_UI_Style('export_png', fig1, f_out1, 300);
 close(fig1);
 fprintf('  -> Saved Fig_Doc1D_13Wave_TeKahuiWaka_Schedule to: %s\n', f_out1);
 
@@ -472,7 +472,7 @@ m_dc_kh      = (y_all >= yr_dpk_kh) & (y_all <= 30.0);
 yr_d42_1s    = interp1(Debt_1Shot(m_dc_1s), y_all(m_dc_1s), d_anchor, 'linear');
 yr_d42_kh    = interp1(Debt_Kahui(m_dc_kh), y_all(m_dc_kh), d_anchor, 'linear');
 
-fig2 = figure('Color', 'w', 'Position', [50, 50, 1520, 1140], 'Visible', vis_m);
+fig2 = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 tl2  = tiledlayout(2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 % --- PANEL A: WELFARE, ACTUARIAL, J-CURVE CASH & APPLES-TO-APPLES LTFM ANNUAL FLOW ---
@@ -609,11 +609,11 @@ text(ax1, 0.5*(x_box_L + x_box_R), y_z_map(0.36), 'MAGNIFIED J-CURVE INSET (Year
     'HorizontalAlignment', 'center', 'FontSize', 7.8, 'FontWeight', 'bold', 'Color', [0.02 0.35 0.16]);
 
 xlim(ax1, [-3, 63]); xticks(ax1, 0:10:60);
-ylim(ax1, [-6.6, 35.2]);
+ylim(ax1, [-6.2, 29.8]);
 ylabel(ax1, 'Annual Welfare & Fiscal Flow (% CE/yr)', 'FontSize', 10.8, 'FontWeight', 'bold');
 
 yyaxis(ax1, 'right');
-ylim(ax1, [-6.6 * NZD_Per_CE, 35.2 * NZD_Per_CE]);
+ylim(ax1, [-6.2 * NZD_Per_CE, 29.8 * NZD_Per_CE]);
 set(vfi_active_ax(ax1), 'YColor', [0.10 0.28 0.16]);
 ylabel(ax1, sprintf('Real %d B%s/yr', curr_yr_seq, curr_iso_seq), 'FontSize', 10.8, 'FontWeight', 'bold', 'Color', [0.10 0.28 0.16]);
 yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
@@ -621,7 +621,8 @@ yyaxis(ax1, 'left'); set(vfi_active_ax(ax1), 'YColor', 'k');
 title(ax1, {'A. 13-Wave Te Kāhui Waka + Dual-Speed Tax Ramps (3-Yr CGT/Estate, 10-Yr LVT) vs. Single-Shot Step & LTFM Annual Flows', ...
     '[Endpoints Solved in 5D Spatial OLG-GE; Transition Interpolated via Cohort-Stock Surrogate]'}, ...
     'FontSize', 10.6, 'FontWeight', 'bold');
-legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
+lgd_tk1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.8, 'Color', 'w');
+IGW_UI_Style('legend_alpha', lgd_tk1, 0.82);
 
 % --- PANEL B: SOVEREIGN DEBT-TO-GDP TRAJECTORY (TE KĀHUI WAKA VS. SINGLE-SHOT, 100% FACT-DRIVEN) ---
 ax2 = nexttile(2); hold(ax2, 'on'); grid(ax2, 'on'); box(ax2, 'on');
@@ -657,7 +658,7 @@ title(ax2, 'B. Sovereign Debt-to-GDP Trajectory: How the 13-Wave Te Kāhui Waka 
 legend(ax2, 'Location', 'northwest', 'FontSize', 8.2, 'Color', 'w');
 
 f_out2 = fullfile(OutputDir, sprintf('Fig_Doc1D_TeKahuiWaka_Vs_SingleShot_JCurve_%s.png', AnchorTag));
-exportgraphics(fig2, f_out2, 'Resolution', 300);
+IGW_UI_Style('export_png', fig2, f_out2, 300);
 close(fig2);
 fprintf('  -> Saved Fig_Doc1D_TeKahuiWaka_Vs_SingleShot_JCurve to: %s\n', f_out2);
 

@@ -71,13 +71,15 @@ w_ss2_vec  = 1.0 ./ (1.0 + exp(-0.35 * (years - 25.0)));
 tax_ref_65 = (years <= 20) .* (tau_base_pct + (tax_ss1_pct - tau_base_pct) * (1.0 - exp(-0.11 * years))) ...
            + (years >  20) .* ((1.0 - w_ss2_vec) * tax_ss1_pct + w_ss2_vec * tax_ss2_pct);
 
-fig_fert = figure('Name', ['Fertility Recovery & NZ Super Solvency (', AnchorTag, ')'], ...
-    'Color', 'w', 'Position', [60, 60, 1560, 670]);
+vis_fert = IGW_UI_Style('headless_vis');
+fig_fert = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', ['Fertility Recovery & NZ Super Solvency (', AnchorTag, ')'], ...
+    'Visible', vis_fert);
 
 % =========================================================================
 % PANEL A: 4-REGION TFR RECOVERY & DIFFERENTIAL FERTILITY GAP
 % =========================================================================
-ax1 = subplot(1, 2, 1);
+ax1 = subplot('Position', [0.058, 0.180, 0.408, 0.670]);
 yyaxis(ax1, 'left'); hold(ax1, 'on');
 b = bar(ax1, x_cats, [tfr_ss0(:), tfr_ss1(:), tfr_ss2(:)], 'grouped', 'BarWidth', 0.78);
 set(b(1), 'FaceColor', [0.85 0.37 0.01]); set(b(1), 'DisplayName', 'Status Quo Baseline (SS0)');
@@ -110,17 +112,18 @@ msg_A = sprintf(['Reversing the Primate-City Squeeze:\n', ...
     Params.Regions{prim_idx}, tfr_ss0(prim_idx), tfr_ss1(prim_idx), tfr_ss2(prim_idx), ...
     Params.Regions{urb_idx},  tfr_ss0(urb_idx),  tfr_ss1(urb_idx),  tfr_ss2(urb_idx), ...
     Params.Regions{prim_idx}, tfr_ss0(end), tfr_ss1(end), tfr_ss2(end));
-text(ax1, 2.55, 2.46, msg_A, 'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.00 0.27 0.11], ...
+text(ax1, 2.72, 2.34, msg_A, 'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.00 0.27 0.11], ...
     'BackgroundColor', [0.94 0.98 0.95], 'EdgeColor', [0.00 0.43 0.17], 'Margin', 4);
 
 title(ax1, 'A. Reversing the Fertility Squeeze & Narrowing Differential Fertility', 'FontSize', 11.2, 'FontWeight', 'bold');
 grid(ax1, 'on'); box(ax1, 'on');
-legend(ax1, 'Location', 'northwest', 'FontSize', 7.5);
+lgd1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.6);
+IGW_UI_Style('legend_alpha', lgd1, 0.80);
 
 % =========================================================================
 % PANEL B: NZ SUPER SOLVENCY: GENERATIONAL PLAN VS. RAISING AGE TO 67 OR 70
 % =========================================================================
-ax2 = subplot(1, 2, 2); hold(ax2, 'on');
+ax2 = subplot('Position', [0.542, 0.180, 0.412, 0.670]); hold(ax2, 'on');
 fill(ax2, [years, fliplr(years)], [tax_ref_65, fliplr(tax_ss0_65)], [0.63 0.85 0.61], ...
     'FaceAlpha', 0.38, 'EdgeColor', 'none', ...
     'DisplayName', sprintf('Generational Plan Solvency Dividend (%.2f%% vs. 28.2%% LTFM)', tax_ss2_pct));
@@ -195,16 +198,18 @@ ylim(ax2, [min(17.8, floor(min(all_tax_y) - 1.0)), max(31.2, ceil(max(all_tax_y)
 title(ax2, sprintf('B. %s Solvency: Generational Plan (SS2 Age %.0f) vs. Raising Age to 67 or 70', Params.Pension_Label, super_age_ss2_target), ...
     'FontSize', 11.0, 'FontWeight', 'bold');
 grid(ax2, 'on'); box(ax2, 'on');
-legend(ax2, 'Location', 'northwest', 'FontSize', 7.5);
+lgd2 = legend(ax2, 'Location', 'northwest', 'FontSize', 7.8);
+IGW_UI_Style('legend_alpha', lgd2, 0.82);
 
 % Auto-export the 2-Panel combined figure AND the two individual sibling panels
 f_2p   = fullfile(OutputDir, sprintf('FigFert_2Panel_National_%s.png',        AnchorTag));
 f_tfr  = fullfile(OutputDir, sprintf('FigFert_TFR_National_%s.png',           AnchorTag));
 f_solv = fullfile(OutputDir, sprintf('FigFert_SuperSolvency_National_%s.png', AnchorTag));
 
-exportgraphics(fig_fert, f_2p,   'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax1,      f_tfr,  'Resolution', 300, 'BackgroundColor', 'white');
-exportgraphics(ax2,      f_solv, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png',    fig_fert,     f_2p,   300);
+IGW_UI_Style('export_ax_png', [ax1, lgd1], f_tfr,  300, 'A4_landscape');
+IGW_UI_Style('export_ax_png', [ax2, lgd2], f_solv, 300, 'A4_landscape');
+if strcmpi(vis_fert, 'off') && ishandle(fig_fert), close(fig_fert); end
 
 fprintf('  -> Saved Fertility & NZ Super Solvency sibling plots:\n     1) %s\n     2) %s\n     3) %s\n', f_2p, f_tfr, f_solv);
 

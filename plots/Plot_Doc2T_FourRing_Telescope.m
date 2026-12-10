@@ -42,9 +42,7 @@ writetable_portable(Mir, csv_mir, 'Bundle_Key');
 
 %% 2. Render 4-Panel Publication Figure (Vectorized Patch Primitives, Sans-Serif Typography)
 vis_m = IGW_UI_Style('headless_vis');
-fig   = figure('Visible', vis_m, 'Color', 'w', ...
-    'Units', 'pixels', 'Position', [40, 40, 1680, 1180], ...
-    'PaperUnits', 'inches', 'PaperSize', [16.8, 11.8], 'PaperPosition', [0, 0, 16.8, 11.8]);
+fig   = IGW_UI_Style('figure_iso', 'A3_landscape', 'Visible', vis_m);
 
 font_nm = 'Helvetica';
 c_s0    = [0.36, 0.45, 0.56]; % Slate [A]
@@ -266,7 +264,7 @@ text(ax4, 2.55, yl4(2) * 0.88, ...
     'Color', [0.24, 0.12, 0.42], 'BackgroundColor', [0.97, 0.95, 1.00], 'EdgeColor', c_s3, 'Interpreter', 'none');
 
 fig_path = fullfile(OutputDir, sprintf('Fig_Doc2T_FourRing_Telescope_%s.png', AnchorTag));
-IGW_UI_Style('export_png', fig, fig_path, 220);
+IGW_UI_Style('export_png', fig, fig_path, 300);
 close(fig);
 
 Out = struct();

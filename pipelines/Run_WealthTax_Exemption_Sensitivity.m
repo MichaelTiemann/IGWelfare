@@ -216,8 +216,10 @@ Net_CE_P90 = calc_12tier_exempt(2.15, interp1(Pct_Nodes, Marg_Base_Share, 90, 'p
 % =========================================================================
 % 4. RENDER 2-PANEL VISUALIZATION OF EXEMPTION SENSITIVITY
 % =========================================================================
-fig_ex = figure('Name', sprintf('Fig_WealthTax_Exemption_Sensitivity_%s', AnchorTag), ...
-                'Color', 'w', 'Position', [50, 50, 1600, 720]);
+vis_ex = IGW_UI_Style('headless_vis');
+fig_ex = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Fig_WealthTax_Exemption_Sensitivity_%s', AnchorTag), ...
+    'Visible', vis_ex);
 
 % --- PANEL A: DEBT-SINKING & INFRASTRUCTURE POOLS ACROSS EXEMPTION THRESHOLDS ---
 ax1 = subplot(1, 2, 1); hold(ax1, 'on');
@@ -290,7 +292,8 @@ grid(ax2, 'on'); box(ax2, 'on');
 legend(ax2, 'Location', 'southwest', 'FontSize', 7.5);
 
 f_out = fullfile(OutputDir, sprintf('Fig_WealthTax_Exemption_Sensitivity_%s.png', AnchorTag));
-exportgraphics(fig_ex, f_out, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig_ex, f_out, 300);
+if strcmpi(vis_ex, 'off') && ishandle(fig_ex), close(fig_ex); end
 fprintf('  -> Saved 2-Panel Exemption Sensitivity Figure to: %s\n', f_out);
 
 Out.Table18 = T18;

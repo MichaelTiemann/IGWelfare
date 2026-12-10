@@ -19,7 +19,8 @@
 %       Exit 3 Foregone Tax + Emigrated Abroad Lost Tax at Top (BEYOND), with Net-Zero Breakeven & 50/50 Split.
 
 %% 0. OPTIONAL DEPENDENCY CHECK (MATLAB FILE EXCHANGE 'SSankey')
-has_ssankey = (exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0);
+skip_sankey_png = exist('Skip_Sankey_PNG_Export', 'var') && logical(Skip_Sankey_PNG_Export);
+has_ssankey = ~skip_sankey_png && (exist('SSankey', 'file') ~= 0 || exist('SSankey', 'class') ~= 0);
 if ~has_ssankey
     IGW_Log('IGW:MissingSSankey', 'Plot_ChildFiscal_SSankey.m: SSankey not found; exporting Table 14 CSVs headlessly without figure rendering.');
 end
@@ -137,9 +138,10 @@ for r_loop = 1:length(Target_Regions)
         else
             axP = []; figP = [];
             if has_ssankey
-                figP = figure('Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
-                    'Color', 'w', 'Position', [20, 40, 1850, 820], 'Visible', 'on');
-                axP  = axes('Parent', figP, 'Position', [0.02, 0.07, 0.95, 0.85]);
+                figP = IGW_UI_Style('figure_iso', 'sankey_strip', ...
+                    'Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
+                    'Visible', 'on');
+                axP  = axes('Parent', figP, 'Position', [0.015, 0.075, 0.965, 0.840]);
             end
 
             [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
@@ -150,8 +152,9 @@ for r_loop = 1:length(Target_Regions)
             img_p = [];
             did_htm = false;
             if has_ssankey
+                IGW_UI_Style('scale_fonts', figP, 1.38, 19.5);
                 drawnow;
-                img_p = AutoCrop_White_Border(print(figP, '-RGBImage', '-r300'));
+                img_p = AutoCrop_White_Border(print(figP, '-RGBImage', '-r220'));
                 if want_htm
                     fiscalNarrativeMap = getFiscalRibbonNarratives(p_code, DS_sk.Profile_ID);
                     hover_fmt = sprintf('%%.2f %s per cohort birth', kcurr_yr_lbl);
@@ -173,11 +176,20 @@ for r_loop = 1:length(Target_Regions)
         FiscalLedger.(p_code)                   = L_p;
     end
 
-    %% 3.1 STITCH 1..N PANELS CLEANLY (WHEN SSANKEY PRESENT)
+    %% 3.1 STITCH 1..N PANELS CLEANLY & FRAME TO PHYSICAL ISO SHEET (WHEN SSANKEY PRESENT)
+    if N_phases <= 2
+        sankey_iso_preset = 'A3_landscape'; sankey_iso_dpi = 300;
+    else
+        sankey_iso_preset = 'A1_portrait';  sankey_iso_dpi = 220;
+    end
     if has_ssankey
-        [img_Merged, fig_pos] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
-        imwrite(img_Merged, fullfile(OutputDir, Out_PNG_Name));
-        fprintf('\nSaved %d-panel 6-gate Fiscal Sankey image to: %s\n', N_phases, fullfile(OutputDir, Out_PNG_Name));
+        [img_Merged, ~] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
+        out_sankey_png  = fullfile(OutputDir, Out_PNG_Name);
+        imwrite(img_Merged, out_sankey_png);
+        IGW_UI_Style('frame_png_iso', out_sankey_png, sankey_iso_preset, sankey_iso_dpi);
+        img_Merged      = imread(out_sankey_png);
+        fprintf('\nSaved %d-panel 6-gate Fiscal Sankey (%s @ %d DPI) to: %s\n', ...
+            N_phases, sankey_iso_preset, sankey_iso_dpi, out_sankey_png);
     end
 
     %% 3.2 MULTIPHASE 2050 DEBT-SINKING FUND & PUBLIC REINVESTMENT PROTOCOL SUMMARY
@@ -218,8 +230,9 @@ for r_loop = 1:length(Target_Regions)
     fprintf('  -> Exported %d-Phase 6-Gate (29-Node) Fiscal CSV to: %s\n', N_phases, fiscal_csv_fname);
 
     if has_ssankey && ~strcmpi(get(0, 'DefaultFigureVisible'), 'off')
-        fig_Merged = figure('Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
-            'Color', 'w', 'Position', fig_pos);
+        fig_Merged = IGW_UI_Style('figure_iso', sankey_iso_preset, ...
+            'Name', sprintf('%d-Panel 6-Gate Child Fiscal Sankey: %s', N_phases, Target_Region), ...
+            'Visible', 'on');
         ax_M = axes('Parent', fig_Merged, 'Position', [0, 0, 1, 1]);
         imshow(img_Merged, 'Parent', ax_M, 'Border', 'tight');
         axis(ax_M, 'off');

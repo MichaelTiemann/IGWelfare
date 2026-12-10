@@ -336,8 +336,9 @@ elseif strcmpi(vis_mode, 'skip_png')
     return;
 end
 
-fig = figure('Name', sprintf('Additionality & Shapley Wedges: %s (%s)', set_tag, AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 2160, 1000], 'Visible', vis_mode);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Additionality & Shapley Wedges: %s (%s)', set_tag, AnchorTag), ...
+    'Visible', vis_mode);
 
 pos1 = [0.055, 0.175, 0.450, 0.710];
 ax1  = axes('Parent', fig, 'Position', pos1, 'FontName', def_font);
@@ -439,7 +440,7 @@ Out_PNG = fullfile(OutputDir, ['Fig_', fname_base, '.png']);
 Out_CSV = fullfile(OutputDir, ['Table_', fname_base, '.csv']);
 T_Wedge = table(wf_lbls(:), round(vals(:), 2), 'VariableNames', {'Decomposition_Step', 'PV_Welfare_Delta_BNZD'});
 writetable(T_Wedge, Out_CSV);
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
 fprintf('  -> Exported Set Additionality Wedges CSV to: %s\n', Out_CSV);
 fprintf('  -> Saved 2-Panel Set Additionality Wedges Figure to: %s\n', Out_PNG);
 if strcmpi(vis_mode, 'off'), close(fig); end
@@ -769,8 +770,9 @@ if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
     Out = struct('Ledger', L_Act, 'BundleLedger', L_Act, 'MirrorLedger', L_Mir, 'Table', T_Out, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
     return;
 end
-fig = figure('Name', sprintf('Single-Commitment LTFM Trajectory: %s (%s)', sel_tag, AnchorTag), ...
-    'Color', 'w', 'Position', [20, 20, 2160, 1320], 'Visible', vis_mode);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Single-Commitment LTFM Trajectory: %s (%s)', sel_tag, AnchorTag), ...
+    'Visible', vis_mode);
 is_ref  = (L_Act.PV_Delta_B >= 0);
 c_act   = [0.78, 0.12, 0.16]; if is_ref, c_act = [0.00, 0.46, 0.26]; end
 c_mir   = [0.00, 0.46, 0.26]; if is_ref, c_mir = [0.78, 0.12, 0.16]; end
@@ -878,7 +880,7 @@ T_Out = table(yr, round(L_Act.Debt_Base,2), round(L_Act.Debt_Shock,2), round(L_M
     round(L_Act.Net_OBEGAL_B,3), round(L_Act.Welfare_Flow_B,3), round(L_Act.Cum_PV_Welfare_B,3), ...
     'VariableNames', {'Year','Debt_LTFM_PctGDP','Debt_Active_PctGDP','Debt_Mirror_PctGDP','OBEGAL_Delta_BNZD','Welfare_Flow_BNZD','Cum_PV_Welfare_BNZD'});
 writetable(T_Out, Out_CSV);
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
 fprintf('  -> Exported Single-Commitment CSV Ledger to: %s\n', Out_CSV);
 fprintf('  -> Saved 3-Panel Single-Commitment Figure to: %s\n', Out_PNG);
 if strcmpi(vis_mode, 'off'), close(fig); end
@@ -900,9 +902,9 @@ if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
     Out = struct('SummaryTable', T_Mult, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
     return;
 end
-fig_h = max(720, min(1100, 320 + 40 * numel(Labels)));
-fig = figure('Name', sprintf('Individual & Logical Group Multipliers: %s (%s)', set_tag, AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 2120, fig_h], 'Visible', vis_mode);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Individual & Logical Group Multipliers: %s (%s)', set_tag, AnchorTag), ...
+    'Visible', vis_mode);
 col_map = [0.74,0.14,0.18; 0.84,0.48,0.08; 0.24,0.46,0.64; 0.24,0.12,0.36];
 
 ord = (numel(Labels):-1:1)';
@@ -975,7 +977,7 @@ Out_CSV = fullfile(OutputDir, ['Table_', fname_base, '.csv']);
 T_Mult  = table(Labels, round(Claimed_B,2), round(Val_B,2), round(Mult_Vec,2), ...
     'VariableNames', {'Commitment_Or_Group','Scale_4Yr_BNZD','PV25_Welfare_Delta_BNZD','Outcome_Per_Dollar'});
 writetable(T_Mult, Out_CSV);
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
 fprintf('  -> Exported Set Multipliers CSV to: %s\n', Out_CSV);
 fprintf('  -> Saved 2-Panel Set Multipliers Figure to: %s\n', Out_PNG);
 if strcmpi(vis_mode, 'off'), close(fig); end
@@ -1055,8 +1057,9 @@ if strcmpi(vis_mode, 'compute_only') || strcmpi(vis_mode, 'skip_png')
     Out = struct('LensTable', T_Lens, 'FigurePath', Out_PNG, 'TablePath', Out_CSV);
     return;
 end
-fig = figure('Name', sprintf('Accounting Lens Translator (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [25, 25, 1960, 920], 'Visible', vis_mode);
+fig = IGW_UI_Style('figure_iso', 'A4_landscape', ...
+    'Name', sprintf('Accounting Lens Translator (%s)', AnchorTag), ...
+    'Visible', vis_mode);
 ax1 = axes('Parent', fig, 'Position', [0.075, 0.14, 0.88, 0.76], 'FontName', def_font);
 hold(ax1, 'on'); grid(ax1, 'on'); box(ax1, 'on');
 x5 = (1:5)'; w = 0.24;
@@ -1074,7 +1077,7 @@ Out_CSV = fullfile(OutputDir, sprintf('Table_Doc3_Accounting_Lens_Translator_%s.
 T_Lens  = table(pkg_names, round(Claim_B,2), round(Mat_5(:,1),2), round(Mat_5(:,2),2), round(Mat_5(:,3),2), round(Mat_5(:,4),2), round(Mat_5(:,5),2), ...
     'VariableNames', {'Policy_Package','Scale_4Yr_BNZD','Lens1_4Yr_OBEGALx_BNZD','Lens2_8pct_Silo_BNZD','Lens3_25pct_Silo_BNZD','Lens4_25pct_IGW_GE_BNZD','Lens5_Treasury_SRTP_GE_BNZD'});
 writetable(T_Lens, Out_CSV);
-exportgraphics(fig, Out_PNG, 'Resolution', 300, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, Out_PNG, 300);
 fprintf('  -> Exported Accounting Lens Translator CSV to: %s\n', Out_CSV);
 fprintf('  -> Saved Accounting Lens Translator Figure to: %s\n', Out_PNG);
 if strcmpi(vis_mode, 'off'), close(fig); end

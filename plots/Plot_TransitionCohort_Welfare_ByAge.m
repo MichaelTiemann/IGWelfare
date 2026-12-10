@@ -29,8 +29,9 @@ C = Compute_Cohort_Incidence_And_TaxBase_Ledger(Params, Sol_Struct, led_opts);
 
 def_font = get(0, 'DefaultAxesFontName');
 vis_m    = IGW_UI_Style('headless_vis');
-fig      = figure('Name', sprintf('Transition-Cohort Incidence & Post-Capitalization Tax-Base Audit (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1850, 1060], 'Visible', vis_m);
+fig      = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Transition-Cohort Incidence & Post-Capitalization Tax-Base Audit (%s)', AnchorTag), ...
+    'Visible', vis_m);
 
 posA = [0.060, 0.560, 0.405, 0.365];
 posB = [0.545, 0.560, 0.395, 0.365];

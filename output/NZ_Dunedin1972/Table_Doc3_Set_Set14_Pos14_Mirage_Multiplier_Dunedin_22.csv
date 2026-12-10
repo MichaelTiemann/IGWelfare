@@ -1,21 +1,21 @@
 Commitment_Or_Group,Scale_4Yr_BNZD,PV25_Welfare_Delta_BNZD,Outcome_Per_Dollar
-+C21: Translational Deep-Tech Commercialization,0.8,9.25,11.56
-+C22: Frontier Marsden + CRI Lab Buildout,1,9.17,9.17
-+C29: Doc 1E Joiner Passport & Creative Hubs,1.32,67.66,51.26
-+C31: Open Earth Telemetry & Field Science,0.95,31.16,32.8
-+C32: Paneke Poneke Cycleways & Safe Streets,0.62,14.91,24.05
-+C51: CERF Electrification & Domestic Sink,0.9,39.84,44.27
+"+C21: Translational Deep-Tech Commercialization",0.8,9.25,11.56
+"+C22: Frontier Marsden + CRI Lab Buildout",1,9.17,9.17
+"+C29: Doc 1E Joiner Passport & Creative Hubs",1.32,67.66,51.26
+"+C31: Open Earth Telemetry & Field Science",0.95,31.16,32.8
+"+C32: Paneke Poneke Cycleways & Safe Streets",0.62,14.91,24.05
+"+C51: CERF Electrification & Domestic Sink",0.9,39.84,44.27
 "+C71: SS1 First-2,000-Days Universal ECE",5.2,19.83,3.81
-+C72: SS1 Tuakana-Teina & FYI Mentoring,3.2,35.76,11.17
-+C73: SS1 1.5% Land & Estate Rebalance,6.4,43.74,6.83
-+C74: SS1 Age-20 Youth Capital Grant,3.8,174.46,45.91
-+C75: SS1 Income x Geography Bridge,2.2,0.89,0.4
-+C76: SS1 Productive z_h Firm & Food Hubs,3.4,41.26,12.13
-+C77: SS2 50/50 Debt-Sinking & Infra Pool,4,-97.61,-24.4
-+C78: SS2 18.25% PAYE & Super-64 Kuia Care,4.6,-305.08,-66.32
+"+C72: SS1 Tuakana-Teina & FYI Mentoring",3.2,35.76,11.17
+"+C73: SS1 1.5% Land & Estate Rebalance",6.4,43.74,6.83
+"+C74: SS1 Age-20 Youth Capital Grant",3.8,174.46,45.91
+"+C75: SS1 Income x Geography Bridge",2.2,0.89,0.4
+"+C76: SS1 Productive z_h Firm & Food Hubs",3.4,41.26,12.13
+"+C77: SS2 50/50 Debt-Sinking & Infra Pool",4,-97.61,-24.4
+"+C78: SS2 18.25% PAYE & Super-64 Kuia Care",4.6,-305.08,-66.32
 "GROUP: Lane 1 Health/ECE/Kai (+C71++C72, GE)",8.4,150.12,17.87
 "GROUP: Lane 2 Housing/KO/Civic (5 Items, GE)",14.34,376.79,26.28
 "GROUP: Lane 3 Sci/Infra/NDC (5 Items, GE)",7.05,120.35,17.07
 "GROUP: Lane 4 Tax/Defence (+C77++C78, GE)",8.6,-452.77,-52.65
 "GROUP: Public & Tenure (6 Items, GE)",5.59,192.57,34.45
-COMBINED SET: 14 Active Commitments (GE),38.39,1039.18,27.07
+"COMBINED SET: 14 Active Commitments (GE)",38.39,1039.18,27.07

@@ -136,7 +136,7 @@ switch lower(strtrim(char(action)))
         end
         spec = resolve_iso_paper_spec(preset, []);
         vis_def = IGW_UI_Style('headless_vis');
-        ppi = get_screen_ppi_safe(is_oct);
+        ppi = max(108.0, get_screen_ppi_safe(is_oct));
         w_scr_px = round((spec.Width_cm  / 2.54) * ppi);
         h_scr_px = round((spec.Height_cm / 2.54) * ppi);
         fig = figure('Color', 'w', 'Visible', vis_def, ...
@@ -164,7 +164,7 @@ switch lower(strtrim(char(action)))
             preset = char(varargin{2});
         end
         spec = resolve_iso_paper_spec(preset, []);
-        ppi = get_screen_ppi_safe(is_oct);
+        ppi = max(108.0, get_screen_ppi_safe(is_oct));
         w_scr_px = round((spec.Width_cm  / 2.54) * ppi);
         h_scr_px = round((spec.Height_cm / 2.54) * ppi);
         set(fig, 'Color', 'w', 'Units', 'pixels', 'Position', [30, 30, w_scr_px, h_scr_px], ...
@@ -215,7 +215,7 @@ switch lower(strtrim(char(action)))
         end
 
     case 'export_ax_png'
-        ax_src  = varargin{1};
+        src_in  = varargin{1};
         out_png = varargin{2};
         dpi_val = 300;
         if numel(varargin) >= 3 && ~isempty(varargin{3})
@@ -225,11 +225,86 @@ switch lower(strtrim(char(action)))
         if numel(varargin) >= 4 && ~isempty(varargin{4})
             preset = char(varargin{4});
         end
-        fig_tmp = IGW_UI_Style('figure_iso', preset);
-        c_tmp   = onCleanup(@() close_if_valid(fig_tmp));
-        ax_copy = copyobj(ax_src, fig_tmp);
-        set(ax_copy(1), 'Units', 'normalized', 'Position', [0.095, 0.125, 0.855, 0.790]);
-        IGW_UI_Style('export_png', fig_tmp, out_png, dpi_val);
+        ax_primary = src_in(1);
+        h_list     = src_in(:)';
+        % Include Octave dual-axes yyaxis overlay pair if present:
+        if isappdata(ax_primary, 'vfi_yyaxis_pair')
+            pair_s = getappdata(ax_primary, 'vfi_yyaxis_pair');
+            if isstruct(pair_s) && isfield(pair_s, 'right') && ishandle(pair_s.right) && ...
+               isfield(pair_s, 'left') && ishandle(pair_s.left)
+                extra_h = h_list(h_list ~= pair_s.left & h_list ~= pair_s.right);
+                h_list  = [pair_s.right, pair_s.left, extra_h];
+            end
+        end
+        % Auto-include peer legend if caller passed only the axes handle:
+        has_lgd = any(arrayfun(@(h) ishandle(h) && strcmpi(get(h, 'Type'), 'legend'), h_list)) || ...
+                  any(arrayfun(@(h) ishandle(h) && strcmpi(get(h, 'Tag'), 'legend'), h_list));
+        if ~has_lgd
+            fig_par = ancestor(ax_primary, 'figure');
+            if ~isempty(fig_par) && ishandle(fig_par)
+                cand_lgds = [findall(fig_par, 'Type', 'legend'); findall(fig_par, 'Tag', 'legend')];
+                for k_lg = 1:numel(cand_lgds)
+                    lg_h = cand_lgds(k_lg);
+                    if any(h_list == lg_h), continue; end
+                    if ~is_oct
+                        try
+                            if any(h_list == lg_h.Axes)
+                                h_list(end + 1) = lg_h; %#ok<AGROW>
+                            end
+                        catch
+                        end
+                    else
+                        ud = get(lg_h, 'UserData');
+                        if isstruct(ud) && isfield(ud, 'handle') && any(ismember(ud.handle(:), h_list(:)))
+                            h_list(end + 1) = lg_h; %#ok<AGROW>
+                        end
+                    end
+                end
+            end
+        end
+        norm_pos = [0.095, 0.145, 0.815, 0.770];
+        if ~is_oct
+            % MATLAB HG2 forbids copyobj() on dual-ruler yyaxis axes; temporarily isolate h_list in-place on fig_par:
+            fig_par = ancestor(ax_primary, 'figure');
+            export_hg2_ax_inplace(fig_par, h_list, norm_pos, preset, out_png, dpi_val);
+        else
+            fig_tmp = IGW_UI_Style('figure_iso', preset);
+            c_tmp   = onCleanup(@() close_if_valid(fig_tmp));
+            h_copy  = copyobj(h_list, fig_tmp);
+            for k_cp = 1:numel(h_copy)
+                if ishandle(h_copy(k_cp)) && strcmpi(get(h_copy(k_cp), 'Type'), 'axes') && ...
+                   ~strcmpi(get(h_copy(k_cp), 'Tag'), 'legend')
+                    set(h_copy(k_cp), 'Units', 'normalized', 'Position', norm_pos);
+                end
+            end
+            scale_handles_fonts(h_copy, 1.30);
+            IGW_UI_Style('export_png', fig_tmp, out_png, dpi_val);
+        end
+
+    case 'scale_fonts'
+        root_h = varargin{1};
+        mult_f = double(varargin{2});
+        max_pt = 22.0;
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            max_pt = double(varargin{3});
+        end
+        scale_handles_fonts_capped(root_h, mult_f, max_pt);
+
+    case 'frame_png_iso'
+        out_png = varargin{1};
+        preset  = 'A3_landscape';
+        if numel(varargin) >= 2 && ~isempty(varargin{2})
+            preset = char(varargin{2});
+        end
+        dpi_q = [];
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            dpi_q = double(varargin{3});
+        end
+        spec = resolve_iso_paper_spec(preset, dpi_q);
+        if isfile(out_png)
+            enforce_exact_iso_png_frame(out_png, spec.Width_px, spec.Height_px);
+        end
+        varargout{1} = spec;
 
     otherwise
         error('IGWelfare:UnknownUIStyleAction', 'Unknown IGW_UI_Style action "%s".', char(action));
@@ -252,6 +327,8 @@ switch key
         canon = 'A1_portrait';  w_cm = 56.00; h_cm = 79.20; def_dpi = 220;
     case {'a1_landscape', 'a1_l'}
         canon = 'A1_landscape'; w_cm = 79.20; h_cm = 56.00; def_dpi = 220;
+    case {'sankey_strip', 'a1_strip4'}
+        canon = 'sankey_strip'; w_cm = 53.60; h_cm = 18.80; def_dpi = 220;
     otherwise
         error('IGWelfare:UnknownISOPreset', 'Unknown ISO paper preset "%s".', char(preset_in));
 end
@@ -337,6 +414,153 @@ for c = 1:n_c
     top = ch(y0, x0) .* (1 - wx) + ch(y0, x1) .* wx;
     bot = ch(y1, x0) .* (1 - wx) + ch(y1, x1) .* wx;
     out(:, :, c) = uint8(round((1 - wy) .* top + wy .* bot));
+end
+end
+
+function export_hg2_ax_inplace(fig_par, keep_list, norm_pos, preset, out_png, dpi_val)
+all_ch   = allchild(fig_par);
+n_ch     = numel(all_ch);
+vis_orig = cell(n_ch, 1);
+has_vis  = false(n_ch, 1);
+for k = 1:n_ch
+    if isprop(all_ch(k), 'Visible')
+        has_vis(k)  = true;
+        vis_orig{k} = get(all_ch(k), 'Visible');
+    end
+end
+ax_keep  = keep_list(arrayfun(@(h) isgraphics(h, 'axes'), keep_list));
+ax_units = cell(numel(ax_keep), 1);
+ax_pos   = cell(numel(ax_keep), 1);
+for k = 1:numel(ax_keep)
+    ax_units{k} = get(ax_keep(k), 'Units');
+    ax_pos{k}   = get(ax_keep(k), 'Position');
+end
+fig_state = struct( ...
+    'Units',             get(fig_par, 'Units'), ...
+    'Position',          get(fig_par, 'Position'), ...
+    'PaperUnits',        get(fig_par, 'PaperUnits'), ...
+    'PaperPositionMode', get(fig_par, 'PaperPositionMode'), ...
+    'PaperSize',         get(fig_par, 'PaperSize'), ...
+    'PaperPosition',     get(fig_par, 'PaperPosition'), ...
+    'HadISO',            isappdata(fig_par, 'IGW_ISO_PRESET'), ...
+    'OldPreset',         '', ...
+    'OldCM',             [], ...
+    'OldDPI',            []);
+if fig_state.HadISO
+    fig_state.OldPreset = getappdata(fig_par, 'IGW_ISO_PRESET');
+    fig_state.OldCM     = getappdata(fig_par, 'IGW_ISO_CM');
+    fig_state.OldDPI    = getappdata(fig_par, 'IGW_ISO_DEFAULT_DPI');
+end
+c_rest = onCleanup(@() restore_hg2_ax_inplace(fig_par, all_ch, has_vis, vis_orig, ax_keep, ax_units, ax_pos, fig_state));
+
+for k = 1:n_ch
+    if has_vis(k) && ~any(all_ch(k) == keep_list)
+        set(all_ch(k), 'Visible', 'off');
+        ch_sub = findall(all_ch(k));
+        for s = 1:numel(ch_sub)
+            if isprop(ch_sub(s), 'Visible')
+                set(ch_sub(s), 'Visible', 'off');
+            end
+        end
+    end
+end
+IGW_UI_Style('apply_iso', fig_par, preset);
+for k = 1:numel(ax_keep)
+    set(ax_keep(k), 'Units', 'normalized', 'Position', norm_pos);
+end
+[fs_objs, fs_orig] = scale_handles_fonts(keep_list, 1.30);
+c_fs = onCleanup(@() restore_handles_fonts(fs_objs, fs_orig));
+IGW_UI_Style('export_png', fig_par, out_png, dpi_val);
+end
+
+function restore_hg2_ax_inplace(fig_par, all_ch, has_vis, vis_orig, ax_keep, ax_units, ax_pos, fig_state)
+if ~ishandle(fig_par), return; end
+set(fig_par, 'Units', fig_state.Units, 'Position', fig_state.Position, ...
+    'PaperUnits', fig_state.PaperUnits, 'PaperPositionMode', fig_state.PaperPositionMode, ...
+    'PaperSize', fig_state.PaperSize, 'PaperPosition', fig_state.PaperPosition);
+if fig_state.HadISO
+    setappdata(fig_par, 'IGW_ISO_PRESET', fig_state.OldPreset);
+    setappdata(fig_par, 'IGW_ISO_CM', fig_state.OldCM);
+    setappdata(fig_par, 'IGW_ISO_DEFAULT_DPI', fig_state.OldDPI);
+elseif isappdata(fig_par, 'IGW_ISO_PRESET')
+    rmappdata(fig_par, 'IGW_ISO_PRESET');
+end
+for k = 1:numel(ax_keep)
+    if ishandle(ax_keep(k))
+        set(ax_keep(k), 'Units', ax_units{k}, 'Position', ax_pos{k});
+    end
+end
+for k = 1:numel(all_ch)
+    if has_vis(k) && ishandle(all_ch(k))
+        set(all_ch(k), 'Visible', vis_orig{k});
+        if strcmpi(vis_orig{k}, 'on')
+            ch_sub = findall(all_ch(k));
+            for s = 1:numel(ch_sub)
+                if isprop(ch_sub(s), 'Visible')
+                    set(ch_sub(s), 'Visible', 'on');
+                end
+            end
+        end
+    end
+end
+end
+
+function [objs, orig_sz] = scale_handles_fonts(root_handles, mult)
+cand = [];
+for k = 1:numel(root_handles)
+    if ishandle(root_handles(k))
+        cand = [cand; findall(root_handles(k))]; %#ok<AGROW>
+    end
+end
+cand = unique(cand);
+objs = [];
+orig_sz = {};
+for k = 1:numel(cand)
+    h = cand(k);
+    if isprop(h, 'FontSize')
+        try
+            fs = get(h, 'FontSize');
+            if isnumeric(fs) && isscalar(fs) && isfinite(fs) && fs > 0
+                objs(end + 1, 1)  = h; %#ok<AGROW>
+                orig_sz{end + 1, 1} = fs; %#ok<AGROW>
+                set(h, 'FontSize', min(14.5, fs * mult));
+            end
+        catch
+        end
+    end
+end
+end
+
+function restore_handles_fonts(objs, orig_sz)
+for k = 1:numel(objs)
+    if ishandle(objs(k))
+        try
+            set(objs(k), 'FontSize', orig_sz{k});
+        catch
+        end
+    end
+end
+end
+
+function scale_handles_fonts_capped(root_handles, mult, max_pt)
+cand = [];
+for k = 1:numel(root_handles)
+    if ishandle(root_handles(k))
+        cand = [cand; findall(root_handles(k))]; %#ok<AGROW>
+    end
+end
+cand = unique(cand);
+for k = 1:numel(cand)
+    h = cand(k);
+    if isprop(h, 'FontSize')
+        try
+            fs = get(h, 'FontSize');
+            if isnumeric(fs) && isscalar(fs) && isfinite(fs) && fs > 0
+                set(h, 'FontSize', min(max_pt, fs * mult));
+            end
+        catch
+        end
+    end
 end
 end
 

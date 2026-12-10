@@ -27,8 +27,9 @@ H = Compute_Helm_TrimTab_Ledger(Params, Opts);
 vis_mode = IGW_UI_Style('headless_vis');
 if isfield(Opts, 'Visible') && strcmpi(Opts.Visible, 'on'), vis_mode = 'on'; end
 
-fig = figure('Name', sprintf('Phase II Naval Helm Physics & Trim-Tab Cascade (%s)', AnchorTag), ...
-    'Color', 'w', 'Position', [30, 30, 1840, 1080], 'Visible', vis_mode);
+fig = IGW_UI_Style('figure_iso', 'A3_landscape', ...
+    'Name', sprintf('Phase II Naval Helm Physics & Trim-Tab Cascade (%s)', AnchorTag), ...
+    'Visible', vis_mode);
 
 c_teal    = [0.00, 0.52, 0.42];
 c_navy    = [0.10, 0.28, 0.58];
@@ -239,7 +240,7 @@ title(axD, sprintf('D. Four Trim-Tab J-Curves: Sub-%s%.1fB Seeds Compound Into %
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.3, 'FontWeight', 'bold');
 
 png_path = fullfile(OutputDir, sprintf('Fig_Phase2_HelmPhysics_TrimTabs_CounterSteering_%s.png', AnchorTag));
-exportgraphics(fig, png_path, 'Resolution', 250, 'BackgroundColor', 'white');
+IGW_UI_Style('export_png', fig, png_path, 300);
 fprintf('  -> Saved Phase II Naval Helm & Trim-Tab Dashboard to: %s\n', png_path);
 
 if strcmpi(vis_mode, 'off') && ishghandle(fig), close(fig); end
