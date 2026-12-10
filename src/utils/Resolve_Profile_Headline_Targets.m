@@ -22,8 +22,13 @@ if nargin < 3 || isempty(Opts)
     Opts = struct();
 end
 
-DataSpec    = Load_Empirical_Profile(Params.Profile_ID);
+sp_mode_ht  = '4reg';
+if isfield(Params, 'Spatial_Mode') && ~isempty(Params.Spatial_Mode)
+    sp_mode_ht = char(Params.Spatial_Mode);
+end
+DataSpec    = Load_Empirical_Profile(Params.Profile_ID, sp_mode_ht);
 Pop_Weights = Params.Pop_Weights_4(:)';
+N_reg_ht    = numel(Pop_Weights);
 HT          = struct();
 if isfield(DataSpec, 'Headline_Targets') && isstruct(DataSpec.Headline_Targets)
     HT = DataSpec.Headline_Targets;
@@ -60,17 +65,18 @@ end
 
 if ~isempty(T1_tbl)
     has_t1_stages  = true;
-    SS1_PE_Reg     = reshape(double(T1_tbl{1, 1:4}), 1, 4);
-    SS1_Target_Reg = reshape(double(T1_tbl{3, 1:4}), 1, 4);
-    SS2_PE_Reg     = reshape(double(T1_tbl{4, 1:4}), 1, 4);
-    SS2_Target_Reg = reshape(double(T1_tbl{6, 1:4}), 1, 4);
+    n_t1_c         = min(width(T1_tbl), N_reg_ht);
+    SS1_PE_Reg     = proj_ht_row(double(T1_tbl{1, 1:n_t1_c}), N_reg_ht);
+    SS1_Target_Reg = proj_ht_row(double(T1_tbl{3, 1:n_t1_c}), N_reg_ht);
+    SS2_PE_Reg     = proj_ht_row(double(T1_tbl{4, 1:n_t1_c}), N_reg_ht);
+    SS2_Target_Reg = proj_ht_row(double(T1_tbl{6, 1:n_t1_c}), N_reg_ht);
 elseif isfield(HT, 'SS1_Target_Reg') && isfield(HT, 'SS2_Target_Reg')
     % Scale isolated & supermodular synergy layers consistently to solved profile Headline_Targets:
     has_t1_stages  = isfield(HT, 'SS1_PE_Reg') && isfield(HT, 'SS2_PE_Reg');
-    SS1_PE_Reg     = reshape(double(HT.SS1_PE_Reg),     1, 4);
-    SS1_Target_Reg = reshape(double(HT.SS1_Target_Reg), 1, 4);
-    SS2_PE_Reg     = reshape(double(HT.SS2_PE_Reg),     1, 4);
-    SS2_Target_Reg = reshape(double(HT.SS2_Target_Reg), 1, 4);
+    SS1_PE_Reg     = proj_ht_row(double(HT.SS1_PE_Reg),     N_reg_ht);
+    SS1_Target_Reg = proj_ht_row(double(HT.SS1_Target_Reg), N_reg_ht);
+    SS2_PE_Reg     = proj_ht_row(double(HT.SS2_PE_Reg),     N_reg_ht);
+    SS2_Target_Reg = proj_ht_row(double(HT.SS2_Target_Reg), N_reg_ht);
 else
     error('IGWelfare:MissingHeadlineTargets', ...
         'Profile "%s" has neither solved Table1 output nor Headline_Targets in profile.yaml.', DataSpec.Profile_ID);
@@ -98,11 +104,11 @@ if ~isempty(T7_tbl)
     gap_4_0 = T7_num(1, 5:8);     gap_ss0 = [gap_4_0, sum(Pop_Weights .* gap_4_0)];
     gap_4_1 = T7_num(4, 5:8);     gap_ss1 = [gap_4_1, sum(Pop_Weights .* gap_4_1)];
 elseif isfield(HT, 'TFR_SS0_Reg')
-    tfr_4_0 = reshape(double(HT.TFR_SS0_Reg), 1, 4);
-    tfr_4_1 = reshape(double(HT.TFR_SS1_Reg), 1, 4);
-    tfr_4_2 = reshape(double(HT.TFR_SS2_Reg), 1, 4);
-    gap_4_0 = reshape(double(HT.DiffFert_SS0_Reg), 1, 4);
-    gap_4_1 = reshape(double(HT.DiffFert_SS1_Reg), 1, 4);
+    tfr_4_0 = proj_ht_row(double(HT.TFR_SS0_Reg),      N_reg_ht);
+    tfr_4_1 = proj_ht_row(double(HT.TFR_SS1_Reg),      N_reg_ht);
+    tfr_4_2 = proj_ht_row(double(HT.TFR_SS2_Reg),      N_reg_ht);
+    gap_4_0 = proj_ht_row(double(HT.DiffFert_SS0_Reg), N_reg_ht);
+    gap_4_1 = proj_ht_row(double(HT.DiffFert_SS1_Reg), N_reg_ht);
     % Preserve exact 2-decimal published National TFR/Gap anchors on NZ_Dunedin1972:
     if strcmpi(DataSpec.Profile_ID, 'NZ_Dunedin1972') || strcmpi(DataSpec.Profile_ID, 'NZ_GUiNZ2009')
         tfr_ss0 = [tfr_4_0, 1.66];
@@ -215,5 +221,16 @@ if exist(f_mat, 'file') == 2
     if isfield(W, mat_var) && istable(W.(mat_var))
         T_out = W.(mat_var);
     end
+end
+end
+
+function out_row = proj_ht_row(v_in, n_target)
+r_in = reshape(double(v_in), 1, []);
+if numel(r_in) == n_target
+    out_row = r_in;
+elseif numel(r_in) == 4 && n_target == 5
+    out_row = r_in([1, 1, 2, 3, 4]);
+else
+    out_row = r_in(1:min(numel(r_in), n_target));
 end
 end

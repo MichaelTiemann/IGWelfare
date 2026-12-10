@@ -94,6 +94,9 @@ Files:
   Migration_CSV: "migration_utility.csv"
   Moments_CSV: "target_moments.csv"
   Trans_Sorting_CSV: "transition_sorting.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
+  Migration_5Reg_CSV: "migration_utility_5x6.csv"
+  Trans_Sorting_5Reg_CSV: "transition_sorting_5x5.csv"
 Time_Ledger_Baseline:
   # Stats NZ Time Use Survey (TUS) & Non-Profit Institutions Satellite Account (Waring 1988; He Ara Waiora)
   Source_Survey_Label: "Stats NZ Time Use Survey & Non-Profit Satellite Account (168 hr/wk closure)"
@@ -136,3 +139,18 @@ Innovation_Ledger_Baseline:
   Nature_Walk_Insight_Elast: 0.22
   Biomimetic_Library_Elast: 0.18
   Telemetry_Obs_Noise_Base: 0.08
+
+Energy_Grid_Overlay:
+  # REQUIRED 2-Node (North / South) Electricity, Interconnector & Datacenter Overlay (validated by Load_Empirical_Profile)
+  Grid_Node_Labels: ["North_Island", "South_Island"]
+  Primary_Hydro_Export_Direction: "S2N"
+  Rural_North_Pop_Split: 0.625
+  Rural_North_Firm_Split: 0.620
+  Large_North_Energy_Share: 0.580
+  HVDC_Cap_S2N_Share: 0.280
+  HVDC_Cap_N2S_Share: 0.190
+  HVDC_Loss_Quad: 0.045
+  DC_Load_Sched_N: [0.012, 0.055, 0.085]
+  DC_Load_Sched_S: [0.006, 0.038, 0.065]
+  phi_DC_N: 0.000
+  phi_DC_S: 0.000

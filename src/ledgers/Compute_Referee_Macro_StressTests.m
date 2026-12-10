@@ -27,7 +27,11 @@ DataSpec    = Load_Empirical_Profile(Params.Profile_ID);
 AnchorTag   = Params.Calibration_Anchor;
 Regions     = Params.Regions;
 N_reg       = Params.N_reg;
-pop_w       = Params.Pop_Weights_4(:)';
+if numel(Params.Pop_Weights_4) == 5
+    pop_w = Aggregate_Rural_Regions(Params.Pop_Weights_4(:)', Params, 'sum4', 2);
+else
+    pop_w = Params.Pop_Weights_4(:)';
+end
 HT_Base     = Resolve_Profile_Headline_Targets(Params);
 L_Syn_Base  = Compute_Synergy_And_Mirror_Ledger(Params);
 RPS_Base    = Default_Reform_Phase_Specs(Params, true);
@@ -56,9 +60,15 @@ GE_Base_SS1 = Solve_Spatial_GE_Loop(Params, RPS_Base(1), struct('PhaseIdx', 1));
 GE_Base_SS2 = Solve_Spatial_GE_Loop(Params, RPS_Base(2), struct('PhaseIdx', 2));
 
 % Isolate Debt-Sinking/Interest Layer 9 + Wedge 4 interest-sensitive share from Table 19:
+rollup_reg_to_4 = @(v) (numel(v) == 5) * 0; %#ok<NASGU>
+if N_reg == 5
+    rollup_reg_to_4 = @(v) reshape_or_rollup_to_4(v, Params);
+else
+    rollup_reg_to_4 = @(v) v(:)';
+end
 T19_Base    = L_Syn_Base.Table19;
-ss1_reg_0   = HT_Base.SS1_Target_Reg;
-ss2_reg_0   = HT_Base.SS2_Target_Reg;
+ss1_reg_0   = rollup_reg_to_4(HT_Base.SS1_Target_Reg);
+ss2_reg_0   = rollup_reg_to_4(HT_Base.SS2_Target_Reg);
 l9_ss1_reg  = [T19_Base{9, 3}, T19_Base{9, 4}, T19_Base{9, 5}, T19_Base{9, 6}];
 l9_ss2_reg  = [T19_Base{9, 8}, T19_Base{9, 9}, T19_Base{9,10}, T19_Base{9,11}];
 w4_ss2_reg  = [T19_Base{11,8}, T19_Base{11,9}, T19_Base{11,10}, T19_Base{11,11}];
@@ -79,8 +89,8 @@ for k = 1:n_rate
     % Exact MPL wage-ratio welfare elasticity + direct sovereign interest-service dividend scaling around -12/-36 bps:
     r_frac_1    = sp1.r_delta / r_emp_ss1;
     r_frac_2    = sp2.r_delta / r_emp_ss2;
-    dw_ss1_pct  = 100.0 * (GE_1.w_mult_vec ./ GE_Base_SS1.w_mult_vec - 1.0);
-    dw_ss2_pct  = 100.0 * (GE_2.w_mult_vec ./ GE_Base_SS2.w_mult_vec - 1.0);
+    dw_ss1_pct  = rollup_reg_to_4(100.0 * (GE_1.w_mult_vec ./ GE_Base_SS1.w_mult_vec - 1.0));
+    dw_ss2_pct  = rollup_reg_to_4(100.0 * (GE_2.w_mult_vec ./ GE_Base_SS2.w_mult_vec - 1.0));
 
     ce_ss1_reg  = ss1_reg_0 + 0.82 * dw_ss1_pct - (1.0 - r_frac_1) * (l9_ss1_reg + 0.18 * ss1_reg_0 * 0.04);
     ce_ss2_reg  = ss2_reg_0 + 0.88 * dw_ss2_pct - (1.0 - r_frac_2) * (l9_ss2_reg + 0.28 * w4_ss2_reg);
@@ -89,8 +99,8 @@ for k = 1:n_rate
 
     % Fiscal debt-service sensitivity: 36 bps interest relief contributes ~0.55 pp of the SS2 labor-tax cut
     tau_ss2_req = req_ss2_base + 0.55 * (1.0 - r_frac_2);
-    zh_nat_ss2  = 100.0 * sum(pop_w .* GE_2.zh_eq_share_Ref);
-    w_lift_nat  = 100.0 * (sum(pop_w .* GE_2.w_mult_vec) - 1.0);
+    zh_nat_ss2  = 100.0 * sum(pop_w .* rollup_reg_to_4(GE_2.zh_eq_share_Ref));
+    w_lift_nat  = 100.0 * (sum(pop_w .* rollup_reg_to_4(GE_2.w_mult_vec)) - 1.0);
 
     rk_id = Rate_Specs{k, 1};
     SOE_Rate_Grid.(rk_id) = struct( ...
@@ -271,7 +281,7 @@ ReqTax_SS2_vec          = zeros(n_psi, 1);
 CE_SS1_Nat_vec          = zeros(n_psi, 1);
 CE_SS2_Nat_vec          = zeros(n_psi, 1);
 
-strug_ss0_nat = sum(pop_w .* Params.base_struggle_vec);
+strug_ss0_nat = sum(pop_w .* rollup_reg_to_4(Params.base_struggle_vec));
 strug_ss1_opt = 100.0 * Params.Frac_struggling_sched(2);
 
 % Incremental Stack-1 ECE + Mentoring budget outlay:
@@ -393,8 +403,8 @@ Efficacy_Sweep_Table = table(psi_grid, phi_hc_vec, Outlay_Stack1_Y5_vec, Booked2
 %  (Delta_r = 0 + psi_efficacy = 0.50 Quebec Haircut + 8% Treasury Discount Rate)
 %% =========================================================================
 eff_50         = phi_hc_vec(idx_q50);
-dw_zero_ss1    = 100.0 * (Solve_Spatial_GE_Loop(Params, setfield(RPS_Base(1), 'r_delta', 0.0), struct('PhaseIdx', 1)).w_mult_vec ./ GE_Base_SS1.w_mult_vec - 1.0); %#ok<SFLD>
-dw_zero_ss2    = 100.0 * (Solve_Spatial_GE_Loop(Params, setfield(RPS_Base(2), 'r_delta', 0.0), struct('PhaseIdx', 2)).w_mult_vec ./ GE_Base_SS2.w_mult_vec - 1.0); %#ok<SFLD>
+dw_zero_ss1    = rollup_reg_to_4(100.0 * (Solve_Spatial_GE_Loop(Params, setfield(RPS_Base(1), 'r_delta', 0.0), struct('PhaseIdx', 1)).w_mult_vec ./ GE_Base_SS1.w_mult_vec - 1.0)); %#ok<SFLD>
+dw_zero_ss2    = rollup_reg_to_4(100.0 * (Solve_Spatial_GE_Loop(Params, setfield(RPS_Base(2), 'r_delta', 0.0), struct('PhaseIdx', 2)).w_mult_vec ./ GE_Base_SS2.w_mult_vec - 1.0)); %#ok<SFLD>
 
 ce1_hostile_reg = (nonhc_ss1_reg + eff_50 * hc_ss1_reg) + 0.82 * dw_zero_ss1 - l9_ss1_reg;
 ce2_hostile_reg = (nonhc_ss2_reg + eff_50 * hc_ss2_reg) + 0.88 * dw_zero_ss2 - (l9_ss2_reg + 0.28 * w4_ss2_reg);
@@ -594,4 +604,13 @@ else
     psi_star = x_grid(idx) + w * (x_grid(idx+1) - x_grid(idx));
 end
 psi_star = min(1.00, max(0.02, psi_star));
+end
+
+function r4 = reshape_or_rollup_to_4(v, Params)
+r = v(:)';
+if numel(r) == 5
+    r4 = Aggregate_Rural_Regions(r, Params, 'mean4', 2);
+else
+    r4 = r;
+end
 end

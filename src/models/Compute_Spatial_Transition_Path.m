@@ -268,7 +268,11 @@ TransOut.Nat_Emig_path            = Nat_Emig_path;
 TransOut.Cohesion_Index           = Cohesion_Index;
 TransOut.Cohesion_St              = Cohesion_St;
 % Vectorized NDC Abatement, Pine-Saturation Cliff (Yr 25), & Clean-Green Trade Path (0 loops!):
-SecSpec_TP      = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
+if N_reg == 5
+    SecSpec_TP  = Load_Sectoral_Exergy_Spec(Load_Empirical_Profile(Params.Profile_ID, '5reg'));
+else
+    SecSpec_TP  = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
+end
 NDC_TP          = SecSpec_TP.NDC;
 yr_col          = Trans_Years(:);
 w_q1_col        = 1.0 - exp(-yr_col / 14.0);
@@ -286,13 +290,11 @@ ndc_gap_path    = double(enable_ndc_tp) * max(0.0, (E_net_dom_path - E_NDC_cap_p
 Pi_trade_path   = 1.0 + theta_ag_path * NDC_TP.pi_green_reg - ndc_gap_path * NDC_TP.chi_CBAM_reg;
 r_bond_path     = 0.042 + 0.0045 * ndc_gap_path - 0.0036 * w_p2_col;
 
-T_NDC_Path = table(yr_col, E_gross_path, S_pine_path, S_native_path, ...
-    E_net_dom_path, E_NDC_cap_path, ndc_gap_path, theta_ag_path, r_bond_path, ...
-    Pi_trade_path(:, 1), Pi_trade_path(:, 2), Pi_trade_path(:, 3), Pi_trade_path(:, 4), ...
-    'VariableNames', {'Year', 'E_Gross', 'S_Pine', 'S_Native', ...
-    'E_Net_Dom', 'E_NDC_Cap', 'NDC_Gap_Ratio', 'Theta_Ag', 'r_Bond', ...
-    sprintf('Pi_Trade_%s', Params.Regions{1}), sprintf('Pi_Trade_%s', Params.Regions{2}), ...
-    sprintf('Pi_Trade_%s', Params.Regions{3}), sprintf('Pi_Trade_%s', Params.Regions{4})});
+pi_trade_cols = cellfun(@(r) sprintf('Pi_Trade_%s', r), Regions, 'UniformOutput', false);
+T_NDC_Path = array2table([yr_col, E_gross_path, S_pine_path, S_native_path, ...
+    E_net_dom_path, E_NDC_cap_path, ndc_gap_path, theta_ag_path, r_bond_path, Pi_trade_path(:, 1:N_reg)], ...
+    'VariableNames', [{'Year', 'E_Gross', 'S_Pine', 'S_Native', ...
+    'E_Net_Dom', 'E_NDC_Cap', 'NDC_Gap_Ratio', 'Theta_Ag', 'r_Bond'}, pi_trade_cols]);
 
 TransOut.T_BrainDrain_Path        = T_BrainDrain_Path;
 TransOut.T_NDC_Path               = T_NDC_Path;
@@ -376,5 +378,28 @@ TransOut.Cum_BODE3_Fiscal_Save_Path      = cum_fisc_col;
 TransOut.DynamicSS2_DebtSink_Health_Path = ss2_sink_col;
 TransOut.LifeExp20_Delta_Path            = dle_reg_mat;
 TransOut.Nat_LifeExp20_Delta_Path        = dle_nat_col;
+
+if N_reg == 5
+    % Canonical 4-region rollup (Rural = Rural_North + Rural_South) across all transition paths:
+    src_tp0 = struct('Regions', {Regions}, 'Pop_Shares', s_HH_0);
+    Topo_tp = Resolve_Region_Topology(src_tp0);
+    s4_path = Aggregate_Rural_Regions(s_HH_path, src_tp0, 'sum4', 2);
+    i_rn    = Topo_tp.Idx_Rural_North;
+    i_rs    = Topo_tp.Idx_Rural_South;
+    i_oth   = [Topo_tp.Idx_Small, Topo_tp.Idx_Large, Topo_tp.Idx_Primate];
+    w_rn_t  = s_HH_path(:, i_rn) ./ max(1e-15, s_HH_path(:, i_rn) + s_HH_path(:, i_rs));
+    w_rs_t  = 1.0 - w_rn_t;
+    Q4_path = [w_rn_t .* Q_path(:, i_rn) + w_rs_t .* Q_path(:, i_rs), Q_path(:, i_oth)];
+    E4_path = [w_rn_t .* Emig_Rate_Path(:, i_rn) + w_rs_t .* Emig_Rate_Path(:, i_rs), Emig_Rate_Path(:, i_oth)];
+    L4_path = [w_rn_t .* dle_reg_mat(:, i_rn) + w_rs_t .* dle_reg_mat(:, i_rs), dle_reg_mat(:, i_oth)];
+    TransOut.Rollup_4Reg = struct( ...
+        'Regions_4',            {Topo_tp.Regions_4}, ...
+        's_HH_path_4reg',       s4_path, ...
+        'Q_path_4reg',          Q4_path, ...
+        'Emig_Rate_Path_4reg',  E4_path, ...
+        'CE_Cohort_4reg',       Aggregate_Rural_Regions(CE_Cohort,     src_tp0, 'mean4', 2), ...
+        'CE_Cohort_MIT_4reg',   Aggregate_Rural_Regions(CE_Cohort_MIT, src_tp0, 'mean4', 2), ...
+        'LifeExp20_Delta_4reg', L4_path);
+end
 
 end

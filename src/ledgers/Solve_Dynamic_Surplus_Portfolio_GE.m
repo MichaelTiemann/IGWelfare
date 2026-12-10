@@ -33,7 +33,11 @@ if isfield(Opts, 'OutputDir') && ~isempty(Opts.OutputDir)
     out_dir_in = char(Opts.OutputDir);
 end
 
-DS   = Load_Empirical_Profile(Params.Profile_ID);
+sp_mode_dsp = '4reg';
+if isfield(Params, 'Spatial_Mode') && ~isempty(Params.Spatial_Mode)
+    sp_mode_dsp = char(Params.Spatial_Mode);
+end
+DS   = Load_Empirical_Profile(Params.Profile_ID, sp_mode_dsp);
 IB   = DS.Infrastructure_Baseline;
 FB   = DS.Fiscal_Baseline;
 Inst = DS.Institutions;

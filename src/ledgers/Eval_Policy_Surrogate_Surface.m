@@ -36,7 +36,9 @@ disc_80   = StaticCtx.disc_80;
 disc_srtp = StaticCtx.disc_srtp;
 Comp_Mat  = StaticCtx.Comp_Mat;
 
-if abs(get_opt(Opts, 'Nu_Kaiako', 0.350) - 0.350) < 1e-15
+has_dc_surr = isfield(Opts, 'Couple_DC_Exergy') || isfield(Opts, 'phi_DC_N') || isfield(Opts, 'phi_DC_S') ...
+           || isfield(Opts, 'DC_Load_Sched_N')  || isfield(Opts, 'DC_Load_Sched_S');
+if abs(get_opt(Opts, 'Nu_Kaiako', 0.350) - 0.350) < 1e-15 && ~has_dc_surr
     P0 = StaticCtx.P0_def;
 else
     P0 = compose_bundle_32(zeros(nC, 1), true, Cat, Opts);
@@ -168,14 +170,17 @@ reg_tot_4x1  = compute_regional_ce_proxy(P1, P0, ce_raw_2065);
 if logical(get_opt(Opts, 'Skip_Actuarial', false))
     actNat    = struct();
     actReg    = struct();
+    actReg5   = struct();
     lens6_val = NaN;
     lens7_val = NaN;
 else
-    [actNat, actReg] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts);
+    [actNat, actReg, actReg5] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts);
     lens6_val = actNat.bkFisc2(audit_idx);
     lens7_val = actNat.bkGdp2(audit_idx);
 end
 ce_mult_surr = 2.84;
+[reg_dir_5x1, reg_tot_5x1, dc_overlay] = compute_5reg_and_dc_surrogate_diag( ...
+    P1, P0, reg_dir_4x1 * ce_mult_surr, reg_tot_4x1 * ce_mult_surr, yr, GDP_B, prof_tag, Opts);
 
 % LTFM Net Migration (+/- %) Diagnostic:
 isFiProf     = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
@@ -211,8 +216,14 @@ L = struct( ...
     'Macro_Debt_Closure_CE_Pct', ce_mac_2065 * ce_mult_surr, ...
     'Implied_SS_CE_Pct',         ce_raw_2065 * ce_mult_surr, ...
     'Implied_Reg_CE_4x1',        reg_tot_4x1 * ce_mult_surr, ...
+    'Direct_Reg_CE_5x1',         reg_dir_5x1, ...
+    'Implied_Reg_CE_5x1',        reg_tot_5x1, ...
+    'Regions_4',                 {{'Rural', 'Small', 'Large', 'Auckland'}}, ...
+    'Regions_5',                 {{'Rural_North', 'Rural_South', 'Small', 'Large', 'Auckland'}}, ...
+    'DC_Overlay',                dc_overlay, ...
     'Actuarial_Nat',             actNat, ...
-    'Actuarial_Reg',             actReg);
+    'Actuarial_Reg',             actReg, ...
+    'Actuarial_Reg_5',           actReg5);
 end
 
 function ce = eval_doc3_surf(D, T, chi_debt)
@@ -404,6 +415,40 @@ if ~isReanchor
     end
 end
 
+% Optional Wave NS4 2-Node HVDC & Datacenter Conditionality Wedge (phi_DC_N, phi_DC_S in [0, 1]^2):
+% Inactive by default (0-ULP change when Couple_DC_Exergy is omitted/false and phi_DC_* not passed).
+% When active, unbacked DC load ((1 - phi_DC)*DC_SS2) raises nodal subsistence energy burden (ebarAdd),
+% crowds out S4B municipal/grid infrastructure (muRatesAdd), and widens external fossil/FX spread (rsprAdd),
+% whereas phi_DC -> 1 developer PPA renewable firming + interruptibility relieves nodal scarcity and boosts z_h.
+dc_cfg = resolve_surrogate_dc_config(Opts);
+if dc_cfg.Active
+    unb_N = (1.0 - dc_cfg.phi_DC_N) * dc_cfg.DC_SS2_N;
+    unb_S = (1.0 - dc_cfg.phi_DC_S) * dc_cfg.DC_SS2_S;
+    bck_N = dc_cfg.phi_DC_N * dc_cfg.DC_SS2_N;
+    bck_S = dc_cfg.phi_DC_S * dc_cfg.DC_SS2_S;
+    cong_hvdc = double(~dc_cfg.Unbinding_HVDC) * max(0.0, unb_N + 0.35 * bck_N - 0.45 * bck_S);
+
+    % Map [North, South] nodal wedges onto 4 canonical regions [Rural, Small, Large, Auckland]
+    % using r_n_split for Rural and l_n_share for Large:
+    rn = dc_cfg.Rural_North_Split;
+    ln = dc_cfg.Large_North_Share;
+    w_node_N_4 = [rn; 1.0; ln; 1.0];
+    w_node_S_4 = [1.0 - rn; 0.0; 1.0 - ln; 0.0];
+
+    ebar_N  = 0.042 * unb_N + 0.028 * cong_hvdc - 0.008 * bck_N;
+    ebar_S  = 0.036 * unb_S + 0.012 * cong_hvdc - 0.010 * bck_S;
+    rates_N = 0.018 * unb_N + 0.014 * cong_hvdc - 0.003 * bck_N;
+    rates_S = 0.015 * unb_S + 0.005 * cong_hvdc - 0.004 * bck_S;
+
+    if ~isReanchor
+        ebarAdd    = ebarAdd    + w_node_N_4 * ebar_N  + w_node_S_4 * ebar_S;
+        muRatesAdd = muRatesAdd + w_node_N_4 * rates_N + w_node_S_4 * rates_S;
+        rsprAdd    = rsprAdd    + 0.012 * (unb_N + unb_S) + 0.008 * cong_hvdc - 0.0025 * (bck_N + bck_S);
+        zhRegMult  = zhRegMult .* (1.0 + w_node_N_4 * (0.14 * bck_N - 0.10 * unb_N) ...
+                                       + w_node_S_4 * (0.16 * bck_S - 0.08 * unb_S));
+    end
+end
+
 pop_w   = [0.160; 0.240; 0.259; 0.341];
 QBase   = [1.03; 1.37; 2.00; 3.02];
 wBase   = [0.85; 0.93; 1.05; 1.18];
@@ -472,6 +517,7 @@ StReg     = 100.0 - coh_sc * (125.0 * dStrug + 160.0 * dEmig + 85.0 * dChurn) + 
 P.Frac_Struggling    = sum(max(0.005, [0.198; 0.182; 0.156; 0.143] + dStrug) .* pop_w);
 P.Emig_Nat           = sum(emig_reg .* pop_w);
 P.Social_Cohesion_St = sum(StReg .* pop_w);
+P.DC_Config          = dc_cfg;
 end
 
 function R = extract_raw_coefs(P1, P0, uVec, Cat)
@@ -511,7 +557,7 @@ end
 %% ========================================================================
 %  VECTORIZED ACTUARIAL CONTINUATION & 2^m LANE SHAPLEY HELPERS
 %  ========================================================================
-function [actNat, actReg] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts)
+function [actNat, actReg, actReg5] = compute_actuarial_ledgers(yr, upfrontB, netObegalB, welfareFlowB, prof_tag, Opts)
 isGuinz = strcmpi(prof_tag, 'MetroSqueeze_GUiNZ') || strcmpi(prof_tag, 'NZ_GUiNZ2009');
 savMult = 1.0 + 0.18 * double(isGuinz);
 gdpMult = 1.0 + 0.10 * double(isGuinz);
@@ -573,6 +619,20 @@ for r = 1:4
         actNat.(flds{f}) = actNat.(flds{f}) + AR.(flds{f});
     end
 end
+r_n_sh  = get_opt(Opts, 'Rural_North_Pop_Split', 0.625);
+actReg5 = struct();
+AR_RN   = struct();
+AR_RS   = struct();
+for f = 1:numel(flds)
+    fn = flds{f};
+    AR_RN.(fn) = r_n_sh       * actReg.Rural.(fn);
+    AR_RS.(fn) = (1 - r_n_sh) * actReg.Rural.(fn);
+end
+actReg5.Rural_North = AR_RN;
+actReg5.Rural_South = AR_RS;
+actReg5.Small       = actReg.Small;
+actReg5.Large       = actReg.Large;
+actReg5.Auckland    = actReg.Auckland;
 end
 
 function [actLanes, silo4, shap4, totSilo] = compute_lane_shapley_pv25(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, d25, d80, dsrtp, ptag, aidx, Opts)
@@ -844,4 +904,121 @@ end
 
 function v = get_opt(S, fn, defv)
 if isfield(S, fn) && ~isempty(S.(fn)), v = S.(fn); else, v = defv; end
+end
+
+function dc_cfg = resolve_surrogate_dc_config(Opts)
+has_dc = isfield(Opts, 'Couple_DC_Exergy') || isfield(Opts, 'phi_DC_N') || isfield(Opts, 'phi_DC_S') ...
+      || isfield(Opts, 'DC_Load_Sched_N')  || isfield(Opts, 'DC_Load_Sched_S') || isfield(Opts, 'HVDC_Cap_MW');
+active = false;
+if isfield(Opts, 'Couple_DC_Exergy') && ~isempty(Opts.Couple_DC_Exergy)
+    active = logical(Opts.Couple_DC_Exergy);
+elseif has_dc
+    active = true;
+end
+
+is_fi = false;
+if isfield(Opts, 'Profile_Tag') && ~isempty(Opts.Profile_Tag)
+    pt = char(Opts.Profile_Tag);
+    is_fi = strncmpi(pt, 'FI_', 3) || strncmpi(pt, 'Finland', 7);
+end
+
+def_sched_N = [0.014, 0.048, 0.082];
+def_sched_S = [0.004, 0.018, 0.034];
+def_rn      = 0.625;
+def_ln      = 0.580;
+if is_fi
+    def_sched_N = [0.008, 0.026, 0.048];
+    def_sched_S = [0.018, 0.056, 0.094];
+    def_rn      = 0.480;
+    def_ln      = 0.350;
+end
+
+sc_N = get_opt(Opts, 'DC_Load_Sched_N', def_sched_N);
+sc_S = get_opt(Opts, 'DC_Load_Sched_S', def_sched_S);
+if isscalar(sc_N), sc_N = [sc_N, sc_N, sc_N]; end
+if isscalar(sc_S), sc_S = [sc_S, sc_S, sc_S]; end
+
+unb_hvdc = false;
+if isfield(Opts, 'HVDC_Cap_MW') && ~isempty(Opts.HVDC_Cap_MW) && isinf(double(Opts.HVDC_Cap_MW))
+    unb_hvdc = true;
+end
+if max(abs([sc_N(:); sc_S(:)])) <= 1e-14 && unb_hvdc
+    active = false;
+end
+
+dc_cfg = struct( ...
+    'Active',            active, ...
+    'phi_DC_N',          min(1.0, max(0.0, double(get_opt(Opts, 'phi_DC_N', 0.0)))), ...
+    'phi_DC_S',          min(1.0, max(0.0, double(get_opt(Opts, 'phi_DC_S', 0.0)))), ...
+    'DC_Load_Sched_N',   double(sc_N(:)'), ...
+    'DC_Load_Sched_S',   double(sc_S(:)'), ...
+    'DC_SS2_N',          double(sc_N(end)), ...
+    'DC_SS2_S',          double(sc_S(end)), ...
+    'Unbinding_HVDC',    unb_hvdc, ...
+    'Rural_North_Split', double(get_opt(Opts, 'Rural_North_Pop_Split', def_rn)), ...
+    'Large_North_Share', double(get_opt(Opts, 'Large_North_Energy_Share', def_ln)));
+end
+
+function [reg_dir_5, reg_tot_5, dc_ov] = compute_5reg_and_dc_surrogate_diag(P1, P0, reg_dir_4, reg_tot_4, yr, GDP_B, prof_tag, Opts)
+[~] = P0; [~] = prof_tag; [~] = Opts;
+dc  = P1.DC_Config;
+rn  = dc.Rural_North_Split;
+
+% Split Rural CE into [Rural_North, Rural_South] while preserving exact population-weighted rollup:
+%   rn * CE_Rural_North + (1 - rn) * CE_Rural_South == CE_Rural_4 identically to 1e-15.
+% Nodal differential reflects asymmetric North vs South unbacked grid-riding vs PPA firming conditionality:
+if dc.Active
+    unb_N   = (1.0 - dc.phi_DC_N) * dc.DC_SS2_N;
+    unb_S   = (1.0 - dc.phi_DC_S) * dc.DC_SS2_S;
+    bck_N   = dc.phi_DC_N * dc.DC_SS2_N;
+    bck_S   = dc.phi_DC_S * dc.DC_SS2_S;
+    cong_N  = double(~dc.Unbinding_HVDC) * max(0.0, unb_N - 0.35 * bck_S);
+    ns_diff = 14.5 * ((bck_N - 1.35 * unb_N - 0.80 * cong_N) - (bck_S - 1.35 * unb_S));
+    % Zero nodal split when North & South shares and conditionality are symmetric:
+    if abs(dc.phi_DC_N - dc.phi_DC_S) < 1e-14 && abs(dc.DC_SS2_N - dc.DC_SS2_S) < 1e-14 && dc.Unbinding_HVDC
+        ns_diff = 0.0;
+    end
+else
+    ns_diff = 0.0;
+end
+
+d_rn =  (1.0 - rn) * ns_diff;
+d_rs = -rn         * ns_diff;
+
+reg_dir_5 = [reg_dir_4(1) + d_rn; reg_dir_4(1) + d_rs; reg_dir_4(2:4)];
+reg_tot_5 = [reg_tot_4(1) + d_rn; reg_tot_4(1) + d_rs; reg_tot_4(2:4)];
+
+% Surrogate Y_SNA vs Y_ExDC GDP enclave accounting trajectory (2023..2065):
+t_pos   = max(0.0, yr - 2026.0);
+w_mid   = 1.0 - exp(-t_pos / 9.0);
+w_late  = (t_pos >= 18.0) .* (1.0 - exp(-max(0.0, t_pos - 18.0) / 14.0));
+scN     = dc.DC_Load_Sched_N;
+scS     = dc.DC_Load_Sched_S;
+dc_sh_N = max(0.0, scN(1) + (scN(2) - scN(1)) * w_mid + (scN(3) - scN(2)) * w_late);
+dc_sh_S = max(0.0, scS(1) + (scS(2) - scS(1)) * w_mid + (scS(3) - scS(2)) * w_late);
+
+if max(abs([scN(:); scS(:)])) <= 1e-14
+    dc_enclave_B = zeros(size(yr));
+else
+    % Hardware depreciation + imported GPU lease value booked in Y_SNA (~0.32 * grid-share * GDP_B),
+    % with domestic value-add retention modestly higher when phi_DC > 0:
+    enclave_mult = 0.32 * (1.0 - 0.15 * (0.5 * (dc.phi_DC_N + dc.phi_DC_S)));
+    dc_enclave_B = enclave_mult * (dc_sh_N + dc_sh_S) .* GDP_B;
+end
+Y_ExDC_B = GDP_B - dc_enclave_B;
+idx_2050 = find(yr == 2050, 1);
+if isempty(idx_2050), idx_2050 = numel(yr); end
+
+dc_ov = struct( ...
+    'Active',               dc.Active, ...
+    'phi_DC_N',             dc.phi_DC_N, ...
+    'phi_DC_S',             dc.phi_DC_S, ...
+    'Rural_North_Split',    rn, ...
+    'Rural_NS_CE_Wedge_pp', ns_diff, ...
+    'Y_SNA_Path_BNZD',      GDP_B, ...
+    'Y_ExDC_Path_BNZD',     Y_ExDC_B, ...
+    'DC_Enclave_Path_BNZD', dc_enclave_B, ...
+    'Y_SNA_2050_BNZD',      GDP_B(idx_2050), ...
+    'Y_ExDC_2050_BNZD',     Y_ExDC_B(idx_2050), ...
+    'DC_Enclave_2050_BNZD', dc_enclave_B(idx_2050));
 end

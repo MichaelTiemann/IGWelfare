@@ -35,8 +35,15 @@ Reform_Phase_Specs(1).S_cohesion      = 112.0;
 
 % Endogenous Labrousse-Perdereau Income x Geography bridge indexed to regional energy & rent pressure:
 t_geo_ss1 = struct();
-Q_nat_ref = mean(cellfun(@(r) Params_SS0.Q_reg.(['HH_', r]), Regions));
-e_nat_ref = mean(cellfun(@(r) Params_SS0.ebar_energy.(['HH_', r]), Regions));
+Q_vec_rps = cellfun(@(r) Params_SS0.Q_reg.(['HH_', r]), Regions);
+e_vec_rps = cellfun(@(r) Params_SS0.ebar_energy.(['HH_', r]), Regions);
+if N_reg == 5
+    Q_nat_ref = mean(Aggregate_Rural_Regions(Q_vec_rps, Params_SS0, 'mean4'));
+    e_nat_ref = mean(Aggregate_Rural_Regions(e_vec_rps, Params_SS0, 'mean4'));
+else
+    Q_nat_ref = mean(Q_vec_rps);
+    e_nat_ref = mean(e_vec_rps);
+end
 for r_tg = 1:N_reg
     hk_tg = ['HH_', Regions{r_tg}];
     q_rel = Params_SS0.Q_reg.(hk_tg)       / max(1e-4, Q_nat_ref);

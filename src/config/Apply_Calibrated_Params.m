@@ -87,9 +87,18 @@ Params.chi_farm_col        = 0.120;
 Params.kappa_bypass_olig   = 0.250;
 Params.nu_kai_quality      = 0.180;
 Params.psi_retire_T        = 0.850;
-Params.T_reg_min_floor     = [0.008, 0.005, 0.000, 0.000];
-Params.rho_olig_vec        = [0.008, 0.007, 0.005, 0.004] * scale_dt;
-Params.rho_farm_vec        = [0.002, 0.002, 0.001, 0.001] * scale_dt;
+t_floor_4                  = [0.008, 0.005, 0.000, 0.000];
+rho_olig_4                 = [0.008, 0.007, 0.005, 0.004] * scale_dt;
+rho_farm_4                 = [0.002, 0.002, 0.001, 0.001] * scale_dt;
+if isfield(Params, 'N_reg') && Params.N_reg == 5
+    Params.T_reg_min_floor = t_floor_4([1, 1, 2, 3, 4]);
+    Params.rho_olig_vec    = rho_olig_4([1, 1, 2, 3, 4]);
+    Params.rho_farm_vec    = rho_farm_4([1, 1, 2, 3, 4]);
+else
+    Params.T_reg_min_floor = t_floor_4;
+    Params.rho_olig_vec    = rho_olig_4;
+    Params.rho_farm_vec    = rho_farm_4;
+end
 
 %% 5. APPLY EXPLICIT SMM CALIBRATION STRUCT OR .MAT FILE OVERRIDES IF SUPPLIED
 if nargin >= 2 && ~isempty(CalibSpec)

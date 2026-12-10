@@ -20,6 +20,7 @@ Actuarial:
 Files:
   Regions_CSV: "regions.csv"
   Moments_CSV: "target_moments.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
 
 Sankey_Priors:
   Log_H_Intercept: -0.115
@@ -32,3 +33,10 @@ Time_Ledger_Baseline:
 Nature_Ledger_Baseline:
   # Reflects post-RMA urban tree-protection repeal canopy loss in Auckland
   E_Canopy_Base_4x1: [0.62, 0.54, 0.40, 0.24]
+
+Energy_Grid_Overlay:
+  # Inherits 2-node Cook Strait HVDC topology from NZ_Dunedin1972 with 2026+ metro hyperscale tilt
+  DC_Load_Sched_N: [0.014, 0.060, 0.092]
+  DC_Load_Sched_S: [0.006, 0.040, 0.068]
+  phi_DC_N: 0.000
+  phi_DC_S: 0.000

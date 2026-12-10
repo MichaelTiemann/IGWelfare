@@ -99,8 +99,16 @@ RolloutSpec.T_ramp_LVT_yrs     = Fric_YAML.T_ramp_LVT_yrs;
 RolloutSpec.T_ramp_CGT_Est_yrs = Fric_YAML.T_ramp_CGT_Est_yrs;
 RolloutSpec.T_ramp_CorpCut_yrs = Fric_YAML.T_ramp_CorpCut_yrs;
 
-RolloutSpec.eta_delivery_SS1   = mode_cfg.eta_delivery_SS1(:)';
-RolloutSpec.eta_delivery_SS2   = mode_cfg.eta_delivery_SS2(:)';
+eta_ss1_raw = mode_cfg.eta_delivery_SS1(:)';
+eta_ss2_raw = mode_cfg.eta_delivery_SS2(:)';
+if DataSpec.N_reg == 5 && numel(eta_ss1_raw) == 4
+    eta_ss1_raw = eta_ss1_raw([1, 1, 2, 3, 4]);
+end
+if DataSpec.N_reg == 5 && numel(eta_ss2_raw) == 4
+    eta_ss2_raw = eta_ss2_raw([1, 1, 2, 3, 4]);
+end
+RolloutSpec.eta_delivery_SS1   = eta_ss1_raw;
+RolloutSpec.eta_delivery_SS2   = eta_ss2_raw;
 
 % Echelon-level [N_waves x N_echelons] matrices
 RolloutSpec.sh_ygr_base0_echelon = b_ech_row;

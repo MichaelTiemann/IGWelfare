@@ -2,7 +2,7 @@
 
 ## 1. Epistemic Design: Universal Human Capability Under Divergent Institutional Regimes
 
-To test whether `IGWelfare`'s 4-region Overlapping Generations (OLG) and 5-sector biophysical exergy architecture captures general small-open-economy (SOE) laws rather than overfitting New Zealand, we construct a 58-year historical twin benchmark for Finland spanning its pre-reform baseline (`FI_Peruskoulu1967`, $`t_0 = 1967`$) and modern post-reform cohort state (`FI_FBC1987`, anchored to the 1987 Finnish Birth Cohort and 2025–2026 Statistics Finland / THL / Fingrid accounts).
+To test whether `IGWelfare`'s 5-region (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`/primate-metro + `Abroad`, with exact 4-region `Rural` rollup parity) Overlapping Generations (OLG) and 5-sector, 2-node North/South HVDC biophysical exergy architecture captures general small-open-economy (SOE) laws rather than overfitting New Zealand, we construct a 58-year historical twin benchmark for Finland spanning its pre-reform baseline (`FI_Peruskoulu1967`, $`t_0 = 1967`$) and modern post-reform cohort state (`FI_FBC1987`, anchored to the 1987 Finnish Birth Cohort and 2025–2026 Statistics Finland / THL / Fingrid North-hydro-to-South-load `400 kV` transmission & waste-heat-recovery datacenter accounts).
 
 Crucially, **all deep human-development, preference, and co-production exponents are held strictly identical across New Zealand and Finland** (enforced in CI by `tests/test_finland_profiles.m`):
 
@@ -50,7 +50,7 @@ Two Finnish policy reversals validate `IGWelfare`'s Gate-2 corner and `Document 
 
 ### Proof 4: Clean Grid & `Kaukolämpö` Exergy Shield vs. `Caruna` Monopoly Reef (`Phase II`)
 
-Comparing `Compute_5Sector_Exergy_Equilibrium.m` across Finland's `1967` fossil-heavy baseline (`70.8%` imported oil/coal) and `2025` nuclear + wind + municipal CHP district-heating grid (`96%` fossil-free electricity at `26 gCO2/kWh`, net fossil imports `EUR 4.40B/yr` = `1.56% GDP`) quantifies the geopolitical value of Second-Law exergy efficiency ($`e_N = 0.88`$ vs. $`e_F = 0.30`$):
+Comparing `Compute_5Sector_Exergy_Equilibrium.m` across Finland's `1967` fossil-heavy baseline (`70.8%` imported oil/coal) and `2025` nuclear + wind + North-to-South Fingrid HVDC/400kV + municipal CHP district-heating grid (`96%` fossil-free electricity at `26 gCO2/kWh`, net fossil imports `EUR 4.40B/yr` = `1.56% GDP`, where waste-heat-coupled datacenter conditionality `phi_DC` feeds municipal `kaukolämpö` loops and unbinding-HVDC zero-wedge runs preserve 1-node parity to `1e-12` and all `5/5` empirical CIs) quantifies the geopolitical value of Second-Law exergy efficiency ($`e_N = 0.88`$ vs. $`e_F = 0.30`$):
 
 | Phase II `2050` Macro-Exergy Outcome | `NZ_Dunedin1972` (`NZD B`) | `FI_Peruskoulu1967` Energy Base (`EUR B`) | `FI_FBC1987` `2025` Clean Grid (`EUR B`) | `FI_FBC1987` + Integrated `SS2` (`EUR B`) |
 | :--- | :---: | :---: | :---: | :---: |

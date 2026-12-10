@@ -251,6 +251,43 @@
     margin-bottom: 9px;
     overflow: hidden;
   }
+  .lane-group.collapsed .c-row { display: none; }
+  .lane-hdr-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lane-hdr-title:hover { color: var(--pos); }
+  .lane-chev {
+    display: inline-block;
+    width: 12px;
+    font-size: 11px;
+    transition: transform 0.14s ease;
+  }
+  .lane-group.collapsed .lane-chev { transform: rotate(-90deg); }
+  .lane-cnt-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .sidebar-fold-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    margin: -2px 0 8px 0;
+    padding: 4px 7px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 10.8px;
+  }
   .lane-hdr {
     background: #f1f5f9;
     padding: 6px 10px;
@@ -499,6 +536,25 @@
           </div>
           <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
         </div>
+        <div class="pm-regime-strip" id="pmDcStrip">
+          <div class="pm-regime-left" style="flex-wrap:wrap; gap:6px 10px;">
+            <span class="pm-regime-lbl">2-Node DC Grid:</span>
+            <label style="font-size:11px; font-weight:700; color:#0f293a; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Couple 2-node HVDC &amp; hyperscale datacenter load schedule into surrogate state wedges">
+              <input type="checkbox" id="chkPmDcCouple"> Couple HVDC/DC
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="North Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_N in [0, 1])">
+              <span>&phi;<sub>DC,N</sub>:</span>
+              <input type="range" id="pmPhiDcNSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcNTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="South Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_S in [0, 1])">
+              <span>&phi;<sub>DC,S</sub>:</span>
+              <input type="range" id="pmPhiDcSSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcSTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+          </div>
+          <span id="pmDcTelemetryBadge" class="badge badge-plum" style="font-size:10.3px;">Y_SNA vs Y_ExDC: Uncoupled Floor</span>
+        </div>
       </div>
 
     </div>
@@ -555,6 +611,14 @@
           <span>Atomic Commitments by Lane (<code>C01–11</code>, <code>C21–31</code>, <code>C41</code>, <code>C51</code> &amp; <code>C71–78</code>)</span>
           <span style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
         </h2>
+        <div class="sidebar-fold-bar" id="pmLaneFoldBar">
+          <span style="font-weight:700; color:#334155;">Minimize Lanes:</span>
+          <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" id="btnExpandAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Expand all 4 portfolio lanes">Expand All</button>
+            <button type="button" id="btnFocusEnergyLanes" class="pos-btn" style="padding:2px 7px; font-size:10.5px;" title="Minimize Lanes 1 &amp; 2 (Child/Youth &amp; Housing/Wellbeing) to bring Lane 3 (Exergy/Sci/NDC) &amp; Lane 4 next to the charts">Focus Energy/Sci (L3–L4)</button>
+            <button type="button" id="btnCollapseAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Minimize all 4 portfolio lanes to header bars">Collapse All</button>
+          </span>
+        </div>
         <div id="lanesSidebarContainer"></div>
       </div>
 
@@ -574,6 +638,8 @@
                 <button type="button" class="act-reg-btn" data-reg="Large">Large Cities (25.9%)</button>
                 <button type="button" class="act-reg-btn" data-reg="Small">Small Towns (24.0%)</button>
                 <button type="button" class="act-reg-btn" data-reg="Rural">Rural (16.0%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Rural_North">Rural_North (10.0%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Rural_South">Rural_South (6.0%)</button>
                 <button type="button" class="act-reg-btn pos-btn" data-reg="All4Grid">4-Region Horizon Grid (2&times;2)</button>
                 <button type="button" class="act-reg-btn pos-btn" data-reg="AuditBars">Audit-Yr Regional Bars</button>
               </div>
@@ -903,7 +969,7 @@
 const IGW_ENGINE = (function() {
   "use strict";
 
-  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": 1.12, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "jur": "FI", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 1.0077, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
+  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": 1.12, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "jur": "FI", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
   const POP_W = [0.160, 0.240, 0.259, 0.341]; // Default 4-region weights
   const DT = 3.0, SCALE_DT = 0.6, JR = 16, J_MAX = 24;
   const YEARS = [];
@@ -1088,7 +1154,7 @@ const IGW_ENGINE = (function() {
   function dot4(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3]; }
   function reformWtCheck(uV) { let s=0, r=0; for(let i=0;i<CATALOG.length;i++){ const q=uV[i]*CATALOG[i].refDir; if(q>0) s+=Math.abs(uV[i])*CATALOG[i].claimed; else if(q<0) r+=Math.abs(uV[i])*CATALOG[i].claimed; } return r > s; }
 
-  function composePolicyBundle(uVecIn, isReanchor) {
+  function composePolicyBundle(uVecIn, isReanchor, profileTagOpt) {
     const eff = uVecIn.map((u, i) => (CATALOG[i].isCore13 ? u * 0.5915 : u));
     const eC = cn => uByCode(eff, cn);
 
@@ -1173,6 +1239,28 @@ const IGW_ENGINE = (function() {
       alpIMult *= scBox.alpI_mult; dhcMult *= scBox.dhc_mult; hospMult *= scBox.hosp_mult; morbidAdd += scBox.morb_add;
       adolMult *= scBox.adol_mult;
       // WAVE_2B_CHANNEL_IMPACTS_END
+      // WAVE_NS4_DC_BUNDLE_WEDGE_START
+      const dcCfg = resolveDcConfigJS(profileTagOpt || "Dunedin_22");
+      if (dcCfg.active) {
+        const unbN = (1.0 - dcCfg.phiN) * dcCfg.dcSS2N;
+        const unbS = (1.0 - dcCfg.phiS) * dcCfg.dcSS2S;
+        const bckN = dcCfg.phiN * dcCfg.dcSS2N;
+        const bckS = dcCfg.phiS * dcCfg.dcSS2S;
+        const congHvdc = Math.max(0.0, unbN + 0.35 * bckN - 0.45 * bckS);
+        const wNodeN4 = [dcCfg.rn, 1.0, dcCfg.ln, 1.0];
+        const wNodeS4 = [1.0 - dcCfg.rn, 0.0, 1.0 - dcCfg.ln, 0.0];
+        const ebarN  = 0.042 * unbN + 0.028 * congHvdc - 0.008 * bckN;
+        const ebarS  = 0.036 * unbS + 0.012 * congHvdc - 0.010 * bckS;
+        const ratesN = 0.018 * unbN + 0.014 * congHvdc - 0.003 * bckN;
+        const ratesS = 0.015 * unbS + 0.005 * congHvdc - 0.004 * bckS;
+        for (let k = 0; k < 4; k++) {
+          ebarAdd[k]    += wNodeN4[k] * ebarN  + wNodeS4[k] * ebarS;
+          muRatesAdd[k] += wNodeN4[k] * ratesN + wNodeS4[k] * ratesS;
+          zhRegMult[k]  *= (1.0 + wNodeN4[k] * (0.14 * bckN - 0.10 * unbN) + wNodeS4[k] * (0.16 * bckS - 0.08 * unbS));
+        }
+        rsprAdd += 0.012 * (unbN + unbS) + 0.008 * congHvdc - 0.0025 * (bckN + bckS);
+      }
+      // WAVE_NS4_DC_BUNDLE_WEDGE_END
     }
 
     const QBase = [1.03, 1.37, 2.00, 3.02];
@@ -1346,6 +1434,28 @@ const IGW_ENGINE = (function() {
       uRetSoc: A.uRetSoc - B.uRetSoc
     };
   }
+
+  // WAVE_NS4_DC_ENGINE_START
+  let dcCoupleEnabled = false;
+  let phiDcN = 0.00;
+  let phiDcS = 0.00;
+  function setDcConditionality(enabled, pN, pS) {
+    dcCoupleEnabled = !!enabled;
+    if (pN !== undefined && pN !== null) phiDcN = Math.min(1.0, Math.max(0.0, Number(pN)));
+    if (pS !== undefined && pS !== null) phiDcS = Math.min(1.0, Math.max(0.0, Number(pS)));
+  }
+  function getDcConditionality() {
+    return { enabled: dcCoupleEnabled, phiDcN, phiDcS };
+  }
+  function resolveDcConfigJS(profileTag) {
+    const isFi = (profileTag === "Finland_2025");
+    const scN  = isFi ? [0.008, 0.026, 0.048] : [0.014, 0.048, 0.082];
+    const scS  = isFi ? [0.018, 0.056, 0.094] : [0.004, 0.018, 0.034];
+    const rn   = isFi ? 0.480 : 0.625;
+    const ln   = isFi ? 0.350 : 0.580;
+    return { active: dcCoupleEnabled, phiN: phiDcN, phiS: phiDcS, scN, scS, dcSS2N: scN[2], dcSS2S: scS[2], rn, ln };
+  }
+  // WAVE_NS4_DC_ENGINE_END
 
   // WAVE_H7_SDG_ENGINE_START
   let sdgFeedbackEnabled = false;
@@ -1725,15 +1835,15 @@ const IGW_ENGINE = (function() {
     const mRefSS2  = 1.0 + cgPosAll;
 
     const zeroCoefs = { dTauL: 0, dTauK: 0, hRaw: 0, cRaw: 0, sRaw: 0, oRaw: 0, uRetSoc: 0 };
-    const P1   = composePolicyBundle(uVec, false);
+    const P1   = composePolicyBundle(uVec, false, profileTag);
     const RAll = extractRawStateCoefs(P1, uVec);
-    const PPre = hasSS2Pos ? composePolicyBundle(uPreSS2, false) : P1;
+    const PPre = hasSS2Pos ? composePolicyBundle(uPreSS2, false, profileTag) : P1;
     const RPre = hasSS2Pos ? extractRawStateCoefs(PPre, uPreSS2)  : RAll;
     const RSS2 = hasSS2Pos ? diffRawCoefs(RAll, RPre)             : zeroCoefs;
 
     let RShk, RRef1;
     if (shockWt > 0 && baseRefWt > 0) {
-      RShk  = extractRawStateCoefs(composePolicyBundle(uShk, false), uShk);
+      RShk  = extractRawStateCoefs(composePolicyBundle(uShk, false, profileTag), uShk);
       RRef1 = diffRawCoefs(RPre, RShk);
     } else if (shockWt > 0) {
       RShk  = RPre;
@@ -1920,6 +2030,25 @@ const IGW_ENGINE = (function() {
       actReg[rn]  = computeSingleActuarialLedger(rInv, rSav, rFisc, rGdp, ACT_PSI[r]);
     });
 
+    const dcCfgOut = resolveDcConfigJS(profileTag);
+    const rnSplit = dcCfgOut.rn;
+    const scaleLedger = (src, wt) => {
+      const out = {};
+      Object.keys(src).forEach(fk => { out[fk] = src[fk].map(v => v * wt); });
+      return out;
+    };
+    actReg["Rural_North"] = scaleLedger(actReg["Rural"], rnSplit);
+    actReg["Rural_South"] = scaleLedger(actReg["Rural"], 1.0 - rnSplit);
+    const ySna2050 = GDP_B[27] * pSpec.gdpScale;
+    const dcShare2050 = (dcCfgOut.scN[0] + (dcCfgOut.scN[1] - dcCfgOut.scN[0]) * (1.0 - Math.exp(-24.0 / 9.0)) + (dcCfgOut.scN[2] - dcCfgOut.scN[1]) * (1.0 - Math.exp(-6.0 / 14.0)))
+                      + (dcCfgOut.scS[0] + (dcCfgOut.scS[1] - dcCfgOut.scS[0]) * (1.0 - Math.exp(-24.0 / 9.0)) + (dcCfgOut.scS[2] - dcCfgOut.scS[1]) * (1.0 - Math.exp(-6.0 / 14.0)));
+    const dcEnclave2050 = 0.32 * (1.0 - 0.15 * 0.5 * (dcCfgOut.phiN + dcCfgOut.phiS)) * dcShare2050 * ySna2050;
+    const yExDc2050 = ySna2050 - dcEnclave2050;
+    const unbN2 = (1.0 - dcCfgOut.phiN) * dcCfgOut.dcSS2N, unbS2 = (1.0 - dcCfgOut.phiS) * dcCfgOut.dcSS2S;
+    const bckN2 = dcCfgOut.phiN * dcCfgOut.dcSS2N, bckS2 = dcCfgOut.phiS * dcCfgOut.dcSS2S;
+    const congN2 = Math.max(0.0, unbN2 - 0.35 * bckS2);
+    const ruralNsTiltPp = dcCfgOut.active ? (14.5 * ((bckN2 - 1.35 * unbN2 - 0.80 * congN2) - (bckS2 - 1.35 * unbS2))) : 0.0;
+    const dcDiag = { active: dcCfgOut.active, phiDcN: dcCfgOut.phiN, phiDcS: dcCfgOut.phiS, ySna2050, yExDc2050, dcEnclave2050, ruralNsTiltPp, rnSplit };
     const sumAct = fld => YEARS.map((_, i) => ACT_REGIONS.reduce((acc, rn) => acc + actReg[rn][fld][i], 0.0));
     const actNat = {
       cumInv:  sumAct("cumInv"),
@@ -1986,11 +2115,12 @@ const IGW_ENGINE = (function() {
       cumSdgTopkisPV25B: sdgOut.cumSdgTopkisPV25B,
       sdgDeltaLE20: sdgOut.sdgDeltaLE20,
       sdgPV25: sdgOut.sdgPV25,
-      sdgUndisc42B: sdgOut.sdgUndisc42B
+      sdgUndisc42B: sdgOut.sdgUndisc42B,
+      dcDiag
     };
   }
 
-  return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };
+  return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback, setDcConditionality, getDcConditionality };
 })();
 
 // ============================================================================
@@ -2014,7 +2144,8 @@ const IGW_ENGINE = (function() {
   let activePersistMode = "sustained"; // "sustained" | "pilot6" | "pilot3" 
   let activeAuditIdx = 42;           // 5 = Yr 5 (2028), 15 = Yr 15 (2038), 42 = Full Horizon (2065)
   let activeLens     = "lens4";      // lens1..lens7
-  let activeView     = "multipliers"; // multipliers | wedges | trajectory | lenses | actuarial
+  let activeView     = "multipliers";
+  const collapsedLanes = new Set(); // multipliers | wedges | trajectory | lenses | actuarial
   let lastExportCSV = "";
   let lastExportName = "IGWelfare_Policy_Mirage_Export.csv";
 
@@ -2246,10 +2377,15 @@ const IGW_ENGINE = (function() {
     [1, 2, 3, 4].forEach(laneId => {
       const members = CAT.filter(c => c.lane === laneId);
       const grp = document.createElement("div");
-      grp.className = "lane-group";
+      grp.className = "lane-group" + (collapsedLanes.has(laneId) ? " collapsed" : "");
+      grp.id = `laneGrp_${laneId}`;
       grp.innerHTML = `
         <div class="lane-hdr">
-          <span>${LANE_META[laneId].full}</span>
+          <span class="lane-hdr-title lane-collapse-btn" data-lane="${laneId}" title="Click to minimize or expand ${LANE_META[laneId].full}">
+            <span class="lane-chev">&#9662;</span>
+            <span>${LANE_META[laneId].full}</span>
+            <span class="lane-cnt-pill" id="laneCnt_${laneId}">0/${members.length}</span>
+          </span>
           <span style="display:flex; gap:4px;">
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="-1" title="Activate 2024 Shocks in this lane (leaves SS1/SS2 pillars Off)" style="padding:2px 5px;font-size:10px;">Shocks</button>
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="0"  style="padding:2px 5px;font-size:10px;">Off</button>
@@ -2294,6 +2430,16 @@ const IGW_ENGINE = (function() {
       });
     });
 
+    container.querySelectorAll(".lane-collapse-btn").forEach(hdrEl => {
+      hdrEl.addEventListener("click", () => {
+        const ln = parseInt(hdrEl.dataset.lane, 10);
+        if (collapsedLanes.has(ln)) collapsedLanes.delete(ln);
+        else collapsedLanes.add(ln);
+        const grpEl = document.getElementById(`laneGrp_${ln}`);
+        if (grpEl) grpEl.classList.toggle("collapsed", collapsedLanes.has(ln));
+      });
+    });
+
     container.querySelectorAll(".lane-bulk").forEach(btn => {
       btn.addEventListener("click", e => {
         const ln = parseInt(e.target.dataset.lane, 10);
@@ -2331,6 +2477,18 @@ const IGW_ENGINE = (function() {
         btns[1].className = (s ===  0) ? "sel-off"    : "";
         btns[2].className = (s === +1) ? "sel-reform" : "";
       }
+    });
+    [1, 2, 3, 4].forEach(ln => {
+      const members = CAT.filter(c => c.lane === ln);
+      const nActLn  = members.filter(c => itemState[c.pos] !== 0).length;
+      const pillEl  = document.getElementById(`laneCnt_${ln}`);
+      if (pillEl) {
+        pillEl.textContent = `${nActLn}/${members.length}`;
+        pillEl.style.background = nActLn > 0 ? "#d1fae5" : "#e2e8f0";
+        pillEl.style.color      = nActLn > 0 ? "#065f46" : "#475569";
+      }
+      const grpEl = document.getElementById(`laneGrp_${ln}`);
+      if (grpEl) grpEl.classList.toggle("collapsed", collapsedLanes.has(ln));
     });
   }
   // High-DPI Canvas Setup Helper
@@ -3504,6 +3662,19 @@ const IGW_ENGINE = (function() {
       elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
       document.getElementById("kpiMigSub").innerHTML = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr<br>vs ${baseK.toFixed(1)}k/yr LTFM Base`;
     }
+    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");
+    if (dcBadgeEl && LgeMig && LgeMig.dcDiag) {
+      const D = LgeMig.dcDiag;
+      const sym = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
+      if (!D.active) {
+        dcBadgeEl.className = "badge badge-plum";
+        dcBadgeEl.textContent = `2050 Y_ExDC ${sym}${D.yExDc2050.toFixed(1)}B (Enclave ${sym}${D.dcEnclave2050.toFixed(1)}B | Uncoupled)`;
+      } else {
+        dcBadgeEl.className = (D.phiDcN + D.phiDcS >= 1.2) ? "badge badge-pos" : "badge badge-mirage";
+        const tiltSgn = D.ruralNsTiltPp >= 0 ? "+" : "";
+        dcBadgeEl.textContent = `Y_ExDC ${sym}${D.yExDc2050.toFixed(1)}B vs Y_SNA ${sym}${D.ySna2050.toFixed(1)}B | Rural N-S: ${tiltSgn}${D.ruralNsTiltPp.toFixed(2)}pp`;
+      }
+    }
     const sdgStripEl = document.getElementById("sdgTelemetryStrip");
     if (sdgStripEl && LgeMig && LgeMig.sdgOut) {
       const effSdgIdx = (activeLens === "lens1") ? 4 : activeAuditIdx;
@@ -3695,6 +3866,43 @@ const IGW_ENGINE = (function() {
       syncUIAndRender();
     });
   });
+
+  // Wave NS4 Dual (phi_DC_N, phi_DC_S) Slider & Coupling Listeners
+  const chkPmDc = document.getElementById("chkPmDcCouple");
+  const sldPmN  = document.getElementById("pmPhiDcNSlider");
+  const sldPmS  = document.getElementById("pmPhiDcSSlider");
+  function syncPmDcControls(autoEnable) {
+    if (!chkPmDc || !sldPmN || !sldPmS) return;
+    if (autoEnable && !chkPmDc.checked) chkPmDc.checked = true;
+    const pN = parseFloat(sldPmN.value);
+    const pS = parseFloat(sldPmS.value);
+    document.getElementById("pmPhiDcNTxt").textContent = pN.toFixed(2);
+    document.getElementById("pmPhiDcSTxt").textContent = pS.toFixed(2);
+    if (IGW_ENGINE.setDcConditionality) IGW_ENGINE.setDcConditionality(chkPmDc.checked, pN, pS);
+    syncUIAndRender();
+  }
+  if (chkPmDc) chkPmDc.addEventListener("change", () => syncPmDcControls(false));
+  if (sldPmN)  sldPmN.addEventListener("input",  () => syncPmDcControls(true));
+  if (sldPmS)  sldPmS.addEventListener("input",  () => syncPmDcControls(true));
+
+  const btnExpLanes = document.getElementById("btnExpandAllLanes");
+  const btnFocLanes = document.getElementById("btnFocusEnergyLanes");
+  const btnColLanes = document.getElementById("btnCollapseAllLanes");
+  function applyLaneSet(toCollapse) {
+    collapsedLanes.clear();
+    toCollapse.forEach(ln => collapsedLanes.add(ln));
+    [1, 2, 3, 4].forEach(ln => {
+      const g = document.getElementById(`laneGrp_${ln}`);
+      if (g) g.classList.toggle("collapsed", collapsedLanes.has(ln));
+    });
+    if (btnFocLanes) btnFocLanes.classList.toggle("active", collapsedLanes.has(1) && collapsedLanes.has(2) && !collapsedLanes.has(3));
+  }
+  if (btnExpLanes) btnExpLanes.addEventListener("click", () => applyLaneSet([]));
+  if (btnFocLanes) btnFocLanes.addEventListener("click", () => {
+    const alreadyFocused = collapsedLanes.has(1) && collapsedLanes.has(2) && !collapsedLanes.has(3);
+    applyLaneSet(alreadyFocused ? [] : [1, 2]);
+  });
+  if (btnColLanes) btnColLanes.addEventListener("click", () => applyLaneSet([1, 2, 3, 4]));
 
   buildSidebar();
   syncUIAndRender();

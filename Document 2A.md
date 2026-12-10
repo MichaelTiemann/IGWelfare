@@ -1,5 +1,5 @@
 # Document 2A: Intergenerational Welfare Technical Specification — Part A: Micro-Foundations, Core Agent Problems, & Sectoral Operators
-*A GPU-Accelerated Mixed Finite/Infinite-Horizon 4-Region + Abroad Spatial Overlapping Generations Framework (Sections 1–4: The Theoretical Lanes)*
+*A GPU-Accelerated Mixed Finite/Infinite-Horizon 5-Region + Abroad Spatial Overlapping Generations & 2-Node HVDC Exergy Framework (With Exact 4-Region `Rural` Rollup Parity; Sections 1–4: The Theoretical Lanes)*
 
 **Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
@@ -9,31 +9,32 @@
 
 ---
 
-## 1. Model Overview, Spatial Taxonomy, & Flexible Period Resolution ($\Delta t \in \lbrace 5, 3, 2, 1 \rbrace$)
+## 1. Model Overview, Spatial Taxonomy, & Flexible Period Resolution (`dt in {5, 3, 2, 1}`)
 
-### 1.1 Mixed-Horizon 8-PType GPU Architecture
-We formulate a quantitative general-equilibrium Spatial Overlapping Generations (OLG) model of Aotearoa New Zealand implemented on the GPU via the VFI Toolkit mixed finite/infinite-horizon permanent-type engines (`ValueFnIter_MixHorz_PType` and `StationaryDist_MixHorz_PType`). The domestic economy is partitioned into $N_{\mathrm{reg}} = 4$ geographic tiers indexed by $k \in \lbrace 1, 2, 3, 4 \rbrace \equiv \lbrace \mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland} \rbrace$, augmented by a 5th endogenous outside option $k = 5 \equiv \mathrm{Abroad}$ (representing skilled youth emigration to Australia and the wider OECD):
-1. **`HH_Rural` & `Firm_Rural` (16.0% Base Household Share, 15.0% Firm Share):** Agricultural, primary-sector, and remote districts characterized by responsive land supply ($`Q_{\mathrm{Rural},\mathrm{SS0}} = 1.05`$) and elevated mandatory fuel/transport subsistence costs, where baseline wholesale monopsony and retail duopoly markups [Ref 49] are overcome in SS1/SS2 via 1.60x–2.16x regional procurement multipliers [Ref 56] and `z_l` to `z_h` job upgrading ($`\bar{e}_{\mathrm{Rural}} = 0.048`$).
-2. **`HH_Small` & `Firm_Small` (24.0% Base Household Share, 23.0% Firm Share):** Secondary provincial towns (population under 100,000) with moderate housing user costs ($`Q_{\mathrm{Small},\mathrm{SS0}} = 1.40`$) and compressed wage ceilings (upgraded in SS1/SS2 as local food-hub and enterprise value chains shift jobs from `z_l` to `z_h` and retire 85% of the SS1 geographic transfer top-up [Ref 49, 56]).
-3. **`HH_Large` & `Firm_Large` (25.9% Base Household Share, 26.9% Firm Share):** Major regional metropolitan centers (population over 100,000: Wellington, Christchurch, Hamilton, Tauranga, and Dunedin) featuring tertiary university hubs, constrained urban land ($`Q_{\mathrm{Large},\mathrm{SS0}} = 2.05`$), and high outward youth turnover.
-4. **`HH_Auckland` & `Firm_Auckland` (34.1% Base Household Share, 35.1% Firm Share):** The primate metropolitan agglomeration featuring the highest entrepreneurial productivity ceiling ($`z_{h,\mathrm{Akl}} = 1.75`$), the steepest land supply inelasticity ($`Q_{\mathrm{Auckland},\mathrm{SS0}} = 3.10`$), and severe young-renter crowd-out.
+### 1.1 Mixed-Horizon 10-PType (`5-Region`) & Canonical 8-PType (`4-Region` Rollup) GPU Architecture
+We formulate a quantitative general-equilibrium Spatial Overlapping Generations (OLG) model of Aotearoa New Zealand (and its out-of-sample Finnish twin) implemented on the GPU and multi-core CPU via the VFI Toolkit mixed finite/infinite-horizon permanent-type engines (`ValueFnIter_MixHorz_PType` and `StationaryDist_MixHorz_PType`). Controlled polymorphically via `Resolve_Region_Topology.m` (`Region_Granularity in {'5reg', '4reg'}`) and rolled up losslessly via `Aggregate_Rural_Regions.m`, the domestic economy partitions into $`N_{\mathrm{reg}} = 5`$ geographic tiers indexed by $`k \in \lbrace 1, \dots, 5 \rbrace \equiv \lbrace \mathrm{Rural\_North}, \mathrm{Rural\_South}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland} \rbrace`$ (rolling up cleanly to the canonical $`N_{\mathrm{reg}} = 4`$ publication tiers $`\lbrace \mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland} \rbrace`$ where `Rural = Rural_North + Rural_South` and `Urban = Auckland + Large + Small`), augmented by an endogenous international outside option `Abroad` (skilled youth emigration to Australia and the wider OECD):
+1. **`HH_Rural_North`, `HH_Rural_South` & `Firm_Rural_North`, `Firm_Rural_South` (Combined `Rural` Rollup = 16.0% Base Household Share [9.6% North, 6.4% South], 15.0% Firm Share [9.0% North, 6.0% South]):** North Island and South Island agricultural, primary-sector, hydro-catchment, and remote districts characterized by responsive land supply ($`Q_{\mathrm{Rural},\mathrm{SS0}} = 1.05`$) and elevated mandatory fuel/transport subsistence costs ($`\bar{e}_{\mathrm{Rural}} = 0.048`$). Disaggregating `Rural` across the Cook Strait HVDC boundary separates South Island hydro-surplus catchments from North Island thermal-peaking exposure while preserving machine-precision (`1e-12`) rollup parity when rural parameters are symmetric and HVDC is unbinding (`tests/test_ns1_profile_schema_and_rollup.m`, `tests/test_ns3_5region_ge_parity.m`). Baseline wholesale monopsony and retail duopoly markups [Ref 49] are overcome in SS1/SS2 via 1.60x–2.16x regional procurement multipliers [Ref 56] and `z_l` to `z_h` job upgrading.
+2. **`HH_Small` & `Firm_Small` (24.0% Base Household Share, 23.0%–23.5% Firm Share):** Secondary provincial towns (population under 100,000) with moderate housing user costs ($`Q_{\mathrm{Small},\mathrm{SS0}} = 1.40`$) and compressed wage ceilings (upgraded in SS1/SS2 as local food-hub and enterprise value chains shift jobs from `z_l` to `z_h` and retire 85% of the SS1 geographic transfer top-up [Ref 49, 56]).
+3. **`HH_Large` & `Firm_Large` (25.9% Base Household Share, 26.9% Firm Share):** Unified major regional metropolitan centers (population over 100,000: Wellington, Hamilton, and Tauranga on the North energy node; Christchurch and Dunedin on the South energy node—mapped onto the 2-node electricity overlay via `Large_North_Energy_Share`, `~0.58` in NZ) featuring tertiary university hubs, constrained urban land ($`Q_{\mathrm{Large},\mathrm{SS0}} = 2.05`$), and high outward youth turnover.
+4. **`HH_Auckland` & `Firm_Auckland` (34.1% Base Household Share, 34.6%–35.1% Firm Share):** The primate North-node metropolitan agglomeration featuring the highest entrepreneurial productivity ceiling ($`z_{h,\mathrm{Akl}} = 1.75`$), the steepest land supply inelasticity ($`Q_{\mathrm{Auckland},\mathrm{SS0}} = 3.10`$), and severe young-renter crowd-out.
 
 ```text
-+-----------------------------------------------------------------------------------+
-|               8-PTYPE MIXED-HORIZON GPU ARCHITECTURE (Names_i)                    |
-|                                                                                   |
-|  FINITE-HORIZON HOUSEHOLDS (Ages 20-99, J = round(80/dt), ExpAsset MixHorz)       |
-|   * HH_Rural (16.0%)  |  HH_Small (24.0%)  |  HH_Large (25.9%)  |  HH_Auckland    |
-|   * 5D State Grid: (a, h, theta_c, z, j) + 5th Option: Emigration Abroad (k = 5)  |
-|         |                                                       ^                 |
-|         v (Supplies Effective Labor H_k, Rent/Owner Demand, & Estates)            |
-|  INFINITE-HORIZON ENTREPRENEURIAL FIRMS (Guvenen et al. 2023, InfHorz)            |
-|   * Firm_Rural (15.0%) | Firm_Small (23.0%) | Firm_Large (26.9%) | Firm_Auckland  |
-|   * 2D Grid: (a_f, z_f) with Collateral Constraint k <= lambda_col * a_f          |
-+-----------------------------------------------------------------------------------+
++---------------------------------------------------------------------------------------+
+|      10-PTYPE (5-REGION) / 8-PTYPE (4-REGION ROLLUP) MIXED-HORIZON ARCHITECTURE       |
+|                                                                                       |
+|  FINITE-HORIZON HOUSEHOLDS (Ages 20-99, J = round(80/dt), ExpAsset MixHorz)           |
+|   * HH_Rural_North (9.6%) + HH_Rural_South (6.4%) [= HH_Rural 16.0%]                  |
+|   * HH_Small (24.0%)      | HH_Large (25.9%)      | HH_Auckland (34.1%)               |
+|   * 5D State Grid: (a, h, theta_c, z, j) + Outside Option: Emigration Abroad          |
+|         |                                                           ^                 |
+|         v (Supplies Effective Labor H_k, 2-Node N/S Exergy Load, & Estates)           |
+|  INFINITE-HORIZON ENTREPRENEURIAL FIRMS (Guvenen et al. 2023, InfHorz)                |
+|   * Firm_Rural_N + Firm_Rural_S [= 15.0%] | Firm_Small | Firm_Large | Firm_Auckland   |
+|   * 2D Grid: (a_f, z_f) with Collateral Constraint k <= lambda_col * a_f              |
++---------------------------------------------------------------------------------------+
 ```
 
-### 1.2 Exact $\Delta t$-Scaling Laws (`Configure_TimeGrid_Params.m`)
+### 1.2 Exact Period-Length (`dt`) Scaling Laws (`Configure_TimeGrid_Params.m`)
 Let $`\Delta t \in \lbrace 5, 3, 2, 1 \rbrace`$ denote the model period length in years (with $`\Delta t = 3`$ as the high-resolution developmental default and $`\Delta t = 5`$ as the fast benchmark). `Configure_TimeGrid_Params(Params, dt)` maps all annual flow rates, stocks, and lifecycle age indices so steady-state and transition magnitudes remain invariant across $`\Delta t`$:
 * **Lifecycle Horizon & Age Brackets:** Adult biological ages span 20 to 99 (80 years), yielding $`J = \mathrm{round}(80 / \Delta t)`$ model periods (`J = 16` at $`\Delta t = 5`$; `J = 27` at $`\Delta t = 3`$). Retirement begins at age 65: $`J_r = \mathrm{round}(45 / \Delta t) + 1`$ (`Jr = 10` at $`\Delta t = 5`$; `Jr = 16` at $`\Delta t = 3`$).
 * **Childhood Developmental Sub-Stages ($`\mathcal{J}_{c,1}`$ and $`\mathcal{J}_{c,2}`$):** Children are born when parents are age 26 ($`j_{\mathrm{birth}} = \mathrm{round}(6 / \Delta t) + 1`$).
@@ -68,7 +69,7 @@ $$
 \pi_k^{*}\left(z_f, w_k\right) = \alpha_k \left(\frac{1 - \alpha_k}{w_k}\right)^{\frac{1 - \alpha_k}{\alpha_k}} z_f^{\frac{1}{\alpha_k}}
 $$
 
-### 2.2 Firm Bellman Equation & Stationary Equity Distribution ($\Gamma_k$)
+### 2.2 Firm Bellman Equation & Stationary Equity Distribution (`Gamma_k`)
 Each firm solves the infinite-horizon Bellman equation:
 
 $$
@@ -107,7 +108,7 @@ $$
 
 ### 2.3 Five-Sector Small-Open-Economy Macroeconomic Closure
 
-`IGWelfare` solves the 60-year multiphase transition path (`SS0 -> SS1 -> SS2`) across four domestic regions (`Rural`, `Small`, `Large`, `Auckland`) plus an endogenous emigration outside option (`Abroad`) within a unified **5-Sector Biophysical-Exergy & Care-Inclusive Small Open Economy** (`Solve_IGW_Baseline_SteadyState.m`, `Solve_IGW_Transition_Path.m`, and `Compute_5Sector_Exergy_Equilibrium.m`). Closing the heterogeneous-agent spatial OLG core inside the 5-sector open-economy equilibrium resolves four structural macroeconomic requirements without adding a single endogenous household state variable:
+`IGWelfare` solves the 60-year multiphase transition path (`SS0 -> SS1 -> SS2`) across five domestic regions (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`—or their exact 4-region `Rural` rollup) plus an endogenous emigration outside option (`Abroad`) within a unified **5-Sector, 2-Node (`North`/`South`) HVDC Biophysical-Exergy & Care-Inclusive Small Open Economy** (`Solve_IGW_Baseline_SteadyState.m`, `Solve_IGW_Transition_Path.m`, and `Compute_5Sector_Exergy_Equilibrium.m`). Closing the heterogeneous-agent spatial OLG core inside the 5-sector open-economy equilibrium resolves four structural macroeconomic requirements without adding a single endogenous household state variable:
 
 1. **The Small Open Economy (SOE) & Tradable Composition Constraint:** Domestic human-capital, housing, and enterprise reforms only overcome the Long-Term Fiscal Model (`LTFM`) sinkhole [Ref 31, 32] when coupled across the human lifecycle ([Document 3](Document%203.md)). Closing the external accounts answers how a land- and emissions-constrained exporter funds an initial capability incubation window—or sustains a **+150% expansion in national defence spending** (from ~1.2% to 3.0% of GDP, `+NZD 8.0B/yr` [Ref 59])—without triggering a current-account blowout, real exchange rate crowding-out, or widening sovereign risk spreads [Ref 4, 10, 40].
 2. **The Biophysical Energy Illusion:** New Zealand routinely conflates an ~85.5%–88.5% renewable *electricity* grid with clean energy independence, ignoring that roughly 60%–68% of total consumer and primary energy consists of fossil fuels—predominantly imported liquid petroleum products (`~NZD 19.5B/yr`) alongside depleting Taranaki gas and thermal coal firming [Ref 39, 46]. Industrial curtailments during 2024–2026 wholesale power spikes demonstrate that energy is not a minor, smoothly substitutable 4% cost share [Ref 9]; it is a physical capacity constraint governed by domestic hydro-firming bottlenecks and vertically integrated gentailer market power [Ref 39, 49].
@@ -123,19 +124,27 @@ Standard CGE and OLG climate models append energy via a nested Capital-Labor-Ene
 * **Imported Fossil Fuels ($`F`$):** Internal combustion vehicles and industrial/institutional fossil boilers suffer severe Second-Law conversion losses ($`e_F \in \lbrack 0.25, 0.35 \rbrack`$, calibrated baseline `e_F = 0.30`), bleeding foreign exchange out of the current account and compounding Paris Agreement `NDC` liabilities to deliver low useful mechanical or thermal work [Ref 9, 40, 46].
 * **Domestic Renewable Electricity ($`N`$):** Electric drive motors, EVs, and industrial/residential heat pumps achieve $`e_N \ge 0.85`$ (calibrated baseline `e_N = 0.88`, yielding $`e_N / e_F = 2.93\times`$ useful work per unit of primary energy) [Ref 9, 46]. Electrification is therefore a **nearly three-fold step-change in end-use exergy efficiency**—provided domestic renewable generation and dry-year firming capacity ($`K_N`$) expand ahead of machine demand and are not throttled by wholesale gentailer oligopoly markups ($`M_{\mathrm{olig}}`$) [Ref 39, 49].
 
-Embedding Labrousse and Perdereau's (2026 [Ref 23]) spatial dual-fuel framework—where **geography dominates income** in determining fossil-fuel exposure—into the 4-region spine (`Rural`, `Small`, `Large`, `Auckland`) closes both regional production and external fuel accounts:
+Embedding Labrousse and Perdereau's (2026 [Ref 23]) spatial dual-fuel framework—where **geography dominates income** in determining fossil-fuel exposure—into the 5-region spine (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`) and a **2-node (`North`, `South`) Cook Strait HVDC electricity overlay** closes regional production, inter-island grid congestion, hyperscale datacenter load wedges, and external fuel accounts:
 
-1. **Spatial Non-Homotheticity & Dual-Fuel Exergy Bundles:** Each region *k* carries an incompressible subsistence exergy requirement $`\bar{e}(k)`$ in household utility alongside region-specific CES weights $`\gamma_h(k)`$ and $`\gamma_{s,k}`$ governing the split between domestic electricity ($`N`$) and imported fossil fuel ($`F`$, subject to ETS/carbon pricing $`\tau_F`$) [Ref 23, 39, 50]. Useful exergy $`X_{s,k}`$ in sector *s* and region *k* aggregates electric and fossil throughput as:
+1. **Spatial Non-Homotheticity & Dual-Fuel Exergy Bundles:** Each region $`k \in \lbrace 1, \dots, N_{\mathrm{reg}} \rbrace`$ carries an incompressible subsistence exergy requirement $`\bar{e}(k)`$ in household utility alongside region-specific CES weights $`\gamma_h(k)`$ and $`\gamma_{s,k}`$ governing the split between domestic electricity ($`N`$) and imported fossil fuel ($`F`$, subject to ETS/carbon pricing $`\tau_F`$) [Ref 23, 39, 50]. Useful exergy $`X_{s,k}`$ in sector *s* and region *k* aggregates electric and fossil throughput as:
 
 $$
 X_{s,k} = \left\lbrack \left(1 - \gamma_{s,k}\right)\left(e_N N_{s,k}\right)^{\frac{\epsilon_y - 1}{\epsilon_y}} + \gamma_{s,k}\left(e_F F_{s,k}\right)^{\frac{\epsilon_y - 1}{\epsilon_y}} \right\rbrack^{\frac{\epsilon_y}{\epsilon_y - 1}}
 $$
 
-2. **Macro External Closure (Fossil + Defence Imports):** Aggregate imported fossil fuel demand $`F_t = \sum_{k=1}^{4} \left(F_{h,k,t} + \sum_{s} F_{s,k,t}\right) + F_{N,t} + F_{D,t}`$—where $`F_{N,t}`$ captures Huntly dry-year coal/gas peaking [Ref 39] and $`F_{D,t}`$ captures military aviation/marine fuel—must be purchased from the Rest of the World at world price $`p_F^{\ast}`$ (plus shadow `NDC` carbon liability when domestic abatement falls short [Ref 40]), alongside imported defence procurement $`M_{D,t}^{\ast}`$ [Ref 59] and Net Foreign Asset ($`\mathrm{NFA}_t`$) service [Ref 10, 23].
+2. **Two-Node (`North` / `South`) Cook Strait HVDC Coupling & Exogenous Datacenter Load Wedge (`phi_DC_N`, `phi_DC_S`):** Regions map onto the 2-node electricity system ($`n \in \lbrace N, S \rbrace`$) with `Auckland` and `Rural_North` on `North`, `Rural_South` on `South`, and unified metropolitan `Large` + provincial `Small` split across islands via profile-calibrated share parameters (`Large_North_Energy_Share`, `Small_North_Energy_Share`). In `SS0`, exogenous hyperscale/AI-training datacenter load schedules $`D_{\mathrm{DC},n,t}`$ (`DC_Load_Sched_N`, `DC_Load_Sched_S`) enter with zero default conditionality ($`\phi_{\mathrm{DC},n} = 0`$), drawing continuous baseload power against island renewable capacity $`K_{N,n,t}`$ and south-to-north Cook Strait HVDC transfer $`T_{\mathrm{S}\to\mathrm{N},t}`$ subject to line capacity $`\vert T_{\mathrm{S}\to\mathrm{N},t} \vert \le \overline{\mathrm{HVDC}}_t`$ (`HVDC_Cap_MW`, line loss $`\ell_{\mathrm{HVDC}}`$):
+
+$$
+p_{N,\mathrm{North},t} - \left(1 + \ell_{\mathrm{HVDC}}\right) p_{N,\mathrm{South},t} = \mu_{\mathrm{HVDC},t}, \qquad 0 \le \mu_{\mathrm{HVDC},t} \perp \left(\overline{\mathrm{HVDC}}_t - T_{\mathrm{S}\to\mathrm{N},t}\right) \ge 0
+$$
+
+   Activating island conditionality dials $`\phi_{\mathrm{DC},n} \in \lbrack 0, 1 \rbrack`$ (`phi_DC_N`, `phi_DC_S`) requires datacenter developers to co-fund ring-fenced firmed renewable generation ($`\Delta K_{N,n,t}^{\mathrm{add}} \propto \phi_{\mathrm{DC},n} D_{\mathrm{DC},n,t}`$ at $`e_N = 0.88`$) and provide dry-year compute interruptibility during `S3` low-hydro shocks—compressing nodal scarcity markups, relieving `Sector 4B` transmission crowd-out, and eliminating the `Tier 1` `Y_SNA` vs. `Tier 3` household `CE%` mirage. Setting $`D_{\mathrm{DC},N,t} = D_{\mathrm{DC},S,t} = 0`$ and $`\overline{\mathrm{HVDC}}_t = \infty`$ recovers the 1-node exergy equilibrium to `1e-12` (`tests/test_ns2_hvdc_exergy_parity.m`).
+
+3. **Macro External Closure (Fossil + Defence Imports):** Aggregate imported fossil fuel demand $`F_t = \sum_{k=1}^{N_{\mathrm{reg}}} \left(F_{h,k,t} + \sum_{s} F_{s,k,t}\right) + F_{N,\mathrm{North},t} + F_{N,\mathrm{South},t} + F_{D,t}`$—where $`F_{N,n,t}`$ captures nodal dry-year coal/gas thermal peaking [Ref 39] and $`F_{D,t}`$ captures military aviation/marine fuel—must be purchased from the Rest of the World at world price $`p_F^{\ast}`$ (plus shadow `NDC` carbon liability when domestic abatement falls short [Ref 40]), alongside imported defence procurement $`M_{D,t}^{\ast}`$ [Ref 59] and Net Foreign Asset ($`\mathrm{NFA}_t`$) service [Ref 10, 23].
 
 #### 2.4.1 Proposition `[2A-Prop-Factor1]`: Putty-Clay Exergy Bottlenecks, Dual-Fuel Electrification Leverage, and Small-Open-Economy Sovereign Spread Closure
 
-Consider sector $`s`$ in region $`k \in \lbrace 1, 2, 3, 4 \rbrace`$ where gross output $`Y_{s,k}`$ combines the composite capital-labor bundle $`V_{s,k} = K_{s,k}^{\alpha_k} H_{s,k}^{1 - \alpha_k}`$ with useful physical work (**exergy**) $`X_{s,k}`$ via a putty-clay CES operator with short-run elasticity $`\sigma_{KL,X} \in (0, 1)`$ [Ref 9, 10]:
+Consider sector $`s`$ in region $`k \in \lbrace 1, \dots, N_{\mathrm{reg}} \rbrace`$ where gross output $`Y_{s,k}`$ combines the composite capital-labor bundle $`V_{s,k} = K_{s,k}^{\alpha_k} H_{s,k}^{1 - \alpha_k}`$ with useful physical work (**exergy**) $`X_{s,k}`$ via a putty-clay CES operator with short-run elasticity $`\sigma_{KL,X} \in (0, 1)`$ [Ref 9, 10]:
 
 $$
 Y_{s,k} = Z_{s,k} \left\lbrack \left(1 - \omega_{X,s}\right) V_{s,k}^{\frac{\sigma_{KL,X} - 1}{\sigma_{KL,X}}} + \omega_{X,s} X_{s,k}^{\frac{\sigma_{KL,X} - 1}{\sigma_{KL,X}}} \right\rbrack^{\frac{\sigma_{KL,X}}{\sigma_{KL,X} - 1}}
@@ -315,7 +324,7 @@ To ensure transparent auditability between our exact 5D dynamic-programming solv
 
 1. **`TIER_1_STRUCTURAL_BELLMAN_GE` (Exact 5D / Infinite-Horizon Dynamic Programming & Spatial GE):** Comprises `ReturnFn_SpatialHH.m` (5D household Bellman return over $`(\ell, I_h, i_c, a^{\prime}, h^{\prime}; a, h, \theta_c, z, j)`$), `HumanCapital_Lifecycle_aprimeFn.m` (two-stage Cunha–Heckman CES skill transition), `Solve_Spatial_GE_Loop.m` (stationary Guvenen firm distribution $`\Gamma_k(a_f, z_f)`$, MPL wage fixed point, & Hirano–Toda $`Q_k`$, discrepancy $`\le 10^{-9}`$), `Compute_Policy_Composition_Batch.m` (phase-split 5D VFI + sparse Tan push-forward + $`4 \times 5`$ intergenerational fixed point, discrepancy $`\le 10^{-5}`$), and `Compute_Finland_OutOfSample_Validation.m` (frozen-parameter over-identification on `FI_Peruskoulu1967 -> FI_FBC1987`).
 2. **`TIER_1B_STOCK_FLOW_ACCOUNTING` (Exact Balance-Sheet, Actuarial, & Arbitrage FOC Ledgers Anchored to Solved `Tier 1` States):** Comprises `Compute_Spatial_Transition_Path.m`, `Compute_Actuarial_Ledger.m` (`Circular 2024/15` 2% `SRTP` / 8% `SOC`), `Compute_Referee_Macro_StressTests.m` (`Table 29`), `Compute_Cohort_Incidence_And_TaxBase_Ledger.m` (`Tables 30–31`, discrepancy $`\le 10^{-12}`$), `Compute_JobCreation_And_SkillAbsorption_Ledger.m` (`Tables 27–28B`, 3-tier Katz–Murphy CES skill demand & $`K_{\mathrm{pub}}^{\eta_G}`$ frontier, discrepancy $`\le 10^{-7}`$), and `Solve_Dynamic_Surplus_Portfolio_GE.m` (`Table 36`, discrepancy $`\le 10^{-12}`$).
-3. **`TIER_2_CALIBRATED_SURROGATE_EMULATOR` (`Eval_Policy_Surrogate_Surface.m` & `Table 35`):** Maps any signed 32-commitment atomic policy vector $`\mathbf{u} \in \lbrack -1, +1 \rbrack^{32}`$ (`C01`–`C90`, with lossless backward mapping for legacy 26- and 18-element vectors) onto a fast commutative two-channel response surface (paired with exact $`2^m`$ Shapley–Owen interaction attribution) anchored at the solved `Tier 1` 5D Bellman endpoints (`SS0`, `SS1`, `SS2`). Across interior and boundary policy bundles in `Table 35`, the `Tier 2` response surface tracks exact `Tier 1` 5D Bellman GE welfare with **`RMSE = 0.25 pp`**, **`R^2 = 0.9963`**, and max benchmarked discrepancy `0.7486 pp` on extreme off-manifold corners.
+3. **`TIER_2_CALIBRATED_SURROGATE_EMULATOR` (`Eval_Policy_Surrogate_Surface.m` & `Table 35`):** Maps any signed atomic policy vector (`C01`–`C90`, with lossless backward mapping for legacy 32-, 26-, and 18-element vectors) plus continuous 2-node datacenter conditionality dials $`(\phi_{\mathrm{DC},N}, \phi_{\mathrm{DC},S}) \in \lbrack 0, 1 \rbrack^2`$ onto a fast commutative two-channel response surface (paired with exact $`2^m`$ Shapley–Owen interaction attribution and HVDC congestion relief) anchored at the solved `Tier 1` 5D Bellman endpoints (`SS0`, `SS1`, `SS2`). Across interior and boundary policy bundles in `Table 35` (including 5-region / 2-node HVDC fidelity audits in `tests/test_ns4b_surrogate_and_fidelity.m`), the `Tier 2` response surface tracks exact `Tier 1` 5D Bellman GE welfare with **`RMSE <= 0.25 pp`** and **`R^2 >= 0.9963`**.
 
 ---
 
@@ -579,18 +588,18 @@ Maintaining strict separation between the **inner backward-induction household s
 
 | Architectural Block | Target Code / Solver Location | Mathematical Formulation & Calibration Hook | Grid / Compute Impact |
 | :--- | :--- | :--- | :--- |
-| **Block A: Spatial Exergy & Electricity Grid (Keen + Labrousse Firm Side)** | Outer GE Firm & Grid Block (`Compute_5Sector_Exergy_Equilibrium.m` + `Solve_IGW_Transition_Path.m`) | Partition physical capital into regional productive ($`K_{Y,k,t}`$), public network ($`K_{G,k,t}`$), and renewable grid/firming capacity ($`K_{N,t}`$). Activate regional capital-labor with exergy $`X_{s,k}(e_N N_{s,k}, e_F F_{s,k})`$ under near-Leontief $`\sigma_{KL,X} \in \lbrack 0.05, 0.10 \rbrack`$ [Ref 9, 10, 23], dry-year peaking $`F_{N,t}`$, and gentailer markup $`M_{\mathrm{olig}}`$ on $`p_{N,t}`$ [Ref 39]. | **1.0x** VFI states & `d`-grid; +1–2 outer GE price paths ($`p_{N,t}, K_{N,t}`$). |
+| **Block A: 2-Node HVDC Spatial Exergy & Datacenter Wedge (Keen + Labrousse Firm Side)** | Outer GE Firm & Grid Block (`Compute_5Sector_Exergy_Equilibrium.m` + `Solve_IGW_Transition_Path.m`) | Partition physical capital into regional productive ($`K_{Y,k,t}`$), public network ($`K_{G,k,t}`$), and 2-node (`North`/`South`) renewable grid/firming capacity ($`K_{N,n,t}`$). Clear Cook Strait HVDC flow $`T_{\mathrm{S}\to\mathrm{N},t}`$ (`mu_HVDC`), exogenous `SS0` datacenter load $`D_{\mathrm{DC},n,t}`$, conditionality $`\phi_{\mathrm{DC},n}`$, near-Leontief $`\sigma_{KL,X} \in \lbrack 0.05, 0.10 \rbrack`$ [Ref 9, 10, 23], dry-year peaking $`F_{N,n,t}`$, and gentailer markup $`M_{\mathrm{olig}}`$ [Ref 39]. | **1.0x** VFI states & `d`-grid; fast 2-node outer HVDC price solve ($`p_{N,N,t}, p_{N,S,t}, \mu_{\mathrm{HVDC},t}`$). |
 | **Block B: 5-Sector SOE, Civic/Defence Clearing & Debt-Elastic $`r_t`$** | Outer GE Sectoral, Labor & BoP Clearing (`Compute_5Sector_Exergy_Equilibrium.m` + opt-in `Compute_NDC_Compliance_Ledger.m` [`Enable_NDC = true`]) | Clear **Sec 1** (Primary + `NDC` wedge [Ref 40]), **Sec 2** (Knowledge $`z_h`$ + Arrow spillover [Ref 10]), **Sec 3** (Private Non-Tradables $`p_t^N`$), **Sec 4A/4B** (Polycentric Civic Co-Production $`Y_{G,k}^{\mathrm{dev}} - Y_{G,k}^{\mathrm{rem}}`$ + Waters/Roads $`K_{G,k}`$ [Ref 29, 30, 36]), and **Sec 5** (Defence $`H_{D,k}, M_{D,t}^{\ast}`$ [Ref 59]) against BoP $`\mathrm{Exports}_t - p_F^{\ast} F_t - M_{D,t}^{\ast} = \Delta \mathrm{NFA}_t - r_t \mathrm{NFA}_{t-1}`$ [Ref 10, 23]. | **1.0x** VFI states; fast outer equilibrium solve. |
 | **Block C: Analytical Dual-Fuel Household Demand** | Intra-period expenditure block inside `ReturnFn_SpatialHH.m` | Replace scalar regional subsistence with dual-fuel Stone-Geary incompressible exergy $`\bar{e}(k)`$ (lowered by `Sec 4B` PT/water & household electrification [Ref 46]) and CES utility over $`(e_N N_h, e_F F_h)`$ [Ref 9, 23], solved analytically in closed form and calibrated to Stats NZ HES [Ref 50]. | **1.0x** VFI states; **1.0x** `d`-grid (~1.1x arithmetic ops in `ReturnFn`). |
 | **Block D: Waring Paid vs. Unpaid Care & Volunteer Co-Production** | Intra-period FOC in `ReturnFn_SpatialHH.m` + `Compute_ThreeTier_NationalAccounts_Ledger.m` | Split household time into $`(\ell_m, \ell_u, 1 - \ell_m - \ell_u)`$ [Ref 28, 47], feeding aggregate regional $`L_{u,k,t}`$ into `K_whanau` and `Sec 4A` volunteer co-production (`79,000 FTEs`), calibrated to Stats NZ TUS & JBWere 2026 [Ref 30, 50]. | **1.0x** VFI states; full 60-yr suite solves in **~1.3–4.5 mins**. |
 
 ---
 
-## 4. 100% GPU-Vectorized Intergenerational & 4 × 5 Spatial Migration Operators (`Build_IntergenTransitionMatrix.m`)
+## 4. 100% GPU-Vectorized Intergenerational & 5 × 6 (IIA 4 × 5 Rollup) Spatial Migration Operators (`Build_IntergenTransitionMatrix.m`)
 
 To eliminate CPU nested loops, `Build_IntergenTransitionMatrix.m` executes all three intergenerational operators via 4D/5D GPU tensor broadcasting and `accumarray` projection, mapping the stationary distribution $`\mu_k\left(a, h, z, j\right)`$ and policy arrays `Policy` into the newborn adult distribution `jequaloneDist` ($`\mu_{1,k}\left(a_1, h_1, z_1\right)`$).
 
-### 4.1 Stage 1 Operator ($Q_h$): Two-Stage Childhood Skill & Montessori / Tuakana–Teina Gate
+### 4.1 Stage 1 Operator (`Q_h`): Two-Stage Childhood Skill & Montessori / Tuakana–Teina Gate
 
 For fertile parental cohorts in Stage 1 ($`\mathcal{J}_{c,1}`$) and Stage 2 ($`\mathcal{J}_{c,2}`$), expected log pre-labor-market skill $`\ln(\hat{h}_{\mathrm{child}})`$ integrates Stage-1 private and public investment $`(i_{c,1}, G_{\mathrm{ECE},1})`$, housing crowding penalties, and the **Gate 3 (`J = 5`, Ages 12–14) Montessori / *Tuakana–Teina* & Graeme Dingle Foundation Mentoring Operator**:
 
@@ -608,19 +617,21 @@ $$
 \end{cases}
 $$
 
-### 4.2 Stage 2 Operator ($\mathbf{Q}_a$): The NZD 1.6T Property Estate Wave & Youth Capital Grant *E*
+### 4.2 Stage 2 Operator (`Q_a`): The NZD 1.6T Property Estate Wave & Youth Capital Grant *E*
 Dying retirees ($`j \ge J_r`$, weighted by mortality $`1 - s_j`$) in region *k* leave net-of-tax estates $`\left(1 - \tau_b\right) a^{\prime *}\left(a, h, z, j; k\right)`$. Adding the universal age-20 Youth Capital Grant *E* (`YouthGrant`) induces the initial young-adult asset distribution $`P_{a,k}\left(a_1\right)`$ over `a_grid`.
 
-### 4.3 Stage 3 Operator ($\Pi_{\mathrm{mig}}$): The 4 × 5 Domestic & International (`Abroad`) Gumbel Youth Sorting Matrix
-Upon launching at `j = 1` (age 20) in origin region $`k \in \lbrace 1, 2, 3, 4 \rbrace`$ with state $`(a_1, h_1, z_1)`$, young adults evaluate the 4 domestic regions $`m \in \lbrace 1, 2, 3, 4 \rbrace`$ (incurring moving/entry cost $`\kappa_{k \to m}`$) against the **5th outside option: emigrating to `Abroad` (Australia/OECD)** with continuation value $`V_{\mathrm{Abroad},t}\left(a_1, h_1, z_1, 1\right)`$ and Gumbel scale parameter $`\varrho_{\mathrm{mig}} > 0`$:
+### 4.3 Stage 3 Operator (`Pi_mig`): The 5 × 6 (and IIA-Equivalent 4 × 5) Domestic & International (`Abroad`) Gumbel Youth Sorting Matrix
+Upon launching at `j = 1` (age 20) in origin region $`k \in \lbrace 1, \dots, N_{\mathrm{reg}} \rbrace`$ ($`N_{\mathrm{reg}} = 5`$ in 5-region mode with `Rural_North` and `Rural_South`; $`N_{\mathrm{reg}} = 4`$ in rolled-up mode) with state $`(a_1, h_1, z_1)`$, young adults evaluate all $`N_{\mathrm{reg}}`$ domestic regions $`m \in \lbrace 1, \dots, N_{\mathrm{reg}} \rbrace`$ (incurring moving/entry cost $`\kappa_{k \to m}`$ and origin-destination amenity shifter $`\nu_{k \to m}`$) against the **$`(N_{\mathrm{reg}} + 1)`$-th outside option: emigrating to `Abroad` (Australia/OECD)** with continuation value $`V_{\mathrm{Abroad},t}\left(a_1, h_1, z_1, 1\right)`$ and Gumbel scale parameter $`\varrho_{\mathrm{mig}} > 0`$:
 
 $$
-P_t\left(k \to m \middle| a_1, h_1, z_1\right) = \frac{\exp\left(V_{m,t}\left(\max\left(a_{\min}, a_1 - \kappa_{k \to m}\right), h_1, z_1, 1\right) / \varrho_{\mathrm{mig}}\right)}{\exp\left(V_{\mathrm{Abroad},t}\left(a_1, h_1, z_1, 1\right) / \varrho_{\mathrm{mig}}\right) + \sum_{r=1}^{4} \exp\left(V_{r,t}\left(\max\left(a_{\min}, a_1 - \kappa_{k \to r}\right), h_1, z_1, 1\right) / \varrho_{\mathrm{mig}}\right)}
+P_t\left(k \to m \middle\vert a_1, h_1, z_1\right) = \frac{\exp\left(\left\lbrack V_{m,t}\left(\max\left(a_{\min}, a_1 - \kappa_{k \to m}\right), h_1, z_1, 1\right) + \nu_{k \to m} \right\rbrack / \varrho_{\mathrm{mig}}\right)}{\exp\left(V_{\mathrm{Abroad},t}\left(a_1, h_1, z_1, 1\right) / \varrho_{\mathrm{mig}}\right) + \sum_{r=1}^{N_{\mathrm{reg}}} \exp\left(\left\lbrack V_{r,t}\left(\max\left(a_{\min}, a_1 - \kappa_{k \to r}\right), h_1, z_1, 1\right) + \nu_{k \to r} \right\rbrack / \varrho_{\mathrm{mig}}\right)}
 $$
 
 $$
-P_{\mathrm{emig},t}\left(k \to \mathrm{Abroad} \middle| a_1, h_1, z_1\right) = 1 - \sum_{m=1}^{4} P_t\left(k \to m \middle| a_1, h_1, z_1\right)
+P_{\mathrm{emig},t}\left(k \to \mathrm{Abroad} \middle\vert a_1, h_1, z_1\right) = 1 - \sum_{m=1}^{N_{\mathrm{reg}}} P_t\left(k \to m \middle\vert a_1, h_1, z_1\right)
 $$
+
+**Exact Gumbel IIA Split Compensation (`migration_utility_5x6.csv`):** When `Rural` splits into sub-regions `Rural_North` and `Rural_South` with base population shares $`\omega_N + \omega_S = 1`$ ($`0.60`$ and $`0.40`$ in NZ), offsetting sub-regional destination utilities by $`\varrho_{\mathrm{mig}} \ln(\omega_r)`$ guarantees by the multinomial-logit Independence of Irrelevant Alternatives (`IIA`) property that $`P_t(k \to \mathrm{Rural\_North}) + P_t(k \to \mathrm{Rural\_South}) = P_t^{4\mathrm{reg}}(k \to \mathrm{Rural})`$ to IEEE-754 machine precision (`< 1e-13`, verified across all four NZ and Finnish profiles in `tests/test_ns3_5region_ge_parity.m`).
 
 **Calibration of the Gumbel Scale Parameter ($`\rho_G = 0.10`$ in Labrousse & Perdereau, 2025, Table 8 → $`\varrho_{\mathrm{mig}} = 0.180`$ in `Calibrate_Profile_Moments.m`):** In Table 8 (p. 51 of ECB Working Paper No. 3104) of Labrousse and Perdereau (2025), their baseline Gumbel shock variance/scale parameter is calibrated to $`\rho_G = 0.10`$ to match France's 5-year inter-regional stay rate of 85% (3% annual mobility). In our New Zealand model (`Calibrate_Profile_Moments.m`), $`\varrho_{\mathrm{mig}} = 0.180`$ is higher than France's 0.10 because under the 1973 Trans-Tasman Travel Arrangement (TTTA), New Zealand citizens have visa-free labor-market access to Australia and exhibit the highest cross-border skilled mobility rate in the OECD. Calibrating $`\varrho_{\mathrm{mig}}`$ in SMM (Table 6.1, Row 13) to match New Zealand's observed 10.93% national (and 19.29%–23.41% Auckland/Large-city) age 20–35 trans-Tasman/OECD departure rate uniquely pins down $`\varrho_{\mathrm{mig}} = 0.180`$.
 

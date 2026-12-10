@@ -1,0 +1,7 @@
+# Canonical 5x6 Gumbel Migration Utility Matrix (TEMPLATE_Profile: exact IIA preservation of Rural aggregate)
+Origin_ID,To_Rural_North,To_Rural_South,To_Small,To_Large,To_Auckland,To_External
+Rural_North,2.824109673638,-0.130574212721984,1.15,0.65,0.15,-0.82
+Rural_South,0.303627567479108,2.80640069977058,1.15,0.65,0.15,-0.82
+Small,0.150496915141125,-0.283704865059967,2.45,1.05,0.45,0.65
+Large,-0.649503084858875,-1.08370486505997,0.45,2.15,1.05,1.45
+Auckland,-0.849503084858875,-1.28370486505997,0.15,0.65,2.55,0.16
