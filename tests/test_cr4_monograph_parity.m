@@ -24,7 +24,7 @@ repo_root = fileparts(here);
 %% 1. Live test_*.m Count Parity
 t_dir   = dir(fullfile(repo_root, 'tests', 'test_*.m'));
 n_tests = numel(t_dir);
-assert(n_tests >= 72, sprintf('Expected at least 72 test_*.m files, found %d.', n_tests));
+assert(n_tests >= 73, sprintf('Expected at least 73 test_*.m files, found %d.', n_tests));
 
 tok_n  = sprintf('`%d`', n_tests);
 tok_nn = sprintf('`%d/%d`', n_tests, n_tests);
@@ -83,7 +83,7 @@ anchor_map = { ...
     'Finland_Twin_Validation.md', ...
         {'Local_Government_Overlay', 'Compute_Local_Rates_And_Infra_Dividend_Ledger.m', '58.0%', '96.0%', '4,158', 'Valtionosuudet'}; ...
     fullfile('docs', 'HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md'), ...
-        {'- [x] **Wave CR1', '- [x] **Wave CR2', '- [x] **Wave CR3', '- [x] **Wave CR4'}};
+        {'- [x] **Wave CR1', '- [x] **Wave CR2', '- [x] **Wave CR3', '- [x] **Wave CR4', '- [x] **Wave CR5', 'Compute_Regional_Retention_Counterfactual_Ledger.m'}};
 
 for r = 1:size(anchor_map, 1)
     rel_f = anchor_map{r, 1};
