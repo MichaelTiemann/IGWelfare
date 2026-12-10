@@ -139,6 +139,19 @@ if ~isfield(Params, 'DC_Load_Sched_S'),          Params.DC_Load_Sched_S         
 if ~isfield(Params, 'phi_DC_N'),                 Params.phi_DC_N                 = eg.phi_DC_N;                    end
 if ~isfield(Params, 'phi_DC_S'),                 Params.phi_DC_S                 = eg.phi_DC_S;                    end
 
+% Flat Local_Government_Overlay parameters (zero non-PType structs on Params; respects caller overrides!)
+lg = DataSpec.Local_Government_Overlay;
+if ~isfield(Params, 'Local_Tax_Label'),                  Params.Local_Tax_Label                  = char(lg.Local_Tax_Label);                  end
+if ~isfield(Params, 'Local_Mandate_Label'),              Params.Local_Mandate_Label              = char(lg.Local_Mandate_Label);              end
+if ~isfield(Params, 'Local_Rev_PctGDP_SS0'),             Params.Local_Rev_PctGDP_SS0             = lg.Local_Rev_PctGDP_SS0;                   end
+if ~isfield(Params, 'Local_PropTax_Share_Of_tau_a_SS0'), Params.Local_PropTax_Share_Of_tau_a_SS0 = lg.Local_PropTax_Share_Of_tau_a_SS0;       end
+if ~isfield(Params, 'UAGC_Fixed_Share_SS0'),             Params.UAGC_Fixed_Share_SS0             = lg.UAGC_Fixed_Share_SS0;                   end
+if ~isfield(Params, 'Local_HumanCap_Mandate_Share'),     Params.Local_HumanCap_Mandate_Share     = lg.Local_HumanCap_Mandate_Share;           end
+if ~isfield(Params, 'Reactive_BreakFix_Cost_Mult'),      Params.Reactive_BreakFix_Cost_Mult      = lg.Reactive_BreakFix_Cost_Mult;            end
+if ~isfield(Params, 'Backlog_SteadyState_Target_Pct'),   Params.Backlog_SteadyState_Target_Pct   = lg.Backlog_SteadyState_Target_Pct;         end
+if ~isfield(Params, 'Crown_Local_RevShare_Sched'),       Params.Crown_Local_RevShare_Sched       = lg.Crown_Local_RevShare_Sched(:)';         end
+if ~isfield(Params, 'Regional_Rates_Intensity_5x1'),     Params.Regional_Rates_Intensity_5x1     = lg.Regional_Rates_Intensity_5x1(:)';       end
+
 if ~isfield(Params, 'Pop_Weights_4') || numel(Params.Pop_Weights_4) ~= N_reg_ds
     Params.Pop_Weights_4 = DataSpec.Pop_Shares;
 end
@@ -241,6 +254,66 @@ for r_i = 1:N_reg_ds
 end
 if ~isfield(Params, 'K_whanau')
     Params.K_whanau = Params.K_whanau_base;
+end
+
+% Iso-Bellman SS0 Crown vs. Local Council Property-Rates & UAGC Decomposition (1e-12 Bellman Invariance):
+%   - Preserves Params.tau_a and Params.ebar_energy.(HH_r) bit-identically in SS0.
+%   - Normalized 5-region intensity iota_5_norm satisfies sum(Pop_Weights_5Reg .* iota_5_norm) == 1.0,
+%     and projects cleanly to 4-region mode via Aggregate_Rural_Regions(..., 'mean4') so 5reg -> 4reg
+%     population-weighted rollups commute to machine precision (< 1e-12).
+w5_pop_row  = DataSpec.Spatial_5Reg.Pop_Shares(:)';
+iota_5_raw  = Params.Regional_Rates_Intensity_5x1(:)';
+iota_5_norm = iota_5_raw / max(1e-15, sum(w5_pop_row .* iota_5_raw));
+if N_reg_ds == 5
+    iota_act_norm = iota_5_norm;
+else
+    iota_act_norm = Aggregate_Rural_Regions(iota_5_norm, DataSpec.Spatial_5Reg, 'mean4');
+end
+Params.Regional_Rates_Intensity_Norm_5x1 = iota_5_norm;
+Params.Regional_Rates_Intensity_Vec      = iota_act_norm;
+
+phi_loc_ss0  = min(1.0, max(0.0, Params.Local_PropTax_Share_Of_tau_a_SS0));
+psi_uagc_ss0 = min(0.95, max(0.0, Params.UAGC_Fixed_Share_SS0));
+if isstruct(Params.tau_a)
+    tau_a_hh_vec = cellfun(@(r) double(Params.tau_a.(['HH_', r])), Reg_Names_ds);
+else
+    tau_a_hh_vec = repmat(double(Params.tau_a), 1, N_reg_ds);
+end
+ebar_hh_vec = cellfun(@(r) double(Params.ebar_energy.(['HH_', r])), Reg_Names_ds);
+
+% Clamp regional local property-rate share strictly inside [0, tau_a_hh_vec(r)] so Crown + Local == tau_a_hh_vec(r) >= 0;
+% note that for max(iota_5_norm) * phi_loc_ss0 <= 1.0 (true across all NZ & FI profiles), linear projection is exact!
+loc_prop_sh_vec   = min(1.0, max(0.0, phi_loc_ss0 * iota_act_norm));
+tau_rates_prop_v  = tau_a_hh_vec .* loc_prop_sh_vec;
+tau_a_crown_v     = tau_a_hh_vec - tau_rates_prop_v;
+
+uagc_sh_vec       = min(0.95, max(0.0, psi_uagc_ss0 * iota_act_norm));
+ebar_uagc_v       = ebar_hh_vec .* uagc_sh_vec;
+ebar_non_rates_v  = ebar_hh_vec - ebar_uagc_v;
+
+Params.tau_rates_prop_SS0_vec = tau_rates_prop_v;
+Params.tau_a_crown_SS0_vec    = tau_a_crown_v;
+Params.ebar_UAGC_SS0_vec      = ebar_uagc_v;
+Params.ebar_non_rates_SS0_vec = ebar_non_rates_v;
+Params.tau_rates_prop_nat_SS0 = sum(Params.Pop_Shares(:)' .* tau_rates_prop_v);
+Params.tau_a_crown_nat_SS0    = sum(Params.Pop_Shares(:)' .* tau_a_crown_v);
+Params.ebar_UAGC_nat_SS0      = sum(Params.Pop_Shares(:)' .* ebar_uagc_v);
+Params.ebar_non_rates_nat_SS0 = sum(Params.Pop_Shares(:)' .* ebar_non_rates_v);
+
+for r_i = 1:N_reg_ds
+    hh_k = ['HH_', Reg_Names_ds{r_i}];
+    if ~isfield(Params, 'tau_rates_prop_reg') || ~isfield(Params.tau_rates_prop_reg, hh_k)
+        Params.tau_rates_prop_reg.(hh_k) = tau_rates_prop_v(r_i);
+    end
+    if ~isfield(Params, 'tau_a_crown_reg') || ~isfield(Params.tau_a_crown_reg, hh_k)
+        Params.tau_a_crown_reg.(hh_k) = tau_a_crown_v(r_i);
+    end
+    if ~isfield(Params, 'ebar_UAGC_reg') || ~isfield(Params.ebar_UAGC_reg, hh_k)
+        Params.ebar_UAGC_reg.(hh_k) = ebar_uagc_v(r_i);
+    end
+    if ~isfield(Params, 'ebar_non_rates_reg') || ~isfield(Params.ebar_non_rates_reg, hh_k)
+        Params.ebar_non_rates_reg.(hh_k) = ebar_non_rates_v(r_i);
+    end
 end
 
 %% 4. REGIME SCHEDULE ANCHORS, DUOPOLY/LOCAL KAI VECTORS, & ROLLOUT/CONTINGENCY METADATA

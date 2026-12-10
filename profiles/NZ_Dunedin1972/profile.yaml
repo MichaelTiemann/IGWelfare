@@ -188,3 +188,15 @@ Energy_Grid_Overlay:
   DC_Load_Sched_S: [0.006, 0.038, 0.065]
   phi_DC_N: 0.000
   phi_DC_S: 0.000
+Local_Government_Overlay:
+  # Stats NZ Local Authority Financial Statistics & LGNZ / Productivity Commission Local Government Funding Anchors
+  Local_Tax_Label: "Council Rates & UAGC"
+  Local_Mandate_Label: "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)"
+  Local_Rev_PctGDP_SS0: 2.15
+  Local_PropTax_Share_Of_tau_a_SS0: 0.720
+  UAGC_Fixed_Share_SS0: 0.240
+  Local_HumanCap_Mandate_Share: 0.040
+  Reactive_BreakFix_Cost_Mult: 2.75
+  Backlog_SteadyState_Target_Pct: 15.0
+  Crown_Local_RevShare_Sched: [0.000, 0.350, 0.500]
+  Regional_Rates_Intensity_5x1: [1.220, 1.180, 1.120, 0.980, 0.843]
