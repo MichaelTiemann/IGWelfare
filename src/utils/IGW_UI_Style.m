@@ -8,6 +8,10 @@ function varargout = IGW_UI_Style(action, varargin)
 %   IGW_UI_Style('dock_north', lgd)               -> lgd.Layout.Tile = 'north' on MATLAB tiledlayout (safe no-op on Octave)
 %   [x_all, x_sub] = IGW_UI_Style('bar_x', lbls)  -> categorical on MATLAB, 1:N numeric on Octave
 %   IGW_UI_Style('bar_xticks', ax, lbls)          -> applies clean XTickLabels on Octave or TickLabelInterpreter='none' on MATLAB
+%   spec = IGW_UI_Style('iso_dims', preset, dpi)  -> returns ISO 216 physical paper & exact even-pixel struct
+%   fig  = IGW_UI_Style('figure_iso', preset, ..) -> creates physical-cm ISO figure ('A4_landscape', 'A3_landscape', 'A3_portrait', 'A1_portrait')
+%   IGW_UI_Style('export_png', fig, path, dpi)    -> exports figure framed deterministically to exact ISO [H_px x W_px]
+%   IGW_UI_Style('export_ax_png', ax, path, dpi, preset) -> clones single axes onto clean ISO figure (default 'A4_landscape') and exports
 
 is_oct = (exist('OCTAVE_VERSION', 'builtin') ~= 0);
 
@@ -112,12 +116,84 @@ switch lower(strtrim(char(action)))
         end
         varargout{1} = font_name;
 
+    case 'iso_dims'
+        preset = 'A3_landscape';
+        if numel(varargin) >= 1 && ~isempty(varargin{1})
+            preset = char(varargin{1});
+        end
+        dpi_q = [];
+        if numel(varargin) >= 2 && ~isempty(varargin{2})
+            dpi_q = double(varargin{2});
+        end
+        varargout{1} = resolve_iso_paper_spec(preset, dpi_q);
+
+    case 'figure_iso'
+        preset = 'A3_landscape';
+        extra_args = {};
+        if numel(varargin) >= 1 && ~isempty(varargin{1})
+            preset = char(varargin{1});
+            extra_args = varargin(2:end);
+        end
+        spec = resolve_iso_paper_spec(preset, []);
+        vis_def = IGW_UI_Style('headless_vis');
+        ppi = get_screen_ppi_safe(is_oct);
+        w_scr_px = round((spec.Width_cm  / 2.54) * ppi);
+        h_scr_px = round((spec.Height_cm / 2.54) * ppi);
+        fig = figure('Color', 'w', 'Visible', vis_def, ...
+            'Units', 'pixels', 'Position', [30, 30, w_scr_px, h_scr_px], ...
+            'PaperUnits', 'centimeters', 'PaperPositionMode', 'manual', ...
+            'PaperSize', [spec.Width_cm, spec.Height_cm], ...
+            'PaperPosition', [0, 0, spec.Width_cm, spec.Height_cm]);
+        if ~isempty(extra_args)
+            set(fig, extra_args{:});
+        end
+        % Re-enforce physical ISO paper & screen-PPI pixel dimensions in case caller passed legacy Position:
+        set(fig, 'Units', 'pixels', 'Position', [30, 30, w_scr_px, h_scr_px], ...
+            'PaperUnits', 'centimeters', 'PaperPositionMode', 'manual', ...
+            'PaperSize', [spec.Width_cm, spec.Height_cm], ...
+            'PaperPosition', [0, 0, spec.Width_cm, spec.Height_cm]);
+        setappdata(fig, 'IGW_ISO_PRESET', spec.Preset);
+        setappdata(fig, 'IGW_ISO_CM', [spec.Width_cm, spec.Height_cm]);
+        setappdata(fig, 'IGW_ISO_DEFAULT_DPI', spec.Default_DPI);
+        varargout{1} = fig;
+
+    case 'apply_iso'
+        fig = varargin{1};
+        preset = 'A3_landscape';
+        if numel(varargin) >= 2 && ~isempty(varargin{2})
+            preset = char(varargin{2});
+        end
+        spec = resolve_iso_paper_spec(preset, []);
+        ppi = get_screen_ppi_safe(is_oct);
+        w_scr_px = round((spec.Width_cm  / 2.54) * ppi);
+        h_scr_px = round((spec.Height_cm / 2.54) * ppi);
+        set(fig, 'Color', 'w', 'Units', 'pixels', 'Position', [30, 30, w_scr_px, h_scr_px], ...
+            'PaperUnits', 'centimeters', 'PaperPositionMode', 'manual', ...
+            'PaperSize', [spec.Width_cm, spec.Height_cm], ...
+            'PaperPosition', [0, 0, spec.Width_cm, spec.Height_cm]);
+        setappdata(fig, 'IGW_ISO_PRESET', spec.Preset);
+        setappdata(fig, 'IGW_ISO_CM', [spec.Width_cm, spec.Height_cm]);
+        setappdata(fig, 'IGW_ISO_DEFAULT_DPI', spec.Default_DPI);
+        varargout{1} = spec;
+
     case 'export_png'
         fig     = varargin{1};
         out_png = varargin{2};
-        dpi_val = 220;
+        has_iso = isappdata(fig, 'IGW_ISO_PRESET');
         if numel(varargin) >= 3 && ~isempty(varargin{3})
-            dpi_val = varargin{3};
+            dpi_val = double(varargin{3});
+        elseif has_iso && isappdata(fig, 'IGW_ISO_DEFAULT_DPI')
+            dpi_val = double(getappdata(fig, 'IGW_ISO_DEFAULT_DPI'));
+        else
+            dpi_val = 300;
+        end
+        if has_iso
+            spec = resolve_iso_paper_spec(getappdata(fig, 'IGW_ISO_PRESET'), dpi_val);
+            set(fig, 'PaperUnits', 'centimeters', 'PaperPositionMode', 'manual', ...
+                'PaperSize', [spec.Width_cm, spec.Height_cm], ...
+                'PaperPosition', [0, 0, spec.Width_cm, spec.Height_cm]);
+        else
+            spec = [];
         end
         if ~is_oct
             drawnow();
@@ -127,14 +203,145 @@ switch lower(strtrim(char(action)))
                 set(fig, 'Visible', 'on');
                 drawnow();
             end
-            pos = get(fig, 'Position');
-            set(fig, 'PaperUnits', 'inches', 'PaperSize', [pos(3)/110, pos(4)/110], ...
-                'PaperPosition', [0, 0, pos(3)/110, pos(4)/110]);
+            if isempty(spec)
+                pos = get(fig, 'Position');
+                set(fig, 'PaperUnits', 'inches', 'PaperSize', [pos(3)/110, pos(4)/110], ...
+                    'PaperPosition', [0, 0, pos(3)/110, pos(4)/110]);
+            end
             print(fig, out_png, '-dpng', sprintf('-r%d', dpi_val));
         end
+        if ~isempty(spec) && isfile(out_png)
+            enforce_exact_iso_png_frame(out_png, spec.Width_px, spec.Height_px);
+        end
+
+    case 'export_ax_png'
+        ax_src  = varargin{1};
+        out_png = varargin{2};
+        dpi_val = 300;
+        if numel(varargin) >= 3 && ~isempty(varargin{3})
+            dpi_val = double(varargin{3});
+        end
+        preset = 'A4_landscape';
+        if numel(varargin) >= 4 && ~isempty(varargin{4})
+            preset = char(varargin{4});
+        end
+        fig_tmp = IGW_UI_Style('figure_iso', preset);
+        c_tmp   = onCleanup(@() close_if_valid(fig_tmp));
+        ax_copy = copyobj(ax_src, fig_tmp);
+        set(ax_copy(1), 'Units', 'normalized', 'Position', [0.095, 0.125, 0.855, 0.790]);
+        IGW_UI_Style('export_png', fig_tmp, out_png, dpi_val);
 
     otherwise
         error('IGWelfare:UnknownUIStyleAction', 'Unknown IGW_UI_Style action "%s".', char(action));
 end
 
+end
+
+function spec = resolve_iso_paper_spec(preset_in, dpi_override)
+key = regexprep(lower(strtrim(char(preset_in))), '[^a-z0-9]+', '_');
+switch key
+    case {'a4', 'a4_landscape', 'a4_l', 'single'}
+        canon = 'A4_landscape'; w_cm = 27.70; h_cm = 19.60; def_dpi = 300;
+    case {'a4_portrait', 'a4_p'}
+        canon = 'A4_portrait';  w_cm = 19.60; h_cm = 27.70; def_dpi = 300;
+    case {'a3', 'a3_landscape', 'a3_l', 'multi', 'quad'}
+        canon = 'A3_landscape'; w_cm = 39.60; h_cm = 28.00; def_dpi = 300;
+    case {'a3_portrait', 'a3_p'}
+        canon = 'A3_portrait';  w_cm = 28.00; h_cm = 39.60; def_dpi = 300;
+    case {'a1_portrait', 'a1_p', 'a1', 'sankey_4panel'}
+        canon = 'A1_portrait';  w_cm = 56.00; h_cm = 79.20; def_dpi = 220;
+    case {'a1_landscape', 'a1_l'}
+        canon = 'A1_landscape'; w_cm = 79.20; h_cm = 56.00; def_dpi = 220;
+    otherwise
+        error('IGWelfare:UnknownISOPreset', 'Unknown ISO paper preset "%s".', char(preset_in));
+end
+if ~isempty(dpi_override)
+    dpi_use = double(dpi_override);
+else
+    dpi_use = def_dpi;
+end
+w_px = 2 * round(((w_cm / 2.54) * dpi_use) / 2);
+h_px = 2 * round(((h_cm / 2.54) * dpi_use) / 2);
+spec = struct( ...
+    'Preset',      canon, ...
+    'Width_cm',    w_cm, ...
+    'Height_cm',   h_cm, ...
+    'Width_in',    w_cm / 2.54, ...
+    'Height_in',   h_cm / 2.54, ...
+    'Aspect',      w_cm / h_cm, ...
+    'Default_DPI', def_dpi, ...
+    'DPI',         dpi_use, ...
+    'Width_px',    w_px, ...
+    'Height_px',   h_px);
+end
+
+function ppi = get_screen_ppi_safe(is_oct)
+ppi = 96.0;
+try
+    raw_ppi = double(get(0, 'ScreenPixelsPerInch'));
+    if isfinite(raw_ppi) && raw_ppi >= 60 && raw_ppi <= 300
+        ppi = raw_ppi;
+    end
+catch
+    if ~is_oct
+        ppi = 72.0;
+    end
+end
+end
+
+function enforce_exact_iso_png_frame(png_path, target_w, target_h)
+% Places tight-cropped HG2/Octave render centered onto the exact [target_h x target_w] white ISO page frame
+% with generous >= 1.5% breathing margin (proportionally downscaling only if tight-crop exceeds 98.5% of page,
+% e.g. if macOS clamped an offscreen A1 figure window), guaranteeing 100% deterministic [H x W] pixel dimensions.
+img = imread(png_path);
+if ndims(img) == 2
+    img = repmat(img, [1, 1, 3]);
+elseif size(img, 3) > 3
+    img = img(:, :, 1:3);
+end
+[h0, w0, ~] = size(img);
+if h0 == target_h && w0 == target_w
+    return;
+end
+max_w = floor(0.976 * target_w);
+max_h = floor(0.976 * target_h);
+% Only resize when aspect/clamping differs materially; for normal tight-crop (< target), center directly on white ISO sheet without resampling blur!
+if w0 > max_w || h0 > max_h || (w0 < 0.72 * target_w && h0 < 0.72 * target_h)
+    sc = min(max_w / max(1, w0), max_h / max(1, h0));
+    nw = max(1, min(target_w, round(w0 * sc)));
+    nh = max(1, min(target_h, round(h0 * sc)));
+    img = resize_rgb_bilinear(img, nh, nw);
+    [h0, w0, ~] = size(img);
+end
+canvas = repmat(uint8(255), [target_h, target_w, 3]);
+y_off  = floor((target_h - h0) / 2);
+x_off  = floor((target_w - w0) / 2);
+canvas((y_off + 1):(y_off + h0), (x_off + 1):(x_off + w0), :) = img;
+imwrite(canvas, png_path);
+end
+
+function out = resize_rgb_bilinear(img, new_h, new_w)
+[old_h, old_w, n_c] = size(img);
+if old_h == new_h && old_w == new_w
+    out = img;
+    return;
+end
+y = linspace(1, old_h, new_h)';
+x = linspace(1, old_w, new_w);
+y0 = floor(y); y1 = min(old_h, y0 + 1); wy = y - y0;
+x0 = floor(x); x1 = min(old_w, x0 + 1); wx = x - x0;
+img_d = double(img);
+out   = zeros(new_h, new_w, n_c, 'uint8');
+for c = 1:n_c
+    ch  = img_d(:, :, c);
+    top = ch(y0, x0) .* (1 - wx) + ch(y0, x1) .* wx;
+    bot = ch(y1, x0) .* (1 - wx) + ch(y1, x1) .* wx;
+    out(:, :, c) = uint8(round((1 - wy) .* top + wy .* bot));
+end
+end
+
+function close_if_valid(fh)
+if ~isempty(fh) && ishandle(fh)
+    close(fh);
+end
 end
