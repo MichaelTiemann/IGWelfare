@@ -25,6 +25,120 @@ from typing import Any, Dict, List, Tuple
 
 CANONICAL_PROFILES = ["NZ_Dunedin1972", "NZ_GUiNZ2009", "FI_FBC1987"]
 
+DEFAULT_LOCAL_RATES: Dict[str, Dict[str, Any]] = {
+    "NZ_Dunedin1972": {
+        "local_tax_label": "Council Rates & UAGC",
+        "local_mandate_label": "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)",
+        "local_hc_mandate_share": 0.04,
+        "local_s4b_mandate_share": 0.96,
+        "local_ownrev_2026_bcurr": 9.245,
+        "local_ownrev_yr30_ss0_bcurr": 15.715,
+        "local_ownrev_yr30_ref_bcurr": 3.37,
+        "backlog_2023_pct": 57.19,
+        "backlog_2026_pct": 60,
+        "backlog_2056_ss0_pct": 63.12,
+        "backlog_2056_ref_pct": 26.36,
+        "rates_hh_2023_nat_curr": 3700.6,
+        "rates_hh_2026_nat_curr": 4738.1,
+        "rates_hh_2056_ss0_nat_curr": 7457.3,
+        "rates_hh_2056_ref_nat_curr": 1599,
+        "coalition_jump_23_26_curr": 1037.4,
+        "coalition_jump_23_26_pct": 28.03,
+        "yr30_div_nat_curr_per_hh": 5858.3,
+        "yr60_div_nat_curr_per_hh": 10645.5,
+        "yr30_div_rural_curr_per_hh": 7038.9,
+        "yr30_div_urban_curr_per_hh": 5633.4,
+        "pv2_60yr_div_nat_curr_per_hh": 164379.9,
+        "pv2_60yr_div_report6": [
+            164379.9,
+            138173.9,
+            160629.2,
+            183576.3,
+            158069.8,
+            197508.4
+        ],
+        "ss0_decade_esc_pct": 16.32,
+        "ref_decade_esc_pct": -30.38,
+        "uagc_q1_2026_pct_ahc": 2.789,
+        "uagc_q1_2056_ss0_pct_ahc": 4.88,
+        "uagc_q1_2056_ref_pct_ahc": 0.126
+    },
+    "NZ_GUiNZ2009": {
+        "local_tax_label": "Council Rates & UAGC",
+        "local_mandate_label": "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)",
+        "local_hc_mandate_share": 0.04,
+        "local_s4b_mandate_share": 0.96,
+        "local_ownrev_2026_bcurr": 9.804,
+        "local_ownrev_yr30_ss0_bcurr": 16.697,
+        "local_ownrev_yr30_ref_bcurr": 3.573,
+        "backlog_2023_pct": 57.18,
+        "backlog_2026_pct": 60,
+        "backlog_2056_ss0_pct": 63.14,
+        "backlog_2056_ref_pct": 26.36,
+        "rates_hh_2023_nat_curr": 3923.6,
+        "rates_hh_2026_nat_curr": 5024.5,
+        "rates_hh_2056_ss0_nat_curr": 7923.6,
+        "rates_hh_2056_ref_nat_curr": 1695.7,
+        "coalition_jump_23_26_curr": 1100.9,
+        "coalition_jump_23_26_pct": 28.06,
+        "yr30_div_nat_curr_per_hh": 6227.9,
+        "yr60_div_nat_curr_per_hh": 11359.4,
+        "yr30_div_rural_curr_per_hh": 7591.7,
+        "yr30_div_urban_curr_per_hh": 5968.1,
+        "pv2_60yr_div_nat_curr_per_hh": 174857.4,
+        "pv2_60yr_div_report6": [
+            174857.4,
+            143548.9,
+            172258.7,
+            196618.5,
+            167563.8,
+            213148.4
+        ],
+        "ss0_decade_esc_pct": 16.4,
+        "ref_decade_esc_pct": -30.38,
+        "uagc_q1_2026_pct_ahc": 3.143,
+        "uagc_q1_2056_ss0_pct_ahc": 5.51,
+        "uagc_q1_2056_ref_pct_ahc": 0.142
+    },
+    "FI_FBC1987": {
+        "local_tax_label": "Kunnallisvero & Kiinteistovero",
+        "local_mandate_label": "Varhaiskasvatus ECEC, Peruskoulu Schools & Municipal District-Heating/Water Trunks (58% Human Capital)",
+        "local_hc_mandate_share": 0.58,
+        "local_s4b_mandate_share": 0.42,
+        "local_ownrev_2026_bcurr": 18.034,
+        "local_ownrev_yr30_ss0_bcurr": 22.846,
+        "local_ownrev_yr30_ref_bcurr": 15.289,
+        "backlog_2023_pct": 28.99,
+        "backlog_2026_pct": 32.5,
+        "backlog_2056_ss0_pct": 38.88,
+        "backlog_2056_ref_pct": 16.95,
+        "rates_hh_2023_nat_curr": 10004.8,
+        "rates_hh_2026_nat_curr": 10715.8,
+        "rates_hh_2056_ss0_nat_curr": 12569.5,
+        "rates_hh_2056_ref_nat_curr": 8411.7,
+        "coalition_jump_23_26_curr": 711,
+        "coalition_jump_23_26_pct": 7.11,
+        "yr30_div_nat_curr_per_hh": 4157.8,
+        "yr60_div_nat_curr_per_hh": 7958.3,
+        "yr30_div_rural_curr_per_hh": 4645.9,
+        "yr30_div_urban_curr_per_hh": 3990.7,
+        "pv2_60yr_div_nat_curr_per_hh": 115412.1,
+        "pv2_60yr_div_report6": [
+            115412.1,
+            103595.5,
+            111492.9,
+            119622.6,
+            110774.9,
+            128960.2
+        ],
+        "ss0_decade_esc_pct": 5.46,
+        "ref_decade_esc_pct": -7.75,
+        "uagc_q1_2026_pct_ahc": 2.595,
+        "uagc_q1_2056_ss0_pct_ahc": 3.384,
+        "uagc_q1_2056_ref_pct_ahc": 0.272
+    }
+}
+
 PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
     "NZ_Dunedin1972": {
         "anchor": "Dunedin_22",
@@ -310,6 +424,8 @@ def ipf_2d(kernel: List[List[float]], row_t: List[float], col_t: List[float], mi
 def load_observable_profiles(output_dir: Path, existing_sankey_db: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     payload_path = output_dir / "html_explorer_payload.json"
     payload_json = json.loads(payload_path.read_text(encoding="utf-8")) if payload_path.exists() else {}
+    lr_sync_path = output_dir / "local_rates_explorer_sync.json"
+    lr_sync_json = json.loads(lr_sync_path.read_text(encoding="utf-8")) if lr_sync_path.exists() else {}
 
     out_profiles: Dict[str, Dict[str, Any]] = {}
     for prof_id in CANONICAL_PROFILES:
@@ -387,6 +503,12 @@ def load_observable_profiles(output_dir: Path, existing_sankey_db: Dict[str, Any
         else:
             meta.update(build_sankey_from_disk_or_seed(prof_id, meta, prof_out, existing_sankey_db))
 
+        lr_entry = dict(DEFAULT_LOCAL_RATES[prof_id])
+        if prof_id in lr_sync_json:
+            lr_entry.update(lr_sync_json[prof_id])
+        if "local_rates" in p_pay and isinstance(p_pay["local_rates"], dict):
+            lr_entry.update(p_pay["local_rates"])
+        meta["local_rates"] = lr_entry
         out_profiles[prof_id] = meta
     return out_profiles
 
@@ -788,6 +910,40 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
         db["fatesNarratives"]["T0"] = db["fatesNarratives"]["SS0"]
     if "T0" not in db["fiscalNarratives"]:
         db["fiscalNarratives"]["T0"] = db["fiscalNarratives"]["SS0"]
+
+    # Wave CR3: Align Gate-6 NODE_24..28 narratives with Crown + Local Council Rates & Sector 4B Dividend
+    nz_lr = profs["NZ_Dunedin1972"]["local_rates"]
+    for ph_key, nmap in db["fiscalNarratives"].items():
+        if isinstance(nmap, dict):
+            nmap["NODE_24"] = (
+                "Node 24 — Exit 3: Lower-Skill Foregone Tax Drag (Warm Amber-Ochre): "
+                "Uncollected PAYE, GST, and local revenue (~8.4 kNZD/yr per chronically struggling adult) "
+                "lost because childhood/adolescent hardship trapped potential builders in low-wage/NEET trajectories."
+            )
+            nmap["NODE_25"] = (
+                "Node 25 — Exit 4: Benefit, ACC LOPE & Justice Burden (Dark Ruby, Lane D Remed): "
+                "Annualized Supported Living, Jobseeker hardship, ACC LOPE, and Corrections outlays "
+                "(60.1% of Exits 1,2,4 remediation; ~4.9 kNZD/yr in SS0 -> ~1.1 kNZD/yr in SS1)."
+            )
+            nmap["NODE_26"] = (
+                f"Node 26 — Base Infrastructure, Sector 4B Municipal Trunks, Public Health & Pension "
+                f"(Consolidated Crown + Local Outlay): Attributes ~10.2 kNZD/yr per retained adult across Crown roads/health, "
+                f"Local Council {nz_lr['local_mandate_label']} ({100*nz_lr['local_s4b_mandate_share']:.0f}% Sector 4B trunk mandate in NZ vs "
+                f"42% S4B / 58% Varhaiskasvatus & Peruskoulu in FI), and universal pension. Preventive renewal compresses the "
+                f"{nz_lr['backlog_2026_pct']:.0f}% backlog and delivers +{nz_lr['yr30_div_nat_curr_per_hh']:.0f} NZD/yr/HH in 2056 rates relief."
+            )
+            nmap["NODE_27"] = (
+                f"Node 27 — Consolidated GST/VAT, Productive Capital, Local {nz_lr['local_tax_label']} & Estate Pool "
+                f"(GOOD Revenue 1): Combines Crown consumption, capital/land-wealth, and estate taxes with Local Council "
+                f"property/LVT rates and fixed UAGCs (retired 85% under LVT transition, cutting Q1 UAGC burden from "
+                f"{nz_lr['uagc_q1_2026_pct_ahc']:.2f}% to {nz_lr['uagc_q1_2056_ref_pct_ahc']:.2f}% AHC income)."
+            )
+            nmap["NODE_28"] = (
+                "Node 28 — Working-Age PAYE & Municipal Earned-Income Tax (GOOD Revenue 2): "
+                "Annualized working-age labor income tax receipts (including municipal earned-income tax where local governments "
+                "co-fund Gates 1-3 human capital), funding the 50% Sovereign Debt-Sinking Fund (Omega_debt) and SS2 PAYE cut."
+            )
+
     db["profiles"] = {}
     db["profiles_sdg"] = {}
     for pid, pm in profs.items():
@@ -815,6 +971,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
             "fiscal": pm["sankey_fiscal"],
             "table14_raw": pm["table14_raw"],
             "table15_raw": pm["table15_raw"],
+            "localRates": pm["local_rates"],
         }
         db["profiles_sdg"][pid] = build_sdg_sankey_profile(db["profiles"][pid], pm, pid, output_dir)
 
@@ -978,6 +1135,137 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
         init_re_anchor = "  renderExplorer();\n})();"
         assert init_re_anchor in html, "Missing final renderExplorer() anchor in Sankey HTML"
         html = html.replace(init_re_anchor, sdg_sk_listener + "\n\n  renderExplorer();\n})();", 1)
+
+
+    # Wave CR3: Add Consolidated (Crown + Local) vs. Crown-Only Gov-Scope Toggle & Local Rates / Sector 4B Telemetry Strip
+    gov_sk_row = (
+        '      <div class="btn-row" id="govScopeSankeyBtns" style="margin-top:6px; align-items:center;">\n'
+        '        <span style="font-size:11.2px; font-weight:700; color:#334155; margin-right:2px;">Gov Scope:</span>\n'
+        '        <button type="button" class="gov-sk-btn active" data-govscope="consolidated" title="Consolidated General Government (Crown + Local Council Rates / Municipal Tax &amp; Sector 4B Trunks — iso-Bellman baseline)">Consolidated (Crown + Local)</button>\n'
+        '        <button type="button" class="gov-sk-btn pos-act" data-govscope="crown" title="Crown-Only Central Budget ROI (strips Local Council Sector 4B trunk outlays from Node 26 and Local Rates / Municipal Tax from Nodes 27–28)">Crown-Only ROI</button>\n'
+        '      </div>\n'
+        '      <div id="localRatesSankeyStrip" style="margin-top:7px; padding:6px 9px; background:#f8fafc; border:1px solid #cbd5e1; border-left:3.5px solid #0f705c; border-radius:6px; font-size:11.1px; line-height:1.38; color:#1e293b; font-variant-numeric:tabular-nums;"></div>'
+    )
+    if 'id="govScopeSankeyBtns"' not in html:
+        anch_sdg_btns = (
+            '        <button type="button" class="sdg-sk-btn pos-act" data-sdg="on" title="Enable_SDG_Feedback = true: Couples BODE³ Layer-1 hospital/ACC prevention &amp; IDI working-age skill retention into SS1/SS2">+SDG &amp; BODE³ On</button>\n'
+            '      </div>'
+        )
+        assert anch_sdg_btns in html, "Missing #sdgSankeyBtns closing anchor in Sankey HTML"
+        html = html.replace(anch_sdg_btns, anch_sdg_btns + "\n" + gov_sk_row, 1)
+
+    if "let activeGovScope =" not in html:
+        old_prof_fn = (
+            "  let activeSdgMode = false;\n"
+            "  function profData() {\n"
+            "    return (activeSdgMode && DB.profiles_sdg && DB.profiles_sdg[activeProfile])\n"
+            "      ? DB.profiles_sdg[activeProfile]\n"
+            "      : DB.profiles[activeProfile];\n"
+            "  }"
+        )
+        new_prof_fn = """  let activeSdgMode = false;
+  let activeGovScope = "consolidated";
+  const crownProfileMemo = {};
+  function buildCrownOnlyView(baseP, memoKey) {
+    if (crownProfileMemo[memoKey]) return crownProfileMemo[memoKey];
+    const cp = JSON.parse(JSON.stringify(baseP));
+    const lr = cp.localRates || {};
+    const adultM = Math.max(0.5, cp.adultStockM || 4.0);
+    const s4bSh = (lr.local_s4b_mandate_share !== undefined) ? lr.local_s4b_mandate_share : 0.96;
+    const hcSh  = (lr.local_hc_mandate_share  !== undefined) ? lr.local_hc_mandate_share  : 0.04;
+    const own26 = lr.local_ownrev_2026_bcurr || 9.25;
+    const ownS0 = lr.local_ownrev_yr30_ss0_bcurr || (1.35 * own26);
+    const ownRf = lr.local_ownrev_yr30_ref_bcurr || (0.95 * own26);
+    Object.keys(cp.fiscal || {}).forEach(rk => {
+      Object.keys(cp.fiscal[rk] || {}).forEach(ph => {
+        const fp = cp.fiscal[rk][ph];
+        if (!fp || !fp.flow29 || !fp.M56) return;
+        const retSh = Math.max(0.25, 1.0 - (fp.pop29[20] || 10.0) / 100.0);
+        const ownB = (ph === "T0") ? 0.78 * own26 : ((ph === "SS0") ? ownS0 : ((ph === "SS1") ? 0.5 * (own26 + ownRf) : ownRf));
+        const locOwnK = retSh * (ownB / adultM);
+        const n28Sh = Math.min(0.90, 1.52 * hcSh);
+        const rev28K = Math.min(0.65 * fp.flow29[27], n28Sh * locOwnK);
+        const rev27K = Math.min(0.55 * fp.flow29[26], locOwnK - rev28K);
+        const out26K = Math.min(0.58 * fp.flow29[25], s4bSh * locOwnK);
+        const outHcK = hcSh * locOwnK;
+        const sc26 = Math.max(0.35, (fp.flow29[25] - out26K) / Math.max(1e-6, fp.flow29[25]));
+        const sc27 = Math.max(0.35, (fp.flow29[26] - rev27K) / Math.max(1e-6, fp.flow29[26]));
+        const sc28 = Math.max(0.30, (fp.flow29[27] - rev28K + outHcK) / Math.max(1e-6, fp.flow29[27]));
+        for (let r5 = 0; r5 < 5; r5++) {
+          fp.M56[r5][4] = +(fp.M56[r5][4] * sc26).toFixed(4);
+          fp.M56[r5][5] = +(fp.M56[r5][5] * sc27).toFixed(4);
+          fp.M56[r5][6] = +(fp.M56[r5][6] * sc28).toFixed(4);
+        }
+        fp.flow29[25] = +(fp.flow29[25] * sc26).toFixed(2);
+        fp.flow29[26] = +(fp.flow29[26] * sc27).toFixed(2);
+        fp.flow29[27] = +(fp.flow29[27] * sc28).toFixed(2);
+        fp.badAdult   = +(fp.flow29[21] + fp.flow29[22] + fp.flow29[24] + fp.flow29[25]).toFixed(2);
+        fp.goodAdult  = +(fp.flow29[26] + fp.flow29[27]).toFixed(2);
+        fp.netFisc    = +(fp.goodAdult - fp.badAdult).toFixed(2);
+      });
+    });
+    cp.title = cp.title + " [Crown-Only Scope]";
+    crownProfileMemo[memoKey] = cp;
+    return cp;
+  }
+  function baseProfData() {
+    return (activeSdgMode && DB.profiles_sdg && DB.profiles_sdg[activeProfile])
+      ? DB.profiles_sdg[activeProfile]
+      : DB.profiles[activeProfile];
+  }
+  function profData() {
+    const bp = baseProfData();
+    if (activeGovScope === "crown" && activeLedger === "fiscal") {
+      return buildCrownOnlyView(bp, `${activeProfile}|${activeSdgMode ? 1 : 0}|crown`);
+    }
+    return bp;
+  }"""
+        assert old_prof_fn in html, "Missing activeSdgMode profData() block in Sankey HTML"
+        html = html.replace(old_prof_fn, new_prof_fn, 1)
+
+    gov_sk_js = r"""  function updateLocalRatesSankeyStrip() {
+    const el = document.getElementById("localRatesSankeyStrip");
+    if (!el) return;
+    const bp = baseProfData();
+    const lr = bp.localRates || {};
+    const cIso = (bp.kcurr || "kNZD").replace(/^k/, "");
+    const isRural = (activeRegion === "Rural" || activeRegion.indexOf("Rural_") === 0);
+    const div30 = isRural ? (lr.yr30_div_rural_curr_per_hh || 0) : ((activeRegion === "National") ? (lr.yr30_div_nat_curr_per_hh || 0) : (lr.yr30_div_urban_curr_per_hh || 0));
+    const pv60  = ((lr.pv2_60yr_div_nat_curr_per_hh || 0) / 1000.0).toFixed(1);
+    const fCons = bp.fiscal[activeRegion] ? bp.fiscal[activeRegion]["SS2"].netFisc : 0;
+    const fCrwn = buildCrownOnlyView(bp, `${activeProfile}|${activeSdgMode ? 1 : 0}|crown`).fiscal[activeRegion]["SS2"].netFisc;
+    const scopeTag = (activeGovScope === "crown") ? "Crown-Only Active" : "Consolidated Crown + Local Active";
+    el.innerHTML =
+      `<strong>${lr.local_tax_label || "Local Rates"} (${scopeTag}):</strong> ` +
+      `Mandate <strong>${Math.round(100 * (lr.local_s4b_mandate_share || 0))}% Sector 4B</strong> (${lr.local_mandate_label || "Horizontal Trunks"}) / ` +
+      `<strong>${Math.round(100 * (lr.local_hc_mandate_share || 0))}% Gates 1–3 HC</strong> &nbsp;|&nbsp; ` +
+      `SS2 Net Fiscal: Consol <strong>${fCons >= 0 ? "+" : ""}${fCons.toFixed(1)}</strong> vs Crown <strong>${fCrwn >= 0 ? "+" : ""}${fCrwn.toFixed(1)} ${bp.kcurr}/yr</strong><br>` +
+      `<strong>2023&rarr;26 Shock:</strong> +${(lr.coalition_jump_23_26_curr || 0).toFixed(0)} ${cIso}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%) &nbsp;|&nbsp; ` +
+      `<strong>2056 (${activeRegion}) Sector 4B Dividend:</strong> <span style="color:#065f46;font-weight:800;">+${div30.toFixed(0)} ${cIso}/yr/HH</span> ` +
+      `(60y PV: +${pv60} k${cIso}/HH; Q1 UAGC ${(lr.uagc_q1_2026_pct_ahc || 0).toFixed(2)}% &rarr; ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}% AHC)`;
+  }
+  document.querySelectorAll(".gov-sk-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextScope = btn.dataset.govscope || "consolidated";
+      if (nextScope === activeGovScope) return;
+      activeGovScope = nextScope;
+      document.querySelectorAll(".gov-sk-btn").forEach(b => b.classList.toggle("active", b.dataset.govscope === activeGovScope));
+      invalidateSankeyCache();
+      renderExplorer();
+      updateLocalRatesSankeyStrip();
+    });
+  });"""
+    if "updateLocalRatesSankeyStrip" not in html:
+        anch_re_call = "      renderExplorer();\n    });\n  });\n\n  renderExplorer();\n})();"
+        new_re_call = (
+            "      renderExplorer();\n      updateLocalRatesSankeyStrip();\n    });\n  });\n\n"
+            + gov_sk_js
+            + "\n  const _origRenderExpCr3 = renderExplorer;\n"
+            + "  renderExplorer = function() { _origRenderExpCr3(); updateLocalRatesSankeyStrip(); };\n"
+            + "  renderExplorer();\n})();"
+        )
+        assert anch_re_call in html, "Missing final renderExplorer() listener block in Sankey HTML"
+        html = html.replace(anch_re_call, new_re_call, 1)
 
     new_script_tag = f'<script id="sankey-embedded-db" type="application/json">{json.dumps(db, separators=(",", ":"))}</script>'
     html = re.sub(r'<script id="sankey-embedded-db" type="application/json">.*?</script>', lambda _: new_script_tag, html, count=1, flags=re.S)
@@ -1478,13 +1766,13 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             "id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": profs["NZ_Dunedin1972"]["sdg_scale"],
             "regions": profs["NZ_Dunedin1972"]["regions"], "popW": profs["NZ_Dunedin1972"]["pop_w"],
             "wInv": profs["NZ_Dunedin1972"]["act_w_inv"], "wSav": profs["NZ_Dunedin1972"]["act_w_sav"],
-            "wGdp": profs["NZ_Dunedin1972"]["act_w_gdp"], "savMult": 1.00, "gdpMult": 1.00
+            "wGdp": profs["NZ_Dunedin1972"]["act_w_gdp"], "savMult": 1.00, "gdpMult": 1.00, "localRates": profs["NZ_Dunedin1972"]["local_rates"]
         },
         "MetroSqueeze_GUiNZ": {
             "id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": profs["NZ_GUiNZ2009"]["sdg_scale"],
             "regions": profs["NZ_GUiNZ2009"]["regions"], "popW": profs["NZ_GUiNZ2009"]["pop_w"],
             "wInv": profs["NZ_GUiNZ2009"]["act_w_inv"], "wSav": profs["NZ_GUiNZ2009"]["act_w_sav"],
-            "wGdp": profs["NZ_GUiNZ2009"]["act_w_gdp"], "savMult": 1.18, "gdpMult": 1.10
+            "wGdp": profs["NZ_GUiNZ2009"]["act_w_gdp"], "savMult": 1.18, "gdpMult": 1.10, "localRates": profs["NZ_GUiNZ2009"]["local_rates"]
         },
         "Finland_2025": {
             "id": "FI_FBC1987", "jur": "FI", "currSym": "€", "currIso": "EUR",
@@ -1493,7 +1781,8 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             "sdgScale": profs["FI_FBC1987"]["sdg_scale"],
             "regions": profs["FI_FBC1987"]["regions"], "popW": profs["FI_FBC1987"]["pop_w"],
             "wInv": profs["FI_FBC1987"]["act_w_inv"], "wSav": profs["FI_FBC1987"]["act_w_sav"],
-            "wGdp": profs["FI_FBC1987"]["act_w_gdp"], "savMult": 0.82, "gdpMult": 0.72
+            "wGdp": profs["FI_FBC1987"]["act_w_gdp"], "savMult": 0.82, "gdpMult": 0.72,
+            "localRates": profs["FI_FBC1987"]["local_rates"]
         }
     })
 
@@ -1888,6 +2177,55 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         flags=re.S,
     )
     html = apply_ns4_policy_mirage_hooks(html)
+
+    # Wave CR3: Inject Crown-Local Compact & Sector 4B Council Rates Dividend Strip into Policy Mirage Explorer
+    lr_pm_strip_html = """    <!-- WAVE CR3: LOCAL COUNCIL RATES, VERTICAL FISCAL MANDATE & SECTOR 4B DIVIDEND STRIP -->
+    <div id="localRatesMirageStrip" style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #1d4ed8; border-radius:9px; padding:7px 13px; margin:-6px 0 14px 0; font-size:11.4px; font-variant-numeric:tabular-nums;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 13px; align-items:center;" id="lrMirageLeftTxt">
+        <span class="badge badge-pos" style="font-size:10.5px;">Crown–Local Compact &amp; Sector 4B</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="lrMirageRightTxt"></div>
+    </div>"""
+    if 'id="localRatesMirageStrip"' not in html:
+        anch_sdg_strip_end = """      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="sdgBlindSpotTxt">
+        <span><strong>Drèze–Stern Blind Spots:</strong> —</span>
+      </div>
+    </div>"""
+        assert anch_sdg_strip_end in html, "Missing sdgTelemetryStrip end anchor in Policy Mirage HTML"
+        html = html.replace(anch_sdg_strip_end, anch_sdg_strip_end + "\n\n" + lr_pm_strip_html, 1)
+
+    lr_pm_ui_js = """    const lrLeftEl = document.getElementById("lrMirageLeftTxt");
+    const lrRightEl = document.getElementById("lrMirageRightTxt");
+    if (lrLeftEl && lrRightEl && IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) {
+      const pSp = IGW_ENGINE.PROFILE_SPECS[activeProfile];
+      const lr = pSp.localRates || {};
+      const sym = pSp.currSym || "NZ$";
+      const iso = pSp.currIso || "NZD";
+      let posWt = 0.0, shkWt = 0.0;
+      IGW_ENGINE.CATALOG.forEach(c => {
+        const s = itemState[c.pos] || 0;
+        if (s * c.refDir > 0) shkWt += c.claimed;
+        else if (s * c.refDir < 0) posWt += c.claimed;
+      });
+      const refShare = Math.min(1.0, posWt / 18.0);
+      const shkShare = Math.min(1.0, shkWt / 16.0);
+      const effDiv30 = (lr.yr30_div_nat_curr_per_hh || 0) * (refShare - 0.55 * shkShare);
+      const effPv60  = ((lr.pv2_60yr_div_nat_curr_per_hh || 0) / 1000.0) * (refShare - 0.55 * shkShare);
+      const colDiv   = effDiv30 >= 0 ? "var(--pos)" : "var(--neg)";
+      const sgnDiv   = effDiv30 >= 0 ? "+" : "-";
+      lrLeftEl.innerHTML =
+        `<span class="badge badge-pos" style="font-size:10.5px;">${lr.local_tax_label || "Council Rates"} &amp; Sector 4B</span>` +
+        `<span><strong>2026 Base:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks / ${Math.round(100*(lr.local_hc_mandate_share||0))}% HC)</span>` +
+        `<span><strong>2023&rarr;26 Shock:</strong> +${sym}${(lr.coalition_jump_23_26_curr || 0).toFixed(0)}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%)</span>`;
+      lrRightEl.innerHTML =
+        `<span><strong>Bundle 2056 Rates Impact:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (60y PV: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH)</span>` +
+        `<span><strong>Full Compact Ceiling:</strong> +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr/HH (Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)})</span>`;
+    }"""
+    if 'document.getElementById("lrMirageLeftTxt")' not in html:
+        anch_pm_dc = '    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");'
+        assert anch_pm_dc in html, "Missing pmDcTelemetryBadge UI anchor in Policy Mirage HTML"
+        html = html.replace(anch_pm_dc, lr_pm_ui_js + "\n    " + anch_pm_dc.lstrip(), 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -3208,6 +3546,34 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
     html = unify_clearinghouse_panel_a_html(html)
     html = apply_clearinghouse_ui_and_doc_modal(html, path.parent)
     html = apply_ns4_clearinghouse_hooks(html)
+
+    # Wave CR3: Add Local Council Rates & Sector 4B Maintenance Dividend Strip to Clearinghouse Explorer Card 3
+    ch_lr_strip = """      <div id="chLocalRatesStrip" style="font-size:10.9px; color:#0f293a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>Crown–Local Compact (A2&times;A5):</strong> Sector 4B Rates Dividend: —
+      </div>"""
+    if 'id="chLocalRatesStrip"' not in html:
+        anch_dc_strip = '        <strong>2-Node HVDC &amp; DC Wedge:</strong> &phi;<sub>N</sub>=0.00, &phi;<sub>S</sub>=0.00 &rarr; Unbacked S3/Hydro Amp: +0.38x\n      </div>'
+        assert anch_dc_strip in html, "Missing dcS3DiagStrip in Clearinghouse HTML"
+        html = html.replace(anch_dc_strip, anch_dc_strip + "\n" + ch_lr_strip, 1)
+
+    ch_lr_js = """    const chLrEl = document.getElementById("chLocalRatesStrip");
+    if (chLrEl && CH_PROFILES[activeChProfile] && CH_PROFILES[activeChProfile].localRates) {
+      const lr = CH_PROFILES[activeChProfile].localRates;
+      const cIso = CH_PROFILES[activeChProfile].currIso || "NZD";
+      const psiNow = Math.pow(2, log2Psi);
+      const divScale = 0.35 + 0.65 * psiNow;
+      const tkDiv = (lr.yr30_div_nat_curr_per_hh || 0) * divScale;
+      const rurDiv = (lr.yr30_div_rural_curr_per_hh || 0) * divScale;
+      chLrEl.innerHTML =
+        `<strong>${lr.local_tax_label || "Council Rates"} (A2&times;A5):</strong> ` +
+        `${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B / ${Math.round(100*(lr.local_hc_mandate_share||0))}% HC &rarr; ` +
+        `Thick 2056 Dividend: <strong style="color:#065f46;">+${tkDiv.toFixed(0)} ${cIso}/yr/HH</strong> (Rural +${rurDiv.toFixed(0)}; Backlog ${(lr.backlog_2026_pct||0).toFixed(0)}% &rarr; ${(lr.backlog_2056_ref_pct||0).toFixed(1)}%)`;
+    }"""
+    if 'document.getElementById("chLocalRatesStrip")' not in html:
+        anch_ch_dc = '    const dcStripEl = document.getElementById("dcS3DiagStrip");'
+        assert anch_ch_dc in html, "Missing dcS3DiagStrip JS anchor in Clearinghouse HTML"
+        html = html.replace(anch_ch_dc, ch_lr_js + "\n    " + anch_ch_dc.lstrip(), 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -3778,12 +4144,12 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
     assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
-    for sk_req in ("sdgSankeyBtns", "activeSdgMode", "profiles_sdg", "sdg-sk-btn"):
+    for sk_req in ("sdgSankeyBtns", "activeSdgMode", "profiles_sdg", "sdg-sk-btn", "govScopeSankeyBtns", "localRatesSankeyStrip", "buildCrownOnlyView", "localRates"):
         assert sk_req in sk_txt, f"Sankey Wave H9b SDG switch hook '{sk_req}' missing"
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
-    for ch_req in ("phiDcNSlider", "phiDcSSlider", "asm-collapse-btn", "btnFocusGridAsm", "effShockMult", "Y_ExDC", "canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "getMcCohortPool", "getMcHomotopySeries"):
+    for ch_req in ("phiDcNSlider", "phiDcSSlider", "asm-collapse-btn", "btnFocusGridAsm", "effShockMult", "Y_ExDC", "canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "chLocalRatesStrip", "getMcCohortPool", "getMcHomotopySeries"):
         assert ch_req in ch_txt, f"Clearinghouse 2x2 / Wave H7 hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
@@ -3819,6 +4185,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "Rural_North",
         "Rural_South",
         "Y_ExDC",
+        "localRatesMirageStrip",
         "badge-mirage",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"

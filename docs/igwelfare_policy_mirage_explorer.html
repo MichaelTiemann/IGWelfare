@@ -602,6 +602,14 @@
       </div>
     </div>
 
+    <!-- WAVE CR3: LOCAL COUNCIL RATES, VERTICAL FISCAL MANDATE & SECTOR 4B DIVIDEND STRIP -->
+    <div id="localRatesMirageStrip" style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #1d4ed8; border-radius:9px; padding:7px 13px; margin:-6px 0 14px 0; font-size:11.4px; font-variant-numeric:tabular-nums;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 13px; align-items:center;" id="lrMirageLeftTxt">
+        <span class="badge badge-pos" style="font-size:10.5px;">Crown–Local Compact &amp; Sector 4B</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="lrMirageRightTxt"></div>
+    </div>
+
     <!-- MAIN 2-COLUMN WORKBENCH: LEFT = 18 COMMITMENTS BY LANE, RIGHT = CANVAS + TABLE -->
     <div class="main-grid">
 
@@ -969,7 +977,7 @@
 const IGW_ENGINE = (function() {
   "use strict";
 
-  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": 1.12, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1}, "Finland_2025": {"id": "FI_FBC1987", "jur": "FI", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72}};
+  const PROFILE_SPECS = {"Dunedin_22": {"id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.18, 0.25, 0.25, 0.32], "wSav": [0.21, 0.26, 0.25, 0.28], "wGdp": [0.14, 0.22, 0.27, 0.37], "savMult": 1.0, "gdpMult": 1.0, "localRates": {"local_tax_label": "Council Rates & UAGC", "local_mandate_label": "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)", "local_hc_mandate_share": 0.04, "local_s4b_mandate_share": 0.96, "local_ownrev_2026_bcurr": 9.245, "local_ownrev_yr30_ss0_bcurr": 15.715, "local_ownrev_yr30_ref_bcurr": 3.37, "backlog_2023_pct": 57.19, "backlog_2026_pct": 60, "backlog_2056_ss0_pct": 63.12, "backlog_2056_ref_pct": 26.36, "rates_hh_2023_nat_curr": 3700.6, "rates_hh_2026_nat_curr": 4738.1, "rates_hh_2056_ss0_nat_curr": 7457.3, "rates_hh_2056_ref_nat_curr": 1599, "coalition_jump_23_26_curr": 1037.4, "coalition_jump_23_26_pct": 28.03, "yr30_div_nat_curr_per_hh": 5858.3, "yr60_div_nat_curr_per_hh": 10645.5, "yr30_div_rural_curr_per_hh": 7038.9, "yr30_div_urban_curr_per_hh": 5633.4, "pv2_60yr_div_nat_curr_per_hh": 164379.9, "pv2_60yr_div_report6": [164379.9, 138173.9, 160629.2, 183576.3, 158069.8, 197508.4], "ss0_decade_esc_pct": 16.32, "ref_decade_esc_pct": -30.38, "uagc_q1_2026_pct_ahc": 2.789, "uagc_q1_2056_ss0_pct_ahc": 4.88, "uagc_q1_2056_ref_pct_ahc": 0.126}}, "MetroSqueeze_GUiNZ": {"id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": 1.12, "regions": ["Rural", "Small", "Large", "Auckland"], "popW": [0.16, 0.24, 0.259, 0.341], "wInv": [0.15, 0.23, 0.26, 0.36], "wSav": [0.16, 0.22, 0.26, 0.36], "wGdp": [0.13, 0.21, 0.27, 0.39], "savMult": 1.18, "gdpMult": 1.1, "localRates": {"local_tax_label": "Council Rates & UAGC", "local_mandate_label": "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)", "local_hc_mandate_share": 0.04, "local_s4b_mandate_share": 0.96, "local_ownrev_2026_bcurr": 9.804, "local_ownrev_yr30_ss0_bcurr": 16.697, "local_ownrev_yr30_ref_bcurr": 3.573, "backlog_2023_pct": 57.18, "backlog_2026_pct": 60, "backlog_2056_ss0_pct": 63.14, "backlog_2056_ref_pct": 26.36, "rates_hh_2023_nat_curr": 3923.6, "rates_hh_2026_nat_curr": 5024.5, "rates_hh_2056_ss0_nat_curr": 7923.6, "rates_hh_2056_ref_nat_curr": 1695.7, "coalition_jump_23_26_curr": 1100.9, "coalition_jump_23_26_pct": 28.06, "yr30_div_nat_curr_per_hh": 6227.9, "yr60_div_nat_curr_per_hh": 11359.4, "yr30_div_rural_curr_per_hh": 7591.7, "yr30_div_urban_curr_per_hh": 5968.1, "pv2_60yr_div_nat_curr_per_hh": 174857.4, "pv2_60yr_div_report6": [174857.4, 143548.9, 172258.7, 196618.5, 167563.8, 213148.4], "ss0_decade_esc_pct": 16.4, "ref_decade_esc_pct": -30.38, "uagc_q1_2026_pct_ahc": 3.143, "uagc_q1_2056_ss0_pct_ahc": 5.51, "uagc_q1_2056_ref_pct_ahc": 0.142}}, "Finland_2025": {"id": "FI_FBC1987", "jur": "FI", "currSym": "\u20ac", "currIso": "EUR", "gdpScale": 0.6524, "ceScale": 0.7038, "sdgScale": 1.0, "regions": ["Rural", "Small", "Large", "Helsinki"], "popW": [0.21, 0.24, 0.26, 0.29], "wInv": [0.19, 0.24, 0.26, 0.31], "wSav": [0.22, 0.25, 0.26, 0.27], "wGdp": [0.16, 0.22, 0.27, 0.35], "savMult": 0.82, "gdpMult": 0.72, "localRates": {"local_tax_label": "Kunnallisvero & Kiinteistovero", "local_mandate_label": "Varhaiskasvatus ECEC, Peruskoulu Schools & Municipal District-Heating/Water Trunks (58% Human Capital)", "local_hc_mandate_share": 0.58, "local_s4b_mandate_share": 0.42, "local_ownrev_2026_bcurr": 18.034, "local_ownrev_yr30_ss0_bcurr": 22.846, "local_ownrev_yr30_ref_bcurr": 15.289, "backlog_2023_pct": 28.99, "backlog_2026_pct": 32.5, "backlog_2056_ss0_pct": 38.88, "backlog_2056_ref_pct": 16.95, "rates_hh_2023_nat_curr": 10004.8, "rates_hh_2026_nat_curr": 10715.8, "rates_hh_2056_ss0_nat_curr": 12569.5, "rates_hh_2056_ref_nat_curr": 8411.7, "coalition_jump_23_26_curr": 711, "coalition_jump_23_26_pct": 7.11, "yr30_div_nat_curr_per_hh": 4157.8, "yr60_div_nat_curr_per_hh": 7958.3, "yr30_div_rural_curr_per_hh": 4645.9, "yr30_div_urban_curr_per_hh": 3990.7, "pv2_60yr_div_nat_curr_per_hh": 115412.1, "pv2_60yr_div_report6": [115412.1, 103595.5, 111492.9, 119622.6, 110774.9, 128960.2], "ss0_decade_esc_pct": 5.46, "ref_decade_esc_pct": -7.75, "uagc_q1_2026_pct_ahc": 2.595, "uagc_q1_2056_ss0_pct_ahc": 3.384, "uagc_q1_2056_ref_pct_ahc": 0.272}}};
   const POP_W = [0.160, 0.240, 0.259, 0.341]; // Default 4-region weights
   const DT = 3.0, SCALE_DT = 0.6, JR = 16, J_MAX = 24;
   const YEARS = [];
@@ -3661,6 +3669,33 @@ const IGW_ENGINE = (function() {
       elMg.textContent = `${migPct >= 0 ? "+" : ""}${migPct.toFixed(1)}% vs LTFM`;
       elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
       document.getElementById("kpiMigSub").innerHTML = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr<br>vs ${baseK.toFixed(1)}k/yr LTFM Base`;
+    }
+    const lrLeftEl = document.getElementById("lrMirageLeftTxt");
+    const lrRightEl = document.getElementById("lrMirageRightTxt");
+    if (lrLeftEl && lrRightEl && IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) {
+      const pSp = IGW_ENGINE.PROFILE_SPECS[activeProfile];
+      const lr = pSp.localRates || {};
+      const sym = pSp.currSym || "NZ$";
+      const iso = pSp.currIso || "NZD";
+      let posWt = 0.0, shkWt = 0.0;
+      IGW_ENGINE.CATALOG.forEach(c => {
+        const s = itemState[c.pos] || 0;
+        if (s * c.refDir > 0) shkWt += c.claimed;
+        else if (s * c.refDir < 0) posWt += c.claimed;
+      });
+      const refShare = Math.min(1.0, posWt / 18.0);
+      const shkShare = Math.min(1.0, shkWt / 16.0);
+      const effDiv30 = (lr.yr30_div_nat_curr_per_hh || 0) * (refShare - 0.55 * shkShare);
+      const effPv60  = ((lr.pv2_60yr_div_nat_curr_per_hh || 0) / 1000.0) * (refShare - 0.55 * shkShare);
+      const colDiv   = effDiv30 >= 0 ? "var(--pos)" : "var(--neg)";
+      const sgnDiv   = effDiv30 >= 0 ? "+" : "-";
+      lrLeftEl.innerHTML =
+        `<span class="badge badge-pos" style="font-size:10.5px;">${lr.local_tax_label || "Council Rates"} &amp; Sector 4B</span>` +
+        `<span><strong>2026 Base:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks / ${Math.round(100*(lr.local_hc_mandate_share||0))}% HC)</span>` +
+        `<span><strong>2023&rarr;26 Shock:</strong> +${sym}${(lr.coalition_jump_23_26_curr || 0).toFixed(0)}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%)</span>`;
+      lrRightEl.innerHTML =
+        `<span><strong>Bundle 2056 Rates Impact:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (60y PV: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH)</span>` +
+        `<span><strong>Full Compact Ceiling:</strong> +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr/HH (Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)})</span>`;
     }
     const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");
     if (dcBadgeEl && LgeMig && LgeMig.dcDiag) {

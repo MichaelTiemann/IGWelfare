@@ -58,6 +58,10 @@ SP_sk              = Resolve_Sankey_Priors(DS_sk);
 if ~exist('Merge_Orientation', 'var') || isempty(Merge_Orientation)
     Merge_Orientation = 'Vertical'; % 'Vertical' (Stacked Top/Bottom for A3) or 'Horizontal'
 end
+if ~exist('Fiscal_Gov_Scope', 'var') || isempty(Fiscal_Gov_Scope)
+    Fiscal_Gov_Scope = 'Consolidated'; % 'Consolidated' (Crown + Local Council, default) or 'CrownOnly'
+end
+LR_Sankey = Compute_Local_Rates_And_Infra_Dividend_Ledger(DS_sk.Profile_ID, struct('Write_CSV', false));
 NZD_Base_Scale = DS_sk.Monetary.Currency_Base_Scale; % Always match active profile currency scale
 kcurr_yr_lbl = sprintf('k%s/yr', DS_sk.Monetary.Currency_ISO);
 if ~exist('Interactive_Hover_Mode', 'var') || isempty(Interactive_Hover_Mode)
@@ -70,10 +74,15 @@ if ~exist('OutputDir', 'var') || isempty(OutputDir) || ~isfolder(OutputDir) || i
 end
 
 %% 2. ASSEMBLE N-PHASE REGISTRY (SUPPORTS 1, 2, 3, ... N PHASES)
+canon_prof_dir_sk = Resolve_IGW_OutputDir('', DS_sk.Profile_ID);
+mat_disk_path_sk  = fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat');
+if exist(mat_disk_path_sk, 'file') ~= 2
+    mat_disk_path_sk = fullfile(canon_prof_dir_sk, 'IGW_Spatial_Complete_Results.mat');
+end
 if exist('WorkspaceSnap', 'var') && isstruct(WorkspaceSnap) && ~isempty(fieldnames(WorkspaceSnap))
     Phases = Build_Phase_Registry(Active_Phases, WorkspaceSnap);
-elseif exist(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'), 'file') == 2
-    Snap_Disk = load(fullfile(OutputDir, 'IGW_Spatial_Complete_Results.mat'));
+elseif exist(mat_disk_path_sk, 'file') == 2
+    Snap_Disk = load(mat_disk_path_sk);
     n_d       = Snap_Disk.n_d;
     if isfield(Snap_Disk, 'n_a_5D'), n_a = Snap_Disk.n_a_5D; else, n_a = Snap_Disk.n_a; end
     n_z       = Snap_Disk.n_z;
@@ -88,6 +97,8 @@ N_phases = numel(Phases);
 
 %% 3. RENDER 1..N FISCAL PANELS, STITCH, AND EXPORT 28-NODE TABLE 14 & 2050 PROTOCOL LEDGERS
 FiscalLedger = struct();
+FiscalLedger.Fiscal_Gov_Scope  = char(Fiscal_Gov_Scope);
+FiscalLedger.LocalRates_Ledger = LR_Sankey;
 
 for r_loop = 1:length(Target_Regions)
     Target_Region = Target_Regions{r_loop};
@@ -102,7 +113,22 @@ for r_loop = 1:length(Target_Regions)
         p_code   = Phases(p).Code;
         canon_lb = Sankey_Panel_Cache('canonical_label', p_code, Phases(p).Label);
         want_htm = has_ssankey && Interactive_Hover_Mode && strcmpi(Target_Region, 'National');
-        ckey_p   = Sankey_Panel_Cache('key', 'fiscal', DS_sk, SP_sk, Target_Region, Phases(p), NZD_Base_Scale, plotter_self_fisc);
+        Ph_p                  = Phases(p);
+        Ph_p.Params.Fiscal_Gov_Scope = char(Fiscal_Gov_Scope);
+        Ph_p.Diag.LocalRates_Summary = struct( ...
+            'Local_Tax_Label',              LR_Sankey.Local_Tax_Label, ...
+            'Local_Mandate_Label',          LR_Sankey.Local_Mandate_Label, ...
+            'Local_HumanCap_Mandate_Share', LR_Sankey.Local_HumanCap_Mandate_Share, ...
+            'Local_Sector4B_Mandate_Share', LR_Sankey.Local_Sector4B_Mandate_Share, ...
+            'Local_OwnRev_2026_BCurr',      LR_Sankey.SS0.Local_Rates_Bill_BCurr_t(LR_Sankey.Idx_2026), ...
+            'Local_OwnRev_Yr30_SS0_BCurr',  LR_Sankey.SS0.Local_Rates_Bill_BCurr_t(LR_Sankey.Idx_Yr30_PostLaunch), ...
+            'Local_OwnRev_Yr30_Ref_BCurr',  LR_Sankey.Reform.Local_Rates_Bill_BCurr_t(LR_Sankey.Idx_Yr30_PostLaunch), ...
+            'Yr30_Dividend_Nat_CurrPerHH',  LR_Sankey.Yr30_Dividend_Per_HH_Nat_Curr, ...
+            'Yr30_Dividend_Rural_CurrPerHH',LR_Sankey.Yr30_Dividend_Per_HH_Rural_Curr, ...
+            'Yr30_Dividend_Urban_CurrPerHH',LR_Sankey.Yr30_Dividend_Per_HH_Urban_Curr, ...
+            'PV2_60Yr_Dividend_Nat_Curr',   LR_Sankey.PV2_Dividend_Per_HH_Nat_Curr, ...
+            'Adult_Stock_Millions',         SP_sk.Adult_Stock_Millions);
+        ckey_p   = Sankey_Panel_Cache('key', ['fiscal_', lower(char(Fiscal_Gov_Scope))], DS_sk, SP_sk, Target_Region, Ph_p, NZD_Base_Scale, plotter_self_fisc);
         [is_hit, c_entry] = Sankey_Panel_Cache('get', ckey_p, has_ssankey, want_htm);
 
         if is_hit
@@ -117,9 +143,9 @@ for r_loop = 1:length(Target_Regions)
             end
 
             [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
-                Phases(p).Dist, Phases(p).Pol, Phases(p).Params, Phases(p).Diag, ...
+                Ph_p.Dist, Ph_p.Pol, Ph_p.Params, Ph_p.Diag, ...
                 n_d, n_a, n_z, d_grid, a_grid, z_grid, ...
-                canon_lb, Calibration_Anchor, NZD_Base_Scale, Phases(p).Intensity, SP_sk);
+                canon_lb, Calibration_Anchor, NZD_Base_Scale, Ph_p.Intensity, SP_sk);
 
             img_p = [];
             did_htm = false;
