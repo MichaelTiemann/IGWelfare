@@ -40,3 +40,15 @@ Energy_Grid_Overlay:
   DC_Load_Sched_S: [0.006, 0.040, 0.068]
   phi_DC_N: 0.000
   phi_DC_S: 0.000
+Local_Government_Overlay:
+  # Post-2024 LTP Double-Digit Council Rates & Water-Meter / UAGC Escalation Anchor (2009 GUiNZ Cohort Horizon)
+  Local_Tax_Label: "Council Rates & UAGC"
+  Local_Mandate_Label: "Three Waters, Local Roads & Civic Amenities (96% Sector 4B Horizontal Trunks)"
+  Local_Rev_PctGDP_SS0: 2.28
+  Local_PropTax_Share_Of_tau_a_SS0: 0.750
+  UAGC_Fixed_Share_SS0: 0.255
+  Local_HumanCap_Mandate_Share: 0.040
+  Reactive_BreakFix_Cost_Mult: 2.85
+  Backlog_SteadyState_Target_Pct: 15.0
+  Crown_Local_RevShare_Sched: [0.000, 0.350, 0.500]
+  Regional_Rates_Intensity_5x1: [1.240, 1.200, 1.130, 0.990, 0.825]

@@ -11,3 +11,9 @@ Audit_Line_Item,Amount_BCurr,Share_Of_GDP_Pct
 10_Verified_Net_Annual_Fiscal_Pool_BCurr,15.155,3.524
 11_Verified_Omega_Reinv_50Pct_Per_3YrWave_BCurr,22.732,5.287
 12_Pure_Unimproved_LVT_Alternative_Annual_Rev,10.872,2.528
+13_MEMO_SS0_LocalCouncil_OwnSource_Revenue_2026,9.245,2.15
+14_MEMO_SS0_LocalCouncil_AdValorem_PropRates_2026,7.026,1.634
+15_MEMO_SS0_LocalCouncil_Regressive_UAGC_2026,2.219,0.516
+16_MEMO_PostCap_TauA_Incremental_Crown_Share,9.492,2.207
+17_MEMO_Yr30_Local_Sector4B_Rates_Dividend_Annual,12.345,2.871
+18_MEMO_Consolidated_GenGov_NetPool_Plus_RatesDiv_Yr30,27.5,6.395

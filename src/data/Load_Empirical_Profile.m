@@ -129,21 +129,23 @@ if isempty(rep_urb_ix), rep_urb_ix = max(1, N_reg - 1); end
 DataSpec.Representative_Urban_ID  = Regions{rep_urb_ix};
 DataSpec.Representative_Urban_Idx = rep_urb_ix;
 
-% Monetary, Institutional, Fiscal_Baseline, Regime, Actuarial, and Energy_Grid_Overlay sections (strictly validated; zero silent defaults)
+% Monetary, Institutional, Fiscal_Baseline, Regime, Actuarial, Energy_Grid_Overlay, and Local_Government_Overlay sections (strictly validated; zero silent defaults)
 if ~isfield(cfg_yaml, 'Monetary') || ~isfield(cfg_yaml, 'Institutions') || ...
    ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ...
-   ~isfield(cfg_yaml, 'Actuarial') || ~isfield(cfg_yaml, 'Energy_Grid_Overlay')
+   ~isfield(cfg_yaml, 'Actuarial') || ~isfield(cfg_yaml, 'Energy_Grid_Overlay') || ...
+   ~isfield(cfg_yaml, 'Local_Government_Overlay')
     error('IGWelfare:IncompleteProfileSchema', ...
-        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, and Energy_Grid_Overlay sections in profile.yaml.', ...
+        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, Energy_Grid_Overlay, and Local_Government_Overlay sections in profile.yaml.', ...
         DataSpec.Profile_ID);
 end
-DataSpec.Spatial_Mode        = Spatial_Mode;
-DataSpec.Monetary            = cfg_yaml.Monetary;
-DataSpec.Institutions        = cfg_yaml.Institutions;
-DataSpec.Fiscal_Baseline     = cfg_yaml.Fiscal_Baseline;
-DataSpec.Regime_Schedules    = cfg_yaml.Regime_Schedules;
-DataSpec.Actuarial           = cfg_yaml.Actuarial;
-DataSpec.Energy_Grid_Overlay = cfg_yaml.Energy_Grid_Overlay;
+DataSpec.Spatial_Mode             = Spatial_Mode;
+DataSpec.Monetary                 = cfg_yaml.Monetary;
+DataSpec.Institutions             = cfg_yaml.Institutions;
+DataSpec.Fiscal_Baseline          = cfg_yaml.Fiscal_Baseline;
+DataSpec.Regime_Schedules         = cfg_yaml.Regime_Schedules;
+DataSpec.Actuarial                = cfg_yaml.Actuarial;
+DataSpec.Energy_Grid_Overlay      = cfg_yaml.Energy_Grid_Overlay;
+DataSpec.Local_Government_Overlay = cfg_yaml.Local_Government_Overlay;
 DataSpec.Infrastructure_Baseline = get_field_def(cfg_yaml, 'Infrastructure_Baseline', struct());
 DataSpec.Headline_Targets        = get_field_def(cfg_yaml, 'Headline_Targets', struct());
 DataSpec.Sankey_Priors           = get_field_def(cfg_yaml, 'Sankey_Priors', struct());
@@ -242,8 +244,8 @@ DataSpec.Spatial_4Reg = struct( ...
 
 % Compute deterministic MD5 digest over data payload (excluding local filesystem paths & auxiliary overlay structs in 4reg mode)
 exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
-    'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', 'Sankey_Priors', ...
-    'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline'};
+    'Local_Government_Overlay', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
+    'Sankey_Priors', 'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline'};
 hash_payload = rmfield(DataSpec, exclude_hash_fields);
 DataSpec.Digest = compute_struct_md5(hash_payload);
 if ~isempty(cache_key) && isvarname(cache_key)
@@ -352,13 +354,19 @@ req_ego = {'Grid_Node_Labels', 'Primary_Hydro_Export_Direction', ...
            'Rural_North_Pop_Split', 'Rural_North_Firm_Split', 'Large_North_Energy_Share', ...
            'HVDC_Cap_S2N_Share', 'HVDC_Cap_N2S_Share', 'HVDC_Loss_Quad', ...
            'DC_Load_Sched_N', 'DC_Load_Sched_S', 'phi_DC_N', 'phi_DC_S'};
+req_lgo = {'Local_Tax_Label', 'Local_Mandate_Label', 'Local_Rev_PctGDP_SS0', ...
+           'Local_PropTax_Share_Of_tau_a_SS0', 'UAGC_Fixed_Share_SS0', ...
+           'Local_HumanCap_Mandate_Share', 'Reactive_BreakFix_Cost_Mult', ...
+           'Backlog_SteadyState_Target_Pct', 'Crown_Local_RevShare_Sched', ...
+           'Regional_Rates_Intensity_5x1'};
 
-assert_section_complete(DS.Monetary,            'Monetary',            req_mon, DS.Profile_ID);
-assert_section_complete(DS.Institutions,        'Institutions',        req_ins, DS.Profile_ID);
-assert_section_complete(DS.Fiscal_Baseline,     'Fiscal_Baseline',     req_fsc, DS.Profile_ID);
-assert_section_complete(DS.Regime_Schedules,    'Regime_Schedules',    req_reg, DS.Profile_ID);
-assert_section_complete(DS.Actuarial,           'Actuarial',           req_act, DS.Profile_ID);
-assert_section_complete(DS.Energy_Grid_Overlay, 'Energy_Grid_Overlay', req_ego, DS.Profile_ID);
+assert_section_complete(DS.Monetary,                 'Monetary',                 req_mon, DS.Profile_ID);
+assert_section_complete(DS.Institutions,             'Institutions',             req_ins, DS.Profile_ID);
+assert_section_complete(DS.Fiscal_Baseline,          'Fiscal_Baseline',          req_fsc, DS.Profile_ID);
+assert_section_complete(DS.Regime_Schedules,         'Regime_Schedules',         req_reg, DS.Profile_ID);
+assert_section_complete(DS.Actuarial,                'Actuarial',                req_act, DS.Profile_ID);
+assert_section_complete(DS.Energy_Grid_Overlay,      'Energy_Grid_Overlay',      req_ego, DS.Profile_ID);
+assert_section_complete(DS.Local_Government_Overlay, 'Local_Government_Overlay', req_lgo, DS.Profile_ID);
 
 eg = DS.Energy_Grid_Overlay;
 if ~(eg.Rural_North_Pop_Split > 0.0 && eg.Rural_North_Pop_Split < 1.0) || ...
@@ -370,6 +378,25 @@ end
 if numel(eg.DC_Load_Sched_N) ~= 3 || numel(eg.DC_Load_Sched_S) ~= 3
     error('IGWelfare:InvalidEnergyOverlay', ...
         'Profile "%s" DC_Load_Sched_N and DC_Load_Sched_S must be 3-element [SS0_2026, Mid_2056, End_2086] schedules.', DS.Profile_ID);
+end
+
+lg = DS.Local_Government_Overlay;
+if ~(lg.Local_Rev_PctGDP_SS0 > 0.0 && lg.Local_Rev_PctGDP_SS0 < 40.0) || ...
+   ~(lg.Local_PropTax_Share_Of_tau_a_SS0 >= 0.0 && lg.Local_PropTax_Share_Of_tau_a_SS0 <= 1.0) || ...
+   ~(lg.UAGC_Fixed_Share_SS0 >= 0.0 && lg.UAGC_Fixed_Share_SS0 < 1.0) || ...
+   ~(lg.Local_HumanCap_Mandate_Share >= 0.0 && lg.Local_HumanCap_Mandate_Share <= 1.0) || ...
+   ~(lg.Reactive_BreakFix_Cost_Mult >= 1.0) || ...
+   ~(lg.Backlog_SteadyState_Target_Pct >= 0.0 && lg.Backlog_SteadyState_Target_Pct <= 100.0)
+    error('IGWelfare:InvalidLocalGovOverlay', ...
+        'Profile "%s" Local_Government_Overlay scalar shares/multipliers out of valid economic bounds.', DS.Profile_ID);
+end
+if numel(lg.Crown_Local_RevShare_Sched) ~= 3 || any(lg.Crown_Local_RevShare_Sched < 0.0) || any(lg.Crown_Local_RevShare_Sched > 1.0)
+    error('IGWelfare:InvalidLocalGovOverlay', ...
+        'Profile "%s" Crown_Local_RevShare_Sched must be a 3-element [SS0, SS1, SS2] schedule in [0, 1].', DS.Profile_ID);
+end
+if numel(lg.Regional_Rates_Intensity_5x1) ~= 5 || any(lg.Regional_Rates_Intensity_5x1 <= 0.0)
+    error('IGWelfare:InvalidLocalGovOverlay', ...
+        'Profile "%s" Regional_Rates_Intensity_5x1 must be a strictly positive 5-element [Rural_N, Rural_S, Small, Large, Primate] vector.', DS.Profile_ID);
 end
 end
 

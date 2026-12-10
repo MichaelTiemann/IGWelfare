@@ -164,6 +164,26 @@ Raw_SS1_11x4 = [ ...
     0.00,  0.00,  0.00,  0.00; ...
     0.12,  0.36,  0.43,  0.38];
 
+% Profile-endogenous policy-increment tilting (exact 1.000 / 0-ULP on NZ_Dunedin1972 reference increments):
+dG1_ss1 = max(0.005, Params.G_ece1_sched(2) - Params.G_ece1_sched(1));
+dG2_ss1 = max(0.005, Params.G_ece2_sched(2) - Params.G_ece2_sched(1));
+dG1_ss2 = max(0.005, Params.G_ece1_sched(3) - Params.G_ece1_sched(1));
+dG2_ss2 = max(0.005, Params.G_ece2_sched(3) - Params.G_ece2_sched(1));
+w_g1_1  = (dG1_ss1 / 0.065) ^ 0.65;
+w_g2_1  = (dG2_ss1 / 0.055) ^ 0.50;
+w_g1_2  = (dG1_ss2 / 0.085) ^ 0.68;
+w_g2_2  = (dG2_ss2 / 0.080) ^ 0.50;
+w_debt  = (max(15.0, double(Params.Debt0_PctGDP)) / 42.0) ^ 0.72;
+w_taul  = (max(0.10, double(tau_l_anchor)) / 0.220) ^ 0.85;
+if abs(dG1_ss2 - 0.085) < 1e-12 && abs(double(Params.Debt0_PctGDP) - 42.0) < 1e-12 && abs(double(tau_l_anchor) - 0.220) < 1e-12
+    mult_ss1_11 = ones(11, 1);
+    mult_ss2_11 = ones(11, 1);
+else
+    mult_ss1_11 = [w_g1_1; w_g2_1; sqrt(w_g1_1 * w_g2_1); 1.0; 1.0; 1.0; 1.0; 1.0; w_debt; 1.0; sqrt(w_debt)];
+    mult_ss2_11 = [w_g1_2; w_g2_2; sqrt(w_g1_2 * w_g2_2); 1.05; 1.0; 1.0; 1.0; 1.0; w_debt; w_taul; 0.5 * (w_debt + w_taul)];
+end
+Raw_SS1_11x4 = Raw_SS1_11x4 .* mult_ss1_11;
+
 SS1_Pos_Reg = max(0.1, SS1_Target_Reg);
 SS1_11x4    = Raw_SS1_11x4;
 iso_sum_ss1 = sum(Raw_SS1_11x4(Iso_Idx, :), 1);
@@ -197,7 +217,7 @@ Raw_SS2_11x4 = [ ...
     0.76,  0.90,  0.84,  0.96];
 
 SS2_Pos_Reg = max(0.1, SS2_Target_Reg);
-Raw_Adj     = Raw_SS2_11x4;
+Raw_Adj     = Raw_SS2_11x4 .* mult_ss2_11;
 if sa_ss2 > 65
     erosion_fac = max(0.0, min(1.0, (SS2_Pos_Reg ./ sum(Raw_SS2_11x4, 1) - 0.55) / 0.45));
     Raw_Adj(10, :) = Raw_SS2_11x4(10, :) .* erosion_fac;

@@ -7,7 +7,13 @@ Audit_Line_Item,Amount_BCurr,Share_Of_GDP_Pct
 6_Naive_PreCap_Revenue_If_DoubleCounted_MEMO,5.746,2.039
 7_Booked_PostCap_TauA_Annual_Revenue,5.585,1.982
 8_Booked_PostCap_Estate_TauB_Annual_Revenue,1.743,0.618
-9_Net_Corporate_Tax_Rotation_tauK_to_zh_Annual,1.041,0.369
-10_Verified_Net_Annual_Fiscal_Pool_BCurr,8.369,2.97
-11_Verified_Omega_Reinv_50Pct_Per_3YrWave_BCurr,12.554,4.455
+9_Net_Corporate_Tax_Rotation_tauK_to_zh_Annual,1.156,0.41
+10_Verified_Net_Annual_Fiscal_Pool_BCurr,8.484,3.011
+11_Verified_Omega_Reinv_50Pct_Per_3YrWave_BCurr,12.726,4.516
 12_Pure_Unimproved_LVT_Alternative_Annual_Rev,5.039,1.788
+13_MEMO_SS0_LocalCouncil_OwnSource_Revenue_2026,18.034,6.4
+14_MEMO_SS0_LocalCouncil_AdValorem_PropRates_2026,16.681,5.92
+15_MEMO_SS0_LocalCouncil_Regressive_UAGC_2026,1.353,0.48
+16_MEMO_PostCap_TauA_Incremental_Crown_Share,4.647,1.649
+17_MEMO_Yr30_Local_Sector4B_Rates_Dividend_Annual,7.557,2.682
+18_MEMO_Consolidated_GenGov_NetPool_Plus_RatesDiv_Yr30,16.041,5.693

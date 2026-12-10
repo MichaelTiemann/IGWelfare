@@ -624,10 +624,110 @@ for iter_ras = 1:10
     Flow_S3_to_S4_5N = Flow_S3_to_S4_5N .* (sum(Flow_S2_to_S3_5N, 1)' ./ max(1e-8, sum(Flow_S3_to_S4_5N, 2)));
 end
 
-%% COMPUTE MACRO PUBLIC RESIDUAL (OMEGA) & 2050 50/50 SURPLUS SPLIT AT GATE 6
+%% COMPUTE MACRO PUBLIC RESIDUAL (OMEGA), CROWN VS LOCAL COUNCIL SPLIT & 2050 50/50 SURPLUS SPLIT AT GATE 6
+% Wave CR3: Iso-Bellman Crown vs. Local Council Attribution (Consolidated default = 0-ULP Table 14 invariance!)
+gov_scope_sk = getfield_def(P_Sim, 'Fiscal_Gov_Scope', 'Consolidated');
+is_crown_only_sk = strcmpi(gov_scope_sk, 'CrownOnly');
+
+if isfield(Diag_Sim, 'LocalRates_Summary') && isstruct(Diag_Sim.LocalRates_Summary)
+    lrs = Diag_Sim.LocalRates_Summary;
+else
+    hc_def  = scalar_field_sk(P_Sim, 'Local_HumanCap_Mandate_Share', 0.04);
+    lrev_pct= scalar_field_sk(P_Sim, 'Local_Rev_PctGDP_SS0', 2.15);
+    gdp_b_d = scalar_field_sk(P_Sim, 'GDP_Base_Billions', 430.0);
+    own_b_d = (lrev_pct / 100.0) * gdp_b_d;
+    lrs = struct( ...
+        'Local_Tax_Label',              getfield_def(P_Sim, 'Local_Tax_Label', 'Council Rates'), ...
+        'Local_Mandate_Label',          getfield_def(P_Sim, 'Local_Mandate_Label', 'Three Waters & Local Roads'), ...
+        'Local_HumanCap_Mandate_Share', hc_def, ...
+        'Local_Sector4B_Mandate_Share', 1.0 - hc_def, ...
+        'Local_OwnRev_2026_BCurr',      own_b_d, ...
+        'Local_OwnRev_Yr30_SS0_BCurr',  1.38 * own_b_d, ...
+        'Local_OwnRev_Yr30_Ref_BCurr',  0.94 * own_b_d, ...
+        'Yr30_Dividend_Nat_CurrPerHH',  920.0, ...
+        'Yr30_Dividend_Rural_CurrPerHH',1040.0, ...
+        'Yr30_Dividend_Urban_CurrPerHH',895.0, ...
+        'PV2_60Yr_Dividend_Nat_Curr',   24500.0, ...
+        'Adult_Stock_Millions',         SP_sk.Adult_Stock_Millions);
+end
+
+adult_m_sk = max(0.5, double(lrs.Adult_Stock_Millions));
+ret_ad_sh  = max(0.25, 1.0 - Pop_S5_Career(5));
+if is_t0_panel
+    loc_own_b_ph = 0.78 * double(lrs.Local_OwnRev_2026_BCurr);
+elseif ~is_reform_panel
+    loc_own_b_ph = double(lrs.Local_OwnRev_Yr30_SS0_BCurr);
+elseif eta_ref <= 1.01
+    loc_own_b_ph = 0.5 * (double(lrs.Local_OwnRev_2026_BCurr) + double(lrs.Local_OwnRev_Yr30_Ref_BCurr));
+else
+    loc_own_b_ph = double(lrs.Local_OwnRev_Yr30_Ref_BCurr);
+end
+% Cohort-weighted k<Currency_ISO>/yr per cohort birth attributable to Local Council accounts:
+loc_own_k_per_birth = ret_ad_sh * (loc_own_b_ph / adult_m_sk);
+loc_s4b_k_per_birth = double(lrs.Local_Sector4B_Mandate_Share) * loc_own_k_per_birth;
+loc_hc_k_per_birth  = double(lrs.Local_HumanCap_Mandate_Share) * loc_own_k_per_birth;
+% In NZ, ~100% of local own-source revenue sits in Property Rates + UAGC (Node 27);
+% in FI, ~88% sits in Municipal Earned-Income Tax (Node 28) and ~12% in Real-Estate Tax (Node 27):
+loc_node28_sh = min(0.90, 1.52 * double(lrs.Local_HumanCap_Mandate_Share));
+loc_rev28_k   = min(0.65 * Fiscal_Col_Full8(7), loc_node28_sh * loc_own_k_per_birth);
+loc_rev27_k   = min(0.55 * Fiscal_Col_Full8(6), loc_own_k_per_birth - loc_rev28_k);
+loc_out26_k   = min(0.58 * Fiscal_Col_Full8(5), loc_s4b_k_per_birth);
+loc_out_hc_k  = loc_hc_k_per_birth;
+
+Consol_Bad_Adult  = sum(Fiscal_Col_Full8([1, 2, 4, 5]));
+Consol_Good_Adult = sum(Fiscal_Col_Full8([6, 7]));
+Consol_Net_Fisc   = Consol_Good_Adult - Consol_Bad_Adult;
+
+Crown_Bad_Adult   = Consol_Bad_Adult  - loc_out26_k;
+Crown_Good_Adult  = Consol_Good_Adult - (loc_rev27_k + loc_rev28_k) + loc_out_hc_k;
+Crown_Net_Fisc    = Crown_Good_Adult  - Crown_Bad_Adult;
+
+if is_crown_only_sk
+    % Strip local council Sector 4B trunk outlays (Node 26) & local rates/municipal tax (Nodes 27-28):
+    sc26 = max(0.35, (Fiscal_Col_Full8(5) - loc_out26_k) / max(1e-8, Fiscal_Col_Full8(5)));
+    sc27 = max(0.35, (Fiscal_Col_Full8(6) - loc_rev27_k) / max(1e-8, Fiscal_Col_Full8(6)));
+    sc28 = max(0.30, (Fiscal_Col_Full8(7) - loc_rev28_k + loc_out_hc_k) / max(1e-8, Fiscal_Col_Full8(7)));
+    Fiscal_Col_Full8(5) = Fiscal_Col_Full8(5) * sc26;
+    Fiscal_Col_Full8(6) = Fiscal_Col_Full8(6) * sc27;
+    Fiscal_Col_Full8(7) = Fiscal_Col_Full8(7) * sc28;
+    Flow_S5_to_S6(:, 5) = Flow_S5_to_S6(:, 5) * sc26;
+    Flow_S5_to_S6(:, 6) = Flow_S5_to_S6(:, 6) * sc27;
+    Flow_S5_to_S6(:, 7) = Flow_S5_to_S6(:, 7) * sc28;
+    S6_Totals           = Fiscal_Col_Full8;
+    S5_Totals           = sum(Flow_S5_to_S6, 2)';
+end
+
+if strcmpi(reg_choice, 'Rural') || strncmpi(reg_choice, 'Rural_', 6)
+    div_hh_yr30_reg = double(lrs.Yr30_Dividend_Rural_CurrPerHH);
+elseif strcmpi(reg_choice, 'National')
+    div_hh_yr30_reg = double(lrs.Yr30_Dividend_Nat_CurrPerHH);
+else
+    div_hh_yr30_reg = double(lrs.Yr30_Dividend_Urban_CurrPerHH);
+end
+
+Local_Council_Overlay = struct( ...
+    'Fiscal_Gov_Scope',                 char(gov_scope_sk), ...
+    'Local_Tax_Label',                  char(lrs.Local_Tax_Label), ...
+    'Local_Mandate_Label',              char(lrs.Local_Mandate_Label), ...
+    'Local_HumanCap_Mandate_Share',     double(lrs.Local_HumanCap_Mandate_Share), ...
+    'Local_Sector4B_Mandate_Share',     double(lrs.Local_Sector4B_Mandate_Share), ...
+    'Local_OwnRev_kCurr_PerBirth',      loc_own_k_per_birth, ...
+    'Local_S4B_Trunk_kCurr_PerBirth',   loc_out26_k, ...
+    'Local_HumanCap_G1_G3_kCurr',       loc_out_hc_k, ...
+    'Local_Node27_PropRates_kCurr',     loc_rev27_k, ...
+    'Local_Node28_MuniIncTax_kCurr',    loc_rev28_k, ...
+    'Consolidated_Good_Adult_kCurr',    Consol_Good_Adult, ...
+    'Consolidated_Bad_Adult_kCurr',     Consol_Bad_Adult, ...
+    'Consolidated_Net_Fiscal_kCurr',    Consol_Net_Fisc, ...
+    'CrownOnly_Good_Adult_kCurr',       Crown_Good_Adult, ...
+    'CrownOnly_Bad_Adult_kCurr',        Crown_Bad_Adult, ...
+    'CrownOnly_Net_Fiscal_kCurr',       Crown_Net_Fisc, ...
+    'Rates_Dividend_Yr30_CurrPerHH',    div_hh_yr30_reg, ...
+    'PV2_60Yr_Dividend_Nat_CurrPerHH',  double(lrs.PV2_60Yr_Dividend_Nat_Curr));
+
 % Columns 1..5 of Gate 6 are Domestic Outlays & Foregone Drag (Exits 1, 2, 3, 4 + Infra/Super);
-% Direct Crown Budget Outlays are Cols [1, 2, 4, 5] (Exits 1, 2, 4 + Infra/Super);
-% Good Tax Revenues are Cols [6, 7] (GST/Cap/Estate + PAYE):
+% Direct Budget Outlays are Cols [1, 2, 4, 5] (Exits 1, 2, 4 + Infra/Super);
+% Good Tax Revenues are Cols [6, 7] (GST/Cap/Rates/Estate + PAYE/Muni):
 Bad_Adult  = sum(Fiscal_Col_Full8([1, 2, 4, 5]));
 Good_Adult = sum(Fiscal_Col_Full8([6, 7]));
 net_fisc   = Good_Adult - Bad_Adult;
@@ -664,6 +764,7 @@ Ledger.Annual_DebtService_Saving_kNZD   = r_gov_bond * [DebtSink_50, DebtSink_50
 Ledger.Public_Infra_Yield_Dividend_kNZD = mu_infra_div * [Reinvest_50, Reinvest_50];
 Ledger.Cum_2050_DebtReduction_MNZD      = 25 * Cohort_N * DebtSink_50 * (1 + 0.5 * 25 * r_gov_bond);
 Ledger.Cum_2050_ReinvestPool_MNZD       = 25 * Cohort_N * Reinvest_50;
+Ledger.Local_Council_Overlay            = Local_Council_Overlay;
 
 %% BUILD 29-NODE LABELS (EXITS 1, 2, 3, 4 ORDERED BOTTOM-TO-TOP AT GATE 6)
 Nodes_S1 = {sprintf('1. Material & Severe Hardship\n     (%.1f%% pop | %.1f %s)', 100*Pop_S1_Birth(1), S1_Totals(1), kcurr_yr_sk), ...
@@ -699,11 +800,16 @@ if strcmpi(SP_sk.Country_Short, 'FI')
 else
     vat_lbl = 'GST'; ex2_lbl = 'Avoidable Hosp & CAMHS';
 end
+if is_crown_only_sk
+    rates_tag_27 = 'Crown ';
+else
+    rates_tag_27 = '';
+end
 if is_reform_panel
-    lbl_27 = sprintf('27. %s, z_h Cap & Estate Tax\n       (%.1f%% pop | %.1f %s)', vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_27 = sprintf('27. %s%s, z_h Cap, LVT & Estate\n       (%.1f%% pop | %.1f %s)', rates_tag_27, vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
     lbl_28 = sprintf('28. Working-Age Builder %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 else
-    lbl_27 = sprintf('27. %s, Cap & Estate Pool [z_l Skew]\n       (%.1f%% pop | %.1f %s)', vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
+    lbl_27 = sprintf('27. %s%s, Cap & Rates Pool [z_l Skew]\n       (%.1f%% pop | %.1f %s)', rates_tag_27, vat_lbl, ret_pop_pct, S6_Totals(6), kcurr_yr_sk);
     lbl_28 = sprintf('28. Working-Age %s\n       (%.1f%% pop | %.1f %s)', tax_lbl_sk, ret_pop_pct, S6_Totals(7), kcurr_yr_sk);
 end
 
@@ -1067,8 +1173,8 @@ if size(col6_boxes, 1) >= (n_bad_vis + 2)
 
     if is_reform_panel && net_fisc > 0.5
         text(ax, x_badge_c6, y_badge_c6, ...
-            sprintf('Net Fiscal Surplus: +%.1f %s\n  • 50%% 2050 Debt Sinking: +%.1f %s\n  • 50%% Reinvest (Infra/Fund): +%.1f %s', ...
-            net_fisc, kcurr_yr_sk, DebtSink_50, kcurr_yr_sk, Reinvest_50, kcurr_yr_sk), ...
+            sprintf('Net Fiscal Surplus (%s): +%.1f %s\n  • 50%% Debt Sink: +%.1f | 50%% Reinvest: +%.1f %s\n  • Sector 4B Rates Dividend: +%.0f %s/yr/HH', ...
+            gov_scope_sk, net_fisc, kcurr_yr_sk, DebtSink_50, Reinvest_50, kcurr_yr_sk, div_hh_yr30_reg, curr_iso_sk), ...
             'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
             'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
             'Color', [0.08, 0.22, 0.18], 'BackgroundColor', [0.95, 1.00, 0.96], ...

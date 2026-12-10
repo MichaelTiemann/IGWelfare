@@ -68,11 +68,16 @@ eff_hydro = s_hydro * (1.0 - 0.58 * stab_on); % K12/K15 front-loaded K_N renewab
 eff_tot   = s_tot   * (1.0 - 0.48 * stab_on); % K12 S1->S2 weightless export & Clean-Green diversification
 eff_rbps  = s_rbps  * (1.0 - 0.40 * stab_on); % K15 70/30 Sovereign Debt-Sinking buffer
 
-% Column time vector [T x 1] (2026..2086):
-Years   = (2026:1:2086)';
-T_len   = numel(Years);
-t_col   = Years - 2026;
-tau_60  = t_col / 60.0;
+% Column time vector [T x 1] (default 2026..2086 for backward-compatible [61x1] callers;
+% Opts.Start_Year = 2023 enables 2023 pre-coalition vs. 2026 post-coalition [64x1] window):
+start_yr  = round(get_val(Opts, 'Start_Year', 2026.0));
+end_yr    = round(get_val(Opts, 'End_Year',   2086.0));
+launch_yr = round(get_val(Opts, 'Reform_Launch_Year', start_yr));
+Years     = (start_yr:1:end_yr)';
+T_len     = numel(Years);
+t_col     = Years - start_yr;
+t_ref_col = max(0.0, Years - launch_yr);
+tau_60    = t_col / 60.0;
 
 % Shock time-profiles [T x 1] (multi-year macro episodes + persistent structural tail):
 oil_pulse   = eff_oil   * (0.45 + 0.55 * exp(-((t_col - 6.5)  / 4.5) .^ 2));
@@ -83,15 +88,35 @@ rate_pulse  = (eff_rbps / 10000.0) * (0.50 + 0.50 * exp(-((t_col - 12.0) / 6.5) 
 % Resolve regime dials [ref_prog, clean_prog, civic_dial, def_dial, priv_dial, aust_drag]:
 [ref_s, clean_s, civic_s, def_s, priv_s, aust_s] = resolve_regime_dials(RegimeCode, Params, Opts);
 
-% Smooth transition S-curves [T x 1], stretched when HC realization or S4A staffing shocks hit:
-tau_p1  = 11.0 * (1.0 + 0.35 * eff_hc + 0.25 * eff_staff);
-ss2_lag = 20.0 + 4.5 * eff_hc + 3.0 * eff_staff + 2.5 * (eff_rbps / 180.0) * stab_on;
-w_p1    = 1.0 - exp(-t_col / tau_p1);
-w_p2    = (t_col >= ss2_lag) .* (1.0 - exp(-max(0.0, t_col - ss2_lag) / 9.5));
-w_ref   = ref_s   * (0.55 * w_p1 + 0.45 * w_p2);
-w_clean = clean_s * (1.0 ./ (1.0 + exp(-(t_col - 7.5) / 4.2))) .* (1.0 + 0.14 * stab_on * min(1.5, s_oil + s_hydro));
+% Smooth transition S-curves [T x 1]:
+% When launch_yr == start_yr (default 2026), t_ref_col == t_col identically (zero drift vs Wave 6/NS2!).
+% When start_yr == 2023 and launch_yr == 2026, reform S-curves stay 0 during 2023..2025 while pre-2026
+% coalition austerity/stop-go shocks (Opts.PreLaunch_Coalition_Shock) accumulate into the 2026 starting state.
+tau_p1     = 11.0 * (1.0 + 0.35 * eff_hc + 0.25 * eff_staff);
+ss2_lag    = 20.0 + 4.5 * eff_hc + 3.0 * eff_staff + 2.5 * (eff_rbps / 180.0) * stab_on;
+w_p1_hist  = 1.0 - exp(-t_col / tau_p1);
+w_p1_ref   = (Years >= launch_yr) .* (1.0 - exp(-t_ref_col / tau_p1));
+w_p2_ref   = (t_ref_col >= ss2_lag) .* (1.0 - exp(-max(0.0, t_ref_col - ss2_lag) / 9.5));
+if launch_yr == start_yr
+    w_p1       = w_p1_hist;
+    w_p2       = (t_col >= ss2_lag) .* (1.0 - exp(-max(0.0, t_col - ss2_lag) / 9.5));
+    w_ref      = ref_s   * (0.55 * w_p1 + 0.45 * w_p2);
+    w_clean    = clean_s * (1.0 ./ (1.0 + exp(-(t_col - 7.5) / 4.2))) .* (1.0 + 0.14 * stab_on * min(1.5, s_oil + s_hydro));
+    w_def      = def_s   * (1.0 - exp(-t_col / 4.5));
+    aust_eff_t = aust_s  * ones(T_len, 1);
+else
+    % Pre-launch history (Years <= launch_yr) shares exact SS0_LTFM (aust = 0.45, policy = 0) path
+    % so SS0 and Reform_2026 are bit-identical (0.000e+00) across 2023..2026!
+    w_p1       = w_p1_ref;
+    w_p2       = w_p2_ref;
+    w_ref      = ref_s * (0.55 * w_p1_ref + 0.45 * w_p2_ref);
+    w_clean    = (Years > launch_yr) .* clean_s .* (1.0 ./ (1.0 + exp(-(t_ref_col - 7.5) / 4.2))) ...
+               .* (1.0 + 0.14 * stab_on * min(1.5, s_oil + s_hydro));
+    w_def      = def_s * (1.0 - exp(-t_ref_col / 4.5));
+    w_post_bl  = 1.0 - exp(-t_ref_col / 6.0);
+    aust_eff_t = 0.45 + (aust_s - 0.45) * w_post_bl;
+end
 w_clean = min(1.12, w_clean);
-w_def   = def_s   * (1.0 - exp(-t_col / 4.5));
 
 %% 1A. RESOLVE 2-NODE HVDC & DATACENTER OVERLAY PARAMETERS (Opts overrides -> Params -> DataSpec)
 eg_ds = DataSpec_Ref.Energy_Grid_Overlay;
@@ -206,7 +231,7 @@ Dem_Tot_norm_t   = Dem_N_norm_t + Dem_S_norm_t;
 T_des_S2N_t = Gen_S_norm_t - Gen_Tot_norm_t .* (Dem_S_norm_t ./ max(1e-12, Dem_Tot_norm_t));
 
 % HVDC transfer capacities expand modestly under Phase 2 clean-grid & public stewardship upgrades:
-hvdc_upgrade_mult = 1.0 + 0.35 * min(1.0, w_clean) + 0.12 * max(0.0, priv_s) * w_p1 - 0.10 * aust_s * tau_60;
+hvdc_upgrade_mult = 1.0 + 0.35 * min(1.0, w_clean) + 0.12 * max(0.0, priv_s) * w_p1 - 0.10 * aust_eff_t .* tau_60;
 Cap_S2N_t         = cap_s2n_0 * hvdc_upgrade_mult;
 Cap_N2S_t         = cap_n2s_0 * hvdc_upgrade_mult;
 
@@ -250,17 +275,17 @@ M_olig_t       = d_N0 * M_olig_N_t + d_S0 * M_olig_S_t;
 S4B_Grid_Crowd_t = min(0.35, 1.25 * DC_Unbacked_Tot_t + 0.40 * cong_excess_t);
 
 % Electrification & Second-Law exergy multiplier (national & nodal):
-fossil_mult_t  = max(0.12, 1.0 - 0.72 * min(1.05, w_clean) + 0.12 * aust_s * w_p1 + 0.18 * DC_Unbacked_Tot_t);
+fossil_mult_t  = max(0.12, 1.0 - 0.72 * min(1.05, w_clean) + 0.12 * aust_eff_t .* w_p1_hist + 0.18 * DC_Unbacked_Tot_t);
 elec_share_inc = max(0.0, 1.0 - fossil_mult_t);
 curtail_drag_N = 0.065 * hydro_pulse + 0.045 * oil_pulse .* fossil_mult_t + 0.16 * Nodal_Deficit_N_t;
 curtail_drag_S = 0.065 * hydro_pulse + 0.045 * oil_pulse .* fossil_mult_t + 0.16 * Nodal_Deficit_S_t;
 curtail_drag   = d_N0 * curtail_drag_N + d_S0 * curtail_drag_S;
 
-exergy_gain_N_t = max(0.72, 1.0 + 0.16 * ((e_N / e_F - 1.0) * elec_share_inc) ./ M_olig_N_t - 0.09 * aust_s * w_p1 - curtail_drag_N);
-exergy_gain_S_t = max(0.72, 1.0 + 0.16 * ((e_N / e_F - 1.0) * elec_share_inc) ./ M_olig_S_t - 0.09 * aust_s * w_p1 - curtail_drag_S);
+exergy_gain_N_t = max(0.72, 1.0 + 0.16 * ((e_N / e_F - 1.0) * elec_share_inc) ./ M_olig_N_t - 0.09 * aust_eff_t .* w_p1_hist - curtail_drag_N);
+exergy_gain_S_t = max(0.72, 1.0 + 0.16 * ((e_N / e_F - 1.0) * elec_share_inc) ./ M_olig_S_t - 0.09 * aust_eff_t .* w_p1_hist - curtail_drag_S);
 Exergy_Node_Tx2 = [exergy_gain_N_t, exergy_gain_S_t];
 exergy_gain_t   = max(0.72, 1.0 + 0.16 * ((e_N / e_F - 1.0) * elec_share_inc) ./ M_olig_t ...
-                - 0.09 * aust_s * w_p1 - curtail_drag);
+                - 0.09 * aust_eff_t .* w_p1_hist - curtail_drag);
 
 % Map 2-node scarcity markups & exergy gains back onto domestic regions [T x N_reg] via Topo.Node_Incidence_2xN:
 M_Olig_Reg_TxN      = M_Olig_Node_Tx2 * Topo.Node_Incidence_2xN;
@@ -320,13 +345,13 @@ idx_just  = find(strcmp(ST.SubSector_ID, 'S4A4_Justice_OT_Remed'),  1);
 L_rem_0   = ST.Paid_Workforce_kFTE(idx_just) + SOE.Health_Reactive_Share_SS0 * ST.Paid_Workforce_kFTE(idx_hlth);
 Y_rem_0   = ST.Annual_Spend_BCurr(idx_just)  + SOE.Health_Reactive_Share_SS0 * ST.Annual_Spend_BCurr(idx_hlth);
 
-rem_compress_t  = min(1.35, max(0.22, 1.0 - 0.76 * w_ref ./ (1.0 + 0.28 * eff_hc + 0.22 * eff_staff) + 0.28 * aust_s * tau_60));
+rem_compress_t  = min(1.35, max(0.22, 1.0 - 0.76 * w_ref ./ (1.0 + 0.28 * eff_hc + 0.22 * eff_staff) + 0.28 * aust_eff_t .* tau_60));
 L_S4A_rem_t     = L_rem_0 * rem_compress_t;
 L_released_t    = max(0.0, L_rem_0 - L_S4A_rem_t);
 
 poach_drain_kfte = 34.0 * eff_staff * (1.0 - exp(-t_col / 6.0));
 skill_pool_mult  = max(0.75, 1.0 + 0.24 * w_ref ./ (1.0 + 0.25 * eff_hc) ...
-                 + 0.04 * max(0, civic_s) * w_p1 - 0.08 * eff_staff - 0.14 * aust_s * tau_60);
+                 + 0.04 * max(0, civic_s) * w_p1 - 0.08 * eff_staff - 0.14 * aust_eff_t .* tau_60);
 
 L_S5_t   = L0_row(6) * (1.0 + 0.95 * w_def);
 def_pull = max(0.0, L_S5_t - L0_row(6));
@@ -334,22 +359,22 @@ unbuf_def_crowd = max(0.0, def_pull - 0.35 * L_released_t) .* (1.0 - 0.75 * w_re
 
 L_S1_t   = L0_row(1) * (1.0 - 0.06 * tau_60 + 0.04 * w_ref - 0.03 * tot_pulse);
 L_S2_t   = max(120.0, L0_row(2) * (1.0 + 0.62 * w_ref + 0.08 * max(0, civic_s) * w_p1 ...
-         + 0.06 * stab_on * eff_tot * w_p1 - 0.12 * eff_hc - 0.22 * aust_s * tau_60) ...
+         + 0.06 * stab_on * eff_tot * w_p1 - 0.12 * eff_hc - 0.22 * aust_eff_t .* tau_60) ...
          + 0.45 * L_released_t - 0.55 * unbuf_def_crowd - 0.35 * poach_drain_kfte);
 L_S3_t   = L0_row(3) * (1.0 + 0.08 * tau_60 - 0.04 * w_ref);
-L_S4A_cap_t = max(220.0, (L0_row(4) - L_rem_0) * (1.0 + 0.22 * w_ref - 0.12 * aust_s * w_p1) ...
+L_S4A_cap_t = max(220.0, (L0_row(4) - L_rem_0) * (1.0 + 0.22 * w_ref - 0.12 * aust_eff_t .* w_p1_hist) ...
             + 0.45 * L_released_t - 0.65 * poach_drain_kfte);
 L_S4A_t  = L_S4A_cap_t + L_S4A_rem_t;
 % Unbacked datacenter transformer/substation works divert S4B civil-engineering capacity from Three Waters/roads:
-L_S4B_t  = L0_row(5) * (1.0 + 0.18 * w_ref + 0.10 * max(0, priv_s) * w_p1 - 0.10 * aust_s * w_p1) ...
+L_S4B_t  = L0_row(5) * (1.0 + 0.18 * w_ref + 0.10 * max(0, priv_s) * w_p1 - 0.10 * aust_eff_t .* w_p1_hist) ...
          - 0.20 * unbuf_def_crowd;
 
 Paid_kFTE_Tx6 = [L_S1_t, L_S2_t, L_S3_t, L_S4A_t, L_S4B_t, L_S5_t];
 
 Vol_Civic_kFTE_t = SecSpec.Civic_Volunteer_kFTE * max(0.55, 1.0 + 0.18 * w_ref + 0.28 * civic_s * w_p1 ...
-                 - 0.07 * (eff_oil + eff_staff) - 0.24 * aust_s * tau_60);
+                 - 0.07 * (eff_oil + eff_staff) - 0.24 * aust_eff_t .* tau_60);
 Care_Home_kFTE_t = SOE.Household_Unpaid_Care_kFTE_SS0 * max(0.65, 1.0 + 0.11 * w_ref + 0.06 * min(1.0, w_clean) ...
-                 - 0.06 * eff_oil - 0.15 * aust_s * tau_60);
+                 - 0.06 * eff_oil - 0.15 * aust_eff_t .* tau_60);
 
 % Hyperscale datacenter enclave books capital-heavy SNA value-added in S3 (non-tradable colocation/power)
 % and S2 (cloud compute), creating an explicit Y_SNA vs. domestic household welfare (Y_ExDC) divergence
@@ -361,10 +386,10 @@ DC_Local_Spill_t   = 0.35 * DC_Backed_Tot_t .* min(1.0, 0.30 + 0.70 * w_ref);
 Y_S1_t  = Y0_row(1) * ((L_S1_t / L0_row(1)) .^ 0.68) .* Pi_trade_S1 .* exergy_gain_t .* (1.0 + 0.14 * w_ref);
 Y_S2_t  = Y0_row(2) * ((L_S2_t / L0_row(2)) .^ (1.0 + SOE.Arrow_S2_Spillover_Eta)) .* skill_pool_mult ...
         .* exergy_gain_t .* (1.0 + DC_Local_Spill_t) + 0.45 * DC_Gross_VA_Raw_t;
-Y_S3_t  = Y0_row(3) * (L_S3_t / L0_row(3)) .* exergy_gain_t .* (1.0 + 0.08 * w_ref - 0.06 * aust_s * tau_60) ...
+Y_S3_t  = Y0_row(3) * (L_S3_t / L0_row(3)) .* exergy_gain_t .* (1.0 + 0.08 * w_ref - 0.06 * aust_eff_t .* tau_60) ...
         + 0.55 * DC_Gross_VA_Raw_t;
 
-wage_idx_t    = max(0.78, 1.0 + 0.14 * w_ref + 0.04 * (exergy_gain_t - 1.0) - 0.04 * tot_pulse - 0.08 * aust_s * tau_60);
+wage_idx_t    = max(0.78, 1.0 + 0.14 * w_ref + 0.04 * (exergy_gain_t - 1.0) - 0.04 * tot_pulse - 0.08 * aust_eff_t .* tau_60);
 Y_S4A_cap_SNA = (Y0_row(4) - Y_rem_0) * (L_S4A_cap_t / (L0_row(4) - L_rem_0)) .* wage_idx_t;
 Y_S4A_rem_SNA = Y_rem_0 * (L_S4A_rem_t / L_rem_0) .* wage_idx_t;
 Y_S4A_SNA_t   = Y_S4A_cap_SNA + Y_S4A_rem_SNA;
@@ -383,6 +408,54 @@ ostrom_mult_t = (SOE.Ostrom_Omega_Paid + (1.0 - SOE.Ostrom_Omega_Paid) * ...
 Y_S4A_Cap_Outcome_t = (Y_S4A_cap_SNA * sna_scale) .* ostrom_mult_t .* (1.0 + 0.22 * w_ref + 0.12 * max(0, civic_s) * w_p1);
 Y_S4A_Rem_Regret_t  = (Y_S4A_rem_SNA * sna_scale);
 
+% Wave CR2 Sector 4B Preventive Stewardship vs. Reactive Break-Fix Decomposition
+% (strictly additive partitioning of Y_Sector_SNA_Tx6(:, 5); zero mutation of macro SNA/BoP paths):
+ib_ds        = DataSpec_Ref.Infrastructure_Baseline;
+lg_ds        = DataSpec_Ref.Local_Government_Overlay;
+bl0_pct      = get_scalar_override(Opts, Params, ib_ds, 'Renewal_Backlog_Pct');
+bl_ss_pct    = get_scalar_override(Opts, Params, lg_ds, 'Backlog_SteadyState_Target_Pct');
+bf_cost_mult = max(1.05, get_scalar_override(Opts, Params, lg_ds, 'Reactive_BreakFix_Cost_Mult'));
+eta_del0     = get_scalar_override(Opts, Params, ib_ds, 'Delivery_Efficiency_Base');
+eta_del_ref  = get_scalar_override(Opts, Params, ib_ds, 'Delivery_Efficiency_Reform');
+rev_sh_sched = expand_dc_sched(get_vec_override(Opts, Params, lg_ds, 'Crown_Local_RevShare_Sched'));
+
+pre_coal_shk     = max(0.0, get_val(Opts, 'PreLaunch_Coalition_Shock', 0.0));
+coal_ramp_23_26  = pre_coal_shk * min(1.0, max(0.0, (Years - 2023.0) / 3.0));
+% Persistent coalition stop-go shock accumulated during 2023..2026 decays only as post-launch stewardship ramps up:
+coal_persist_t   = coal_ramp_23_26 .* (1.0 - 0.88 * min(1.0, w_ref));
+
+steward_prog_t   = min(1.0, max(0.0, 0.80 * w_ref + 0.40 * max(0.0, priv_s) * w_p1_ref));
+grid_crowd_inc_t = max(0.0, S4B_Grid_Crowd_t - S4B_Grid_Crowd_t(1));
+defer_drift_t    = max(0.0, aust_eff_t .* (1.0 - 0.85 * w_ref)) .* (tau_60 .^ 1.18) ...
+                 + 0.35 * max(0.0, -priv_s) .* w_p1 + 0.22 * grid_crowd_inc_t + 0.16 * coal_persist_t;
+bl_decay_w_t     = 1.0 - exp(-((t_ref_col / 16.5) .^ 1.30));
+S4B_Backlog_Pct_t = min(88.0, max(0.75 * bl_ss_pct, ...
+    bl0_pct + (85.0 - bl0_pct) * 0.48 * defer_drift_t ...
+    - (bl0_pct + (85.0 - bl0_pct) * 0.48 * defer_drift_t - bl_ss_pct) .* (steward_prog_t .* bl_decay_w_t)));
+S4B_Backlog_Share_t = S4B_Backlog_Pct_t / 100.0;
+
+S4B_Deliv_Eff_t = min(0.99, max(0.45, ...
+    eta_del0 + (eta_del_ref - eta_del0) * steward_prog_t ...
+    - 0.10 * max(0.0, aust_eff_t .* (1.0 - w_ref)) .* w_p1_hist - 0.08 * coal_persist_t - 0.12 * grid_crowd_inc_t));
+
+Crown_Local_RevShare_t = min(0.85, max(0.0, ...
+    rev_sh_sched(1) ...
+    + (rev_sh_sched(2) - rev_sh_sched(1)) * (ref_s * w_p1_ref) ...
+    + (rev_sh_sched(3) - rev_sh_sched(2)) * (ref_s * w_p2_ref)));
+
+% Share of Sector 4B gross spend consumed by reactive emergency break-fix OPEX:
+% increases convexly with unaddressed renewal backlog and Reactive_BreakFix_Cost_Mult
+bl_excess_t       = max(0.0, S4B_Backlog_Share_t - 0.50 * (bl_ss_pct / 100.0));
+bf_prem           = bf_cost_mult - 1.0;
+react_hazard_t    = bf_prem * (S4B_Backlog_Share_t .^ 1.25) + 0.45 * bf_prem * (bl_excess_t .^ 1.60);
+S4B_Reactive_Share_t = min(0.82, max(0.04, react_hazard_t ./ (0.52 + react_hazard_t + 0.55 * steward_prog_t)));
+
+Y_S4B_Tot_BCurr_t        = Y_Sector_SNA_Tx6(:, 5);
+Y_S4B_Reactive_BCurr_t   = Y_S4B_Tot_BCurr_t .* S4B_Reactive_Share_t;
+Y_S4B_Preventive_BCurr_t = Y_S4B_Tot_BCurr_t - Y_S4B_Reactive_BCurr_t;
+% Effective physical renewal & trunk capacity installed per year (penalized by 1/bf_cost_mult on break-fix spend):
+Y_S4B_Effective_Cap_BCurr_t = S4B_Deliv_Eff_t .* (Y_S4B_Preventive_BCurr_t + (Y_S4B_Reactive_BCurr_t / bf_cost_mult));
+
 %% 4. EXTERNAL BALANCE OF PAYMENTS, REAL EXCHANGE RATE (p_N_rel), & SCHMITT-GROHE/URIBE SPREAD r_t
 % Foreign-owned GPU/server refresh & profit repatriation offset ~78% of unbacked enclave SNA book output
 % unless domestic firming & sovereign AI/compute value-capture conditions (phi_DC > 0) are negotiated:
@@ -400,7 +473,7 @@ ext_shk_mag        = min(1.8, 0.5*(s_oil + s_hydro) + s_tot + (s_rbps / 180.0));
 debt_sink_shield   = 0.11 * stab_on * ext_shk_mag .* w_p1;
 tb_gdp_delta_t     = (Trade_Bal_BNZD_t ./ Y_SNA_t) - (Trade_Bal_BNZD_t(1) / Y_SNA_t(1));
 NFA_to_GDP_t       = max(-1.45, min(0.35, SOE.NFA_to_GDP_Init + cumtrapz(t_col, 0.38 * tb_gdp_delta_t) ...
-                   + debt_sink_shield - 0.14 * rate_pulse * 10.0 - 0.42 * aust_s * (tau_60 .^ 1.3)));
+                   + debt_sink_shield - 0.14 * rate_pulse * 10.0 - 0.42 * aust_eff_t .* (tau_60 .^ 1.3)));
 
 r_dom_t   = SOE.r_dom_SS0 + rate_pulse ...
           + SOE.psi_sov_spread * (exp(max(-0.45, SOE.NFA_to_GDP_Bar - NFA_to_GDP_t)) - 1.0) ...
@@ -432,6 +505,13 @@ Out.Y_ExDC_BCurr_t          = Y_ExDC_BCurr_t;
 Out.DC_Enclave_SNA_BCurr_t  = DC_Enclave_BCurr_t;
 Out.Y_S4A_Cap_Outcome_t     = Y_S4A_Cap_Outcome_t;
 Out.Y_S4A_Rem_Regret_t      = Y_S4A_Rem_Regret_t;
+Out.S4B_Renewal_Backlog_Pct_t       = S4B_Backlog_Pct_t;
+Out.S4B_Delivery_Efficiency_t       = S4B_Deliv_Eff_t;
+Out.S4B_Reactive_Cost_Share_t       = S4B_Reactive_Share_t;
+Out.Y_S4B_Preventive_BCurr_t        = Y_S4B_Preventive_BCurr_t;
+Out.Y_S4B_Reactive_BreakFix_BCurr_t = Y_S4B_Reactive_BCurr_t;
+Out.Y_S4B_Effective_Cap_BCurr_t     = Y_S4B_Effective_Cap_BCurr_t;
+Out.Crown_Local_RevShare_t          = Crown_Local_RevShare_t;
 Out.K_N_Grid_BCurr_t        = K_N_t;
 Out.K_N_Grid_BNZD_t         = K_N_t;
 Out.K_N_Grid_Base_BCurr_t   = K_N_base;
