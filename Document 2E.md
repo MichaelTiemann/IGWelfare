@@ -8,9 +8,9 @@
 
 ## 1. Methodological Record & Epistemic Architecture of the `IGWelfare` Framework (`Documents 2A–2D`)
 
-### 1.0 Overarching Architecture: Economic Tomography Behind a 4-Tier Epistemic Blast-Wall
+### 1.0 Overarching Architecture: Economic Tomography & Tiered Epistemic Structure
 
-Rather than asking reviewers to accept every micro-founded, biophysical, and political-economy module on identical epistemic footing, `IGWelfare` organizes its twelve structural and methodological modules behind an explicit **4-Tier Epistemic Blast-Wall**—mapping each layer of the 3+1 Economic Tomography stack (evolving distributional state, orthogonal native-unit planes, non-commuting policy propagators, and calibrated observation operators) to its exact evidentiary warrant. Skepticism about a Tier 3 satellite elasticity or a Tier 4 deliberative mechanism cannot contaminate Tier 1 structural OLG predictions or Tier 2 actuarial solvency—while high-leverage outer-ring channels follow a transparent **4-Step Tier-Graduation Protocol** to earn full micro-founded status:
+Rather than asking reviewers to accept every micro-founded, biophysical, and political-economy module on identical epistemic footing, `IGWelfare` organizes its twelve structural and methodological modules across an explicit **4-Tier Epistemic Architecture**—mapping each layer of the 3+1 Economic Tomography stack (evolving distributional state, orthogonal native-unit planes, non-commuting policy propagators, and calibrated observation operators) to its exact evidentiary warrant. Skepticism about a Tier 3 satellite elasticity or a Tier 4 deliberative mechanism cannot contaminate Tier 1 structural OLG predictions or Tier 2 actuarial solvency—while high-leverage outer-ring channels follow a transparent **4-Step Tier-Graduation Protocol** to earn full micro-founded status:
 
 1. **Prototype in Tier 3 (Native-Unit Satellite):** Specify the physical conservation law or institutional channel in native units (`168.0 hr/wk`, `PJ` exergy, `UN SEEA-EA` condition) without synthetic shadow prices.
 2. **Mode-0 IEEE-754 Parity Harness:** Promote the channel into `UFHorz` (`MATLAB CUDA`, headless CI `MATLAB CPU`, and free `GNU Octave`) with an automated Mode-0 switch proving `0.000e+00` bit-exact equivalence to the prior baseline when disabled (proven by `tests/test_8d_fertility_dag_parity.m`).
