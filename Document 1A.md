@@ -209,6 +209,13 @@ No single sector can enact this transformation alone, and no sector needs to wai
 
 ## Part II: The Three Coupled Aspects of the Intergenerational Lifecycle
 
+> **Part II Takeaway (Why the Three Lifecycle Stages Must Move Together):**
+> * **Early capability (`Aspect 1`, Ages 0–19) sets the ceiling:** Universal First-2000-Days wraparound and Ages 12–14 *Tuakana–Teina* / Montessori mentoring prevent downstream skill erosion before labor-market entry.
+> * **Working-age housing and enterprise (`Aspect 2`, Ages 20–64) decide whether talent stays:** Without cooling metro rents and shifting tax drag off operating firms, higher skills leak overseas via brain drain.
+> * **Retirement and capital rotation (`Aspect 3`, Ages 65–99) close the loop:** Channeling New Zealand's `NZD 1.6T` estate wave into productive capital and Age-64 grandparental care lifts the Social Cohesion Index (`100 -> 126`).
+>
+> **Double-Click / Verify:** Receipts & parameter mappings in [Document 1B §2](Document%201B.md) · Formal lifecycle operators in [Document 2A §2–§3](Document%202A.md) · Empirical literature in [Document 2E §4, Folders 1–3](Document%202E.md).
+
 To understand how an economy simultaneously shapes child development, working-age housing and enterprise choices, and retirement security, we trace how three interconnected generations of economic agents experience their choices, development, and fates across the lifecycle:
 
 ```text
@@ -292,6 +299,13 @@ Yet New Zealand has been quietly spending down its integrity inheritance:
 
 ## Part III: Tracing Cohort Fates & Fiscal Flows From Birth to Retirement
 
+> **Part III Takeaway (Full-Cohort Conservation of People and Dollars):**
+> * **Zero hidden exits:** Every member of a `60,000`-birth cohort is tracked across 5 developmental stages and 18 nodes, closing the four priced adverse exits (state care, acute hospital, justice, long-term welfare).
+> * **One unified fiscal ledger:** The 6-Gate Fiscal Sankey reconciles private parental investment alongside Crown taxes, transfers, and local council rates (`Sector 4B`) on a single net-zero breakeven line.
+> * **Dual longitudinal grounding:** Every transition flow is calibrated conservatively against `Dunedin_22` (`NZ_Dunedin1972`) and stress-tested against contemporary metropolitan pressure in `MetroSqueeze_GUiNZ` (`NZ_GUiNZ2009`).
+>
+> **Double-Click / Verify:** Interactive HTML5 Sankeys in `output/NZ_Dunedin1972/` · Node-by-node CSV receipts in [Document 1B §3](Document%201B.md) · Accounting invariants in [Document 2B §5](Document%202B.md).
+
 ### 1. The Population Cohort Sankey: Closing the Four Priced Adverse Exits
 Tracing a representative birth cohort from Birth (Age 0) through the First 2000 Days (Ages 0–5), the Early-Adolescent Gate (Ages 12–14), Adult Skill Launch (Age 20), and Adulthood Fates (Age 30+) reveals how early hardship cascades into adult fiscal and social costs across **four priced exits**:
 
@@ -356,6 +370,13 @@ To track how early-life conditions propagate into adult human capital ($h_1\text
 ---
 
 ## Part IV: Integrated Policy Results & Visual Evidence
+
+> **Part IV Takeaway (Broad-Based Gains Without Punishing Builders or Retirees):**
+> * **90% unconditionally ahead:** Across 10 survey-anchored Earn + Own tiers, households through the 98th percentile break even or gain on average, and active enterprise builders remain net positive up to `NZD 50M` net worth (breaking even at `NZD 140M`).
+> * **Regional and housing balance:** Cooling Auckland overvaluation (`-7.5%` to `-10.5%`), retaining `~3,550` graduates/yr, and delivering a `+NZD 5,858/HH/yr` (`+NZD 7,039` Rural) Year-30 council-rates dividend lift all five regions together.
+> * **Age 64–65 beats Age 70 austerity:** Raising NZ Super to 70 withdraws grandparental childcare (*kuia/koroua*), increasing child hardship and required labor taxes; keeping Super at 65—and earning the room for Age 64—lowers fiscal drag.
+>
+> **Double-Click / Verify:** Full 10-Tier wealth tables, U-Curve matrices, & progressive PAYE arms in [Document 1B §4](Document%201B.md) · Spatial GE closure & 8D fertility audit in [Document 2B §6](Document%202B.md) & [Document 2D](Document%202D.md).
 
 ### 1. Multiphase 5-Region / 4-Region Rollup Decomposition of Long-Run Welfare Gains (*SS1* Incubation vs. *SS2* 2050 Actuarial Dividend)
 
@@ -520,6 +541,13 @@ Sweeping the statutory eligibility age reveals a striking **U-curve in required 
 
 ## Part V: The 2050 Sovereign Debt-Sinking Protocol & ACC-Style Actuarial Continuation Valuation
 
+> **Part V Takeaway (Why the Reform Self-Finances Inside One Parliamentary Term):**
+> * **ACC-style actuarial discipline solves the horizon trap:** By Year 5 against `NZD 9.19B` invested, verified cohort exits lock in **1.16x direct cost avoidance** (`NZD 10.68B`) and **3.84x total recognised return** (`NZD 35.25B` at `2.0%` real; `1.99x` at `8.0%`).
+> * **Statutory 50/50 discipline is near-optimal:** Splitting post-breakeven surpluses 50/50 between sovereign debt retirement (`22%` of GDP) and public infrastructure captures within `+0.098 pp CE` of the unconstrained dynamic GE optimum (`Table 36`).
+> * **Complementarity drives a third of the lift:** Nearly a third (`31.6%`, `+6.39 pp CE`) of the `+20.19% CE` core welfare gain (`+22.06% CE` w/ Arts & Civic) comes strictly from cross-domain synergy wedges that vanish in siloed spreadsheets.
+>
+> **Double-Click / Verify:** Year 5 Audit & 11-Layer Mirror Ledger receipts in [Document 1B §5](Document%201B.md) · 13-wave phasing & cash-flow valleys in [Document 1D](Document%201D.md) · Non-commuting operator proofs in [Document 2C §8](Document%202C.md) & [Document 2T §T5](Document%202T.md).
+
 ### 1. The 50/50 Dynamic Surplus Split: Retiring Crown Debt & Reinvesting in Infrastructure
 To ensure ironclad fiscal discipline through 2050, the net fiscal surplus generated by reformed cohorts as they transition from Prime Career & Enterprise Sorting (Gate 5, **Nodes 17–21**, where Productive Builders $z_h$ surge from **7.1% to 39.9%–52.0%**) into the Annualized Adult Fiscal Ledger (Gate 6, **Nodes 22–29**) is governed by a statutory *50/50 Dynamic Allocation Rule*:
 1. **50% Sovereign Debt Reduction Sinking Fund:** Half of the net reform fiscal surplus (**NZD 5.56k/yr per birth at Age 30** and **NZD 9.10k/yr across Career to Retirement**) is locked into a dedicated Debt-Sinking Fund. Across a 60,000-birth annual cohort over 25 years (compounding at the 4.2% Crown bond yield), this retires **NZD 17.50B per cohort wave** in sovereign debt and generates **NZD 0.23k to NZD 0.38k/yr per worker** in permanent debt-service interest savings.
@@ -632,6 +660,13 @@ Rather than arbitrary top-down slicing, our constructive attribution (`Table 19`
 ---
 
 ## Part VI: Historical Precedent (and Cautionary Tales)
+
+> **Part VI Takeaway (What Twelve Real-World Economies Prove):**
+> * **Full-loop winners pair skills with capital and housing discipline:** The Nordics, Estonia, Singapore, post-war Japan, and Quebec demonstrate durable productivity and fiscal solvency when human capability and productive capital allocation move together.
+> * **Half-bridges stall under housing speculation:** Scotland's devolved early-years gains hit a wage-tax ceiling without land/capital levers, while South Korea's Seoul squeeze and post-1990 Japan show how unchecked urban land inflation crushes fertility and growth.
+> * **Prosperity we can keep:** W. Edwards Deming's post-war quality discipline shows that joining measurement, learning, and long-horizon stewardship turns small, resource-constrained economies into enduring leaders.
+>
+> **Double-Click / Verify:** Benchmark matrix & frozen-parameter Finland twin validation (`FI_Peruskoulu1967`, `FI_FBC1987`) in [Document 1B §6](Document%201B.md), [Document 2E §2](Document%202E.md), & [Document 2E §4, Folder 6](Document%202E.md).
 
 ### Why International History Validates New Zealand's Generational Plan
 
