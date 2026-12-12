@@ -1,0 +1,8 @@
+Bracket_ID,Income_Band_Label,Threshold_Low_Curr,Threshold_High_Curr,SS2_Slab_TaxBase_BCurr,SS2_Slab_Share_Pct,SS0_Statutory_Rate_Pct,Arm1_Uniform_Rate_Pct,Arm1_Rate_Change_pp,Arm1_Fiscal_Relief_BCurr,Arm2_Middle_Rate_Pct,Arm2_Rate_Change_pp,Arm2_Fiscal_Relief_BCurr,Arm3_ZeroFirst_Rate_Pct,Arm3_Rate_Change_pp,Arm3_Fiscal_Relief_BCurr
+Bracket_1,€0_to_€20500,0,20500,48.674,27.652,12.6,8.85,-3.75,1.8253,6.587,-6.013,2.9266,0,-12.6,6.1329
+Bracket_2,€20500_to_€30500,20500,30500,22.7211,12.908,19,15.25,-3.75,0.852,12.987,-6.013,1.3662,18.234,-0.766,0.174
+Bracket_3,€30500_to_€50400,30500,50400,38.3853,21.807,30.2,26.45,-3.75,1.4394,24.187,-6.013,2.308,29.434,-0.766,0.2939
+Bracket_4,€50400_to_€88200,50400,88200,41.7646,23.727,34,30.25,-3.75,1.5662,34,-0,0,34,-0,0
+Bracket_5,€88200_to_€150000,88200,150000,19.4145,11.03,41.8,38.05,-3.75,0.728,41.8,-0,0,41.8,-0,0
+Bracket_6,€150000_Plus,150000,Inf,5.0617,2.876,44.2,40.45,-3.75,0.1898,44.2,-0,0,44.2,-0,0
+AGGREGATE_TOTAL_OR_EFF_AVG,All_Taxable_Labor_Earnings,0,Inf,176.0212,100,35.188,31.438,-3.75,6.6008,31.438,-3.75,6.6008,31.438,-3.75,6.6008
