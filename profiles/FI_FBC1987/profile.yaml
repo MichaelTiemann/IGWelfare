@@ -157,3 +157,15 @@ Local_Government_Overlay:
   Backlog_SteadyState_Target_Pct: 12.0
   Crown_Local_RevShare_Sched: [0.280, 0.360, 0.420]
   Regional_Rates_Intensity_5x1: [1.160, 1.080, 1.030, 0.960, 0.892]
+PAYE_Schedule_Overlay:
+  # Modern Post-2023 SOTE Verohallinto Combined National Progressive + Municipal Earned-Income Schedule (Real 2025 EUR)
+  Schedule_Label: "Finland Verohallinto Post-SOTE Earned-Income Schedule (2025 EUR)"
+  Authority_Label: "Verohallinto, Kunnallisvero & Employee TyEL/TVR"
+  Taxable_Labor_Share_GDP: 0.480
+  Bracket_Thresholds_Curr: [0.0, 20500.0, 30500.0, 50400.0, 88200.0, 150000.0]
+  Bracket_Marginal_Rates: [0.126, 0.190, 0.302, 0.340, 0.418, 0.442]
+  Pre2024_Thresholds_Curr: [0.0, 19900.0, 29700.0, 49000.0, 85800.0, 150000.0]
+  Middle_Target_Max_Bracket_Idx: 3
+  Earner_Levy_Rate: 0.0795
+  Earner_Levy_Cap_Curr: 190000.0
+  Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]

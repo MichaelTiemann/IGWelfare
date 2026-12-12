@@ -129,13 +129,13 @@ if isempty(rep_urb_ix), rep_urb_ix = max(1, N_reg - 1); end
 DataSpec.Representative_Urban_ID  = Regions{rep_urb_ix};
 DataSpec.Representative_Urban_Idx = rep_urb_ix;
 
-% Monetary, Institutional, Fiscal_Baseline, Regime, Actuarial, Energy_Grid_Overlay, and Local_Government_Overlay sections (strictly validated; zero silent defaults)
+% Monetary, Institutional, Fiscal_Baseline, Regime, Actuarial, Energy_Grid_Overlay, Local_Government_Overlay, and PAYE_Schedule_Overlay sections (strictly validated; zero silent defaults)
 if ~isfield(cfg_yaml, 'Monetary') || ~isfield(cfg_yaml, 'Institutions') || ...
    ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ...
    ~isfield(cfg_yaml, 'Actuarial') || ~isfield(cfg_yaml, 'Energy_Grid_Overlay') || ...
-   ~isfield(cfg_yaml, 'Local_Government_Overlay')
+   ~isfield(cfg_yaml, 'Local_Government_Overlay') || ~isfield(cfg_yaml, 'PAYE_Schedule_Overlay')
     error('IGWelfare:IncompleteProfileSchema', ...
-        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, Energy_Grid_Overlay, and Local_Government_Overlay sections in profile.yaml.', ...
+        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, Energy_Grid_Overlay, Local_Government_Overlay, and PAYE_Schedule_Overlay sections in profile.yaml.', ...
         DataSpec.Profile_ID);
 end
 DataSpec.Spatial_Mode             = Spatial_Mode;
@@ -146,6 +146,7 @@ DataSpec.Regime_Schedules         = cfg_yaml.Regime_Schedules;
 DataSpec.Actuarial                = cfg_yaml.Actuarial;
 DataSpec.Energy_Grid_Overlay      = cfg_yaml.Energy_Grid_Overlay;
 DataSpec.Local_Government_Overlay = cfg_yaml.Local_Government_Overlay;
+DataSpec.PAYE_Schedule_Overlay    = cfg_yaml.PAYE_Schedule_Overlay;
 DataSpec.Infrastructure_Baseline = get_field_def(cfg_yaml, 'Infrastructure_Baseline', struct());
 DataSpec.Headline_Targets        = get_field_def(cfg_yaml, 'Headline_Targets', struct());
 DataSpec.Sankey_Priors           = get_field_def(cfg_yaml, 'Sankey_Priors', struct());
@@ -244,7 +245,7 @@ DataSpec.Spatial_4Reg = struct( ...
 
 % Compute deterministic MD5 digest over data payload (excluding local filesystem paths & auxiliary overlay structs in 4reg mode)
 exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
-    'Local_Government_Overlay', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
+    'Local_Government_Overlay', 'PAYE_Schedule_Overlay', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
     'Sankey_Priors', 'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline'};
 hash_payload = rmfield(DataSpec, exclude_hash_fields);
 DataSpec.Digest = compute_struct_md5(hash_payload);
@@ -359,6 +360,10 @@ req_lgo = {'Local_Tax_Label', 'Local_Mandate_Label', 'Local_Rev_PctGDP_SS0', ...
            'Local_HumanCap_Mandate_Share', 'Reactive_BreakFix_Cost_Mult', ...
            'Backlog_SteadyState_Target_Pct', 'Crown_Local_RevShare_Sched', ...
            'Regional_Rates_Intensity_5x1'};
+req_pay = {'Schedule_Label', 'Authority_Label', 'Taxable_Labor_Share_GDP', ...
+           'Bracket_Thresholds_Curr', 'Bracket_Marginal_Rates', ...
+           'Middle_Target_Max_Bracket_Idx', 'Earner_Levy_Rate', ...
+           'Earner_Levy_Cap_Curr', 'Benchmark_Incomes_Curr'};
 
 assert_section_complete(DS.Monetary,                 'Monetary',                 req_mon, DS.Profile_ID);
 assert_section_complete(DS.Institutions,             'Institutions',             req_ins, DS.Profile_ID);
@@ -367,6 +372,7 @@ assert_section_complete(DS.Regime_Schedules,         'Regime_Schedules',        
 assert_section_complete(DS.Actuarial,                'Actuarial',                req_act, DS.Profile_ID);
 assert_section_complete(DS.Energy_Grid_Overlay,      'Energy_Grid_Overlay',      req_ego, DS.Profile_ID);
 assert_section_complete(DS.Local_Government_Overlay, 'Local_Government_Overlay', req_lgo, DS.Profile_ID);
+assert_section_complete(DS.PAYE_Schedule_Overlay,    'PAYE_Schedule_Overlay',    req_pay, DS.Profile_ID);
 
 eg = DS.Energy_Grid_Overlay;
 if ~(eg.Rural_North_Pop_Split > 0.0 && eg.Rural_North_Pop_Split < 1.0) || ...
@@ -397,6 +403,23 @@ end
 if numel(lg.Regional_Rates_Intensity_5x1) ~= 5 || any(lg.Regional_Rates_Intensity_5x1 <= 0.0)
     error('IGWelfare:InvalidLocalGovOverlay', ...
         'Profile "%s" Regional_Rates_Intensity_5x1 must be a strictly positive 5-element [Rural_N, Rural_S, Small, Large, Primate] vector.', DS.Profile_ID);
+end
+
+py = DS.PAYE_Schedule_Overlay;
+b_thr = double(py.Bracket_Thresholds_Curr(:)');
+b_rat = double(py.Bracket_Marginal_Rates(:)');
+if numel(b_thr) < 2 || numel(b_thr) ~= numel(b_rat) || abs(b_thr(1)) > 1e-9 || any(diff(b_thr) <= 0.0)
+    error('IGWelfare:InvalidPAYEOverlay', ...
+        'Profile "%s" Bracket_Thresholds_Curr must start at 0, be strictly increasing, and match Bracket_Marginal_Rates length.', DS.Profile_ID);
+end
+if any(b_rat < 0.0) || any(b_rat >= 0.95) || ~(py.Taxable_Labor_Share_GDP > 0.10 && py.Taxable_Labor_Share_GDP < 0.90)
+    error('IGWelfare:InvalidPAYEOverlay', ...
+        'Profile "%s" PAYE_Schedule_Overlay marginal rates or Taxable_Labor_Share_GDP out of valid economic bounds.', DS.Profile_ID);
+end
+m_idx = round(double(py.Middle_Target_Max_Bracket_Idx));
+if m_idx < 1 || m_idx > numel(b_thr)
+    error('IGWelfare:InvalidPAYEOverlay', ...
+        'Profile "%s" Middle_Target_Max_Bracket_Idx (%d) out of bracket range 1..%d.', DS.Profile_ID, m_idx, numel(b_thr));
 end
 end
 

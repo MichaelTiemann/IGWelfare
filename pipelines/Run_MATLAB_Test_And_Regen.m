@@ -83,6 +83,7 @@ for p_i = 1:numel(Profiles)
     Plot_TransitionCohort_Welfare_ByAge(P, POpts);                                    % Tables 30, 31
     Plot_Structural_Vs_Surrogate_Fidelity(P, POpts);       % Tables 34, 35
     Plot_Dynamic_Surplus_Portfolio_GE(P, POpts);           % Table 36
+    Compute_Progressive_PAYE_Equivalence_Ledger(P);        % Table 37, 38
 
     if regen_all_figs && strcmpi(prof, 'NZ_Dunedin1972')
         fprintf('\n--- [Stage 2c] Regenerating All Tracked Monograph & Sankey ISO Figures (%s) ---\n', prof);
