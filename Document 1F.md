@@ -17,6 +17,11 @@
 
 > *"A political compromise is traditionally judged 'fair' when nobody leaves the room happy. A deliberative compact is successful when everyone sees how the whole system works—and unlocks enough new value that every community gets what it genuinely needs."*
 
+> **Before You Dive In (Premise & Goal — Durable Political Permission):**
+> * **What we presume you already accept:** You accept that the economic and operational blueprint works ([Documents 1A–1E](Document%201A.md))—now you need a democratic mechanism that earns durable multi-party permission and stops 3-year electoral whipsaws from dismantling 20-year investments.
+> * **What this document delivers:** A Five Contingent Citizens' Assemblies architecture paired with an open-source Economic Clearinghouse that replaces zero-sum party horse-trading with verifiable, contingent compacts.
+> * **Clear-water routing:** Need the underlying economic receipts? See [Document 1B](Document%201B.md). Need the formal mechanism-design and sortition equations? See [Document 2C §10](Document%202C.md) and [Document 2T §T6](Document%202T.md).
+
 Aotearoa New Zealand is caught in a democratic catch-22.
 
 Across [Documents 1A through 1E](./Document%201A.md) and [Document 3](./Document%203.md), our open-source intergenerational ledger proves that New Zealand does not suffer from a shortage of economic energy or fiscal capacity. If we implement Phase 1 (`SS1`) and Phase 2 (`SS2`) as a **connected whole**—investing early in children and teenagers, cooling housing speculation, rotating tax pressure off productive businesses and onto dormant land, revitalizing neighborhood clubs, and booking verified long-term savings—there is more than enough prosperity generated to give **every major political constituency** its core aspiration:
@@ -387,6 +392,11 @@ We do not need to wait for a unanimous Act of Parliament to begin proving this a
 4. **Step 4 — Scale to the Full Five-Assembly National Compact & Parliamentary Resolution:** Present the reconciled Five-Assembly Compact to all parliamentary parties ahead of the next Budget Policy Statement—backed by statutory **Paris-style resolution rights** and the **Wales-style Future Generations / Two-Key Audit Lock** ([Document 1D](./Document%201D.md))—turning an unsettled electoral landscape into Aotearoa's greatest democratic renewal.
 
 When we stop asking adversarial party politics to do a job it was never designed to do—and instead trust informed, representative everyday New Zealanders to steward the whole system together—we unlock both **credible political permission** and **credible economic execution**. We stop pulling down each other's work every three years, and we start building a country worthy of our *mokopuna*.
+
+---
+
+> **Closing the Loop — Doing Our Part (Locking In Permission Beyond One Election):**
+> Our outset goal was to solve the democratic catch-22 that has stalled multi-decade reform in Aotearoa. By pairing quota-stratified sortition with contingent endorsements on a transparent clearinghouse, facilitators, civic partners, and cross-party leaders do their part to replace zero-sum bargaining with a public mandate sturdy enough to outlast any single parliamentary term. For the broader coalition narrative showing how every political constituency wins inside this compact, continue to [Document 3](Document%203.md).
 
 ---
 

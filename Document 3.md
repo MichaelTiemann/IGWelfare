@@ -11,6 +11,11 @@
 
 ## Executive Overview: Why Single-Lane Advocacy Loses Against a Rising Fiscal Tide
 
+> **Before You Dive In (Premise & Goal — The Coalition Compact):**
+> * **What we presume you already accept:** You care deeply about one lane—children, housing, enterprise, infrastructure, or fiscal solvency—and have watched dedicated single-lane advocacy get overwhelmed by the wider fiscal tide.
+> * **What this document delivers:** A clear coalition map showing why isolated policies fail against the `LTFM` sinkhole, and how joining lanes unlocks a positive-sum compact where every constituency achieves more together than it could ever win alone.
+> * **Clear-water routing:** Need the 5-minute executive digest? See [Document 1C](Document%201C.md). Need line-item tables? See [Document 1B](Document%201B.md). Need the Citizens' Assembly mechanism? See [Document 1F](Document%201F.md).
+
 Across this monograph suite, we separate three questions that are too often tangled together: **how we calculate** lifecycle and fiscal impacts ([Document 1A](Document%201A.md), [Document 1B](Document%201B.md), and [Document 1C](Document%201C.md)), **the mathematical and computational tools we use** to verify those calculations across full probability distributions ([Document 2A](Document%202A.md), [Document 2B](Document%202B.md), and [Document 2T](Document%202T.md)), and **what our calculations mean** for New Zealand's policy coalitions, *whānau*, and long-term prosperity (this document).
 
 In Aotearoa New Zealand, our most dedicated child advocates, housing reformers, business leaders, community trusts, and fiscal stewards spend immense energy competing for space in the annual Budget. Each constituency stays largely in its own lane—defending early childhood education, or housing affordability, or business competitiveness, or public debt reduction—while treating adjacent portfolios as rival claimants on a fixed fiscal pie.
@@ -298,6 +303,11 @@ None of New Zealand's four policy constituencies needs to abandon its core missi
 * **Constructive 11-Layer Synergy & Mirror Investment Engine:** [`Plot_Counterfactuals_And_MirrorInvestments.m`](plots/Plot_Counterfactuals_And_MirrorInvestments.m) → `Table 19`, `Table 20`, [`Fig_Counterfactual_8Scenarios_SS1_SS2_Dunedin_22.png`](output/NZ_Dunedin1972/Fig_Counterfactual_8Scenarios_SS1_SS2_Dunedin_22.png), and [`Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png`](output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png).
 * **3D LTFM Sinkhole, 3%-GDP Defense Shock, Two-Term Pendulum, & $`4 \times 4`$ Coalition Matrix Engine:** [`Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m`](plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m) → `Table 21`, `Table 22`, [`Fig_Doc3_LTFM_Sinkhole_And_DefenseShock_Dunedin_22.png`](output/NZ_Dunedin1972/Fig_Doc3_LTFM_Sinkhole_And_DefenseShock_Dunedin_22.png), and [`Fig_Doc3_2D_Coalition_Migration_Matrix_Dunedin_22.png`](output/NZ_Dunedin1972/Fig_Doc3_2D_Coalition_Migration_Matrix_Dunedin_22.png).
 * **Parametric NZ Super Age U-Curve, Kuia/Whānau Solvency, & Interactive HTML5 Mirage / N-S Energy Explorer:** [`FertilityBargaining_Module.m`](pipelines/FertilityBargaining_Module.m), [`Run_Welfare_Decomposition.m`](pipelines/Run_Welfare_Decomposition.m), and [`docs/igwelfare_policy_mirage_explorer.html`](docs/igwelfare_policy_mirage_explorer.html) (with collapsible sidebars and dual `phi_DC_N` / `phi_DC_S` sliders) → `Table 7`, `Table 8`, `Table 8B`, and [`FigFert_4Region_Bargaining_Solvency.png`](output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png).
+
+---
+
+> **Closing the Loop — Doing Our Part (Leaving Our Silos, Lifting All Boats):**
+> We began with a simple observation: fighting over a shrinking pie inside separate advocacy lanes leaves every constituency worse off against a rising fiscal tide. By recognizing each neighbor's non-negotiables and locking in the coupled `SS1 -> SS2` compact, every coalition partner—fiscal stewards, child advocates, builders, communities, and retirees—does its part to turn those outset goals into lasting national prosperity. The leave-behind reference tables below provide the compact summary numbers to carry into every coalition table.
 
 ---
 

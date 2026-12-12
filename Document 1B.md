@@ -10,6 +10,11 @@
 
 ## 1. Purpose, Scope, & Suite Cross-Reference
 
+> **Before You Dive In (Premise & Goal — The Answer Key):**
+> * **What we presume you already accept:** You have seen the strategic case for solving New Zealand's fiscal and social trajectories as one coupled loop ([Document 1C](Document%201C.md) / [Document 1A](Document%201A.md))—now you want to inspect the receipts and verify what makes the numbers work.
+> * **What this document delivers:** Line-item traceability from every strategic claim to exact solver variables, `OIA 20250878`/`CBAx` reconciliations, 10-tier wealth incidence, progressive PAYE arms (`Tables 37–38`), and reproducible CSV/script outputs.
+> * **Clear-water routing:** Need the 5-minute executive brief first? Start with [Document 1C](Document%201C.md). Need the Year 1–20 rollout schedule? Go to [Document 1D](Document%201D.md). Need formal Bellman proofs? Go to [Documents 2A–2E](Document%202A.md).
+
 This document is the quantitative and methodological companion ("Answer Key") to **[Document 1A](Document%201A.md)** (*Intergenerational Welfare, Capital Allocation, and Human Potential in New Zealand — A Multi-Audience Strategic Monograph*), **[Document 1C](Document%201C.md)** (*Flying, Not Floundering — Broad-Circulation Executive Brief & Suite Guide*), and **[Document 3](Document%203.md)** (*Leaving Our Silos, Lifting All Boats — Dynamic Complementarity & Coalition Architecture*), sitting directly alongside **[Document 2B](Document%202B.md)** (*Technical Documentation & Model Specification Guide*) and the mini-tutorial **[Document 2T: "Thick" vs. "Thin" Numbers in Quantitative Public Policy](Document%202T.md)**.
 
 To make cross-referencing effortless for readers who want every technical, empirical, and parametric detail, the sections of this Answer Key follow the exact sequence of Document 1A:
@@ -1044,3 +1049,8 @@ h' = (1 - \delta_{hc}(\Delta t)) h + \left(\frac{\Delta t}{5}\right) I(\ell > 0)
 ```math
 \Omega_{\mathrm{surplus}} = 0.50 \, \Omega_{\mathrm{debt}} + 0.50 \, \Omega_{\mathrm{reinv}}
 ```
+
+---
+
+> **Closing the Loop — Doing Our Part (Auditable Numbers, Open Challenge):**
+> The goal of this Answer Key was to put every number, ledger, and parameter mapping on the table so fiscal analysts, economists, and advisors can verify the mechanics independently—or pinpoint the exact assumption they want to stress-test. By keeping every table tied to live open-source scripts and frozen cross-country profiles (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_Peruskoulu1967`, `FI_FBC1987`), we do our part to make evidence-governed fiscal equipoise a practical reality. With the receipts verified, move to [Document 1D](Document%201D.md) for the operational rollout schedule or [Documents 2A–2E](Document%202A.md) to fork and test alternative specifications.

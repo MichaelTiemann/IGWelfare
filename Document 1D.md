@@ -4,6 +4,11 @@
 
 ---
 
+> **Before You Dive In (Premise & Goal — Program & Cash-Flow Playbook):**
+> * **What we presume you already accept:** You agree that the coupled economic case works ([Document 1C](Document%201C.md), [Document 1A](Document%201A.md), [Document 1B](Document%201B.md))—now you need to know how to stage budgets, workforce capacities, and parliamentary milestones without triggering a Year 1–8 panic reversal.
+> * **What this document delivers:** An executable Year 1–20 delivery blueprint—13-wave *Te Kāhui Waka* regional phasing, cash-flow valley bounds, commissioning-friction controls, and state-contingent launch gates (`Plans A, B, C`).
+> * **Clear-water routing:** Need the line-item fiscal receipts? See [Document 1B](Document%201B.md). Need the political permission architecture that protects this schedule across elections? See [Document 1F](Document%201F.md).
+
 ## 1. An Idea Whose Time Has Come: Non-Violent Fiscal Resistance and *Kaupapa* for Our *Mokopuna*
 
 > *"An invasion of armies can be resisted, but not an idea whose time has come."*  
@@ -203,3 +208,8 @@ In *Te Ao Māori*, we walk *ka mua, ka muri*—into the future with our eyes fix
 | **8. Post-Learning Trajectory Merge & Lifetime Fiscal ROI** | Merges into unified trajectory at **Year 16** (`20.1x` Plan B Core ROI) | Merges into unified trajectory at **Year 16** (**`+20.19% CE` Core / `+22.06% CE` Arts**, **`~40x–47x` ROI**) | **Identical post-Yr-16 trajectory at dramatically higher fiscal ROI** |
 
 *Source Data & Scripts:* `Plot_Doc1D_LaunchPlans.m`, `Plot_Doc1D_TeKahuiWakaSequencing.m`, `Plot_Counterfactuals_And_MirrorInvestments.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`, `Plot_Dynamic_Surplus_Portfolio_GE.m`, `Table14_FiscalLedger_6Gate_Decomp_National.csv`, `Table15_ChildFates_5Stage_Decomp_National.csv`, `Table19_Constructive_Synergy_Wedges_Dunedin_22.csv`, `Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare_Dunedin_22.csv`, `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_Dunedin_22.csv`, `Table22_Doc1D_LaunchPlans_OrbitalComparison_Dunedin_22.csv`, `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_Dunedin_22.csv`, `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_Dunedin_22.csv`, `Table29_Referee_Macro_And_Efficacy_StressTests_Dunedin_22.csv`, and `Table36_Dynamic_Surplus_Portfolio_GE_Dunedin_22.csv`.
+
+---
+
+> **Closing the Loop — Doing Our Part (Disciplined Sequencing Over Wishful Thinking):**
+> Our outset goal was to turn a 20-year generational reform into a manageable program of schedules, cash-flow boundaries, and observable launch gates. By pacing delivery across 13 learning waves (*Te Kāhui Waka*) and gating Phase 2 tax relief (`SS2`) on verified debt and cohort milestones (*Te Kapehu Whetū*), program managers and fiscal stewards do their part to prevent both Day-1 capacity overload and Year-6 Stop–Go reversals—making durable solvency and prosperity an operational reality. Next, see [Document 1E](Document%201E.md) to ignite grassroots capacity ahead of legislation, and [Document 1F](Document%201F.md) to lock in cross-party public permission.

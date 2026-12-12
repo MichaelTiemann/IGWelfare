@@ -19,6 +19,11 @@
 > *"An orchestra is first and foremost a way to encourage better human development within children... not an artistic program, but a human development program through music."*  
 > — **Maestro José Antonio Abreu**, Economist & Founder, *El Sistema*
 
+> **Before You Dive In (Premise & Goal — Grassroots Civic Ignition):**
+> * **What we presume you already accept:** National fiscal reform clears the runway, but no central government can procure kinship belonging (*whanaungatanga*), community trust, or youth agency off a Wellington contract.
+> * **What this document delivers:** Micro-costed social-ROI evidence for six pro-social civic pillars (`25.5x` Joiner gearing) and a five-step pre-legislative ignition playbook that communities, clubs, creatives, and trusts can act on tomorrow.
+> * **Clear-water routing:** Need the national economic and fiscal overview? See [Document 1C](Document%201C.md) or [Document 1A](Document%201A.md). Need the deliberative democracy architecture? Go to [Document 1F](Document%201F.md).
+
 ### 1. The Missing Mycelium: Why Macro Fiscal Reform Requires a Living Civic Floor
 
 Across [Document 1A](./Document%201A.md), [Document 1C](./Document%201C.md), and [Document 3](./Document%203.md), our 5-Region (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`, rolling up cleanly to canonical 4-Region `Rural`) + Abroad Overlapping Generations (OLG) engine demonstrates that Aotearoa New Zealand can escape its projected **200% net Crown Debt-to-GDP trap** (`SS0`) through a sequenced Two-Phase Generational Reform (`SS0 -> SS1 -> SS2`). Under our rationalized 50/50 5D Bellman Default Fiscal-Structural Model (`T1`), sequencing early childhood wraparound, adolescent mentoring, housing/enterprise tax rebalancing, and universal youth capital grants to capture dynamic complementarities ($`\phi_1 = +0.35`$) lifts national certainty-equivalent welfare by **+20.19% CE** (`+11.25% CE` in `SS1`; `+20.34% CE` in our calibrated Finland twin `FI_FBC1987`), creates **+319.7 kFTE net domestic jobs**, cuts working-age PAYE labor taxes to **18.25%**, keeps universal New Zealand Superannuation solvent at **Age 64–65**, sinks sovereign debt toward **22% of GDP**, and lifts our national **Social Cohesion Index from 81.0/100 to 126.0**.
@@ -271,6 +276,11 @@ In [Document 1D](./Document%201D.md) (*Te Kāhui Waka Sequencing*), we show why 
 5. **Publish the Open-Source *Civic Mycelium Atlas* in `IGWelfare`:** Extend our open repository (`github.com/MichaelTiemann/IGWelfare`) with a spatial club-density layer mapping active clubs per 1,000 residents across Aotearoa's 4 model regions—allowing mayors, iwi, and philanthropists to see civic deserts in real time and direct seed capital where social ROI is highest.
 
 When macro fiscal architecture frees working families from survival panic and creative community leaders throw open the doors of every hall, gym, *marae*, and stage, Aotearoa solves its fiscal deficit and its relational deficit in the exact same stroke. We build a startup nation where every child is needed, every elder is valued, and nobody has to bowl—or grow up—alone.
+
+---
+
+> **Closing the Loop — Doing Our Part (Building the Living Floor Tomorrow):**
+> We opened with a practical recognition: macro balance sheets cannot build community belonging on their own. By measuring grassroots arts, sport, mentoring, and civic clubs as high-yield capability infrastructure—and executing the five-step pre-legislative ignition playbook—community leaders, creatives, iwi, and philanthropic trusts do their part to make early belonging and adolescent agency a reality before a single statute changes. To connect this civic floor to durable multi-party governance, continue to [Document 1F](Document%201F.md).
 
 ---
 
