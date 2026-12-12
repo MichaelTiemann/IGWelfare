@@ -139,6 +139,131 @@ DEFAULT_LOCAL_RATES: Dict[str, Dict[str, Any]] = {
     }
 }
 
+DEFAULT_PAYE_EQUIV: Dict[str, Dict[str, Any]] = {
+    "NZ_Dunedin1972": {
+        "schedule_label": "NZ IRD 5-Bracket PAYE (Post-July 2024 Thresholds)",
+        "tau_l_ss0_pct": 22.00,
+        "tau_l_ss2_pct": 18.25,
+        "delta_tau_l_pp": 3.75,
+        "c78_base_pp": 3.11,
+        "tax_base_ss2_bcurr": 281.603,
+        "dividend_ss2_bcurr": 10.5601,
+        "thresholds_curr": [0, 15600, 53500, 78100, 180000],
+        "slab_shares_pct": [13.582, 31.697, 16.812, 30.901, 7.008],
+        "rates_ss0_pct": [10.50, 17.50, 30.00, 33.00, 39.00],
+        "rates_arm1_pct": [6.75, 13.75, 26.25, 29.25, 35.25],
+        "rates_arm2_pct": [4.461, 11.461, 23.961, 33.00, 39.00],
+        "rates_arm3_pct": [0.00, 12.709, 25.209, 33.00, 39.00],
+        "mid_cap_curr": 78100,
+        "first_thr_curr": 15600,
+        "arm1_cut_pp": 3.75,
+        "arm2_mid_cut_pp": 6.039,
+        "arm3_mid_cut_pp": 4.791,
+        "bench_y_curr": [25000, 65000, 95000],
+        "bench_cut_arm1": [937.5, 2437.5, 3562.5],
+        "bench_cut_arm2": [1509.9, 3925.7, 4716.8],
+        "bench_cut_arm3": [2088.3, 4004.5, 4632.1],
+        "bench_lift_arm1_pct": [4.27, 4.52, 4.77],
+        "bench_lift_arm2_pct": [6.88, 7.28, 6.31],
+        "bench_lift_arm3_pct": [9.51, 7.42, 6.20],
+    },
+    "NZ_GUiNZ2009": {
+        "schedule_label": "NZ IRD 5-Bracket PAYE (Post-July 2024 Thresholds)",
+        "tau_l_ss0_pct": 22.00,
+        "tau_l_ss2_pct": 18.25,
+        "delta_tau_l_pp": 3.75,
+        "c78_base_pp": 3.11,
+        "tax_base_ss2_bcurr": 281.603,
+        "dividend_ss2_bcurr": 10.5601,
+        "thresholds_curr": [0, 15600, 53500, 78100, 180000],
+        "slab_shares_pct": [13.582, 31.697, 16.812, 30.901, 7.008],
+        "rates_ss0_pct": [10.50, 17.50, 30.00, 33.00, 39.00],
+        "rates_arm1_pct": [6.75, 13.75, 26.25, 29.25, 35.25],
+        "rates_arm2_pct": [4.461, 11.461, 23.961, 33.00, 39.00],
+        "rates_arm3_pct": [0.00, 12.709, 25.209, 33.00, 39.00],
+        "mid_cap_curr": 78100,
+        "first_thr_curr": 15600,
+        "arm1_cut_pp": 3.75,
+        "arm2_mid_cut_pp": 6.039,
+        "arm3_mid_cut_pp": 4.791,
+        "bench_y_curr": [25000, 65000, 95000],
+        "bench_cut_arm1": [937.5, 2437.5, 3562.5],
+        "bench_cut_arm2": [1509.9, 3925.7, 4716.8],
+        "bench_cut_arm3": [2088.3, 4004.5, 4632.1],
+        "bench_lift_arm1_pct": [4.27, 4.52, 4.77],
+        "bench_lift_arm2_pct": [6.88, 7.28, 6.31],
+        "bench_lift_arm3_pct": [9.51, 7.42, 6.20],
+    },
+    "FI_FBC1987": {
+        "schedule_label": "Finland Verohallinto Post-SOTE Earned-Income Schedule (2025 EUR)",
+        "tau_l_ss0_pct": 32.50,
+        "tau_l_ss2_pct": 28.75,
+        "delta_tau_l_pp": 3.75,
+        "c78_base_pp": 3.11,
+        "tax_base_ss2_bcurr": 176.05,
+        "dividend_ss2_bcurr": 6.602,
+        "thresholds_curr": [0, 20500, 30500, 50400, 88200, 150000],
+        "slab_shares_pct": [26.85, 12.10, 23.43, 25.12, 9.80, 2.70],
+        "rates_ss0_pct": [12.60, 19.00, 30.20, 34.00, 41.80, 44.20],
+        "rates_arm1_pct": [8.85, 15.25, 26.45, 30.25, 38.05, 40.45],
+        "rates_arm2_pct": [6.59, 12.99, 24.19, 34.00, 41.80, 44.20],
+        "rates_arm3_pct": [0.00, 17.98, 29.18, 34.00, 41.80, 44.20],
+        "mid_cap_curr": 50400,
+        "first_thr_curr": 20500,
+        "arm1_cut_pp": 3.75,
+        "arm2_mid_cut_pp": 6.01,
+        "arm3_mid_cut_pp": 1.02,
+        "bench_y_curr": [20000, 45000, 62000],
+        "bench_cut_arm1": [750.0, 1687.5, 2325.0],
+        "bench_cut_arm2": [1202.0, 2704.5, 3029.0],
+        "bench_cut_arm3": [2520.0, 2831.0, 2893.0],
+        "bench_lift_arm1_pct": [4.35, 5.10, 5.45],
+        "bench_lift_arm2_pct": [6.97, 8.17, 7.10],
+        "bench_lift_arm3_pct": [14.62, 8.55, 6.78],
+    },
+}
+
+
+def load_paye_equiv_from_disk_or_default(prof_id: str, prof_out: Path) -> Dict[str, Any]:
+    pe = json.loads(json.dumps(DEFAULT_PAYE_EQUIV[prof_id]))
+    t37 = find_csv(prof_out, "Table37_Progressive_PAYE_Bracket_Equivalence")
+    t38 = find_csv(prof_out, "Table38_Progressive_PAYE_Earner_Incidence")
+    if t37:
+        r37 = read_csv_rows(t37)
+        brk_rows = [r for r in r37 if r["Bracket_ID"].startswith("Bracket_")]
+        agg_rows = [r for r in r37 if r["Bracket_ID"] == "AGGREGATE_TOTAL_OR_EFF_AVG"]
+        if brk_rows and agg_rows:
+            pe["thresholds_curr"] = [round(float(r["Threshold_Low_Curr"])) for r in brk_rows]
+            pe["slab_shares_pct"] = [round(float(r["SS2_Slab_Share_Pct"]), 3) for r in brk_rows]
+            pe["rates_ss0_pct"] = [round(float(r["SS0_Statutory_Rate_Pct"]), 3) for r in brk_rows]
+            pe["rates_arm1_pct"] = [round(float(r["Arm1_Uniform_Rate_Pct"]), 3) for r in brk_rows]
+            pe["rates_arm2_pct"] = [round(float(r["Arm2_Middle_Rate_Pct"]), 3) for r in brk_rows]
+            pe["rates_arm3_pct"] = [round(float(r["Arm3_ZeroFirst_Rate_Pct"]), 3) for r in brk_rows]
+            pe["tax_base_ss2_bcurr"] = round(float(agg_rows[0]["SS2_Slab_TaxBase_BCurr"]), 3)
+            pe["dividend_ss2_bcurr"] = round(float(agg_rows[0]["Arm1_Fiscal_Relief_BCurr"]), 4)
+            pe["delta_tau_l_pp"] = round(abs(float(agg_rows[0]["Arm1_Rate_Change_pp"])), 3)
+            pe["arm1_cut_pp"] = round(abs(float(brk_rows[0]["Arm1_Rate_Change_pp"])), 3)
+            pe["arm2_mid_cut_pp"] = round(abs(float(brk_rows[0]["Arm2_Rate_Change_pp"])), 3)
+            if len(brk_rows) >= 2:
+                pe["arm3_mid_cut_pp"] = round(abs(float(brk_rows[1]["Arm3_Rate_Change_pp"])), 3)
+                pe["first_thr_curr"] = round(float(brk_rows[1]["Threshold_Low_Curr"]))
+            mid_cuts = [i for i, r in enumerate(brk_rows) if abs(float(r["Arm2_Rate_Change_pp"])) > 1e-4]
+            if mid_cuts and mid_cuts[-1] + 1 < len(brk_rows):
+                pe["mid_cap_curr"] = round(float(brk_rows[mid_cuts[-1] + 1]["Threshold_Low_Curr"]))
+    if t38:
+        r38 = [r for r in read_csv_rows(t38) if r["Earner_Or_Region_ID"].startswith("Earner_")]
+        if len(r38) >= 4:
+            picks = [r38[0], r38[2], r38[3]]
+            pe["bench_y_curr"] = [round(float(r["Gross_Annual_Income_Curr"])) for r in picks]
+            pe["bench_cut_arm1"] = [round(float(r["Arm1_Uniform_Cut_Curr"]), 1) for r in picks]
+            pe["bench_cut_arm2"] = [round(float(r["Arm2_Middle_Cut_Curr"]), 1) for r in picks]
+            pe["bench_cut_arm3"] = [round(float(r["Arm3_ZeroFirst_Cut_Curr"]), 1) for r in picks]
+            pe["bench_lift_arm1_pct"] = [round(float(r["Arm1_TakeHome_Lift_Pct"]), 2) for r in picks]
+            pe["bench_lift_arm2_pct"] = [round(float(r["Arm2_TakeHome_Lift_Pct"]), 2) for r in picks]
+            pe["bench_lift_arm3_pct"] = [round(float(r["Arm3_TakeHome_Lift_Pct"]), 2) for r in picks]
+    return pe
+
+
 PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
     "NZ_Dunedin1972": {
         "anchor": "Dunedin_22",
@@ -509,6 +634,7 @@ def load_observable_profiles(output_dir: Path, existing_sankey_db: Dict[str, Any
         if "local_rates" in p_pay and isinstance(p_pay["local_rates"], dict):
             lr_entry.update(p_pay["local_rates"])
         meta["local_rates"] = lr_entry
+        meta["paye_equiv"] = load_paye_equiv_from_disk_or_default(prof_id, prof_out)
         out_profiles[prof_id] = meta
     return out_profiles
 
@@ -938,10 +1064,14 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
                 f"property/LVT rates and fixed UAGCs (retired 85% under LVT transition, cutting Q1 UAGC burden from "
                 f"{nz_lr['uagc_q1_2026_pct_ahc']:.2f}% to {nz_lr['uagc_q1_2056_ref_pct_ahc']:.2f}% AHC income)."
             )
+            nz_pe = profs["NZ_Dunedin1972"]["paye_equiv"]
             nmap["NODE_28"] = (
-                "Node 28 — Working-Age PAYE & Municipal Earned-Income Tax (GOOD Revenue 2): "
-                "Annualized working-age labor income tax receipts (including municipal earned-income tax where local governments "
-                "co-fund Gates 1-3 human capital), funding the 50% Sovereign Debt-Sinking Fund (Omega_debt) and SS2 PAYE cut."
+                f"Node 28 — Working-Age PAYE & Municipal Earned-Income Tax (GOOD Revenue 2): "
+                f"Annualized working-age labor income tax receipts funding the 50% Sovereign Debt-Sinking Fund (Omega_debt) "
+                f"and the SS2 -{nz_pe['delta_tau_l_pp']:.2f} pp labor-tax harvest ({nz_pe['dividend_ss2_bcurr']:.2f} BNZD/yr, Tables 37–38) — "
+                f"apples-to-apples equivalent to -{nz_pe['arm1_cut_pp']:.2f} pp off all 5 IRD PAYE brackets (Arm 1), "
+                f"-{nz_pe['arm2_mid_cut_pp']:.2f} pp off all working/middle brackets <= ${nz_pe['mid_cap_curr']:,} (Arm 2), "
+                f"or a 0.00% tax-free threshold up to ${nz_pe['first_thr_curr']:,} + -{nz_pe['arm3_mid_cut_pp']:.2f} pp middle cut (Arm 3)."
             )
 
     db["profiles"] = {}
@@ -972,6 +1102,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
             "table14_raw": pm["table14_raw"],
             "table15_raw": pm["table15_raw"],
             "localRates": pm["local_rates"],
+            "payeEquiv": pm["paye_equiv"],
         }
         db["profiles_sdg"][pid] = build_sdg_sankey_profile(db["profiles"][pid], pm, pid, output_dir)
 
@@ -1766,13 +1897,13 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             "id": "NZ_Dunedin1972", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.0, "sdgScale": profs["NZ_Dunedin1972"]["sdg_scale"],
             "regions": profs["NZ_Dunedin1972"]["regions"], "popW": profs["NZ_Dunedin1972"]["pop_w"],
             "wInv": profs["NZ_Dunedin1972"]["act_w_inv"], "wSav": profs["NZ_Dunedin1972"]["act_w_sav"],
-            "wGdp": profs["NZ_Dunedin1972"]["act_w_gdp"], "savMult": 1.00, "gdpMult": 1.00, "localRates": profs["NZ_Dunedin1972"]["local_rates"]
+            "wGdp": profs["NZ_Dunedin1972"]["act_w_gdp"], "savMult": 1.00, "gdpMult": 1.00, "localRates": profs["NZ_Dunedin1972"]["local_rates"], "payeEquiv": profs["NZ_Dunedin1972"]["paye_equiv"]
         },
         "MetroSqueeze_GUiNZ": {
             "id": "NZ_GUiNZ2009", "jur": "NZ", "currSym": "NZ$", "currIso": "NZD", "gdpScale": 1.0, "ceScale": 1.08, "sdgScale": profs["NZ_GUiNZ2009"]["sdg_scale"],
             "regions": profs["NZ_GUiNZ2009"]["regions"], "popW": profs["NZ_GUiNZ2009"]["pop_w"],
             "wInv": profs["NZ_GUiNZ2009"]["act_w_inv"], "wSav": profs["NZ_GUiNZ2009"]["act_w_sav"],
-            "wGdp": profs["NZ_GUiNZ2009"]["act_w_gdp"], "savMult": 1.18, "gdpMult": 1.10, "localRates": profs["NZ_GUiNZ2009"]["local_rates"]
+            "wGdp": profs["NZ_GUiNZ2009"]["act_w_gdp"], "savMult": 1.18, "gdpMult": 1.10, "localRates": profs["NZ_GUiNZ2009"]["local_rates"], "payeEquiv": profs["NZ_GUiNZ2009"]["paye_equiv"]
         },
         "Finland_2025": {
             "id": "FI_FBC1987", "jur": "FI", "currSym": "€", "currIso": "EUR",
@@ -1782,7 +1913,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             "regions": profs["FI_FBC1987"]["regions"], "popW": profs["FI_FBC1987"]["pop_w"],
             "wInv": profs["FI_FBC1987"]["act_w_inv"], "wSav": profs["FI_FBC1987"]["act_w_sav"],
             "wGdp": profs["FI_FBC1987"]["act_w_gdp"], "savMult": 0.82, "gdpMult": 0.72,
-            "localRates": profs["FI_FBC1987"]["local_rates"]
+            "localRates": profs["FI_FBC1987"]["local_rates"], "payeEquiv": profs["FI_FBC1987"]["paye_equiv"]
         }
     })
 
@@ -2225,6 +2356,101 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         anch_pm_dc = '    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");'
         assert anch_pm_dc in html, "Missing pmDcTelemetryBadge UI anchor in Policy Mirage HTML"
         html = html.replace(anch_pm_dc, lr_pm_ui_js + "\n    " + anch_pm_dc.lstrip(), 1)
+
+    # Wave PAYE-2A: Inject Iso-Bellman 3-Arm Statutory Progressive PAYE Equivalence Strip (Tables 37-38)
+    paye_pm_strip_html = """    <!-- WAVE PAYE-2A: ISO-BELLMAN STATUTORY PROGRESSIVE PAYE EQUIVALENCE STRIP (TABLES 37 & 38) -->
+    <div id="payeEquivMirageStrip" style="display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #7c3aed; border-radius:9px; padding:7px 13px; margin:-6px 0 14px 0; font-size:11.35px; font-variant-numeric:tabular-nums;">
+      <div style="display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center;">
+        <span class="badge badge-plum" style="font-size:10.4px;">SS2 Statutory PAYE Equivalence (Tables 37–38)</span>
+        <button type="button" class="paye-arm-btn" data-arm="1" style="padding:2px 7px; font-size:10.7px;" title="Arm 1: Uniform statutory percentage-point reduction across all PAYE brackets">Arm 1: Uniform Cut</button>
+        <button type="button" class="paye-arm-btn active" data-arm="2" style="padding:2px 7px; font-size:10.7px;" title="Arm 2: Concentrate 100% of labor-tax dividend on working &amp; middle brackets (top brackets held fixed)">Arm 2: Working/Middle Shield</button>
+        <button type="button" class="paye-arm-btn" data-arm="3" style="padding:2px 7px; font-size:10.7px;" title="Arm 3: Eliminate bottom-bracket tax (0% tax-free threshold) and apply residual dividend to middle brackets">Arm 3: 0% First Bracket</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#1e293b;" id="payeMirageDetailTxt"></div>
+    </div>"""
+    if 'id="payeEquivMirageStrip"' not in html:
+        anch_lr_strip_end = '<div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="lrMirageRightTxt"></div>\n    </div>'
+        assert anch_lr_strip_end in html, "Missing localRatesMirageStrip end anchor in Policy Mirage HTML"
+        html = html.replace(anch_lr_strip_end, anch_lr_strip_end + "\n\n" + paye_pm_strip_html, 1)
+
+    if "let activePayeArm =" not in html:
+        anch_st_pm = '  let activeView     = "multipliers";'
+        assert anch_st_pm in html, "Missing activeView anchor for activePayeArm in Policy Mirage HTML"
+        html = html.replace(anch_st_pm, anch_st_pm + "\n  let activePayeArm  = 2;", 1)
+
+    paye_pm_ui_js = """    const payeDetEl = document.getElementById("payeMirageDetailTxt");
+    if (payeDetEl && IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) {
+      const pSp = IGW_ENGINE.PROFILE_SPECS[activeProfile];
+      const pe  = pSp.payeEquiv || null;
+      const sym = pSp.currSym || "NZ$";
+      if (pe) {
+        const u78Act = (IGW_ENGINE.CODE_TO_POS[78] !== undefined && itemState[IGW_ENGINE.CODE_TO_POS[78]] === 1) ? 1 : 0;
+        const u06Act = (IGW_ENGINE.CODE_TO_POS[6]  !== undefined) ? (itemState[IGW_ENGINE.CODE_TO_POS[6]] || 0) : 0;
+        const u75Act = (IGW_ENGINE.CODE_TO_POS[75] !== undefined && itemState[IGW_ENGINE.CODE_TO_POS[75]] === 1) ? 1 : 0;
+        const u76Act = (IGW_ENGINE.CODE_TO_POS[76] !== undefined && itemState[IGW_ENGINE.CODE_TO_POS[76]] === 1) ? 1 : 0;
+        const backed = (LgeMig && LgeMig.hasSS2Pos) ? LgeMig.ss2FundedShare : 1.0;
+        const ss2CutPp = u78Act ? ((u75Act && u76Act) ? pe.delta_tau_l_pp : pe.c78_base_pp) * (0.22 + 0.78 * backed) : 0.0;
+        const c06CutPp = (u06Act === -1) ? 0.71 : ((u06Act === 1) ? -0.71 : 0.0);
+        const refCutPp = (ss2CutPp > 0.01) ? ss2CutPp : pe.delta_tau_l_pp;
+        const sc = refCutPp / Math.max(0.01, pe.delta_tau_l_pp);
+        const modePrefix = (ss2CutPp > 0.01)
+          ? `<strong>Active Bundle (&Delta;&tau;<sub>l</sub> = &minus;${refCutPp.toFixed(2)} pp, ${sym}${(pe.dividend_ss2_bcurr * sc).toFixed(2)}B/yr):</strong> `
+          : (Math.abs(c06CutPp) > 0.01
+              ? `<strong>SS2 Benchmark Ref</strong> (C06 Shock = ${c06CutPp > 0 ? "&minus;" : "+"}${Math.abs(c06CutPp).toFixed(2)} pp unbacked; Full SS2 = &minus;${pe.delta_tau_l_pp.toFixed(2)} pp / ${sym}${pe.dividend_ss2_bcurr.toFixed(2)}B/yr): `
+              : `<strong>SS2 Harvest Ceiling (&Delta;&tau;<sub>l</sub> = &minus;${pe.delta_tau_l_pp.toFixed(2)} pp, ${sym}${pe.dividend_ss2_bcurr.toFixed(2)}B/yr):</strong> `);
+        let rateSummary = "", takeHomeSummary = "";
+        const yB = pe.bench_y_curr || [25000, 65000, 95000];
+        if (activePayeArm === 1) {
+          const cut1 = pe.arm1_cut_pp * sc;
+          const rNew = pe.rates_ss0_pct.map(r => Math.max(0.0, r - cut1).toFixed(2) + "%").join(" / ");
+          const cArr = pe.bench_cut_arm1.map(v => Math.round(v * sc));
+          rateSummary = `<span style="color:var(--pos);font-weight:800;">&minus;${cut1.toFixed(2)} pp</span> all brackets &rarr; <code>[${rNew}]</code>`;
+          takeHomeSummary = `${sym}${Math.round(yB[0]/1000)}k: <strong>+${sym}${cArr[0]}/yr</strong> (+${(pe.bench_lift_arm1_pct[0]*sc).toFixed(1)}%) | ${sym}${Math.round(yB[1]/1000)}k: <strong>+${sym}${cArr[1]}/yr</strong> (+${(pe.bench_lift_arm1_pct[1]*sc).toFixed(1)}%)`;
+        } else if (activePayeArm === 2) {
+          const cut2 = pe.arm2_mid_cut_pp * sc;
+          const rNew = pe.rates_ss0_pct.map((r, idx) => (pe.thresholds_curr[idx] < pe.mid_cap_curr ? Math.max(0.0, r - cut2) : r).toFixed(2) + "%").join(" / ");
+          const cArr = pe.bench_cut_arm2.map(v => Math.round(v * sc));
+          rateSummary = `<span style="color:var(--pos);font-weight:800;">&minus;${cut2.toFixed(2)} pp</span> &le; ${sym}${Math.round(pe.mid_cap_curr/1000)}k &rarr; <code>[${rNew}]</code>`;
+          takeHomeSummary = `${sym}${Math.round(yB[0]/1000)}k: <strong>+${sym}${cArr[0]}/yr</strong> (+${(pe.bench_lift_arm2_pct[0]*sc).toFixed(1)}%) | ${sym}${Math.round(yB[1]/1000)}k: <strong>+${sym}${cArr[1]}/yr</strong> (+${(pe.bench_lift_arm2_pct[1]*sc).toFixed(1)}%)`;
+        } else {
+          const r1New = Math.max(0.0, pe.rates_ss0_pct[0] - (pe.rates_ss0_pct[0] - pe.rates_arm3_pct[0]) * sc);
+          const midCut3 = pe.arm3_mid_cut_pp * sc;
+          const rNew = pe.rates_ss0_pct.map((r, idx) => (idx === 0 ? r1New : (pe.thresholds_curr[idx] < pe.mid_cap_curr ? Math.max(0.0, r - midCut3) : r)).toFixed(2) + "%").join(" / ");
+          const cArr = pe.bench_cut_arm3.map(v => Math.round(v * sc));
+          rateSummary = `0–${sym}${(pe.first_thr_curr/1000).toFixed(1)}k &rarr; <span style="color:var(--pos);font-weight:800;">${r1New.toFixed(2)}%</span> (&minus;${midCut3.toFixed(2)} pp mid) <code>[${rNew}]</code>`;
+          takeHomeSummary = `${sym}${Math.round(yB[0]/1000)}k: <strong>+${sym}${cArr[0]}/yr</strong> (+${(pe.bench_lift_arm3_pct[0]*sc).toFixed(1)}% take-home) | ${sym}${Math.round(yB[1]/1000)}k: <strong>+${sym}${cArr[1]}/yr</strong>`;
+        }
+        payeDetEl.innerHTML = `<span>${modePrefix}${rateSummary}</span><span>${takeHomeSummary}</span>`;
+      }
+    }"""
+    if 'document.getElementById("payeMirageDetailTxt")' not in html:
+        anch_pm_dc2 = '    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");'
+        assert anch_pm_dc2 in html, "Missing pmDcTelemetryBadge anchor for payeMirageDetailTxt"
+        html = html.replace(anch_pm_dc2, paye_pm_ui_js + "\n    " + anch_pm_dc2.lstrip(), 1)
+
+    paye_arm_listeners = """  document.querySelectorAll(".paye-arm-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activePayeArm = parseInt(btn.dataset.arm, 10) || 2;
+      document.querySelectorAll(".paye-arm-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.arm, 10) === activePayeArm));
+      syncUIAndRender();
+    });
+  });"""
+    if 'document.querySelectorAll(".paye-arm-btn")' not in html:
+        anch_pm_build = "  buildSidebar();\n  syncUIAndRender();"
+        assert anch_pm_build in html, "Missing buildSidebar() anchor for paye-arm-btn listeners"
+        html = html.replace(anch_pm_build, paye_arm_listeners + "\n\n  " + anch_pm_build.lstrip(), 1)
+
+    sec7_paye_note = """      <p style="background:#faf5ff; border-left:4px solid #7c3aed; padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.3px;">
+        <strong>Iso-Bellman Progressive PAYE Statutory Translation (<code>Compute_Progressive_PAYE_Equivalence_Ledger.m</code>, Tables 37–38):</strong>
+        Holding the solved <code>SS2</code> micro-earnings distribution fixed (zero behavioral distortion / 0-ULP Bellman invariance), <code>+C78</code>'s <code>&minus;3.75 pp</code> labor-tax harvest (<code>10.56 BNZD/yr</code> on the <code>281.60 BNZD</code> <code>SS2</code> wage base; <code>&minus;3.11 pp</code> / <code>8.76 BNZD/yr</code> standalone) translates apples-to-apples into three exact revenue-neutral IRD statutory reforms:
+        <strong>(Arm 1)</strong> <code>&minus;3.75 pp</code> off all 5 statutory brackets (<code>[6.75%, 13.75%, 26.25%, 29.25%, 35.25%]</code>);
+        <strong>(Arm 2)</strong> <code>&minus;6.04 pp</code> off all working/middle brackets <code>&le; NZ$78,100</code> (<code>[4.46%, 11.46%, 23.96%, 33.0%, 39.0%]</code>, lifting take-home pay by <code>+6.88%</code> to <code>+7.28%</code> or <code>+NZ$3,926/yr</code> at <code>NZ$65k</code>); or
+        <strong>(Arm 3)</strong> a full <strong><code>0.00%</code> tax-free threshold up to <code>NZ$15,600</code></strong> plus a <code>&minus;4.79 pp</code> middle-bracket cut (<code>[0.00%, 12.71%, 25.21%, 33.0%, 39.0%]</code>, lifting a <code>NZ$25k</code> worker's take-home pay by <code>+9.51%</code> / <code>+NZ$2,088/yr</code>).
+      </p>"""
+    if "Compute_Progressive_PAYE_Equivalence_Ledger.m" not in html:
+        anch_s7 = "<h2>8. Flow-Matched Sustaining Appropriations"
+        assert anch_s7 in html, "Missing Section 8 heading in Policy Mirage README"
+        html = html.replace(anch_s7, sec7_paye_note + "\n\n      " + anch_s7, 1)
 
     path.write_text(html, encoding="utf-8")
 
@@ -3320,6 +3546,8 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
             "bode3AnnSolvB": bode3_ann,
             "bode3dLE20": round(float(pm["bode3_dle20_yr"]), 2),
             "bode3CeLiftPp": round(float(pm["bode3_ce_lift_pp"]), 3),
+            "localRates": pm["local_rates"],
+            "payeEquiv": pm["paye_equiv"],
         }
 
     if 'id="chProfileBtns"' not in html:
@@ -3573,6 +3801,36 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
         anch_ch_dc = '    const dcStripEl = document.getElementById("dcS3DiagStrip");'
         assert anch_ch_dc in html, "Missing dcS3DiagStrip JS anchor in Clearinghouse HTML"
         html = html.replace(anch_ch_dc, ch_lr_js + "\n    " + anch_ch_dc.lstrip(), 1)
+
+    # Wave PAYE-2A: Add K15 Two-Key Statutory Progressive PAYE Equivalence Strip to Clearinghouse Card 3
+    ch_paye_strip = """      <div id="chPayeEquivStrip" style="font-size:10.85px; color:#2e1065; background:#faf5ff; border:1px solid #e9d5ff; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>K15 Two-Key PAYE Harvest (Tables 37–38):</strong> —
+      </div>"""
+    if 'id="chPayeEquivStrip"' not in html:
+        anch_ch_lr_s = '        <strong>Crown–Local Compact (A2&times;A5):</strong> Sector 4B Rates Dividend: —\n      </div>'
+        assert anch_ch_lr_s in html, "Missing chLocalRatesStrip HTML anchor in Clearinghouse HTML"
+        html = html.replace(anch_ch_lr_s, anch_ch_lr_s + "\n" + ch_paye_strip, 1)
+
+    ch_paye_js = """    const chPayeEl = document.getElementById("chPayeEquivStrip");
+    if (chPayeEl && CH_PROFILES[activeChProfile] && CH_PROFILES[activeChProfile].payeEquiv) {
+      const pe = CH_PROFILES[activeChProfile].payeEquiv;
+      const cIso = CH_PROFILES[activeChProfile].currIso || "NZD";
+      const sym = (cIso === "EUR") ? "€" : "$";
+      const u5 = Math.max(0.0, Math.min(1.0, rThick.U[4]));
+      const sc = rThick.viableClosed ? (0.35 + 0.65 * u5) : (0.25 * u5);
+      const effPp = pe.delta_tau_l_pp * sc;
+      const midPp = pe.arm2_mid_cut_pp * sc;
+      const r1Arm3 = Math.max(0.0, pe.rates_ss0_pct[0] - (pe.rates_ss0_pct[0] - pe.rates_arm3_pct[0]) * sc);
+      chPayeEl.innerHTML =
+        `<strong>K15 Two-Key PAYE (Tables 37–38):</strong> &minus;${effPp.toFixed(2)} pp &tau;<sub>l</sub> = ` +
+        `<strong>&minus;${effPp.toFixed(2)} pp</strong> all brackets | ` +
+        `<strong style="color:#6d28d9;">&minus;${midPp.toFixed(2)} pp</strong> &le; ${sym}${Math.round(pe.mid_cap_curr/1000)}k | ` +
+        `<strong>${r1Arm3.toFixed(1)}%</strong> on first ${sym}${(pe.first_thr_curr/1000).toFixed(1)}k`;
+    }"""
+    if 'document.getElementById("chPayeEquivStrip")' not in html:
+        anch_ch_lr_j = '    const chLrEl = document.getElementById("chLocalRatesStrip");'
+        assert anch_ch_lr_j in html, "Missing chLocalRatesStrip JS anchor in Clearinghouse HTML"
+        html = html.replace(anch_ch_lr_j, ch_paye_js + "\n    " + anch_ch_lr_j.lstrip(), 1)
 
     path.write_text(html, encoding="utf-8")
 
@@ -4149,7 +4407,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
 
     ch_txt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "repeat(2, minmax(0, 1fr))" in ch_txt, "Clearinghouse 2x2 slider grid overflow guard missing"
-    for ch_req in ("phiDcNSlider", "phiDcSSlider", "asm-collapse-btn", "btnFocusGridAsm", "effShockMult", "Y_ExDC", "canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "chLocalRatesStrip", "getMcCohortPool", "getMcHomotopySeries"):
+    for ch_req in ("phiDcNSlider", "phiDcSSlider", "asm-collapse-btn", "btnFocusGridAsm", "effShockMult", "Y_ExDC", "canvasShock", "canvasOutturn", "eraDescStack", "computeOutturnSeries(", "synergyHaircut", "assemblyReadmeCard", "bode3Cum60B", "UN SDG &amp; BODE³ Dual Ledger", "chkSdgFeedback", "syncChProfileAndSdgWeights", "Simultaneous A1–A5", "docModalBackdrop", "clearinghouse-doc-excerpts", "openDocReaderModal", "chLocalRatesStrip", "chPayeEquivStrip", "payeEquiv", "getMcCohortPool", "getMcHomotopySeries"):
         assert ch_req in ch_txt, f"Clearinghouse 2x2 / Wave H7 hook '{ch_req}' missing"
 
     pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
@@ -4186,6 +4444,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "Rural_South",
         "Y_ExDC",
         "localRatesMirageStrip",
+        "payeEquivMirageStrip",
+        "paye-arm-btn",
         "badge-mirage",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"

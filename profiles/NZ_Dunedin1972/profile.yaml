@@ -200,3 +200,15 @@ Local_Government_Overlay:
   Backlog_SteadyState_Target_Pct: 15.0
   Crown_Local_RevShare_Sched: [0.000, 0.350, 0.500]
   Regional_Rates_Intensity_5x1: [1.220, 1.180, 1.120, 0.980, 0.843]
+PAYE_Schedule_Overlay:
+  # Statutory IRD Post-July-2024 Progressive PAYE Schedule & ACC Earners' Levy (Real 2025 NZD)
+  Schedule_Label: "NZ IRD 5-Bracket PAYE (Post-July 2024 Thresholds)"
+  Authority_Label: "Inland Revenue (IRD) & ACC Earners' Account"
+  Taxable_Labor_Share_GDP: 0.520
+  Bracket_Thresholds_Curr: [0.0, 15600.0, 53500.0, 78100.0, 180000.0]
+  Bracket_Marginal_Rates: [0.105, 0.175, 0.300, 0.330, 0.390]
+  Pre2024_Thresholds_Curr: [0.0, 14000.0, 48000.0, 70000.0, 180000.0]
+  Middle_Target_Max_Bracket_Idx: 3
+  Earner_Levy_Rate: 0.0160
+  Earner_Levy_Cap_Curr: 142283.0
+  Benchmark_Incomes_Curr: [25000.0, 45000.0, 65000.0, 95000.0, 140000.0, 220000.0]

@@ -201,3 +201,15 @@ Local_Government_Overlay:
   Backlog_SteadyState_Target_Pct: 12.0
   Crown_Local_RevShare_Sched: [0.250, 0.340, 0.400]
   Regional_Rates_Intensity_5x1: [1.140, 1.060, 1.000, 0.940, 0.840]
+PAYE_Schedule_Overlay:
+  # Historical Pre-1975 Finnish Combined State Progressive & Municipal Earned-Income Schedule (Real 2025 EUR)
+  Schedule_Label: "Finland Historical State + Municipal Earned-Income Schedule (1967 Anchor)"
+  Authority_Label: "Verohallinto & Kunnallisvero (Real 2025 EUR)"
+  Taxable_Labor_Share_GDP: 0.480
+  Bracket_Thresholds_Curr: [0.0, 14000.0, 26000.0, 44000.0, 76000.0, 125000.0]
+  Bracket_Marginal_Rates: [0.135, 0.215, 0.285, 0.345, 0.395, 0.435]
+  Pre2024_Thresholds_Curr: [0.0, 14000.0, 26000.0, 44000.0, 76000.0, 125000.0]
+  Middle_Target_Max_Bracket_Idx: 3
+  Earner_Levy_Rate: 0.0320
+  Earner_Levy_Cap_Curr: 150000.0
+  Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]
