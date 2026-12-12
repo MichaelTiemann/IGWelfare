@@ -2373,10 +2373,11 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         assert anch_lr_strip_end in html, "Missing localRatesMirageStrip end anchor in Policy Mirage HTML"
         html = html.replace(anch_lr_strip_end, anch_lr_strip_end + "\n\n" + paye_pm_strip_html, 1)
 
-    if "let activePayeArm =" not in html:
-        anch_st_pm = '  let activeView     = "multipliers";'
-        assert anch_st_pm in html, "Missing activeView anchor for activePayeArm in Policy Mirage HTML"
-        html = html.replace(anch_st_pm, anch_st_pm + "\n  let activePayeArm  = 2;", 1)
+    while "\n  let activePayeArm  = 2;" in html:
+        html = html.replace("\n  let activePayeArm  = 2;", "")
+    anch_st_pm = '  let activeView     = "multipliers";'
+    assert anch_st_pm in html, "Missing activeView anchor for activePayeArm in Policy Mirage HTML"
+    html = html.replace(anch_st_pm, anch_st_pm + "\n  let activePayeArm  = 2;", 1)
 
     paye_pm_ui_js = """    const payeDetEl = document.getElementById("payeMirageDetailTxt");
     if (payeDetEl && IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) {
@@ -4216,11 +4217,11 @@ def apply_ns4_clearinghouse_hooks(html: str) -> str:
   }
   function effShockMult(isThick, sIdx) {
     const base = isThick ? SHOCK_MULT_THICK[sIdx] : SHOCK_MULT_THIN[sIdx];
-    if (sIdx !== 1 && sIdx !== 3 && sIdx !== 4) return base;
-    const w = (sIdx === 3) ? 1.00 : ((sIdx === 1) ? 0.72 : 0.55);
+    const wVec = [0.38, 0.82, 0.28, 1.05, 0.68]; // S1 Export power cost, S2 Exergy, S3 Poaching, S4 Dry-Hydro, S5 Polycrisis
+    const w = (wVec[sIdx] !== undefined) ? wVec[sIdx] : 0.40;
     const dc = computeChDcWedge();
-    // Lower s3Amp (when phi_DC -> 1) increases shock survival ceiling (base * >1):
-    return base * Math.max(0.65, 1.0 - w * (isThick ? 0.42 : 0.55) * dc.deltaAmp);
+    // deltaAmp == 0 at (phi_N=0, phi_S=0) -> 0-ULP baseline parity; deltaAmp < 0 as phi -> 1 expands shock survival ceiling:
+    return base * Math.max(0.60, 1.0 - w * (isThick ? 0.85 : 1.05) * dc.deltaAmp);
   }"""
 
     if "function effShockMult(" not in html:
@@ -4387,6 +4388,48 @@ def apply_ns4_clearinghouse_hooks(html: str) -> str:
         anch_ch_init = "  // Initialize\n  buildAssemblyControls();"
         assert anch_ch_init in html, "Missing buildAssemblyControls init in Clearinghouse HTML"
         html = html.replace(anch_ch_init, ch_fold_js + "\n\n  " + anch_ch_init.lstrip(), 1)
+
+    # Couple (phi_DC_N, phi_DC_S) into runSingleAuction (0-ULP invariant at phi_N=0, phi_S=0; live response for phi > 0):
+    old_ucrit_line = "    const uCrit = U_CRIT_2026.map(uc => 0.05 + (uc - 0.05) * Math.pow(psiB, 0.85));"
+    new_ucrit_line = (
+        "    const dcWedge = computeChDcWedge();\n"
+        "    const dcRelief = -dcWedge.deltaAmp; // 0.0 at phi=(0,0), up to +0.42 at phi=(1,1)\n"
+        "    const uCrit = U_CRIT_2026.map((uc, m) => Math.max(0.04, (0.05 + (uc - 0.05) * Math.pow(psiB, 0.85)) - ((m >= 3) ? 0.11 * dcRelief * psiB : 0.03 * dcRelief * psiB)));"
+    )
+    if "const dcRelief = -dcWedge.deltaAmp;" not in html and old_ucrit_line in html:
+        html = html.replace(old_ucrit_line, new_ucrit_line, 1)
+
+    old_thick_align = "const thickAlign = 0.06 * (dg + pp) * synScale; // Topkis clearinghouse harnesses dereg & CoL energy when synergies intact"
+    new_thick_align = (
+        "const dcBrBoost = ((m === 3) ? 0.18 : ((m === 4) ? 0.15 : 0.05)) * dcRelief;\n"
+        "          const thickAlign = 0.06 * (dg + pp) * synScale + dcBrBoost;"
+    )
+    if "const dcBrBoost =" not in html and old_thick_align in html:
+        html = html.replace(old_thick_align, new_thick_align, 1)
+
+    old_thin_br = "const uStar  = agList[m].silo * brSilo + agList[m].hawk * brHawk + agList[m].coop * brCoop;"
+    new_thin_br = (
+        "const dcThinBoost = ((m >= 3) ? 0.10 : 0.03) * dcRelief;\n"
+        "          const uStar  = agList[m].silo * brSilo + agList[m].hawk * brHawk + agList[m].coop * brCoop + dcThinBoost;"
+    )
+    if "const dcThinBoost =" not in html and old_thin_br in html:
+        html = html.replace(old_thin_br, new_thin_br, 1)
+
+    old_true_ce = "    const trueCE = isoTerm + synPos * subFracMean + synNeg + bchCE + privCE;"
+    new_true_ce = (
+        "    const dcCeLift = (isThick ? 3.85 : 1.65) * dcRelief * (0.45 + 0.55 * Math.max(0.0, 0.5 * (Upos[3] + Upos[4]))) * (CH_PROFILES[activeChProfile].ss2CePct / 17.99);\n"
+        "    const trueCE = isoTerm + synPos * subFracMean + synNeg + bchCE + privCE + dcCeLift;"
+    )
+    if "const dcCeLift =" not in html and old_true_ce in html:
+        html = html.replace(old_true_ce, new_true_ce, 1)
+
+    old_true_solv = "    const trueSolvB = actSum + crossSav + cavityB + bchB * solvSc + privB * solvSc;"
+    new_true_solv = (
+        "    const dcSolvLift = (isThick ? 8.40 : 3.20) * dcRelief * (0.40 + 0.60 * Math.max(0.0, 0.5 * (Upos[3] + Upos[4]))) * solvSc;\n"
+        "    const trueSolvB = actSum + crossSav + cavityB + bchB * solvSc + privB * solvSc + dcSolvLift;"
+    )
+    if "const dcSolvLift =" not in html and old_true_solv in html:
+        html = html.replace(old_true_solv, new_true_solv, 1)
 
     return html
 
