@@ -423,45 +423,18 @@ Decomposing welfare impacts across housing tenure groups clarifies the transitio
 
 ### Distributional Incidence Across 10 Survey-Anchored Earn + Own Tiers: Productive vs. Passive Asset Bifurcation and Balance-Sheet Resilience
 
-To evaluate the distributional incidence of wealth and estate taxation transparently, we compute the reform's lifetime Consumption-Equivalent (CE %) welfare impact and post-reform net worth retention across **10 official survey-anchored Earn + Own (*Annual Household Income + Net Worth*) benchmarks**—drawn directly from the Statistics New Zealand Household Economic Survey (*HES* June 2024/2025 median household income = NZD 119k; median net worth = NZD 529k), Max Rashbrooke's New Zealand wealth percentile tables (`P90`, `P95`, `P98`, `P99`), the Inland Revenue High-Wealth Individuals Research Project (*HWIRP* median net worth = NZD 50M; median economic income = NZD 2.1M), and the *NBR Rich List* median (NZD 140M):
+To evaluate wealth and estate taxation transparently, we map lifetime Consumption-Equivalent (`CE %`) welfare and retained net worth across **10 official survey-anchored Earn + Own benchmarks**—spanning Statistics New Zealand's *HES* (June 2024/2025 median income `NZD 119k`; median net worth `NZD 529k`), Max Rashbrooke's wealth percentiles (`P90`–`P99`), Inland Revenue's *HWIRP* median (`NZD 50M`), and the *NBR Rich List* median (`NZD 140M`):
 
 ![Fiscal Give vs Economic Gain](output/NZ_Dunedin1972/Fig_WealthBrackets_PanelA_GiveVsGain_Dunedin_22.png)
 
-**1. Broad-Based Gains Across the Bottom 90%—And Positive-to-Breakeven Incidence Through the 98th Percentile (`Q1 Renter` through `P98`):** Across the first **90% of New Zealand households**—from the **Q1 Hardship Renter (`45k + 12k`, +25.4% CE)**, **Q2 Young Saver (`85k + 115k`, +19.1% CE)**, **Median Income (`120k + 340k`, +15.2% CE)**, and **Median Net Worth (`135k + 530k`, +11.4% CE)** right up to the **Top 10% (`P90: 240k + 2.15M`, +3.6% CE)**—**100% of households come out net positive regardless of portfolio composition**, with even passive property holders at `P90` remaining slightly ahead (**+0.4% CE**). Extending the lens to the **98th percentile (`P98: 450k + 5.20M`)**, the tier-average welfare change is **+0.1% CE**, with active career and operating-business households at `P98` gaining **+4.3% CE** while passive land-heavy portfolios contribute **-4.4% CE**.
-
-**2. The Guvenen "Use-It-Or-Lose-It" Bifurcation Inside the Top 2%—Active Enterprise Builders (`z_h`) vs. Passive Land Portfolios (`z_l`):** Within the top 2% to 0.01% of the wealth distribution, welfare incidence bifurcates by **asset composition and capital productivity** rather than net worth alone:
-* **Active Growth Entrepreneurs & Operating Investors ($`z_h`$, Green Solid Trajectory):** High-net-worth founders, family-enterprise stewards, and growth investors who deploy capital into productive operating businesses benefit from lower corporate and PAYE tax drag, 60 bps cheaper expansion credit, and a deeper domestic pool of skilled graduates ($`h_6\text{--}h_7`$ rising from 23.5% to 65.0% of the cohort)—remaining **net welfare positive at `P99` (`600k + 8.5M`, +3.6% CE) and the `IRD High-Wealth Median` (`2.1M + 50M`, +1.2% CE), and breaking even at the `NBR Rich List Median` (`6.5M + 140M`, -0.1% CE)**.
+* **Broad-Based Gains Through `P90`, Positive-to-Breakeven Through `P98`:** Across the bottom **90% of New Zealand households**—from `Q1` Hardship Renters (`+25.4% CE`) and Median Net Worth households (`+11.4% CE`) up to `P90` (`240k + 2.15M`, `+3.6% CE`)—**every household comes out net positive regardless of portfolio mix** (even passive property holders at `P90` gain `+0.4% CE`). At `P98` (`450k + 5.20M`), the tier average remains positive (`+0.1% CE`), splitting between active career/enterprise households (`+4.3% CE`) and passive land-heavy portfolios (`-4.4% CE`).
+* **The Guvenen "Use-It-Or-Lose-It" Bifurcation Inside the Top 2%:** Above `P98`, incidence depends on **capital productivity**, not net worth alone. Active founders and operating investors (`z_h`, green curve) benefit from lower corporate/PAYE drag, `60 bps` cheaper expansion credit, and a deeper graduate pool—remaining **net positive at `P99` (`+3.6% CE`) and the `IRD High-Wealth Median` (`NZD 50M`, `+1.2% CE`), and breaking even at the `NBR Rich List Median` (`NZD 140M`, `-0.1% CE`)**.
 
 ![Net Worth Resilience Across Survey-Anchored Earn + Own Tiers](output/NZ_Dunedin1972/Fig_WealthBrackets_PanelB_WealthResilience_Dunedin_22.png)
 
-* **Passive Residential Land Hoarders ($`z_{\ell}`$, Red Dashed Trajectory):** High-net-worth households whose portfolios are concentrated in leveraged, low-yield residential land bear the direct incidence of metropolitan house-price cooling (-7.5% in *SS1* to -10.5% in *SS2*), the 1.5% annual book-value land/wealth levy above the family-home threshold, and the estate tax—experiencing a net welfare adjustment ranging from **-2.7% CE at `P95` and -4.4% CE at `P98` to -11.2% CE at the `NBR Rich List Median`**.
+* **Proportionate Balance-Sheet Resilience:** Passive land-heavy portfolios (`z_l`, red dashed curve) absorb metropolitan house-price cooling (`-7.5%` to `-10.5%`), the `1.5%` land/wealth levy above the family-home threshold, and estate duty (`-2.7% CE` at `P95` to `-11.2% CE` at `NBR` median). Even on a portfolio-average basis, `P99` households retain **94.6% of baseline net worth (`NZD 8.04M`)** and `NBR` median families retain **90.2% (`NZD 126.3M`, or `95.3%` for active business families)**—a smaller adjustment than the `22%–27%` real housing drawdowns New Zealand asset holders absorbed during 2022–2024—while securing a solvent sovereign bond market and thriving domestic workforce.
 
-**3. Balance-Sheet Resilience and Macroeconomic Context in the Top 1% (`P99` to `P99.99`):** A central question for fiscal policymakers and family-trust advisors is whether the net contribution required from top-percentile wealth holders is macroeconomically proportionate and financially stable. On a portfolio-average basis, a **Top 1% (`P99: 600k + 8.5M`)** household experiences a **-1.1% CE** adjustment—retaining **94.6% of its baseline net worth (NZD 8.04M; or 98.5% for active entrepreneurs)** alongside **NZD 455k/yr in after-tax cash flow**. At the **NBR Rich List Median (`6.5M + 140M`)**, an ultra-high-net-worth household contributes roughly NZD 13.7M over the transition to help close the childhood hardship pipeline and retire sovereign debt: their portfolio-average adjustment (**-5.9% CE**, retaining **NZD 126.3M / 90.2%** of baseline net worth, or **NZD 133.4M / 95.3%** for active business families, plus **NZD 4.62M/yr in after-tax income**) is comparable to a modest single-year equity market fluctuation, and even the pure passive land-banking adjustment (**-11.2% CE**) is smaller than the real balance-sheet drawdowns New Zealand asset holders routinely absorb during once-a-decade macroeconomic shocks (such as the 2022–2024 monetary tightening cycle, which reduced real Auckland and Wellington house prices by 22% to 27%). In exchange for that measured contribution, high-net-worth families secure a solvent sovereign bond market, a thriving domestic enterprise workforce, and a high-cohesion New Zealand where their own children and grandchildren can build their lives.
-
-```text
-+-----------------------------------------------------------------------------------+
-|                                                                                   |
-|                                                                                   |
-|                       [ THIS SPACE INTENTIONALLY LEFT BLANK ]                     |
-|                                                                                   |
-|                                                                                   |
-+-----------------------------------------------------------------------------------+
-```
-
----
-
-| Survey Benchmark & Description | Empirical `Income + Net Worth` *(HES / Rashbrooke / IRD / NBR)* | Total Tax & Cooling Incidence (`House + Wealth + Estate`) | Total Economic & Cohesion Gain (`ECE/Rent + PAYE + Firm + Cohesion`) | Net Welfare Impact: **Tier Average** (CE %) | **Active Entrepreneur** ($`z_h`$) vs. **Passive Land Hoarder** ($`z_{\ell}`$) | Post-Reform Retained Net Worth (`Net Worth` & `% Retained`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. `Q1` Hardship Renter** *(P12)* | **`45k + 12k`** | 0.0% | +25.4% | **+25.4%** | **+25.4%** vs. **+25.4%** | **NZD 74k** *(Seeds deposit)* |
-| **2. `Q2` Young Saver** *(P35)* | **`85k + 115k`** | -0.3% | +19.4% | **+19.1%** | **+19.1%** vs. **+19.1%** | **NZD 166k** *(144.3% of base)* |
-| **3. Median Income** *(P50 Inc / P42 NW)* | **`120k + 340k`** | -0.9% | +16.1% | **+15.2%** | **+15.6%** vs. **+14.3%** | **NZD 382k** *(112.4% of base)* |
-| **4. Median Net Worth** *(P50 NW)* | **`135k + 530k`** | -1.6% | +13.0% | **+11.4%** | **+12.4%** vs. **+9.6%** | **NZD 573k** *(108.1% of base)* |
-| **5. Top 10% (`P90`)** | **`240k + 2.15M`** | -5.1% | +8.7% | **+3.6%** | **+6.4%** vs. **+0.4%** | **NZD 2.12M** *(98.6% of base)* |
-| **6. Top 5% (`P95`)** | **`310k + 3.10M`** | -6.9% | +8.3% | **+1.4%** | **+5.2%** vs. **-2.7%** | **NZD 2.99M** *(96.5% of base)* |
-| **7. Top 2% (`P98`)** | **`450k + 5.20M`** | -8.6% | +8.7% | **+0.1%** | **+4.3%** vs. **-4.4%** | **NZD 4.96M** *(95.4% of base)* |
-| **8. Top 1% (`P99`)** | **`600k + 8.50M`** | -10.3% | +9.2% | **-1.1%** | **+3.6%** vs. **-6.2%** | **NZD 8.04M** *(94.6% of base)* |
-| **9. IRD High-Wealth Median** *(P99.9)* | **`2.1M + 50M`** | -13.2% | +9.1% | **-4.1%** | **+1.2%** vs. **-9.7%** | **NZD 45.85M** *(91.7% of base)* |
-| **10. NBR Rich List Median** *(P99.99)* | **`6.5M + 140M`** | -14.7% | +8.8% | **-5.9%** | **-0.1%** vs. **-11.2%** | **NZD 126.3M** *(90.2% of base)* |
+*(Full 10-tier line-item incidence, tax vs. cohesion breakdown, and retained net worth table: [Document 1B §4.5, Table 17](Document%201B.md).)*
 
 ### 4. Dynamic Regional Population Shares & Three-Wave Brain-Drain Closure (60-Year Path)
 <img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" align="right" width="68%" style="float: right; width: 68%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
@@ -498,44 +471,17 @@ When a young couple or solo parent is raising children through the **First 2,000
 
 ### The Retirement-Age U-Curve (Ages 60 to 75): Why Age 70 Austerity Backfires and Age 64–65 Is the Sweet Spot
 
-To test how New Zealand Superannuation interacts with fertility bargaining, childhood hardship, and tax solvency, we evaluate our coupled 4-region lifecycle model across every statutory retirement age from **Age 60 to Age 75** (`FigFert_4Region_Bargaining_Solvency.png` below; full sweep in [Document 1B](Document%201B.md), Table 8B):
+Sweeping statutory New Zealand Superannuation eligibility from **Age 60 to Age 75** inside our coupled lifecycle model reveals a sharp **U-curve in required working-age PAYE taxation** and an **Inverted-U in national welfare**:
 
 ![4-Region Fertility Bargaining, Whanau Networks & The NZ Super Retirement-Age U-Curve](output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png)
 
-Sweeping the statutory eligibility age reveals a striking **U-curve in required working-age PAYE taxation** and an **Inverted-U in national household welfare**:
+* **Why Raising Super to Age 67–70 Backfires:** Keeping 65-to-69-year-old *kuia* and elders in paid work withdraws **16.5% (Age 67) to 36.2% (Age 70)** of grandparental childcare, triggers a **38%–52% fiscal substitution leak** onto disability, hardship, and acute hospital budgets among physically worn workers, and pushes struggling youth launches up by `+2.5` to `+5.5 pp`—eroding the future tax base and pushing required PAYE *up* (`25.02%`) rather than down.
+* **Why Dropping to Age 60 Hits the Denominator Wall:** Moving prime 60-to-64 earners off the taxpayer roll lifts the effective dependency ratio to **39.87%**, consuming `+2.48 pp` of the Phase 2 PAYE cut (`21.08%` vs. `18.60%` at Age 65).
+* **The Age 64–65 Interior Optimum:** In Phase 2 (`SS2`), **Age 65** hits the global PAYE minimum (**`18.60%`**, `-3.40 pp` below today's `22.0%`; `+20.01% CE`), while **Age 64** achieves the **global welfare peak (`+20.19% CE` core 50/50; `+22.06% CE` w/ Arts & Civic)** by releasing a **+8.1% *Kuia / Koroua* caregiving dividend** that lifts rural/small-town fertility to replacement (`2.09` / `2.06`; national `1.87`) alongside an `18.25%` (`-3.75 pp`) statutory `C78` PAYE schedule.
 
-* **Why Raising the Pension Age Above 65 (e.g., Age 67 or Age 70 Austerity) Is a False Economy:**
-  1. *The Grandparent Time Squeeze & Sandwich Care Reversal:* Forcing 65-to-69-year-old *kuia* and aunties to remain in paid employment withdraws **16.5% (at Age 67) to 36.2% (at Age 70)** of their available caregiving time from grandchildren, and in low-income distressed households flips net *whānau* support negative ($`K_{\mathrm{whanau}}^{\mathrm{net}} < 0`$) as prime-age adult children are forced to cut work hours to care for un-pensioned, health-stressed elders.
-  2. *The Fiscal Substitution Leak (38% to 52% Offset):* Manual, rural, Māori, and Pasifika workers experience steep physical health depreciation past age 65. Withholding NZ Super at ages 65–69 shifts **38% to 52%** of displaced older workers onto Supported Living Payments, Jobseeker hardship transfers, and acute geriatric hospital/ACC care—wiping out nearly half the mechanical pension savings while confiscating a disproportionate share of manual workers' retirement years.
-  3. *Hardship Rebound & Tax-Base Erosion:* Stripping away *whānau* scaffolding causes the struggling launch share to jump by **+2.5 to +5.5 percentage points** (reaching 25.4% in Rural and 18.0% in Auckland under Age-70 Status Quo Austerity in Panel C), eroding the future skilled PAYE tax base and pushing required taxes *up* rather than down.
-* **Why Dropping the Pension Age All the Way to 60 Hits the Denominator Wall:**
-  Lowering the retirement age below 63 moves prime 60-to-64-year-old peak earners out of the taxpayer denominator and onto the pension roll (lifting the effective dependency ratio to **39.87%** at Age 60), which consumes +2.48 percentage points of the Phase-2 PAYE tax cut (`Required PAYE = 21.08%` at Age 60 vs. `18.60%` at Age 65).
-* **The Age 64–65 Sweet Spot (Harvesting the *Kuia / Whānau* Dividend in Phase 2):**
-  Between **Age 64 and Age 65**, New Zealand hits the exact interior optimum:
-  * **At Age 65 (*SS2* Tax Minimum):** Endogenous required working-age PAYE in `Table 8B` falls to its global minimum of **18.60%** (a **-3.40 percentage-point solvency cut** below today's 22.0% PAYE, and **-5.02 pp** below the 23.62% 2050 Status Quo drift) while delivering **+20.01% CE** in rationalized 5D Bellman national welfare.
-  * **At Age 64 (*SS2* Global Welfare Peak):** Lowering the universal NZ Super age by one full year to **64** in Phase 2 releases a **+8.1% *Kuia / Koroua* caregiving time boost** ($`K_{\mathrm{whanau}} \uparrow`$), reduces the rural struggling launch share to 3.4% (and 2.2% across Small, Large, and Auckland; 2.50% national mean), lifts Rural and Small-town fertility to replacement (**TFR = 2.09 and 2.06**, National **1.87**), and achieves the **global national welfare maximum (+20.19% CE core 50/50; +22.06% CE with Arts & Civic)** alongside an endogenous required PAYE rate of **18.88%** (**-3.12 pp** below today's 22.0% baseline; `18.25%` / `-3.75 pp` statutory `C78` schedule).
+This three-generation coupling is why child capability, urban housing affordability, enterprise growth, and pension solvency cannot be separated: cooling metro housing and protecting universal Super at Age 64–65 keep elders anchored in community and available to scaffold *tamariki*—helping unlock the cross-lane dynamic complementarity wedges (`31.6%` / `+6.39% CE` of the core `SS2` lift).
 
-| **Policy Pathway & Retirement-Age Regime (`Tables 7, 8, & 8B`)** | **NZ Super Eligibility Age** | **Impact on Extended *Whānau* & Elders (Ages 64–69)** | **Struggling Launch Share (Rural → Auckland)** | **Effective Fiscal Dep. Ratio** | **Required Working-Age PAYE Tax ($`\tau_l`$)** | **National Long-Run Welfare (CE %)** |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **1. Status Quo Aging Drift (*SS0*, No Reform)** | **Age 65** | High metro housing costs displace urban *whānau* networks | 19.8% → 14.3% | 31.85% | **23.62%** *(+1.62 pp hike)* | **0.00%** *(-16.21% LTFM)* |
-| **2. Hyperbolic Delay ($`\beta = 0.72`$, No Commitment/ECE)** | **Age 65** | Delayed family formation swells old-age dependency | 21.3% → 16.4% | 41.53% | **26.01%** *(+4.01 pp hike)* | **-4.85%** |
-| **3. Status Quo Austerity: Raise Super to Age 70** | **Age 70** | **45%–52% disability leak**; **-36.2% loss** in *kuia/whānau* care | **25.4%** → **18.0%** *(Spikes)* | 35.17% | **25.02%** *(+3.02 pp hike)* | **-3.40%** |
-| **4. Phase 1 (*SS1*) Full Package (Incubation)** | **Protect Age 65** | Cooler housing lets *kuia* & aunties stay anchored in community | **6.4%** → **2.2%** | 28.38% | **20.90%** *(1.10 pp sinks debt)* | **+11.25%** |
-| **5. Phase 2 (*SS2*) Early Boundary Test: Age 60** | **Age 60** | Max +15.9% *kuia* boost, but loses 60–64 peak taxpayers | 2.31% avg | 39.87% | **21.08%** *(-0.92 pp cut)* | **+17.55%** |
-| **6. ★ Phase 2 (*SS2*) Tax Minimum: Keep Age 65** | **Keep Age 65** | Full *whānau* home stability + 50% Debt-Sinking harvest | 2.69% avg | **27.86%** | **18.60% (-3.40 pp Cut)** | **+20.01%** |
-| **7. ★ Phase 2 (*SS2*) Welfare Peak: Lower to Age 64** | **Lower to Age 64** | **1 yr early retirement + +8.1% *Kuia / Whānau* time dividend** | **3.4%** → **2.2% (2.50% avg)** | **29.73%** | **18.88% (-3.12 pp Solvency / 18.25% C78)** | **+20.19% (PEAK)** |
-
-*Cross-Generational Dynamic Complementarity & Coalition Synthesis ([Document 3, Section 2.3](Document%203.md) & [Document 2A, Section 3.3](Document%202A.md)):* In [Document 2A (Section 3.3)](Document%202A.md) and [Document 2T (Section 4.1)](Document%202T.md), we formalize this three-generation interaction via the *Endogenous Pension–Whānau Coupling Operator* $`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{eff}}(k) = K_{\mathrm{wh\bar{a}nau},0}(k) \cdot \Phi_{\mathrm{super}}(k)`$, which multiplies *kuia* and aunty time availability $`\Phi_{\mathrm{time}}(A_{\mathrm{super}})`$ by the elder housing-stability factor $`\min(1.15, \max(0.50, (p_{\mathrm{super}}/0.18)(Q_{k,0}/Q_k)^{0.35}))`$. As we demonstrate in the four-constituency coalition analysis of [Document 3 (Section 2.3 and Part III)](Document%203.md), this coupling proves why early childhood and youth capability (*Children, Iwi & Youth Development Lane*), metropolitan housing affordability (*The WellBeing & Housing Lane*), enterprise productivity (*The GrowthNZ & Venture Lane*), and pension solvency (*The Fiscal Stewardship Lane*) are inseparable: cooling urban housing costs and protecting universal Super at Age 64–65 keep *kuia*, *koroua*, and aunties anchored in their own homes and available to scaffold *tamariki* and *rangatahi*—unlocking the cross-lane dynamic complementarity wedges that deliver **31.6% (+6.39% CE)** of the nation's **+20.19% CE** core 50/50 welfare gain (`+8.26% CE` / `37.4%` of `+22.06% CE` with Arts & Civic layers).
-
-```text
-+-----------------------------------------------------------------------------------+
-|                                                                                   |
-|                                                                                   |
-|                       [ THIS SPACE INTENTIONALLY LEFT BLANK ]                     |
-|                                                                                   |
-|                                                                                   |
-+-----------------------------------------------------------------------------------+
-```
+*(Full 7-regime U-Curve sweep: [Document 1B §4.7, Tables 7, 8, & 8B](Document%201B.md) · Formal pension–whānau coupling operator: [Document 2A §3.3](Document%202A.md) & [Document 2T §T4.1](Document%202T.md) · Four-constituency synthesis: [Document 3](Document%203.md).)*
 
 ---
 
@@ -571,31 +517,19 @@ Applying this exact ACC and New Zealand Treasury Cost-Benefit Analysis (CBAx) me
 1. **Strict Separation of the Crown Fiscal Ledger and the Economy-Wide Prize:** To comply with New Zealand Treasury accounting standards, avoided public service costs and benefit transfers (the **Fiscal Ledger**) are tracked strictly separately from additional gross domestic product (the **Economy-Wide GDP Prize**), and the two are never blended together.
 2. **Treasury Dual-Rate Discounting and Conservative Attribution:** When a cohort completes the First 2000 Days at age five and verifiably exits the high-risk developmental tier, we evaluate the next twenty-five years of their conditional trajectory using the New Zealand Treasury's official **2.0% real social discount rate** (from Treasury Circular 2024/15) alongside the mandatory **8.0% real commercial sensitivity rate**, after stripping out a conservative **30% attribution haircut** and accounting for ongoing school-age skill retention.
 
-#### What the Year 5 Parliamentary Audit Reveals Nationally and Across All Four Regions
+#### What the Year 5 Parliamentary Audit Reveals Nationally and Across Regions
 
-Once forward liability reductions and trajectory shifts are recognised at Year 5, the apparent cash deficit vanishes across every region of New Zealand:
+Once forward liability reductions and trajectory shifts are recognised at Year 5, the apparent cash deficit disappears across every region of New Zealand:
 
 ![National Crown Fiscal Ledger and Economy-Wide GDP Prize](output/NZ_Dunedin1972/Fig_Actuarial_2Panel_National_Dunedin_22.png)
 
-* **Immediate National Fiscal Breakeven at Year 5 (Panel A):** Against the **NZD 9.19B** five-year investment outlay, recognised direct cost avoidance alone (reduced hospital nights, Oranga Tamariki care placements, youth justice, and long-term benefit dependency) reaches **NZD 10.68B** at the 2.0% Treasury discount rate—exceeding the entire public outlay by **1.16x** at the end of the very first parliamentary cycle. Including the Crown's tax revenue share from higher future earnings lifts the Year 5 recognised total fiscal return to **NZD 35.25B** at the 2.0% rate (**3.84x** the outlay) and **NZD 18.25B** (**1.99x** the outlay) even under the punitive 8.0% commercial sensitivity rate.
-* **The National Economy-Wide GDP Prize (Panel B):** While realized cash-basis GDP growth at Year 5 is **NZD 15.30B** (driven by immediate business capital reallocation from the property-to-enterprise tax shift), the recognised 25-year forward GDP prize at Year 5 is **NZD 85.40B** at the 2.0% discount rate and **NZD 48.05B** at the 8.0% sensitivity rate. Over the full 60-year transition, cumulative realized GDP growth reaches **NZD 1,510.7B** (a **6.86x** macroeconomic multiplier on the NZD 220.1B cumulative investment), while the recognised forward GDP prize reaches **NZD 2,095.8B**.
-* **Regional Incidence & The Auckland Agglomeration Engine:** Every region crosses $`>1.0\times`$ direct cost-avoidance breakeven by Year 5, while Auckland (34.1% of households, 35.1% of businesses) generates **40.0%** of the national economic payoff because the reform simultaneously cools the nation's steepest urban rent squeeze and unlocks its highest business productivity ceiling.
+* **Immediate National Fiscal Breakeven at Year 5 (Panel A):** Against **NZD 9.19B** invested over five years, recognised direct cost avoidance alone (reduced hospital nights, state care placements, youth justice, and benefit dependency) reaches **NZD 10.68B** at Treasury's `2.0%` real discount rate (**1.16x** the outlay inside one parliamentary cycle). Including future tax revenues from higher adult earnings lifts total recognised fiscal returns to **NZD 35.25B (`3.84x`)** at `2.0%` real—and **NZD 18.25B (`1.99x`)** even under the `8.0%` commercial sensitivity rate.
+* **The Economy-Wide GDP Prize (Panel B):** Realized cash GDP growth reaches **NZD 15.30B** by Year 5 while the recognised 25-year forward GDP prize reaches **NZD 85.40B** (`NZD 48.05B` at `8.0%`). Over the full 60-year transition, cumulative realized GDP growth reaches **NZD 1,510.7B** (**6.86x** the `NZD 220.1B` cumulative investment; `NZD 2,095.8B` recognised).
+* **Every Region Clears `1.0x` Direct Avoidance:** Every regional tier crosses `>1.0x` direct cost-avoidance breakeven by Year 5, while Auckland (`34.1%` of households, `35.1%` of businesses) generates **40.0%** of the national economic payoff by simultaneously cooling the steepest rent squeeze and unlocking the highest productivity ceiling.
 
-At its best, actuarial accounting is simply institutional memory paired with moral imagination—a way of allowing today's Parliament to see, value, and take credit for the thirty-year flourishing of a five-year-old child who cannot yet vote. The table below summarizes the Year 5 Parliamentary Audit across all four regions alongside the 15-, 20-, 40-, and 60-year national milestones:
+At its best, actuarial accounting is simply institutional memory paired with moral imagination—a way of allowing today's Parliament to see, value, and take credit for the thirty-year flourishing of a five-year-old child who cannot yet vote.
 
-<br clear="all" />
-
-| Region / Transition Milestone | Cumulative Public Investment Outlay | Wait-As-You-Go Cash Fiscal Return | Booked Direct Cost Avoidance Alone (2.0% Real) | Booked Total Fiscal Return (2.0% Central / 8.0% Sens.) | Realized Cash Cumulative GDP Gain | Booked Economy-Wide GDP Prize (2.0% Central / 8.0% Sens.) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Year 5 Audit: `Rural` (16.0% Pop)** | NZD 1.42B | NZD 0.65B | **NZD 1.48B** | **NZD 4.61B / NZD 2.39B** | NZD 1.99B | **NZD 10.87B / NZD 6.13B** |
-| **Year 5 Audit: `Small` (24.0% Pop)** | NZD 2.16B | NZD 1.04B | **NZD 2.33B** | **NZD 7.32B / NZD 3.79B** | NZD 3.17B | **NZD 17.31B / NZD 9.76B** |
-| **Year 5 Audit: `Large` (25.9% Pop)** | NZD 2.38B | NZD 1.33B | **NZD 2.79B** | **NZD 9.43B / NZD 4.88B** | NZD 4.12B | **NZD 23.05B / NZD 12.96B** |
-| **Year 5 Audit: `Auckland` (34.1% Pop)** | NZD 3.24B | NZD 1.95B | **NZD 4.06B** | **NZD 13.90B / NZD 7.18B** | **NZD 6.03B** | **NZD 34.17B / NZD 19.20B** |
-| **Year 5 Audit: `National` (100% Pop)** | **NZD 9.19B** | **NZD 4.98B** | **NZD 10.68B** | **NZD 35.25B / NZD 18.25B** | **NZD 15.30B** | **NZD 85.40B / NZD 48.05B** |
-| **Year 15 Full Pipeline (`National`)** | NZD 46.5B | NZD 38.0B | **NZD 68.1B** | **NZD 194.6B / NZD 113.1B** | NZD 114.3B | **NZD 439.2B / NZD 272.8B** |
-| **Year 20 Launch (`National`)** | NZD 65.5B | NZD 70.1B | **NZD 91.9B** | **NZD 257.8B / NZD 163.7B** | NZD 192.7B | **NZD 576.1B / NZD 382.5B** |
-| **Year 40 Estate Peak (`National`)** | NZD 142.4B | NZD 328.8B | **NZD 222.8B** | **NZD 587.8B / NZD 467.6B** | NZD 716.1B | **NZD 1,268.4B / NZD 1,010.8B** |
-| **Year 60 Convergence (`National`)** | **NZD 220.1B** | **NZD 702.3B** | **NZD 372.2B** | **NZD 975.1B / NZD 850.5B** | **NZD 1,510.7B** | **NZD 2,095.8B / NZD 1,827.3B** |
+*(Full regional Year 5 audit and 15-, 20-, 40-, and 60-year national milestone table: [Document 1B §5](Document%201B.md).)*
 
 ### 3. Earning the Phase 2 (`SS2`) Fiscal Dividend: Why Discipline in `SS1` Unlocks Tax Relief After Year 20
 A natural question arises from the Year 5 audit: if the reform already generates **NZD 35.25B** in recognised fiscal value against an **NZD 9.19B** outlay by Year 5, why not cut taxes immediately or borrow to fund Phase 1 (`SS1`)?
