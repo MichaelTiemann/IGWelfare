@@ -230,6 +230,21 @@ Our broad-circulation essays ([Documents 1C](Document%201C.md), [1D](Document%20
 | ***Te Kāhui Waka* & *Waka Mataika* (Vanguard Hulls)** | **13-wave echeloned regional staging with Arrow/Deming PDSA inter-wave learning**, cutting quadratic adjustment drag `(Delta s)^2` by `88.9%` and lifting delivery yield `72% -> >95%`. | `Plot_Doc1D_TeKahuiWakaSequencing.m` |
 | ***Te Kapehu Whetū* (Star Compass Launch Windows)** | **State-contingent optimal stopping / launch gates (`Plans A, B, C`)** aligning `SS2` `PAYE` cuts with generational cohort wave convolution (`Omega_echo` at `T_gen ~ 20.5 yrs`) and sovereign debt anchors. | `Plot_Doc1D_LaunchPlans.m` |
 
+### 9.2 Economic Tomography, Epistemic Architecture, & Fiscal Equipoise Lexicon
+
+Introduced across [Document 2A §0](Document%202A.md), [Document 2E §1](Document%202E.md), and [Document 2T](Document%202T.md) to define the framework's multi-plane measurement discipline, evidentiary boundaries, and governance standard:
+
+| Term | Formal Definition & Policy Meaning | Primary Anchor |
+| :--- | :--- | :--- |
+| **Economic Tomography (`3+1` Architecture)** | Multi-plane, native-unit diagnostic reconstruction of macroeconomic policy combining (1) an evolving distributional household state (`mu_{k,t}`), (2) four orthogonal native-unit measurement planes (`Asset`, `Activity-Time`, `Nature`, `Innovation`), (3) non-commuting policy propagators and control-space geometry, and (4) an explicit calibrated observation operator (`H(u_t)`). | [Document 2A §0.1](Document%202A.md) |
+| **Fiscal Equipoise** | A symmetric standard of evidence applied equally to public disinvestment and public investment—requiring cuts to maintenance, care infrastructure, or telemetry (`-C31`) to clear the same multi-plane, long-horizon liability audit as proposed investments. | [Document 2A §0.2](Document%202A.md) |
+| **Top-100% Governance** | Distinguishes corporate `80/20` niche optimization from sovereign stewardship: a firm can shed its costly tail, whereas a state cannot exit the bottom `20%–25%` of its household manifold, where nonlinearities (`i_c = 0` hardship corners, LVR cliffs, care burnout) compound into systemic fiscal liabilities. | [Document 1C](Document%201C.md), [Document 2T §T1](Document%202T.md) |
+| **4-Tier Epistemic Blast-Wall & `Zero-Tier-3` Floor** | Strict separation of claims into **Tier 1** (micro-solved OLG core), **Tier 2** (GE closure, actuarial & `UN SDG` lattices), **Tier 3** (scenario-calibrated biophysical/native-unit satellites), and **Tier 4** (deliberative mechanism-design proofs-of-concept). Switching off Tier 3 behavioral spillovers defines the `Zero-Tier-3` evidentiary floor. | [Document 2E §1.0](Document%202E.md) |
+| **Normalized Multiplicative Gates (`M_{X -> Y}(0) = 1`)** | Cross-plane coupling operators normalized to unity at baseline (`0` perturbation) so `Asset`, `Activity-Time`, `Nature`, and `Innovation` ledgers interact through physical/institutional rates without imputing synthetic shadow dollars. | [Document 2T §T7](Document%202T.md) |
+| **Shadow-Price Projection Trap** | The distortion introduced when orthogonal physical, time, or ecological states are collapsed onto a 1D cash axis using imputed shadow prices—creating a large nullspace (`ker H`) in which severe real-world deterioration reads as `0.00 BNZD`. | [Document 2T §T7](Document%202T.md) |
+| **Sensor-Darkening Mirage / Dual Control (`-C31`)** | Cutting public environmental or statistical telemetry alters the observation noise inside the policy feedback loop (breaking the LQG separation principle into **Dual Control**), producing a **self-confirming (Berk–Nash) equilibrium** where degraded sensors hide physical floor breaches while booking apparent 3-year cash savings. | [Document 2A §0.1](Document%202A.md), [Document 2T §T7](Document%202T.md) |
+| **Dimension-Free State-Contingent Parameterization** | Conditioning structural frictions (`K_whanau_base`, `Q_reg_base`, `G_ece_stage1`, `G_ece_stage2`, `agej`) comonotonically on each `26,901`-point per-age, per-region slice (`[61, 7, 9, 7]` over `J = 27` periods; `726,327` states per region) rather than expanding exogenous Markov grids via Cartesian products. | [Document 2T §T1–T2](Document%202T.md) |
+
 ---
 
 ## 10. International Near-Peer Statistical Abstract (`SS0` vs. `SS2` in Context)
