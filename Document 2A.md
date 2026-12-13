@@ -461,7 +461,7 @@ with $`a_0 \equiv a_1 - (a_2 - a_1)`$. This ensures that marginal changes in reg
 
 ---
 
-### 3.3 Adolescent Family Unemployment Stress, Unbanked Skill Fade-Out, and Bidirectional Montessori / Tuakana–Teina Mentoring ($M_{\mathrm{mentor}}$), and the importance of Whānau
+### 3.3 Adolescent Family Unemployment Stress, Unbanked Skill Fade-Out, Bidirectional Montessori / Tuakana–Teina Mentoring (`M_mentor`), and the Importance of Whānau
 
 In the two-stage Cunha–Heckman–Schennach skill technology (`HumanCapital_Lifecycle_aprimeFn.m`), childhood skill $`\theta_c`$ evolves across Stage 1 (ages 0–5, $`n_{s1}`$ steps with $`w_1 = 1 / n_{s1}`$ and $`\varphi_1 = 0.35 > 0`$) and Stage 2 (ages 6–17, $`n_{s2}`$ steps with $`w_2 = 1 / n_{s2}`$ and $`\varphi_2 = -0.95 < 0`$). Nominal public inputs $`G_{\mathrm{ECE},s}`$ are first converted into real regional educator staffing via the two-component *Kaiako* housing deflator $`\kappa_{\mathrm{kaiako}}(Q_k) = (1.65 / \max(0.80, Q_k))^{0.34} (\max(0.50, Q_{k,0}) / \max(0.50, Q_k))^{0.35}`$, inducing active mentoring reach $`M_{\mathrm{mentor}} = \min(1, \max(0, 0.173 + 20.0(\kappa_{\mathrm{kaiako}} G_{\mathrm{ECE},2} - 0.065)))`$ and *whānau*-trust-gated efficacy $`M_{\mathrm{trust}} = M_{\mathrm{mentor}} \lbrack 0.45 + 0.55 \min(1, K_{\mathrm{wh\bar{a}nau}}^{+} / 0.35) \rbrack`$:
 
@@ -478,9 +478,13 @@ I_{\mathrm{tot},2} = 0.66 + 1.10 \left\lbrack 0.35 i_c + \kappa_{\mathrm{kaiako}
 $$
 
 $$
-\Theta_s\left(\tilde{\theta}_c\right) = \left\lbrack \gamma_{s,\mathrm{self}} \tilde{\theta}_c^{\varphi_s} + \gamma_{s,\mathrm{inv}} I_{\mathrm{tot},s}^{\varphi_s} + \gamma_{s,\mathrm{par}} \bar{h}_p^{\varphi_s} \right\rbrack^{1/\varphi_s}, \qquad \theta_c^{\prime} = \begin{cases}
-\left(1 - w_1\right)\theta_c + w_1 \Theta_1\left(\theta_c\right) & \mathrm{if}\ j \in \mathcal{J}_{c,1} \\
-\left(1 - w_2\right)\theta_{c,\mathrm{ret}} + w_2 \Theta_2\left(\theta_{c,\mathrm{ret}}\right)\exp\left(\Psi_{\mathrm{adolescent}}\right) & \mathrm{if}\ j \in \mathcal{J}_{c,2} \\
+\Theta_s\left(\tilde{\theta}_c\right) = \left\lbrack \gamma_{s,\mathrm{self}} \tilde{\theta}_c^{\varphi_s} + \gamma_{s,\mathrm{inv}} I_{\mathrm{tot},s}^{\varphi_s} + \gamma_{s,\mathrm{par}} \bar{h}_p^{\varphi_s} \right\rbrack^{1/\varphi_s}
+$$
+
+$$
+\theta_c^{\prime} = \begin{cases}
+\left(1 - w_1\right)\theta_c + w_1 \Theta_1\left(\theta_c\right) & \mathrm{if}\; j \in \mathcal{J}_{c,1} \\
+\left(1 - w_2\right)\theta_{c,\mathrm{ret}} + w_2 \Theta_2\left(\theta_{c,\mathrm{ret}}\right)\exp\left(\Psi_{\mathrm{adolescent}}\right) & \mathrm{if}\; j \in \mathcal{J}_{c,2} \\
 \theta_c & \mathrm{otherwise}
 \end{cases}
 $$
