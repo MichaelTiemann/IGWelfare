@@ -1,5 +1,5 @@
 %% PLOT_CHILDFISCAL_SSANKEY.M
-% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (Wave 8F Generous A3-Portrait Vertical Scale)
+% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (Wave 8N Stay-Centered b1_mid Unless Collision)
 % Units: Cohort-Weighted Annual Profile-Currency Thousands (k<Currency_ISO>/yr per child born in cohort)
 %        + Explicit Population Share (% pop) on Gates 1-4 & Explicit 4-Lane Waring / Landlord Split:
 %   - Gate 1 (J = 1, Birth, Age 0 — 4 Nodes: 1..4):
@@ -143,7 +143,7 @@ for r_loop = 1:length(Target_Regions)
                 figP = IGW_UI_Style('figure_iso', panel_strip_preset, ...
                     'Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
                     'Visible', 'on');
-                axP  = axes('Parent', figP, 'Position', [0.015, 0.060, 0.965, 0.870]);
+                axP  = axes('Parent', figP, 'Position', [0.020, 0.045, 0.960, 0.850]);
             end
 
             [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
@@ -189,9 +189,20 @@ for r_loop = 1:length(Target_Regions)
     if has_ssankey
         [img_Merged, ~] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
         out_sankey_png  = fullfile(OutputDir, Out_PNG_Name);
-        imwrite(img_Merged, out_sankey_png);
-        IGW_UI_Style('frame_png_iso', out_sankey_png, sankey_iso_preset, sankey_iso_dpi);
-        img_Merged      = imread(out_sankey_png);
+        if N_phases == 2
+            pad_px = 36;
+            [h_m, w_m, c_m] = size(img_Merged);
+            h_out = h_m + 2 * pad_px + mod(h_m, 2);
+            w_out = w_m + 2 * pad_px + mod(w_m, 2);
+            img_Pad = repmat(uint8(255), [h_out, w_out, c_m]);
+            img_Pad((pad_px + 1):(pad_px + h_m), (pad_px + 1):(pad_px + w_m), :) = uint8(img_Merged);
+            img_Merged = img_Pad;
+            imwrite(img_Merged, out_sankey_png);
+        else
+            imwrite(img_Merged, out_sankey_png);
+            IGW_UI_Style('frame_png_iso', out_sankey_png, sankey_iso_preset, sankey_iso_dpi);
+            img_Merged = imread(out_sankey_png);
+        end
         fprintf('\nSaved %d-panel 6-gate Fiscal Sankey (%s @ %d DPI) to: %s\n', ...
             N_phases, sankey_iso_preset, sankey_iso_dpi, out_sankey_png);
     end

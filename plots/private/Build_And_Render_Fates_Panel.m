@@ -471,14 +471,14 @@ xlim(ax, [curr_xlim(1) - 0.22, curr_xlim(2) + 1.05]);
 
 curr_ylim = ylim(ax);
 y_span    = diff(curr_ylim);
-ylim(ax, [curr_ylim(1) - 0.28 * y_span, curr_ylim(2) + 0.20 * y_span]);
+ylim(ax, [curr_ylim(1) - 0.31 * y_span, curr_ylim(2) + 0.21 * y_span]);
 
-txt_nodes = findall(ax, 'Type', 'text');
+txt_nodes = SK.LabelHdl(:);
 set(ax, 'FontName', get(0, 'DefaultAxesFontName'));
 set(txt_nodes, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.6, 'VerticalAlignment', 'middle');
 
 %% LOCATE EXACT BLOCK PATCHES PER COLUMN (EXCLUDING MULTI-VERTEX RIBBON PATCHES)
-y_axis_line  = curr_ylim(1) - 0.165 * y_span;
+y_axis_line  = curr_ylim(1) - 0.190 * y_span;
 y_top_axis   = curr_ylim(2) + 0.080 * y_span;
 tick_h       = 0.022 * y_span;
 
@@ -558,9 +558,9 @@ else
     disp_reg = reg_choice;
 end
 
-t_str = sprintf('%s — %s (Mean Q = %.2f) | J=5 Unemp Stress: %.1f%% | Struggling h1-h2: %.1f%% | Thriving: %.1f%%', ...
+t_str = sprintf('%s — %s (Mean Housing Q = %.2f)\nJ=5 Adolescent Stress: %.1f%%  |  Age-20 Struggling h1-h2: %.1f%%  |  Thriving h6-h7: %.1f%%', ...
     Panel_Tag, disp_reg, mean_Q, S3_Pct(1), S4_Pct(1), S4_Pct(3));
-t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 10.0, 'FontWeight', 'bold');
+t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 9.4, 'FontWeight', 'bold');
 set(t_obj, 'Units', 'normalized');
 t_pos = get(t_obj, 'Position');
 set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
@@ -575,6 +575,9 @@ if ~isempty(fig_parent)
 end
 drawnow;
 local_decrowd_fates_labels(ax, txt_nodes, col_boxes, x_center_col, y_span, y_axis_line, tick_h);
+ch_ax = get(ax, 'Children');
+is_tx = strcmp(get(ch_ax, 'Type'), 'text');
+set(ax, 'Children', [ch_ax(is_tx); ch_ax(~is_tx)]);
 end
 
 function local_decrowd_fates_labels(ax, txt_nodes, col_boxes, x_center_col, y_span, y_axis_line, tick_h)
@@ -586,13 +589,16 @@ for k_t = 1:numel(txt_nodes)
     if ~ishandle(txt_nodes(k_t)), continue; end
     s_ch = char(get(txt_nodes(k_t), 'String'));
     if isempty(s_ch), continue; end
-    nid = sscanf(strtrim(s_ch(1, :)), '%d.');
-    if ~isempty(nid) && nid(1) >= 1 && nid(1) <= 18
-        n_map(double(nid(1))) = txt_nodes(k_t);
+    tok = regexp(strtrim(s_ch(1, :)), '^(\d+)\.\s+\D', 'tokens', 'once');
+    if ~isempty(tok)
+        nid = str2double(tok{1});
+        if nid >= 1 && nid <= 18
+            n_map(nid) = txt_nodes(k_t);
+        end
     end
 end
 
-pad_v = 0.014 * y_span;
+pad_v = 0.018 * y_span;
 for c_col = 1:5
     id_lo = gate_ranges(c_col, 1);
     id_hi = gate_ranges(c_col, 2);
@@ -608,9 +614,13 @@ for c_col = 1:5
     c_heights = zeros(1, numel(c_txts));
     c_ypos    = zeros(1, numel(c_txts));
     for j = 1:numel(c_txts)
-        set(c_txts(j), 'VerticalAlignment', 'middle');
+        s_flat_j = strrep(strjoin(cellstr(string(get(c_txts(j), 'String'))), newline), '\newline', newline);
+        lns_j    = splitlines(string(s_flat_j));
+        lns_j    = strtrim(lns_j(strlength(strtrim(lns_j)) > 0));
+        n_lin_j  = max(1, numel(lns_j));
+        set(c_txts(j), 'String', cellstr(lns_j), 'VerticalAlignment', 'middle');
         ext_j        = double(get(c_txts(j), 'Extent'));
-        c_heights(j) = max(ext_j(4), 0.040 * y_span);
+        c_heights(j) = max(1.30 * ext_j(4), n_lin_j * 0.046 * y_span);
         pos_j        = get(c_txts(j), 'Position');
         if size(boxes_c, 1) == numel(c_txts)
             c_ypos(j) = 0.5 * (boxes_c(j, 3) + boxes_c(j, 4));
@@ -628,14 +638,27 @@ for c_col = 1:5
             c_ypos(j2) = b2_mid; % Node 2 strictly centered on Block 2!
             n2_lbl_bot = b2_mid - 0.5 * c_heights(j2);
             if ~isempty(j1) && size(boxes_c, 1) >= j1
-                b1_bot     = boxes_c(j1, 3);
-                b1_mid     = 0.5 * (boxes_c(j1, 3) + boxes_c(j1, 4));
-                n1_lbl_top = b1_mid + 0.5 * c_heights(j1);
-                if (n2_lbl_bot < b2_bot) || (n1_lbl_top > n2_lbl_bot - pad_v)
+                b1_bot      = boxes_c(j1, 3);
+                b1_top      = boxes_c(j1, 4);
+                b1_mid      = 0.5 * (b1_bot + b1_top);
+                b1_h        = b1_top - b1_bot;
+                n_lin_1     = max(1, numel(cellstr(get(c_txts(j1), 'String'))));
+                h_line1     = c_heights(j1) / n_lin_1;
+                h_asc1      = 0.76 * h_line1;
+                pad_clear   = 0.009 * y_span;
+                y_max_clear = n2_lbl_bot - pad_clear - 0.5 * c_heights(j1);
+                y_on_block  = min(b1_mid, max(b1_top - 0.5 * c_heights(j1), b1_bot + h_asc1 - 0.5 * c_heights(j1)));
+                y_try_keep  = min(y_on_block, y_max_clear);
+                line1_base  = (y_try_keep + 0.5 * c_heights(j1)) - h_asc1;
+                can_keep_on_block = (b1_h >= 0.68 * h_line1) && (line1_base >= b1_bot - 0.12 * h_line1);
+
+                if can_keep_on_block
+                    c_ypos(j1) = y_try_keep;
+                else
                     y_min_safe = (y_axis_line + tick_h) + 0.012 * y_span + 0.5 * c_heights(j1);
                     y_target   = n2_lbl_bot - pad_v - 0.5 * c_heights(j1);
                     c_ypos(j1) = max(y_min_safe, y_target);
-                    if c_ypos(j1) < b1_bot - 0.005 * y_span
+                    if (c_ypos(j1) + 0.5 * c_heights(j1)) < (b1_bot + 0.25 * b1_h)
                         p1_pos = get(c_txts(j1), 'Position');
                         x_b1_r = boxes_c(j1, 2);
                         plot(ax, [x_b1_r + 0.008, p1_pos(1) - 0.012], [b1_mid, c_ypos(j1)], ...

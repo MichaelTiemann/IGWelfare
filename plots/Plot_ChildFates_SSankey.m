@@ -1,4 +1,4 @@
-%% PLOT_CHILDFATES_2PANEL_SSANKEY.M (Wave 8F Layout: Generous A3-Portrait Vertical Scale + Node 1/2 Anchor)
+%% PLOT_CHILDFATES_2PANEL_SSANKEY.M (Wave 8M Layout: Forgiving Line-1 Baseline Containment)
 % 5-Stage (18-Node) Pairwise N-Panel Cohort Population Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
 % Synchronized with Plot_ChildFiscal_SSankey.m (Table 14) and exports Table 15 CSVs:
 %   - Gate 1 (J = 1, Birth / Entry, Age 0):
@@ -141,7 +141,7 @@ for r_loop = 1:length(Target_Regions)
                 figP = IGW_UI_Style('figure_iso', panel_strip_preset, ...
                     'Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
                     'Visible', 'on');
-                axP  = axes('Parent', figP, 'Position', [0.015, 0.060, 0.965, 0.870]);
+                axP  = axes('Parent', figP, 'Position', [0.020, 0.045, 0.960, 0.850]);
             end
 
             [F_p, SK_p, links_p] = Build_And_Render_Fates_Panel(axP, Target_Region, ...
@@ -187,9 +187,20 @@ for r_loop = 1:length(Target_Regions)
     if has_ssankey
         [img_Merged, ~] = Stitch_NPanels_Canvas(Panel_Imgs, Merge_Orientation);
         out_sankey_png  = fullfile(OutputDir, Out_PNG_Name);
-        imwrite(img_Merged, out_sankey_png);
-        IGW_UI_Style('frame_png_iso', out_sankey_png, sankey_iso_preset, sankey_iso_dpi);
-        img_Merged      = imread(out_sankey_png);
+        if N_phases == 2
+            pad_px = 36;
+            [h_m, w_m, c_m] = size(img_Merged);
+            h_out = h_m + 2 * pad_px + mod(h_m, 2);
+            w_out = w_m + 2 * pad_px + mod(w_m, 2);
+            img_Pad = repmat(uint8(255), [h_out, w_out, c_m]);
+            img_Pad((pad_px + 1):(pad_px + h_m), (pad_px + 1):(pad_px + w_m), :) = uint8(img_Merged);
+            img_Merged = img_Pad;
+            imwrite(img_Merged, out_sankey_png);
+        else
+            imwrite(img_Merged, out_sankey_png);
+            IGW_UI_Style('frame_png_iso', out_sankey_png, sankey_iso_preset, sankey_iso_dpi);
+            img_Merged = imread(out_sankey_png);
+        end
         fprintf('\nSaved %d-panel 5-stage Child Fates Sankey (%s @ %d DPI) to: %s\n', ...
             N_phases, sankey_iso_preset, sankey_iso_dpi, out_sankey_png);
     end

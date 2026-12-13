@@ -372,73 +372,103 @@ To track how early-life conditions propagate into adult human capital ($h_1\text
 
 Evaluating lifetime Consumption-Equivalent Variation (CE %) under the veil of ignorance for incoming cohorts across all four regions reveals both the power of Phase 1 (*SS1*, the revenue-neutral First-2,000-Days, *Tuakana–Teina* mentoring, and property-to-enterprise tax rebalance at Age 64 or 65 Super) and the compounding payoff of Phase 2 (*SS2*, the post-Year-18.8 Actuarial Dividend, 50/50 Debt-Sinking and Infrastructure Protocol, **-3.75 to -4.03 percentage-point PAYE tax cut (to 18.25% at Super Age 64 or 17.97% at Age 65)**, and **Super Age-64 *Kuia / Whānau* Dividend**):
 
-<img src="./output/NZ_Dunedin1972/Fig1_Daruich_Cohort_Welfare_4Region.png" alt="Cohort Welfare Transition Path Across 4 Regions" align="right" width="44%" style="float: right; width: 44%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
-
-| **Decomposition Stage (`Table 1`)** | **Mechanism Active** | **National (CE %)** | **Economic Interpretation** |
-| :--- | :--- | :---: | :--- |
-| **Phase 1 (`SS1`): 1. Short-Run PE** | Revenue-neutral ECE, mentoring, Youth Grant, Geo Transfer, & land/estate rebalance | **+0.92%** | Immediate hardship & deposit relief without deficit borrowing |
-| **Phase 1 (`SS1`): 2. Long-Run GE (Exog.)** | Factor prices (`+3.2%` to `+5.5%` wages), `z_l -> z_h` upgrading, & Auckland cooling (`-7.5%`) | **+6.04%** | Capital reallocation & local procurement lift wages while cooling land |
-| **Phase 1 (`SS1`): 3. Long-Run GE (Endog.)** | Full intergenerational & spatial transition updates parent skills & youth retention | **+11.25%** | **46.3%** (`+5.21 pp`) stems from endogenous parent skill & retention |
-| **Phase 2 (`SS2`): 1. Short-Run PE** | Retires 85% of Geo Transfer to fund `-3.75 pp` PAYE (`18.25%`) & Super Age 64 | **+2.60%** | PAYE relief, Age-64 Super, & higher Youth Grant more than double PE |
-| **Phase 2 (`SS2`): 2. Long-Run GE (Exog.)** | 50/50 debt-service relief + public infrastructure (`6.65%` GDP) & `+319.7 kFTE` jobs | **+10.82%** | Debt retirement, enterprise upgrading, & infrastructure renewal |
-| **Phase 2 (`SS2`): 3. Long-Run GE (Endog.)** | Second-generation skill compounding (`1.5%` struggling) + *kuia* care + retention | **+20.19%** | **`+20.19% CE` core** (`+22.06%` w/ Arts; `+36.40 pp` above `LTFM`) |
+<table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.82em; line-height: 1.30; break-inside: avoid; page-break-inside: avoid;">
+  <thead>
+    <tr>
+      <th width="18%" align="left" style="padding: 5px 6px; border-bottom: 1.5px solid #444;">Stage (<code>Table 1</code>)</th>
+      <th width="10%" align="right" style="padding: 5px 6px; border-bottom: 1.5px solid #444; white-space: nowrap;">Nat. CE %</th>
+      <th colspan="2" width="72%" align="left" style="padding: 5px 6px; border-bottom: 1.5px solid #444;">Mechanism &amp; Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS1</code> 1. Short-Run PE</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+0.92%</strong></td>
+      <td colspan="2" style="padding: 5px 6px; vertical-align: top;">Revenue-neutral ECE, mentoring, Youth Grant, Geo Transfer, &amp; land/estate rebalance — immediate hardship &amp; deposit relief without deficit borrowing.</td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS1</code> 2. Long-Run GE (Exog.)</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+6.04%</strong></td>
+      <td colspan="2" style="padding: 5px 6px; vertical-align: top;">Factor prices (<code>+3.2%</code> to <code>+5.5%</code> wages), <code>z_l -&gt; z_h</code> upgrading, &amp; Auckland cooling (<code>-7.5%</code>) — capital reallocation &amp; local procurement lift wages while cooling land.</td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS1</code> 3. Long-Run GE (Endog.)</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+11.25%</strong></td>
+      <td width="28%" style="padding: 5px 6px; vertical-align: top;">Full intergenerational &amp; spatial transition — <strong>46.3%</strong> (<code>+5.21 pp</code>) stems from endogenous parent skill &amp; youth retention.</td>
+      <td rowspan="2" width="44%" valign="middle" style="padding: 6px 0 6px 10px; vertical-align: middle; background: #ffffff;">
+        <img src="./output/NZ_Dunedin1972/Fig1_Daruich_Cohort_Welfare_4Region.png" alt="Cohort Welfare Transition Path Across 4 Regions" style="width: 100%; height: auto; display: block;" />
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS2</code> 1. Short-Run PE</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+2.60%</strong></td>
+      <td width="28%" style="padding: 5px 6px; vertical-align: top;">Retires 85% of Geo Transfer to fund <code>-3.75 pp</code> PAYE (<code>18.25%</code>) &amp; Super Age 64 — PAYE relief, Age-64 Super, &amp; higher Youth Grant more than double PE.</td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS2</code> 2. Long-Run GE (Exog.)</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+10.82%</strong></td>
+      <td colspan="2" style="padding: 5px 6px; vertical-align: top;">50/50 debt-service relief + public infrastructure (<code>6.65%</code> GDP) &amp; <code>+319.7 kFTE</code> jobs — debt retirement, enterprise upgrading, &amp; infrastructure renewal.</td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top;"><strong><code>SS2</code> 3. Long-Run GE (Endog.)</strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+20.19%</strong></td>
+      <td colspan="2" style="padding: 5px 6px; vertical-align: top;">Second-generation skill compounding (<code>1.5%</code> struggling) + <em>kuia</em> care + retention — <strong><code>+20.19% CE</code> core</strong> (<code>+22.06%</code> w/ Arts; <code>+36.40 pp</code> above <code>LTFM</code>).</td>
+    </tr>
+  </tbody>
+</table>
 
 *(Regional curves—Rural `+22.09%` down to Auckland `+19.27%` in `SS2`—appear directly in the companion chart; full regional matrix in [Document 1B §4](Document%201B.md).)*
 
-* **Jump 1 ($c = 0$, Phase 1 *SS1* Launch):** The first birth cohort born under the reform experiences an immediate welfare surge as universal First-2,000-Days wraparound ($`G_{\mathrm{ece},1} = 0.110`$), *Montessori / Tuakana–Teina and Graeme Dingle Foundation* adolescent mentoring ($`G_{\mathrm{ece},2} = 0.085`$), the Age-20 Youth Capital Grant ($E = 0.065$), and Guvenen et al. firm capital reallocation take effect.
-* **Jump 2 ($c = +25$, Phase 2 *SS2* Harvest):** A second structural leap occurs 20 to 25 years into the transition when two forces converge: (i) the children of the first reformed cohort become parents themselves—entering parenthood with thriving human capital and higher earnings (the endogenous intergenerational multiplier)—and (ii) the Crown activates the **2050 50/50 Debt-Sinking and Infrastructure Protocol**, retiring sovereign debt, expanding public infrastructure, lowering the NZ Superannuation eligibility age to **64**, and cutting the working-age PAYE tax rate to **18.25% (including -0.64 pp from retiring 85% of the SS1 geographic transfer)** (or **17.97%** if Super is held at Age 65).
+* **Jump 1 (Year 0, Phase 1 *SS1* Launch):** The first birth cohort under the reform sees an immediate welfare step-up as universal First-2,000-Days wraparound, *Montessori / Tuakana–Teina* and Graeme Dingle Foundation mentoring, the Age-20 Youth Capital Grant, and the shift of capital from passive land into operating enterprise take effect.
+* **Jump 2 (Year 25, Phase 2 *SS2* Harvest):** A second structural leap arrives roughly a generation later when two forces converge: the children of the first reformed cohort become parents themselves with stronger skills and earnings, and the Crown activates the **2050 50/50 Debt-Sinking and Infrastructure Protocol**—retiring **85%** of the `SS1` geographic transfer, lowering NZ Super eligibility to **Age 64**, and cutting the average working-age PAYE rate to **18.25%** (or **17.97%** if Super stays at Age 65).
 
-In human terms, Jump 2 ($c = +25$) is the moment the story comes full circle: the infant who was lifted out of hardship during the First 2,000 Days in Year 1, and who found their voice as a *tuakana* mentor at age thirteen, is now twenty-six years old and welcoming their own first child—not in a damp, rent-stressed flat on the edge of despair, but with a skill craft, a capital stake, a thriving *kuia* and *koroua* network nearby, and the quiet confidence to pass that wholeness on.
+In human terms, Jump 2 is the moment the story comes full circle: the infant lifted out of hardship during the First 2,000 Days in Year 1, and who found their voice as a *tuakana* mentor at age thirteen, is now twenty-six and welcoming their own first child—not in a damp, rent-stressed flat on the edge of despair, but with a skill craft, a capital stake, a thriving *kuia* and *koroua* network nearby, and the quiet confidence to pass that wholeness on.
 
 <br clear="all" />
 
-### 2. Breaking the Intergenerational Trap: First 2000 Days vs. Late Remediation
+### 2. Breaking the Intergenerational Trap: First 2,000 Days vs. Late Remediation
 <img src="./output/NZ_Dunedin1972/FigE8_LeeSeshadri_4Region_Counterfactuals.png" alt="Lee-Seshadri 2-Panel Earnings and Welfare Payoffs" align="right" width="46%" style="float: right; width: 46%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-Comparing the welfare and mobility payoffs across isolated versus joined-up interventions shows why timing—and avoiding silo raids—is decisive:
-* **Why Isolated Early Spending Partially Fades (`P0_Early_0to5`) and Schooling Raids Backfire (`BN_FrontLoad`):** Under our 5D dynamic complementarity specification ($`\varphi_2 = -0.95`$), expanding First-2000-Days wraparound in isolation cuts the national Intergenerational Elasticity of Earnings (`IGE`) by **5.0%** (`0.342 -> 0.325`), because unbanked early gains partially fade without adolescent scaffolding. Worse, financing early childhood by raiding Ages 6–17 schooling budgets stalls Cunha–Heckman complementarity outright—nudging `IGE` slightly worse (`0.346`) and leaving long-run welfare flat (`-0.37%` Rural to `+0.09% CE` Auckland).
-* **Why Adolescent Mentoring Locks In Mobility (`P1P2_Late_6to17`):** Adding Montessori / *Tuakana–Teina* mentoring halts Stage-2 fade-out and cuts national long-run `IGE` by **9.7%** (to **0.309**, and **0.301** in Auckland).
-* **Why the Full Coupled Package Dominates (`P0_Plus_GrantE` $\rightarrow$ `SS2`):** Pairing childhood capability with the Age-20 Youth Capital Grant lifts newborn welfare by **+7.47% to +8.79% CE** before general-equilibrium feedback—and once coupled with the 50/50 public-balance-sheet rebalance in `SS2`, creates **+319.7 kFTE** net domestic jobs and lifts permanent cohort welfare by **+20.19% CE nationally** (`+20.34% CE` in Finland `FI_FBC1987`).
+The companion chart compares isolated policies against the full joined-up pathway, illustrating why timing—and refusing to raid one stage to pay for another—decides whether early gains stick:
+* **Isolated Early Spending Fades—and Raiding Schools Backfires:** Expanding First-2,000-Days support on its own helps, but without adolescent scaffolding much of the early gain fades before adulthood. Financing early childhood by cutting school-age budgets stalls the chain outright and leaves long-run welfare essentially flat.
+* **Adolescent Mentoring Locks In Mobility:** Pairing early care with *Montessori / Tuakana–Teina* mentoring halts that fade-out and nearly doubles the drop in inherited earnings persistence.
+* **The Coupled Package Compounds:** Combining childhood capability with the Age-20 Youth Capital Grant and the Phase 2 public-balance-sheet rebalance adds **+319.7k** net domestic jobs and lifts permanent cohort welfare by **+20.19% CE** nationally (details and mobility elasticities in [Document 1B §4](Document%201B.md)).
 
 <br clear="all" />
 
 ### 3. Housing Tenure & Generational Cleavage: Navigating the Political Economy
 <img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Endogenous Regional Household Population Shares" align="right" width="52%" style="float: right; width: 52%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-Cooling Auckland land overvaluation by **-7.5% in `SS1` to -10.5% in `SS2`**—with modest, parallel cooling across Large, Small, and Rural districts—reshapes generational outcomes cleanly across housing tenures:
-* **Young Renters (Ages 20–44):** Achieve the largest immediate and long-run welfare gains (**+9.8% in Rural up to +16.4% in Auckland**), as cooling land overvaluation lowers rents and user costs while the Youth Capital Grant accelerates entry into homeownership (lifting young adult homeownership in Auckland from **28.0% to 41.2%**).
-* **Young Leveraged Homeowners:** Experience a brief initial balance-sheet dip when house prices cool, which is rapidly overtaken within 5 to 10 years by higher real wages, universal ECE support, and the Phase 2 PAYE tax cut (**+4.2% to +6.9% net gain**).
-* **Older Property-Rich Retirees/Landlords (Ages 65+), Fixed-Income Ratepayers, & Living-Cohort Incidence (`Table 30`):** Under `SS0`, unaddressed `60.0%` `Sector 4B` renewal backlogs and `2.75x` reactive break-fix emergencies drive national council rates from **`NZD 3,701/HH/yr` (2023) and `NZD 4,738/HH/yr` (2026) to `NZD 7,457/HH/yr` by Year 30 (`NZD 7,924/HH/yr` in `NZ_GUiNZ2009`)**, pushing regressive `UAGC` fixed charges to **`4.88%` (`5.51%` `GUiNZ`) of `Q1`/superannuitant after-housing-cost (`AHC`) income**. Under our **10-year phased LVT + `P80`/farm homestead exemption + `35% -> 50%` Crown-Local trunk revenue sharing**, regressive `UAGC` drag collapses to **`0.13%` AHC**, households harvest a **`+NZD 5,858/HH/yr` Year-30 (`+NZD 7,039/HH/yr` Rural) `Sector 4B` Rates & Infrastructure Dividend**, and **86.1% of living New Zealand cohorts** (`85.9%` in Finland) come out strictly ahead of Track `0B` tax-cap austerity (`+0.57%` to `+2.27% CE` national cohort average at Ages 65–85), while `Table 30` transparently reports the residual localized adjustment among land-heavy Auckland 65-to-75-year-olds (`-0.30%` to `-1.03% CE`) alongside higher **Parental Relational Well-Being** as children and grandchildren stay in New Zealand.
+Cooling Auckland land overvaluation by **-7.5% in `SS1` to -10.5% in `SS2`**—with gentler, parallel cooling across regional New Zealand—rebalances housing across generations without breaking household balance sheets:
+* **Young Renters (Ages 20–44):** Reap the largest gains as cooling land lowers rents and the Youth Capital Grant unlocks homeownership (lifting young-adult ownership in Auckland from **28% to 41%**).
+* **Young Leveraged Homeowners:** Absorb a brief initial dip as house prices cool, then move cleanly into net-positive territory within 5–10 years through higher real wages, universal ECE, and the Phase 2 PAYE cut.
+* **Retirees & Ratepayers (Ages 65+):** Under the status quo, deferred pipe-and-road renewal backlogs push household council rates sharply higher over the next 30 years. Phased land-value taxation (with a family-home and farm exemption) plus shared Crown–local infrastructure funding reverses that squeeze—delivering a **`+NZD 5,858/HH/yr` (`+NZD 7,039` Rural) Year-30 rates dividend**, leaving **86% of living New Zealanders** ahead of tax-cap austerity while keeping children and grandchildren in New Zealand *(full living-cohort audit in [Document 1B §4](Document%201B.md))*.
 
 <br clear="all" />
 
-### Distributional Incidence Across 10 Survey-Anchored Earn + Own Tiers: Productive vs. Passive Asset Bifurcation and Balance-Sheet Resilience
+### Distributional Incidence Across 10 Earn + Own Tiers: Productive vs. Passive Capital
 
-To evaluate wealth and estate taxation transparently, we map lifetime Consumption-Equivalent (`CE %`) welfare and retained net worth across **10 official survey-anchored Earn + Own benchmarks**—spanning Statistics New Zealand's *HES* (June 2024/2025 median income `NZD 119k`; median net worth `NZD 529k`), Max Rashbrooke's wealth percentiles (`P90`–`P99`), Inland Revenue's *HWIRP* median (`NZD 50M`), and the *NBR Rich List* median (`NZD 140M`):
+To test who gives and who gains, the two charts below map lifetime welfare and retained net worth across **10 survey-anchored New Zealand household tiers**—from hardship renters and the Stats NZ median household up to Inland Revenue's High-Wealth median (`NZD 50M`) and the *NBR Rich List* median (`NZD 140M`):
 
 ![Fiscal Give vs Economic Gain](output/NZ_Dunedin1972/Fig_WealthBrackets_PanelA_GiveVsGain_Dunedin_22.png)
 
-* **Broad-Based Gains Through `P90`, Positive-to-Breakeven Through `P98`:** Across the bottom **90% of New Zealand households**—from `Q1` Hardship Renters (`+25.4% CE`) and Median Net Worth households (`+11.4% CE`) up to `P90` (`240k + 2.15M`, `+3.6% CE`)—**every household comes out net positive regardless of portfolio mix** (even passive property holders at `P90` gain `+0.4% CE`). At `P98` (`450k + 5.20M`), the tier average remains positive (`+0.1% CE`), splitting between active career/enterprise households (`+4.3% CE`) and passive land-heavy portfolios (`-4.4% CE`).
-* **The Guvenen "Use-It-Or-Lose-It" Bifurcation Inside the Top 2%:** Above `P98`, incidence depends on **capital productivity**, not net worth alone. Active founders and operating investors (`z_h`, green curve) benefit from lower corporate/PAYE drag, `60 bps` cheaper expansion credit, and a deeper graduate pool—remaining **net positive at `P99` (`+3.6% CE`) and the `IRD High-Wealth Median` (`NZD 50M`, `+1.2% CE`), and breaking even at the `NBR Rich List Median` (`NZD 140M`, `-0.1% CE`)**.
+* **90% Unconditionally Ahead, Breakeven Through the 98th Percentile:** Across the bottom **90%** of households, every tier comes out net positive regardless of whether wealth sits in wages, business, or property; on average, households remain net positive or breakeven all the way through `P98`.
+* **Inside the Top 2%, Productivity—Not Net Worth—Draws the Line:** Look at the split between the green and red curves on the right side of the chart. Active founders and operating investors (green) benefit from lower tax drag, cheaper expansion credit, and a deeper graduate pool—staying **net positive up to `NZD 50M` and breaking even at `NZD 140M`**.
 
 ![Net Worth Resilience Across Survey-Anchored Earn + Own Tiers](output/NZ_Dunedin1972/Fig_WealthBrackets_PanelB_WealthResilience_Dunedin_22.png)
 
-* **Proportionate Balance-Sheet Resilience:** Passive land-heavy portfolios (`z_l`, red dashed curve) absorb metropolitan house-price cooling (`-7.5%` to `-10.5%`), the `1.5%` land/wealth levy above the family-home threshold, and estate duty (`-2.7% CE` at `P95` to `-11.2% CE` at `NBR` median). Even on a portfolio-average basis, `P99` households retain **94.6% of baseline net worth (`NZD 8.04M`)** and `NBR` median families retain **90.2% (`NZD 126.3M`, or `95.3%` for active business families)**—a smaller adjustment than the `22%–27%` real housing drawdowns New Zealand asset holders absorbed during 2022–2024. Unlike a passive market crash—where holders simply wait and hope prices recover without strengthening the underlying economy—confronting a predictable land levy rewards rotating capital into active enterprise, earning the return back while securing a solvent sovereign bond market and a thriving domestic workforce.
-
-*(Full 10-tier line-item incidence, tax vs. cohesion breakdown, and retained net worth table: [Document 1B §4.5, Table 17](Document%201B.md).)*
+* **Proportionate Balance-Sheet Resilience:** Passive land-heavy portfolios (red dashed curve) absorb metro cooling and the land/estate levies, yet even at the very top of the distribution households retain **90%–95% of baseline net worth**—a smaller adjustment than the `22%–27%` real housing drawdown New Zealand owners absorbed in 2022–2024. Unlike a market crash, a predictable land levy rewards rotating capital into active enterprise, earning the return back while securing a solvent bond market and a thriving domestic workforce *(full 10-tier ledger in [Document 1B §4.5, Table 17](Document%201B.md))*.
 
 ### 4. Dynamic Regional Population Shares & Three-Wave Brain-Drain Closure (60-Year Path)
 <img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" align="right" width="68%" style="float: right; width: 68%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-Tracking domestic youth sorting and outward emigration across **Rural**, **Small**, **Large**, **Auckland**, and **Abroad** over a 60-year horizon reveals a self-sustaining recovery:
-* **Closing the Trans-Tasman Brain Drain:** Outward emigration of 20–35 year-olds from Large regional cities falls from **23.41% to 18.26%**, Auckland emigration falls from **19.29% to 14.92%**, and the national abroad brain drain drops from **10.93% to 8.56%**—retaining roughly **3,550 additional skilled young Kiwis per year**.
-* **Restoring Social Cohesion:** Lower emigration and reduced replacement-migration churn lift the national **Social Cohesion Index** from **100.0 to 112.0 in `SS1` and 126.0 in `SS2`**.
+As shown in the 60-year regional trajectories, domestic youth sorting and outward emigration settle into a self-sustaining recovery:
+* **Closing the Trans-Tasman Brain Drain:** Emigration drops steadily across Auckland and regional cities alike, retaining roughly **3,550 additional skilled young Kiwis every year**.
+* **Restoring Social Cohesion:** Lower emigration and reduced churn lift the national **Social Cohesion Index** from **100** to **126** by Phase 2.
 
 Retaining 3,550 young adults every year is not merely a labor-supply statistic. It is 3,550 founders, nurses, teachers, engineers, musicians, and storytellers who are no longer saying goodbye to their parents at Auckland or Christchurch Airport—staying instead to start bands in Dunedin, launch studios in Wellington, coach junior rugby in provincial towns, and keep the cultural heartbeat of Aotearoa alive.
 
 <br clear="all" />
-
-
 
 ### 5. Cooperative Childcare Bargaining, Extended *Whānau* Scaffolding, & The NZ Superannuation U-Curve (Ages 60 to 75)
 
@@ -455,17 +485,19 @@ When a young couple or solo parent is raising children through the **First 2,000
 
 ### The Retirement-Age U-Curve (Ages 60 to 75): Why Age 70 Austerity Backfires and Age 64–65 Is the Sweet Spot
 
-Across our lifecycle regimes, the **Status Quo (`SS0`)** steadily erodes household bargaining and fiscal headroom, **universal ECE, `SS1`, and `SS2`** close roughly half to most of that structural drag, and **Age-70 austerity** makes both hardship and tax burdens worse. Isolating the statutory New Zealand Superannuation eligibility age from **Age 60 to Age 75** reveals a sharp **U-curve in required working-age PAYE taxation** and an **Inverted-U in national welfare**:
+<img src="./output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png" alt="The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-![The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare](output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png)
+Sweeping the NZ Superannuation eligibility age from **Age 60 to Age 75** traces a sharp **U-curve in required PAYE taxation** and an **inverted-U in national welfare**:
 
-* **Why Raising Super to Age 67–70 Backfires:** Keeping 65-to-69-year-old *kuia* and elders in paid work withdraws **16.5% (Age 67) to 36.2% (Age 70)** of grandparental childcare, triggers a **38%–52% fiscal substitution leak** onto disability, hardship, and acute hospital budgets among physically worn workers, and pushes struggling youth launches up by `+2.5` to `+5.5 pp`—eroding the future tax base and pushing required PAYE *up* (`25.02%`) rather than down.
-* **Why Dropping to Age 60 Hits the Denominator Wall:** Moving prime 60-to-64 earners off the taxpayer roll lifts the effective dependency ratio to **39.87%**, consuming `+2.48 pp` of the Phase 2 PAYE cut (`21.08%` vs. `18.60%` at Age 65).
-* **The Age 64–65 Interior Optimum:** In Phase 2 (`SS2`), **Age 65** hits the global PAYE minimum (**`18.60%`**, `-3.40 pp` below today's `22.0%`; `+20.01% CE`), while **Age 64** achieves the **global welfare peak (`+20.19% CE` core 50/50; `+22.06% CE` w/ Arts & Civic)** by releasing a **+8.1% *Kuia / Koroua* caregiving dividend** that lifts rural/small-town fertility to replacement (`2.09` / `2.06`; national `1.87`) alongside an `18.25%` (`-3.75 pp`) statutory `C78` PAYE schedule.
+* **Why Raising Super to Age 67–70 Backfires:** Keeping 65-to-69-year-old *kuia* and elders in paid work withdraws grandparental childcare, shifts physically worn workers onto disability and hospital budgets, and raises child hardship—shrinking the future tax base and pushing required PAYE *up* rather than down.
+* **Why Dropping to Age 60 Hits a Dependency Wall:** Retiring prime 60-to-64 earners early shrinks the taxpayer base faster than caregiving gains can offset, giving back most of the Phase 2 PAYE cut.
+* **The Age 64–65 Sweet Spot:** In Phase 2 (`SS2`), **Age 65** hits the lowest required PAYE rate, while **Age 64** reaches the **peak national welfare (`+20.19% CE`)** alongside an **18.25%** average PAYE rate—unlocking a *kuia / koroua* caregiving dividend that lifts regional fertility back toward replacement.
 
-This three-generation coupling is why child capability, urban housing affordability, enterprise growth, and pension solvency cannot be separated: cooling metro housing and protecting universal Super at Age 64–65 keep elders anchored in community and available to scaffold *tamariki*—helping unlock the cross-lane dynamic complementarity wedges (`31.6%` / `+6.39% CE` of the core `SS2` lift).
+This three-generation coupling is why child capability, affordable housing, enterprise growth, and pension solvency belong in one frame: protecting universal Super at **Age 64–65** keeps elders anchored in their communities and available to scaffold *tamariki*.
 
 *(Full 7-regime U-Curve sweep: [Document 1B §4.7, Tables 7, 8, & 8B](Document%201B.md) · Formal pension–whānau coupling operator: [Document 2A §3.3](Document%202A.md) & [Document 2T §T4.1](Document%202T.md) · Four-constituency synthesis: [Document 3](Document%203.md).)*
+
+<br clear="all" />
 
 ---
 
@@ -479,9 +511,11 @@ This three-generation coupling is why child capability, urban housing affordabil
 > **Double-Click / Verify:** Year 5 Audit & 11-Layer Mirror Ledger receipts in [Document 1B §5](Document%201B.md) · 13-wave phasing & cash-flow valleys in [Document 1D](Document%201D.md) · Non-commuting operator proofs in [Document 2C §8](Document%202C.md) & [Document 2T §T5](Document%202T.md).
 
 ### 1. The 50/50 Dynamic Surplus Split: Retiring Crown Debt & Reinvesting in Infrastructure
-To ensure ironclad fiscal discipline through 2050, the net fiscal surplus generated by reformed cohorts as they transition from Prime Career & Enterprise Sorting (Gate 5, **Nodes 17–21**, where Productive Builders $z_h$ surge from **7.1% to 39.9%–52.0%**) into the Annualized Adult Fiscal Ledger (Gate 6, **Nodes 22–29**) is governed by a statutory *50/50 Dynamic Allocation Rule*:
-1. **50% Sovereign Debt Reduction Sinking Fund:** Half of the net reform fiscal surplus (**NZD 5.56k/yr per birth at Age 30** and **NZD 9.10k/yr across Career to Retirement**) is locked into a dedicated Debt-Sinking Fund. Across a 60,000-birth annual cohort over 25 years (compounding at the 4.2% Crown bond yield), this retires **NZD 17.50B per cohort wave** in sovereign debt and generates **NZD 0.23k to NZD 0.38k/yr per worker** in permanent debt-service interest savings.
-2. **50% Public Reinvestment Pool, Crown-Local Compact, & `Sector 4B` Maintenance Dividend (`Omega_reinv = NZD 22.62B–22.73B/wave`, `Table 31` & `Table 36`):** The remaining half is ring-fenced for high-multiplier public infrastructure, `35% -> 50%` Crown-Local horizontal-trunk revenue sharing, deferred-maintenance renewal, and core healthcare (`I_pub = 6.25%–6.65%` of GDP, accumulating **NZD 22.62B–22.73B per 3-year wave** in `Table 31`, where total post-capitalization `tau_a = NZD 12.490B/yr` splits cleanly into `NZD 2.998B` replacing baseline local ad-valorem property rates and `NZD 9.492B` incremental Crown revenue). Shifting `Sector 4B` from `2.75x` reactive break-fix firefighting to preventive asset stewardship compresses New Zealand's `60.0%` renewal backlog (`57.19%` in 2023 -> `60.00%` post-shock 2026) down to **`26.36%` by Year 30 (`2056`) and `15.55%` by Year 60 (`2086`)** (vs. `66.59%` under `SS0`), delivering an audited **`+NZD 5,858/HH/yr` Year-30 (`+NZD 12.35B/yr` aggregate) and `+NZD 10,645/HH/yr` Year-60 (`+NZD 197.5k/HH` 60-yr `2%` PV)** household rates dividend (`Compute_Local_Rates_And_Infra_Dividend_Ledger.m`). In `Solve_Dynamic_Surplus_Portfolio_GE.m` (`Table 36`), solving the 16,275-node Ramsey/Barro–Aschauer arbitrage condition proves New Zealand's unconstrained dynamic optimum is **`s_infra* = 55.2%` / `s_debt* = 44.8%`** (`I_pub* = 6.57%` GDP)—confirming that the simple statutory **50/50 rule** captures within **`+0.098 pp` CE** of the theoretical optimum (whereas high-debt Finland at `84.5%` GDP optimally allocates **`s_debt* = 81.0%`** to bring Year-60 debt down to `56.8%` GDP below the 60% SGP ceiling).
+To keep fiscal discipline automatic through 2050, the net fiscal surplus generated as reformed cohorts enter their prime working years is governed by a statutory **50/50 Dynamic Allocation Rule**:
+1. **50% Sovereign Debt-Sinking Fund:** Half of every surplus dollar is locked into retiring Crown debt—paying down roughly **NZD 17.5B per cohort wave** over 25 years and permanently shrinking national interest costs.
+2. **50% Public Reinvestment & Local Infrastructure Compact:** The other half is ring-fenced for preventive pipes, roads, schools, and core health alongside shared Crown–local trunk funding. Moving councils out of expensive emergency break-fix firefighting clears most of New Zealand's deferred renewal backlog over 30 years and delivers the **`+NZD 5,858/HH/yr` Year-30 household rates dividend**.
+
+Dynamic optimization confirms that this simple, auditable **50/50 rule** lands within a tenth of a percentage point of the theoretical optimum for New Zealand—capturing virtually the full payoff without complex annual political haggling *(full debt-sinking ledgers, `Sector 4B` backlog schedules, and high-debt Finland comparison in [Document 1B §5](Document%201B.md))*. 
 
 ### 2. Bridging the 20-Year Incubation Valley: ACC-Style Actuarial Valuation vs. Wait-As-You-Go Cash Accounting
 
@@ -534,31 +568,26 @@ With both the lifecycle human-capital channels (*Part IV*) and the 2050 Debt-Sin
 1. **How do the annual public dollar outlays compare year-by-year against the annual household welfare gains—and when does the net unrecovered public cost hit zero?**
 2. **How much of the +20.19% CE core 50/50 national long-run welfare gain (`+22.06% CE` with Arts & Civic additionality) comes from individual policy levers in isolation versus the non-linear Dynamic Complementarity Wedges between them?**
 
-### 4.1 The Mirror Investment Ledger: Annual Public Outlays (-Below 0) vs. Compounding 11-Layer Welfare Gains (+Above 0)
+### 4.1 How to Read the Mirror Investment Chart: Annual Public Outlays (-Below 0) vs. Compounding Gains (+Above 0)
 
-The Mirror Investment chart below (`Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png`, exported alongside `Table 20` by `Plot_Counterfactuals_And_MirrorInvestments.m`) plots the gross annual public investment across our four direct expenditure pillars below the zero line (in both `% Consumption-Equivalent` on the left axis and `NZD Billions/yr` on the right axis, where `1.0% CE = NZD 2.38B/yr`) against the 11-layer stacked household welfare gains above the zero line:
+Think of the chart below as a visual balance sheet across time, scaled in both **household welfare (`% CE`, left axis)** and **annual dollars (`NZD Billions/yr`, right axis)**:
 
 ![Mirror-Image 11-Layer Welfare Gains vs Annual Public Investments](output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
 
-- **Below the Zero Line — The Four Annual Public Investment Pillars (`-3.30% CE` = `-NZD 7.86B/yr` Peak in `SS1`; Tapering to `-2.62% CE` = `-NZD 6.24B/yr` in `SS2` as Regional Enterprise Retires the Geographic Transfer):**
-  1. **-Inv 1: Universal First-2,000-Days & Farm-to-ECE Wraparound** ($\Delta G_{\mathrm{ece},1}$): **-NZD 3.45B/yr** in *SS1* (`-1.45% CE`), stabilizing at **-NZD 3.21B/yr** in *SS2* (`-1.35% CE`).
-  2. **-Inv 2: Tuakana–Teina / Graeme Dingle / Montessori & FYI Adolescent Mentoring** ($\Delta G_{\mathrm{ece},2}$): **-NZD 1.24B/yr** in *SS1* (`-0.52% CE`), sustaining at **-NZD 1.31B/yr** in *SS2* (`-0.55% CE`).
-  3. **-Inv 3: Universal Age-20 Youth Capital Grant** ($\Delta E$): **-NZD 1.62B/yr** in *SS1* (`-0.68% CE`), stabilizing at **-NZD 1.43B/yr** in *SS2* (`-0.60% CE`).
-  4. **-Inv 4: Income $\times$ Geography Household Transfers** ($\Delta T_k$): **-NZD 1.55B/yr** in *SS1* (`-0.65% CE` hardship bridge), **retiring by 82% down to `-NZD 0.29B/yr` (`-0.12% CE`) in *SS2*** as rural/provincial $z_l \to z_h$ job upgrading and competition reform replace fiscal charity.
-- **The Yellow Dashed Trajectory — Net Unrecovered Public Cost Hits Zero at Year 18.8 (Cash Breakeven):** As early cohorts exit childhood hardship and acute remediation outlays across Oranga Tamariki care, hospitals, and youth/adult justice (Exits 1, 2, 4) fall by over 75%, direct fiscal savings and expanded tax receipts steadily offset the gross investment bars—driving the **Net Unrecovered Public Cost (yellow diamond trajectory) to strictly zero at Year 18.8**, even before counting the Year-5 ACC Actuarial Continuation surplus.
-- **Above the Zero Line — A 6.87x Core (`7.20x` Arts-Enabled) Steady-State Welfare-to-Outlay Payoff (`2.26x` Pure Stack-1 `BCR_2`):** Because regional $`z_l \to z_h`$ enterprise graduation retires 82% of the geographic transfer, ongoing public outlays *shrink* from **NZD 7.86B/yr** (`-3.30% CE`) in *SS1* down to **NZD 6.24B/yr** (`-2.62% CE`) in *SS2*, while the rationalized 5D Bellman reform (eliminating pre-50/50 additionality double-counting) generates **+NZD 22.53B/yr (+11.25% CE) in *SS1*** and **+NZD 42.81B/yr (+20.19% CE; +NZD 47.31B/yr or +22.06% CE with Arts & Civic) in *SS2***—and even under a pure Stack-1 human-capital stress test (`eng_A = 0` in `Table 29`) achieves **`BCR_2 = 2.26x`** with breakeven implementation efficacy **`psi*_2pct = 0.28`**.
+Three visual cues tell the whole story:
+1. **Look below the zero line (what the Crown spends each year):** The four downward bars are the annual public outlays—First-2,000-Days wraparound, adolescent mentoring, the Age-20 Youth Capital Grant, and the temporary geographic hardship bridge. Notice that **the downward bars actually shrink over time**—from a peak of **NZD 7.9B/yr** in Phase 1 down to **NZD 6.2B/yr** in Phase 2—because stronger regional jobs retire **82%** of the temporary geographic transfer.
+2. **Follow the yellow dashed line (when cash breaks even):** The yellow trajectory tracks *net unrecovered public cost*. As children exit acute care, hospital, and justice pipelines and adult tax receipts grow, that line climbs steadily back to **strictly zero at Year 18.8**—pure cash breakeven, before counting the Year-5 ACC actuarial valuation.
+3. **Compare the height above zero to the depth below zero (the payoff ratio):** Above the line, stacked household welfare gains climb to **+11.25% CE** in Phase 1 and **+20.19% CE (`+22.06%` with Arts & Civic)** in Phase 2—nearly **7 dollars of ongoing household welfare for every 1 dollar of ongoing public outlay** in steady state.
 
+### 4.2 Isolated Policies vs. the Free Complementarity Dividend
 
-### 4.2 Summary of the 11-Layer Constructive Synergy Attribution: Isolated Policies vs. Free Complementarity Dividends
+Rather than carving up a headline number after the fact, our attribution measures what each policy lever achieves **alone** versus what appears only when the levers operate **together**:
 
-Rather than slicing a headline total arbitrarily from the top down, our constructive attribution (`Table 19` and `Table 19E` in [Document 1B §5](Document%201B.md)) measures what each of the **7 policy levers** achieves **entirely in isolation**, and then measures the **4 Dynamic Complementarity Wedges** unlocked only when the levers operate together:
+* **Isolated Levers Deliver Two-Thirds of the Prize:** Standing alone, the four biggest workhorses are the **Phase 2 PAYE cut + Age-64 Super dividend**, **First-2,000-Days wraparound**, the **property-to-enterprise rebalance**, and **adolescent mentoring**. Adding all seven standalone levers together delivers **`+13.8% CE`** (about **68%** of the core gain).
+* **Joining Them Unlocks One-Third of the Prize for Free:** The remaining **`+6.4% CE`** (**31.6%** of the core gain) comes strictly from **cross-domain synergy wedges**—most notably pairing better-prepared graduates with growing regional enterprises, and pairing early childhood wraparound with adolescent mentoring so early gains do not fade.
+* **What That Free Synergy Is Worth:** Measured against what it costs to buy `+1.0% CE` through direct outlays, those four synergy wedges deliver roughly **`NZD 7B–9B/yr` in investment-equivalent value at zero extra budget cost**—purely from joining up policies that are already paid for.
 
-* **The Biggest Single Levers in Isolation:** Standing alone, the largest individual contributors in `SS2` are the **-3.75 pp PAYE cut + Age-64 Super dividend (`L10`: `+3.80% CE`)**, **universal First-2,000-Days wraparound (`L01`: `+2.98% CE`)**, the **property-to-enterprise rebalance (`L04`: `+2.73% CE`)**, and **adolescent *Tuakana–Teina* / Montessori mentoring (`L02`: `+1.90% CE`)**, followed by the **Age-20 Youth Capital Grant (`L05`: `+1.11% CE`)** and **sovereign debt-service savings (`L09`: `+1.10% CE`)**.
-* **What Isolated Silos Add Up To:** Stacking two or three flagship policies in isolation moves the needle meaningfully (for example, `L01 + L02 + L04` reaches `+7.61% CE`), and summing all **7 isolated factors** together reaches **`+13.80% CE`** (`68.4%` of the core gain)—while isolated Geographic Transfers (`L06`) shrink to just **`+0.19% CE` (`0.9%` share)** in `SS2` as regional `z_l -> z_h` enterprise jobs replace transfer dependency.
-* **The Complementarity Dividend (Nearly One-Third of the Entire Prize—For Free):** Joining the layers unlocks four supermodular wedges totaling **`+6.39% CE` (`31.6%` of the `+20.19% CE` core 50/50 gain**, rising to **`+8.26% CE` / `37.4%`** of the `+22.06% CE` Arts-Enabled total)—led by **Wedge 3 (Cross-Stack Human Capital $\times$ Spatial Enterprise, `+2.42% CE` / `12.0%` share)** and **Wedge 1 (Dual-Gate Childhood Synergy, `+1.69% CE`)**.
-* **What That Free Additionality Is Worth in Investment Terms:** Consider what it costs to buy `+1.0% CE` of welfare through our necessary, direct-outlay building blocks: the universal **Age-20 Youth Capital Grant (`L05`)** costs **`NZD 1.43B–1.62B/yr`** to deliver `+1.11% CE` (`~NZD 1.3B–1.5B/yr` per `1.0% CE`), and **First-2,000-Days wraparound (`L01`)** costs **`NZD 3.21B–3.45B/yr`** for `+2.98% CE` (`~NZD 1.1B/yr` per `1.0% CE`). By that same benchmark, our single highest-performing synergy—**Wedge 3 (`+2.42% CE`)**—delivers the equivalent of **`~NZD 2.7B–3.5B/yr`** in public investment value at **zero additional budget outlay**, and all four complementarity wedges combined (`+6.39% CE`) deliver roughly **`NZD 7B–9B/yr` in imputed investment-equivalent lift** purely from joining up policies that are already paid for.
-
-*(Full 11-layer regional attribution table and out-of-sample Finland twin validation [`FI_FBC1987`: `+20.34% CE`, `1.01x` parity, passing 5/5 register confidence intervals]: [Document 1B §5, Table 19/19E](Document%201B.md). For how these layers map onto New Zealand's four policy coalitions against the `-16.21% CE` `LTFM` drift—a `+36.40 pp` core welfare swing—see [Document 3](Document%203.md).)*
+*(Full 11-layer regional attribution, stress-test benefit-cost ratios, and out-of-sample Finland twin validation in [Document 1B §5, Tables 19 & 20](Document%201B.md) · Coalition comparison against the status-quo `LTFM` drift in [Document 3](Document%203.md).)*
 
 ---
 

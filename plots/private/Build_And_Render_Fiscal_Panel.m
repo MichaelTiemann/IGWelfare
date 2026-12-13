@@ -959,14 +959,14 @@ curr_xlim = xlim(ax);
 xlim(ax, [curr_xlim(1) - 0.36, curr_xlim(2) + 1.42]);
 curr_ylim = ylim(ax);
 y_span    = diff(curr_ylim);
-ylim(ax, [curr_ylim(1) - 0.28 * y_span, curr_ylim(2) + 0.25 * y_span]);
+ylim(ax, [curr_ylim(1) - 0.38 * y_span, curr_ylim(2) + 0.30 * y_span]);
 
-txt_nodes = findall(ax, 'Type', 'text');
+txt_nodes = SK.LabelHdl(:);
 set(ax, 'FontName', get(0, 'DefaultAxesFontName'));
 set(txt_nodes, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.0, 'VerticalAlignment', 'middle');
 
-y_axis_line  = curr_ylim(1) - 0.165 * y_span;
-y_top_axis   = curr_ylim(2) + 0.120 * y_span;
+y_axis_line  = curr_ylim(1) - 0.250 * y_span;
+y_top_axis   = curr_ylim(2) + 0.155 * y_span;
 tick_h       = 0.022 * y_span;
 p_all        = findall(ax, 'type', 'patch');
 x_center_col = zeros(1, 6);
@@ -1046,13 +1046,13 @@ end
 n_sign = char('+' * (net_fisc >= 0) + '-' * (net_fisc < 0));
 
 if is_reform_panel && net_fisc > 0
-    t_str = sprintf('%s — %s | Builders [z_h]: %.1f%% | Net Fiscal Surplus: %s%.1f %s (%.1fk Debt Sink + %.1fk Reinvest)', ...
-        Panel_Tag, disp_reg, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk, DebtSink_50, Reinvest_50);
+    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth)\nProductive Builders [z_h]: %.1f%%  |  Net Fiscal Surplus: %s%.1f %s (%.1fk Debt Sink + %.1fk Reinvest)', ...
+        Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk, DebtSink_50, Reinvest_50);
 else
-    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth) | Rent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%% | Net Balance: %s%.1f %s', ...
+    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth)\nRent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%%  |  Net Adult Fiscal Balance: %s%.1f %s', ...
         Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(3), 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk);
 end
-t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 9.8, 'FontWeight', 'bold');
+t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 9.2, 'FontWeight', 'bold');
 set(t_obj, 'Units', 'normalized');
 t_pos = get(t_obj, 'Position');
 set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
@@ -1132,24 +1132,36 @@ drawnow;
 
 %% TRUE-EXTENT POST-SCALE DE-CROWDING ACROSS GATES 1..6
 gate_ranges = [1, 4; 5, 8; 9, 13; 14, 16; 17, 21; 22, 29];
-n_map = containers.Map('KeyType', 'double', 'ValueType', 'any');
-for k_t = 1:numel(txt_nodes)
-    if ~ishandle(txt_nodes(k_t)), continue; end
-    s_ch = char(get(txt_nodes(k_t), 'String'));
-    if isempty(s_ch), continue; end
-    nid = sscanf(strtrim(s_ch(1, :)), '%d.');
-    if ~isempty(nid) && nid(1) >= 1 && nid(1) <= 29
-        n_map(double(nid(1))) = txt_nodes(k_t);
+n_map   = containers.Map('KeyType', 'double', 'ValueType', 'any');
+box_map = containers.Map('KeyType', 'double', 'ValueType', 'any');
+for k_t = 1:numel(SK.LabelHdl)
+    h_tk = SK.LabelHdl(k_t);
+    if ~ishandle(h_tk), continue; end
+    if k_t <= numel(SK.NodeList)
+        head_str = char(SK.NodeList{k_t});
+    else
+        head_str = char(get(h_tk, 'String'));
+    end
+    if isempty(head_str), continue; end
+    tok = regexp(strtrim(head_str(1, :)), '^(\d+)\.\s+\D', 'tokens', 'once');
+    if ~isempty(tok)
+        nid = str2double(tok{1});
+        if nid >= 1 && nid <= 29
+            n_map(nid) = h_tk;
+            if size(SK.LayerPos, 1) >= k_t
+                box_map(nid) = double(SK.LayerPos(k_t, 1:4));
+            end
+        end
     end
 end
 
 badge_h_c6 = 0.14 * y_span;
 if ~isempty(h_badge_c6) && ishandle(h_badge_c6)
     ext_b6     = double(get(h_badge_c6, 'Extent'));
-    badge_h_c6 = max(ext_b6(4), 0.11 * y_span);
+    badge_h_c6 = max(1.32 * ext_b6(4), 0.135 * y_span);
 end
 
-pad_v = 0.012 * y_span;
+pad_v = 0.016 * y_span;
 for c_col = 1:6
     id_lo = gate_ranges(c_col, 1);
     id_hi = gate_ranges(c_col, 2);
@@ -1161,59 +1173,114 @@ for c_col = 1:6
         end
     end
     if numel(c_txts) < 2, continue; end
-    boxes_c   = col_boxes{c_col};
+    boxes_c   = zeros(numel(c_txts), 4);
+    has_box_c = false(1, numel(c_txts));
+    for j = 1:numel(c_txts)
+        if isKey(box_map, c_ids(j))
+            boxes_c(j, :) = box_map(c_ids(j));
+            has_box_c(j)  = true;
+        end
+    end
+    if ~all(has_box_c) && size(col_boxes{c_col}, 1) == numel(c_txts)
+        boxes_c = col_boxes{c_col};
+    end
     c_heights = zeros(1, numel(c_txts));
     c_ypos    = zeros(1, numel(c_txts));
+    c_nlins   = zeros(1, numel(c_txts));
     for j = 1:numel(c_txts)
-        set(c_txts(j), 'VerticalAlignment', 'middle');
+        s_flat_j   = strrep(strjoin(cellstr(string(get(c_txts(j), 'String'))), newline), '\newline', newline);
+        lns_j      = splitlines(string(s_flat_j));
+        lns_j      = lns_j(strlength(strtrim(lns_j)) > 0);
+        n_lin_j    = max(1, numel(lns_j));
+        c_nlins(j) = n_lin_j;
+        set(c_txts(j), 'String', cellstr(lns_j), 'VerticalAlignment', 'middle');
+    end
+    drawnow;
+    for j = 1:numel(c_txts)
         ext_j        = double(get(c_txts(j), 'Extent'));
-        c_heights(j) = max(ext_j(4), 0.038 * y_span);
+        c_heights(j) = max(1.22 * ext_j(4), c_nlins(j) * 0.050 * y_span);
         pos_j        = get(c_txts(j), 'Position');
-        if size(boxes_c, 1) == numel(c_txts)
+        if any(boxes_c(j, :))
             c_ypos(j) = 0.5 * (boxes_c(j, 3) + boxes_c(j, 4));
         else
             c_ypos(j) = pos_j(2);
         end
     end
 
-    if c_col == 1
-        j2 = find(c_ids == 2, 1);
-        j1 = find(c_ids == 1, 1);
-        if ~isempty(j2) && size(boxes_c, 1) >= j2
-            b2_bot     = boxes_c(j2, 3);
-            b2_mid     = 0.5 * (boxes_c(j2, 3) + boxes_c(j2, 4));
-            c_ypos(j2) = b2_mid; % Node 2 strictly centered vertically on Block 2!
-            n2_lbl_bot = b2_mid - 0.5 * c_heights(j2);
-            if ~isempty(j1) && size(boxes_c, 1) >= j1
-                b1_bot     = boxes_c(j1, 3);
-                b1_mid     = 0.5 * (boxes_c(j1, 3) + boxes_c(j1, 4));
-                n1_lbl_top = b1_mid + 0.5 * c_heights(j1);
-                if (n2_lbl_bot < b2_bot) || (n1_lbl_top > n2_lbl_bot - pad_v)
+    if c_col == 1 || c_col == 3
+        % Gate 1 (Nodes 1 & 2) and Gate 3 (Nodes 9 & 10): anchor the 2nd node from bottom
+        % (Node 2 / Node 10) cleanly on its block, de-crowd nodes above it upward, and drop
+        % the bottom node (Node 1 / Node 9) downward into the open gutter above the J-axis!
+        anchor_id = 2 * (c_col == 1) + 10 * (c_col == 3);
+        drop_id   = 1 * (c_col == 1) +  9 * (c_col == 3);
+        j2 = find(c_ids == anchor_id, 1);
+        j1 = find(c_ids == drop_id,   1);
+        if ~isempty(j2)
+            if size(boxes_c, 1) >= j2
+                b2_bot     = boxes_c(j2, 3);
+                b2_mid     = 0.5 * (boxes_c(j2, 3) + boxes_c(j2, 4));
+                c_ypos(j2) = b2_mid;
+            else
+                b2_mid = c_ypos(j2);
+                b2_bot = b2_mid;
+            end
+            n2_lbl_bot = c_ypos(j2) - 0.5 * c_heights(j2);
+            if ~isempty(j1)
+                if any(boxes_c(j1, :))
+                    b1_bot = boxes_c(j1, 3);
+                    b1_top = boxes_c(j1, 4);
+                    b1_mid = 0.5 * (b1_bot + b1_top);
+                    x_b1_r = boxes_c(j1, 2);
+                else
+                    b1_mid = c_ypos(j1);
+                    b1_bot = b1_mid;
+                    b1_top = b1_mid;
+                    x_b1_r = x_center_col(c_col) + 0.05;
+                end
+                b1_h         = b1_top - b1_bot;
+                ext1_raw     = double(get(c_txts(j1), 'Extent'));
+                ext2_raw     = double(get(c_txts(j2), 'Extent'));
+                h_vis1       = max(ext1_raw(4), c_nlins(j1) * 0.036 * y_span);
+                h_vis2       = max(ext2_raw(4), c_nlins(j2) * 0.036 * y_span);
+                h_line1      = h_vis1 / max(1, c_nlins(j1));
+                h_asc1       = 0.76 * h_line1; % Cap + x-height (line without descenders)
+                n2_vis_bot   = c_ypos(j2) - 0.5 * h_vis2;
+                y_max_tight  = n2_vis_bot - 0.006 * y_span - 0.5 * h_vis1;
+
+                % 1. Preferred state: keep centered right at b1_mid without moving at all!
+                % 2. Only if b1_mid intrudes on Node 2/10, nudge down toward y_max_tight as
+                %    long as Block 1 holds Line 1's baseline (Line 2 may hang into white space).
+                % 3. Only if Block 1 is too thin for Line 1 OR nudging pushes Line 1 off Block 1,
+                %    drop cleanly into the bottom gutter with a dashed leader tick.
+                y_try_keep   = min(b1_mid, y_max_tight);
+                line1_base   = (y_try_keep + 0.5 * h_vis1) - h_asc1;
+                block_fits_1 = (b1_h >= 0.65 * h_line1) && (line1_base >= b1_bot - 0.10 * h_line1);
+
+                if block_fits_1
+                    c_ypos(j1) = y_try_keep;
+                else
                     y_min_safe = (y_axis_line + tick_h) + 0.012 * y_span + 0.5 * c_heights(j1);
                     y_target   = n2_lbl_bot - pad_v - 0.5 * c_heights(j1);
                     c_ypos(j1) = max(y_min_safe, y_target);
-                    if c_ypos(j1) < b1_bot - 0.005 * y_span
+                    if (c_ypos(j1) + 0.5 * h_vis1) < (b1_bot + 0.25 * b1_h)
                         p1_pos = get(c_txts(j1), 'Position');
-                        x_b1_r = boxes_c(j1, 2);
                         plot(ax, [x_b1_r + 0.008, p1_pos(1) - 0.012], [b1_mid, c_ypos(j1)], ...
                             '--', 'Color', [0.50, 0.56, 0.64], 'LineWidth', 1.1);
                     end
                 end
             end
             for j = (j2 + 1):numel(c_txts)
-                req = 0.5 * (c_heights(j - 1) + c_heights(j)) + pad_v;
+                req = 0.5 * (c_heights(j - 1) + c_heights(j)) + 0.011 * y_span;
                 if c_ypos(j) - c_ypos(j - 1) < req
                     c_ypos(j) = c_ypos(j - 1) + req;
                 end
             end
         end
     else
-        % Allow bottom labels in dense columns (Gate 3 & Gate 6) to dip slightly into the open bottom gutter
+        % Allow bottom labels in Gate 6 to fan slightly into the open bottom gutter
         y_bot_floor = (y_axis_line + tick_h) + 0.015 * y_span + 0.5 * c_heights(1);
         if c_col == 6
             c_ypos(1) = max(y_bot_floor, c_ypos(1) - 0.045 * y_span);
-        elseif c_col == 3
-            c_ypos(1) = max(y_bot_floor, c_ypos(1) - 0.025 * y_span);
         end
         for j = 2:numel(c_txts)
             is_27_28 = (c_col == 6) && (c_ids(j - 1) == 27) && (c_ids(j) == 28);
@@ -1264,14 +1331,17 @@ if ~isempty(col5_boxes)
     y_top_c5 = max(col5_boxes(:, 4)) + 0.020 * y_span;
 
     % Ensure wiggly header badge clears top labels in Gate 4 (Node 16) and Gate 5 (Node 21)
-    y_hdr_floor = y_top_c5 + 0.010 * y_span;
+    y_hdr_floor = y_top_c5 + 0.012 * y_span;
     for chk_id = [16, 20, 21]
         if isKey(n_map, chk_id)
             ext_chk     = double(get(n_map(chk_id), 'Extent'));
-            y_hdr_floor = max(y_hdr_floor, ext_chk(2) + ext_chk(4) + 0.008 * y_span);
+            p_chk       = get(n_map(chk_id), 'Position');
+            n_l_chk     = numel(cellstr(get(n_map(chk_id), 'String')));
+            h_chk       = max(1.25 * ext_chk(4), n_l_chk * 0.050 * y_span);
+            y_hdr_floor = max(y_hdr_floor, p_chk(2) + 0.5 * h_chk + 0.012 * y_span);
         end
     end
-    y_hdr_c5 = min(y_top_axis - tick_h - 0.048 * y_span, y_hdr_floor);
+    y_hdr_c5 = min(y_top_axis - tick_h - 0.018 * y_span, y_hdr_floor);
 
     y_wig   = linspace(y_bot_c5, y_hdr_c5 - 0.004 * y_span, 180);
     n_waves = 9.5;
@@ -1289,8 +1359,18 @@ if ~isempty(col5_boxes)
         'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 10.2, 'FontWeight', 'bold', ...
         'Color', [0.20, 0.20, 0.20], 'BackgroundColor', [0.98, 0.98, 0.94], ...
         'EdgeColor', [0.55, 0.55, 0.55], 'Margin', 1.8);
-    uistack(h_wig_lbl, 'top');
 end
 
+if isKey(n_map, 1) && isKey(n_map, 2) && isKey(n_map, 9) && isKey(n_map, 10)
+    e1 = double(get(n_map(1), 'Extent')); e2 = double(get(n_map(2), 'Extent'));
+    e9 = double(get(n_map(9), 'Extent')); e10 = double(get(n_map(10), 'Extent'));
+    fprintf('  [Fiscal Layout %s] nLin(1,2,9,10)=[%d,%d,%d,%d] | gap(1-2)=%.4f | gap(9-10)=%.4f (y_span=%.3f)\n', ...
+        Panel_Tag, numel(get(n_map(1),'String')), numel(get(n_map(2),'String')), ...
+        numel(get(n_map(9),'String')), numel(get(n_map(10),'String')), ...
+        e2(2) - (e1(2) + e1(4)), e10(2) - (e9(2) + e9(4)), y_span);
+end
+ch_ax = get(ax, 'Children');
+is_tx = strcmp(get(ch_ax, 'Type'), 'text');
+set(ax, 'Children', [ch_ax(is_tx); ch_ax(~is_tx)]);
 axis(ax, 'off');
 end
