@@ -13,7 +13,7 @@
 
 A recurring question in public-finance modeling is why a dynamic stochastic Overlapping Generations (OLG) model solved via Value Function Iteration (VFI) yields starkly different policy conclusions from a deterministic spreadsheet projection—even when both models are calibrated to the exact same national averages.
 
-The answer lies in the distinction between what we will call **"thin" numbers** and **"thick" numbers**.  In the course of this document, we will show the many mathematical, empirical, and computational consequences this distinction reveals.
+The answer lies in the distinction between what we will call **"thin" numbers** and **"thick" numbers**. Together, thick state-contingent numbers form the mathematical backbone of **Multi-Modal Economic Tomography** (letting everyone see the same engine across incommensurable planes) and **Economic Telemetry** (letting everyone fly it inside its operating envelope). In the course of this document, we will show the many mathematical, empirical, and computational consequences this distinction reveals.
 
 Consider a per-region household state tensor $`(a, h, \theta_c, z, j)`$ spanning $`61 \times 7 \times 9 \times 7 = 26,901`$ states per age-region slice across $`J = 27`$ three-year lifecycle periods ($`726,327`$ points per region, partitioned into $`J_r = 16`$ working-age periods and $`11`$ retirement periods, with spatial aggregation or decomposition across 4- or 5-region configurations as required by profile defaults and analytic objectives).
 
@@ -313,7 +313,7 @@ $$
 
 ---
 
-## T7. Extending "Thick" State Conditioning Beyond Dollars: The 4-Ring `[Asset, Time, Nature, Innovation]` Bordered Telescope (`Project_FourRing_Telescope.m` & `Build_FourRing_Telescope_Report.m`)
+## T7. Multi-Modal Economic Tomography Beyond Dollars: The 4-Plane `[Asset, Time, Nature, Innovation]` Bordered Stack (`Project_FourRing_Telescope.m` & `Build_FourRing_Telescope_Report.m`)
 
 ### T7.1 Why Monetizing Unpaid Time and Ecosystems Recreates the "Thin-Number" Trap (Multi-Ledger Precedents)
 
@@ -327,9 +327,9 @@ Where existing multi-column satellite matrices (`NAMEA`, `EXIOBASE`, `SHDB`) rel
 
 ---
 
-### T7.2 The Bordered 4-Ring Matrix Telescope and Normalized Multiplicative Gate Modularity
+### T7.2 Multi-Modal 4-Plane Matrix Tomography and Normalized Multiplicative Gate Modularity
 
-To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Telescope.m` organizes the coupled system as a **Bordered Block-Matrix Telescope**:
+To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Telescope.m` organizes the coupled system as a **Multi-Modal Bordered Block-Matrix Stack**—co-registering four incommensurable native-unit modalities onto the shared household manifold, just as multi-messenger astrophysics pairs electromagnetic and gravitational waves on a single event without converting one carrier into the other's units *(legacy `4-Ring` / `Telescope` identifiers are retained in MATLAB script and figure filenames for code stability)*:
 
 $$
 \mathbf{H}_{\mathrm{4\text{-}Ring}} = \left\lbrack \begin{array}{c|c|c|c}
@@ -431,8 +431,8 @@ Evaluating 11 diagnostic and coalition bundles in `Build_FourRing_Telescope_Repo
 | **`SS2_Full_Stewardship`** (`FI_FBC1987` Twin, `BEUR`) | `+438.13` | — | — | **`+470.83`** | **`+32.70`** (`+118.84%` Innov) | **`4.81%`** |
 
 Three structural lessons jump out immediately from `Tables T7.1` and `T7.2`:
-1. **Why `NIWA_ZeroCash_Swap` Proves Full `M = 34` Span Necessity:** Even when cutting public-good Earth/freshwater telemetry (`-C31`) is paired with corporate depreciation relief (`+C08`) for an **identically zero 4-year `OBEGAL` impact (`+0.00 BNZD`)**, the 4-Ring Telescope flags `ECOL-LIQ`, `SENSOR-DARK`, and `SEED-RAID`—exposing **`-26.87%`** recombinant innovation contraction, **`+73.3%`** sensor-noise inflation, and **`-23.78 BNZD`** in 25-year present-value erosion.
-2. **Why Urban Active Mobility (`Paneke Pōneke`, `C32`) Is a Multi-Ledger Trim-Tab:** On a transport cash sheet, freezing walking/cycling grants saves `+0.41 BNZD` over four years. Across the 4-Ring Telescope, completing protected cycleways and safe school routes (`+C32`) generates **`+1.85 hr/wk`** of effective capability-time (`+0.69 hr/wk` active commuting + `+0.67 hr/wk` parental chauffeur relief), cuts thick burnout by **`-3.38 pp`**, lifts `BODE³` adult life expectancy by **`+0.54 yrs`**, and compounds with `Document 1E` *Joiner Passport* clubs (`+C32 +C29`) to deliver **`+45.69 BNZD`** (`+17.15 BNZD` cross-ring Schur lift).
+1. **Why `NIWA_ZeroCash_Swap` Demonstrates Full `M = 34` Span Necessity:** Even when cutting public-good Earth/freshwater telemetry (`-C31`) is paired with corporate depreciation relief (`+C08`) for an **identically zero 4-year `OBEGAL` impact (`+0.00 BNZD`)**, the 4-Plane Tomographic Stack flags `ECOL-LIQ`, `SENSOR-DARK`, and `SEED-RAID`—exposing **`-26.87%`** recombinant innovation contraction, **`+73.3%`** sensor-noise inflation, and **`-23.78 BNZD`** in 25-year present-value erosion.
+2. **Why Urban Active Mobility (`Paneke Pōneke`, `C32`) Is a Multi-Ledger Trim-Tab:** On a transport cash sheet, freezing walking/cycling grants saves `+0.41 BNZD` over four years. Across the 4-Plane Tomographic Stack, completing protected cycleways and safe school routes (`+C32`) generates **`+1.85 hr/wk`** of effective capability-time (`+0.69 hr/wk` active commuting + `+0.67 hr/wk` parental chauffeur relief), cuts thick burnout by **`-3.38 pp`**, lifts `BODE³` adult life expectancy by **`+0.54 yrs`**, and compounds with `Document 1E` *Joiner Passport* clubs (`+C32 +C29`) to deliver **`+45.69 BNZD`** (`+17.15 BNZD` cross-ring Schur lift).
 3. **Closing the Endogenous R&D Gap (`1.47% -> 2.65% GDP` in `NZ`; `4.81% GDP` in `Finland`):** Enacting `SS2_Full_Stewardship` lifts `Stage 0` `PV25` monotonically across every ring (`+668.60 -> +685.10 -> +702.79 -> +731.30 BNZD`, **`+62.71 BNZD`** Schur-complement lift), driving effective national innovation capacity from New Zealand's stagnant `1.47% GDP` baseline to **`2.65% GDP`**—and taking `FI_FBC1987` across Finland's statutory **`4.0% GDP` Parliamentary R&D Act target (`4.81%`)**—by uniting institutional discovery/telemetry (`C21`, `C22`, `C31`), un-tunneled household time bandwidth, and intact `SEEA` natural libraries.
 
 
@@ -440,7 +440,7 @@ Three structural lessons jump out immediately from `Tables T7.1` and `T7.2`:
 
 ### T7.4B System-to-Fiscal Architecture: The Counter-Clockwise `NW -> SW -> SE -> NE` Master Bridge (`Plot_FourRing_System_And_Fiscal_Bridge.m` & `Plot_FourRing_Complementarity_Matrix.m`)
 
-While `Tables T7.1` and `T7.2` verify full `M = 34` closed-loop telescope closure across the surrogate surface, fiscal agencies and referees rightly demand proof that multi-ring accounting neither invents arbitrary shadow prices for leisure and nature nor double-counts fiscal additionality. `Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png` resolves both questions in a single **counter-clockwise (`NW -> SW -> SE -> NE`) audit** that serves as the interpretive spine for every Ring 2, Ring 3, Ring 4, and bordered `C33` deep-dive [Refs 65–76]:
+While `Tables T7.1` and `T7.2` verify full `M = 34` closed-loop multi-modal closure across the surrogate surface, fiscal agencies and referees rightly demand verification that multi-plane accounting neither invents arbitrary shadow prices for leisure and nature nor double-counts fiscal additionality. `Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png` resolves both questions in a single **counter-clockwise (`NW -> SW -> SE -> NE`) audit** that serves as the interpretive spine for every Ring 2, Ring 3, Ring 4, and bordered `C33` deep-dive [Refs 65–76]:
 
 ![4-Ring System Capacity, Pullback Hessian Matrix, 9-Step Ignition Waterfall, and Clean Fiscal Spillover Bridge](output/NZ_Dunedin1972/Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png)
 
