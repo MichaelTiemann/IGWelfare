@@ -84,6 +84,8 @@ Our implementation architecture (`Figure 1D.3` and Appendix `Table 1D.3`) transl
   </tr>
 </table>
 
+<div style="break-inside: avoid; page-break-inside: avoid;">
+
 Let $`s_{k,m}(t) \in \lbrace 0, \frac{1}{3}, \frac{2}{3}, 1 \rbrace`$ denote the funded capacity share of program *m* (`ECE_1`, `Mentor_2`, `Grant_E`, `Elec_ebar`) in regional echelon *k* at year $`t \ge 1`$. Under flow adjustment costs (Christiano et al., 2005) and Arrow (1962) / Deming PDSA inter-wave learning, **Effective Delivered Capability** $`G_{k,m}^{\mathrm{eff}}(t)`$ is:
 
 $$
@@ -95,6 +97,8 @@ where cumulative fleet experience $`L_m(t-1) = \sum_{\tau=1}^{t-1} \sum_{k^{\pri
 1. **88.9% Cut in Workforce Bottlenecks & 3–5 Year Pedagogical System Learning:** Stepping regional capacity in thirds ($`\Delta s = 1/3 \Rightarrow (\Delta s)^2 = 1/9`$) eliminates **88.9% of quadratic surge congestion**, while PDSA learning lifts effective delivery yield from `72%` in Wave 1 to **`>95%` by Wave 7** (`Panel B`). Unlike heavy-industrial capital transitions that require 20–25 years to scrap physical factories (David, 1990), educational and human-service routines turn over on practitioner staffing cycles: implementation science (Fixsen et al., 2005; Fixsen & Blase, 2009), teacher productivity curves (Rockoff, 2004; Papay & Kraft, 2015), and school-reform meta-analyses (Borman et al., 2003) establish that **75%–85% of fidelity and productivity gains complete within 3 to 5 years**—matching New Zealand's **`~5.4 to 5.8-year` implied school tenure** (`17.3%–18.5%` annual school-level teacher turnover; Ministry of Education *Education Counts*, 2024–2026). Consequently, system learning finishes across all waves by Year 15 and the trajectories fuse at **`Year 16`**.
 2. **Day-1 Early-Adopter Bridge Grants (`17.3%` Existing *Tuakana* Base, Folding In by Year 13):** Rather than starving urban or provincial youth for six years—or wasting billions on unmentored grants—Tracks 7–9 immediately fund Age-20 Youth Capital Grants in **Years 1–6** for graduates of New Zealand's existing Gate-3 mentoring vanguard (`19.6%` Rural, `18.5%` Small [`18.9%` R+S], `15.8%` Large, and `16.5%` Auckland = **`17.3%` nationally** across Graeme Dingle *Stars/Project K*, *Kura Kaupapa Māori / Pasifika Tuakana*, vertical-*whānau* high schools, and Montessori *Erdkinder*). Costing just `-NZD 0.28B/yr` nationally with **zero skill-mismatch waste**, this pale-purple bridge folds smoothly into universal coverage across **Waves 7–13** (`Years 7–13`) as newly mentored cohorts turn Age 20—saving **`NZD 12.9B` in gross grant phasing** and avoiding **`NZD 3.8B` in unmentored grant dissipation** (`coral band` in `Figure 1D.4`)!
 3. **Dual-Speed Revenue Synchronization & Crown-Local Trunk Compact (`Tracks 10–11`):** A **3-year fast ramp** on Capital Gains and Estate settlements (`Waves 1–3`, taxed when transaction liquidity is present) funds the Echelon-1 vanguard, while a **10-year smooth Land Value Tax ramp** (`+0.15%/yr` to `1.50%` by Year 10 above `P80`/farm homestead exemptions, paired with `-0.80%/yr` corporate tax cuts `20% → 12%` and **`0% → 35% → 50%` Crown-Local growth revenue sharing** via `Crown_Local_RevShare_Sched`) gives leveraged property owners a full decade to rotate portfolios without collateral distress, retires regressive council `UAGC` fixed charges (`4.88% -> 0.13%` of `Q1` AHC income), unlocks regional housing elasticity `delta_H`, and delivers a **`+NZD 5,858/HH/yr` Year-30 (`+NZD 7,039/HH/yr` Rural)** `Sector 4B` maintenance dividend (`Compute_Local_Rates_And_Infra_Dividend_Ledger.m`).
+
+</div>
 
 <div style="break-inside: avoid; page-break-inside: avoid;">
 
@@ -143,8 +147,14 @@ $$
 $$
 Crucially, young adults make their highest-elasticity **trans-Tasman migration (`Node 18`)** and **Productive Enterprise Builder sorting (`Node 20`, `z_l → z_h`)** decisions as they enter **Gate 4 (`Age 20–29`)**. **`Figure 1D.5`** and **`Figure 1D.6`** evaluate three decadal `SS2` launch windows on top of the live *Te Kāhui Waka* ledger (`Table 22`):
 
+<div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
+  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_Integrated_Orbital_Launch_Comparison_Dunedin_22.png" alt="Integrated Orbital Mechanics of Te Kāhui Waka: Three SS2 Launch Windows" width="80%" style="width: 80%; height: auto; display: block; margin: 0 auto;" />
+</div>
+
+<!--
 ![Integrated Orbital Mechanics of Te Kāhui Waka: Three SS2 Launch Windows](output/NZ_Dunedin1972/Fig_Doc1D_Integrated_Orbital_Launch_Comparison_Dunedin_22.png)
 *Figure 1D.5: Integrated orbital mechanics of Te Kāhui Waka (`Table 22`). Panel A compares household welfare trajectories, CBAx actuarial valuation (`+1.86% CE` / `+NZD 4.4B/yr` already at the Year 5 audit), cash J-curve breakeven (`Yr 16.8`), and LTFM deficit flows across Launch Windows A (`Year 15` Accelerated), B (`Year 20` Balanced Self-Funding), and C (`Year 25` Conservative). Panel B aligns all three launch windows against Core Crown Debt (`% of GDP`).*
+-->
 
 ### Comparing the Three Flight Plans (`Figure 1D.6` & Appendix `Tables 1D.1–1D.2`)
 
