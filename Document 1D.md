@@ -145,6 +145,7 @@ Crucially, young adults make their highest-elasticity **trans-Tasman migration (
 
 <div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
   <img src="./output/NZ_Dunedin1972/Fig_Doc1D_Integrated_Orbital_Launch_Comparison_Dunedin_22.png" alt="Integrated Orbital Mechanics of Te Kāhui Waka: Three SS2 Launch Windows" width="76%" style="width: 76%; height: auto; display: block; margin: 0 auto;" />
+  <p style="font-size: 0.80em; line-height: 1.28; text-align: left; margin: 4px 0 0 0;"><em>Figure 1D.5: Integrated orbital mechanics of Te Kāhui Waka (`Table 22`). Panel A compares household welfare trajectories, CBAx actuarial valuation (`+1.86% CE` / `+NZD 4.4B/yr` already at the Year 5 audit), cash J-curve breakeven (`Yr 16.8`), and LTFM deficit flows across Launch Windows A (`Year 15` Accelerated), B (`Year 20` Balanced Self-Funding), and C (`Year 25` Conservative). Panel B aligns all three launch windows against Core Crown Debt (`% of GDP`).</em></p>
 </div>
 
 <!--
@@ -164,8 +165,16 @@ Crucially, young adults make their highest-elasticity **trans-Tasman migration (
 4. **Endogenous Dynamic Surplus Portfolio Verification (`Table 36` — Why 50/50 Is Near-Optimal in NZ vs. State-Contingent in High-Debt Peers):**
    * Across all three launch windows, post-breakeven surpluses are governed by `Solve_Dynamic_Surplus_Portfolio_GE.m` (`Table 36`), which solves the 16,275-node Safeguarded Newton + Kuhn-Tucker FOC equating marginal infrastructure renewal return $`R_{\mathrm{infra}}(s_{\mathrm{infra},t}^{\ast})`$ against sovereign debt-sinking return $`R_{\mathrm{debt}}(s_{\mathrm{debt},t}^{\ast})`$. For New Zealand (`42.0%` initial debt, `60.0%` deferred renewal backlog), the unconstrained GE trajectory front-loads infrastructure backlog clearance during Years 0–11 before settling at **`s_infra* = 55.2%` / `s_debt* = 44.8%`** (`I_pub* = 6.57%` GDP)—showing that the statutory **50/50 split** replicates the theoretical dynamic optimum within **`+0.098 pp` CE** (whereas in Finland `FI_FBC1987` at `84.5%` initial debt, the exact same FOC shifts to **`s_debt* = 81.0%`** to bring Year-60 debt to `56.8%` GDP inside the 60% SGP ceiling).
 
+
+<div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
+  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_3Panel_Individual_Launch_Plans_Dunedin_22.png" alt="3-Panel Individual Launch Plans A, B, and C" width="76%" style="width: 76%; height: auto; display: block; margin: 0 auto;" />
+  <p style="font-size: 0.80em; line-height: 1.28; text-align: left; margin: 4px 0 0 0;"><em>Figure 1D.6: Individual flight-plan anatomy for Plan A (`Year 15` Accelerated launch), Plan B (`Year 20` Balanced Self-Funding launch), and Plan C (`Year 25` Conservative launch), decomposing total household welfare into the 7 isolated policy factors (`blue area`), 4 supermodular synergy wedges (`green area`), gross public investment outlays (`amber area below 0`), CBAx actuarial valuation, and net unrecovered cash flow.</em></p>
+</div>
+
+<!--
 ![3-Panel Individual Launch Plans A, B, and C](output/NZ_Dunedin1972/Fig_Doc1D_3Panel_Individual_Launch_Plans_Dunedin_22.png)
 *Figure 1D.6: Individual flight-plan anatomy for Plan A (`Year 15` Accelerated launch), Plan B (`Year 20` Balanced Self-Funding launch), and Plan C (`Year 25` Conservative launch), decomposing total household welfare into the 7 isolated policy factors (`blue area`), 4 supermodular synergy wedges (`green area`), gross public investment outlays (`amber area below 0`), CBAx actuarial valuation, and net unrecovered cash flow.*
+-->
 
 ---
 

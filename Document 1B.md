@@ -639,13 +639,37 @@ Re-anchoring the 5D experience-asset 4-Region + `Abroad` engine ($`\Delta t = 3\
 
 *Source Files:* [`Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv`](output/NZ_Dunedin1972/Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv), [`Table3B_4Region_Abroad_SteadyState_Summary.csv`](output/NZ_Dunedin1972/Table3B_4Region_Abroad_SteadyState_Summary.csv), and 60-year transition path [`Table9_4Region_Dynamic_Population_Shares.csv`](output/NZ_Dunedin1972/Table9_4Region_Dynamic_Population_Shares.csv) (`TransOut.T_PopShares`; *Figure: `Fig2_Kiyotaki_Housing_Estates_4Region.png`*)
 
-<img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Housing Prices, Homeownership, and Estate Flows" width="92%" style="display: block; width: 92%; margin: 1.0rem auto; break-inside: avoid; page-break-inside: avoid;" />
+<table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.81em; line-height: 1.32; break-inside: avoid; page-break-inside: avoid;">
+  <thead>
+    <tr>
+      <th width="22%" align="left" style="padding: 5px 6px; border-bottom: 1.5px solid #444;">Tenure / Generation Group (<code>T3</code>)</th>
+      <th width="11%" align="right" style="padding: 5px 6px; border-bottom: 1.5px solid #444; white-space: nowrap;">National CE %</th>
+      <th colspan="2" width="67%" align="left" style="padding: 5px 6px; border-bottom: 1.5px solid #444;">Regional House Price <code>Q_k</code> (<code>SS0 → SS1 → SS2</code>) &amp; Young Ownership (<code>ξ_k</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere;"><strong><code>Young_Renters_Under65</code></strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+21.62%</strong></td>
+      <td width="22%" style="padding: 5px 6px; vertical-align: top;"><code>Q_Akl: 3.10 → 2.87 → 2.77</code>; Auckland young ownership rises <code>28.0% → 41.2%</code> (<code>Table 3</code>).</td>
+      <td rowspan="2" width="45%" valign="middle" style="padding: 6px 0 6px 10px; vertical-align: middle; background: #ffffff;">
+        <img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Housing Prices, Homeownership, and Estate Flows" style="width: 100%; height: auto; display: block;" />
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere;"><strong><code>Young_Homeowners_Under65</code></strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+13.01%</strong></td>
+      <td width="22%" style="padding: 5px 6px; vertical-align: top;">Phased 10-yr LVT + wage lift + <code>-3.12 pp</code> <code>SS2</code> PAYE cut (<code>+5.29%</code> to <code>+8.70%</code> transition CE in <code>Table 30</code>).</td>
+    </tr>
+    <tr>
+      <td style="padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere;"><strong><code>Older_Retirees_65Plus</code></strong></td>
+      <td align="right" style="padding: 5px 6px; vertical-align: top; white-space: nowrap;"><strong>+1.27%</strong></td>
+      <td colspan="2" style="padding: 5px 6px; vertical-align: top;">Positive steady-state <code>SS2</code> retiree gain + regressive <code>UAGC</code> compression (<code>4.88% → 0.13%</code> AHC at Yr 30) &amp; <code>+NZD 7,039/HH/yr</code> Rural / <code>+NZD 5,858/HH/yr</code> National <code>Sector 4B</code> rates dividend (<code>86.1%</code> living-cohort approval in <code>Table 30</code>; localized <code>-0.30%</code> to <code>-1.03%</code> at Ages 65–75 in Auckland).</td>
+    </tr>
+  </tbody>
+</table>
 
-| **Tenure / Generation Group (`T3`)** | **Rural_CE_Pct** | **Small_CE_Pct** | **Large_CE_Pct** | **Auckland_CE_Pct** | **National_CE_Pct** | **Regional House Price $`Q_k`$ (`SS0 -> SS1 -> SS2`) & Young Ownership ($`\xi_k`$)** |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Young_Renters_Under65`** | **+24.71%** | **+23.61%** | **+21.01%** | **+19.22%** | **+21.62%** | $`Q_{\mathrm{Akl}}: 3.10 \to 2.87 \to 2.77`$; Auckland young ownership rises `28.0% -> 41.2%` (`Table 3`) |
-| **`Young_Homeowners_Under65`** | **+14.61%** | **+13.53%** | **+12.63%** | **+12.18%** | **+13.01%** | Phased 10-yr LVT + wage lift + `-3.12 pp` `SS2` PAYE cut (`+5.29%` to `+8.70%` transition CE in `Table 30`) |
-| **`Older_Retirees_65Plus`** | **+1.46%** | **+1.03%** | **+1.21%** | **+1.39%** | **+1.27%** | Positive steady-state `SS2` retiree gain + regressive `UAGC` compression (`4.88% -> 0.13%` AHC at Yr 30) & `+NZD 7,039/HH/yr` Rural / `+NZD 5,858/HH/yr` National `Sector 4B` rates dividend (`86.1%` living-cohort approval in `Table 30`; localized `-0.30%` to `-1.03%` at Ages 65–75 in Auckland) |
+*(Regional CE % endpoints in `Table 3`: `Young_Renters_Under65` Rural `+24.71%`, Small `+23.61%`, Large `+21.01%`, Auckland `+19.22%`; `Young_Homeowners_Under65` Rural `+14.61%`, Small `+13.53%`, Large `+12.63%`, Auckland `+12.18%`; `Older_Retirees_65Plus` Rural `+1.46%`, Small `+1.03%`, Large `+1.21%`, Auckland `+1.39%`.)*
 
 
 ```text
