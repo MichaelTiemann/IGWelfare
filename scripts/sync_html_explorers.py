@@ -2155,7 +2155,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
       desc: "<strong>Lens 7 (ACC / Treasury Circular 2024/15 Economy-Wide GDP Continuation Valuation):</strong> Books realized output/welfare gains plus the rolling H = 25-year forward WideGDP continuation prize (at 2.0% real, net of 30% causal attribution haircut) at the selected Parliamentary Audit horizon." }"""
         lens8_entry = r""",
     lens8: { tag: "Lens 8: UN SDG & BODE³", short: "UN SDG & BODE³ Lifetable PV (2.5% Real, K=16)", isSilo: false,
-      desc: "<strong>Lens 8 (UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger, Doc 2C §8.7):</strong> Projects the 32 statutory commitments through the full-rank 16×32 Lancaster incidence matrix and negative-definite Stieltjes Topkis M-matrix onto cohort-lagged BODE³ prevalent + proximity-to-death Crown health/ACC savings (2.5% real PV), adult life-expectancy shift \(\\Delta e_{20}\), and Drèze–Stern Tikhonov/Coalition blind spots." }"""
+      desc: "<strong>Lens 8 (UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger, Doc 2E §8.7):</strong> Projects the 32 statutory commitments through the full-rank 16×32 Lancaster incidence matrix and negative-definite Stieltjes Topkis M-matrix onto cohort-lagged BODE³ prevalent + proximity-to-death Crown health/ACC savings (2.5% real PV), adult life-expectancy shift \(\\Delta e_{20}\), and Drèze–Stern Tikhonov/Coalition blind spots." }"""
         assert old_lens7_info in html, "Missing lens7 LENS_INFO entry"
         html = html.replace(old_lens7_info, old_lens7_info + lens8_entry, 1)
 
@@ -2223,7 +2223,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
 
     sec9_html = r"""
       <h2>9. Lens 8: Unified K = 16 UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger</h2>
-      <p><strong>Lens 8</strong> (Document 2C §8.7, Document 2B §7.9, Document 2T §T6.4) projects all 32 statutory commitments onto the unified \(K = 16\) capability lattice (<code>S01</code>–<code>S08</code> BODE³ Layer-1 lifetable channels and <code>S09</code>–<code>S16</code> Macro/LSF/Biophysical channels with <code>cross_topkis_only</code> zero linear double-counting) via full-rank \(16 \times 32\) Lancaster incidence matrices \(P_{\mathrm{NZ}}, P_{\mathrm{FI}}\) (\(\mathrm{cond} = 4.84\)) and the negative-definite symmetric Stieltjes M-matrix \(\Gamma_S\).</p>
+      <p><strong>Lens 8</strong> (Document 2E §8.7, Document 2D §7.9, Document 2T §T6.4) projects all 32 statutory commitments onto the unified \(K = 16\) capability lattice (<code>S01</code>–<code>S08</code> BODE³ Layer-1 lifetable channels and <code>S09</code>–<code>S16</code> Macro/LSF/Biophysical channels with <code>cross_topkis_only</code> zero linear double-counting) via full-rank \(16 \times 32\) Lancaster incidence matrices \(P_{\mathrm{NZ}}, P_{\mathrm{FI}}\) (\(\mathrm{cond} = 4.84\)) and the negative-definite symmetric Stieltjes M-matrix \(\Gamma_S\).</p>
       <div class="math-box">
         \[ S_{j,r,k,t} = \alpha_k S_{j-1,r,k,t-1} + (1 - \alpha_k) M_{j,k} W_{r,k} (P u_t)_k, \qquad \nabla_S \Phi(t) = g_0 + \Gamma_S \bar{S}_t, \qquad r_{\mathrm{Tikh}}(t) = \Pi_{\mathrm{Tikh}} \nabla_S \Phi(t) \]
       </div>"""
@@ -2745,10 +2745,10 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
     },
     {
         "key": "doc2b",
-        "filename": "Document 2B.md",
-        "short_doc": "Doc 2B",
-        "default_pill": "Doc 2B: Vickrey-Core Auctions",
-        "title": "Document 2B — Auction Theory, Mechanism Design & Vickrey-Nearest-Core Clearing",
+        "filename": "Document 2D.md",
+        "short_doc": "Doc 2D",
+        "default_pill": "Doc 2D: Vickrey-Core Auctions",
+        "title": "Document 2D — Auction Theory, Mechanism Design & Vickrey-Nearest-Core Clearing",
         "theme_badge": "Combinatorial Auction Theory & Mechanism Design",
         "keywords": [
             "vickrey", "core", "auction", "mechanism", "nash", "myerson",
@@ -2774,10 +2774,10 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
     },
     {
         "key": "doc2c",
-        "filename": "Document 2C.md",
-        "short_doc": "Doc 2C",
-        "default_pill": "Doc 2C: Charter & K01–K15",
-        "title": "Document 2C — Five-Assembly Constitutional Charter, K01–K15 Compacts & Dual Ledger",
+        "filename": "Document 2E.md",
+        "short_doc": "Doc 2E",
+        "default_pill": "Doc 2E: Charter & K01–K15",
+        "title": "Document 2E — Five-Assembly Constitutional Charter, K01–K15 Compacts & Dual Ledger",
         "theme_badge": "Citizens' Assembly Charter, K01–K15 & BODE3",
         "keywords": [
             "assembly", "assemblies", "charter", "k01", "k15", "two-key",
@@ -3168,8 +3168,8 @@ DOC_MODAL_HTML = """  <!-- MONOGRAPH SECTION READER MODAL (Doc 2T, Doc 2B, Doc 2
       <div class="doc-modal-tabs">
         <div style="display:flex; flex-wrap:wrap; gap:6px;" id="docModalTabBtns">
           <button type="button" class="doc-tab-btn active" data-doc="doc2t">Doc 2T: Thick Numbers &amp; Topkis</button>
-          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2B: Vickrey-Core Auctions</button>
-          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2C: Assembly Charter &amp; K01–15</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2D: Vickrey-Core Auctions</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2E: Assembly Charter &amp; K01–15</button>
           <button type="button" class="doc-tab-btn" data-doc="doc1f">Doc 1F: Citizens' Assemblies</button>
         </div>
         <a id="docModalRawLink" href="Document%202T.md" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--thick); text-decoration:none;">Pop Out Fresh Tab &#8599;</a>
@@ -3500,8 +3500,8 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
     pills_html = (
         '        <span class="readme-doc-pills">\n'
         f'          <button type="button" class="readme-doc-pill" data-doc="doc2t" title="Open Document 2T sections on 26,901-state Thick Numbers, Topkis supermodularity &amp; homotopy">{doc_payload["doc2t"]["pillLabel"]} &#8599;</button>\n'
-        f'          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2B sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{doc_payload["doc2b"]["pillLabel"]} &#8599;</button>\n'
-        f'          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2C sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{doc_payload["doc2c"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2D sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{doc_payload["doc2b"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2E sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{doc_payload["doc2c"]["pillLabel"]} &#8599;</button>\n'
         f'          <button type="button" class="readme-doc-pill" data-doc="doc1f" title="Open Document 1F sections on Citizens&#39; Assemblies, Deliberative Sortition &amp; 13-Wave Bridging">{doc_payload["doc1f"]["pillLabel"]} &#8599;</button>\n'
         '        </span>'
     )
@@ -3517,10 +3517,10 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
     new_repo_refs_ul = (
         '          <ul>\n'
         '            <li><button type="button" class="doc-ref-link" data-doc="doc2t">Document 2T (26,901-State Lattice &amp; Telemetry)</button>: Formal Topkis supermodular matrices (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> backlog homotopy, and 1,000-trial Monte Carlo benchmarks.</li>\n'
-        '            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2B (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>\n'
-        '            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2C (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2D (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2E (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>\n'
         '            <li><button type="button" class="doc-ref-link" data-doc="doc1f">Document 1F (Deliberative Sortition &amp; Bridging)</button>: Deliberative sortition archetypes, Te Tiriti co-governance anchoring, citizen coalition bargaining, and 13-wave early-adopter bridging mechanics.</li>\n'
-        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>\n'
+        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2E &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>\n'
         '          </ul>'
     )
     repo_ul_re = re.compile(
@@ -3760,14 +3760,14 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
         'document.getElementById("kpiSolvSub").textContent = `Annualized Net Harvest & Care Solvency (${P.currIso}/yr)`;',
         'document.getElementById("kpiSolvSub").textContent = `Net Harvest & BODE³ Health/ACC (+${P.bode3Cum60B.toFixed(2)} ${P.bcurr} 60y, +${P.bode3dLE20.toFixed(2)}y LE₂₀)`;',
     )
-    if "Doc 2C §8.7" not in html:
+    if "Doc 2E §8.7" not in html:
         html = html.replace(
-            '<span class="readme-doc-pill">Doc 2C Charter</span>',
-            '<span class="readme-doc-pill">Doc 2C Charter &amp; §8.7 SDG/BODE³</span>',
+            '<span class="readme-doc-pill">Doc 2E Charter</span>',
+            '<span class="readme-doc-pill">Doc 2E Charter &amp; §8.7 SDG/BODE³</span>',
             1,
         )
     bode3_readme_li = (
-        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C §8.7 &amp; Doc 2T §T6.4):</strong> '
+        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2E §8.7 &amp; Doc 2T §T6.4):</strong> '
         'Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix '
         '(<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr '
         'preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> '

@@ -15,7 +15,7 @@ Write the Harsanyi dividend of a lever set S as d(S). Then Shapley φ_i = Σ ove
 
 The coalition matrix built in `Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` (`Raw_Mat_4x4`, rescaled to the national total; exported as Table 22) has row totals 13.66, 9.42, 6.11, 3.87, which sum to 33.06 because each pairwise wedge appears in both partners' rows. Splitting each wedge equally (Shapley under the matrix's own pairwise accounting) gives 10.76, 7.35, 4.15, 2.43, summing to 24.70. Table A.2 in `Document 3.md` (lines 267-270) prints different cell values (own-lane 6.33, 3.52, 2.21, 2.49; row totals 13.28, 8.17, 7.21, 6.19); the figures above follow the script.
 
-## The "path-dependent" sentence (Document 2B, line 323 at c23787e)
+## The "path-dependent" sentence (Document 2C, line 323 at c23787e)
 > "Rather than relying on an arbitrary path-dependent Shapley residual, `Plot_Counterfactuals_And_MirrorInvestments.m` constructs an **11-Layer Supermodular Hierarchy**..."
 
 Alternative wording: *Shapley values average each lever's marginal contribution over all orderings and are therefore order-independent; it is a single-path decomposition that is path-dependent.* The 11-layer hierarchy remains a description of isolated effects and stack-level wedges; Shapley/Owen allocates those wedges.

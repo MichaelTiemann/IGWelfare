@@ -11,7 +11,7 @@ Ensure_Workbench_Initialized;
 here      = fileparts(mfilename('fullpath'));
 repo_root = fileparts(here);
 doc2t_p   = fullfile(repo_root, 'Document 2T.md');
-doc2c_p   = fullfile(repo_root, 'Document 2C.md');
+doc2c_p   = fullfile(repo_root, 'Document 2E.md');
 f08_p     = fullfile(repo_root, 'docs', 'Doc2C_Folder08_NonFinancial_FourRing_References.md');
 
 assert(exist(doc2t_p, 'file') == 2, 'Document 2T.md not found in repository root.');

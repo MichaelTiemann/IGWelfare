@@ -1,6 +1,6 @@
 #### Folder 7: `07_UN_SDGs_BODE3_Epidemiology_and_Dreze_Stern_Shadow_Pricing` (10 Foundational Papers & Models)
 
-*(Companion bibliographic block for `Document 2C.md` — Dual-Space Lancaster–Topkis SDG Ledger, Otago BODE³ Layer-1 Proportional Multi-State Lifetable Calibration, and Drèze–Stern Shadow-Price Pullbacks)*
+*(Companion bibliographic block for `Document 2E.md` — Dual-Space Lancaster–Topkis SDG Ledger, Otago BODE³ Layer-1 Proportional Multi-State Lifetable Calibration, and Drèze–Stern Shadow-Price Pullbacks)*
 
 1. **Tinbergen, J. (1952):** *On the Theory of Economic Policy* — **Publisher / Repository:** North-Holland Publishing Company, Amsterdam (78 pp.; Erasmus University RePub `hdl.handle.net/1765/15884`). *(Establishes the canonical instrument-target rank condition comparing $M$ statutory policy instruments against $K$ policy targets; anchors the rank-16 observability and active-coalition subspace diagnostics in `Load_SDG_Capability_Catalog.m`.)*
 2. **Lancaster, K. J. (1966):** *"A New Approach to Consumer Theory"* — **Public PDF / DOI:** *Journal of Political Economy* 74(2), 132–157 (`doi:10.1086/259131`). *(Originates the objective linear characteristics operator $\mathbf{s} = \mathbf{P}\mathbf{u}$ separating concrete statutory bills $\mathbf{u} \in \mathbb{R}^{32}$ from intrinsic human and biophysical capabilities $\mathbf{s} \in \mathbb{R}^{16}$, eliminating the need for synthetic "ghost" policies.)*

@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (mdtiemann@gmail.com)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2B (Model Architecture)](./Document%202B.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md)
 
 ---
 
@@ -100,7 +100,7 @@ In [Document 1A](./Document%201A.md) and [Document 1D](./Document%201D.md), **Ga
 
 ## Part III: Characterizing Grassroots Costs, Social ROI, & 4-Wedge Additionality
 
-In [Document 1A (Part V)](./Document%201A.md) and [Document 2B](./Document%202B.md), we evaluate public and philanthropic investments using **ACC-Style Actuarial Continuation Valuation** and **NZ Treasury Circular 2024/15 (`CBAx`)** discount rates (**2.0% real Social Rate of Time Preference** baseline; **8.0% public investment hurdle** stress test; net of a conservative **30% causal attribution haircut** [Ref 9]).
+In [Document 1A (Part V)](./Document%201A.md) and [Document 2C](./Document%202C.md), we evaluate public and philanthropic investments using **ACC-Style Actuarial Continuation Valuation** and **NZ Treasury Circular 2024/15 (`CBAx`)** discount rates (**2.0% real Social Rate of Time Preference** baseline; **8.0% public investment hurdle** stress test; net of a conservative **30% causal attribution haircut** [Ref 9]).
 
 When we apply the exact same actuarial lens to community and creative clubs, their apparent "softness" vanishes against the status quo (`SS0`) reactive unit costs in our **6-Gate (26-Node) Lifecycle Fiscal Ledger** (`Plot_ChildFiscal_SSankey.m`):
 

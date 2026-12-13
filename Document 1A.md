@@ -40,7 +40,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
   * **Part V (*2050 50/50 Protocol, Year 5 Audit, & 11-Layer Synergy*):** Documents `3.83x–3.84x` Year-5 actuarial breakeven (`1.16x` direct cost avoidance alone), `Table 36` optimality (`+0.098 pp` of the unconstrained GE optimum), and the `+20.19% CE` core (`+22.06% CE` w/ Arts) national welfare lift (`31.6%` from dynamic complementarity).
   * **Part VI (*International Precedents & The Deming-to-Tokyo Coda*):** Tests the architecture against twelve real-world cases—from the Nordics, Estonia, and Singapore to cautionary housing-squeeze cases in Scotland, South Korea, and post-1990 Japan.
 
-*(Need a 5-minute overview? Read [Document 1C](Document%201C.md). Need line-item tables and CSVs? Hand [Document 1B](Document%201B.md) to your analyst. Need formal Bellman proofs and GPU verification? See [Documents 2A–2E](Document%202A.md) and [Document 2T](Document%202T.md). Need the public coalition synthesis? Read [Document 3](Document%203.md).)*
+*(Need a 5-minute overview? Read [Document 1C](Document%201C.md). Need line-item tables and CSVs? Hand [Document 1B](Document%201B.md) to your analyst. Need formal Bellman proofs and GPU verification? See [Documents 2A–2G](Document%202A.md) and [Document 2T](Document%202T.md). Need the public coalition synthesis? Read [Document 3](Document%203.md).)*
 
 ---
 
@@ -63,7 +63,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 
 **Double-Click / Verify:**
 * *Receipts & Delivery Blueprint:* [Document 1B](Document%201B.md) (18-node cohort fates & 6-gate fiscal Sankeys) and [Document 1D](Document%201D.md) (Gate 1–2 phasing & *Te Kāhui Waka* regional rollout).
-* *Formal Equations & Empirical Sources:* [Document 2A §3](Document%202A.md) (Cunha–Heckman & mentoring operators) and [Document 2E §4, Folder 2](Document%202E.md) (`Refs 11–20`: Dunedin Study, `GUiNZ`, Barnardos, Heckman).
+* *Formal Equations & Empirical Sources:* [Document 2B §3](Document%202B.md) (Cunha–Heckman & mentoring operators) and [Document 2G §4, Folder 2](Document%202G.md) (`Refs 11–20`: Dunedin Study, `GUiNZ`, Barnardos, Heckman).
 * *Interactive Explorers (Pre-Focused for Philanthropy & Iwi):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=philanthropy) · [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=philanthropy) · [Citizens' Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=philanthropy).
 
 ### 2. For Venture & Growth Capitalists: Productive Capital Reallocation & Reversing the Brain Drain
@@ -87,7 +87,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 
 **Double-Click / Verify:**
 * *Receipts & Wealth-Bracket Audit:* [Part IV (§3)](#distributional-incidence-across-10-survey-anchored-earn--own-tiers-productive-vs-passive-asset-bifurcation-and-balance-sheet-resilience) and [Document 1B](Document%201B.md) (10-Tier Earn + Own incidence & progressive PAYE `Tables 37–38`).
-* *Formal Equations & Empirical Sources:* [Document 2A §2](Document%202A.md) (Guvenen infinite-horizon firms & Hirano–Toda land wedge) and [Document 2E §4, Folders 1 & 5](Document%202E.md) (`Refs 1–10`, `41–50`, including Piketty & Saez 2013).
+* *Formal Equations & Empirical Sources:* [Document 2A §2](Document%202A.md) (Guvenen infinite-horizon firms & Hirano–Toda land wedge) and [Document 2G §4, Folders 1 & 5](Document%202G.md) (`Refs 1–10`, `41–50`, including Piketty & Saez 2013).
 * *Interactive Explorers (Pre-Focused for Directors & Venture):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=venture) · [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=venture) · [Citizens' Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=venture).
 
 ### 3. For Policy-Makers & Treasury: Closing the Micro-to-Macro Modelling Gap, The "Income × Geography" Rule, & ACC-Style Actuarial Accounting
@@ -115,7 +115,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 
 **Double-Click / Verify:**
 * *Receipts & Audit Ledgers:* [Document 1B](Document%201B.md) (OIA 20250878 / CBAx reconciliation, Year 5 Audit, & Local Council Rates dividend) and [Document 1D](Document%201D.md) (Year 1–20 statutory milestones).
-* *Formal Equations & Empirical Sources:* [Document 2B §5–§7](Document%202B.md), [Document 2C §8](Document%202C.md), and [Document 2E §4, Folder 4](Document%202E.md) (`Refs 31–40`: Treasury `LTFM`, `OIA 20250878`, `ACC FCR 2025`, MartinJenkins).
+* *Formal Equations & Empirical Sources:* [Document 2C (§5–6)](Document%202C.md) & [Document 2D (§7)](Document%202D.md), [Document 2E §8](Document%202E.md), and [Document 2G §4, Folder 4](Document%202G.md) (`Refs 31–40`: Treasury `LTFM`, `OIA 20250878`, `ACC FCR 2025`, MartinJenkins).
 * *Interactive Explorers:* Test regional pooling (`phi`), cohort fates, and 4-year `OBEGAL` vs. 30-year actuarial trade-offs directly in the zero-install HTML5 [72-Panel Sankey & `phi`-Pooling Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=policy), [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=policy), and [Economic Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=policy).
 
 ### 4. For Academic & Policy Economists: Synthesizing Five Decades of Longitudinal Evidence and Operator Theory
@@ -137,8 +137,8 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 4. **Pillar IV — Tractable Dynastic & Actuarial Macroeconomic Closure:** Captures the long-run shift in the stationary distribution of parental states (driving `~68%–76%` of long-run ECD welfare gains in Daruich, 2018, Table 7 & Sec. 6.1) via the 3-stage transition operator $`\mathbf{T}_{\mathrm{IG}}: \mathbf{Q}_h \times \mathbf{Q}_a \times \Pi_{\mathrm{mig}}`$, while embedding an ACC-style forward actuarial valuation operator ($`\mathcal{V}_{k,t_0}^{(L)}`$) demonstrating `3.84x` fiscal breakeven by Year 5.
 
 **Double-Click / Verify:**
-* *Full Technical Proofs & Codebase:* [Document 2A](Document%202A.md) (3+1 Economic Tomography & core operators), [Document 2B](Document%202B.md) (GE closure & SMM), [Document 2C](Document%202C.md) (policy algebra & 7D audit), [Document 2D](Document%202D.md) (8D fertility DAG), and [Document 2T](Document%202T.md) (dimension-free conditioning).
-* *Validation & Reference Library:* [Document 2E](Document%202E.md) (epistemic tier registry, Finland twin tables, codebase manifest, & `Refs 1–85`).
+* *Full Technical Proofs & Codebase:* [Document 2A](Document%202A.md) (3+1 Economic Tomography & core operators), [Document 2C](Document%202C.md) (GE closure & SMM), [Document 2E](Document%202E.md) (policy algebra & 7D audit), [Document 2F](Document%202F.md) (8D fertility DAG), and [Document 2T](Document%202T.md) (dimension-free conditioning).
+* *Validation & Reference Library:* [Document 2G](Document%202G.md) (epistemic tier registry, Finland twin tables, codebase manifest, & `Refs 1–85`).
 * *Laptop-Scale Computational Performance:* Algorithmic vectorization, dimension-free state conditioning, and multi-core `UFHorz` map-reduce deliver an approximately **1.4-million-fold** speedup over naive nested-loop value function iteration—making full 5-region lifecycle development and stress-testing practical on a modern laptop CPU without requiring a dedicated GPU.
 * *Interactive Explorers (Pre-Focused for Economists):* [72-Panel Sankey Explorer (`FI_FBC1987` Twin)](docs/igwelfare_sankey_explorer.html?kaupapa=economists) · [Policy Mirage Explorer (`Lens 8` SDG/Shapley)](docs/igwelfare_policy_mirage_explorer.html?kaupapa=economists) · [Citizens' Clearinghouse Explorer (Monte Carlo & Proofs)](docs/igwelfare_clearinghouse_explorer.html?kaupapa=economists).
 
@@ -163,7 +163,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 
 **Double-Click / Verify:**
 * *Civic & Arts Economics:* [Document 1E](Document%201E.md) (micro-costed grassroots clubs/arts ROI & `25.5x` Joiner gearing) and [Document 1F](Document%201F.md) (Citizens' Assembly Compact).
-* *Public Narrative & Empirical Sources:* [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) and [Document 2E §4, Folder 8](Document%202E.md) (`Refs 65–76`: Waring, Ostrom, civic/time ledgers).
+* *Public Narrative & Empirical Sources:* [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) and [Document 2G §4, Folder 8](Document%202G.md) (`Refs 65–76`: Waring, Ostrom, civic/time ledgers).
 * *Interactive Explorers (Pre-Focused for Creatives & Civic Builders):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=creatives) · [Policy Mirage Explorer (`Road Not Taken`)](docs/igwelfare_policy_mirage_explorer.html?kaupapa=creatives) · [Citizens' Clearinghouse Explorer (`A3` Civic Mycelium)](docs/igwelfare_clearinghouse_explorer.html?kaupapa=creatives).
 
 ### A. Calls to Action: Five Lenses, One Shared Table
@@ -221,7 +221,7 @@ No single sector can enact this transformation alone, and no sector needs to wai
 > * **Working-age housing and enterprise (`Aspect 2`, Ages 20–64) decide whether talent stays:** Without cooling metro rents and shifting tax drag off operating firms, higher skills leak overseas via brain drain.
 > * **Retirement and capital rotation (`Aspect 3`, Ages 65–99) close the loop:** Channeling New Zealand's `NZD 1.6T` estate wave into productive capital and Age-64 grandparental care lifts the Social Cohesion Index (`100 -> 126`).
 >
-> **Double-Click / Verify:** Receipts & parameter mappings in [Document 1B §2](Document%201B.md) · Formal lifecycle operators in [Document 2A §2–§3](Document%202A.md) · Empirical literature in [Document 2E §4, Folders 1–3](Document%202E.md).
+> **Double-Click / Verify:** Receipts & parameter mappings in [Document 1B §2](Document%201B.md) · Formal lifecycle operators in [Document 2A §2–§3](Document%202A.md) · Empirical literature in [Document 2G §4, Folders 1–3](Document%202G.md).
 
 To understand how an economy simultaneously shapes child development, working-age housing and enterprise choices, and retirement security, we trace how three interconnected generations of economic agents experience their choices, development, and fates across the lifecycle:
 
@@ -304,7 +304,7 @@ Yet New Zealand has been quietly spending down its integrity inheritance:
 > * **One unified fiscal ledger:** The 6-Gate Fiscal Sankey reconciles private parental investment alongside Crown taxes, transfers, and local council rates (`Sector 4B`) on a single net-zero breakeven line.
 > * **Dual longitudinal grounding:** Every transition flow is calibrated conservatively against `Dunedin_22` (`NZ_Dunedin1972`) and stress-tested against contemporary metropolitan pressure in `MetroSqueeze_GUiNZ` (`NZ_GUiNZ2009`).
 >
-> **Double-Click / Verify:** Interactive HTML5 Sankeys in `output/NZ_Dunedin1972/` · Node-by-node CSV receipts in [Document 1B §3](Document%201B.md) · Accounting invariants in [Document 2B §5](Document%202B.md).
+> **Double-Click / Verify:** Interactive HTML5 Sankeys in `output/NZ_Dunedin1972/` · Node-by-node CSV receipts in [Document 1B §3](Document%201B.md) · Accounting invariants in [Document 2C §5](Document%202C.md).
 
 ### 1. The Population Cohort Sankey: Closing the Four Priced Adverse Exits
 Tracing a representative birth cohort from Birth (Age 0) through the First 2000 Days (Ages 0–5), the Early-Adolescent Gate (Ages 12–14), Adult Skill Launch (Age 20), and Adulthood Fates (Age 30+) reveals how early hardship cascades into adult fiscal and social costs across **four priced exits**:
@@ -364,7 +364,7 @@ To track how early-life conditions propagate into adult human capital ($h_1\text
 > * **Regional and housing balance:** Cooling Auckland overvaluation (`-7.5%` to `-10.5%`), retaining `~3,550` graduates/yr, and delivering a `+NZD 5,858/HH/yr` (`+NZD 7,039` Rural) Year-30 council-rates dividend lift all five regions together.
 > * **Age 64–65 beats Age 70 austerity:** Raising NZ Super to 70 withdraws grandparental childcare (*kuia/koroua*), increasing child hardship and required labor taxes; keeping Super at 65—and earning the room for Age 64—lowers fiscal drag.
 >
-> **Double-Click / Verify:** Full 10-Tier wealth tables, U-Curve matrices, & progressive PAYE arms in [Document 1B §4](Document%201B.md) · Spatial GE closure & 8D fertility audit in [Document 2B §6](Document%202B.md) & [Document 2D](Document%202D.md).
+> **Double-Click / Verify:** Full 10-Tier wealth tables, U-Curve matrices, & progressive PAYE arms in [Document 1B §4](Document%201B.md) · Spatial GE closure & 8D fertility audit in [Document 2C §6](Document%202C.md) & [Document 2F](Document%202F.md).
 
 ### 1. Multiphase 5-Region / 4-Region Rollup Decomposition of Long-Run Welfare Gains (*SS1* Incubation vs. *SS2* 2050 Actuarial Dividend)
 
@@ -541,7 +541,7 @@ When a young couple or solo parent is raising children through the **First 2,000
         <li style="margin-bottom: 0;"><strong>The Age 64–65 Sweet Spot:</strong> In Phase 2 (<code>SS2</code>), <strong>Age 65</strong> hits the lowest required PAYE rate, while <strong>Age 64</strong> reaches the <strong>peak national welfare (<code>+20.19% CE</code>)</strong> alongside an <strong>18.25%</strong> average PAYE rate—unlocking a <em>kuia / koroua</em> caregiving dividend that lifts regional fertility back toward replacement.</li>
       </ul>
       <p style="margin: 0 0 6px 0;">This three-generation coupling is why child capability, affordable housing, enterprise growth, and pension solvency belong in one frame: protecting universal Super at <strong>Age 64–65</strong> keeps elders anchored in their communities and available to scaffold <em>tamariki</em>.</p>
-      <p style="margin: 0; font-size: 0.90em;"><em>(Full 7-regime U-Curve sweep: <a href="Document%201B.md">Document 1B §4.7, Tables 7, 8, &amp; 8B</a> · Formal pension–whānau coupling operator: <a href="Document%202A.md">Document 2A §3.3</a> &amp; <a href="Document%202T.md">Document 2T §T4.1</a> · Four-constituency synthesis: <a href="Document%203.md">Document 3</a>.)</em></p>
+      <p style="margin: 0; font-size: 0.90em;"><em>(Full 7-regime U-Curve sweep: <a href="Document%201B.md">Document 1B §4.7, Tables 7, 8, &amp; 8B</a> · Formal pension–whānau coupling operator: <a href="Document%202B.md">Document 2B §3.3</a> &amp; <a href="Document%202T.md">Document 2T §T4.1</a> · Four-constituency synthesis: <a href="Document%203.md">Document 3</a>.)</em></p>
     </td>
     <td width="54%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
       <img src="./output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png" alt="The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare" style="width: 100%; height: auto; display: block;" />
@@ -560,7 +560,7 @@ When a young couple or solo parent is raising children through the **First 2,000
 > * **Statutory 50/50 discipline is near-optimal:** Splitting post-breakeven surpluses 50/50 between sovereign debt retirement (`22%` of GDP) and public infrastructure captures within `+0.098 pp CE` of the unconstrained dynamic GE optimum (`Table 36`).
 > * **Complementarity drives a third of the lift:** Nearly a third (`31.6%`, `+6.39 pp CE`) of the `+20.19% CE` core welfare gain (`+22.06% CE` w/ Arts & Civic) comes strictly from cross-domain synergy wedges that vanish in siloed spreadsheets.
 >
-> **Double-Click / Verify:** Year 5 Audit & 11-Layer Mirror Ledger receipts in [Document 1B §5](Document%201B.md) · 13-wave phasing & cash-flow valleys in [Document 1D](Document%201D.md) · Non-commuting operator proofs in [Document 2C §8](Document%202C.md) & [Document 2T §T5](Document%202T.md).
+> **Double-Click / Verify:** Year 5 Audit & 11-Layer Mirror Ledger receipts in [Document 1B §5](Document%201B.md) · 13-wave phasing & cash-flow valleys in [Document 1D](Document%201D.md) · Non-commuting operator proofs in [Document 2E §8](Document%202E.md) & [Document 2T §T5](Document%202T.md).
 
 ### 1. The 50/50 Dynamic Surplus Split: Retiring Crown Debt & Reinvesting in Infrastructure
 To keep fiscal discipline automatic through 2050, the net fiscal surplus generated as reformed cohorts enter their prime working years is governed by a statutory **50/50 Dynamic Allocation Rule**:
@@ -652,7 +652,7 @@ Rather than carving up a headline number after the fact, our attribution measure
 > * **Half-bridges stall when either side is missing:** Scotland's social-first gains hit a wage-tax ceiling without sovereign land/capital levers, while Poland's market-first enterprise catch-up (co-financed by EU Cohesion infrastructure) hit a housing-and-fertility wall without land-value discipline or universal early-years care.
 > * **Prosperity we can keep:** W. Edwards Deming's post-war quality discipline shows that joining measurement, learning, and long-horizon stewardship turns small, resource-constrained economies into enduring leaders.
 >
-> **Double-Click / Verify:** Benchmark matrix & frozen-parameter Finland twin validation (`FI_Peruskoulu1967`, `FI_FBC1987`) in [Document 1B §6](Document%201B.md), [Document 2E §2](Document%202E.md), & [Document 2E §4, Folder 6](Document%202E.md).
+> **Double-Click / Verify:** Benchmark matrix & frozen-parameter Finland twin validation (`FI_Peruskoulu1967`, `FI_FBC1987`) in [Document 1B §6](Document%201B.md), [Document 2G §2](Document%202G.md), & [Document 2G §4, Folder 6](Document%202G.md).
 
 ### Why International History Validates New Zealand's Generational Plan
 
