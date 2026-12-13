@@ -58,13 +58,27 @@ When master navigators **Kāne** and **Kupe** led trans-oceanic migrations, they
 
 Our implementation architecture (`Figure 1D.3` and Appendix `Table 1D.3`) translates *Te Kāhui Waka* into 11 synchronized operational tracks across `Rural + Small` (`40.0%` population—comprising `Rural_North` `9.6%` + `Rural_South` `6.4%` = `16.0%` `Rural` plus `Small` `24.0%`, paired with North/South Cook Strait HVDC datacenter firming conditionality `phi_DC_N`, `phi_DC_S`), `Large Metros` (`25.9%`), and `Auckland` (`34.1%`):
 
-<img src="./output/NZ_Dunedin1972/Fig_Doc1D_13Wave_PanelA_Matrix_Dunedin_22.png" alt="Figure 1D.3A: 13-Wave Te Kāhui Waka Regional & Tax-Ramp Matrix" align="right" width="56%" style="float: right; width: 56%; margin: 0 0 0.8rem 1.2rem; break-inside: avoid; page-break-inside: avoid;" />
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="44%" valign="middle" style="border: none; padding: 4px 14px 4px 0; vertical-align: middle;">
+      <p style="margin: 0;"><strong>How to read Figure 1D.3A (11-Track Wave Matrix):</strong> Read left to right across Waves <code>W1–W13</code> (Years 1–13). Orange rows (<code>Tracks 1–3</code>) electrify one regional tier at a time in three-year blocks; blue rows (<code>Tracks 4–6</code>) step First-2,000-Days ECE and adolescent mentoring in by thirds (<code>1/3 -&gt; 2/3 -&gt; 100%</code>) so later waves learn from earlier ones; lavender cells (<code>Tracks 7–9</code>) show existing <em>Tuakana</em> early adopters (<code>17.3%</code> nationally) receiving Youth Grants immediately in Years 1–6 before folding into <code>100%</code> universal coverage by Wave 13; and the bottom two rows synchronize the 3-year CGT/Estate ramp and 10-year LVT ramp (<code>0.15% -&gt; 1.50%</code>).</p>
+    </td>
+    <td width="56%" valign="middle" style="border: none; padding: 4px 0 4px 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig_Doc1D_13Wave_PanelA_Matrix_Dunedin_22.png" alt="Figure 1D.3A: 13-Wave Te Kāhui Waka Regional & Tax-Ramp Matrix" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-**How to read Figure 1D.3A (11-Track Wave Matrix):** Read left to right across Waves `W1–W13` (Years 1–13). Orange rows (`Tracks 1–3`) electrify one regional tier at a time in three-year blocks; blue rows (`Tracks 4–6`) step First-2,000-Days ECE and adolescent mentoring in by thirds (`1/3 -> 2/3 -> 100%`) so later waves learn from earlier ones; lavender cells (`Tracks 7–9`) show existing *Tuakana* early adopters (`17.3%` nationally) receiving Youth Grants immediately in Years 1–6 before folding into `100%` universal coverage by Wave 13; and the bottom two rows synchronize the 3-year CGT/Estate ramp and 10-year LVT ramp (`0.15% -> 1.50%`).
-
-<br clear="all" />
-
-<img src="./output/NZ_Dunedin1972/Fig_Doc1D_13Wave_PanelB_Staircase_Dunedin_22.png" alt="Figure 1D.3B: National Active Coverage Staircases & PDSA Program Yield" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 0.8rem 1.2rem; break-inside: avoid; page-break-inside: avoid;" />
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid; margin-top: 8px;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="46%" valign="middle" style="border: none; padding: 4px 14px 4px 0; vertical-align: middle;">
+      <p style="margin: 0;"><strong>How to read Figure 1D.3B (Coverage Staircases &amp; PDSA Learning):</strong> The stepped curves trace national coverage climbing smoothly across Waves 1–13 while the gold-star curve shows <strong>Effective Program Yield</strong> rising from <code>72%</code> in Wave 1 to <strong>&gt;95% by Wave 7</strong> as each new regional wave inherits proven practitioner playbooks—eliminating Day-1 capacity congestion before universal Youth Grants expand at Year 7 and the 10-year LVT ramp completes at Year 10.</p>
+    </td>
+    <td width="54%" valign="middle" style="border: none; padding: 4px 0 4px 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig_Doc1D_13Wave_PanelB_Staircase_Dunedin_22.png" alt="Figure 1D.3B: National Active Coverage Staircases & PDSA Program Yield" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
 Let $`s_{k,m}(t) \in \lbrace 0, \frac{1}{3}, \frac{2}{3}, 1 \rbrace`$ denote the funded capacity share of program *m* (`ECE_1`, `Mentor_2`, `Grant_E`, `Elec_ebar`) in regional echelon *k* at year $`t \ge 1`$. Under flow adjustment costs (Christiano et al., 2005) and Arrow (1962) / Deming PDSA inter-wave learning, **Effective Delivered Capability** $`G_{k,m}^{\mathrm{eff}}(t)`$ is:
 
@@ -78,23 +92,37 @@ where cumulative fleet experience $`L_m(t-1) = \sum_{\tau=1}^{t-1} \sum_{k^{\pri
 2. **Day-1 Early-Adopter Bridge Grants (`17.3%` Existing *Tuakana* Base, Folding In by Year 13):** Rather than starving urban or provincial youth for six years—or wasting billions on unmentored grants—Tracks 7–9 immediately fund Age-20 Youth Capital Grants in **Years 1–6** for graduates of New Zealand's existing Gate-3 mentoring vanguard (`19.6%` Rural, `18.5%` Small [`18.9%` R+S], `15.8%` Large, and `16.5%` Auckland = **`17.3%` nationally** across Graeme Dingle *Stars/Project K*, *Kura Kaupapa Māori / Pasifika Tuakana*, vertical-*whānau* high schools, and Montessori *Erdkinder*). Costing just `-NZD 0.28B/yr` nationally with **zero skill-mismatch waste**, this pale-purple bridge folds smoothly into universal coverage across **Waves 7–13** (`Years 7–13`) as newly mentored cohorts turn Age 20—saving **`NZD 12.9B` in gross grant phasing** and avoiding **`NZD 3.8B` in unmentored grant dissipation** (`coral band` in `Figure 1D.4`)!
 3. **Dual-Speed Revenue Synchronization & Crown-Local Trunk Compact (`Tracks 10–11`):** A **3-year fast ramp** on Capital Gains and Estate settlements (`Waves 1–3`, taxed when transaction liquidity is present) funds the Echelon-1 vanguard, while a **10-year smooth Land Value Tax ramp** (`+0.15%/yr` to `1.50%` by Year 10 above `P80`/farm homestead exemptions, paired with `-0.80%/yr` corporate tax cuts `20% → 12%` and **`0% → 35% → 50%` Crown-Local growth revenue sharing** via `Crown_Local_RevShare_Sched`) gives leveraged property owners a full decade to rotate portfolios without collateral distress, retires regressive council `UAGC` fixed charges (`4.88% -> 0.13%` of `Q1` AHC income), unlocks regional housing elasticity `delta_H`, and delivers a **`+NZD 5,858/HH/yr` Year-30 (`+NZD 7,039/HH/yr` Rural)** `Sector 4B` maintenance dividend (`Compute_Local_Rates_And_Infra_Dividend_Ledger.m`).
 
-<br clear="all" />
+<div style="break-inside: avoid; page-break-inside: avoid;">
 
 ### 3.2 Evidence in the Magnified J-Curve: 75% Less Early Capital at Risk & 2.4-Year Earlier Breakeven
 
-<img src="./output/NZ_Dunedin1972/Fig_Doc1D_JCurve_PanelA_CashFlow_Dunedin_22.png" alt="Figure 1D.4A: Te Kāhui Waka vs Single-Shot Cash J-Curve" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 0.8rem 1.2rem; break-inside: avoid; page-break-inside: avoid;" />
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="46%" valign="top" style="border: none; padding: 0 14px 0 0; vertical-align: top;">
+      <p style="margin: 0 0 8px 0;"><strong><code>Figure 1D.4A</code></strong> puts the Single-Shot step shock (<code>dashed red</code>) and <em>Te Kāhui Waka</em> (<code>solid green</code>) under a <code>4.2x</code> vertical microscope across Years 0–20 (<code>Table 24</code> &amp; <code>Appendix Table 1D.4</code>):</p>
+      <ul style="margin: 0; padding-left: 1.2em;">
+        <li style="margin-bottom: 6px;"><strong>Year-3 Capital at Risk Cut by 75%:</strong> At Year 3, <em>Te Kāhui Waka</em>'s net unrecovered outlay is just <strong><code>-NZD 1.6B/yr</code></strong> versus <strong><code>-NZD 6.5B/yr</code></strong> under Single-Shot—protecting the Crown balance sheet while Wave 1–3 PDSA routines lock in.</li>
+        <li style="margin-bottom: 0;"><strong>Mirror Symmetry at Year 9:</strong> Around Year 9, <em>Te Kāhui Waka</em> bottoms out at <strong><code>-1.87% CE/yr</code> (<code>-NZD 4.4B/yr</code>)</strong> and turns permanently upward to cash breakeven at <strong><code>Year 16.8–16.9</code></strong> (<code>2.4 years</code> ahead of Single-Shot, saving <code>NZD 12.9B</code> in grant phasing and avoiding <code>NZD 3.8B</code> in waste), whereas the dotted crimson Status Quo LTFM deficit plunges past it and keeps sinking for sixty years.</li>
+      </ul>
+    </td>
+    <td width="54%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig_Doc1D_JCurve_PanelA_CashFlow_Dunedin_22.png" alt="Figure 1D.4A: Te Kāhui Waka vs Single-Shot Cash J-Curve" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-**`Figure 1D.4A`** puts the Single-Shot step shock (`dashed red`) and *Te Kāhui Waka* (`solid green`) under a `4.2x` vertical microscope across Years 0–20 (`Table 24` & `Appendix Table 1D.4`):
-* **Year-3 Capital at Risk Cut by 75%:** At Year 3, *Te Kāhui Waka*'s net unrecovered outlay is just **`-NZD 1.6B/yr`** versus **`-NZD 6.5B/yr`** under Single-Shot—protecting the Crown balance sheet while Wave 1–3 PDSA routines lock in.
-* **Mirror Symmetry at Year 9:** Around Year 9, *Te Kāhui Waka* bottoms out at **`-1.87% CE/yr` (`-NZD 4.4B/yr`)** and turns permanently upward to cash breakeven at **`Year 16.8–16.9`** (`2.4 years` ahead of Single-Shot, saving `NZD 12.9B` in grant phasing and avoiding `NZD 3.8B` in waste), whereas the dotted crimson Status Quo LTFM deficit plunges past it and keeps sinking for sixty years.
+</div>
 
-<br clear="all" />
-
-<img src="./output/NZ_Dunedin1972/Fig_Doc1D_JCurve_PanelB_CrownDebt_Dunedin_22.png" alt="Figure 1D.4B: Core Crown Debt Path Comparison" align="right" width="52%" style="float: right; width: 52%; margin: 0 0 0.8rem 1.2rem; break-inside: avoid; page-break-inside: avoid;" />
-
-* **De-Risking Sovereign Debt (`Figure 1D.4B`):** Instead of climbing to `45.49% of GDP` at Year 9 and waiting until `Year 18.7` to recover its starting anchor, *Te Kāhui Waka* caps Core Crown Debt at a gentle **`43.36%–43.42% of GDP` apogee at Year 6** and crosses back **below the `42.0% of GDP` starting anchor at `Year 14.1–15.4`**—setting up an extraordinary strategic opportunity at Year 15.
-
-<br clear="all" />
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid; margin-top: 8px;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="46%" valign="middle" style="border: none; padding: 4px 14px 4px 0; vertical-align: middle;">
+      <p style="margin: 0;"><strong>De-Risking Sovereign Debt (<code>Figure 1D.4B</code>):</strong> Instead of climbing to <code>45.49% of GDP</code> at Year 9 and waiting until <code>Year 18.7</code> to recover its starting anchor, <em>Te Kāhui Waka</em> caps Core Crown Debt at a gentle <strong><code>43.36%–43.42% of GDP</code> apogee at Year 6</strong> and crosses back <strong>below the <code>42.0% of GDP</code> starting anchor at <code>Year 14.1–15.4</code></strong>—setting up an extraordinary strategic opportunity at Year 15.</p>
+    </td>
+    <td width="54%" valign="middle" style="border: none; padding: 4px 0 4px 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig_Doc1D_JCurve_PanelB_CrownDebt_Dunedin_22.png" alt="Figure 1D.4B: Core Crown Debt Path Comparison" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
 ---
 

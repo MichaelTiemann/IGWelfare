@@ -20,8 +20,6 @@ Aotearoa New Zealand stands at a generational crossroads. In Treasury's *Stateme
 
 This monograph is built on a different premise: **those challenges form a single, self-reinforcing intergenerational loop—intractable in isolation, yet solvable through constructive cooperation and collaboration.** Five decades of longitudinal empirical data and modern macroeconomics now give us the tools not only to measure those cross-domain links, but to re-integrate and optimize a joined-up approach that rapidly repays investment and scales Aotearoa from hand-to-mouth fiscal management back to compounding prosperity.
 
-Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own spheres. Pursued in isolation, each *kaupapa* collides with constraints generated elsewhere in the system.  Rewiring our fiscal and governance practices to restore intrinsic capabilities and reengage complementary multipliers makes easy what looks impossible from any single seat. We propose a framework and a set of solutions to unlock far greater results within each reader's own mission and across those of their partners and their larger communities:
-
 ### Five Lenses (*Kaupapa*), One Joined-Up Solution
 
 | Mandate (*Kaupapa*) | Why It Is Intractable in Isolation | What Constructive Collaboration Unlocks | Start Here & Double-Click |
@@ -31,6 +29,8 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 | **Policy-Makers, Ministers, & Treasury Stewards** | Siloed 3-year cash accounting traps budgets between `185%–200%` `LTFM` debt and short-term cuts that quietly generate `5x–12x` downstream liabilities. | Re-integrating micro (`CBAx`) and macro (`LTFM`) ledgers opens a self-financing fiscal corridor (`22%` net debt, `-3.75 pp` PAYE, Age-64 Super option, `+NZD 5,858/HH/yr` Year-30 council-rates dividend) with verified Year-5 breakeven (`3.84x` BCR). | [Part I.3](#3-for-policy-makers--treasury-closing-the-micro-to-macro-modelling-gap-the-income--geography-rule--acc-style-actuarial-accounting) · Receipts: [Doc 1B](Document%201B.md), [Doc 1D](Document%201D.md) |
 | **Economists & Quantitative Researchers** | Disconnected micro scorecards and representative-agent debt models (`OIA 20250878`) leave cross-domain synergies and distributional tails unmeasured. | Provides an open-source, cross-country verified (`NZ` + `FI`) general-equilibrium proving ground where competing policies and elasticities can be tested on symmetric terms. | [Part I.4](#4-for-academic--policy-economists-synthesizing-five-decades-of-longitudinal-evidence-and-operator-theory) · Proofs: [Docs 2A–2E](Document%202A.md), [Doc 2T](Document%202T.md) |
 | **Creatives, Storytellers, & Civic Builders** | Treated as a discretionary line cut first in downturns, while metropolitan rents push young creators into survival jobs or overseas. | Cools metro housing (`-7.5%` to `-10.5%`), seeds every 20-year-old with a universal Youth Capital Grant, and measures grassroots arts and clubs as core social-cohesion infrastructure, strengthening institutional trust and effectiveness. | [Part I.5](#5-for-creatives-storytellers--artists-building-the-future-as-a-creative-act) · Receipts: [Doc 1E](Document%201E.md), [Doc 1F](Document%201F.md) |
+
+Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own spheres. Pursued in isolation, each *kaupapa* collides with constraints generated elsewhere in the system.  Rewiring our fiscal and governance practices to restore intrinsic capabilities and reengage complementary multipliers makes easy what looks impossible from any single seat. We propose a framework and a set of solutions to unlock far greater results within each reader's own mission and across those of their partners and their larger communities:
 
 ## How to Read (or Delegate) This Monograph
 
@@ -426,25 +426,49 @@ In human terms, Jump 2 is the moment the story comes full circle: the infant lif
 
 <br clear="all" />
 
+<div style="break-inside: avoid; page-break-inside: avoid;">
+
 ### 2. Breaking the Intergenerational Trap: First 2,000 Days vs. Late Remediation
-<img src="./output/NZ_Dunedin1972/FigE8_LeeSeshadri_4Region_Counterfactuals.png" alt="Lee-Seshadri 2-Panel Earnings and Welfare Payoffs" align="right" width="46%" style="float: right; width: 46%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-The companion chart compares isolated policies against the full joined-up pathway, illustrating why timing—and refusing to raid one stage to pay for another—decides whether early gains stick:
-* **Isolated Early Spending Fades—and Raiding Schools Backfires:** Expanding First-2,000-Days support on its own helps, but without adolescent scaffolding much of the early gain fades before adulthood. Financing early childhood by cutting school-age budgets stalls the chain outright and leaves long-run welfare essentially flat.
-* **Adolescent Mentoring Locks In Mobility:** Pairing early care with *Montessori / Tuakana–Teina* mentoring halts that fade-out and nearly doubles the drop in inherited earnings persistence.
-* **The Coupled Package Compounds:** Combining childhood capability with the Age-20 Youth Capital Grant and the Phase 2 public-balance-sheet rebalance adds **+319.7k** net domestic jobs and lifts permanent cohort welfare by **+20.19% CE** nationally (details and mobility elasticities in [Document 1B §4](Document%201B.md)).
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="53%" valign="top" style="border: none; padding: 0 14px 0 0; vertical-align: top;">
+      <p style="margin: 0 0 8px 0;">The companion chart compares isolated policies against the full joined-up pathway, illustrating why timing—and refusing to raid one stage to pay for another—decides whether early gains stick:</p>
+      <ul style="margin: 0; padding-left: 1.2em;">
+        <li style="margin-bottom: 6px;"><strong>Isolated Early Spending Fades—and Raiding Schools Backfires:</strong> Expanding First-2,000-Days support on its own helps, but without adolescent scaffolding much of the early gain fades before adulthood. Financing early childhood by cutting school-age budgets stalls the chain outright and leaves long-run welfare essentially flat.</li>
+        <li style="margin-bottom: 6px;"><strong>Adolescent Mentoring Locks In Mobility:</strong> Pairing early care with <em>Montessori / Tuakana–Teina</em> mentoring halts that fade-out and nearly doubles the drop in inherited earnings persistence.</li>
+        <li style="margin-bottom: 0;"><strong>The Coupled Package Compounds:</strong> Combining childhood capability with the Age-20 Youth Capital Grant and the Phase 2 public-balance-sheet rebalance adds <strong>+319.7k</strong> net domestic jobs and lifts permanent cohort welfare by <strong>+20.19% CE</strong> nationally (details and mobility elasticities in <a href="Document%201B.md">Document 1B §4</a>).</li>
+      </ul>
+    </td>
+    <td width="47%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/FigE8_LeeSeshadri_4Region_Counterfactuals.png" alt="Lee-Seshadri 2-Panel Earnings and Welfare Payoffs" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-<br clear="all" />
+</div>
+
+<div style="break-inside: avoid; page-break-inside: avoid;">
 
 ### 3. Housing Tenure & Generational Cleavage: Navigating the Political Economy
-<img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Endogenous Regional Household Population Shares" align="right" width="52%" style="float: right; width: 52%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-Cooling Auckland land overvaluation by **-7.5% in `SS1` to -10.5% in `SS2`**—with gentler, parallel cooling across regional New Zealand—rebalances housing across generations without breaking household balance sheets:
-* **Young Renters (Ages 20–44):** Reap the largest gains as cooling land lowers rents and the Youth Capital Grant unlocks homeownership (lifting young-adult ownership in Auckland from **28% to 41%**).
-* **Young Leveraged Homeowners:** Absorb a brief initial dip as house prices cool, then move cleanly into net-positive territory within 5–10 years through higher real wages, universal ECE, and the Phase 2 PAYE cut.
-* **Retirees & Ratepayers (Ages 65+):** Under the status quo, deferred pipe-and-road renewal backlogs push household council rates sharply higher over the next 30 years. Phased land-value taxation (with a family-home and farm exemption) plus shared Crown–local infrastructure funding reverses that squeeze—delivering a **`+NZD 5,858/HH/yr` (`+NZD 7,039` Rural) Year-30 rates dividend**, leaving **86% of living New Zealanders** ahead of tax-cap austerity while keeping children and grandchildren in New Zealand *(full living-cohort audit in [Document 1B §4](Document%201B.md))*.
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="48%" valign="top" style="border: none; padding: 0 14px 0 0; vertical-align: top;">
+      <p style="margin: 0 0 8px 0;">Cooling Auckland land overvaluation by <strong>-7.5% in <code>SS1</code> to -10.5% in <code>SS2</code></strong>—with gentler, parallel cooling across regional New Zealand—rebalances housing across generations without breaking household balance sheets:</p>
+      <ul style="margin: 0; padding-left: 1.2em;">
+        <li style="margin-bottom: 6px;"><strong>Young Renters (Ages 20–44):</strong> Reap the largest gains as cooling land lowers rents and the Youth Capital Grant unlocks homeownership (lifting young-adult ownership in Auckland from <strong>28% to 41%</strong>).</li>
+        <li style="margin-bottom: 6px;"><strong>Young Leveraged Homeowners:</strong> Absorb a brief initial dip as house prices cool, then move cleanly into net-positive territory within 5–10 years through higher real wages, universal ECE, and the Phase 2 PAYE cut.</li>
+        <li style="margin-bottom: 0;"><strong>Retirees &amp; Ratepayers (Ages 65+):</strong> Under the status quo, deferred pipe-and-road renewal backlogs push household council rates sharply higher over the next 30 years. Phased land-value taxation (with a family-home and farm exemption) plus shared Crown–local infrastructure funding reverses that squeeze—delivering a <strong><code>+NZD 5,858/HH/yr</code> (<code>+NZD 7,039</code> Rural) Year-30 rates dividend</strong>, leaving <strong>86% of living New Zealanders</strong> ahead of tax-cap austerity while keeping children and grandchildren in New Zealand <em>(full living-cohort audit in <a href="Document%201B.md">Document 1B §4</a>)</em>.</li>
+      </ul>
+    </td>
+    <td width="52%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Endogenous Regional Household Population Shares" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-<br clear="all" />
+</div>
 
 ### Distributional Incidence Across 10 Earn + Own Tiers: Productive vs. Passive Capital
 
@@ -470,16 +494,27 @@ To test who gives and who gains, the two charts below map lifetime welfare and r
   </tr>
 </table>
 
+<div style="break-inside: avoid; page-break-inside: avoid;">
+
 ### 4. Dynamic Regional Population Shares & Three-Wave Brain-Drain Closure (60-Year Path)
-<img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" align="right" width="68%" style="float: right; width: 68%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
-As shown in the 60-year regional trajectories, domestic youth sorting and outward emigration settle into a self-sustaining recovery:
-* **Closing the Trans-Tasman Brain Drain:** Emigration drops steadily across Auckland and regional cities alike, retaining roughly **3,550 additional skilled young Kiwis every year**.
-* **Restoring Social Cohesion:** Lower emigration and reduced churn lift the national **Social Cohesion Index** from **100** to **126** by Phase 2.
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="38%" valign="top" style="border: none; padding: 0 14px 0 0; vertical-align: top;">
+      <p style="margin: 0 0 8px 0;">As shown in the 60-year regional trajectories, domestic youth sorting and outward emigration settle into a self-sustaining recovery:</p>
+      <ul style="margin: 0 0 8px 0; padding-left: 1.2em;">
+        <li style="margin-bottom: 6px;"><strong>Closing the Trans-Tasman Brain Drain:</strong> Emigration drops steadily across Auckland and regional cities alike, retaining roughly <strong>3,550 additional skilled young Kiwis every year</strong>.</li>
+        <li style="margin-bottom: 0;"><strong>Restoring Social Cohesion:</strong> Lower emigration and reduced churn lift the national <strong>Social Cohesion Index</strong> from <strong>100</strong> to <strong>126</strong> by Phase 2.</li>
+      </ul>
+      <p style="margin: 0;">Retaining 3,550 young adults every year is not merely a labor-supply statistic. It is 3,550 founders, nurses, teachers, engineers, musicians, and storytellers who are no longer saying goodbye to their parents at Auckland or Christchurch Airport—staying instead to start bands in Dunedin, launch studios in Wellington, coach junior rugby in provincial towns, and keep the cultural heartbeat of Aotearoa alive.</p>
+    </td>
+    <td width="62%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/Fig3_BrainDrain_Cohesion_4Region.png" alt="Brain Drain Closure and Social Cohesion Recovery" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-Retaining 3,550 young adults every year is not merely a labor-supply statistic. It is 3,550 founders, nurses, teachers, engineers, musicians, and storytellers who are no longer saying goodbye to their parents at Auckland or Christchurch Airport—staying instead to start bands in Dunedin, launch studios in Wellington, coach junior rugby in provincial towns, and keep the cultural heartbeat of Aotearoa alive.
-
-<br clear="all" />
+</div>
 
 ### 5. Cooperative Childcare Bargaining, Extended *Whānau* Scaffolding, & The NZ Superannuation U-Curve (Ages 60 to 75)
 
@@ -494,21 +529,29 @@ When a young couple or solo parent is raising children through the **First 2,000
 
 ---
 
+<div style="break-inside: avoid; page-break-inside: avoid;">
+
 ### The Retirement-Age U-Curve (Ages 60 to 75): Why Age 70 Austerity Backfires and Age 64–65 Is the Sweet Spot
 
-<img src="./output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png" alt="The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare" align="right" width="54%" style="float: right; width: 54%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
+<table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
+  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
+    <td width="46%" valign="top" style="border: none; padding: 0 14px 0 0; vertical-align: top;">
+      <p style="margin: 0 0 8px 0;">Sweeping the NZ Superannuation eligibility age from <strong>Age 60 to Age 75</strong> traces a sharp <strong>U-curve in required PAYE taxation</strong> and an <strong>inverted-U in national welfare</strong>:</p>
+      <ul style="margin: 0 0 8px 0; padding-left: 1.2em;">
+        <li style="margin-bottom: 6px;"><strong>Why Raising Super to Age 67–70 Backfires:</strong> Keeping 65-to-69-year-old <em>kuia</em> and elders in paid work withdraws grandparental childcare, shifts physically worn workers onto disability and hospital budgets, and raises child hardship—shrinking the future tax base and pushing required PAYE <em>up</em> rather than down.</li>
+        <li style="margin-bottom: 6px;"><strong>Why Dropping to Age 60 Hits a Dependency Wall:</strong> Retiring prime 60-to-64 earners early shrinks the taxpayer base faster than caregiving gains can offset, giving back most of the Phase 2 PAYE cut.</li>
+        <li style="margin-bottom: 0;"><strong>The Age 64–65 Sweet Spot:</strong> In Phase 2 (<code>SS2</code>), <strong>Age 65</strong> hits the lowest required PAYE rate, while <strong>Age 64</strong> reaches the <strong>peak national welfare (<code>+20.19% CE</code>)</strong> alongside an <strong>18.25%</strong> average PAYE rate—unlocking a <em>kuia / koroua</em> caregiving dividend that lifts regional fertility back toward replacement.</li>
+      </ul>
+      <p style="margin: 0 0 6px 0;">This three-generation coupling is why child capability, affordable housing, enterprise growth, and pension solvency belong in one frame: protecting universal Super at <strong>Age 64–65</strong> keeps elders anchored in their communities and available to scaffold <em>tamariki</em>.</p>
+      <p style="margin: 0; font-size: 0.90em;"><em>(Full 7-regime U-Curve sweep: <a href="Document%201B.md">Document 1B §4.7, Tables 7, 8, &amp; 8B</a> · Formal pension–whānau coupling operator: <a href="Document%202A.md">Document 2A §3.3</a> &amp; <a href="Document%202T.md">Document 2T §T4.1</a> · Four-constituency synthesis: <a href="Document%203.md">Document 3</a>.)</em></p>
+    </td>
+    <td width="54%" valign="middle" style="border: none; padding: 0 0 0 8px; vertical-align: middle;">
+      <img src="./output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png" alt="The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare" style="width: 100%; height: auto; display: block;" />
+    </td>
+  </tr>
+</table>
 
-Sweeping the NZ Superannuation eligibility age from **Age 60 to Age 75** traces a sharp **U-curve in required PAYE taxation** and an **inverted-U in national welfare**:
-
-* **Why Raising Super to Age 67–70 Backfires:** Keeping 65-to-69-year-old *kuia* and elders in paid work withdraws grandparental childcare, shifts physically worn workers onto disability and hospital budgets, and raises child hardship—shrinking the future tax base and pushing required PAYE *up* rather than down.
-* **Why Dropping to Age 60 Hits a Dependency Wall:** Retiring prime 60-to-64 earners early shrinks the taxpayer base faster than caregiving gains can offset, giving back most of the Phase 2 PAYE cut.
-* **The Age 64–65 Sweet Spot:** In Phase 2 (`SS2`), **Age 65** hits the lowest required PAYE rate, while **Age 64** reaches the **peak national welfare (`+20.19% CE`)** alongside an **18.25%** average PAYE rate—unlocking a *kuia / koroua* caregiving dividend that lifts regional fertility back toward replacement.
-
-This three-generation coupling is why child capability, affordable housing, enterprise growth, and pension solvency belong in one frame: protecting universal Super at **Age 64–65** keeps elders anchored in their communities and available to scaffold *tamariki*.
-
-*(Full 7-regime U-Curve sweep: [Document 1B §4.7, Tables 7, 8, & 8B](Document%201B.md) · Formal pension–whānau coupling operator: [Document 2A §3.3](Document%202A.md) & [Document 2T §T4.1](Document%202T.md) · Four-constituency synthesis: [Document 3](Document%203.md).)*
-
-<br clear="all" />
+</div>
 
 ---
 
