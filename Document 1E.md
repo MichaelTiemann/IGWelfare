@@ -144,7 +144,7 @@ On both our regional constructive attribution chart and our mirror-investment le
 
 ![Constructive 11-Layer + Hatched Arts & Civic Cap Attribution](output/NZ_Dunedin1972/Fig_Counterfactual_8Scenarios_SS1_SS2_Dunedin_22.png)
 
-![Mirror-Image 11-Layer + Hatched Arts & Civic Cap vs. Annual Public Outlays](output/NZ_Dunedin1972/Fig_7Segment_Welfare_And_MirrorInvestments_Dunedin_22.png)
+![Mirror-Image 11-Layer + Hatched Arts & Civic Cap vs. Annual Public Outlays](output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
 
 #### Table 1E.1B: Portrait Summary of 15-Row Constructive & Arts-Enabled Attribution (`Table 19E`)
 
@@ -178,7 +178,7 @@ On both our regional constructive attribution chart and our mirror-investment le
 
 1. **Rationalized Zero-Double-Count Synergy Split (`61.8%` Isolated / `37.4%` Synergy):** Isolated standalone policy effects sum to **`+13.80% CE`** (`68.3%` of Default `T1`, `61.8%` of `T1E`), while combined Dynamic Complementarity Wedges expand from **`+6.39% CE` (`31.6%` of Default)** to **`+8.26% CE` (`37.4%` of `T1E`)**—confirming that community and creative clubs act purely as supermodular interaction multipliers across macro gates without double-counting Stack-1/Stack-2 returns.
 2. **Rural vs. Auckland Spatial Mirror (`+L07E` vs. `+L08E`):** Notice in `Table 1E.1B` how `+L07E_WEDGE2_JoinOrDie_Space` peaks in **Rural (`+0.45%` vs. `+0.40%` in Auckland)**, where Volunteer Fire Brigades, Surf Life Saving, MenzSheds, and *marae* clubs provide life-saving social infrastructure (*Join or Die*). Conversely, `+L08E_WEDGE3_CreativeZH_Keep` peaks in **Auckland (`+0.75%` vs. `+0.53%` in Rural)** and **Large regional cities (`+0.72%`)**, where affordable performance/studio venues and Youth Capital Grants retain ~1,150 young creatives and `z_h` founders per year onshore.
-3. **Cash Breakeven Accelerates by 1.4 Years (`Year 18.8 -> Year 17.4`):** Unlike infant skill investments that require twenty years before entering the adult PAYE base, the Putnam / Holt-Lunstad adult survival and hospitalisation-buffering dividend and Years 8–10 truancy/CAMHS diversion reduce acute Crown outlays within **24 to 48 months**, pulling the yellow Cash Net Unrecovered Cost curve in `Fig_7Segment_Welfare_And_MirrorInvestments_Dunedin_22.png` across zero at **Year 17.4**.
+3. **Cash Breakeven Accelerates by 1.4 Years (`Year 18.8 -> Year 17.4`):** Unlike infant skill investments that require twenty years before entering the adult PAYE base, the Putnam / Holt-Lunstad adult survival and hospitalisation-buffering dividend and Years 8–10 truancy/CAMHS diversion reduce acute Crown outlays within **24 to 48 months**, pulling the yellow Cash Net Unrecovered Cost curve in `Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png` across zero at **Year 17.4**.
 4. **100% Active-Builder Win Rate Through `P99.99`:** Incorporating Madeline Levine's *Price of Privilege* adolescent psychosocial dividend (`+L03E` and `+L11E`) adds **+0.9% CE** in household relational well-being to top-vigintile families—lifting active `z_h` enterprise builders at the **NBR Rich List Median (`P99.99`: `6.5M + 140M`)** from `-0.1% CE` breakeven in Document 1A to strictly positive **`+0.8% CE`**.
 
 ### 3.3 The Algebra of Policy Composition: Supermodular Bundling (`⊕`) and Non-Commutative Sequencing (`≺`)

@@ -112,21 +112,19 @@ axA     = nexttile(1); hold(axA, 'on');
 Traj_15 = [Traj_11, Traj_Arts];
 h_area  = area(axA, Yr_Grid, Traj_15, 'LineWidth', 0.6, 'EdgeColor', [0.18 0.18 0.18]);
 for k = 1:11
-    pch_a = findobj(h_area(k), 'type', 'patch');
-    set(pch_a, 'FaceColor', layer_colors(k, :));
+    set(h_area(k), 'FaceColor', layer_colors(k, :));
     if Is_Wedge(k)
-        set(pch_a, 'FaceAlpha', 0.92, 'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 1.0);
+        set(h_area(k), 'FaceAlpha', 0.94, 'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 1.0);
     else
-        set(pch_a, 'FaceAlpha', 0.78);
+        set(h_area(k), 'FaceAlpha', 0.80);
     end
     set(h_area(k), 'DisplayName', Layer_Legend_Labels{k});
 end
 for j = 1:4
-    k15   = 11 + j;
-    pch_c = findobj(h_area(k15), 'type', 'patch');
-    set(pch_c, 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], ...
-        'FaceAlpha', 0.88, 'EdgeColor', [0.15 0.15 0.15], 'LineWidth', 0.75);
-    set(h_area(k15), 'HandleVisibility', 'off');
+    k15 = 11 + j;
+    set(h_area(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], ...
+        'FaceAlpha', 0.90, 'EdgeColor', [0.15 0.15 0.15], 'LineWidth', 0.75, ...
+        'HandleVisibility', 'off');
 end
 
 if enable_arts
@@ -179,9 +177,9 @@ ylabel(axA, 'Lifetime Consumption-Equivalent Welfare Gain (CE %)', 'FontSize', 1
 xlim(axA, [-3, 63]); xticks(axA, 0:10:60); ylim(axA, [y_bot_lim, y_top_lim]);
 grid(axA, 'on'); box(axA, 'on');
 if enable_arts
-    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_arts, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 6.0);
+    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_arts, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 7.2);
 else
-    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 6.2);
+    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 7.4);
 end
 
 % --- PANEL B: REGIONAL & NATIONAL SS2 STACKED BUILD-UP WITH DIVIDER BAR & ARTS CAP ---
@@ -192,16 +190,14 @@ b_reg = bar(axB, x_5, SS2_15x5', 'stacked', 'BarWidth', bar_w, 'EdgeColor', [0.1
 for k = 1:11
     set(b_reg(k), 'FaceColor', layer_colors(k, :));
     if Is_Wedge(k)
-        set(b_reg(k), 'LineWidth', 1.1);
-        set(findobj(b_reg(k), 'type', 'patch'), 'FaceAlpha', 0.94);
+        set(b_reg(k), 'LineWidth', 1.1, 'FaceAlpha', 0.94);
     else
-        set(findobj(b_reg(k), 'type', 'patch'), 'FaceAlpha', 0.80);
+        set(b_reg(k), 'FaceAlpha', 0.80);
     end
 end
 for j = 1:4
     k15 = 11 + j;
-    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9);
-    set(findobj(b_reg(k15), 'type', 'patch'), 'FaceAlpha', 0.90);
+    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9, 'FaceAlpha', 0.90);
 end
 
 Reg_Default_5 = sum(SS2_11x5, 1);
@@ -236,24 +232,24 @@ for c = 1:5
                 if k == 6 || k == 10, txt_col = [0.12 0.12 0.12]; end
             end
             text(axB, c, y_mid, lbl_str, 'HorizontalAlignment', 'center', ...
-                'FontSize', 6.5, 'FontWeight', 'bold', 'Color', txt_col);
+                'FontSize', 8.2, 'FontWeight', 'bold', 'Color', txt_col);
         end
         cum_bot = cum_bot + val_kc;
     end
     if enable_arts
         y_cap_mid = Reg_Default_5(c) + 0.5 * Reg_ArtsCap_5(c);
         text(axB, c, y_cap_mid, sprintf('+%0.2f%% Arts', Reg_ArtsCap_5(c)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 6.3, 'FontWeight', 'bold', ...
-            'Color', [0.12 0.04 0.18], 'BackgroundColor', [1 1 1], 'Margin', 1.0);
-        text(axB, c, Reg_Totals_5(c) + 0.95, ...
+            'HorizontalAlignment', 'center', 'FontSize', 7.8, 'FontWeight', 'bold', ...
+            'Color', [0.12 0.04 0.18], 'BackgroundColor', [1 1 1], 'Margin', 1.2);
+        text(axB, c, Reg_Totals_5(c) + 1.05, ...
             sprintf('Arts Total: %+.2f%%\n(Base %+.2f%% | +%0.2f%%)', Reg_Totals_5(c), Reg_Default_5(c), Reg_ArtsCap_5(c)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'FontWeight', 'bold', 'Color', [0.18 0.04 0.28]);
+            'HorizontalAlignment', 'center', 'FontSize', 8.4, 'FontWeight', 'bold', 'Color', [0.18 0.04 0.28]);
     else
         iso_sum_c = sum(SS2_11x5(~Is_Wedge, c));
         wed_sum_c = sum(SS2_11x5(Is_Wedge, c));
-        text(axB, c, Reg_Totals_5(c) + 0.85, ...
+        text(axB, c, Reg_Totals_5(c) + 0.95, ...
             sprintf('Total: %+.2f%%\n(Iso %+.1f%% | ★Syn %+.1f%%)', Reg_Totals_5(c), iso_sum_c, wed_sum_c), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.5, 'FontWeight', 'bold', 'Color', [0.05 0.15 0.05]);
+            'HorizontalAlignment', 'center', 'FontSize', 8.4, 'FontWeight', 'bold', 'Color', [0.05 0.15 0.05]);
     end
 end
 
