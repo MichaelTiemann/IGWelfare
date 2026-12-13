@@ -45,9 +45,10 @@
 
   .top-controls {
     display: grid;
-    grid-template-columns: 1.15fr 1.15fr 1.15fr;
+    grid-template-columns: 1.06fr 1.22fr 1.17fr;
     gap: 12px;
     margin-bottom: 12px;
+    align-items: stretch;
   }
   @media (max-width: 1180px) { .top-controls { grid-template-columns: 1fr; } }
 
@@ -209,12 +210,69 @@
   }
   .kaupapa-body ul { margin: 4px 0 0 17px; padding: 0; }
   .kaupapa-body li { margin: 2px 0; }
-  .phi-box {
-    margin-top: 7px; padding: 7px 9px; background: #f3eef8; border: 1px solid #d8b4fe;
-    border-left: 3.5px solid #6b21a8; border-radius: 6px; font-size: 11.4px;
+  .bento-card { display: flex; flex-direction: column; justify-content: space-between; }
+  .col3-bento-stack { display: flex; flex-direction: column; gap: 10px; }
+  .bento-sub-lbl {
+    font-size: 10.1px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px;
+    color: #64748b; margin: 7px 0 3px 0; line-height: 1.1;
   }
-  .phi-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-  .phi-quick-btn { padding: 2px 7px; font-size: 10.8px; border-radius: 999px; }
+  .bento-mini-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px;
+  }
+  .bento-mini-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 640px) { .bento-mini-grid { grid-template-columns: 1fr; } }
+  .bento-cell {
+    background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 7px; padding: 5px 8px;
+    min-height: 49px; display: flex; flex-direction: column; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .bento-cell.plum { background: #faf7fd; border-color: #e9d5ff; }
+  .bento-cell.teal { background: #f0fdf9; border-color: #bbf7d0; }
+  .bento-cell.warn { background: #fef2f2; border-color: #fecaca; }
+  .bc-kicker {
+    font-size: 9.7px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.32px;
+    color: #64748b; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bc-val {
+    font-size: 12.4px; font-weight: 800; color: #0f293a; margin: 2px 0 1px 0;
+    line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bc-sub {
+    font-size: 10.3px; color: #52606d; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .phi-card {
+    border-color: #d8b4fe; border-left: 4px solid #6b21a8; flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .phi-slider-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+    background: #f6f2fb; border: 1px solid #e9d5ff; border-radius: 8px; padding: 5px 8px;
+  }
+  #phiRetainSlider { flex: 1; min-width: 90px; accent-color: #6b21a8; cursor: pointer; margin: 0 2px; }
+  .phi-quick-btn { padding: 3px 8px; font-size: 10.8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .phi-extremes-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px;
+  }
+  @media (max-width: 640px) { .phi-extremes-grid { grid-template-columns: 1fr; } }
+  .phi-extreme-card {
+    background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 7px; padding: 6px 8px;
+    font-size: 10.65px; line-height: 1.32; color: #334155; cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .phi-extreme-card:hover { border-color: #94a3b8; background: #f1f5f9; }
+  .phi-extreme-card.active-def { background: #f0fdf9; border-color: #0f705c; box-shadow: inset 0 0 0 0.6px #0f705c; }
+  .phi-extreme-card.active-ret { background: #faf5ff; border-color: #7e22ce; box-shadow: inset 0 0 0 0.6px #7e22ce; }
+  .pec-hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-size: 10.85px; font-weight: 800; color: #0f293a; margin-bottom: 2px;
+  }
+  .pec-tag {
+    font-size: 9.2px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 1px 5px; border-radius: 999px; white-space: nowrap;
+  }
+  .pec-tag.def { background: #d1fae5; color: #065f46; }
+  .pec-tag.cf  { background: #f3e8ff; color: #6b21a8; }
   @keyframes igwSpotPulse {
     0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); outline: 2.5px solid #10b981; }
     65%  { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0); outline: 2.5px solid #10b981; }
@@ -265,92 +323,132 @@
     </div>
   </div>
 
-  <!-- TOP 3 CONTROL CARDS -->
+  <!-- TOP BENTO CONTROL DECK (3 BALANCED COLUMNS, ZERO DEAD SPACE) -->
   <div class="top-controls">
 
-    <!-- Card 1: Empirical Profile, Sankey Ledger & Wall-Poster Layout -->
-    <div class="card">
-      <h2>
-        <span style="white-space:nowrap;">1. Empirical Profile &amp; Layout</span>
-        <span class="badge badge-pos" id="ledgerBadge">Dunedin_22</span>
-      </h2>
+    <!-- Column 1: Empirical Profile, Sankey Ledger, Wall-Poster Layout + ISO Sheet Bento Strip -->
+    <div class="card bento-card" id="skCard1">
+      <div>
+        <h2>
+          <span style="white-space:nowrap;">1. Empirical Profile &amp; Layout</span>
+          <span class="badge badge-pos" id="ledgerBadge">Dunedin_22</span>
+        </h2>
+        <div class="bento-sub-lbl" style="margin-top:2px;">Empirical Cohort Profile</div>
       <div class="btn-row" id="profileBtns">
         <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Default NZ Anchor: +20.19% SS2 CE">NZ_Dunedin1972 (Dunedin_22)</button>
         <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="After-Housing-Cost Metropolitan Squeeze Sensitivity">NZ_GUiNZ2009 (MetroSqueeze)</button>
         <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Out-of-Sample Finnish 1987 Birth Cohort Register Twin (+12.66% SS2 CE)">FI_FBC1987 (Finland Twin)</button>
       </div>
-      <div class="btn-row" id="ledgerBtns" style="margin-top:7px;">
-        <button type="button" class="ledger-btn active" data-ledger="fiscal">6-Gate Fiscal (29 Nodes, Table 14)</button>
-        <button type="button" class="ledger-btn" data-ledger="fates">5-Stage Fates (18 Nodes, Table 15)</button>
-      </div>
-      <div class="btn-row" id="layoutBtns" style="margin-top:7px;">
-        <button type="button" class="layout-btn active" data-layout="single">1-Panel Interactive</button>
-        <button type="button" class="layout-btn" data-layout="drift2" title="Historical Drift from Cohort Inception (T0) to 2023 Status Quo (SS0)">2-Panel Drift (T0→SS0)</button>
-        <button type="button" class="layout-btn pos-act" data-layout="pair2">2-Panel (SS0 vs. SS2)</button>
-        <button type="button" class="layout-btn pos-act" data-layout="stack3">3-Panel (SS0→SS1→SS2)</button>
-        <button type="button" class="layout-btn pos-act" data-layout="arc4" title="Full Historical + Reform Arc (T0 → SS0 → SS1 → SS2)">4-Panel Full Arc (T0→SS2)</button>
-      </div>
-    </div>
-
-    <!-- Card 2: Spatial Region & Policy Phase Selector -->
-    <div class="card">
-      <h2>
-        <span>2. Region &amp; Policy Regime Selector</span>
-        <span class="badge badge-plum" id="regPhaseBadge">National — SS0</span>
-      </h2>
-      <div class="btn-row" id="regionBtns">
-        <button type="button" class="reg-btn active" data-reg="National">National (NZ)</button>
-        <button type="button" class="reg-btn" data-reg="Auckland">Auckland (34.1%)</button>
-        <button type="button" class="reg-btn" data-reg="Large">Large Cities (25.9%)</button>
-        <button type="button" class="reg-btn" data-reg="Small">Small Towns (24.0%)</button>
-        <button type="button" class="reg-btn" data-reg="Rural">Rural (16.0%)</button>
-        <button type="button" class="reg-btn" data-reg="Urban">All Urban (84.0%)</button>
-      </div>
-      <div class="btn-row" id="phaseBtns" style="margin-top:8px;">
-        <button type="button" class="phase-btn" data-ph="T0" id="btnPhaseT0">T0: 1972 Dunedin</button>
-        <button type="button" class="phase-btn active" data-ph="SS0">SS0: 2023 Status Quo</button>
-        <button type="button" class="phase-btn pos-act" data-ph="SS1">SS1: Incubation &amp; Reallocation</button>
-        <button type="button" class="phase-btn pos-act" data-ph="SS2">SS2: 2050 Debt-Sunk &amp; Super-64 Harvest</button>
-      </div>
-      <div class="btn-row" id="sdgSankeyBtns" style="margin-top:8px; align-items:center;">
-        <span style="font-size:11.2px; font-weight:700; color:#334155; margin-right:2px;">SDG / BODE³ Engine:</span>
-        <button type="button" class="sdg-sk-btn active" data-sdg="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false)">4-Lane Floor (Off)</button>
-        <button type="button" class="sdg-sk-btn pos-act" data-sdg="on" title="Enable_SDG_Feedback = true: Couples BODE³ Layer-1 hospital/ACC prevention &amp; IDI working-age skill retention into SS1/SS2">+SDG &amp; BODE³ On</button>
-      </div>
-      <div class="btn-row" id="govScopeSankeyBtns" style="margin-top:6px; align-items:center;">
-        <span style="font-size:11.2px; font-weight:700; color:#334155; margin-right:2px;">Gov Scope:</span>
-        <button type="button" class="gov-sk-btn active" data-govscope="consolidated" title="Consolidated General Government (Crown + Local Council Rates / Municipal Tax &amp; Sector 4B Trunks — iso-Bellman baseline)">Consolidated (Crown + Local)</button>
-        <button type="button" class="gov-sk-btn pos-act" data-govscope="crown" title="Crown-Only Central Budget ROI (strips Local Council Sector 4B trunk outlays from Node 26 and Local Rates / Municipal Tax from Nodes 27–28)">Crown-Only ROI</button>
-      </div>
-      <div class="phi-box" id="phiRetainBox">
-        <div class="phi-row">
-          <label for="phiRetainSlider" style="font-weight:700; color:#3d1f5c;" title="Controls whether progressive land/estate revenues pool nationally (phi = 0, Valtionosuus) or stay locked inside the region where property wealth sits (phi = 1)">Wealth-Tax Pooling (&phi;):</label>
-          <button type="button" class="phi-quick-btn active" data-phi="0" title="100% National Equalization Pool (Piketty / Valtionosuus)">&phi;=0 National Pool</button>
-          <input type="range" id="phiRetainSlider" min="0" max="1" step="0.05" value="0.00" style="flex:1; min-width:95px; accent-color:#6b21a8;">
-          <strong id="phiRetainValTxt" style="min-width:30px; font-variant-numeric:tabular-nums; color:#3d1f5c;">0.00</strong>
-          <button type="button" class="phi-quick-btn" data-phi="1" title="100% Regional Origin Retention (councils/regions rely strictly on own-region wealth base)">&phi;=1 Regional Only</button>
+        <div class="bento-sub-lbl">Sankey Ledger Architecture</div>
+        <div class="btn-row" id="ledgerBtns">
+          <button type="button" class="ledger-btn active" data-ledger="fiscal">6-Gate Fiscal (29 Nodes, Table 14)</button>
+          <button type="button" class="ledger-btn" data-ledger="fates">5-Stage Fates (18 Nodes, Table 15)</button>
         </div>
-        <div id="phiRetainDiagStrip" style="margin-top:4px; color:#334155; line-height:1.35;"></div>
+        <div class="bento-sub-lbl">Wall-Poster ISO Stacking</div>
+        <div class="btn-row" id="layoutBtns">
+          <button type="button" class="layout-btn active" data-layout="single">1-Panel Interactive</button>
+          <button type="button" class="layout-btn" data-layout="drift2" title="Historical Drift from Cohort Inception (T0) to 2023 Status Quo (SS0)">2-Panel Drift (T0→SS0)</button>
+          <button type="button" class="layout-btn pos-act" data-layout="pair2">2-Panel (SS0 vs. SS2)</button>
+          <button type="button" class="layout-btn pos-act" data-layout="stack3">3-Panel (SS0→SS1→SS2)</button>
+          <button type="button" class="layout-btn pos-act" data-layout="arc4" title="Full Historical + Reform Arc (T0 → SS0 → SS1 → SS2)">4-Panel Full Arc (T0→SS2)</button>
+        </div>
       </div>
-      <div id="localRatesSankeyStrip" style="margin-top:7px; padding:6px 9px; background:#f8fafc; border:1px solid #cbd5e1; border-left:3.5px solid #0f705c; border-radius:6px; font-size:11.1px; line-height:1.38; color:#1e293b; font-variant-numeric:tabular-nums;"></div>
+      <div class="bento-mini-grid cols-2" id="isoSheetBentoStrip">
+        <div class="bento-cell">
+          <div class="bc-kicker">Target ISO Print Sheet</div>
+          <div class="bc-val" id="isoSheetValTxt">1-Panel Screen / A3-L</div>
+          <div class="bc-sub" id="isoSheetSubTxt">1860&times;885 Vector SVG</div>
+        </div>
+        <div class="bento-cell teal">
+          <div class="bc-kicker">Cohort &amp; Adult Stock</div>
+          <div class="bc-val" id="cohortScaleValTxt">60k births/yr &middot; 4.0M</div>
+          <div class="bc-sub" id="cohortScaleSubTxt">NZD Real 2025 Ledger</div>
+        </div>
+      </div>
     </div>
 
-    <!-- Card 3: Large-Format Vector Poster & CSV Downloads -->
-    <div class="card">
-      <h2>
-        <span>3. Wall-Poster Vector SVG, Print &amp; CSV Export</span>
-        <span class="badge badge-pos">Infinite-DPI Vector</span>
-      </h2>
-      <div class="btn-row">
-        <button type="button" class="primary-btn" id="btnDownloadSVG">Download Print-Ready Vector SVG (A0 / A3)</button>
-        <button type="button" id="btnPrintPoster">Print / Save Wall Poster PDF</button>
+    <!-- Column 2: Region, Policy Regime, SDG/Gov Toggles + 3-Cell Crown-Local ROI Bento Grid -->
+    <div class="card bento-card" id="skCard2">
+      <div>
+        <h2>
+          <span>2. Region, Regime &amp; Crown–Local Scope</span>
+          <span class="badge badge-plum" id="regPhaseBadge">National — SS0</span>
+        </h2>
+        <div class="btn-row" id="regionBtns">
+          <button type="button" class="reg-btn active" data-reg="National">National (NZ)</button>
+          <button type="button" class="reg-btn" data-reg="Auckland">Auckland (34.1%)</button>
+          <button type="button" class="reg-btn" data-reg="Large">Large Cities (25.9%)</button>
+          <button type="button" class="reg-btn" data-reg="Small">Small Towns (24.0%)</button>
+          <button type="button" class="reg-btn" data-reg="Rural">Rural (16.0%)</button>
+          <button type="button" class="reg-btn" data-reg="Urban">All Urban (84.0%)</button>
+        </div>
+        <div class="btn-row" id="phaseBtns" style="margin-top:7px;">
+          <button type="button" class="phase-btn" data-ph="T0" id="btnPhaseT0">T0: 1972 Dunedin</button>
+          <button type="button" class="phase-btn active" data-ph="SS0">SS0: 2023 Status Quo</button>
+          <button type="button" class="phase-btn pos-act" data-ph="SS1">SS1: Incubation &amp; Reallocation</button>
+          <button type="button" class="phase-btn pos-act" data-ph="SS2">SS2: 2050 Debt-Sunk &amp; Super-64 Harvest</button>
+        </div>
+        <div class="btn-row" id="sdgSankeyBtns" style="margin-top:7px; align-items:center;">
+          <span style="font-size:11.1px; font-weight:700; color:#334155; min-width:108px;">SDG / BODE³:</span>
+          <button type="button" class="sdg-sk-btn active" data-sdg="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false)">4-Lane Floor (Off)</button>
+          <button type="button" class="sdg-sk-btn pos-act" data-sdg="on" title="Enable_SDG_Feedback = true: Couples BODE³ Layer-1 hospital/ACC prevention &amp; IDI working-age skill retention into SS1/SS2">+SDG &amp; BODE³ On</button>
+        </div>
+        <div class="btn-row" id="govScopeSankeyBtns" style="margin-top:5px; align-items:center;">
+          <span style="font-size:11.1px; font-weight:700; color:#334155; min-width:108px;">Gov Scope:</span>
+          <button type="button" class="gov-sk-btn active" data-govscope="consolidated" title="Consolidated General Government (Crown + Local Council Rates / Municipal Tax &amp; Sector 4B Trunks — iso-Bellman baseline)">Consolidated (Crown + Local)</button>
+          <button type="button" class="gov-sk-btn pos-act" data-govscope="crown" title="Crown-Only Central Budget ROI (strips Local Council Sector 4B trunk outlays from Node 26 and Local Rates / Municipal Tax from Nodes 27–28)">Crown-Only ROI</button>
+        </div>
       </div>
-      <div class="btn-row" style="margin-top:8px;">
-        <button type="button" id="btnDownloadCSV">Download Active Region Table 14 / 15 CSV</button>
+      <div class="bento-mini-grid" id="localRatesSankeyStrip"></div>
+    </div>
+
+    <!-- Column 3 Split Bento Stack: Vector/CSV Export (Card 3) + Wealth-Tax Pooling phi Bento (Card 4) -->
+    <div class="col3-bento-stack">
+
+      <div class="card" id="skCard3" style="padding:10px 14px;">
+        <h2 style="margin-bottom:6px;">
+          <span>3. Vector Wall-Poster &amp; CSV Export</span>
+          <span class="badge badge-pos">Infinite-DPI SVG</span>
+        </h2>
+        <div class="btn-row" style="margin-top:2px;">
+          <button type="button" class="primary-btn" id="btnDownloadSVG" title="Download stitched print-ready vector SVG for active 1–4 panel view">Download Vector SVG (A1 / A3)</button>
+          <button type="button" id="btnPrintPoster" title="Open browser print / save-to-PDF sheet">Print / PDF</button>
+          <button type="button" id="btnDownloadCSV" title="Export active region Table 14 (Fiscal) or Table 15 (Fates) CSV">Table 14 / 15 CSV</button>
+        </div>
       </div>
-      <div style="font-size:11px; color:var(--muted); margin-top:6px;">
-        Replaces 40+ static regional PNG/HTML/CSV files in <code>output/</code>: switch to <strong>3-Panel Wall Poster</strong> and click <strong>Download Vector SVG</strong> for crisp large-format plotting at any physical size.
+
+      <div class="card phi-card" id="phiRetainBox">
+        <div>
+          <h2 style="margin-bottom:6px;">
+            <span title="Compares Our SS1/SS2 National Equalization Compact (phi = 0) against applying Today's SS0 Local-Council Silo Rule (phi = 1) to progressive land &amp; estate revenue">4. Whose Rule Pools Wealth? (&phi;)</span>
+            <span class="badge badge-pos" id="phiModeBadge">IGWelfare Default (&phi; = 0.00)</span>
+          </h2>
+          <div class="phi-slider-bar">
+            <button type="button" class="phi-quick-btn active" data-phi="0" title="Our SS1/SS2 Compact: 100% National Equalization Pool (Valtionosuus)">&phi;=0 Our Compact</button>
+            <input type="range" id="phiRetainSlider" min="0" max="1" step="0.05" value="0.00" aria-label="Wealth-Tax Pooling phi">
+            <strong id="phiRetainValTxt" style="min-width:30px; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; color:#3d1f5c;">0.00</strong>
+            <button type="button" class="phi-quick-btn" data-phi="1" title="Extend SS0's Local-Silo Rule: every council/region keeps only its own property wealth tax">&phi;=1 SS0 Local Silo</button>
+          </div>
+          <div class="phi-extremes-grid" id="phiExtremesLegend">
+            <div class="phi-extreme-card active-def" id="phiExtCard0" data-phi="0" title="Click to apply IGWelfare SS1/SS2 Default (phi = 0.00 National Progressive Pooling)">
+              <div class="pec-hdr">
+                <span>&phi; = 0 &middot; National Equalization</span>
+                <span class="pec-tag def">Our SS1/SS2</span>
+              </div>
+              <div><strong>Our Innovation:</strong> Pools new land &amp; estate levies nationally (<em>Valtionosuus</em>) to fund <strong>100% Gate 1–4</strong> &amp; 50% trunk co-funding everywhere.</div>
+            </div>
+            <div class="phi-extreme-card" id="phiExtCard1" data-phi="1" title="Click to test extending SS0's Local-Council Property-Tax Silo Rule (phi = 1.00) to the new wealth base">
+              <div class="pec-hdr">
+                <span>&phi; = 1 &middot; Local-Origin Silos</span>
+                <span class="pec-tag cf">SS0 Silo Rule</span>
+              </div>
+              <div><strong>Today's Council Rule:</strong> Property taxes stay strictly local—starves Rural Gate 1–4 to <strong id="phiExt1RuralPct">14.4%</strong> &amp; bids up <span id="phiExt1PrimateLbl">Auckland</span>/enclave land.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bento-mini-grid" id="phiRetainDiagStrip"></div>
       </div>
+
     </div>
 
   </div>
@@ -1649,6 +1747,28 @@
     });
   });
 
+  function updateIsoSheetBentoStrip() {
+    const vIso = document.getElementById("isoSheetValTxt");
+    const sIso = document.getElementById("isoSheetSubTxt");
+    const vCoh = document.getElementById("cohortScaleValTxt");
+    const sCoh = document.getElementById("cohortScaleSubTxt");
+    if (!vIso || !vCoh) return;
+    const sheetMap = {
+      single: ["1-Panel Interactive", "1860×885 Vector SVG"],
+      drift2: ["A3 Landscape (2-Panel)", "420 × 297 mm · T0→SS0"],
+      pair2:  ["A3 Landscape (2-Panel)", "420 × 297 mm · SS0 vs SS2"],
+      stack3: ["A3 Portrait (3-Panel)",  "297 × 420 mm · Monograph"],
+      arc4:   ["A1 Portrait (4-Panel)",  "594 × 841 mm · Plotter"]
+    };
+    const sm = sheetMap[activeLayout] || sheetMap.single;
+    vIso.textContent = sm[0];
+    sIso.textContent = sm[1];
+    const bp = baseProfData();
+    const cIso = (bp.kcurr || "kNZD").replace(/^k/, "");
+    vCoh.textContent = `${(bp.cohortBirthsK || 60).toFixed(0)}k births/yr · ${(bp.adultStockM || 4.0).toFixed(1)}M`;
+    sCoh.textContent = `${bp.countryShort || "NZ"} · ${cIso} Real 2025 Ledger`;
+  }
+
   function updateLocalRatesSankeyStrip() {
     const el = document.getElementById("localRatesSankeyStrip");
     if (!el) return;
@@ -1658,17 +1778,35 @@
     const isRural = (activeRegion === "Rural" || activeRegion.indexOf("Rural_") === 0);
     const div30 = isRural ? (lr.yr30_div_rural_curr_per_hh || 0) : ((activeRegion === "National") ? (lr.yr30_div_nat_curr_per_hh || 0) : (lr.yr30_div_urban_curr_per_hh || 0));
     const pv60  = ((lr.pv2_60yr_div_nat_curr_per_hh || 0) / 1000.0).toFixed(1);
-    const fCons = bp.fiscal[activeRegion] ? bp.fiscal[activeRegion]["SS2"].netFisc : 0;
-    const fCrwn = buildCrownOnlyView(bp, `${activeProfile}|${activeSdgMode ? 1 : 0}|crown`).fiscal[activeRegion]["SS2"].netFisc;
-    const scopeTag = (activeGovScope === "crown") ? "Crown-Only Active" : "Consolidated Crown + Local Active";
+    const s4bPct = Math.round(100 * (lr.local_s4b_mandate_share || 0));
+    const hcPct  = Math.round(100 * (lr.local_hc_mandate_share || 0));
+    const cleanMandate = String(lr.local_mandate_label || "Horizontal Trunks").replace(/\s*\([^)]*\)\s*$/, "");
+
+    const mCons = bp.fiscal[activeRegion] ? bp.fiscal[activeRegion]["SS2"] : null;
+    const mCrwn = buildCrownOnlyView(bp, `${activeProfile}|${activeSdgMode ? 1 : 0}|crown`).fiscal[activeRegion]["SS2"];
+    const roiCons = mCons ? (mCons.goodAdult / Math.max(0.1, mCons.badAdult)) : 0;
+    const roiCrwn = mCrwn ? (mCrwn.goodAdult / Math.max(0.1, mCrwn.badAdult)) : 0;
+    const fCons   = mCons ? mCons.netFisc : 0;
+    const strippedK = (mCons && mCrwn) ? Math.max(0.0, mCons.badAdult - mCrwn.badAdult) : 0;
+    const isCrown = (activeGovScope === "crown");
+    const shockTip = `2023→26 Rates Shock: +${(lr.coalition_jump_23_26_curr || 0).toFixed(0)} ${cIso}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%) | Q1 UAGC: ${(lr.uagc_q1_2026_pct_ahc || 0).toFixed(2)}% → ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}% AHC`;
+
     el.innerHTML =
-      `<strong>${lr.local_tax_label || "Local Rates"} (${scopeTag}):</strong> ` +
-      `Mandate <strong>${Math.round(100 * (lr.local_s4b_mandate_share || 0))}% Sector 4B</strong> (${lr.local_mandate_label || "Horizontal Trunks"}) / ` +
-      `<strong>${Math.round(100 * (lr.local_hc_mandate_share || 0))}% Gates 1–3 HC</strong> &nbsp;|&nbsp; ` +
-      `SS2 Net Fiscal: Consol <strong>${fCons >= 0 ? "+" : ""}${fCons.toFixed(1)}</strong> vs Crown <strong>${fCrwn >= 0 ? "+" : ""}${fCrwn.toFixed(1)} ${bp.kcurr}/yr</strong><br>` +
-      `<strong>2023&rarr;26 Shock:</strong> +${(lr.coalition_jump_23_26_curr || 0).toFixed(0)} ${cIso}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%) &nbsp;|&nbsp; ` +
-      `<strong>2056 (${activeRegion}) Sector 4B Dividend:</strong> <span style="color:#065f46;font-weight:800;">+${div30.toFixed(0)} ${cIso}/yr/HH</span> ` +
-      `(60y PV: +${pv60} k${cIso}/HH; Q1 UAGC ${(lr.uagc_q1_2026_pct_ahc || 0).toFixed(2)}% &rarr; ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}% AHC)`;
+      `<div class="bento-cell" title="${escHtml((lr.local_tax_label || 'Local Rates') + ': ' + cleanMandate)}">` +
+        `<div class="bc-kicker">${escHtml(lr.local_tax_label || "Local Mandate")}</div>` +
+        `<div class="bc-val">${s4bPct}% S4B / ${hcPct}% HC</div>` +
+        `<div class="bc-sub">${escHtml(cleanMandate)}</div>` +
+      `</div>` +
+      `<div class="bento-cell${isCrown ? ' teal' : ''}" title="Gate-6 Good Tax / Direct Outlay ROI Ratio (Consolidated General Government vs. Crown-Only Central Budget)">` +
+        `<div class="bc-kicker">${isCrown ? "Crown-Only ROI Active" : "Consol vs Crown ROI"}</div>` +
+        `<div class="bc-val">${roiCons.toFixed(2)}x &rarr; ${roiCrwn.toFixed(2)}x</div>` +
+        `<div class="bc-sub">Net ${fCons >= 0 ? "+" : ""}${fCons.toFixed(1)} ${bp.kcurr}/yr (&minus;${strippedK.toFixed(1)}k local)</div>` +
+      `</div>` +
+      `<div class="bento-cell teal" title="${escHtml(shockTip)}">` +
+        `<div class="bc-kicker">2056 Sector 4B Dividend</div>` +
+        `<div class="bc-val" style="color:#065f46;">+${Math.round(div30).toLocaleString()} ${cIso}/HH/yr</div>` +
+        `<div class="bc-sub">60y PV +${pv60}k &middot; UAGC ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}%</div>` +
+      `</div>`;
   }
   document.querySelectorAll(".gov-sk-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1697,51 +1835,99 @@
     const rr = rawBp.regionalRetention || {};
     const cIso = (rawBp.kcurr || "kNZD").replace(/^k/, "");
 
-    let rIdx = regs.indexOf(activeRegion);
+    const isPreReformSingle = (activeLayout === "single" && (activePhase === "SS0" || activePhase === "T0"));
+    const badgeEl = document.getElementById("phiModeBadge");
+    if (badgeEl) {
+      if (isPreReformSingle) {
+        badgeEl.className = "badge badge-plum";
+        badgeEl.innerHTML = `${activePhase} View &middot; No Wealth Pool Yet (Drag &phi; &rarr; SS1)`;
+      } else if (activePhiRetain <= 0.001) {
+        badgeEl.className = "badge badge-pos";
+        badgeEl.innerHTML = "Our SS1/SS2 Default (&phi; = 0.00)";
+      } else if (activePhiRetain >= 0.999) {
+        badgeEl.className = "badge badge-plum";
+        badgeEl.innerHTML = "SS0 Local-Silo Rule (&phi; = 1.00)";
+      } else {
+        badgeEl.className = "badge badge-plum";
+        badgeEl.innerHTML = `Hybrid: ${Math.round((1 - activePhiRetain) * 100)}% Pool / ${Math.round(activePhiRetain * 100)}% Silo`;
+      }
+    }
+    const c0El = document.getElementById("phiExtCard0");
+    const c1El = document.getElementById("phiExtCard1");
+    if (c0El) c0El.classList.toggle("active-def", activePhiRetain <= 0.001);
+    if (c1El) c1El.classList.toggle("active-ret", activePhiRetain >= 0.999);
+    const rPctEl = document.getElementById("phiExt1RuralPct");
+    const pLblEl = document.getElementById("phiExt1PrimateLbl");
+    if (rPctEl) rPctEl.textContent = `${(100.0 * kappa4[0]).toFixed(1)}%`;
+    if (pLblEl) pLblEl.textContent = regs[3] || "Metro";
+
+    const rIdx = regs.indexOf(activeRegion);
     const regLbl = activeRegion;
-    let kapDisp = 1.0, fundPct = 100.0;
-    if (rIdx >= 0) {
-      kapDisp = kappa4[rIdx];
-      fundPct = 100.0 * ((1.0 - activePhiRetain) + activePhiRetain * kapDisp);
-    } else if (activeRegion === "Urban") {
-      const pw = rawBp.popWeights || [0.16, 0.24, 0.259, 0.341];
-      const uW = pw[1] + pw[2] + pw[3];
-      kapDisp = (pw[1] * kappa4[1] + pw[2] * kappa4[2] + pw[3] * kappa4[3]) / Math.max(1e-9, uW);
-      fundPct = 100.0 * ((1.0 - activePhiRetain) + activePhiRetain * kapDisp);
+    let kapValStr = "", kapSubStr = "";
+    let capValStr = "", capSubStr = "", capCls = "teal";
+
+    if (rIdx >= 0 || activeRegion === "Urban") {
+      let kapDisp = 1.0;
+      if (rIdx >= 0) {
+        kapDisp = kappa4[rIdx];
+      } else {
+        const pw = rawBp.popWeights || [0.16, 0.24, 0.259, 0.341];
+        const uW = pw[1] + pw[2] + pw[3];
+        kapDisp = (pw[1] * kappa4[1] + pw[2] * kappa4[2] + pw[3] * kappa4[3]) / Math.max(1e-9, uW);
+      }
+      const fundPct = 100.0 * ((1.0 - activePhiRetain) + activePhiRetain * kapDisp);
+      kapValStr = `${kapDisp.toFixed(2)}x (${regLbl})`;
+      kapSubStr = "Post-45% Home/Farm Shield";
+      capValStr = `${fundPct.toFixed(1)}% of Need`;
+      capSubStr = activePhiRetain <= 0.001 ? "100% Universal Valtionosuus" : (fundPct < 99.5 ? "Cunha–Heckman Cliff Active" : "Concave Saturation + Tiebout");
+      capCls    = fundPct >= 99.0 ? (activePhiRetain <= 0.001 ? "teal" : "plum") : (fundPct < 75.0 ? "warn" : "plum");
+    } else {
+      const kMin = Math.min(...kappa4), kMax = Math.max(...kappa4);
+      const rurFundPct = 100.0 * ((1.0 - activePhiRetain) + activePhiRetain * kappa4[0]);
+      kapValStr = `${kMin.toFixed(2)}x – ${kMax.toFixed(2)}x`;
+      kapSubStr = `Rural vs ${regs[3]} Base`;
+      capValStr = activePhiRetain <= 0.001 ? "100% All Regions" : `Rural ${rurFundPct.toFixed(1)}%`;
+      capSubStr = activePhiRetain <= 0.001 ? "Universal Gate 1–4 Pool" : `${regs[3]} Tiebout Land Bid-Up`;
+      capCls    = activePhiRetain <= 0.001 ? "teal" : (rurFundPct < 75.0 ? "warn" : "plum");
     }
 
-    let ceNote = "";
     const ceMap = rr.ceByReg || {};
     const ceArr = ceMap[activeRegion] || ceMap["National"];
+    let ceValStr = "—", dCe = 0.0;
     if (ceArr) {
       const ce0 = ceArr[0], ceNow = interpPhiSeries(ceArr, activePhiRetain);
-      const dCe = ceNow - ce0;
-      ceNote = ` &nbsp;|&nbsp; <strong>${regLbl} SS2 CE:</strong> ${ce0.toFixed(1)}% &rarr; <strong>${ceNow.toFixed(1)}%</strong> (${dCe >= 0 ? "+" : ""}${dCe.toFixed(2)} pp)`;
+      dCe = ceNow - ce0;
+      ceValStr = activePhiRetain <= 0.001
+        ? `+${ce0.toFixed(1)}% CE (Opt)`
+        : `+${ceNow.toFixed(1)}% (${dCe >= 0 ? "+" : ""}${dCe.toFixed(1)} pp)`;
     }
+    const r0 = rr.ruralRatesPhi0 || (cIso === "EUR" ? 1120 : 1945);
+    const r1 = rr.ruralRatesPhi1 || (cIso === "EUR" ? 2380 : 4114);
+    const rNow = Math.round((1.0 - activePhiRetain) * r0 + activePhiRetain * r1);
+    const lr0 = rawBp.localRates || {};
+    const rSS0 = Math.round((lr0.rates_hh_2056_ss0_nat_curr || (cIso === "EUR" ? 12570 : 7457)));
+    const showRuralRates = (activeRegion === "Rural" || activeRegion === "National");
+    const ceSubStr = showRuralRates
+      ? `Rural Yr30: ${rNow.toLocaleString()} (SS0 ${rSS0.toLocaleString()})`
+      : `${regLbl} SS2 Welfare Path`;
+    const ceCls = activePhiRetain <= 0.001 ? "teal" : (dCe < -1.0 ? "warn" : "plum");
 
-    let ratesNote = "";
-    if (activeRegion === "Rural") {
-      const r0 = rr.ruralRatesPhi0 || (cIso === "EUR" ? 1120 : 1945);
-      const r1 = rr.ruralRatesPhi1 || (cIso === "EUR" ? 2380 : 4114);
-      const rNow = Math.round((1.0 - activePhiRetain) * r0 + activePhiRetain * r1);
-      ratesNote = ` &nbsp;|&nbsp; <strong>Yr-30 Rural Rates:</strong> <strong>${rNow.toLocaleString()} ${cIso}/HH/yr</strong> (${r0.toLocaleString()} at &phi;=0 vs ${r1.toLocaleString()} at &phi;=1)`;
-    }
-
-    if (activePhiRetain <= 0.001) {
-      el.innerHTML =
-        `<strong>&phi; = 0.00 (100% National Progressive Pooling / <em>Valtionosuus</em>):</strong> ` +
-        `Every region receives <strong>100% universal Gate 1–4 funding</strong> regardless of local property wealth` +
-        (rIdx >= 0 ? ` (local post-shield tax base &kappa;<sub>${regLbl}</sub> = ${kapDisp.toFixed(2)}x)` : "") +
-        ratesNote + `.`;
-    } else {
-      const warnColor = fundPct < 75 ? "#b91c1c" : "#3d1f5c";
-      el.innerHTML =
-        `<strong>&phi; = ${activePhiRetain.toFixed(2)} (Origin Wealth Retention):</strong> ` +
-        (rIdx >= 0 || activeRegion === "Urban"
-          ? `<strong>${regLbl}</strong> Gate 1–4 capacity = <strong style="color:${warnColor};">${fundPct.toFixed(1)}%</strong> of universal need (&kappa; = ${kapDisp.toFixed(2)}x)`
-          : `National average drops due to provincial Cunha–Heckman underfunding cliffs`) +
-        ceNote + ratesNote + `.`;
-    }
+    el.innerHTML =
+      `<div class="bento-cell plum" title="Regional per-capita taxable property &amp; estate capacity after the 45% homestead and working-farm shield (population-weighted mean = 1.00x)">` +
+        `<div class="bc-kicker">Post-Shield Base (<span style="text-transform:none;font-size:11px;">&kappa;</span>)</div>` +
+        `<div class="bc-val">${escHtml(kapValStr)}</div>` +
+        `<div class="bc-sub">${escHtml(kapSubStr)}</div>` +
+      `</div>` +
+      `<div class="bento-cell ${capCls}" title="Regional Gate 1–4 early-childhood, mentoring, and Youth Grant funding relative to universal need">` +
+        `<div class="bc-kicker">Gate 1–4 Capacity</div>` +
+        `<div class="bc-val">${escHtml(capValStr)}</div>` +
+        `<div class="bc-sub">${escHtml(capSubStr)}</div>` +
+      `</div>` +
+      `<div class="bento-cell ${ceCls}" title="Solved 5-Region OLG newborn welfare (SS2 CE %) and Year-30 Rural household council rates across phi in [0, 1]">` +
+        `<div class="bc-kicker">${escHtml(regLbl)} SS2 &amp; Rates</div>` +
+        `<div class="bc-val">${escHtml(ceValStr)}</div>` +
+        `<div class="bc-sub">${escHtml(ceSubStr)}</div>` +
+      `</div>`;
   }
 
   function setPhiRetainValue(nextPhi, autoSwitchPhase) {
@@ -1754,7 +1940,7 @@
     document.querySelectorAll(".phi-quick-btn").forEach(b => {
       b.classList.toggle("active", Math.abs(parseFloat(b.dataset.phi) - clamped) < 0.01);
     });
-    if (autoSwitchPhase && clamped > 0.001 && activeLayout === "single" && (activePhase === "SS0" || activePhase === "T0")) {
+    if (autoSwitchPhase && activeLayout === "single" && (activePhase === "SS0" || activePhase === "T0")) {
       activePhase = "SS1";
       document.querySelectorAll(".phase-btn").forEach(b => b.classList.toggle("active", b.dataset.ph === "SS1"));
     }
@@ -1766,7 +1952,7 @@
   if (phiSliderEl) {
     phiSliderEl.addEventListener("input", (e) => setPhiRetainValue(parseFloat(e.target.value), true));
   }
-  document.querySelectorAll(".phi-quick-btn").forEach(btn => {
+  document.querySelectorAll(".phi-quick-btn, .phi-extreme-card").forEach(btn => {
     btn.addEventListener("click", () => setPhiRetainValue(parseFloat(btn.dataset.phi), true));
   });
 
@@ -1796,14 +1982,14 @@
     },
     policy: {
       bullets: [
-        "<strong>Test the &phi; Pooling vs. Regional Nest-Feathering Slider:</strong> Click <em>Apply Preset</em> to open <strong>Rural SS1 Fates</strong>, then drag <strong>&phi; from 0.00 &rarr; 1.00</strong> in Card 2 to watch Rural hardship and Exits 1–4 rebound when councils rely solely on local wealth bases (&kappa; = 0.14x).",
+        "<strong>Test the &phi; Pooling vs. Regional Nest-Feathering Slider:</strong> Click <em>Apply Preset</em> to open <strong>Rural SS1 Fates</strong>, then drag <strong>&phi; from 0.00 &rarr; 1.00</strong> in Panel 4 (right column) to watch Rural hardship and Exits 1–4 rebound when councils rely solely on local wealth bases (&kappa; = 0.14x).",
         "<strong>Toggle Gov Scope (Consolidated vs. Crown-Only):</strong> Surface New Zealand's 96% local council <code>Sector 4B</code> horizontal-trunk lock-in and the Year-30 household rates dividend.",
         "<strong>Compare parliamentary horizons:</strong> Switch between <code>SS1</code> (Incubation) and <code>SS2</code> (2050 Debt-Sunk Harvest)."
       ],
       apply: () => {
         activeProfile = "NZ_Dunedin1972"; activeLedger = "fates"; activeRegion = "Rural"; activePhase = "SS1"; activeLayout = "single"; activePhiRetain = 0.0;
       },
-      spotlights: ["phiRetainBox", "govScopeSankeyBtns"]
+      spotlights: ["phiRetainBox", "localRatesSankeyStrip"]
     },
     economists: {
       bullets: [
@@ -1899,6 +2085,7 @@
   const _origRenderExpCr3 = renderExplorer;
   renderExplorer = function() {
     _origRenderExpCr3();
+    updateIsoSheetBentoStrip();
     updateLocalRatesSankeyStrip();
     updatePhiRetainDiagStrip();
   };

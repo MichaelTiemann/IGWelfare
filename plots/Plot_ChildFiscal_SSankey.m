@@ -1,5 +1,5 @@
 %% PLOT_CHILDFISCAL_SSANKEY.M
-% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, Wave 6B Top Gate Legend + Node 1/2 Anchor)
+% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (Wave 8F Generous A3-Portrait Vertical Scale)
 % Units: Cohort-Weighted Annual Profile-Currency Thousands (k<Currency_ISO>/yr per child born in cohort)
 %        + Explicit Population Share (% pop) on Gates 1-4 & Explicit 4-Lane Waring / Landlord Split:
 %   - Gate 1 (J = 1, Birth, Age 0 — 4 Nodes: 1..4):
@@ -138,10 +138,12 @@ for r_loop = 1:length(Target_Regions)
         else
             axP = []; figP = [];
             if has_ssankey
-                figP = IGW_UI_Style('figure_iso', 'sankey_strip', ...
+                panel_strip_preset = 'sankey_strip';
+                if N_phases == 2, panel_strip_preset = 'sankey_half_a3p'; end
+                figP = IGW_UI_Style('figure_iso', panel_strip_preset, ...
                     'Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
                     'Visible', 'on');
-                axP  = axes('Parent', figP, 'Position', [0.015, 0.075, 0.965, 0.840]);
+                axP  = axes('Parent', figP, 'Position', [0.015, 0.060, 0.965, 0.870]);
             end
 
             [L_p, SK_p, links_p] = Build_And_Render_Fiscal_Panel(axP, Target_Region, ...
@@ -152,7 +154,7 @@ for r_loop = 1:length(Target_Regions)
             img_p = [];
             did_htm = false;
             if has_ssankey
-                IGW_UI_Style('scale_fonts', figP, 1.38, 19.5);
+                if ~isappdata(figP, 'IGW_Fonts_PreScaled'), IGW_UI_Style('scale_fonts', figP, 1.38, 19.5); end
                 drawnow;
                 img_p = AutoCrop_White_Border(print(figP, '-RGBImage', '-r220'));
                 if want_htm
@@ -177,8 +179,10 @@ for r_loop = 1:length(Target_Regions)
     end
 
     %% 3.1 STITCH 1..N PANELS CLEANLY & FRAME TO PHYSICAL ISO SHEET (WHEN SSANKEY PRESENT)
-    if N_phases <= 2
+    if N_phases == 1
         sankey_iso_preset = 'A3_landscape'; sankey_iso_dpi = 300;
+    elseif N_phases == 2
+        sankey_iso_preset = 'A3_portrait';  sankey_iso_dpi = 300;
     else
         sankey_iso_preset = 'A1_portrait';  sankey_iso_dpi = 220;
     end

@@ -329,6 +329,8 @@ switch key
         canon = 'A1_landscape'; w_cm = 79.20; h_cm = 56.00; def_dpi = 220;
     case {'sankey_strip', 'a1_strip4'}
         canon = 'sankey_strip'; w_cm = 53.60; h_cm = 18.80; def_dpi = 220;
+    case {'sankey_half_a3p', 'sankey_2p_strip'}
+        canon = 'sankey_half_a3p'; w_cm = 48.00; h_cm = 28.50; def_dpi = 240;
     otherwise
         error('IGWelfare:UnknownISOPreset', 'Unknown ISO paper preset "%s".', char(preset_in));
 end

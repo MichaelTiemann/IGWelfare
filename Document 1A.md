@@ -66,6 +66,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 **Double-Click / Verify:**
 * *Receipts & Delivery Blueprint:* [Document 1B](Document%201B.md) (18-node cohort fates & 6-gate fiscal Sankeys) and [Document 1D](Document%201D.md) (Gate 1–2 phasing & *Te Kāhui Waka* regional rollout).
 * *Formal Equations & Empirical Sources:* [Document 2A §3](Document%202A.md) (Cunha–Heckman & mentoring operators) and [Document 2E §4, Folder 2](Document%202E.md) (`Refs 11–20`: Dunedin Study, `GUiNZ`, Barnardos, Heckman).
+* *Interactive Explorers (Pre-Focused for Philanthropy & Iwi):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=philanthropy) · [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=philanthropy) · [Citizens' Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=philanthropy).
 
 ### 2. For Venture & Growth Capitalists: Productive Capital Reallocation & Reversing the Brain Drain
 
@@ -89,6 +90,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 **Double-Click / Verify:**
 * *Receipts & Wealth-Bracket Audit:* [Part IV (§3)](#distributional-incidence-across-10-survey-anchored-earn--own-tiers-productive-vs-passive-asset-bifurcation-and-balance-sheet-resilience) and [Document 1B](Document%201B.md) (10-Tier Earn + Own incidence & progressive PAYE `Tables 37–38`).
 * *Formal Equations & Empirical Sources:* [Document 2A §2](Document%202A.md) (Guvenen infinite-horizon firms & Hirano–Toda land wedge) and [Document 2E §4, Folders 1 & 5](Document%202E.md) (`Refs 1–10`, `41–50`, including Piketty & Saez 2013).
+* *Interactive Explorers (Pre-Focused for Directors & Venture):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=venture) · [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=venture) · [Citizens' Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=venture).
 
 ### 3. For Policy-Makers & Treasury: Closing the Micro-to-Macro Modelling Gap, The "Income × Geography" Rule, & ACC-Style Actuarial Accounting
 
@@ -116,7 +118,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 **Double-Click / Verify:**
 * *Receipts & Audit Ledgers:* [Document 1B](Document%201B.md) (OIA 20250878 / CBAx reconciliation, Year 5 Audit, & Local Council Rates dividend) and [Document 1D](Document%201D.md) (Year 1–20 statutory milestones).
 * *Formal Equations & Empirical Sources:* [Document 2B §5–§7](Document%202B.md), [Document 2C §8](Document%202C.md), and [Document 2E §4, Folder 4](Document%202E.md) (`Refs 31–40`: Treasury `LTFM`, `OIA 20250878`, `ACC FCR 2025`, MartinJenkins).
-* *Interactive Explorers:* Test regional pooling (`phi`), cohort fates, and 4-year `OBEGAL` vs. 30-year actuarial trade-offs directly in the zero-install HTML5 [72-Panel Sankey & `phi`-Pooling Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=policy), [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html), and [Economic Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html).
+* *Interactive Explorers:* Test regional pooling (`phi`), cohort fates, and 4-year `OBEGAL` vs. 30-year actuarial trade-offs directly in the zero-install HTML5 [72-Panel Sankey & `phi`-Pooling Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=policy), [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=policy), and [Economic Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=policy).
 
 ### 4. For Academic & Policy Economists: Synthesizing Five Decades of Longitudinal Evidence and Operator Theory
 
@@ -140,6 +142,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 * *Full Technical Proofs & Codebase:* [Document 2A](Document%202A.md) (3+1 Economic Tomography & core operators), [Document 2B](Document%202B.md) (GE closure & SMM), [Document 2C](Document%202C.md) (policy algebra & 7D audit), [Document 2D](Document%202D.md) (8D fertility DAG), and [Document 2T](Document%202T.md) (dimension-free conditioning).
 * *Validation & Reference Library:* [Document 2E](Document%202E.md) (epistemic tier registry, Finland twin tables, codebase manifest, & `Refs 1–85`).
 * *Laptop-Scale Computational Performance:* Algorithmic vectorization, dimension-free state conditioning, and multi-core `UFHorz` map-reduce deliver an approximately **1.4-million-fold** speedup over naive nested-loop value function iteration—making full 5-region lifecycle development and stress-testing practical on a modern laptop CPU without requiring a dedicated GPU.
+* *Interactive Explorers (Pre-Focused for Economists):* [72-Panel Sankey Explorer (`FI_FBC1987` Twin)](docs/igwelfare_sankey_explorer.html?kaupapa=economists) · [Policy Mirage Explorer (`Lens 8` SDG/Shapley)](docs/igwelfare_policy_mirage_explorer.html?kaupapa=economists) · [Citizens' Clearinghouse Explorer (Monte Carlo & Proofs)](docs/igwelfare_clearinghouse_explorer.html?kaupapa=economists).
 
 ### 5. For Creatives, Storytellers, & Artists: Building the Future as a Creative Act
 
@@ -163,6 +166,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 **Double-Click / Verify:**
 * *Civic & Arts Economics:* [Document 1E](Document%201E.md) (micro-costed grassroots clubs/arts ROI & `25.5x` Joiner gearing) and [Document 1F](Document%201F.md) (Citizens' Assembly Compact).
 * *Public Narrative & Empirical Sources:* [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) and [Document 2E §4, Folder 8](Document%202E.md) (`Refs 65–76`: Waring, Ostrom, civic/time ledgers).
+* *Interactive Explorers (Pre-Focused for Creatives & Civic Builders):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=creatives) · [Policy Mirage Explorer (`Road Not Taken`)](docs/igwelfare_policy_mirage_explorer.html?kaupapa=creatives) · [Citizens' Clearinghouse Explorer (`A3` Civic Mycelium)](docs/igwelfare_clearinghouse_explorer.html?kaupapa=creatives).
 
 ### A. Calls to Action: Five Lenses, One Shared Table
 

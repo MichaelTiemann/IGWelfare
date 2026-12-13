@@ -384,6 +384,48 @@
     margin: 14px 0;
     overflow-x: auto;
   }
+
+  .kp-hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .kp-hdr-row h1 { margin: 0 !important; }
+  .kaupapa-pill-btn {
+    cursor: pointer; background: #10b981; color: #052e16; border: 1.5px solid #a7f3d0;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;
+    letter-spacing: 0.1px; box-shadow: 0 1px 4px rgba(0,0,0,0.18); white-space: nowrap;
+  }
+  .kaupapa-pill-btn:hover { background: #34d399; border-color: #ffffff; color: #022c22; }
+  .kaupapa-drawer {
+    display: none; background: #ffffff; border: 1.5px solid #0f705c; border-left: 5px solid #0f705c;
+    border-radius: 10px; padding: 11px 15px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(15, 112, 92, 0.10);
+  }
+  .kaupapa-drawer.open { display: block; }
+  .kaupapa-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+  .kaupapa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .kaupapa-tab {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #16202a;
+    font-size: 11.8px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  }
+  .kaupapa-tab:hover { background: #eef2f6; border-color: #94a3b8; }
+  .kaupapa-tab.active { background: #0f705c; color: #ffffff; border-color: #0f705c; }
+  .kaupapa-body {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+    background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 8px; padding: 9px 12px; font-size: 12.3px;
+  }
+  .kaupapa-body ul { margin: 4px 0 0 17px; padding: 0; }
+  .kaupapa-body li { margin: 3px 0; line-height: 1.42; }
+  .kaupapa-apply-btn {
+    cursor: pointer; background: #0d3b33; color: #ffffff; border: 1px solid #0d3b33;
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  }
+  .kaupapa-apply-btn:hover { background: #134e5e; border-color: #134e5e; }
+  @keyframes igwSpotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); outline: 2.5px solid #10b981; }
+    65%  { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0); outline: 2.5px solid #10b981; }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); outline: none; }
+  }
+  .kaupapa-spotlight { animation: igwSpotPulse 1.35s ease-out 2; border-radius: 6px; }
+  @media print { .kaupapa-drawer, .kaupapa-pill-btn { display: none !important; } }
+
 </style>
 </head>
 
@@ -391,7 +433,10 @@
 
 <header>
   <div class="hdr-top">
-    <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>
+    <div class="kp-hdr-row">
+      <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>
+      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+    </div>
     <p>Interactive Atomic Policy Algebra (<code>C01</code>–<code>C11</code> Announced Manifesto, <code>C21</code>–<code>C31</code> Unannounced/Urgency Shocks, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) across 4 Portfolio Lanes, 8 Accounting Lenses (incl. UN SDG &amp; BODE³ Lifetable), and live <code>LTFM</code> Skilled Net Migration.</p>
   </div>
   <div class="nav-tabs">
@@ -406,6 +451,28 @@
   <!-- TAB 1: INTERACTIVE POLICY SET, MIRAGE & ADDITIONALITY WORKBENCH       -->
   <!-- ===================================================================== -->
   <div id="workbenchPane" class="tab-pane active">
+
+    <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+    <div class="kaupapa-drawer" id="kaupapaDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Which Controls Matter Most for Your <em>Kaupapa</em></strong>
+        <button type="button" id="btnCloseKaupapa" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="kaupapa-tabs" id="kaupapaTabs">
+        <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+        <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+        <button type="button" class="kaupapa-tab" data-kp="policy">3. Policy-Makers &amp; Treasury (OBEGAL Mirage)</button>
+        <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+        <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+      </div>
+      <div class="kaupapa-body">
+        <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+          <button type="button" class="kaupapa-apply-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+          <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+        </div>
+      </div>
+    </div>
 
     <!-- TOP 3 CONTROL CARDS -->
     <div class="top-controls">
@@ -4013,6 +4080,171 @@ const IGW_ENGINE = (function() {
   });
 
   buildSidebar();
+
+  // Wave 8: 5-Lens Kaupapa Guide Drawer & Deep-Link Router (?kaupapa=...)
+  const KAUPAPA_ALIASES = { iwi: "philanthropy", community: "philanthropy", directors: "venture", founders: "venture", treasury: "policy", econ: "economists", research: "economists", arts: "creatives", civic: "creatives" };
+  function clickPmView(vKey) {
+    const btn = Array.from(document.querySelectorAll("#viewBtnsRow button")).find(
+      b => ((b.dataset.view || b.dataset.v || "").toLowerCase() === vKey)
+    );
+    if (btn) btn.click();
+    else activeView = vKey;
+  }
+  function setPmExpr(expr) {
+    const inp = document.getElementById("setExprInput");
+    const btn = document.getElementById("btnApplyExpr");
+    if (inp && btn) { inp.value = expr; btn.click(); }
+    else applyExpressionString(expr);
+  }
+  function setPmLens(lKey) {
+    const sel = document.getElementById("lensSelect");
+    if (sel) { sel.value = lKey; sel.dispatchEvent(new Event("change")); }
+  }
+  function clickPmSel(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.click();
+  }
+
+  const KAUPAPA_SPECS = {
+    philanthropy: {
+      bullets: [
+        "<strong>Compare Reactive Cuts vs. Front-Loaded Care (Card 1):</strong> Click <code>-C26</code> (<em>Ka Ora, Ka Ako</em> school lunch cut) vs. <code>+C12</code> (Ex-Ante First-2000-Days wraparound) and <code>+C34</code> (Bloomsbury 50% Donation Tax Credit) to see how small 4-yr cash savings create 5x–12x downstream liabilities.",
+        "<strong>Switch Lens 1 &rarr; Lens 6 (Card 2):</strong> Move from <code>Lens 1 (4-Yr OBEGALx Cash)</code> to <code>Lens 6 (ACC Actuarial Crown Fiscal)</code> to see verified Gate 1–2 cohort transitions unlock Year-5 Crown breakeven (3.84x BCR).",
+        "<strong>Test Grant Cliffs vs. Sustained Stewardship (Card 4):</strong> Toggle <code>6-Yr Pilot Sunset</code> vs. <code>Sustained</code> to see why 3-year funding cliffs erode 39% of early childhood gains before Age 20."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        clickPmSel('.sdg-fb-btn[data-sdgfb="off"]');
+        setPmExpr("ss1");
+        setPmLens("lens6");
+        clickPmSel('.audit-yr-btn[data-idx="42"]');
+        clickPmView("actuarial");
+      },
+      spotlights: ["pmCard1", "lensSelect", "pmCard4"]
+    },
+    venture: {
+      bullets: [
+        "<strong>Audit R&amp;D Pipeline Cuts vs. Enterprise Rebalance (Card 1):</strong> Contrast <code>-C21, -C22</code> (Callaghan &amp; Marsden science cuts) against <code>ss2</code> (<code>+C71..C78</code> land-to-enterprise tax rotation &amp; Age-20 Youth Capital Grant).",
+        "<strong>Compare Statutory PAYE Relief Arms (PAYE Strip):</strong> Toggle <code>Arm 1 (-3.75 pp all brackets)</code>, <code>Arm 2 (-6.04 pp &le; NZ$78.1k)</code>, and <code>Arm 3 (0% first NZ$15.6k)</code> funded by SS2 enterprise growth.",
+        "<strong>Price Datacenter &amp; Grid Firming (Card 4):</strong> Enable 2-Node HVDC coupling and drag <code>&phi;<sub>DC,N</sub></code> / <code>&phi;<sub>DC,S</sub></code> (0.00 &rarr; 1.00) to protect industrial power and <code>Y_ExDC</code>."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("ss2");
+        setPmLens("lens4");
+        clickPmSel('.paye-arm-btn[data-arm="2"]');
+        clickPmView("wedges");
+      },
+      spotlights: ["pmCard1", "payeEquivMirageStrip", "pmDcStrip"]
+    },
+    policy: {
+      bullets: [
+        "<strong>Expose the 4-Year OBEGAL Mirage (Cards 1 &amp; 2):</strong> Compare <code>coalition_2026</code> under <code>Lens 1 (4-Yr OBEGALx Cash)</code> vs. <code>Lens 5 (Official NZ Treasury SRTP 2.0%/1.5% GE)</code> to see symmetric balance-sheet <em>equipoise</em> in action.",
+        "<strong>Verify Year-5 Parliamentary Audit (Card 2):</strong> Apply <code>hole_2026_ss2</code> (or <code>ss2</code>), toggle <code>PV Horizon: Yr 5 (2028)</code> vs. <code>2065 Full</code>, and inspect the 8-Lens Matrix view.",
+        "<strong>Track Local Council Rates &amp; SS2 Harvest Pacing:</strong> Inspect the <code>Sector 4B</code> household rates dividend (+NZ$5,858/HH/yr by 2056) and test SS2 harvest dates (2039 / 2044 / 2049) in Card 4."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("hole_2026_ss2");
+        setPmLens("lens5");
+        clickPmSel('.audit-yr-btn[data-idx="42"]');
+        clickPmView("lenses");
+      },
+      spotlights: ["lensSelect", "horizonCtrlWrap", "localRatesMirageStrip"]
+    },
+    economists: {
+      bullets: [
+        "<strong>Isolate Topkis Complementarity Wedges (Cards 2 &amp; 3):</strong> Switch between <code>Lens 3 (Siloed CBAx, zero cross-lane wedges)</code> and <code>Lens 4 (Full GE + Synergy Wedges)</code> in the <em>Synergy Wedges</em> view.",
+        "<strong>Out-of-Sample Twin &amp; Housing-Squeeze Profiles (Card 2):</strong> Toggle <code>NZ: Dunedin_22</code>, <code>NZ: MetroSqueeze_GUiNZ</code>, and <code>FI: FBC1987</code> (Finland register twin) under frozen structural parameters.",
+        "<strong>Couple K=16 Epidemiological Lifetables:</strong> Enable <code>SDG / BODE&sup3; (+On)</code> and select <code>Lens 8</code> to inspect <code>#sdgTelemetryStrip</code> shadow-price blind spots, or open Tab 2 for the algebraic README."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        clickPmSel('.sdg-fb-btn[data-sdgfb="on"]');
+        setPmExpr("ss2");
+        setPmLens("lens8");
+        clickPmView("wedges");
+      },
+      spotlights: ["lensSelect", "viewBtnsRow", "sdgTelemetryStrip"]
+    },
+    creatives: {
+      bullets: [
+        "<strong>Dramatize 'The Road Not Taken' (Card 1):</strong> Toggle <code>coalition_2026</code> against <code>road_not_taken</code>—or click <strong>Flip &plusmn; Signs</strong>—to see what symmetric cultural, civic, and youth investment unlocks on the same national books.",
+        "<strong>Explore Civic, Active-Street &amp; Cultural Multipliers:</strong> Inspect <code>+C32</code> (<em>Paneke P&#333;neke</em> safe school &amp; active routes) and <code>+C34</code> (50% philanthropic/cultural donation credit) in the sidebar lanes.",
+        "<strong>Follow Young Creator Retention (KPI 5):</strong> Watch net skilled youth migration (<code>#kpiBox5</code>) reverse from trans-Tasman brain drain into domestic creative vitality."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("road_not_taken");
+        setPmLens("lens4");
+        clickPmView("trajectory");
+      },
+      spotlights: ["btnInvertSigns", "kpiBox5", "viewBtnsRow"]
+    }
+  };
+
+  let activePmKaupapa = "policy";
+  function renderPmKaupapaTab(kpKey) {
+    kpKey = KAUPAPA_ALIASES[kpKey] || kpKey;
+    if (!KAUPAPA_SPECS[kpKey]) kpKey = "policy";
+    activePmKaupapa = kpKey;
+    document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => b.classList.toggle("active", b.dataset.kp === kpKey));
+    const narr = document.getElementById("kaupapaNarrative");
+    const hint = document.getElementById("kaupapaDeepLinkHint");
+    if (narr) narr.innerHTML = "<ul>" + KAUPAPA_SPECS[kpKey].bullets.map(s => `<li>${s}</li>`).join("") + "</ul>";
+    if (hint) hint.innerHTML = `Deep-link: <code>?kaupapa=${kpKey}</code>`;
+  }
+  function pulsePmSpotlights(ids) {
+    (ids || []).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("kaupapa-spotlight");
+      void el.offsetWidth;
+      el.classList.add("kaupapa-spotlight");
+      setTimeout(() => el.classList.remove("kaupapa-spotlight"), 2800);
+    });
+  }
+  const btnPmKp = document.getElementById("btnKaupapaGuide");
+  const drwPmKp = document.getElementById("kaupapaDrawer");
+  const clsPmKp = document.getElementById("btnCloseKaupapa");
+  if (btnPmKp && drwPmKp) {
+    btnPmKp.addEventListener("click", () => {
+      clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+      drwPmKp.classList.toggle("open");
+      renderPmKaupapaTab(activePmKaupapa);
+    });
+  }
+  if (clsPmKp && drwPmKp) clsPmKp.addEventListener("click", () => drwPmKp.classList.remove("open"));
+  document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => {
+    b.addEventListener("click", () => renderPmKaupapaTab(b.dataset.kp));
+  });
+  const appPmKp = document.getElementById("btnApplyKaupapaPreset");
+  if (appPmKp) {
+    appPmKp.addEventListener("click", () => {
+      const sp = KAUPAPA_SPECS[activePmKaupapa];
+      if (!sp) return;
+      sp.apply();
+      syncUIAndRender();
+      pulsePmSpotlights(sp.spotlights);
+    });
+  }
+  renderPmKaupapaTab("policy");
+  try {
+    const qRaw = (new URLSearchParams(window.location.search).get("kaupapa") || "").toLowerCase();
+    const qKey = KAUPAPA_ALIASES[qRaw] || qRaw;
+    if (KAUPAPA_SPECS[qKey]) {
+      if (drwPmKp) drwPmKp.classList.add("open");
+      renderPmKaupapaTab(qKey);
+      KAUPAPA_SPECS[qKey].apply();
+      setTimeout(() => pulsePmSpotlights(KAUPAPA_SPECS[qKey].spotlights), 250);
+    }
+  } catch (_) {}
+
   syncUIAndRender();
 })();
 

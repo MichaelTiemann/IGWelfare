@@ -773,16 +773,83 @@
     font-size: 11.8px;
     color: var(--muted);
   }
+
+  .kp-hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .kp-hdr-row h1 { margin: 0 !important; }
+  .kaupapa-pill-btn {
+    cursor: pointer; background: #10b981; color: #052e16; border: 1.5px solid #a7f3d0;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;
+    letter-spacing: 0.1px; box-shadow: 0 1px 4px rgba(0,0,0,0.18); white-space: nowrap;
+  }
+  .kaupapa-pill-btn:hover { background: #34d399; border-color: #ffffff; color: #022c22; }
+  .kaupapa-drawer {
+    display: none; background: #ffffff; border: 1.5px solid #0f705c; border-left: 5px solid #0f705c;
+    border-radius: 10px; padding: 11px 15px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(15, 112, 92, 0.10);
+  }
+  .kaupapa-drawer.open { display: block; }
+  .kaupapa-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+  .kaupapa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .kaupapa-tab {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #16202a;
+    font-size: 11.8px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  }
+  .kaupapa-tab:hover { background: #eef2f6; border-color: #94a3b8; }
+  .kaupapa-tab.active { background: #0f705c; color: #ffffff; border-color: #0f705c; }
+  .kaupapa-body {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+    background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 8px; padding: 9px 12px; font-size: 12.3px;
+  }
+  .kaupapa-body ul { margin: 4px 0 0 17px; padding: 0; }
+  .kaupapa-body li { margin: 3px 0; line-height: 1.42; }
+  .kaupapa-apply-btn {
+    cursor: pointer; background: #0d3b33; color: #ffffff; border: 1px solid #0d3b33;
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  }
+  .kaupapa-apply-btn:hover { background: #134e5e; border-color: #134e5e; }
+  @keyframes igwSpotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); outline: 2.5px solid #10b981; }
+    65%  { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0); outline: 2.5px solid #10b981; }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); outline: none; }
+  }
+  .kaupapa-spotlight { animation: igwSpotPulse 1.35s ease-out 2; border-radius: 6px; }
+  @media print { .kaupapa-drawer, .kaupapa-pill-btn { display: none !important; } }
+
 </style>
 </head>
 <body>
 
 <header>
-  <h1>IGWelfare — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse Explorer</h1>
+  <div class="kp-hdr-row">
+    <h1>IGWelfare — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse Explorer</h1>
+    <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+  </div>
   <p>Interactive Agent-Based Model, Document 2T Telemetry, &amp; SOE Shock Stress-Testing across Five Parallel Citizens' Assemblies (<code>K01</code>–<code>K15</code>): why flat cash spreadsheets worked in <strong>1972 (1/16x Dunedin Baseline)</strong> yet bifurcate into "Fool's Gold" mirages and Year-2 policy fractures under <strong>2026 (1.0x LTFM)</strong> backlogs while 26,901-state Topkis clearing holds.</p>
 </header>
 
 <div class="wrap">
+
+  <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+    <div class="kaupapa-drawer" id="kaupapaDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Which Controls Matter Most for Your <em>Kaupapa</em></strong>
+        <button type="button" id="btnCloseKaupapa" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="kaupapa-tabs" id="kaupapaTabs">
+        <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+        <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+        <button type="button" class="kaupapa-tab" data-kp="policy">3. Policy-Makers &amp; Treasury (&psi; Homotopy)</button>
+        <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+        <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+      </div>
+      <div class="kaupapa-body">
+        <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+          <button type="button" class="kaupapa-apply-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+          <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+        </div>
+      </div>
+    </div>
 
   <!-- COLLAPSIBLE ASSEMBLY & ALGEBRAIC README -->
   <details class="card readme-card" id="assemblyReadmeCard">
@@ -2947,6 +3014,180 @@
 
   // Initialize
   buildAssemblyControls();
+
+  // Wave 8: 5-Lens Kaupapa Guide Drawer & Deep-Link Router (?kaupapa=...)
+  const KAUPAPA_ALIASES = { iwi: "philanthropy", community: "philanthropy", directors: "venture", founders: "venture", treasury: "policy", econ: "economists", research: "economists", arts: "creatives", civic: "creatives" };
+  function setChProfileKey(profId) {
+    const btn = Array.from(document.querySelectorAll("#chProfileBtns button")).find(
+      b => (b.dataset.prof === profId || b.dataset.chprof === profId || (b.textContent || "").indexOf(profId) >= 0)
+    );
+    if (btn) btn.click();
+  }
+  function setChPsiLog2(v) {
+    const sld = document.getElementById("psiSlider");
+    if (sld) { sld.value = String(v); sld.dispatchEvent(new Event("input")); }
+    else log2Psi = v;
+  }
+  function setChPersona(pKey) {
+    const btn = Array.from(document.querySelectorAll("button[data-preset]")).find(b => b.dataset.preset === pKey);
+    if (btn) btn.click();
+    else if (PRESETS[pKey]) { activePresetKey = pKey; agents = JSON.parse(JSON.stringify(PRESETS[pKey])); buildAssemblyControls(); }
+  }
+  function setChCheckbox(id, flag) {
+    const el = document.getElementById(id);
+    if (el && el.checked !== !!flag) { el.checked = !!flag; el.dispatchEvent(new Event("change")); }
+  }
+  function setChHaircut(hcVal) {
+    const el = Array.from(document.querySelectorAll("[data-hc], input[name='hcMode'], input[type='radio']")).find(
+      x => Math.abs(parseFloat(x.dataset.hc !== undefined ? x.dataset.hc : x.value) - hcVal) < 0.01
+    );
+    if (el) {
+      if (el.tagName === "INPUT") { el.checked = true; el.dispatchEvent(new Event("change")); }
+      else el.click();
+    } else {
+      synergyHaircut = hcVal;
+    }
+  }
+
+  const KAUPAPA_SPECS = {
+    philanthropy: {
+      bullets: [
+        "<strong>See Why Assemblies <code>A1</code> (Early Years) &amp; <code>A2</code> (Wh&#257;nau/Housing) Escape 3-Year Rationing:</strong> Compare <em>Thin Cash</em> (which slashes A1/A2 due to 3-yr cash drain) against <em>Thick Clearinghouse</em> (where 25-yr contracts <code>K01–K15</code> fund universal Gate 1–2 wraparound).",
+        "<strong>Couple Lifetable &amp; Hospital Prevention (Card 2):</strong> Check <code>+UN SDG &amp; BODE&sup3;</code> to credit frontline childhood &amp; community care with downstream hospital/ACC savings.",
+        "<strong>Protect Capacity Pacing (Card 2):</strong> Toggle <code>13-Wave Early-Adopter Bridge</code> on/off to see why steady <em>Te K&#257;hui Waka</em> pacing prevents early workforce bottlenecks."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.0);
+        setChCheckbox("chkWaveBridge", true);
+        setChCheckbox("chkAllowFireSale", false);
+        setChCheckbox("chkSdgFeedback", true);
+      },
+      spotlights: ["chkWaveBridge", "chkSdgFeedback", "kGrid"]
+    },
+    venture: {
+      bullets: [
+        "<strong>Trace Assembly <code>A4</code> (Enterprise Shift) &times; <code>A1/A2</code> Contracts (<code>K01–K15</code>):</strong> Watch <code>Panel D</code> round-by-round convergence as <code>z_l &rarr; z_h</code> tax rotation pairs with domestic talent retention.",
+        "<strong>Stress-Test Energy &amp; Dry-Hydro Shocks (Card 3):</strong> Select <code>S2 (Exergy / Grid)</code> or <code>S4 (Dry-Hydro)</code>, raise shock severity <code>&lambda;</code>, and drag Datacenter PPA sliders <code>&phi;<sub>N</sub>, &phi;<sub>S</sub></code> (0.00 &rarr; 1.00) to expand <code>Panel B</code> survival zones.",
+        "<strong>Audit Asset Stewardship vs. Fire-Sales (Card 2):</strong> Toggle <code>Allow Asset Fire-Sales</code> to see how short-term privatization cash bookings erode long-run balance-sheet solvency in <code>Panel C</code>."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChCheckbox("chkAllowFireSale", false);
+        const shSel = document.getElementById("shockSelect");
+        if (shSel) { shSel.value = "1"; shSel.dispatchEvent(new Event("change")); }
+        const lamEl = document.getElementById("lamSlider");
+        if (lamEl) { lamEl.value = "0.65"; lamEl.dispatchEvent(new Event("input")); }
+      },
+      spotlights: ["shockSelect", "phiDcNSlider", "subPanelB"]
+    },
+    policy: {
+      bullets: [
+        "<strong>Drag the 1972 &rarr; 2026 Backlog Homotopy Slider (<code>&psi;</code>, Card 1):</strong> Move <code>&psi;</code> from <code>1/16x (1972 Dunedin)</code> to <code>1.00x (2026 LTFM)</code> to watch 3-yr <em>Thin</em> viability collapse from ~79% to &lt;6% while 25-yr <em>Thick</em> clearing holds above 85% (<code>Panel A</code>).",
+        "<strong>Watch Fiscal Hawks Flip from Brake to Enabler (Card 2):</strong> Switch personas to <em>Fiscal Hawks</em>—under Thin cash rules they trigger Mode-1 liability erosion (<code>Panel C</code>), whereas under Thick 25-yr <code>V_ACTUARIAL</code> rules they back full investment.",
+        "<strong>Apply Treasury/ACC 30% Attribution Haircuts:</strong> Test <code>0% / 30% / 50%</code> synergy haircuts while tracking Crown–Local <code>Sector 4B</code> rates relief and <code>K15</code> Two-Key PAYE harvests in Card 3."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.30);
+        setChCheckbox("chkWaveBridge", true);
+        setChCheckbox("chkAllowFireSale", false);
+      },
+      spotlights: ["psiSlider", "subPanelA", "subPanelC"]
+    },
+    economists: {
+      bullets: [
+        "<strong>Simultaneous Vickrey-Nearest-Core vs. Sequential <code>A1&rarr;A5</code> Clearing (Card 2):</strong> Toggle protocol order to measure hold-up and submodular truncation when cross-assembly Topkis supermodularity (<code>H_SYN</code>) is not priced jointly.",
+        "<strong>Run 1,000-Trial Dirichlet-Simplex Monte Carlo:</strong> Click <strong>Re-Run 1,000-Trial Monte Carlo</strong> to audit Thin Nominal vs. Thin Viable vs. Thick Viable closure across all 6 citizen archetype buckets, and export CSV.",
+        "<strong>Cross-Country Twin &amp; Inline MathJax Proofs:</strong> Switch Card 1 to <code>FI_FBC1987</code> (Finland twin) and click the <code>Doc 2T / 2B / 2C / 1F</code> pills in the Guide bar below to inspect the formal theorems."
+      ],
+      apply: () => {
+        setChProfileKey("FI_FBC1987");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.0);
+      },
+      spotlights: ["chProfileBtns", "btnRunMC", "assemblyReadmeCard"]
+    },
+    creatives: {
+      bullets: [
+        "<strong>Explore Assembly <code>A3</code> (Civic Mycelium &amp; Joiner Passport):</strong> Expand the 5 Assembly cards and adjust <code>A3</code>'s sliders to see how grassroots arts, clubs, and <em>kapa haka</em> (<code>K03, K08, K12</code>) cushion macro shocks across all five lanes.",
+        "<strong>Compare Ordinary Kiwis vs. Polarized Silos (Card 2):</strong> Switch between <em>Citizens' Sortition</em>, <em>Mandate Silos</em>, and <em>CoL Populists</em> to see why representative citizens equipped with honest long-horizon ledgers outperform partisan silos.",
+        "<strong>Read the Citizens' Assembly Blueprint (<code>Doc 1F</code>):</strong> Click the <code>Doc 1F</code> pill on the Guide bar below to open the deliberative sortition compact."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        const expBtn = document.getElementById("btnExpandAllAsm");
+        if (expBtn) expBtn.click();
+      },
+      spotlights: ["chAsmFoldBar", "assembliesContainer", "kGrid"]
+    }
+  };
+
+  let activeChKaupapa = "policy";
+  function renderChKaupapaTab(kpKey) {
+    kpKey = KAUPAPA_ALIASES[kpKey] || kpKey;
+    if (!KAUPAPA_SPECS[kpKey]) kpKey = "policy";
+    activeChKaupapa = kpKey;
+    document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => b.classList.toggle("active", b.dataset.kp === kpKey));
+    const narr = document.getElementById("kaupapaNarrative");
+    const hint = document.getElementById("kaupapaDeepLinkHint");
+    if (narr) narr.innerHTML = "<ul>" + KAUPAPA_SPECS[kpKey].bullets.map(s => `<li>${s}</li>`).join("") + "</ul>";
+    if (hint) hint.innerHTML = `Deep-link: <code>?kaupapa=${kpKey}</code>`;
+  }
+  function pulseChSpotlights(ids) {
+    (ids || []).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("kaupapa-spotlight");
+      void el.offsetWidth;
+      el.classList.add("kaupapa-spotlight");
+      setTimeout(() => el.classList.remove("kaupapa-spotlight"), 2800);
+    });
+  }
+  const btnChKp = document.getElementById("btnKaupapaGuide");
+  const drwChKp = document.getElementById("kaupapaDrawer");
+  const clsChKp = document.getElementById("btnCloseKaupapa");
+  if (btnChKp && drwChKp) {
+    btnChKp.addEventListener("click", () => {
+      drwChKp.classList.toggle("open");
+      renderChKaupapaTab(activeChKaupapa);
+    });
+  }
+  if (clsChKp && drwChKp) clsChKp.addEventListener("click", () => drwChKp.classList.remove("open"));
+  document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => {
+    b.addEventListener("click", () => renderChKaupapaTab(b.dataset.kp));
+  });
+  const appChKp = document.getElementById("btnApplyKaupapaPreset");
+  if (appChKp) {
+    appChKp.addEventListener("click", () => {
+      const sp = KAUPAPA_SPECS[activeChKaupapa];
+      if (!sp) return;
+      sp.apply();
+      refreshAll(true);
+      pulseChSpotlights(sp.spotlights);
+    });
+  }
+  renderChKaupapaTab("policy");
+  try {
+    const qRaw = (new URLSearchParams(window.location.search).get("kaupapa") || "").toLowerCase();
+    const qKey = KAUPAPA_ALIASES[qRaw] || qRaw;
+    if (KAUPAPA_SPECS[qKey]) {
+      if (drwChKp) drwChKp.classList.add("open");
+      renderChKaupapaTab(qKey);
+      KAUPAPA_SPECS[qKey].apply();
+      setTimeout(() => pulseChSpotlights(KAUPAPA_SPECS[qKey].spotlights), 250);
+    }
+  } catch (_) {}
+
   refreshAll(true);
 })();
 </script>
