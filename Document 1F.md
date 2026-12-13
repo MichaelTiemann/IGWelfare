@@ -372,7 +372,7 @@ During deliberation, each Assembly has live access to an intuitive, plain-Englis
 ### Bullet-Proofing Sortition Against Unlucky Draws & Privateer Capture (`Run_Sortition_Resilience_Demo.m`)
 
 <div style="text-align: center; margin: 0.6rem 0; break-inside: avoid; page-break-inside: avoid;">
-  <img src="./output/NZ_Dunedin1972/Fig_Doc1F_Sortition_Byzantine_Resilience_Dunedin_22.png" alt="Sortition Resilience Against Unlucky Draws and Capture" width="90%" style="width: 90%; height: auto; display: block; margin: 0 auto;" />
+  <img src="./output/NZ_Dunedin1972/Fig_Doc1F_Sortition_Byzantine_Resilience_Dunedin_22.png" alt="Sortition Resilience Against Unlucky Draws and Capture" width="86%" style="width: 86%; height: auto; display: block; margin: 0 auto;" />
   <p style="font-size: 0.80em; line-height: 1.3; text-align: left; margin: 4px 0 0 0;"><em>Figure 1F.3: Sortition resilience and 4-of-5 quarantine audit against selection bias and coordinated capture.</em></p>
 </div>
 
