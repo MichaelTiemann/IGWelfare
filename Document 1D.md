@@ -60,7 +60,7 @@ When master navigators **Kāne** and **Kupe** led trans-oceanic migrations, they
 
 ### 3.1 The 13-Wave Expenditure & Dual-Speed Revenue Architecture (`Years 1–13`)
 
-Our implementation architecture (`Figure 1D.3` and Appendix `Table 1D.3`) translates *Te Kāhui Waka* into 11 synchronized operational tracks across `Rural + Small` (`40.0%` population—comprising `Rural_North` `9.6%` + `Rural_South` `6.4%` = `16.0%` `Rural` plus `Small` `24.0%`, paired with North/South Cook Strait HVDC datacenter firming conditionality `phi_DC_N`, `phi_DC_S`), `Large Metros` (`25.9%`), and `Auckland` (`34.1%`):
+Our implementation architecture (`Figure 1D.3` and Appendix `Table 1D.3`) translates *Te Kāhui Waka* into 11 synchronized operational tracks across `Rural_North + Rural_South + Small` (`40.0%`, paired with North/South Cook Strait HVDC datacenter firming conditionality `phi_DC_N`, `phi_DC_S`), `Large Metros` (`25.9%`), and `Auckland` (`34.1%`):
 
 <table style="width: 100%; border: none; border-collapse: collapse; table-layout: fixed; break-inside: avoid; page-break-inside: avoid;">
   <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
