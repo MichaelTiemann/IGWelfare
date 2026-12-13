@@ -18,10 +18,14 @@ Throughout history, nations have rarely summoned the institutional discipline to
 
 Left unresisted, the compounding arithmetic of demographic aging, untaxed land speculation (`z_l`), and unmitigated childhood deprivation (`Exits 1, 2, 3, and 4`) operates as a silent attrition machine inside our own balance sheet. Strip away the comforting illusion that "doing nothing" is fiscally conservative: under the Treasury's Long-Term Fiscal Model baseline (`SS0`), the Status Quo extracts **NZD 10.9 billion per year** (`-4.57% CE/yr`) in incremental new debt sinking by Year 30 (`94.3% of GDP` Crown debt) and **NZD 14.9 billion per year** (`-6.24% CE/yr`) by Year 60—burying our grandchildren under **185.0% of GDP in sovereign debt** and a **28.2% working-age PAYE tax burden** while driving our most capable young adults across the Tasman. That is not prudence; it is the fiscal colonization of our *mokopuna* before they are born.
 
+![Mirror-Image 11-Layer Welfare Gains vs Annual Public Investments](output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
+
+<!--
 <div style="text-align: center; margin: 0.4rem 0 0.6rem 0; break-inside: avoid; page-break-inside: avoid;">
   <img src="./output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png" alt="Apples-to-Apples Annual Flows: 11-Layer Welfare Gains vs Mirror Outlays and LTFM Annual Deficit" width="76%" style="width: 76%; max-height: 3.1in; object-fit: contain; height: auto; display: block; margin: 0 auto;" />
   <p style="font-size: 0.80em; line-height: 1.28; text-align: left; margin: 4px 0 0 0;"><em>Figure 1D.1: Apples-to-Apples annual flows (<code>National</code>, <code>1.0% CE = NZD 2.38B/yr</code>). Years 0–14 compare Single-Phase (left half-columns) against 13-Wave Te Kāhui Waka (right half-columns), fusing at Year 16 into a unified trajectory reaching <code>+20.19% CE</code> (<code>+NZD 42.8B/yr</code> core; <code>+22.06% CE</code> w/ Arts) above the sinking Status Quo LTFM deficit (solid crimson).</em></p>
 </div>
+-->
 
 ***Te Kāhui Waka***—our **13-Wave Generational Compact (`SS0 → SS1 → SS2`)**—is a disciplined, constitutional-grade mobilization to reverse that drift. It marshals the strategic resolve, logistical precision, and national *kotahitanga* (unity of purpose) normally reserved for national emergencies, turning the tide through transparent public finance rather than crisis austerity:
 
