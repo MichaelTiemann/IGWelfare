@@ -167,7 +167,7 @@ Crucially, young adults make their highest-elasticity **trans-Tasman migration (
 
 
 <div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
-  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_3Panel_Individual_Launch_Plans_Dunedin_22.png" alt="3-Panel Individual Launch Plans A, B, and C" width="76%" style="width: 76%; height: auto; display: block; margin: 0 auto;" />
+  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_3Panel_Individual_Launch_Plans_Dunedin_22.png" alt="3-Panel Individual Launch Plans A, B, and C" width="86%" style="width: 86%; height: auto; display: block; margin: 0 auto;" />
   <p style="font-size: 0.80em; line-height: 1.28; text-align: left; margin: 4px 0 0 0;"><em>Figure 1D.6: Individual flight-plan anatomy for Plan A (`Year 15` Accelerated launch), Plan B (`Year 20` Balanced Self-Funding launch), and Plan C (`Year 25` Conservative launch), decomposing total household welfare into the 7 isolated policy factors (`blue area`), 4 supermodular synergy wedges (`green area`), gross public investment outlays (`amber area below 0`), CBAx actuarial valuation, and net unrecovered cash flow.</em></p>
 </div>
 
