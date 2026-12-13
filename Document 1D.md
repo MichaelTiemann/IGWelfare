@@ -78,15 +78,11 @@ Our implementation architecture (`Figure 1D.3` and Appendix `Table 1D.3`) transl
     <td width="46%" valign="middle" style="border: none; padding: 4px 14px 4px 0; vertical-align: middle;">
       <p style="margin: 0;"><strong>How to read Figure 1D.3B (Coverage Staircases &amp; PDSA Learning):</strong> The stepped curves trace national coverage climbing smoothly across Waves 1–13 while the gold-star curve shows <strong>Effective Program Yield</strong> rising from <code>72%</code> in Wave 1 to <strong>&gt;95% by Wave 7</strong> as each new regional wave inherits proven practitioner playbooks—eliminating Day-1 capacity congestion before universal Youth Grants expand at Year 7 and the 10-year LVT ramp completes at Year 10.</p>
     </td>
-    <td width="54%" valign="middle" style="border: none; padding: 4px 0 4px 8px; vertical-align: middle;">
+    <td width="44%" valign="middle" style="border: none; padding: 4px 0 4px 8px; vertical-align: middle;">
       <img src="./output/NZ_Dunedin1972/Fig_Doc1D_13Wave_PanelB_Staircase_Dunedin_22.png" alt="Figure 1D.3B: National Active Coverage Staircases & PDSA Program Yield" style="width: 100%; height: auto; display: block;" />
     </td>
   </tr>
 </table>
-
-<table style="width: 100%; border: none; border-collapse: collapse; break-inside: avoid; page-break-inside: avoid;">
-  <tr style="border: none; background: transparent; break-inside: avoid; page-break-inside: avoid;">
-    <td style="border: none; padding: 0;">
 
 Let $`s_{k,m}(t) \in \lbrace 0, \frac{1}{3}, \frac{2}{3}, 1 \rbrace`$ denote the funded capacity share of program *m* (`ECE_1`, `Mentor_2`, `Grant_E`, `Elec_ebar`) in regional echelon *k* at year $`t \ge 1`$. Under flow adjustment costs (Christiano et al., 2005) and Arrow (1962) / Deming PDSA inter-wave learning, **Effective Delivered Capability** $`G_{k,m}^{\mathrm{eff}}(t)`$ is:
 
@@ -95,10 +91,6 @@ G_{k,m}^{\mathrm{eff}}(t) = G_m^\star \cdot s_{k,m}(t) \cdot \left(1 - \delta_m 
 $$
 
 where cumulative fleet experience $`L_m(t-1) = \sum_{\tau=1}^{t-1} \sum_{k^{\prime}} \omega_{k^{\prime}} s_{k^{\prime},m}(\tau)`$ compounds across waves:
-
-    </td>
-  </tr>
-</table>
 
 1. **88.9% Cut in Workforce Bottlenecks & 3–5 Year Pedagogical System Learning:** Stepping regional capacity in thirds ($`\Delta s = 1/3 \Rightarrow (\Delta s)^2 = 1/9`$) eliminates **88.9% of quadratic surge congestion**, while PDSA learning lifts effective delivery yield from `72%` in Wave 1 to **`>95%` by Wave 7** (`Panel B`). Unlike heavy-industrial capital transitions that require 20–25 years to scrap physical factories (David, 1990), educational and human-service routines turn over on practitioner staffing cycles: implementation science (Fixsen et al., 2005; Fixsen & Blase, 2009), teacher productivity curves (Rockoff, 2004; Papay & Kraft, 2015), and school-reform meta-analyses (Borman et al., 2003) establish that **75%–85% of fidelity and productivity gains complete within 3 to 5 years**—matching New Zealand's **`~5.4 to 5.8-year` implied school tenure** (`17.3%–18.5%` annual school-level teacher turnover; Ministry of Education *Education Counts*, 2024–2026). Consequently, system learning finishes across all waves by Year 15 and the trajectories fuse at **`Year 16`**.
 2. **Day-1 Early-Adopter Bridge Grants (`17.3%` Existing *Tuakana* Base, Folding In by Year 13):** Rather than starving urban or provincial youth for six years—or wasting billions on unmentored grants—Tracks 7–9 immediately fund Age-20 Youth Capital Grants in **Years 1–6** for graduates of New Zealand's existing Gate-3 mentoring vanguard (`19.6%` Rural, `18.5%` Small [`18.9%` R+S], `15.8%` Large, and `16.5%` Auckland = **`17.3%` nationally** across Graeme Dingle *Stars/Project K*, *Kura Kaupapa Māori / Pasifika Tuakana*, vertical-*whānau* high schools, and Montessori *Erdkinder*). Costing just `-NZD 0.28B/yr` nationally with **zero skill-mismatch waste**, this pale-purple bridge folds smoothly into universal coverage across **Waves 7–13** (`Years 7–13`) as newly mentored cohorts turn Age 20—saving **`NZD 12.9B` in gross grant phasing** and avoiding **`NZD 3.8B` in unmentored grant dissipation** (`coral band` in `Figure 1D.4`)!
@@ -152,7 +144,7 @@ $$
 Crucially, young adults make their highest-elasticity **trans-Tasman migration (`Node 18`)** and **Productive Enterprise Builder sorting (`Node 20`, `z_l → z_h`)** decisions as they enter **Gate 4 (`Age 20–29`)**. **`Figure 1D.5`** and **`Figure 1D.6`** evaluate three decadal `SS2` launch windows on top of the live *Te Kāhui Waka* ledger (`Table 22`):
 
 <div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
-  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_Integrated_Orbital_Launch_Comparison_Dunedin_22.png" alt="Integrated Orbital Mechanics of Te Kāhui Waka: Three SS2 Launch Windows" width="80%" style="width: 80%; height: auto; display: block; margin: 0 auto;" />
+  <img src="./output/NZ_Dunedin1972/Fig_Doc1D_Integrated_Orbital_Launch_Comparison_Dunedin_22.png" alt="Integrated Orbital Mechanics of Te Kāhui Waka: Three SS2 Launch Windows" width="76%" style="width: 76%; height: auto; display: block; margin: 0 auto;" />
 </div>
 
 <!--
