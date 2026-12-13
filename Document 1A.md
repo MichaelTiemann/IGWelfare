@@ -10,8 +10,6 @@
 
 Over the past fifty years, Aotearoa New Zealand has slipped from the top tier of OECD GDP per capita into the bottom half for labour productivity, while Treasury's *He Tirohanga Mokopuna 2025* projects net Crown debt climbing toward 200% of GDP under unchanged policy settings. At the root of that drift is a governance blind spot: public finance routinely violates *equipoise*—requiring proposed investments to clear multi-year business cases while booking cuts to maintenance, community venues, and monitoring as 3-year cash savings (NZD 1B–2B) that quietly generate NZD 10B–20B in near-term liabilities and NZD 200B–400B in long-run economic impairment. Building an economy for the **top 100%**—not the top 20% or top 1%—requires sequencing four coupled moves: real investment in children, support for young-adult launch, rebalancing tax incentives from land speculation toward productive enterprise, and modern control-theory accountability. Evaluated inside an open-source, non-partisan general-equilibrium model grounded in official New Zealand data, this sequenced compact lowers projected net debt from 200% to 22% of GDP, funds up to a 6-percentage-point PAYE cut for earners under NZD 78.1k (or -3.75 pp across all brackets), opens the option to lower NZ Superannuation to Age 64, and delivers a double-digit household welfare lift—at a net transition cost to asset holders smaller than a single once-a-decade domestic downturn.
 
-*"We have found our new gold. We are standing in the river. We need only lift it up to become rich beyond imagination."*
-
 ---
 
 ## Introduction: Starting With Your Focus—And Why We Must Widen the Lens Together
@@ -593,7 +591,9 @@ Applying this exact ACC and New Zealand Treasury Cost-Benefit Analysis (CBAx) me
 
 Once forward liability reductions and trajectory shifts are recognised at Year 5, the apparent cash deficit disappears across every region of New Zealand:
 
-![National Crown Fiscal Ledger and Economy-Wide GDP Prize](output/NZ_Dunedin1972/Fig_Actuarial_2Panel_National_Dunedin_22.png)
+<div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">
+  <img src="./output/NZ_Dunedin1972/Fig_Actuarial_2Panel_National_Dunedin_22.png" alt="National Crown Fiscal Ledger and Economy-Wide GDP Prize" width="80%" style="width: 80%; height: auto; display: block; margin: 0 auto;" />
+</div>
 
 * **Immediate National Fiscal Breakeven at Year 5 (Panel A):** Against **NZD 9.19B** invested over five years, recognised direct cost avoidance alone (reduced hospital nights, state care placements, youth justice, and benefit dependency) reaches **NZD 10.68B** at Treasury's `2.0%` real discount rate (**1.16x** the outlay inside one parliamentary cycle). Including future tax revenues from higher adult earnings lifts total recognised fiscal returns to **NZD 35.25B (`3.84x`)** at `2.0%` real—and **NZD 18.25B (`1.99x`)** even under the `8.0%` commercial sensitivity rate.
 * **The Economy-Wide GDP Prize (Panel B):** Realized cash GDP growth reaches **NZD 15.30B** by Year 5 while the recognised 25-year forward GDP prize reaches **NZD 85.40B** (`NZD 48.05B` at `8.0%`). Over the full 60-year transition, cumulative realized GDP growth reaches **NZD 1,510.7B** (**6.86x** the `NZD 220.1B` cumulative investment; `NZD 2,095.8B` recognised).
