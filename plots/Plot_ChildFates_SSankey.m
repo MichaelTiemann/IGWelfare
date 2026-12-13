@@ -1,4 +1,4 @@
-%% PLOT_CHILDFATES_2PANEL_SSANKEY.M
+%% PLOT_CHILDFATES_2PANEL_SSANKEY.M (Wave 6B Layout: Top Gate Legend + Node 1/2 Vertical Anchor)
 % 5-Stage (18-Node) Pairwise N-Panel Cohort Population Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
 % Synchronized with Plot_ChildFiscal_SSankey.m (Table 14) and exports Table 15 CSVs:
 %   - Gate 1 (J = 1, Birth / Entry, Age 0):

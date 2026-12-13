@@ -116,7 +116,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
 **Double-Click / Verify:**
 * *Receipts & Audit Ledgers:* [Document 1B](Document%201B.md) (OIA 20250878 / CBAx reconciliation, Year 5 Audit, & Local Council Rates dividend) and [Document 1D](Document%201D.md) (Year 1–20 statutory milestones).
 * *Formal Equations & Empirical Sources:* [Document 2B §5–§7](Document%202B.md), [Document 2C §8](Document%202C.md), and [Document 2E §4, Folder 4](Document%202E.md) (`Refs 31–40`: Treasury `LTFM`, `OIA 20250878`, `ACC FCR 2025`, MartinJenkins).
-* *Interactive Explorers:* Test regional pooling (`phi`), cohort fates, and 4-year `OBEGAL` vs. 30-year actuarial trade-offs directly in the zero-install HTML5 [Lifecycle Sankey Explorers](output/NZ_Dunedin1972/Interactive_ChildFates_SS0_National.html), [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html), and [Economic Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html).
+* *Interactive Explorers:* Test regional pooling (`phi`), cohort fates, and 4-year `OBEGAL` vs. 30-year actuarial trade-offs directly in the zero-install HTML5 [72-Panel Sankey & `phi`-Pooling Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=policy), [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html), and [Economic Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html).
 
 ### 4. For Academic & Policy Economists: Synthesizing Five Decades of Longitudinal Evidence and Operator Theory
 
@@ -322,9 +322,7 @@ Every ribbon in a Sankey diagram is, in truth, a biography in motion—sixty tho
 
 *Interactive Sankey Explorer:* The online versions of these Sankey diagrams feature clickable dialogs for every visible ribbon and node, detailing the structural mechanism driving each flow alongside the empirical data and theoretical literature justifying the calculation.
 
- [Interactive Fates SS0](output/NZ_Dunedin1972/Interactive_ChildFates_SS0_National.html)
- [Interactive Fates SS1](output/NZ_Dunedin1972/Interactive_ChildFates_SS1_National.html)
-  [Interactive Fates SS2](output/NZ_Dunedin1972/Interactive_ChildFates_SS2_National.html)
+  [Unified 72-Panel Sankey Explorer (`Kaupapa` Guide & `phi` Slider)](docs/igwelfare_sankey_explorer.html) · [Interactive Fates SS0](output/NZ_Dunedin1972/Interactive_ChildFates_SS0_National.html) · [Interactive Fates SS1](output/NZ_Dunedin1972/Interactive_ChildFates_SS1_National.html) · [Interactive Fates SS2](output/NZ_Dunedin1972/Interactive_ChildFates_SS2_National.html) · [Download Table 15 CSV](output/NZ_Dunedin1972/Table15_ChildFates_5Stage_Decomp_National.csv)
 
 ### 2. The 6-Gate Lifecycle Fiscal Sankey & Reconciling Private Parental Commitment
 Our 6-Gate (29-Node) Dollar-Weighted Fiscal Sankey (`Plot_ChildFiscal_SSankey.m`) traces annual per-birth resource and fiscal flows (in real 2025 NZD thousands per year per cohort birth) across two true-scale regimes separated by a vertical regime-break wave at *Gate 5 (Prime Career & Enterprise Sorting, Ages 30–54)*:
@@ -344,9 +342,7 @@ Our 6-Gate (29-Node) Dollar-Weighted Fiscal Sankey (`Plot_ChildFiscal_SSankey.m`
 
 *Interactive Sankey Explorer:* The online versions of these Sankey diagrams feature clickable dialogs for every visible ribbon and node, detailing the structural mechanism driving each flow alongside the empirical data and theoretical literature justifying the calculation.
 
- [Interactive Fiscal SS0](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS0_National.html)
- [Interactive Fiscal SS1](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS1_National.html)
-  [Interactive Fiscal SS2](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS2_National.html)
+  [Unified 72-Panel Sankey Explorer (`Kaupapa` Guide & `phi` Slider)](docs/igwelfare_sankey_explorer.html?kaupapa=policy) · [Interactive Fiscal SS0](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS0_National.html) · [Interactive Fiscal SS1](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS1_National.html) · [Interactive Fiscal SS2](output/NZ_Dunedin1972/Interactive_ChildFiscal_SS2_National.html) · [Download Table 14 CSV](output/NZ_Dunedin1972/Table14_FiscalLedger_6Gate_Decomp_National.csv)
 
 ### 3. Lifecycle Vulnerability Gates in the 18-Node Sankey Architecture
 
@@ -393,7 +389,7 @@ In human terms, Jump 2 ($c = +25$) is the moment the story comes full circle: th
 <br clear="all" />
 
 ### 2. Breaking the Intergenerational Trap: First 2000 Days vs. Late Remediation
-<img src="./output/NZ_Dunedin1972/FigE8_LeeSeshadri_4Region_Counterfactuals.png" alt="Lee-Seshadri 4-Region Counterfactuals" align="right" width="68%" style="float: right; width: 68%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
+<img src="./output/NZ_Dunedin1972/FigE8_LeeSeshadri_4Region_Counterfactuals.png" alt="Lee-Seshadri 2-Panel Earnings and Welfare Payoffs" align="right" width="46%" style="float: right; width: 46%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
 Comparing the welfare and mobility payoffs across isolated versus joined-up interventions shows why timing—and avoiding silo raids—is decisive:
 * **Why Isolated Early Spending Partially Fades (`P0_Early_0to5`) and Schooling Raids Backfire (`BN_FrontLoad`):** Under our 5D dynamic complementarity specification ($`\varphi_2 = -0.95`$), expanding First-2000-Days wraparound in isolation cuts the national Intergenerational Elasticity of Earnings (`IGE`) by **5.0%** (`0.342 -> 0.325`), because unbanked early gains partially fade without adolescent scaffolding. Worse, financing early childhood by raiding Ages 6–17 schooling budgets stalls Cunha–Heckman complementarity outright—nudging `IGE` slightly worse (`0.346`) and leaving long-run welfare flat (`-0.37%` Rural to `+0.09% CE` Auckland).
@@ -403,7 +399,7 @@ Comparing the welfare and mobility payoffs across isolated versus joined-up inte
 <br clear="all" />
 
 ### 3. Housing Tenure & Generational Cleavage: Navigating the Political Economy
-<img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Housing Prices, Homeownership, and Estate Flows" align="right" width="68%" style="float: right; width: 68%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
+<img src="./output/NZ_Dunedin1972/Fig2_Kiyotaki_Housing_Estates_4Region.png" alt="Endogenous Regional Household Population Shares" align="right" width="52%" style="float: right; width: 52%; margin: 0 0 1rem 1.5rem; break-inside: avoid;" />
 
 Cooling Auckland land overvaluation by **-7.5% in `SS1` to -10.5% in `SS2`**—with modest, parallel cooling across Large, Small, and Rural districts—reshapes generational outcomes cleanly across housing tenures:
 * **Young Renters (Ages 20–44):** Achieve the largest immediate and long-run welfare gains (**+9.8% in Rural up to +16.4% in Auckland**), as cooling land overvaluation lowers rents and user costs while the Youth Capital Grant accelerates entry into homeownership (lifting young adult homeownership in Auckland from **28.0% to 41.2%**).
@@ -457,7 +453,7 @@ When a young couple or solo parent is raising children through the **First 2,000
 
 Across our lifecycle regimes, the **Status Quo (`SS0`)** steadily erodes household bargaining and fiscal headroom, **universal ECE, `SS1`, and `SS2`** close roughly half to most of that structural drag, and **Age-70 austerity** makes both hardship and tax burdens worse. Isolating the statutory New Zealand Superannuation eligibility age from **Age 60 to Age 75** reveals a sharp **U-curve in required working-age PAYE taxation** and an **Inverted-U in national welfare**:
 
-![4-Region Fertility Bargaining, Whanau Networks & The NZ Super Retirement-Age U-Curve](output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png)
+![The NZ Super Retirement-Age U-Curve (Ages 60 to 75): Required PAYE Tax vs. National Welfare](output/NZ_Dunedin1972/FigFert_4Region_Bargaining_Solvency.png)
 
 * **Why Raising Super to Age 67–70 Backfires:** Keeping 65-to-69-year-old *kuia* and elders in paid work withdraws **16.5% (Age 67) to 36.2% (Age 70)** of grandparental childcare, triggers a **38%–52% fiscal substitution leak** onto disability, hardship, and acute hospital budgets among physically worn workers, and pushes struggling youth launches up by `+2.5` to `+5.5 pp`—eroding the future tax base and pushing required PAYE *up* (`25.02%`) rather than down.
 * **Why Dropping to Age 60 Hits the Denominator Wall:** Moving prime 60-to-64 earners off the taxpayer roll lifts the effective dependency ratio to **39.87%**, consuming `+2.48 pp` of the Phase 2 PAYE cut (`21.08%` vs. `18.60%` at Age 65).

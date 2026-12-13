@@ -38,4 +38,8 @@ Record deliberate deviations from the default ISO 216 presets or typography rule
 | :--- | :--- | :--- | :--- |
 | `Fig_Hierarchical_Wedges_And_MirrorInvestments` | Standard A3 landscape framing | Wider aspect with semi-transparent legend background rather than rescaling data axes | 2026-12-10 |
 | Orbital Insertion chart (`Document 1D`) | Standard vertical axis fill | Slightly compressed vertical scale to give legend clean clearance | 2026-12-10 |
+| `Fig1_Daruich_Cohort_Welfare_4Region` | Standard `A4_landscape` single chart | `A4_portrait` so it sits side-by-side with trimmed 4-column `Table 1` on A3 portrait | 2026-12-13 |
+| `FigE8_LeeSeshadri_4Region_Counterfactuals` | 4-quadrant `A3_landscape` | `2 × 1` `A4_portrait` stack (Earnings + Welfare payoffs only; blank `BM Baseline` omitted) | 2026-12-13 |
+| `Fig2_Kiyotaki_Housing_Estates_4Region` | 2-panel `A4_landscape` | Standalone Endogenous Regional Population Shares with top-to-bottom `Auckland -> Rural` legend | 2026-12-13 |
+| `FigFert_4Region_Bargaining_Solvency` | 4-quadrant `A3_landscape` | Standalone `A4_landscape` Ages 60–75 Retirement-Age U-Curve for A3 print legibility | 2026-12-13 |
 | *(Add print-markup exceptions below)* | — | — | — |

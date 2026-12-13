@@ -471,25 +471,32 @@ xlim(ax, [curr_xlim(1) - 0.14, curr_xlim(2) + 0.95]);
 
 curr_ylim = ylim(ax);
 y_span    = diff(curr_ylim);
-ylim(ax, [curr_ylim(1) - 0.24 * y_span, curr_ylim(2) + 0.10 * y_span]);
+ylim(ax, [curr_ylim(1) - 0.28 * y_span, curr_ylim(2) + 0.23 * y_span]);
 
+txt_nodes = findall(ax, 'Type', 'text');
 set(ax, 'FontName', get(0, 'DefaultAxesFontName'));
-set(findall(ax, 'Type', 'text'), 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.8);
+set(txt_nodes, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.8);
 
-%% DRAW 5-STAGE HORIZONTAL "J" AXIS CENTERED ON EACH BAR
-y_axis_line = curr_ylim(1) - 0.09 * y_span;
-tick_h      = 0.022 * y_span;
+%% LOCATE COLUMN BAR CENTERS & APPLY NODE 1 / NODE 2 VERTICAL ANCHORING
+y_axis_line  = curr_ylim(1) - 0.135 * y_span;
+y_top_axis   = curr_ylim(2) + 0.075 * y_span;
+tick_h       = 0.022 * y_span;
 
 p_all        = findall(ax, 'type', 'patch');
 x_center_col = zeros(1, 5);
+col1_boxes   = zeros(0, 4);
 for c_i = 1:5
     c_centers = [];
     for k_p = 1:length(p_all)
         xd = get(p_all(k_p), 'XData');
+        yd = get(p_all(k_p), 'YData');
         if numel(xd) == 4
             xc = sum(xd(:)) / 4;
             if abs(xc - c_i) < 0.45
                 c_centers(end+1) = xc; %#ok<AGROW>
+                if c_i == 1
+                    col1_boxes(end+1, :) = [min(xd(:)), max(xd(:)), min(yd(:)), max(yd(:))]; %#ok<AGROW>
+                end
             end
         end
     end
@@ -498,6 +505,29 @@ for c_i = 1:5
     else
         x_center_col(c_i) = c_i;
     end
+end
+
+local_decrowd_fates_labels(ax, txt_nodes, col1_boxes, curr_ylim, y_span, y_axis_line, tick_h);
+
+%% DRAW MIRRORED TOP GATE LEGEND & BOTTOM 5-STAGE HORIZONTAL "J" AGE LEGEND
+Top_Gate_Labels = {
+    sprintf('Gate 1\n(Nodes 1-3: Birth Baseline)');
+    sprintf('Gate 2\n(Nodes 4-6: First 2000 Days)');
+    sprintf('Gate 3\n(Nodes 7-9: Adolescent Gate)');
+    sprintf('Gate 4\n(Nodes 10-12: Adult Launch)');
+    sprintf('Gate 5\n(Nodes 13-18: Adulthood Fates)')
+    };
+
+plot(ax, [x_center_col(1), x_center_col(5)], [y_top_axis, y_top_axis], '-', ...
+    'Color', [0.35, 0.35, 0.35], 'LineWidth', 1.4);
+for col_x = 1:5
+    x_tick = x_center_col(col_x);
+    plot(ax, [x_tick, x_tick], [y_top_axis - tick_h, y_top_axis + tick_h], '-', ...
+        'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.5);
+    text(ax, x_tick, y_top_axis + 1.45 * tick_h, Top_Gate_Labels{col_x}, ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 9.0, 'FontWeight', 'bold', ...
+        'Color', [0.08, 0.18, 0.26]);
 end
 
 plot(ax, [x_center_col(1), x_center_col(5)], [y_axis_line, y_axis_line], '-', ...
@@ -538,4 +568,83 @@ t_pos = get(t_obj, 'Position');
 set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
 
 axis(ax, 'off');
+end
+
+function local_decrowd_fates_labels(ax, txt_all, col1_boxes, curr_ylim, y_span, y_axis_line, tick_h)
+% Centers Node 2 strictly on Block 2; drops Node 1 into clear margin above Age Legend when
+% Node 2's label overhangs Block 2; gently de-crowds Columns 2..5 bottom-to-top.
+if ~isempty(col1_boxes)
+    [~, b_ord] = sort(0.5 * (col1_boxes(:, 3) + col1_boxes(:, 4)), 'ascend');
+    col1_boxes = col1_boxes(b_ord, :);
+end
+for c_col = 1:5
+    c_txts = []; c_ypos = []; c_nlin = []; c_nids = [];
+    for k_t = 1:numel(txt_all)
+        pos_t = get(txt_all(k_t), 'Position');
+        str_t = get(txt_all(k_t), 'String');
+        if abs(pos_t(1) - c_col) < 0.48 && ~isempty(str_t)
+            s_ch = char(str_t);
+            nid  = sscanf(strtrim(s_ch(1, :)), '%d.');
+            if isempty(nid), nid = 999; end
+            c_txts(end+1) = txt_all(k_t); %#ok<AGROW>
+            c_ypos(end+1) = pos_t(2);     %#ok<AGROW>
+            c_nids(end+1) = nid(1);       %#ok<AGROW>
+            if iscell(str_t), c_nlin(end+1) = numel(str_t); else, c_nlin(end+1) = size(s_ch, 1); end %#ok<AGROW>
+        end
+    end
+    if numel(c_txts) < 2, continue; end
+    if c_col == 1 && size(col1_boxes, 1) == numel(c_txts)
+        [~, ord_id] = sort(c_nids, 'ascend');
+        c_txts = c_txts(ord_id); c_ypos = c_ypos(ord_id);
+        c_nlin = c_nlin(ord_id); c_nids = c_nids(ord_id);
+        h_est  = zeros(1, numel(c_txts));
+        for j_t = 1:numel(c_txts)
+            ext_j      = double(get(c_txts(j_t), 'Extent'));
+            h_est(j_t) = max(c_nlin(j_t) * 0.036 * y_span, 1.40 * ext_j(4));
+            c_ypos(j_t) = 0.5 * (col1_boxes(j_t, 3) + col1_boxes(j_t, 4));
+        end
+        idx2 = find(c_nids == 2, 1);
+        idx1 = find(c_nids == 1, 1);
+        if ~isempty(idx2)
+            b2_bot     = col1_boxes(idx2, 3);
+            b2_mid     = c_ypos(idx2);
+            n2_lbl_bot = b2_mid - 0.5 * h_est(idx2);
+            if ~isempty(idx1)
+                b1_bot = col1_boxes(idx1, 3);
+                b1_mid = c_ypos(idx1);
+                pad_12 = 0.010 * y_span;
+                if (n2_lbl_bot < b2_bot - 1e-6) || (b1_mid + 0.5 * h_est(idx1) > n2_lbl_bot - pad_12)
+                    y_floor      = (y_axis_line + tick_h) + 0.010 * y_span + 0.5 * h_est(idx1);
+                    y_drop       = n2_lbl_bot - pad_12 - 0.5 * h_est(idx1);
+                    c_ypos(idx1) = max(y_floor, min(b1_mid, y_drop));
+                    if c_ypos(idx1) < b1_bot
+                        p1_pos = get(c_txts(idx1), 'Position');
+                        plot(ax, [col1_boxes(idx1, 2) + 0.010, p1_pos(1) - 0.012], ...
+                            [b1_mid, c_ypos(idx1)], '--', 'Color', [0.52, 0.58, 0.65], 'LineWidth', 1.0);
+                    end
+                end
+            end
+            for j_t = (idx2 + 1):numel(c_txts)
+                min_gap = 0.5 * (h_est(j_t - 1) + h_est(j_t)) + 0.008 * y_span;
+                if c_ypos(j_t) - c_ypos(j_t - 1) < min_gap
+                    c_ypos(j_t) = c_ypos(j_t - 1) + min_gap;
+                end
+            end
+        end
+    else
+        [c_ypos, ord_y] = sort(c_ypos, 'ascend');
+        c_txts = c_txts(ord_y); c_nlin = c_nlin(ord_y);
+        c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1));
+        for j_t = 2:numel(c_txts)
+            min_gap = (0.025 + 0.014 * (0.5 * (c_nlin(j_t - 1) + c_nlin(j_t)) - 1)) * y_span;
+            if c_ypos(j_t) - c_ypos(j_t - 1) < min_gap
+                c_ypos(j_t) = c_ypos(j_t - 1) + min_gap;
+            end
+        end
+    end
+    for j_t = 1:numel(c_txts)
+        old_p = get(c_txts(j_t), 'Position');
+        set(c_txts(j_t), 'VerticalAlignment', 'middle', 'Position', [old_p(1), c_ypos(j_t), old_p(3)]);
+    end
+end
 end

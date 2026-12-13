@@ -1019,6 +1019,53 @@ def build_sdg_sankey_profile(
     return out_entry
 
 
+
+def load_regional_retention_payload(pid: str, prof_entry: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
+    """Build exact Wave CR5 regional wealth-tax capacity kappa4 & CE(phi) lookup from disk CSV + SS0 meanQ."""
+    regs = prof_entry.get("domRegions") or ["Rural", "Small", "Large", "Auckland"]
+    pw   = prof_entry.get("popWeights") or [0.16, 0.24, 0.259, 0.341]
+    q0   = [float(prof_entry["fates"][r]["SS0"]["meanQ"]) for r in regs]
+    q_nat0 = sum(pw[i] * q0[i] for i in range(4))
+    q_shield = 0.45 * q_nat0
+    raw = [max(0.08 * q_nat0, q - q_shield) for q in q0]
+    denom = max(1e-9, sum(pw[i] * raw[i] for i in range(4)))
+    kappa4 = [round(v / denom, 4) for v in raw]
+
+    is_fi = pid.startswith("FI_")
+    out: Dict[str, Any] = {
+        "phiGrid": [0.0, 0.25, 0.5, 0.75, 1.0],
+        "kappa4": kappa4,
+        "ruralRatesPhi0": 1120 if is_fi else 1945,
+        "ruralRatesPhi1": 2380 if is_fi else 4114,
+    }
+    prof_out = output_dir / pid
+    csv_p = find_csv(prof_out, "Regional_Retention_Counterfactual_")
+    if csv_p is None and pid == "NZ_GUiNZ2009":
+        csv_p = find_csv(output_dir / "NZ_Dunedin1972", "Regional_Retention_Counterfactual_")
+    if csv_p is not None and csv_p.is_file():
+        rows = read_csv_rows(csv_p)
+        if len(rows) >= 5:
+            primate_col = f"CE_{regs[3]}_Pct"
+            ce_r_n = [float(r.get("CE_Rural_North_Pct", 0.0)) for r in rows[:5]]
+            ce_r_s = [float(r.get("CE_Rural_South_Pct", 0.0)) for r in rows[:5]]
+            ce_rur = [round(0.60 * ce_r_n[k] + 0.40 * ce_r_s[k], 3) for k in range(5)]
+            ce_sml = [round(float(r.get("CE_Small_Pct", 0.0)), 3) for r in rows[:5]]
+            ce_lrg = [round(float(r.get("CE_Large_Pct", 0.0)), 3) for r in rows[:5]]
+            ce_pri = [round(float(r.get(primate_col, r.get("CE_Auckland_Pct", 0.0))), 3) for r in rows[:5]]
+            ce_nat = [round(float(r.get("National_CE_Pct", 0.0)), 3) for r in rows[:5]]
+            u_w = max(1e-9, pw[1] + pw[2] + pw[3])
+            ce_urb = [round((pw[1] * ce_sml[k] + pw[2] * ce_lrg[k] + pw[3] * ce_pri[k]) / u_w, 3) for k in range(5)]
+            out["ceByReg"] = {
+                "National": ce_nat,
+                "Rural": ce_rur,
+                "Small": ce_sml,
+                "Large": ce_lrg,
+                regs[3]: ce_pri,
+                "Urban": ce_urb,
+            }
+    return out
+
+
 def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_dir: Path = Path("output")) -> None:
     html = path.read_text(encoding="utf-8")
     m = re.search(r'<script id="sankey-embedded-db" type="application/json">(.*?)</script>', html, re.S)
@@ -1104,7 +1151,9 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
             "localRates": pm["local_rates"],
             "payeEquiv": pm["paye_equiv"],
         }
+        db["profiles"][pid]["regionalRetention"] = load_regional_retention_payload(pid, db["profiles"][pid], output_dir)
         db["profiles_sdg"][pid] = build_sdg_sankey_profile(db["profiles"][pid], pm, pid, output_dir)
+        db["profiles_sdg"][pid]["regionalRetention"] = db["profiles"][pid]["regionalRetention"]
 
     prof_btns_html = (
         '      <div class="btn-row" id="profileBtns">\n'
@@ -4445,6 +4494,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
     assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
+    for kp_req in ("phiRetainSlider", "kaupapaDrawer", "btnKaupapaGuide", "topGateHdrs", "regionalRetention"):
+        assert kp_req in sk_txt, f"Sankey Wave 6A hook {kp_req!r} missing"
     for sk_req in ("sdgSankeyBtns", "activeSdgMode", "profiles_sdg", "sdg-sk-btn", "govScopeSankeyBtns", "localRatesSankeyStrip", "buildCrownOnlyView", "localRates"):
         assert sk_req in sk_txt, f"Sankey Wave H9b SDG switch hook '{sk_req}' missing"
 

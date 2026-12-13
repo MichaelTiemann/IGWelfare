@@ -959,70 +959,30 @@ curr_xlim = xlim(ax);
 xlim(ax, [curr_xlim(1) - 0.16, curr_xlim(2) + 1.18]);
 curr_ylim = ylim(ax);
 y_span    = diff(curr_ylim);
-ylim(ax, [curr_ylim(1) - 0.24 * y_span, curr_ylim(2) + 0.12 * y_span]);
+ylim(ax, [curr_ylim(1) - 0.28 * y_span, curr_ylim(2) + 0.27 * y_span]);
 
 txt_all = findall(ax, 'Type', 'text');
 set(ax, 'FontName', get(0, 'DefaultAxesFontName'));
 set(txt_all, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.4);
 
-% --- VERTICAL ANTI-OVERLAP DE-CROWDING FOR SANKEY NODE LABELS ACROSS COLUMNS 1..6 ---
-% Scans rendered text labels in each column, sorts bottom-to-top, and enforces minimum
-% vertical spacing (scaled by line count) so compressed bottom nodes never collide!
-for c_col = 1:6
-    c_txts = [];
-    c_ypos = [];
-    c_nlin = [];
-    for k_t = 1:numel(txt_all)
-        pos_t = get(txt_all(k_t), 'Position');
-        str_t = get(txt_all(k_t), 'String');
-        if abs(pos_t(1) - c_col) < 0.48 && ~isempty(str_t)
-            c_txts(end+1) = txt_all(k_t); %#ok<AGROW>
-            c_ypos(end+1) = pos_t(2);     %#ok<AGROW>
-            if iscell(str_t)
-                c_nlin(end+1) = numel(str_t); %#ok<AGROW>
-            else
-                c_nlin(end+1) = size(char(str_t), 1); %#ok<AGROW>
-            end
-        end
-    end
-    if numel(c_txts) >= 2
-        [c_ypos, ord_y] = sort(c_ypos, 'ascend');
-        c_txts          = c_txts(ord_y);
-        c_nlin          = c_nlin(ord_y);
-        % Allow bottom label to sit slightly below the bottom bar edge so thin Exit 1..4 labels fan out cleanly:
-        c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1) - 0.018 * y_span * (c_col == 6));
-        for j_t = 2:numel(c_txts)
-            s_prev = char(get(c_txts(j_t-1), 'String'));
-            s_curr = char(get(c_txts(j_t),   'String'));
-            is_27_28_gap = (c_col == 6) && strncmp(strtrim(s_prev(1,:)), '27.', 3) && strncmp(strtrim(s_curr(1,:)), '28.', 3);
-            min_gap = (0.024 + 0.013 * (0.5 * (c_nlin(j_t-1) + c_nlin(j_t)) - 1)) * y_span;
-            if is_27_28_gap
-                min_gap = max(min_gap, 0.115 * y_span);
-            end
-            if c_ypos(j_t) - c_ypos(j_t-1) < min_gap
-                c_ypos(j_t) = c_ypos(j_t-1) + min_gap;
-            end
-        end
-        for j_t = 1:numel(c_txts)
-            old_p = get(c_txts(j_t), 'Position');
-            set(c_txts(j_t), 'Position', [old_p(1), c_ypos(j_t), old_p(3)]);
-        end
-    end
-end
-
-%% DRAW 6-GATE HORIZONTAL "J" AXIS CENTERED ON EACH BAR
-y_axis_line  = curr_ylim(1) - 0.09 * y_span;
+y_axis_line  = curr_ylim(1) - 0.135 * y_span;
+y_top_axis   = curr_ylim(2) + 0.115 * y_span;
 tick_h       = 0.022 * y_span;
 p_all        = findall(ax, 'type', 'patch');
 x_center_col = zeros(1, 6);
+col1_boxes   = zeros(0, 4);
 for c_i = 1:6
     c_centers = [];
     for k_p = 1:length(p_all)
         xd = get(p_all(k_p), 'XData');
+        yd = get(p_all(k_p), 'YData');
         if numel(xd) == 4
             xc = sum(xd(:)) / 4;
             if abs(xc - c_i) < 0.45
                 c_centers(end+1) = xc; %#ok<AGROW>
+                if c_i == 1
+                    col1_boxes(end+1, :) = [min(xd(:)), max(xd(:)), min(yd(:)), max(yd(:))]; %#ok<AGROW>
+                end
             end
         end
     end
@@ -1031,6 +991,122 @@ for c_i = 1:6
     else
         x_center_col(c_i) = c_i;
     end
+end
+if ~isempty(col1_boxes)
+    [~, b1_ord] = sort(0.5 * (col1_boxes(:, 3) + col1_boxes(:, 4)), 'ascend');
+    col1_boxes  = col1_boxes(b1_ord, :);
+end
+
+% --- VERTICAL ANTI-OVERLAP DE-CROWDING FOR SANKEY NODE LABELS ACROSS COLUMNS 1..6 ---
+% Column 1 locks Node 2 strictly on Block 2 and drops Node 1 into the clear margin above
+% the bottom Age Legend when Node 2 overhangs Block 2; Columns 2..6 de-crowd bottom-to-top.
+for c_col = 1:6
+    c_txts = [];
+    c_ypos = [];
+    c_nlin = [];
+    c_nids = [];
+    for k_t = 1:numel(txt_all)
+        pos_t = get(txt_all(k_t), 'Position');
+        str_t = get(txt_all(k_t), 'String');
+        if abs(pos_t(1) - c_col) < 0.48 && ~isempty(str_t)
+            s_ch = char(str_t);
+            nid  = sscanf(strtrim(s_ch(1, :)), '%d.');
+            if isempty(nid), nid = 999; end
+            c_txts(end+1) = txt_all(k_t); %#ok<AGROW>
+            c_ypos(end+1) = pos_t(2);     %#ok<AGROW>
+            c_nids(end+1) = nid(1);       %#ok<AGROW>
+            if iscell(str_t)
+                c_nlin(end+1) = numel(str_t); %#ok<AGROW>
+            else
+                c_nlin(end+1) = size(s_ch, 1); %#ok<AGROW>
+            end
+        end
+    end
+    if numel(c_txts) >= 2
+        if c_col == 1 && size(col1_boxes, 1) == numel(c_txts)
+            [~, ord_id] = sort(c_nids, 'ascend');
+            c_txts = c_txts(ord_id); c_ypos = c_ypos(ord_id);
+            c_nlin = c_nlin(ord_id); c_nids = c_nids(ord_id);
+            h_est  = zeros(1, numel(c_txts));
+            for j_t = 1:numel(c_txts)
+                ext_j      = double(get(c_txts(j_t), 'Extent'));
+                h_est(j_t) = max(c_nlin(j_t) * 0.035 * y_span, 1.40 * ext_j(4));
+                c_ypos(j_t) = 0.5 * (col1_boxes(j_t, 3) + col1_boxes(j_t, 4));
+            end
+            idx2 = find(c_nids == 2, 1);
+            idx1 = find(c_nids == 1, 1);
+            if ~isempty(idx2)
+                b2_bot     = col1_boxes(idx2, 3);
+                b2_mid     = c_ypos(idx2);
+                n2_lbl_bot = b2_mid - 0.5 * h_est(idx2);
+                if ~isempty(idx1)
+                    b1_bot = col1_boxes(idx1, 3);
+                    b1_mid = c_ypos(idx1);
+                    pad_12 = 0.010 * y_span;
+                    if (n2_lbl_bot < b2_bot - 1e-6) || (b1_mid + 0.5 * h_est(idx1) > n2_lbl_bot - pad_12)
+                        y_floor      = (y_axis_line + tick_h) + 0.010 * y_span + 0.5 * h_est(idx1);
+                        y_drop       = n2_lbl_bot - pad_12 - 0.5 * h_est(idx1);
+                        c_ypos(idx1) = max(y_floor, min(b1_mid, y_drop));
+                        if c_ypos(idx1) < b1_bot
+                            p1_pos = get(c_txts(idx1), 'Position');
+                            plot(ax, [col1_boxes(idx1, 2) + 0.010, p1_pos(1) - 0.012], ...
+                                [b1_mid, c_ypos(idx1)], '--', 'Color', [0.52, 0.58, 0.65], 'LineWidth', 1.0);
+                        end
+                    end
+                end
+                for j_t = (idx2 + 1):numel(c_txts)
+                    min_gap = 0.5 * (h_est(j_t - 1) + h_est(j_t)) + 0.008 * y_span;
+                    if c_ypos(j_t) - c_ypos(j_t - 1) < min_gap
+                        c_ypos(j_t) = c_ypos(j_t - 1) + min_gap;
+                    end
+                end
+            end
+        else
+            [c_ypos, ord_y] = sort(c_ypos, 'ascend');
+            c_txts          = c_txts(ord_y);
+            c_nlin          = c_nlin(ord_y);
+            % Allow bottom label to sit slightly below the bottom bar edge so thin Exit 1..4 labels fan out cleanly:
+            c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1) - 0.018 * y_span * (c_col == 6));
+            for j_t = 2:numel(c_txts)
+                s_prev = char(get(c_txts(j_t-1), 'String'));
+                s_curr = char(get(c_txts(j_t),   'String'));
+                is_27_28_gap = (c_col == 6) && strncmp(strtrim(s_prev(1,:)), '27.', 3) && strncmp(strtrim(s_curr(1,:)), '28.', 3);
+                min_gap = (0.024 + 0.013 * (0.5 * (c_nlin(j_t-1) + c_nlin(j_t)) - 1)) * y_span;
+                if is_27_28_gap
+                    min_gap = max(min_gap, 0.115 * y_span);
+                end
+                if c_ypos(j_t) - c_ypos(j_t-1) < min_gap
+                    c_ypos(j_t) = c_ypos(j_t-1) + min_gap;
+                end
+            end
+        end
+        for j_t = 1:numel(c_txts)
+            old_p = get(c_txts(j_t), 'Position');
+            set(c_txts(j_t), 'VerticalAlignment', 'middle', 'Position', [old_p(1), c_ypos(j_t), old_p(3)]);
+        end
+    end
+end
+
+%% DRAW MIRRORED TOP 6-GATE LEGEND & BOTTOM HORIZONTAL "J" AGE LEGEND
+Top_Gate_Labels = {
+    sprintf('Gate 1\n(Nodes 1-4: Birth Inputs)');
+    sprintf('Gate 2\n(Nodes 5-8: First 2000 Days)');
+    sprintf('Gate 3\n(Nodes 9-13: Adol. & School)');
+    sprintf('Gate 4\n(Nodes 14-16: Adult Launch)');
+    sprintf('Gate 5\n(Nodes 17-21: Career Sorting)');
+    sprintf('Gate 6\n(Nodes 22-29: Fiscal Ledger)')
+    };
+
+plot(ax, [x_center_col(1), x_center_col(6)], [y_top_axis, y_top_axis], '-', ...
+    'Color', [0.35, 0.35, 0.35], 'LineWidth', 1.4);
+for col_x = 1:6
+    x_tick = x_center_col(col_x);
+    plot(ax, [x_tick, x_tick], [y_top_axis - tick_h, y_top_axis + tick_h], '-', ...
+        'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.5);
+    text(ax, x_tick, y_top_axis + 1.45 * tick_h, Top_Gate_Labels{col_x}, ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.8, 'FontWeight', 'bold', ...
+        'Color', [0.08, 0.18, 0.26]);
 end
 
 plot(ax, [x_center_col(1), x_center_col(6)], [y_axis_line, y_axis_line], '-', ...

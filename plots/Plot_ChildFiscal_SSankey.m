@@ -1,5 +1,5 @@
 %% PLOT_CHILDFISCAL_SSANKEY.M
-% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, 100% GPU-Vectorized)
+% 6-Gate (29-Node) Pairwise N-Panel Lifecycle Fiscal Sankey Diagram (A3 Layout, Wave 6B Top Gate Legend + Node 1/2 Anchor)
 % Units: Cohort-Weighted Annual Profile-Currency Thousands (k<Currency_ISO>/yr per child born in cohort)
 %        + Explicit Population Share (% pop) on Gates 1-4 & Explicit 4-Lane Waring / Landlord Split:
 %   - Gate 1 (J = 1, Birth, Age 0 — 4 Nodes: 1..4):

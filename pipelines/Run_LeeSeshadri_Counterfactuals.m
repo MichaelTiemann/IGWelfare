@@ -43,59 +43,10 @@ T_IGE       = LSOut.T_IGE;
 T_VarExpl   = LSOut.T_VarExpl;
 T_Out       = LSOut.T_Out;
 
-%% 2. PLOT 4-PANEL FIGURE E8 & EXPORT CSV TABLES
-figE8 = IGW_UI_Style('figure_iso', 'A3_landscape', ...
-    'Name', 'Lee & Seshadri 4-Region Counterfactuals');
-t_e8  = tiledlayout(2, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
-
-CleanLabels    = {'BM Baseline'; 'P0 Early (0-5)'; 'P1/P2 Late (6-17)'; 'BN Front-Load'; 'P0 + Grant E'};
-ActiveLabels   = CleanLabels(1:N_pol);
-[x_all, x_sub] = IGW_UI_Style('bar_x', ActiveLabels);
-
-% Panel A: Long-Run IGE
-ax1 = nexttile;
-b_ige = bar(x_all, IGE_LR, 'grouped');
-ylim([0, max(0.62, max(IGE_LR(:)) * 1.25)]);
-ylabel('Long-Run IGE');
-title({'A. Intergenerational Elasticity of Earnings', '(IGE\_LR)'}, 'FontSize', 10.5);
-IGW_UI_Style('bar_xticks', ax1, ActiveLabels);
-grid on;
-lgd = legend(b_ige, Regions, 'Orientation', 'horizontal', 'Location', 'northoutside');
-IGW_UI_Style('dock_north', lgd);
-
-% Panel B: Variance Explained
-ax2 = nexttile;
-bar(x_all, VarExpl_LFE, 'grouped');
-ylim([0, max(88, max(VarExpl_LFE(:)) * 1.20)]);
-ylabel('Variance Explained (%)');
-title({'B. Lifetime Earnings Variance Explained', 'by Parents at Age 30-35'}, 'FontSize', 10.5);
-IGW_UI_Style('bar_xticks', ax2, ActiveLabels);
-grid on;
-
-% Panel C: Lifetime Earnings Gain
-ax3 = nexttile;
-bar(x_sub, Ebar_LR(2:end, :), 'grouped');
-ylim([min(0, min(Ebar_LR(:)) * 1.2), max(9.0, max(Ebar_LR(:)) * 1.22)]);
-ylabel('\Delta Lifetime Earnings (%)');
-title({'C. Long-Run Average Lifetime Earnings Gain', '(Ebar\_LR %)'}, 'FontSize', 10.5);
-IGW_UI_Style('bar_xticks', ax3, ActiveLabels(2:end));
-grid on;
-
-% Panel D: Newborn Welfare Gain
-ax4 = nexttile;
-bar(x_sub, CE_LR(2:end, :), 'grouped');
-ylim([min(0, min(CE_LR(:)) * 1.2), max(8.0, max(CE_LR(:)) * 1.22)]);
-ylabel('Consumption Equivalent CE\_LR (%)');
-title({'D. Long-Run Newborn Welfare Gain', '(CE\_LR %)'}, 'FontSize', 10.5);
-IGW_UI_Style('bar_xticks', ax4, ActiveLabels(2:end));
-grid on;
-
-if ~exist('Export_Tables_Figures', 'var') || logical(Export_Tables_Figures)
-    explicit_out = '';
-    if exist('OutputDir', 'var') && ~isempty(OutputDir), explicit_out = OutputDir; end
-    OutputDir = Resolve_IGW_OutputDir(explicit_out, Params.Profile_ID);
-    IGW_UI_Style('export_png', figE8, fullfile(OutputDir, 'FigE8_LeeSeshadri_4Region_Counterfactuals.png'), 300);
-    writetable(T_IGE,     fullfile(OutputDir, 'Table4_4Region_LeeSeshadri_IGE.csv'), 'WriteRowNames', true);
-    writetable(T_Out,     fullfile(OutputDir, 'Table5_4Region_LeeSeshadri_Output_Welfare.csv'), 'WriteRowNames', true);
-    writetable(T_VarExpl, fullfile(OutputDir, 'Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv'), 'WriteRowNames', true);
+%% 2. PLOT 2-PANEL PORTRAIT FIGURE E8 & EXPORT CSV TABLES
+ls_plot_opts = struct('Regions', {Regions}, ...
+    'Export_Tables_Figures', ~exist('Export_Tables_Figures', 'var') || logical(Export_Tables_Figures));
+if exist('OutputDir', 'var') && ~isempty(OutputDir)
+    ls_plot_opts.OutputDir = OutputDir;
 end
+figE8 = Plot_LeeSeshadri_Counterfactuals(LSOut, Params, ls_plot_opts);

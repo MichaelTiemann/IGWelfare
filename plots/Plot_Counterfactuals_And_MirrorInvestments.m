@@ -439,7 +439,26 @@ h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFa
     'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
 y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
-y_mir_bot = -8.8;
+y_mir_bot = -9.8;
+
+% Scale Reference Band: Annualized Once-per-Decade Macro/Housing Crisis Wealth Haircut
+% (~6.3% to 8.2% CE/yr = ~15B-19.5B NZD/yr annualized 10-yr shock loss, >2x gross SS1 outlay, 0 asset built)
+hc_ce_hi  = -6.30;
+hc_ce_lo  = -8.20;
+hc_ce_mid = 0.5 * (hc_ce_hi + hc_ce_lo);
+h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce_hi], [0.96 0.89 0.86], ...
+    'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
+    'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
+    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
+uistack(h_ov7, 'bottom');
+dec_yrs = 10:10:50;
+plot(axM, dec_yrs, hc_ce_mid * ones(size(dec_yrs)), 'v', 'Color', [0.62 0.18 0.16], ...
+    'MarkerFaceColor', [0.82 0.32 0.26], 'MarkerSize', 5.4, 'HandleVisibility', 'off');
+text(axM, 31.0, hc_ce_lo - 0.52, ...
+    sprintf('Once-per-Decade Crisis Wealth Haircut Scale (~%.0f–%.0fB %s/yr annualized drawdown @ Yrs 10..50 — >2x gross SS1 outlay, zero return)', ...
+    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO), ...
+    'HorizontalAlignment', 'center', 'FontSize', 7.4, 'FontWeight', 'bold', ...
+    'Color', [0.54 0.14 0.12], 'BackgroundColor', [1.0 0.97 0.95], 'EdgeColor', [0.74 0.34 0.28], 'Margin', 1.8);
 
 m_pos_f   = L.Yr_Fine >= 0;
 def_30_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 30.0, 'linear');
@@ -472,9 +491,9 @@ xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
 
 bp16_r = b_pos16(:)'; bpsp_r = b_pos_sp(:)'; bn6_r = b_neg6(:)'; bnsp_r = b_neg_sp(:)';
 if enable_arts
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:6), h_ov1, h_ov2, h_ov2E, h_ov3, h_ov4, h_ov5, h_ov6];
+    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:6), h_ov1, h_ov2, h_ov2E, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
 else
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6];
+    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
 end
 lgd_mir = legend(axM, leg_handles, 'Location', 'northwest', 'FontSize', 6.4, 'NumColumns', 2);
 IGW_UI_Style('legend_alpha', lgd_mir, 0.76);
