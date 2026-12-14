@@ -999,14 +999,14 @@
         <span class="badge badge-thick" id="protoBadge">Simultaneous A1–A5</span>
       </h2>
       <div class="preset-btns" style="margin-top:0;">
-        <button type="button" class="preset-btn active" data-preset="sortition">Balanced Sortition</button>
-        <button type="button" class="preset-btn" data-preset="laggards">1. Custodians</button>
-        <button type="button" class="preset-btn" data-preset="silo">2. Mandate Advocates</button>
-        <button type="button" class="preset-btn" data-preset="hawks">3. Cash-Rule Hawks</button>
-        <button type="button" class="preset-btn" data-preset="dereg">4. Supply-Side Dereg.</button>
-        <button type="button" class="preset-btn" data-preset="populists">5. CoL Populists</button>
-        <button type="button" class="preset-btn" data-preset="innovators">6. Polycentric Stewards</button>
-        <button type="button" class="preset-btn" data-preset="wellington">Compound Cuts (u &lt; 0)</button>
+        <button type="button" class="preset-btn active" data-preset="sortition" title="Representative Citizens' Assembly draw across A1–A5: balanced Silo / Hawk / Coop weights; stalls under 3-yr Thin cash caps at 2026 backlogs but self-clears under 25-yr Thick K01–K15 compacts.">Balanced Sortition</button>
+        <button type="button" class="preset-btn" data-preset="laggards" title="1. Status-Quo Custodians (α ≈ +0.04): cautious incrementalists who anchor near baseline settings unless 25-yr actuarial returns and cross-assembly risk shields are visible.">1. Custodians</button>
+        <button type="button" class="preset-btn" data-preset="silo" title="2. Domain Mandate Advocates (high Silo weight): bid each assembly's own mission aggressively; collide with 3-yr OBEGAL caps in Thin mode but lock in Topkis H_SYN complementarities in Thick mode.">2. Mandate Advocates</button>
+        <button type="button" class="preset-btn" data-preset="hawks" title="3. Cash-Rule Fiscal Hawks (high Hawk weight): slash upfront A1/A2 investments under 3-yr Thin cash rules ('Fool's Gold' rationing), but flip to enablers once 25-yr V_ACTUARIAL solvency is priced.">3. Cash-Rule Hawks</button>
+        <button type="button" class="preset-btn" data-preset="dereg" title="4. Supply-Side Deregulators (Hawk + Dereg focus): prioritize enterprise/tax rotation (A4) while rationing social capital under Thin cash rules; close cleanly when paired with Thick human-capital supply compacts.">4. Supply-Side Dereg.</button>
+        <button type="button" class="preset-btn" data-preset="populists" title="5. Cost-of-Living Populists (Silo + immediate relief focus): push unbuffered Yr-1 transfer/spend surges that fracture at Yr 2 under Thin OBEGAL/FX walls unless paced by Thick 13-wave &amp; K01–K15 rules.">5. CoL Populists</button>
+        <button type="button" class="preset-btn" data-preset="innovators" title="6. Polycentric Stewards (high Coop weight): internalize cross-assembly K01–K15 externalities and 13-wave capacity pacing, achieving benchmark core closure.">6. Polycentric Stewards</button>
+        <button type="button" class="preset-btn" data-preset="wellington" title="Compound Retrenchment Stress-Test (u &lt; 0): across-the-board short-term cash cuts that book nominal Yr-3 OBEGAL savings while compounding omitted liabilities and backlog erosion.">Compound Cuts (u &lt; 0)</button>
       </div>
       <div class="toggle-row">
         <label><input type="radio" name="seqMode" value="sim" checked> Simultaneous Clearinghouse</label>
@@ -1032,8 +1032,8 @@
     <!-- Card 3: Correlated SOE Shock Telemetry -->
     <div class="card">
       <h2>
-        <span>3. Small-Open-Economy Shock Stress-Test (λ)</span>
-        <span class="badge" id="shockZoneBadge" style="background:var(--green-bg);color:var(--green);">THICK: GREEN</span>
+        <span style="white-space:nowrap;" title="Correlated Small-Open-Economy (SOE) shock stress-test across scenarios S1–S5 and severity λ ∈ [0.00σ, 2.50σ] — coupled live to Panels A, B, C &amp; K01–K15.">3. Small-Open-Economy Shock Stress-Test</span>
+        <span class="badge" id="shockZoneBadge" style="white-space:nowrap;background:var(--green-bg);color:var(--green);">THICK: GREEN</span>
       </h2>
       <div style="margin-bottom:7px;">
         <select id="shockSelect">
@@ -1487,6 +1487,27 @@
       box.querySelector('[data-f="coop"]').value  = a.coop;
       box.querySelector('[data-f="silo"]').value  = a.silo;
       box.querySelector('[data-f="hawk"]').value  = a.hawk;
+    });
+  }
+
+  function syncPersonaButtonTooltips() {
+    document.querySelectorAll(".preset-btn[data-preset]").forEach(btn => {
+      const pk = btn.dataset.preset;
+      const pm = (typeof PRESET_META !== "undefined" && PRESET_META) ? PRESET_META[pk] : null;
+      const ag = (typeof PRESETS !== "undefined" && PRESETS) ? PRESETS[pk] : null;
+      if (!pm || !ag || !ag.length) return;
+      let mA = 0, mS = 0, mH = 0, mC = 0;
+      ag.forEach(a => {
+        mA += a.alpha / ag.length;
+        mS += a.silo  / ag.length;
+        mH += a.hawk  / ag.length;
+        mC += a.coop  / ag.length;
+      });
+      const plainDesc = String(pm.desc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      btn.title =
+        `${pm.label} (mean α=${mA >= 0 ? "+" : ""}${mA.toFixed(2)} | Silo ${Math.round(100 * mS)}% · Hawk ${Math.round(100 * mH)}% · Coop ${Math.round(100 * mC)}%)\n` +
+        `${plainDesc}\n` +
+        `3-Yr Thin Cash Outturn Mode: ${pm.thinMode}`;
     });
   }
 
@@ -2363,6 +2384,7 @@
     document.getElementById("subPanelC").textContent = `${pMeta.label}: Yr-6 Thin ${outSeries.thinActive[6].toFixed(0)} vs Thick ${outSeries.thickActive[6].toFixed(0)}`;
     document.getElementById("subPanelD").textContent = `${isSeq ? "Sequential A1→A5" : "Simultaneous"} | ${waveChk ? "13-Wave Bridge ON" : "No Wave Bridge"}`;
 
+    syncPersonaButtonTooltips();
     // Update Persona Diagnostic Box under left-hand sliders
     document.getElementById("personaDiagBox").innerHTML =
       `<strong>Active Persona — ${pMeta.label}:</strong> ${pMeta.desc} ` +

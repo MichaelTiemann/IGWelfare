@@ -3831,6 +3831,22 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
         '<span>2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>',
         '<span style="white-space:nowrap;">2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>',
     )
+    html = html.replace(
+        '<span>3. Small-Open-Economy Shock Stress-Test (λ)</span>',
+        '<span style="white-space:nowrap;" title="Correlated Small-Open-Economy (SOE) shock stress-test across scenarios S1–S5 and severity λ ∈ [0.00σ, 2.50σ] — coupled live to Panels A, B, C &amp; K01–K15.">3. Small-Open-Economy Shock Stress-Test</span>',
+    )
+    html = html.replace('id="shockZoneBadge" style="', 'id="shockZoneBadge" style="white-space:nowrap;')
+    html = html.replace('white-space:nowrap;white-space:nowrap;', 'white-space:nowrap;')
+    old_preset_btns = '      <div class="preset-btns" style="margin-top:0;">\n        <button type="button" class="preset-btn active" data-preset="sortition">Balanced Sortition</button>\n        <button type="button" class="preset-btn" data-preset="laggards">1. Custodians</button>\n        <button type="button" class="preset-btn" data-preset="silo">2. Mandate Advocates</button>\n        <button type="button" class="preset-btn" data-preset="hawks">3. Cash-Rule Hawks</button>\n        <button type="button" class="preset-btn" data-preset="dereg">4. Supply-Side Dereg.</button>\n        <button type="button" class="preset-btn" data-preset="populists">5. CoL Populists</button>\n        <button type="button" class="preset-btn" data-preset="innovators">6. Polycentric Stewards</button>\n        <button type="button" class="preset-btn" data-preset="wellington">Compound Cuts (u &lt; 0)</button>\n      </div>'
+    new_preset_btns = '      <div class="preset-btns" style="margin-top:0;">\n        <button type="button" class="preset-btn active" data-preset="sortition" title="Representative Citizens\' Assembly draw across A1–A5: balanced Silo / Hawk / Coop weights; stalls under 3-yr Thin cash caps at 2026 backlogs but self-clears under 25-yr Thick K01–K15 compacts.">Balanced Sortition</button>\n        <button type="button" class="preset-btn" data-preset="laggards" title="1. Status-Quo Custodians (α ≈ +0.04): cautious incrementalists who anchor near baseline settings unless 25-yr actuarial returns and cross-assembly risk shields are visible.">1. Custodians</button>\n        <button type="button" class="preset-btn" data-preset="silo" title="2. Domain Mandate Advocates (high Silo weight): bid each assembly\'s own mission aggressively; collide with 3-yr OBEGAL caps in Thin mode but lock in Topkis H_SYN complementarities in Thick mode.">2. Mandate Advocates</button>\n        <button type="button" class="preset-btn" data-preset="hawks" title="3. Cash-Rule Fiscal Hawks (high Hawk weight): slash upfront A1/A2 investments under 3-yr Thin cash rules (\'Fool\'s Gold\' rationing), but flip to enablers once 25-yr V_ACTUARIAL solvency is priced.">3. Cash-Rule Hawks</button>\n        <button type="button" class="preset-btn" data-preset="dereg" title="4. Supply-Side Deregulators (Hawk + Dereg focus): prioritize enterprise/tax rotation (A4) while rationing social capital under Thin cash rules; close cleanly when paired with Thick human-capital supply compacts.">4. Supply-Side Dereg.</button>\n        <button type="button" class="preset-btn" data-preset="populists" title="5. Cost-of-Living Populists (Silo + immediate relief focus): push unbuffered Yr-1 transfer/spend surges that fracture at Yr 2 under Thin OBEGAL/FX walls unless paced by Thick 13-wave &amp; K01–K15 rules.">5. CoL Populists</button>\n        <button type="button" class="preset-btn" data-preset="innovators" title="6. Polycentric Stewards (high Coop weight): internalize cross-assembly K01–K15 externalities and 13-wave capacity pacing, achieving benchmark core closure.">6. Polycentric Stewards</button>\n        <button type="button" class="preset-btn" data-preset="wellington" title="Compound Retrenchment Stress-Test (u &lt; 0): across-the-board short-term cash cuts that book nominal Yr-3 OBEGAL savings while compounding omitted liabilities and backlog erosion.">Compound Cuts (u &lt; 0)</button>\n      </div>'
+    if old_preset_btns in html:
+        html = html.replace(old_preset_btns, new_preset_btns, 1)
+    persona_tip_js = '  function syncPersonaButtonTooltips() {\n    document.querySelectorAll(".preset-btn[data-preset]").forEach(btn => {\n      const pk = btn.dataset.preset;\n      const pm = (typeof PRESET_META !== "undefined" && PRESET_META) ? PRESET_META[pk] : null;\n      const ag = (typeof PRESETS !== "undefined" && PRESETS) ? PRESETS[pk] : null;\n      if (!pm || !ag || !ag.length) return;\n      let mA = 0, mS = 0, mH = 0, mC = 0;\n      ag.forEach(a => {\n        mA += a.alpha / ag.length;\n        mS += a.silo  / ag.length;\n        mH += a.hawk  / ag.length;\n        mC += a.coop  / ag.length;\n      });\n      const plainDesc = String(pm.desc || "").replace(/<[^>]*>/g, "").replace(/\\s+/g, " ").trim();\n      btn.title =\n        `${pm.label} (mean α=${mA >= 0 ? "+" : ""}${mA.toFixed(2)} | Silo ${Math.round(100 * mS)}% · Hawk ${Math.round(100 * mH)}% · Coop ${Math.round(100 * mC)}%)\\n` +\n        `${plainDesc}\\n` +\n        `3-Yr Thin Cash Outturn Mode: ${pm.thinMode}`;\n    });\n  }'
+    diag_anch = '    // Update Persona Diagnostic Box under left-hand sliders\n    document.getElementById("personaDiagBox").innerHTML ='
+    if 'function syncPersonaButtonTooltips(' not in html:
+        assert diag_anch in html, 'Missing personaDiagBox anchor in Clearinghouse HTML'
+        html = html.replace('  // Core Single-Cohort Auction Solver', persona_tip_js + '\n\n  // Core Single-Cohort Auction Solver', 1)
+        html = html.replace(diag_anch, '    syncPersonaButtonTooltips();\n' + diag_anch, 1)
 
     # 2. Inject Doc Reader Modal CSS
     if "button.readme-doc-pill" not in html:
@@ -5974,15 +5990,22 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         : `SS0 2065: ${bSub[bSub.length - 1].toFixed(1)}% (Yr 60: ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       ctx.fillText(lbl60, x0 + w - 7, pyEnd - 6);
     } else if (hasPolicy) {
-      // Detect crossover below SS0 on Zoom panel
+      // Detect crossover vs. SS0 on Zoom panel with exact linear interpolation & quadrant placement
       for (let k = 2; k < aSub.length; k++) {
         if ((aSub[1] > bSub[1] + 0.05 && aSub[k] <= bSub[k]) || (aSub[1] < bSub[1] - 0.05 && aSub[k] >= bSub[k])) {
-          const cx = xOf(yrs[idxs[k]]), cy = yOf(aSub[k]);
-          ctx.fillStyle = actCol;
-          ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#16202a"; ctx.font = "bold 9.6px sans-serif";
-          ctx.textAlign = (cx > x0 + w * 0.62) ? "right" : "left";
-          ctx.fillText(`Crossover (${yrs[idxs[k]]})`, cx + (cx > x0 + w * 0.62 ? -7 : 7), Math.max(y0 + 24, cy - 6));
+          const dPrev = aSub[k - 1] - bSub[k - 1], dCurr = aSub[k] - bSub[k];
+          const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;
+          const xCrossYr = yrs[idxs[k - 1]] + frac * (yrs[idxs[k]] - yrs[idxs[k - 1]]);
+          const yCrossVal = aSub[k - 1] + frac * (aSub[k] - aSub[k - 1]);
+          const aPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(aSub[kk]) }));
+          const bPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(bSub[kk]) }));
+          drawSmartCrossoverCallout(ctx, {
+            cx: xOf(xCrossYr), cy: yOf(yCrossVal),
+            label: `Crossover (${Math.round(xCrossYr)})`,
+            dotCol: actCol, textCol: "#16202a", font: "bold 9.6px sans-serif", dotR: 4.5,
+            x0, y0, w, h, kIdx: k, legendTopH: 20,
+            seriesPts: [aPts, bPts, idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(fSub[kk]) }))]
+          });
           break;
         }
       }
@@ -6174,15 +6197,22 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       ctx.stroke();
     }
 
-    // Detect debt/interest crossover below SS0
+    // Detect debt/interest crossover vs. SS0 with exact interpolation & quadrant placement
     for (let k = 3; k < aSub.length; k++) {
       if ((aSub[2] > bSub[2] + 0.02 && aSub[k] <= bSub[k]) || (aSub[2] < bSub[2] - 0.02 && aSub[k] >= bSub[k])) {
-        const cx = xOf(yrs[idxs[k]]), cy = yOf(aSub[k]);
-        ctx.fillStyle = actCol;
-        ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#16202a"; ctx.font = "bold 9.8px sans-serif";
-        ctx.textAlign = (cx > x0 + w * 0.62) ? "right" : "left";
-        ctx.fillText(`Below SS0 (${yrs[idxs[k]]})`, cx + (cx > x0 + w * 0.62 ? -7 : 7), Math.max(y0 + 22, cy - 6));
+        const dPrev = aSub[k - 1] - bSub[k - 1], dCurr = aSub[k] - bSub[k];
+        const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;
+        const xCrossYr = yrs[idxs[k - 1]] + frac * (yrs[idxs[k]] - yrs[idxs[k - 1]]);
+        const yCrossVal = aSub[k - 1] + frac * (aSub[k] - aSub[k - 1]);
+        const aPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(aSub[kk]) }));
+        const bPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(bSub[kk]) }));
+        drawSmartCrossoverCallout(ctx, {
+          cx: xOf(xCrossYr), cy: yOf(yCrossVal),
+          label: `Below SS0 (${Math.round(xCrossYr)})`,
+          dotCol: actCol, textCol: "#16202a", font: "bold 9.8px sans-serif", dotR: 4.6,
+          x0, y0, w, h, kIdx: k, legendTopH: 20,
+          seriesPts: [aPts, bPts]
+        });
         break;
       }
     }
@@ -6276,14 +6306,20 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     // Mark exact Overtake / Coverage Crossover where Policy Gain >= Active Policy Debt Benchmark!
     for (let i = 2; i < yrs.length; i++) {
       if (hasPolicy && polLine[i - 1] < refPol[i - 1] && polLine[i] >= refPol[i] && refPol[i] > 0.05) {
-        const cx = xOf(yrs[i]), cy = yOf(polLine[i]);
-        ctx.fillStyle = "#0f705c";
-        ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#064e3b"; ctx.font = "bold 10.3px sans-serif";
-        const alR = cx > x0 + w * 0.68;
-        ctx.textAlign = alR ? "right" : "left";
-        const tagTxt = isServ ? `Covers Debt Service (${yrs[i]})` : `Exceeds Total Debt (${yrs[i]})`;
-        ctx.fillText(tagTxt, cx + (alR ? -8 : 8), Math.max(y0 + 18, cy - 8));
+        const dPrev = polLine[i - 1] - refPol[i - 1], dCurr = polLine[i] - refPol[i];
+        const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;
+        const xCrossYr = yrs[i - 1] + frac * (yrs[i] - yrs[i - 1]);
+        const yCrossVal = polLine[i - 1] + frac * (polLine[i] - polLine[i - 1]);
+        const tagTxt = isServ ? `Covers Debt Service (${Math.round(xCrossYr)})` : `Exceeds Total Debt (${Math.round(xCrossYr)})`;
+        const pPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(polLine[ii]) }));
+        const rPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(refPol[ii]) }));
+        drawSmartCrossoverCallout(ctx, {
+          cx: xOf(xCrossYr), cy: yOf(yCrossVal),
+          label: tagTxt,
+          dotCol: "#0f705c", textCol: "#064e3b", font: "bold 10.1px sans-serif", dotR: 5.0,
+          x0, y0, w, h, kIdx: i, legendTopH: 20,
+          seriesPts: [pPts, rPts]
+        });
         break;
       }
     }
@@ -6420,6 +6456,17 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         assert kpi_line_re.search(html), "Missing kpiWedgeSub innerHTML assignment in Policy Mirage HTML"
         html = kpi_line_re.sub(lambda _: new_kpi4, html, count=1)
 
+    # 5b. Ensure smart quadrant crossover placement helper & Mode-2 zero-wedge callout are present
+    smart_helper_js = '  // Smart quadrant crossover callout: places label below rising curves / above falling curves,\n  // shifts left/right for early vs. late crossovers, checks clearance against all plotted series,\n  // and draws a short leader tick + clean white halo pill.\n  function drawSmartCrossoverCallout(ctx, opts) {\n    const {\n      cx, cy, label, dotCol, textCol, font, dotR,\n      x0, y0, w, h, seriesPts, kIdx, legendTopH\n    } = opts;\n    ctx.save();\n    const rDot = dotR || 4.6;\n    ctx.fillStyle = dotCol || "#b91c1c";\n    ctx.beginPath();\n    ctx.arc(cx, cy, rDot, 0, Math.PI * 2);\n    ctx.fill();\n    ctx.lineWidth = 1.2;\n    ctx.strokeStyle = "#ffffff";\n    ctx.stroke();\n\n    ctx.font = font || "bold 9.8px sans-serif";\n    const tw = ctx.measureText(label).width;\n    const th = 12;\n    const padX = 4, padY = 2;\n    const boxW = tw + 2 * padX, boxH = th + 2 * padY;\n\n    const topKeepOut = y0 + (legendTopH !== undefined ? legendTopH : 21);\n    const minX = x0 + 4, maxX = x0 + w - 4;\n    const minY = topKeepOut, maxY = y0 + h - 4;\n\n    // Early crossover (left 55% of plot) -> prefer extending right (+1); Late -> prefer extending left (-1)\n    const isLate = (cx > x0 + w * 0.55);\n    const prefH  = isLate ? -1 : +1;\n\n    // Measure local screen-Y slope of primary series (seriesPts[0]) in the horizontal direction hDir:\n    // Note: in Canvas coordinates, smaller py = higher value on chart ("up").\n    const prim = (seriesPts && seriesPts[0]) ? seriesPts[0] : [];\n    const slopeForDir = (hDir) => {\n      if (!prim.length) return -1; // default assume rising value -> place below\n      const i0 = Math.max(0, Math.min(prim.length - 1, kIdx));\n      const i1 = Math.max(0, Math.min(prim.length - 1, kIdx + (hDir > 0 ? 3 : -3)));\n      const iPrev = Math.max(0, Math.min(prim.length - 1, kIdx + (hDir > 0 ? -1 : 1)));\n      // Value change as we move from cx toward the label\'s horizontal side:\n      // If target side has higher screen-Y (lower chart value), dyScreen > 0; if higher chart value (up-and-right), dyScreen < 0.\n      const dySide = prim[i1].y - prim[i0].y;\n      const dyTrend = prim[Math.min(prim.length - 1, kIdx + 2)].y - prim[Math.max(0, kIdx - 1)].y;\n      return (Math.abs(dySide) > 1.5) ? dySide : (hDir * dyTrend);\n    };\n\n    // Sample series screen-Y at arbitrary screen-X by piecewise linear interpolation\n    const sampleYAtX = (pts, qx) => {\n      if (!pts || pts.length === 0) return null;\n      if (qx <= pts[0].x) return pts[0].y;\n      if (qx >= pts[pts.length - 1].x) return pts[pts.length - 1].y;\n      for (let m = 1; m < pts.length; m++) {\n        const p0 = pts[m - 1], p1 = pts[m];\n        if (qx >= p0.x && qx <= p1.x) {\n          const t = (qx - p0.x) / Math.max(1e-6, p1.x - p0.x);\n          return p0.y + t * (p1.y - p0.y);\n        }\n      }\n      return null;\n    };\n\n    const candidates = [];\n    [+1, -1].forEach(hDir => {\n      // dySide < 0 means curve goes UP into this horizontal side -> prefer BELOW (+1).\n      // dySide > 0 means curve goes DOWN into this horizontal side -> prefer ABOVE (-1).\n      const dySide = slopeForDir(hDir);\n      const prefVForH = (dySide <= 0) ? +1 : -1;\n      [+1, -1].forEach(vDir => {\n        const offX = 9, offY = 12;\n        let bx0 = (hDir > 0) ? (cx + offX) : (cx - offX - boxW);\n        let by0 = (vDir > 0) ? (cy + offY) : (cy - offY - boxH);\n\n        // Measure how much clamping was needed (penalize out-of-bounds quadrants!)\n        let oobPenalty = 0;\n        if (bx0 < minX) { oobPenalty += (minX - bx0) * 2.5; bx0 = minX; }\n        if (bx0 + boxW > maxX) { oobPenalty += (bx0 + boxW - maxX) * 2.5; bx0 = maxX - boxW; }\n        if (by0 < minY) { oobPenalty += (minY - by0) * 3.0; by0 = minY; }\n        if (by0 + boxH > maxY) { oobPenalty += (by0 + boxH - maxY) * 3.0; by0 = maxY - boxH; }\n\n        const bx1 = bx0 + boxW, by1 = by0 + boxH;\n        const bMidY = 0.5 * (by0 + by1);\n\n        // Compute minimum vertical clearance between label box and ALL plotted series across [bx0-3, bx1+3]\n        let minClear = 999;\n        const nSamples = 7;\n        for (let s = 0; s <= nSamples; s++) {\n          const sx = (bx0 - 3) + (s / nSamples) * (boxW + 6);\n          (seriesPts || []).forEach(pts => {\n            const sy = sampleYAtX(pts, sx);\n            if (sy === null) return;\n            let dist = 0;\n            if (sy < by0) dist = by0 - sy;\n            else if (sy > by1) dist = sy - by1;\n            else dist = -14 + Math.min(Math.abs(sy - by0), Math.abs(by1 - sy)) * 0.2; // line slices inside box!\n            if (dist < minClear) minClear = dist;\n          });\n        }\n        // Also ensure box doesn\'t sit right over the dot itself\n        if (cx >= bx0 - 3 && cx <= bx1 + 3 && cy >= by0 - 3 && cy <= by1 + 3) {\n          minClear = Math.min(minClear, -20);\n        }\n\n        const hBonus = (hDir === prefH) ? 14 : 0;\n        const vBonus = (vDir === prefVForH) ? 18 : 0;\n        const clearScore = Math.min(28, minClear) * 2.4;\n        const score = clearScore + hBonus + vBonus - oobPenalty;\n        candidates.push({ hDir, vDir, bx0, by0, bx1, by1, bMidY, minClear, score });\n      });\n    });\n\n    candidates.sort((a, b) => b.score - a.score);\n    const best = candidates[0];\n\n    // Leader tick from dot rim to nearest edge of label pill\n    const lx1 = (cx < best.bx0) ? best.bx0 : (cx > best.bx1 ? best.bx1 : cx);\n    const ly1 = (cy < best.by0) ? best.by0 : (cy > best.by1 ? best.by1 : best.bMidY);\n    const dx = lx1 - cx, dy = ly1 - cy;\n    const dLen = Math.hypot(dx, dy);\n    if (dLen > rDot + 2.5) {\n      ctx.strokeStyle = dotCol || "#64748b";\n      ctx.lineWidth = 1.15;\n      ctx.beginPath();\n      ctx.moveTo(cx + (dx / dLen) * (rDot + 1.0), cy + (dy / dLen) * (rDot + 1.0));\n      ctx.lineTo(lx1, ly1);\n      ctx.stroke();\n    }\n\n    // Translucent white pill backing so gridlines or distant fills never muddy text\n    ctx.fillStyle = "rgba(255, 255, 255, 0.88)";\n    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";\n    ctx.lineWidth = 0.8;\n    ctx.beginPath();\n    if (ctx.roundRect) ctx.roundRect(best.bx0, best.by0, boxW, boxH, 3.5);\n    else ctx.rect(best.bx0, best.by0, boxW, boxH);\n    ctx.fill();\n    ctx.stroke();\n\n    ctx.fillStyle = textCol || "#16202a";\n    ctx.textAlign = "left";\n    ctx.textBaseline = "middle";\n    ctx.fillText(label, best.bx0 + padX, best.by0 + boxH / 2 + 0.5);\n    ctx.restore();\n  }'
+    anch_vc = '  // VIEW C: 2023–2065 LTFM CROSSOVER TRAJECTORY (ACTIVE VS. MIRROR COUNTERFACTUAL)'
+    if 'function drawSmartCrossoverCallout(' not in html:
+        assert anch_vc in html, 'Missing VIEW C anchor in Policy Mirage HTML'
+        html = html.replace(anch_vc, smart_helper_js + '\n\n' + anch_vc, 1)
+    old_zero_cross = '    // Detect sign-flip Debt Crossover on BOTH Full Horizon (for 2048/2058 hole recovery) & Zoom Panel!\n    for (let k = 3; k < dAct.length; k++) {\n      if ((dAct[2] < 0 && dAct[k] >= 0) || (dAct[2] > 0 && dAct[k] <= 0)) {\n        const cx = xOf(yrs[idxs[k]]), cy = yOf(dAct[k]);\n        ctx.fillStyle = actCol;\n        ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2); ctx.fill();\n        ctx.fillStyle = "#16202a"; ctx.font = "bold 10px sans-serif";\n        ctx.textAlign = (cx > x0 + w * 0.62) ? "right" : "left";\n        ctx.fillText(`Debt Crossover (${yrs[idxs[k]]})`, cx + (cx > x0 + w * 0.62 ? -7 : 7), cy - 7);\n        break;\n      }\n    }'
+    new_zero_cross = '    // Detect sign-flip Debt Crossover on BOTH Full Horizon (for 2048/2058 hole recovery) & Zoom Panel!\n    for (let k = 3; k < dAct.length; k++) {\n      if ((dAct[2] < 0 && dAct[k] >= 0) || (dAct[2] > 0 && dAct[k] <= 0)) {\n        const dPrev = dAct[k - 1], dCurr = dAct[k];\n        const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;\n        const xCrossYr = yrs[idxs[k - 1]] + frac * (yrs[idxs[k]] - yrs[idxs[k - 1]]);\n        const aPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(dAct[kk]) }));\n        const zPts = idxs.map((ii) => ({ x: xOf(yrs[ii]), y: yOf(0) }));\n        drawSmartCrossoverCallout(ctx, {\n          cx: xOf(xCrossYr), cy: yOf(0),\n          label: `Debt Crossover (${Math.round(xCrossYr)})`,\n          dotCol: actCol, textCol: "#16202a", font: "bold 9.8px sans-serif", dotR: 4.8,\n          x0, y0, w, h, kIdx: k, legendTopH: 20,\n          seriesPts: [aPts, zPts]\n        });\n        break;\n      }\n    }'
+    if old_zero_cross in html:
+        html = html.replace(old_zero_cross, new_zero_cross, 1)
+
     # 6. Bind .traj-ref-btn click listeners cleanly once
     traj_btn_listeners = """  document.querySelectorAll(".traj-ref-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -6441,6 +6488,18 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       trajGuideBtn.style.background = isOpen ? "#e2e8f0" : "#ccebe3";
     });
   }"""
+    traj_listener_re = re.compile(
+        r'^[ \t]*document\.querySelectorAll\("\.traj-ref-btn"\)\.forEach\([\s\S]*?\}\);\s*\}\);'
+        r'(?:\s*const trajGuideBtn = document\.getElementById\("trajGuideToggleBtn"\);[\s\S]*?\n  \})?',
+        flags=re.M,
+    )
+    if traj_listener_re.search(html):
+        html = traj_listener_re.sub(lambda _: traj_btn_listeners, html, count=1)
+    else:
+        act_reg_anch_re = re.compile(r'^[ \t]*document\.querySelectorAll\("\.act-reg-btn"\)\.forEach\(', flags=re.M)
+        m_ar = act_reg_anch_re.search(html)
+        assert m_ar, "Missing .traj-ref-btn / .act-reg-btn listener anchor in Policy Mirage HTML"
+        html = html[:m_ar.start()] + traj_btn_listeners + "\n\n" + html[m_ar.start():]
 
     # 7. Fix KPI Box 2 (4-Lane Ministerial Silos) & standalone C78 eval under C77 Two-Key Lock
     old_silo_kpi = """    let siloSumSameLens = 0.0;
@@ -6485,6 +6544,13 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         for tok in banned:
             if tok in txt:
                 raise AssertionError(f"Stale or banned token '{tok}' present in {fn}")
+
+    pm_txt = (docs_dir / "igwelfare_policy_mirage_explorer.html").read_text(encoding="utf-8")
+    assert 'getElementById("trajGuideToggleBtn")' in pm_txt and 'getElementById("trajPlainGuideDrawer")' in pm_txt, "Policy Mirage Explain Ledger & Shorthand toggle listener missing"
+
+    ch_vtxt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
+    assert "Small-Open-Economy Shock Stress-Test (λ)" not in ch_vtxt, "Card 3 header still contains wrapping (λ)"
+    assert "function syncPersonaButtonTooltips(" in ch_vtxt, "Clearinghouse persona button tooltips missing"
 
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
