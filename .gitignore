@@ -33,3 +33,7 @@ output/**/*.fig
 *.mexa64
 *.mexmaci64
 *.oct
+
+# Python bytecode
+__pycache__/
+*.py[cod]
