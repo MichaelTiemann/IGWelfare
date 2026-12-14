@@ -1156,10 +1156,12 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
         db["profiles_sdg"][pid]["regionalRetention"] = db["profiles"][pid]["regionalRetention"]
 
     prof_btns_html = (
-        '      <div class="btn-row" id="profileBtns">\n'
-        '        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Default NZ Anchor: +20.19% SS2 CE">NZ_Dunedin1972 (Dunedin_22)</button>\n'
-        '        <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="After-Housing-Cost Metropolitan Squeeze Sensitivity">NZ_GUiNZ2009 (MetroSqueeze)</button>\n'
-        '        <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Out-of-Sample Finnish 1987 Birth Cohort Register Twin (+12.66% SS2 CE)">FI_FBC1987 (Finland Twin)</button>\n'
+        '      <div class="btn-row" id="profileBtns" style="align-items:center; margin-top:3px;">\n'
+        '        <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:52px;">Profile:</span>\n'
+        '        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Click: select NZ_Dunedin1972 (Dunedin_22, +20.19% SS2 CE) | Shift-Click: stack multiple profiles">NZ_Dunedin1972</button>\n'
+        '        <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="Click: select NZ_GUiNZ2009 (MetroSqueeze AHC sensitivity) | Shift-Click: stack multiple profiles">NZ_GUiNZ2009</button>\n'
+        '        <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Click: select FI_FBC1987 (Finland 1987 Birth Cohort Twin, +12.66% SS2 CE) | Shift-Click: stack multiple profiles">FI_FBC1987</button>\n'
+        '        <span class="multi-hint-pill" id="profMultiHint" title="Click selects one profile; Shift-Click stacks 2–3 profiles for the active regime (auto-locks Regime to single-select)">Shift-Click: multi</span>\n'
         '      </div>'
     )
     html = re.sub(r' *<div class="btn-row" id="profileBtns">.*?</div>', prof_btns_html, html, count=1, flags=re.S)
