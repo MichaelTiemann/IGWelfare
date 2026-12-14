@@ -15,7 +15,7 @@ end
 
 % 1. Canvas & Coordinate Mapping (Axes Data Units -> 1850 x 820 SVG ViewBox)
 svgW = 1850;
-svgH = 820;
+svgH = 885;
 padL = 35;  padR = 45;
 padT = 68;  padB = 35;
 plotW = svgW - padL - padR;

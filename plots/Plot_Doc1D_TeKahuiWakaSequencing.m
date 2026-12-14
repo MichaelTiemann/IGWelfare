@@ -288,17 +288,17 @@ Track_Mat = [ ...
 YGr_Tot_3x13 = Params.Kahui_YGr_Tot_13x3'; % [3 x 13] exact regional totals for Tracks 7..9
 
 Track_Labels = { ...
-    '1. Rural + Small Electrification Grants (Waves 1-3 Consecutive)', ...
-    '2. Large Metros Electrification Grants (Waves 4-6 Consecutive)', ...
-    sprintf('3. %s Electrification Grants (Waves 7-9 Consecutive)', prim_reg_lbl), ...
-    '4. Rural + Small ECE + Adolescent Mentoring (Waves 1, 4, 7)', ...
-    '5. Large Metros ECE + Adolescent Mentoring (Waves 2, 5, 8)', ...
-    sprintf('6. %s ECE + Adolescent Mentoring (Waves 3, 6, 9)', prim_reg_lbl), ...
-    sprintf('7. Rural + Small Youth Grants (%.1f%% Early Adopters W1-6 -> W7, 10, 13)', 100*sh_base_3(1)), ...
-    sprintf('8. Large Metros Youth Grants (%.1f%% Early Adopters W1-7 -> W8, 11, 13)',  100*sh_base_3(2)), ...
-    sprintf('9. %s Youth Grants (%.1f%% Early Adopters W1-8 -> W9, 12, 13)', prim_reg_lbl, 100*sh_base_3(3)), ...
-    '10. [Tax Ramp A] CGT & Estate Levy (\tau_b: 3-Yr Fast Ramp, Waves 1-3)', ...
-    '11. [Tax Ramp B] Land Value Tax (\tau_a: 10-Yr Ramp +0.15%/yr to 1.50%)'};
+    '1. Rural+Small Electrification (W1-3)', ...
+    '2. Large Metros Electrification (W4-6)', ...
+    sprintf('3. %s Electrification (W7-9)', prim_reg_lbl), ...
+    '4. Rural+Small ECE & Mentoring (W1,4,7)', ...
+    '5. Large Metros ECE & Mentoring (W2,5,8)', ...
+    sprintf('6. %s ECE & Mentoring (W3,6,9)', prim_reg_lbl), ...
+    sprintf('7. Rural+Small Youth Grants (%.0f%% Base)', 100*sh_base_3(1)), ...
+    sprintf('8. Large Metros Youth Grants (%.0f%% Base)',  100*sh_base_3(2)), ...
+    sprintf('9. %s Youth Grants (%.0f%% Base)', prim_reg_lbl, 100*sh_base_3(3)), ...
+    '10. CGT & Estate Levy (3-Yr Ramp)', ...
+    '11. Land Value Tax (10-Yr Ramp -> 1.50%)'};
 
 for r = 1:11
     for w = 1:13
@@ -308,19 +308,19 @@ for r = 1:11
                 if r >= 7
                     % Super-Pale Lavender-Purple for Existing Tuakana Early Adopters in Waves 1-8!
                     fcol = [0.90, 0.80, 0.95]; tcol = [0.32, 0.12, 0.42];
-                    lstr = sprintf('%.1f%% Base', 100 * sh_base_3(r - 6));
+                    lstr = sprintf('%.0f%%', 100 * sh_base_3(r - 6));
                 else
-                    fcol = [0.95, 0.96, 0.97]; tcol = [0.55, 0.55, 0.55];
-                    lstr = '0';
+                    fcol = [0.95, 0.96, 0.97]; tcol = [0.60, 0.60, 0.60];
+                    lstr = '—';
                 end
             elseif abs(val - 1/3) < 0.05
                 if r <= 3, fcol = [0.99, 0.86, 0.52]; elseif r <= 6, fcol = [0.68, 0.85, 0.94]; else, fcol = [0.76, 0.52, 0.84]; end
                 tcol = [0.10, 0.15, 0.20];
-                if r >= 7, lstr = sprintf('+1/3 (%.0f%%)', 100 * YGr_Tot_3x13(r - 6, w)); else, lstr = '1/3'; end
+                if r >= 7, lstr = sprintf('%.0f%%', 100 * YGr_Tot_3x13(r - 6, w)); else, lstr = '1/3'; end
             elseif abs(val - 2/3) < 0.05
                 if r <= 3, fcol = [0.96, 0.64, 0.22]; elseif r <= 6, fcol = [0.32, 0.64, 0.84]; else, fcol = [0.64, 0.30, 0.72]; end
                 tcol = [1.00, 1.00, 1.00];
-                if r >= 7, lstr = sprintf('+2/3 (%.0f%%)', 100 * YGr_Tot_3x13(r - 6, w)); else, lstr = '2/3'; end
+                if r >= 7, lstr = sprintf('%.0f%%', 100 * YGr_Tot_3x13(r - 6, w)); else, lstr = '2/3'; end
             else
                 if r <= 3
                     fcol = [0.82, 0.36, 0.02];
@@ -329,12 +329,12 @@ for r = 1:11
                 else
                     fcol = [0.48, 0.14, 0.58];
                 end
-                tcol = [1.00, 1.00, 1.00]; lstr = '3/3 (100%)';
+                tcol = [1.00, 1.00, 1.00]; lstr = '100%';
             end
         elseif r == 10
             fcol = [0.92 - 0.48*val, 0.85 - 0.68*val, 0.96 - 0.38*val];
             if val < 0.5, tcol = [0.18 0.08 0.28]; else, tcol = [1 1 1]; end
-            if w <= 2, lstr = sprintf('%d/3 (%.0f%%)', w, 100*val); else, lstr = '100% (25%)'; end
+            lstr = sprintf('%.0f%%', 100*val);
         else
             fcol = [0.90 - 0.52*val, 0.86 - 0.62*val, 0.98 - 0.32*val];
             if val < 0.45, tcol = [0.15 0.10 0.30]; else, tcol = [1 1 1]; end
@@ -343,14 +343,14 @@ for r = 1:11
         rectangle('Parent', axA, 'Position', [w-0.46, r-0.42, 0.92, 0.84], ...
             'FaceColor', fcol, 'EdgeColor', [0.25 0.25 0.25], 'LineWidth', 1.0, 'Curvature', 0.12);
         text(axA, w, r, lstr, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
-            'FontSize', 7.8, 'FontWeight', 'bold', 'Color', tcol);
+            'FontSize', 9.0, 'FontWeight', 'bold', 'Color', tcol);
     end
 end
 yline(axA, 9.5, 'k--', 'LineWidth', 1.4, 'HandleVisibility', 'off');
 
 set(axA, 'YDir', 'reverse', 'YTick', 1:11, 'YTickLabel', Track_Labels, ...
-    'XTick', 1:13, 'XTickLabel', arrayfun(@(x) sprintf('Wave %d\n(Yr %d)', x, x), 1:13, 'UniformOutput', false), ...
-    'FontSize', 8.8, 'FontWeight', 'bold');
+    'XTick', 1:13, 'XTickLabel', arrayfun(@(x) sprintf('W%d', x), 1:13, 'UniformOutput', false), ...
+    'FontSize', 9.4, 'FontWeight', 'bold');
 xlim(axA, [0.35, 13.65]); ylim(axA, [0.35, 11.65]);
 title(axA, 'A. The 13-Wave Te Kāhui Waka & Dual-Speed Tax Ramp Matrix: Early-Adopter Youth Grants (Tracks 7-9 Pale Purple) & Tax Ramps (Tracks 10-11)', ...
     'FontSize', 11.0, 'FontWeight', 'bold');
@@ -400,8 +400,12 @@ title(axB, 'B. Synchronizing the Te Kāhui Waka Expenditure Rollout (ECE, Mentor
     'FontSize', 11.0, 'FontWeight', 'bold');
 legend(axB, 'Location', 'southeast', 'FontSize', 7.8, 'Color', 'w');
 
-f_out1 = fullfile(OutputDir, sprintf('Fig_Doc1D_13Wave_TeKahuiWaka_Schedule_%s.png', AnchorTag));
+f_out1   = fullfile(OutputDir, sprintf('Fig_Doc1D_13Wave_TeKahuiWaka_Schedule_%s.png', AnchorTag));
+f_out1_A = fullfile(OutputDir, sprintf('Fig_Doc1D_13Wave_PanelA_Matrix_%s.png', AnchorTag));
+f_out1_B = fullfile(OutputDir, sprintf('Fig_Doc1D_13Wave_PanelB_Staircase_%s.png', AnchorTag));
 IGW_UI_Style('export_png', fig1, f_out1, 300);
+exportgraphics(axA, f_out1_A, 'Resolution', 300);
+exportgraphics(axB, f_out1_B, 'Resolution', 300);
 close(fig1);
 fprintf('  -> Saved Fig_Doc1D_13Wave_TeKahuiWaka_Schedule to: %s\n', f_out1);
 
@@ -541,14 +545,14 @@ yg_m_v  = y_z_map(y_g_vec);
 plot(ax1, repmat([32.8; 60.6], 1, 4), [yg_m_v(1:4)'; yg_m_v(1:4)'], ':', 'Color', [0.76 0.79 0.76], 'LineWidth', 0.8, 'HandleVisibility', 'off');
 plot(ax1, [32.8, 60.6], [yg_m_v(5), yg_m_v(5)], 'k-', 'LineWidth', 1.25, 'HandleVisibility', 'off');
 yg_lbls = arrayfun(@(g) sprintf('%+.0f%% (%.1fB)', g, g*NZD_Per_CE), y_g_vec, 'UniformOutput', false);
-text(ax1, repmat(32.5, 5, 1), yg_m_v, yg_lbls, 'HorizontalAlignment', 'right', 'FontSize', 6.8, 'FontWeight', 'bold', 'Color', [0.22 0.22 0.22]);
+text(ax1, repmat(32.5, 5, 1), yg_m_v, yg_lbls, 'HorizontalAlignment', 'right', 'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.22 0.22 0.22]);
 
 % Vectorized inset vertical gridlines & labels (using dynamic yr_be_kh & yr_be_1s!)
 x_g_vec = [0, 3, 7, 10, 13, yr_be_kh, yr_be_1s];
 xg_m_v  = x_z_map(x_g_vec);
 plot(ax1, [xg_m_v; xg_m_v], repmat([y_z_map(-4.12); y_z_map(0.12)], 1, numel(x_g_vec)), ':', 'Color', [0.78 0.80 0.78], 'LineWidth', 0.8, 'HandleVisibility', 'off');
 xg_lbls = {'Yr 0', 'Yr 3', 'Yr 7', 'Yr 10', 'Yr 13', sprintf('%.1f', yr_be_kh), sprintf('%.1f', yr_be_1s)};
-text(ax1, xg_m_v, repmat(y_z_map(-4.32), 1, numel(x_g_vec)), xg_lbls, 'HorizontalAlignment', 'center', 'FontSize', 6.7, 'FontWeight', 'bold', 'Color', [0.22 0.22 0.22]);
+text(ax1, xg_m_v, repmat(y_z_map(-4.32), 1, numel(x_g_vec)), xg_lbls, 'HorizontalAlignment', 'center', 'FontSize', 8.0, 'FontWeight', 'bold', 'Color', [0.22 0.22 0.22]);
 
 % 1. Shaded Total Upfront J-Curve Saving Wedge (Green) + Explicit Avoided Unmentored Grant Waste Slice (Coral-Amber)!
 waste_ce_j  = YGr_SkillWaste_1Shot_BNZD(m_j) / NZD_Per_CE;
@@ -575,7 +579,7 @@ plot(ax1, [x_z_map(3.0), x_z_map(3.0)], [y_z_map(u_1s_yr3), y_z_map(u_kh_yr3)], 
 plot(ax1, [x_z_map(3.0), x_z_map(4.3)], [y_z_map(u_kh_yr3), y_z_map(-0.34)], '-', 'Color', [0.05 0.50 0.24], 'LineWidth', 1.1, 'HandleVisibility', 'off');
 text(ax1, x_z_map(4.4), y_z_map(-0.32), sprintf('Yr 3 Outlay: %.1fB vs. %.1fB/yr\n(%.0f%% Less Early Capital at Risk!)', ...
     u_kh_yr3*NZD_Per_CE, u_1s_yr3*NZD_Per_CE, pct_cut_3), ...
-    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontSize', 6.6, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontSize', 7.8, 'FontWeight', 'bold', ...
     'Color', [0.03 0.38 0.18], 'BackgroundColor', 'w', 'EdgeColor', [0.05 0.58 0.30], 'Margin', 1.8);
 
 % 3. Measurement Caliper B — True Peak-to-Trough Comparison & Coral Waste Slice:
@@ -592,7 +596,7 @@ text(ax1, x_z_map(12.6), y_z_map(-2.5), sprintf(['Peak Trough Cut by %.1fB/yr:\n
     '• Coral Band = %.1fB Avoided Waste'], ...
     (tr_kh_ce - tr_1s_ce)*NZD_Per_CE, tr_kh_ce, tr_kh_ce*NZD_Per_CE, tr_1s_ce, tr_1s_ce*NZD_Per_CE, ...
     Cum_YGr_Saved_BNZD, Cum_YGr_WasteAvoid_BNZD), ...
-    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontSize', 6.4, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontSize', 7.6, 'FontWeight', 'bold', ...
     'Color', [0.12 0.22 0.14], 'BackgroundColor', 'w', 'EdgeColor', [0.20 0.48 0.28], 'Margin', 1.9);
 
 % 4. Measurement C — Uninterrupted Breakeven Race:
@@ -601,7 +605,7 @@ plot(ax1, x_z_map(yr_be_1s), y_z_map(0.0), 'o', 'MarkerSize', 7.5,  'MarkerFaceC
 plot(ax1, [x_z_map(yr_be_kh), x_z_map(18.2)], [y_z_map(-0.04), y_z_map(-0.56)], '-', 'Color', [0.05 0.55 0.28], 'LineWidth', 1.1, 'HandleVisibility', 'off');
 text(ax1, x_z_map(18.5), y_z_map(-0.92), sprintf('Breakeven Race:\nYr %.1f vs. Yr %.1f\n(%.1f Yrs Earlier!)', ...
     yr_be_kh, yr_be_1s, yr_be_1s - yr_be_kh), ...
-    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'FontSize', 6.5, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'FontSize', 7.8, 'FontWeight', 'bold', ...
     'Color', [0.03 0.38 0.18], 'BackgroundColor', 'w', 'EdgeColor', [0.05 0.62 0.32], 'Margin', 1.8);
 
 % Inset Title Banner cleanly at top of inset
@@ -657,8 +661,12 @@ title(ax2, 'B. Sovereign Debt-to-GDP Trajectory: How the 13-Wave Te Kāhui Waka 
     'FontSize', 11.5, 'FontWeight', 'bold');
 legend(ax2, 'Location', 'northwest', 'FontSize', 8.2, 'Color', 'w');
 
-f_out2 = fullfile(OutputDir, sprintf('Fig_Doc1D_TeKahuiWaka_Vs_SingleShot_JCurve_%s.png', AnchorTag));
+f_out2   = fullfile(OutputDir, sprintf('Fig_Doc1D_TeKahuiWaka_Vs_SingleShot_JCurve_%s.png', AnchorTag));
+f_out2_A = fullfile(OutputDir, sprintf('Fig_Doc1D_JCurve_PanelA_CashFlow_%s.png', AnchorTag));
+f_out2_B = fullfile(OutputDir, sprintf('Fig_Doc1D_JCurve_PanelB_CrownDebt_%s.png', AnchorTag));
 IGW_UI_Style('export_png', fig2, f_out2, 300);
+exportgraphics(ax1, f_out2_A, 'Resolution', 300);
+exportgraphics(ax2, f_out2_B, 'Resolution', 300);
 close(fig2);
 fprintf('  -> Saved Fig_Doc1D_TeKahuiWaka_Vs_SingleShot_JCurve to: %s\n', f_out2);
 

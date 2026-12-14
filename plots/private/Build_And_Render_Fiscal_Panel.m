@@ -897,7 +897,7 @@ SK.RenderingMethod = 'interp';
 SK.Align           = 'center';
 SK.LabelLocation   = 'right';
 SK.BlockScale      = 0.13;
-SK.Sep             = 0.038;
+SK.Sep             = 0.045;
 if isprop(SK, 'FontName')
     SK.FontName = get(0, 'DefaultAxesFontName');
 end
@@ -956,81 +956,64 @@ end
 SK.draw();
 set(ax, 'YDir', 'normal');
 curr_xlim = xlim(ax);
-xlim(ax, [curr_xlim(1) - 0.16, curr_xlim(2) + 1.18]);
+xlim(ax, [curr_xlim(1) - 0.36, curr_xlim(2) + 1.42]);
 curr_ylim = ylim(ax);
 y_span    = diff(curr_ylim);
-ylim(ax, [curr_ylim(1) - 0.24 * y_span, curr_ylim(2) + 0.12 * y_span]);
+ylim(ax, [curr_ylim(1) - 0.38 * y_span, curr_ylim(2) + 0.30 * y_span]);
 
-txt_all = findall(ax, 'Type', 'text');
+txt_nodes = SK.LabelHdl(:);
 set(ax, 'FontName', get(0, 'DefaultAxesFontName'));
-set(txt_all, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.4);
+set(txt_nodes, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.0, 'VerticalAlignment', 'middle');
 
-% --- VERTICAL ANTI-OVERLAP DE-CROWDING FOR SANKEY NODE LABELS ACROSS COLUMNS 1..6 ---
-% Scans rendered text labels in each column, sorts bottom-to-top, and enforces minimum
-% vertical spacing (scaled by line count) so compressed bottom nodes never collide!
-for c_col = 1:6
-    c_txts = [];
-    c_ypos = [];
-    c_nlin = [];
-    for k_t = 1:numel(txt_all)
-        pos_t = get(txt_all(k_t), 'Position');
-        str_t = get(txt_all(k_t), 'String');
-        if abs(pos_t(1) - c_col) < 0.48 && ~isempty(str_t)
-            c_txts(end+1) = txt_all(k_t); %#ok<AGROW>
-            c_ypos(end+1) = pos_t(2);     %#ok<AGROW>
-            if iscell(str_t)
-                c_nlin(end+1) = numel(str_t); %#ok<AGROW>
-            else
-                c_nlin(end+1) = size(char(str_t), 1); %#ok<AGROW>
-            end
-        end
-    end
-    if numel(c_txts) >= 2
-        [c_ypos, ord_y] = sort(c_ypos, 'ascend');
-        c_txts          = c_txts(ord_y);
-        c_nlin          = c_nlin(ord_y);
-        % Allow bottom label to sit slightly below the bottom bar edge so thin Exit 1..4 labels fan out cleanly:
-        c_ypos(1) = max(curr_ylim(1) - 0.025 * y_span, c_ypos(1) - 0.018 * y_span * (c_col == 6));
-        for j_t = 2:numel(c_txts)
-            s_prev = char(get(c_txts(j_t-1), 'String'));
-            s_curr = char(get(c_txts(j_t),   'String'));
-            is_27_28_gap = (c_col == 6) && strncmp(strtrim(s_prev(1,:)), '27.', 3) && strncmp(strtrim(s_curr(1,:)), '28.', 3);
-            min_gap = (0.024 + 0.013 * (0.5 * (c_nlin(j_t-1) + c_nlin(j_t)) - 1)) * y_span;
-            if is_27_28_gap
-                min_gap = max(min_gap, 0.115 * y_span);
-            end
-            if c_ypos(j_t) - c_ypos(j_t-1) < min_gap
-                c_ypos(j_t) = c_ypos(j_t-1) + min_gap;
-            end
-        end
-        for j_t = 1:numel(c_txts)
-            old_p = get(c_txts(j_t), 'Position');
-            set(c_txts(j_t), 'Position', [old_p(1), c_ypos(j_t), old_p(3)]);
-        end
-    end
-end
-
-%% DRAW 6-GATE HORIZONTAL "J" AXIS CENTERED ON EACH BAR
-y_axis_line  = curr_ylim(1) - 0.09 * y_span;
+y_axis_line  = curr_ylim(1) - 0.250 * y_span;
+y_top_axis   = curr_ylim(2) + 0.155 * y_span;
 tick_h       = 0.022 * y_span;
 p_all        = findall(ax, 'type', 'patch');
 x_center_col = zeros(1, 6);
+col_boxes    = cell(1, 6);
 for c_i = 1:6
-    c_centers = [];
+    boxes_ci = zeros(0, 4);
     for k_p = 1:length(p_all)
         xd = get(p_all(k_p), 'XData');
+        yd = get(p_all(k_p), 'YData');
         if numel(xd) == 4
-            xc = sum(xd(:)) / 4;
-            if abs(xc - c_i) < 0.45
-                c_centers(end+1) = xc; %#ok<AGROW>
+            w_p = max(xd(:)) - min(xd(:));
+            xc  = mean(xd(:));
+            if w_p < 0.35 && abs(xc - c_i) < 0.45
+                boxes_ci(end+1, :) = [min(xd(:)), max(xd(:)), min(yd(:)), max(yd(:))]; %#ok<AGROW>
             end
         end
     end
-    if ~isempty(c_centers)
-        x_center_col(c_i) = mean(c_centers);
+    if ~isempty(boxes_ci)
+        [~, ord_b]        = sort(0.5 * (boxes_ci(:, 3) + boxes_ci(:, 4)), 'ascend');
+        col_boxes{c_i}    = boxes_ci(ord_b, :);
+        x_center_col(c_i) = mean(0.5 * (boxes_ci(:, 1) + boxes_ci(:, 2)));
     else
+        col_boxes{c_i}    = zeros(0, 4);
         x_center_col(c_i) = c_i;
     end
+end
+
+%% DRAW MIRRORED TOP 6-GATE LEGEND & BOTTOM HORIZONTAL "J" AGE LEGEND
+Top_Gate_Labels = {
+    sprintf('Gate 1\n(Nodes 1-4: Birth Inputs)');
+    sprintf('Gate 2\n(Nodes 5-8: First 2000 Days)');
+    sprintf('Gate 3\n(Nodes 9-13: Adol. & School)');
+    sprintf('Gate 4\n(Nodes 14-16: Adult Launch)');
+    sprintf('Gate 5\n(Nodes 17-21: Career Sorting)');
+    sprintf('Gate 6\n(Nodes 22-29: Fiscal Ledger)')
+    };
+
+plot(ax, [x_center_col(1), x_center_col(6)], [y_top_axis, y_top_axis], '-', ...
+    'Color', [0.35, 0.35, 0.35], 'LineWidth', 1.4);
+for col_x = 1:6
+    x_tick = x_center_col(col_x);
+    plot(ax, [x_tick, x_tick], [y_top_axis - tick_h, y_top_axis + tick_h], '-', ...
+        'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.5);
+    text(ax, x_tick, y_top_axis + 1.45 * tick_h, Top_Gate_Labels{col_x}, ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.4, 'FontWeight', 'bold', ...
+        'Color', [0.08, 0.18, 0.26]);
 end
 
 plot(ax, [x_center_col(1), x_center_col(6)], [y_axis_line, y_axis_line], '-', ...
@@ -1049,71 +1032,45 @@ for col_x = 1:6
         'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.5);
     text(ax, x_tick, y_axis_line - 1.6 * tick_h, J_Stage_Labels{col_x}, ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', ...
-        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.8, 'FontWeight', 'bold', ...
+        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 8.4, 'FontWeight', 'bold', ...
         'Color', [0.20, 0.20, 0.20]);
 end
 
-%% DRAW WIGGLY REGIME-BREAK LINE DOWN GATE 5 (J = 8..11: COHORT STRATA -> FISCAL LEDGER)
-col5_boxes = [];
-for k_p = 1:length(p_all)
-    xd = get(p_all(k_p), 'XData');
-    yd = get(p_all(k_p), 'YData');
-    if numel(xd) == 4 && abs((sum(xd(:)) / 4) - 5) < 0.45
-        col5_boxes(end+1, :) = [min(xd(:)), max(xd(:)), min(yd(:)), max(yd(:))]; %#ok<AGROW>
-    end
+if strcmpi(reg_choice, 'Urban') && length(reg_list) > 1
+    disp_reg = 'Urban';
+elseif strcmpi(reg_choice, 'National')
+    disp_reg = 'National';
+else
+    disp_reg = reg_choice;
 end
-if ~isempty(col5_boxes)
-    x_c5     = mean(col5_boxes(:, 1:2), 'all');
-    w_c5     = mean(col5_boxes(:, 2) - col5_boxes(:, 1));
-    y_bot_c5 = min(col5_boxes(:, 3)) - 0.025 * y_span;
-    y_top_c5 = max(col5_boxes(:, 4)) + 0.025 * y_span;
+n_sign = char('+' * (net_fisc >= 0) + '-' * (net_fisc < 0));
 
-    y_wig   = linspace(y_bot_c5, y_top_c5, 180);
-    n_waves = 9.5;
-    amp_x   = 0.16 * w_c5;
-    dx_gap  = 0.11 * w_c5;
-    x_wig_C = x_c5 + amp_x * sin(2 * pi * n_waves * (y_wig - y_bot_c5) / max(1e-8, y_top_c5 - y_bot_c5));
-
-    plot(ax, x_wig_C,          y_wig, '-', 'Color', [1.00, 1.00, 1.00], 'LineWidth', 3.6);
-    plot(ax, x_wig_C - dx_gap, y_wig, '-', 'Color', [0.15, 0.15, 0.15], 'LineWidth', 1.4);
-    plot(ax, x_wig_C + dx_gap, y_wig, '-', 'Color', [0.15, 0.15, 0.15], 'LineWidth', 1.4);
-
-    text(ax, x_c5, y_top_c5 + 0.012 * y_span, ...
-        sprintf('%s Cohort Career Strata  |  Adult Fiscal Ledger %s', char(9668), char(9658)), ...
-        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
-        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
-        'Color', [0.20, 0.20, 0.20], 'BackgroundColor', [0.98, 0.98, 0.94], ...
-        'EdgeColor', [0.55, 0.55, 0.55], 'Margin', 1.8);
+if is_reform_panel && net_fisc > 0
+    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth)\nProductive Builders [z_h]: %.1f%%  |  Net Fiscal Surplus: %s%.1f %s (%.1fk Debt Sink + %.1fk Reinvest)', ...
+        Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk, DebtSink_50, Reinvest_50);
+else
+    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth)\nRent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%%  |  Net Adult Fiscal Balance: %s%.1f %s', ...
+        Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(3), 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk);
 end
+t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 9.2, 'FontWeight', 'bold');
+set(t_obj, 'Units', 'normalized');
+t_pos = get(t_obj, 'Position');
+set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
 
-%% DOCUMENT 2 PROTOCOL: NET-ZERO BREAKEVEN MARKER & 50/50 SURPLUS SPLIT ON GATE 6 (COL 6)
-% Bottom 5 columns of Gate 6 (Cols 1..5 = Exits 1, 2, 3, 4 + Infra/Super) sit below Good Taxes (Cols 6..7 = GST/Cap + PAYE):
-n_bad_vis = sum(active_c6(1:5));
-col6_boxes = [];
-for k_p = 1:length(p_all)
-    xd = get(p_all(k_p), 'XData');
-    yd = get(p_all(k_p), 'YData');
-    if numel(xd) == 4 && abs((sum(xd(:)) / 4) - 6) < 0.45
-        col6_boxes(end+1, :) = [min(xd(:)), max(xd(:)), min(yd(:)), max(yd(:))]; %#ok<AGROW>
-    end
-end
-
+%% PRE-CREATE GATE 6 CALLOUT BADGE & PRE-SCALE ALL FONTS BEFORE TRUE-EXTENT DE-CROWDING
+col6_boxes = col_boxes{6};
+n_bad_vis  = sum(active_c6(1:5));
+h_badge_c6 = [];
+y_zero_c6  = NaN;
+x_rght_c6  = NaN;
 if size(col6_boxes, 1) >= (n_bad_vis + 2)
-    [~, s_ord] = sort(col6_boxes(:, 3), 'ascend');
-    col6_boxes = col6_boxes(s_ord, :);
-
-    x_left_c6 = col6_boxes(1, 1);
-    x_rght_c6 = col6_boxes(1, 2);
-    x_cent_c6 = 0.5 * (x_left_c6 + x_rght_c6);
-
+    x_left_c6  = col6_boxes(1, 1);
+    x_rght_c6  = col6_boxes(1, 2);
+    x_cent_c6  = 0.5 * (x_left_c6 + x_rght_c6);
     bad_boxes  = col6_boxes(1:n_bad_vis, :);
     good_boxes = col6_boxes((n_bad_vis+1):min(n_bad_vis+2, size(col6_boxes, 1)), :);
-
-    y_top_bad  = bad_boxes(end, 4);
-    y_bot_good = good_boxes(1, 3);
-    y_origin   = 0.5 * (y_top_bad + y_bot_good);
+    y_origin   = 0.5 * (bad_boxes(end, 4) + good_boxes(1, 3));
     y_zero_c6  = y_origin;
-
     if net_fisc > 0
         f_surplus = min(1.0, net_fisc / max(1e-8, Good_Adult));
         g_heights = good_boxes(:, 4) - good_boxes(:, 3);
@@ -1139,77 +1096,281 @@ if size(col6_boxes, 1) >= (n_bad_vis + 2)
             cum_d = cum_d + b_heights(b_k);
         end
     end
-
-    % 1. Dotted Debit/Credit boundary line at y_origin (between Node 26 Outlays and Node 27 Tax Credits):
     plot(ax, [x_left_c6 - 0.030, x_rght_c6 + 0.030], [y_origin, y_origin], ':', ...
         'Color', [0.45, 0.45, 0.45], 'LineWidth', 1.3);
-
-    % 2. Single topline Net Fiscal Balance / Surplus marker at y_zero_c6 (Black line with Gold dot):
     plot(ax, [x_left_c6 - 0.040, x_rght_c6 + 0.040], [y_zero_c6, y_zero_c6], '-', ...
         'Color', [0.10, 0.10, 0.10], 'LineWidth', 2.8);
     plot(ax, x_cent_c6, y_zero_c6, 'o', 'MarkerSize', 6.5, ...
         'MarkerFaceColor', [0.98, 0.82, 0.18], 'MarkerEdgeColor', [0.10, 0.10, 0.10]);
 
-    % 3. Float the 3-line summary callout dead-center between rendered Label 27 (blue) and Label 28 (green):
-    y_lbl27 = NaN; y_lbl28 = NaN;
-    for k_t = 1:numel(txt_all)
-        s_t = char(get(txt_all(k_t), 'String'));
-        if ~isempty(s_t)
-            p_t = get(txt_all(k_t), 'Position');
-            if strncmp(strtrim(s_t(1,:)), '27.', 3), y_lbl27 = p_t(2); end
-            if strncmp(strtrim(s_t(1,:)), '28.', 3), y_lbl28 = p_t(2); end
-        end
-    end
-    if isfinite(y_lbl27) && isfinite(y_lbl28)
-        y_badge_c6 = 0.5 * (y_lbl27 + y_lbl28);
-    elseif size(good_boxes, 1) >= 2
-        y_badge_c6 = 0.5 * (good_boxes(1, 4) + good_boxes(2, 3));
-    else
-        y_badge_c6 = good_boxes(1, 4);
-    end
     x_badge_c6 = x_rght_c6 + 0.04;
-    plot(ax, [x_rght_c6 + 0.010, x_badge_c6], [y_zero_c6, y_badge_c6], '--', ...
-        'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.1);
-
     if is_reform_panel && net_fisc > 0.5
-        text(ax, x_badge_c6, y_badge_c6, ...
-            sprintf('Net Fiscal Surplus (%s): +%.1f %s\n  • 50%% Debt Sink: +%.1f | 50%% Reinvest: +%.1f %s\n  • Sector 4B Rates Dividend: +%.0f %s/yr/HH', ...
-            gov_scope_sk, net_fisc, kcurr_yr_sk, DebtSink_50, Reinvest_50, kcurr_yr_sk, div_hh_yr30_reg, curr_iso_sk), ...
+        h_badge_c6 = text(ax, x_badge_c6, y_zero_c6, ...
+            sprintf('Net Fiscal Surplus (%s): +%.1f %s\n  • 50%% Debt Sink: +%.1f | 50%% Reinvest: +%.1f %s\n  • Sector 4B Rates Dividend: +%d %s/yr/HH', ...
+            gov_scope_sk, net_fisc, kcurr_yr_sk, DebtSink_50, Reinvest_50, kcurr_yr_sk, round(div_hh_yr30_reg), curr_iso_sk), ...
             'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
-            'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
+            'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.3, 'FontWeight', 'bold', ...
             'Color', [0.08, 0.22, 0.18], 'BackgroundColor', [0.95, 1.00, 0.96], ...
-            'EdgeColor', [0.15, 0.55, 0.45], 'Margin', 2.0);
+            'EdgeColor', [0.15, 0.55, 0.45], 'Margin', 1.8);
     else
-        text(ax, x_badge_c6, y_badge_c6, ...
+        h_badge_c6 = text(ax, x_badge_c6, y_zero_c6, ...
             sprintf('Net Fiscal Balance: %+.1f %s\n  • Good Taxes (27+28): %.1f %s\n  • Public Outlays (22..26): %.1f %s', ...
             net_fisc, kcurr_yr_sk, Good_Adult, kcurr_yr_sk, Bad_Adult, kcurr_yr_sk), ...
             'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
-            'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.8, 'FontWeight', 'bold', ...
+            'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 7.3, 'FontWeight', 'bold', ...
             'Color', [0.12, 0.12, 0.12], 'BackgroundColor', [1.0, 0.98, 0.90], ...
-            'EdgeColor', [0.45, 0.45, 0.45], 'Margin', 2.0);
+            'EdgeColor', [0.45, 0.45, 0.45], 'Margin', 1.8);
     end
 end
 
-if strcmpi(reg_choice, 'Urban') && length(reg_list) > 1
-    disp_reg = 'Urban';
-elseif strcmpi(reg_choice, 'National')
-    disp_reg = 'National';
-else
-    disp_reg = reg_choice;
+fig_parent = ancestor(ax, 'figure');
+if ~isempty(fig_parent)
+    IGW_UI_Style('scale_fonts', fig_parent, 1.38, 19.5);
+    setappdata(fig_parent, 'IGW_Fonts_PreScaled', true);
 end
-n_sign = char('+' * (net_fisc >= 0) + '-' * (net_fisc < 0));
+drawnow;
 
-if is_reform_panel && net_fisc > 0
-    t_str = sprintf('%s — %s | Builders [z_h]: %.1f%% | Net Fiscal Surplus: %s%.1f %s (%.1fk Debt Sink + %.1fk Reinvest)', ...
-        Panel_Tag, disp_reg, 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk, DebtSink_50, Reinvest_50);
-else
-    t_str = sprintf('%s — %s (Cohort-Weighted %s per Birth) | Rent-Seekers [z_l]: %.1f%% vs Builders [z_h]: %.1f%% | Net Balance: %s%.1f %s', ...
-        Panel_Tag, disp_reg, kcurr_yr_sk, 100*Pop_S5_Career(3), 100*Pop_S5_Career(4), n_sign, abs(net_fisc), kcurr_yr_sk);
+%% TRUE-EXTENT POST-SCALE DE-CROWDING ACROSS GATES 1..6
+gate_ranges = [1, 4; 5, 8; 9, 13; 14, 16; 17, 21; 22, 29];
+n_map   = containers.Map('KeyType', 'double', 'ValueType', 'any');
+box_map = containers.Map('KeyType', 'double', 'ValueType', 'any');
+for k_t = 1:numel(SK.LabelHdl)
+    h_tk = SK.LabelHdl(k_t);
+    if ~ishandle(h_tk), continue; end
+    if k_t <= numel(SK.NodeList)
+        head_str = char(SK.NodeList{k_t});
+    else
+        head_str = char(get(h_tk, 'String'));
+    end
+    if isempty(head_str), continue; end
+    tok = regexp(strtrim(head_str(1, :)), '^(\d+)\.\s+\D', 'tokens', 'once');
+    if ~isempty(tok)
+        nid = str2double(tok{1});
+        if nid >= 1 && nid <= 29
+            n_map(nid) = h_tk;
+            if size(SK.LayerPos, 1) >= k_t
+                box_map(nid) = double(SK.LayerPos(k_t, 1:4));
+            end
+        end
+    end
 end
-t_obj = title(ax, t_str, 'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 11.2, 'FontWeight', 'bold');
-set(t_obj, 'Units', 'normalized');
-t_pos = get(t_obj, 'Position');
-set(t_obj, 'Position', [t_pos(1), 1.03, t_pos(3)]);
 
+badge_h_c6 = 0.14 * y_span;
+if ~isempty(h_badge_c6) && ishandle(h_badge_c6)
+    ext_b6     = double(get(h_badge_c6, 'Extent'));
+    badge_h_c6 = max(1.32 * ext_b6(4), 0.135 * y_span);
+end
+
+pad_v = 0.016 * y_span;
+for c_col = 1:6
+    id_lo = gate_ranges(c_col, 1);
+    id_hi = gate_ranges(c_col, 2);
+    c_txts = []; c_ids = [];
+    for nid = id_lo:id_hi
+        if isKey(n_map, nid)
+            c_txts(end+1) = n_map(nid); %#ok<AGROW>
+            c_ids(end+1)  = nid;        %#ok<AGROW>
+        end
+    end
+    if numel(c_txts) < 2, continue; end
+    boxes_c   = zeros(numel(c_txts), 4);
+    has_box_c = false(1, numel(c_txts));
+    for j = 1:numel(c_txts)
+        if isKey(box_map, c_ids(j))
+            boxes_c(j, :) = box_map(c_ids(j));
+            has_box_c(j)  = true;
+        end
+    end
+    if ~all(has_box_c) && size(col_boxes{c_col}, 1) == numel(c_txts)
+        boxes_c = col_boxes{c_col};
+    end
+    c_heights = zeros(1, numel(c_txts));
+    c_ypos    = zeros(1, numel(c_txts));
+    c_nlins   = zeros(1, numel(c_txts));
+    for j = 1:numel(c_txts)
+        s_flat_j   = strrep(strjoin(cellstr(string(get(c_txts(j), 'String'))), newline), '\newline', newline);
+        lns_j      = splitlines(string(s_flat_j));
+        lns_j      = lns_j(strlength(strtrim(lns_j)) > 0);
+        n_lin_j    = max(1, numel(lns_j));
+        c_nlins(j) = n_lin_j;
+        set(c_txts(j), 'String', cellstr(lns_j), 'VerticalAlignment', 'middle');
+    end
+    drawnow;
+    for j = 1:numel(c_txts)
+        ext_j        = double(get(c_txts(j), 'Extent'));
+        c_heights(j) = max(1.22 * ext_j(4), c_nlins(j) * 0.050 * y_span);
+        pos_j        = get(c_txts(j), 'Position');
+        if any(boxes_c(j, :))
+            c_ypos(j) = 0.5 * (boxes_c(j, 3) + boxes_c(j, 4));
+        else
+            c_ypos(j) = pos_j(2);
+        end
+    end
+
+    if c_col == 1 || c_col == 3
+        % Gate 1 (Nodes 1 & 2) and Gate 3 (Nodes 9 & 10): anchor the 2nd node from bottom
+        % (Node 2 / Node 10) cleanly on its block, de-crowd nodes above it upward, and drop
+        % the bottom node (Node 1 / Node 9) downward into the open gutter above the J-axis!
+        anchor_id = 2 * (c_col == 1) + 10 * (c_col == 3);
+        drop_id   = 1 * (c_col == 1) +  9 * (c_col == 3);
+        j2 = find(c_ids == anchor_id, 1);
+        j1 = find(c_ids == drop_id,   1);
+        if ~isempty(j2)
+            if size(boxes_c, 1) >= j2
+                b2_bot     = boxes_c(j2, 3);
+                b2_mid     = 0.5 * (boxes_c(j2, 3) + boxes_c(j2, 4));
+                c_ypos(j2) = b2_mid;
+            else
+                b2_mid = c_ypos(j2);
+                b2_bot = b2_mid;
+            end
+            n2_lbl_bot = c_ypos(j2) - 0.5 * c_heights(j2);
+            if ~isempty(j1)
+                if any(boxes_c(j1, :))
+                    b1_bot = boxes_c(j1, 3);
+                    b1_top = boxes_c(j1, 4);
+                    b1_mid = 0.5 * (b1_bot + b1_top);
+                    x_b1_r = boxes_c(j1, 2);
+                else
+                    b1_mid = c_ypos(j1);
+                    b1_bot = b1_mid;
+                    b1_top = b1_mid;
+                    x_b1_r = x_center_col(c_col) + 0.05;
+                end
+                b1_h         = b1_top - b1_bot;
+                ext1_raw     = double(get(c_txts(j1), 'Extent'));
+                ext2_raw     = double(get(c_txts(j2), 'Extent'));
+                h_vis1       = max(ext1_raw(4), c_nlins(j1) * 0.036 * y_span);
+                h_vis2       = max(ext2_raw(4), c_nlins(j2) * 0.036 * y_span);
+                h_line1      = h_vis1 / max(1, c_nlins(j1));
+                h_asc1       = 0.76 * h_line1; % Cap + x-height (line without descenders)
+                n2_vis_bot   = c_ypos(j2) - 0.5 * h_vis2;
+                y_max_tight  = n2_vis_bot - 0.006 * y_span - 0.5 * h_vis1;
+
+                % 1. Preferred state: keep centered right at b1_mid without moving at all!
+                % 2. Only if b1_mid intrudes on Node 2/10, nudge down toward y_max_tight as
+                %    long as Block 1 holds Line 1's baseline (Line 2 may hang into white space).
+                % 3. Only if Block 1 is too thin for Line 1 OR nudging pushes Line 1 off Block 1,
+                %    drop cleanly into the bottom gutter with a dashed leader tick.
+                y_try_keep   = min(b1_mid, y_max_tight);
+                line1_base   = (y_try_keep + 0.5 * h_vis1) - h_asc1;
+                block_fits_1 = (b1_h >= 0.65 * h_line1) && (line1_base >= b1_bot - 0.10 * h_line1);
+
+                if block_fits_1
+                    c_ypos(j1) = y_try_keep;
+                else
+                    y_min_safe = (y_axis_line + tick_h) + 0.012 * y_span + 0.5 * c_heights(j1);
+                    y_target   = n2_lbl_bot - pad_v - 0.5 * c_heights(j1);
+                    c_ypos(j1) = max(y_min_safe, y_target);
+                    if (c_ypos(j1) + 0.5 * h_vis1) < (b1_bot + 0.25 * b1_h)
+                        p1_pos = get(c_txts(j1), 'Position');
+                        plot(ax, [x_b1_r + 0.008, p1_pos(1) - 0.012], [b1_mid, c_ypos(j1)], ...
+                            '--', 'Color', [0.50, 0.56, 0.64], 'LineWidth', 1.1);
+                    end
+                end
+            end
+            for j = (j2 + 1):numel(c_txts)
+                req = 0.5 * (c_heights(j - 1) + c_heights(j)) + 0.011 * y_span;
+                if c_ypos(j) - c_ypos(j - 1) < req
+                    c_ypos(j) = c_ypos(j - 1) + req;
+                end
+            end
+        end
+    else
+        % Allow bottom labels in Gate 6 to fan slightly into the open bottom gutter
+        y_bot_floor = (y_axis_line + tick_h) + 0.015 * y_span + 0.5 * c_heights(1);
+        if c_col == 6
+            c_ypos(1) = max(y_bot_floor, c_ypos(1) - 0.045 * y_span);
+        end
+        for j = 2:numel(c_txts)
+            is_27_28 = (c_col == 6) && (c_ids(j - 1) == 27) && (c_ids(j) == 28);
+            if is_27_28
+                req = 0.5 * (c_heights(j - 1) + c_heights(j)) + badge_h_c6 + 0.024 * y_span;
+                % Nudge Node 27 downward slightly if space exists above Node 26 so the pocket stays balanced
+                if j >= 3
+                    avail_down = (c_ypos(j - 1) - 0.5 * c_heights(j - 1)) - (c_ypos(j - 2) + 0.5 * c_heights(j - 2) + 0.008 * y_span);
+                    if avail_down > 0
+                        c_ypos(j - 1) = c_ypos(j - 1) - min(avail_down, 0.35 * badge_h_c6);
+                    end
+                end
+            else
+                req = 0.5 * (c_heights(j - 1) + c_heights(j)) + 0.009 * y_span;
+            end
+            if c_ypos(j) - c_ypos(j - 1) < req
+                c_ypos(j) = c_ypos(j - 1) + req;
+            end
+        end
+    end
+
+    for j = 1:numel(c_txts)
+        old_p = get(c_txts(j), 'Position');
+        set(c_txts(j), 'Position', [old_p(1), c_ypos(j), old_p(3)]);
+    end
+end
+drawnow;
+
+%% POSITION GATE 6 CALLOUT DEAD-CENTER IN THE CLEARED POCKET BETWEEN NODE 27 & NODE 28
+if ~isempty(h_badge_c6) && ishandle(h_badge_c6) && isKey(n_map, 27) && isKey(n_map, 28)
+    ext27      = double(get(n_map(27), 'Extent'));
+    ext28      = double(get(n_map(28), 'Extent'));
+    y_top_27   = ext27(2) + ext27(4);
+    y_bot_28   = ext28(2);
+    y_badge_c6 = 0.5 * (y_top_27 + y_bot_28);
+    p_b6       = get(h_badge_c6, 'Position');
+    set(h_badge_c6, 'Position', [p_b6(1), y_badge_c6, p_b6(3)]);
+    plot(ax, [x_rght_c6 + 0.010, p_b6(1)], [y_zero_c6, y_badge_c6], '--', ...
+        'Color', [0.25, 0.25, 0.25], 'LineWidth', 1.1);
+end
+
+%% DRAW WIGGLY REGIME-BREAK LINE DOWN GATE 5 & LIFT BADGE ABOVE NODE 16 / NODE 21 LABELS
+col5_boxes = col_boxes{5};
+if ~isempty(col5_boxes)
+    x_c5     = mean(col5_boxes(:, 1:2), 'all');
+    w_c5     = mean(col5_boxes(:, 2) - col5_boxes(:, 1));
+    y_bot_c5 = min(col5_boxes(:, 3)) - 0.020 * y_span;
+    y_top_c5 = max(col5_boxes(:, 4)) + 0.020 * y_span;
+
+    % Ensure wiggly header badge clears top labels in Gate 4 (Node 16) and Gate 5 (Node 21)
+    y_hdr_floor = y_top_c5 + 0.012 * y_span;
+    for chk_id = [16, 20, 21]
+        if isKey(n_map, chk_id)
+            ext_chk     = double(get(n_map(chk_id), 'Extent'));
+            p_chk       = get(n_map(chk_id), 'Position');
+            n_l_chk     = numel(cellstr(get(n_map(chk_id), 'String')));
+            h_chk       = max(1.25 * ext_chk(4), n_l_chk * 0.050 * y_span);
+            y_hdr_floor = max(y_hdr_floor, p_chk(2) + 0.5 * h_chk + 0.012 * y_span);
+        end
+    end
+    y_hdr_c5 = min(y_top_axis - tick_h - 0.018 * y_span, y_hdr_floor);
+
+    y_wig   = linspace(y_bot_c5, y_hdr_c5 - 0.004 * y_span, 180);
+    n_waves = 9.5;
+    amp_x   = 0.16 * w_c5;
+    dx_gap  = 0.11 * w_c5;
+    x_wig_C = x_c5 + amp_x * sin(2 * pi * n_waves * (y_wig - y_bot_c5) / max(1e-8, y_wig(end) - y_bot_c5));
+
+    plot(ax, x_wig_C,          y_wig, '-', 'Color', [1.00, 1.00, 1.00], 'LineWidth', 3.6);
+    plot(ax, x_wig_C - dx_gap, y_wig, '-', 'Color', [0.15, 0.15, 0.15], 'LineWidth', 1.4);
+    plot(ax, x_wig_C + dx_gap, y_wig, '-', 'Color', [0.15, 0.15, 0.15], 'LineWidth', 1.4);
+
+    h_wig_lbl = text(ax, x_c5, y_hdr_c5, ...
+        sprintf('%s Cohort Career Strata  |  Adult Fiscal Ledger %s', char(9668), char(9658)), ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontName', get(0, 'DefaultAxesFontName'), 'FontSize', 10.2, 'FontWeight', 'bold', ...
+        'Color', [0.20, 0.20, 0.20], 'BackgroundColor', [0.98, 0.98, 0.94], ...
+        'EdgeColor', [0.55, 0.55, 0.55], 'Margin', 1.8);
+end
+
+if isKey(n_map, 1) && isKey(n_map, 2) && isKey(n_map, 9) && isKey(n_map, 10)
+    e1 = double(get(n_map(1), 'Extent')); e2 = double(get(n_map(2), 'Extent'));
+    e9 = double(get(n_map(9), 'Extent')); e10 = double(get(n_map(10), 'Extent'));
+    fprintf('  [Fiscal Layout %s] nLin(1,2,9,10)=[%d,%d,%d,%d] | gap(1-2)=%.4f | gap(9-10)=%.4f (y_span=%.3f)\n', ...
+        Panel_Tag, numel(get(n_map(1),'String')), numel(get(n_map(2),'String')), ...
+        numel(get(n_map(9),'String')), numel(get(n_map(10),'String')), ...
+        e2(2) - (e1(2) + e1(4)), e10(2) - (e9(2) + e9(4)), y_span);
+end
+ch_ax = get(ax, 'Children');
+is_tx = strcmp(get(ch_ax, 'Type'), 'text');
+set(ax, 'Children', [ch_ax(is_tx); ch_ax(~is_tx)]);
 axis(ax, 'off');
 end

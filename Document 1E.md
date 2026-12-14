@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (mdtiemann@gmail.com)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2B (Model Architecture)](./Document%202B.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md)
 
 ---
 
@@ -18,6 +18,11 @@
 >
 > *"An orchestra is first and foremost a way to encourage better human development within children... not an artistic program, but a human development program through music."*  
 > — **Maestro José Antonio Abreu**, Economist & Founder, *El Sistema*
+
+> **Before You Dive In (Premise & Goal — Grassroots Civic Ignition):**
+> * **What we presume you already accept:** National fiscal reform clears the runway, but no central government can procure kinship belonging (*whanaungatanga*), community trust, or youth agency off a Wellington contract.
+> * **What this document delivers:** Micro-costed social-ROI evidence for six pro-social civic pillars (`25.5x` Joiner gearing) and a five-step pre-legislative ignition playbook that communities, clubs, creatives, and trusts can act on tomorrow.
+> * **Clear-water routing:** Need the national economic and fiscal overview? See [Document 1C](Document%201C.md) or [Document 1A](Document%201A.md). Need the deliberative democracy architecture? Go to [Document 1F](Document%201F.md).
 
 ### 1. The Missing Mycelium: Why Macro Fiscal Reform Requires a Living Civic Floor
 
@@ -95,7 +100,7 @@ In [Document 1A](./Document%201A.md) and [Document 1D](./Document%201D.md), **Ga
 
 ## Part III: Characterizing Grassroots Costs, Social ROI, & 4-Wedge Additionality
 
-In [Document 1A (Part V)](./Document%201A.md) and [Document 2B](./Document%202B.md), we evaluate public and philanthropic investments using **ACC-Style Actuarial Continuation Valuation** and **NZ Treasury Circular 2024/15 (`CBAx`)** discount rates (**2.0% real Social Rate of Time Preference** baseline; **8.0% public investment hurdle** stress test; net of a conservative **30% causal attribution haircut** [Ref 9]).
+In [Document 1A (Part V)](./Document%201A.md) and [Document 2C](./Document%202C.md), we evaluate public and philanthropic investments using **ACC-Style Actuarial Continuation Valuation** and **NZ Treasury Circular 2024/15 (`CBAx`)** discount rates (**2.0% real Social Rate of Time Preference** baseline; **8.0% public investment hurdle** stress test; net of a conservative **30% causal attribution haircut** [Ref 9]).
 
 When we apply the exact same actuarial lens to community and creative clubs, their apparent "softness" vanishes against the status quo (`SS0`) reactive unit costs in our **6-Gate (26-Node) Lifecycle Fiscal Ledger** (`Plot_ChildFiscal_SSankey.m`):
 
@@ -139,7 +144,7 @@ On both our regional constructive attribution chart and our mirror-investment le
 
 ![Constructive 11-Layer + Hatched Arts & Civic Cap Attribution](output/NZ_Dunedin1972/Fig_Counterfactual_8Scenarios_SS1_SS2_Dunedin_22.png)
 
-![Mirror-Image 11-Layer + Hatched Arts & Civic Cap vs. Annual Public Outlays](output/NZ_Dunedin1972/Fig_7Segment_Welfare_And_MirrorInvestments_Dunedin_22.png)
+![Mirror-Image 11-Layer + Hatched Arts & Civic Cap vs. Annual Public Outlays](output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
 
 #### Table 1E.1B: Portrait Summary of 15-Row Constructive & Arts-Enabled Attribution (`Table 19E`)
 
@@ -173,7 +178,7 @@ On both our regional constructive attribution chart and our mirror-investment le
 
 1. **Rationalized Zero-Double-Count Synergy Split (`61.8%` Isolated / `37.4%` Synergy):** Isolated standalone policy effects sum to **`+13.80% CE`** (`68.3%` of Default `T1`, `61.8%` of `T1E`), while combined Dynamic Complementarity Wedges expand from **`+6.39% CE` (`31.6%` of Default)** to **`+8.26% CE` (`37.4%` of `T1E`)**—confirming that community and creative clubs act purely as supermodular interaction multipliers across macro gates without double-counting Stack-1/Stack-2 returns.
 2. **Rural vs. Auckland Spatial Mirror (`+L07E` vs. `+L08E`):** Notice in `Table 1E.1B` how `+L07E_WEDGE2_JoinOrDie_Space` peaks in **Rural (`+0.45%` vs. `+0.40%` in Auckland)**, where Volunteer Fire Brigades, Surf Life Saving, MenzSheds, and *marae* clubs provide life-saving social infrastructure (*Join or Die*). Conversely, `+L08E_WEDGE3_CreativeZH_Keep` peaks in **Auckland (`+0.75%` vs. `+0.53%` in Rural)** and **Large regional cities (`+0.72%`)**, where affordable performance/studio venues and Youth Capital Grants retain ~1,150 young creatives and `z_h` founders per year onshore.
-3. **Cash Breakeven Accelerates by 1.4 Years (`Year 18.8 -> Year 17.4`):** Unlike infant skill investments that require twenty years before entering the adult PAYE base, the Putnam / Holt-Lunstad adult survival and hospitalisation-buffering dividend and Years 8–10 truancy/CAMHS diversion reduce acute Crown outlays within **24 to 48 months**, pulling the yellow Cash Net Unrecovered Cost curve in `Fig_7Segment_Welfare_And_MirrorInvestments_Dunedin_22.png` across zero at **Year 17.4**.
+3. **Cash Breakeven Accelerates by 1.4 Years (`Year 18.8 -> Year 17.4`):** Unlike infant skill investments that require twenty years before entering the adult PAYE base, the Putnam / Holt-Lunstad adult survival and hospitalisation-buffering dividend and Years 8–10 truancy/CAMHS diversion reduce acute Crown outlays within **24 to 48 months**, pulling the yellow Cash Net Unrecovered Cost curve in `Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png` across zero at **Year 17.4**.
 4. **100% Active-Builder Win Rate Through `P99.99`:** Incorporating Madeline Levine's *Price of Privilege* adolescent psychosocial dividend (`+L03E` and `+L11E`) adds **+0.9% CE** in household relational well-being to top-vigintile families—lifting active `z_h` enterprise builders at the **NBR Rich List Median (`P99.99`: `6.5M + 140M`)** from `-0.1% CE` breakeven in Document 1A to strictly positive **`+0.8% CE`**.
 
 ### 3.3 The Algebra of Policy Composition: Supermodular Bundling (`⊕`) and Non-Commutative Sequencing (`≺`)
@@ -271,6 +276,11 @@ In [Document 1D](./Document%201D.md) (*Te Kāhui Waka Sequencing*), we show why 
 5. **Publish the Open-Source *Civic Mycelium Atlas* in `IGWelfare`:** Extend our open repository (`github.com/MichaelTiemann/IGWelfare`) with a spatial club-density layer mapping active clubs per 1,000 residents across Aotearoa's 4 model regions—allowing mayors, iwi, and philanthropists to see civic deserts in real time and direct seed capital where social ROI is highest.
 
 When macro fiscal architecture frees working families from survival panic and creative community leaders throw open the doors of every hall, gym, *marae*, and stage, Aotearoa solves its fiscal deficit and its relational deficit in the exact same stroke. We build a startup nation where every child is needed, every elder is valued, and nobody has to bowl—or grow up—alone.
+
+---
+
+> **Closing the Loop — Doing Our Part (Building the Living Floor Tomorrow):**
+> We opened with a practical recognition: macro balance sheets cannot build community belonging on their own. By measuring grassroots arts, sport, mentoring, and civic clubs as high-yield capability infrastructure—and executing the five-step pre-legislative ignition playbook—community leaders, creatives, iwi, and philanthropic trusts do their part to make early belonging and adolescent agency a reality before a single statute changes. To connect this civic floor to durable multi-party governance, continue to [Document 1F](Document%201F.md).
 
 ---
 

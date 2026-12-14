@@ -1019,6 +1019,53 @@ def build_sdg_sankey_profile(
     return out_entry
 
 
+
+def load_regional_retention_payload(pid: str, prof_entry: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
+    """Build exact Wave CR5 regional wealth-tax capacity kappa4 & CE(phi) lookup from disk CSV + SS0 meanQ."""
+    regs = prof_entry.get("domRegions") or ["Rural", "Small", "Large", "Auckland"]
+    pw   = prof_entry.get("popWeights") or [0.16, 0.24, 0.259, 0.341]
+    q0   = [float(prof_entry["fates"][r]["SS0"]["meanQ"]) for r in regs]
+    q_nat0 = sum(pw[i] * q0[i] for i in range(4))
+    q_shield = 0.45 * q_nat0
+    raw = [max(0.08 * q_nat0, q - q_shield) for q in q0]
+    denom = max(1e-9, sum(pw[i] * raw[i] for i in range(4)))
+    kappa4 = [round(v / denom, 4) for v in raw]
+
+    is_fi = pid.startswith("FI_")
+    out: Dict[str, Any] = {
+        "phiGrid": [0.0, 0.25, 0.5, 0.75, 1.0],
+        "kappa4": kappa4,
+        "ruralRatesPhi0": 1120 if is_fi else 1945,
+        "ruralRatesPhi1": 2380 if is_fi else 4114,
+    }
+    prof_out = output_dir / pid
+    csv_p = find_csv(prof_out, "Regional_Retention_Counterfactual_")
+    if csv_p is None and pid == "NZ_GUiNZ2009":
+        csv_p = find_csv(output_dir / "NZ_Dunedin1972", "Regional_Retention_Counterfactual_")
+    if csv_p is not None and csv_p.is_file():
+        rows = read_csv_rows(csv_p)
+        if len(rows) >= 5:
+            primate_col = f"CE_{regs[3]}_Pct"
+            ce_r_n = [float(r.get("CE_Rural_North_Pct", 0.0)) for r in rows[:5]]
+            ce_r_s = [float(r.get("CE_Rural_South_Pct", 0.0)) for r in rows[:5]]
+            ce_rur = [round(0.60 * ce_r_n[k] + 0.40 * ce_r_s[k], 3) for k in range(5)]
+            ce_sml = [round(float(r.get("CE_Small_Pct", 0.0)), 3) for r in rows[:5]]
+            ce_lrg = [round(float(r.get("CE_Large_Pct", 0.0)), 3) for r in rows[:5]]
+            ce_pri = [round(float(r.get(primate_col, r.get("CE_Auckland_Pct", 0.0))), 3) for r in rows[:5]]
+            ce_nat = [round(float(r.get("National_CE_Pct", 0.0)), 3) for r in rows[:5]]
+            u_w = max(1e-9, pw[1] + pw[2] + pw[3])
+            ce_urb = [round((pw[1] * ce_sml[k] + pw[2] * ce_lrg[k] + pw[3] * ce_pri[k]) / u_w, 3) for k in range(5)]
+            out["ceByReg"] = {
+                "National": ce_nat,
+                "Rural": ce_rur,
+                "Small": ce_sml,
+                "Large": ce_lrg,
+                regs[3]: ce_pri,
+                "Urban": ce_urb,
+            }
+    return out
+
+
 def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_dir: Path = Path("output")) -> None:
     html = path.read_text(encoding="utf-8")
     m = re.search(r'<script id="sankey-embedded-db" type="application/json">(.*?)</script>', html, re.S)
@@ -1104,7 +1151,9 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
             "localRates": pm["local_rates"],
             "payeEquiv": pm["paye_equiv"],
         }
+        db["profiles"][pid]["regionalRetention"] = load_regional_retention_payload(pid, db["profiles"][pid], output_dir)
         db["profiles_sdg"][pid] = build_sdg_sankey_profile(db["profiles"][pid], pm, pid, output_dir)
+        db["profiles_sdg"][pid]["regionalRetention"] = db["profiles"][pid]["regionalRetention"]
 
     prof_btns_html = (
         '      <div class="btn-row" id="profileBtns">\n'
@@ -2106,7 +2155,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
       desc: "<strong>Lens 7 (ACC / Treasury Circular 2024/15 Economy-Wide GDP Continuation Valuation):</strong> Books realized output/welfare gains plus the rolling H = 25-year forward WideGDP continuation prize (at 2.0% real, net of 30% causal attribution haircut) at the selected Parliamentary Audit horizon." }"""
         lens8_entry = r""",
     lens8: { tag: "Lens 8: UN SDG & BODE³", short: "UN SDG & BODE³ Lifetable PV (2.5% Real, K=16)", isSilo: false,
-      desc: "<strong>Lens 8 (UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger, Doc 2C §8.7):</strong> Projects the 32 statutory commitments through the full-rank 16×32 Lancaster incidence matrix and negative-definite Stieltjes Topkis M-matrix onto cohort-lagged BODE³ prevalent + proximity-to-death Crown health/ACC savings (2.5% real PV), adult life-expectancy shift \(\\Delta e_{20}\), and Drèze–Stern Tikhonov/Coalition blind spots." }"""
+      desc: "<strong>Lens 8 (UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger, Doc 2E §8.7):</strong> Projects the 32 statutory commitments through the full-rank 16×32 Lancaster incidence matrix and negative-definite Stieltjes Topkis M-matrix onto cohort-lagged BODE³ prevalent + proximity-to-death Crown health/ACC savings (2.5% real PV), adult life-expectancy shift \(\\Delta e_{20}\), and Drèze–Stern Tikhonov/Coalition blind spots." }"""
         assert old_lens7_info in html, "Missing lens7 LENS_INFO entry"
         html = html.replace(old_lens7_info, old_lens7_info + lens8_entry, 1)
 
@@ -2174,7 +2223,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
 
     sec9_html = r"""
       <h2>9. Lens 8: Unified K = 16 UN SDG &amp; BODE³ Layer-1 Cohort Lifetable Ledger</h2>
-      <p><strong>Lens 8</strong> (Document 2C §8.7, Document 2B §7.9, Document 2T §T6.4) projects all 32 statutory commitments onto the unified \(K = 16\) capability lattice (<code>S01</code>–<code>S08</code> BODE³ Layer-1 lifetable channels and <code>S09</code>–<code>S16</code> Macro/LSF/Biophysical channels with <code>cross_topkis_only</code> zero linear double-counting) via full-rank \(16 \times 32\) Lancaster incidence matrices \(P_{\mathrm{NZ}}, P_{\mathrm{FI}}\) (\(\mathrm{cond} = 4.84\)) and the negative-definite symmetric Stieltjes M-matrix \(\Gamma_S\).</p>
+      <p><strong>Lens 8</strong> (Document 2E §8.7, Document 2D §7.9, Document 2T §T6.4) projects all 32 statutory commitments onto the unified \(K = 16\) capability lattice (<code>S01</code>–<code>S08</code> BODE³ Layer-1 lifetable channels and <code>S09</code>–<code>S16</code> Macro/LSF/Biophysical channels with <code>cross_topkis_only</code> zero linear double-counting) via full-rank \(16 \times 32\) Lancaster incidence matrices \(P_{\mathrm{NZ}}, P_{\mathrm{FI}}\) (\(\mathrm{cond} = 4.84\)) and the negative-definite symmetric Stieltjes M-matrix \(\Gamma_S\).</p>
       <div class="math-box">
         \[ S_{j,r,k,t} = \alpha_k S_{j-1,r,k,t-1} + (1 - \alpha_k) M_{j,k} W_{r,k} (P u_t)_k, \qquad \nabla_S \Phi(t) = g_0 + \Gamma_S \bar{S}_t, \qquad r_{\mathrm{Tikh}}(t) = \Pi_{\mathrm{Tikh}} \nabla_S \Phi(t) \]
       </div>"""
@@ -2696,10 +2745,10 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
     },
     {
         "key": "doc2b",
-        "filename": "Document 2B.md",
-        "short_doc": "Doc 2B",
-        "default_pill": "Doc 2B: Vickrey-Core Auctions",
-        "title": "Document 2B — Auction Theory, Mechanism Design & Vickrey-Nearest-Core Clearing",
+        "filename": "Document 2D.md",
+        "short_doc": "Doc 2D",
+        "default_pill": "Doc 2D: Vickrey-Core Auctions",
+        "title": "Document 2D — Auction Theory, Mechanism Design & Vickrey-Nearest-Core Clearing",
         "theme_badge": "Combinatorial Auction Theory & Mechanism Design",
         "keywords": [
             "vickrey", "core", "auction", "mechanism", "nash", "myerson",
@@ -2725,10 +2774,10 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
     },
     {
         "key": "doc2c",
-        "filename": "Document 2C.md",
-        "short_doc": "Doc 2C",
-        "default_pill": "Doc 2C: Charter & K01–K15",
-        "title": "Document 2C — Five-Assembly Constitutional Charter, K01–K15 Compacts & Dual Ledger",
+        "filename": "Document 2E.md",
+        "short_doc": "Doc 2E",
+        "default_pill": "Doc 2E: Charter & K01–K15",
+        "title": "Document 2E — Five-Assembly Constitutional Charter, K01–K15 Compacts & Dual Ledger",
         "theme_badge": "Citizens' Assembly Charter, K01–K15 & BODE3",
         "keywords": [
             "assembly", "assemblies", "charter", "k01", "k15", "two-key",
@@ -3119,8 +3168,8 @@ DOC_MODAL_HTML = """  <!-- MONOGRAPH SECTION READER MODAL (Doc 2T, Doc 2B, Doc 2
       <div class="doc-modal-tabs">
         <div style="display:flex; flex-wrap:wrap; gap:6px;" id="docModalTabBtns">
           <button type="button" class="doc-tab-btn active" data-doc="doc2t">Doc 2T: Thick Numbers &amp; Topkis</button>
-          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2B: Vickrey-Core Auctions</button>
-          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2C: Assembly Charter &amp; K01–15</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2D: Vickrey-Core Auctions</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2E: Assembly Charter &amp; K01–15</button>
           <button type="button" class="doc-tab-btn" data-doc="doc1f">Doc 1F: Citizens' Assemblies</button>
         </div>
         <a id="docModalRawLink" href="Document%202T.md" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--thick); text-decoration:none;">Pop Out Fresh Tab &#8599;</a>
@@ -3451,8 +3500,8 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
     pills_html = (
         '        <span class="readme-doc-pills">\n'
         f'          <button type="button" class="readme-doc-pill" data-doc="doc2t" title="Open Document 2T sections on 26,901-state Thick Numbers, Topkis supermodularity &amp; homotopy">{doc_payload["doc2t"]["pillLabel"]} &#8599;</button>\n'
-        f'          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2B sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{doc_payload["doc2b"]["pillLabel"]} &#8599;</button>\n'
-        f'          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2C sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{doc_payload["doc2c"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2D sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{doc_payload["doc2b"]["pillLabel"]} &#8599;</button>\n'
+        f'          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2E sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{doc_payload["doc2c"]["pillLabel"]} &#8599;</button>\n'
         f'          <button type="button" class="readme-doc-pill" data-doc="doc1f" title="Open Document 1F sections on Citizens&#39; Assemblies, Deliberative Sortition &amp; 13-Wave Bridging">{doc_payload["doc1f"]["pillLabel"]} &#8599;</button>\n'
         '        </span>'
     )
@@ -3468,10 +3517,10 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
     new_repo_refs_ul = (
         '          <ul>\n'
         '            <li><button type="button" class="doc-ref-link" data-doc="doc2t">Document 2T (26,901-State Lattice &amp; Telemetry)</button>: Formal Topkis supermodular matrices (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> backlog homotopy, and 1,000-trial Monte Carlo benchmarks.</li>\n'
-        '            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2B (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>\n'
-        '            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2C (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2D (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>\n'
+        '            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2E (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>\n'
         '            <li><button type="button" class="doc-ref-link" data-doc="doc1f">Document 1F (Deliberative Sortition &amp; Bridging)</button>: Deliberative sortition archetypes, Te Tiriti co-governance anchoring, citizen coalition bargaining, and 13-wave early-adopter bridging mechanics.</li>\n'
-        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>\n'
+        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2E &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>\n'
         '          </ul>'
     )
     repo_ul_re = re.compile(
@@ -3711,14 +3760,14 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
         'document.getElementById("kpiSolvSub").textContent = `Annualized Net Harvest & Care Solvency (${P.currIso}/yr)`;',
         'document.getElementById("kpiSolvSub").textContent = `Net Harvest & BODE³ Health/ACC (+${P.bode3Cum60B.toFixed(2)} ${P.bcurr} 60y, +${P.bode3dLE20.toFixed(2)}y LE₂₀)`;',
     )
-    if "Doc 2C §8.7" not in html:
+    if "Doc 2E §8.7" not in html:
         html = html.replace(
-            '<span class="readme-doc-pill">Doc 2C Charter</span>',
-            '<span class="readme-doc-pill">Doc 2C Charter &amp; §8.7 SDG/BODE³</span>',
+            '<span class="readme-doc-pill">Doc 2E Charter</span>',
+            '<span class="readme-doc-pill">Doc 2E Charter &amp; §8.7 SDG/BODE³</span>',
             1,
         )
     bode3_readme_li = (
-        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2C §8.7 &amp; Doc 2T §T6.4):</strong> '
+        '            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2E §8.7 &amp; Doc 2T §T6.4):</strong> '
         'Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix '
         '(<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr '
         'preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> '
@@ -4434,6 +4483,496 @@ def apply_ns4_clearinghouse_hooks(html: str) -> str:
     return html
 
 
+
+# ============================================================================
+# WAVE 8: ZERO-CLUTTER 5-LENS KAUPAPA GUIDE DRAWERS (POLICY MIRAGE & CLEARINGHOUSE)
+# ============================================================================
+SHARED_KAUPAPA_CSS = """
+  .kp-hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .kp-hdr-row h1 { margin: 0 !important; }
+  .kaupapa-pill-btn {
+    cursor: pointer; background: #10b981; color: #052e16; border: 1.5px solid #a7f3d0;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;
+    letter-spacing: 0.1px; box-shadow: 0 1px 4px rgba(0,0,0,0.18); white-space: nowrap;
+  }
+  .kaupapa-pill-btn:hover { background: #34d399; border-color: #ffffff; color: #022c22; }
+  .kaupapa-drawer {
+    display: none; background: #ffffff; border: 1.5px solid #0f705c; border-left: 5px solid #0f705c;
+    border-radius: 10px; padding: 11px 15px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(15, 112, 92, 0.10);
+  }
+  .kaupapa-drawer.open { display: block; }
+  .kaupapa-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+  .kaupapa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .kaupapa-tab {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #16202a;
+    font-size: 11.8px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  }
+  .kaupapa-tab:hover { background: #eef2f6; border-color: #94a3b8; }
+  .kaupapa-tab.active { background: #0f705c; color: #ffffff; border-color: #0f705c; }
+  .kaupapa-body {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+    background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 8px; padding: 9px 12px; font-size: 12.3px;
+  }
+  .kaupapa-body ul { margin: 4px 0 0 17px; padding: 0; }
+  .kaupapa-body li { margin: 3px 0; line-height: 1.42; }
+  .kaupapa-apply-btn {
+    cursor: pointer; background: #0d3b33; color: #ffffff; border: 1px solid #0d3b33;
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  }
+  .kaupapa-apply-btn:hover { background: #134e5e; border-color: #134e5e; }
+  @keyframes igwSpotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); outline: 2.5px solid #10b981; }
+    65%  { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0); outline: 2.5px solid #10b981; }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); outline: none; }
+  }
+  .kaupapa-spotlight { animation: igwSpotPulse 1.35s ease-out 2; border-radius: 6px; }
+  @media print { .kaupapa-drawer, .kaupapa-pill-btn { display: none !important; } }
+"""
+
+def build_kaupapa_drawer_markup(tab3_label: str) -> str:
+    return f"""    <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+    <div class="kaupapa-drawer" id="kaupapaDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Which Controls Matter Most for Your <em>Kaupapa</em></strong>
+        <button type="button" id="btnCloseKaupapa" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="kaupapa-tabs" id="kaupapaTabs">
+        <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+        <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+        <button type="button" class="kaupapa-tab" data-kp="policy">{tab3_label}</button>
+        <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+        <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+      </div>
+      <div class="kaupapa-body">
+        <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+          <button type="button" class="kaupapa-apply-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+          <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+        </div>
+      </div>
+    </div>
+"""
+
+def apply_kaupapa_policy_mirage_drawer(html: str) -> str:
+    if ".kp-hdr-row" not in html:
+        assert "</style>" in html, "Missing </style> in Policy Mirage HTML"
+        html = html.replace("</style>", SHARED_KAUPAPA_CSS + "\n</style>", 1)
+
+    old_h1 = "    <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>"
+    new_h1 = (
+        '    <div class="kp-hdr-row">\n'
+        "      <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>\n"
+        '      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>\n'
+        "    </div>"
+    )
+    if 'id="btnKaupapaGuide"' not in html:
+        assert old_h1 in html, "Missing header h1 anchor in Policy Mirage HTML"
+        html = html.replace(old_h1, new_h1, 1)
+
+    if 'id="kaupapaDrawer"' not in html:
+        anch_top = '  <div id="workbenchPane" class="tab-pane active">\n\n    <!-- TOP 3 CONTROL CARDS -->'
+        assert anch_top in html, "Missing workbenchPane top-controls anchor in Policy Mirage HTML"
+        html = html.replace(
+            anch_top,
+            '  <div id="workbenchPane" class="tab-pane active">\n\n'
+            + build_kaupapa_drawer_markup("3. Policy-Makers &amp; Treasury (OBEGAL Mirage)")
+            + "\n    <!-- TOP 3 CONTROL CARDS -->",
+            1,
+        )
+
+    pm_kaupapa_js = r"""
+  // Wave 8: 5-Lens Kaupapa Guide Drawer & Deep-Link Router (?kaupapa=...)
+  const KAUPAPA_ALIASES = { iwi: "philanthropy", community: "philanthropy", directors: "venture", founders: "venture", treasury: "policy", econ: "economists", research: "economists", arts: "creatives", civic: "creatives" };
+  function clickPmView(vKey) {
+    const btn = Array.from(document.querySelectorAll("#viewBtnsRow button")).find(
+      b => ((b.dataset.view || b.dataset.v || "").toLowerCase() === vKey)
+    );
+    if (btn) btn.click();
+    else activeView = vKey;
+  }
+  function setPmExpr(expr) {
+    const inp = document.getElementById("setExprInput");
+    const btn = document.getElementById("btnApplyExpr");
+    if (inp && btn) { inp.value = expr; btn.click(); }
+    else applyExpressionString(expr);
+  }
+  function setPmLens(lKey) {
+    const sel = document.getElementById("lensSelect");
+    if (sel) { sel.value = lKey; sel.dispatchEvent(new Event("change")); }
+  }
+  function clickPmSel(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.click();
+  }
+
+  const KAUPAPA_SPECS = {
+    philanthropy: {
+      bullets: [
+        "<strong>Compare Reactive Cuts vs. Front-Loaded Care (Card 1):</strong> Click <code>-C26</code> (<em>Ka Ora, Ka Ako</em> school lunch cut) vs. <code>+C12</code> (Ex-Ante First-2000-Days wraparound) and <code>+C34</code> (Bloomsbury 50% Donation Tax Credit) to see how small 4-yr cash savings create 5x–12x downstream liabilities.",
+        "<strong>Switch Lens 1 &rarr; Lens 6 (Card 2):</strong> Move from <code>Lens 1 (4-Yr OBEGALx Cash)</code> to <code>Lens 6 (ACC Actuarial Crown Fiscal)</code> to see verified Gate 1–2 cohort transitions unlock Year-5 Crown breakeven (3.84x BCR).",
+        "<strong>Test Grant Cliffs vs. Sustained Stewardship (Card 4):</strong> Toggle <code>6-Yr Pilot Sunset</code> vs. <code>Sustained</code> to see why 3-year funding cliffs erode 39% of early childhood gains before Age 20."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        clickPmSel('.sdg-fb-btn[data-sdgfb="off"]');
+        setPmExpr("ss1");
+        setPmLens("lens6");
+        clickPmSel('.audit-yr-btn[data-idx="42"]');
+        clickPmView("actuarial");
+      },
+      spotlights: ["pmCard1", "lensSelect", "pmCard4"]
+    },
+    venture: {
+      bullets: [
+        "<strong>Audit R&amp;D Pipeline Cuts vs. Enterprise Rebalance (Card 1):</strong> Contrast <code>-C21, -C22</code> (Callaghan &amp; Marsden science cuts) against <code>ss2</code> (<code>+C71..C78</code> land-to-enterprise tax rotation &amp; Age-20 Youth Capital Grant).",
+        "<strong>Compare Statutory PAYE Relief Arms (PAYE Strip):</strong> Toggle <code>Arm 1 (-3.75 pp all brackets)</code>, <code>Arm 2 (-6.04 pp &le; NZ$78.1k)</code>, and <code>Arm 3 (0% first NZ$15.6k)</code> funded by SS2 enterprise growth.",
+        "<strong>Price Datacenter &amp; Grid Firming (Card 4):</strong> Enable 2-Node HVDC coupling and drag <code>&phi;<sub>DC,N</sub></code> / <code>&phi;<sub>DC,S</sub></code> (0.00 &rarr; 1.00) to protect industrial power and <code>Y_ExDC</code>."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("ss2");
+        setPmLens("lens4");
+        clickPmSel('.paye-arm-btn[data-arm="2"]');
+        clickPmView("wedges");
+      },
+      spotlights: ["pmCard1", "payeEquivMirageStrip", "pmDcStrip"]
+    },
+    policy: {
+      bullets: [
+        "<strong>Expose the 4-Year OBEGAL Mirage (Cards 1 &amp; 2):</strong> Compare <code>coalition_2026</code> under <code>Lens 1 (4-Yr OBEGALx Cash)</code> vs. <code>Lens 5 (Official NZ Treasury SRTP 2.0%/1.5% GE)</code> to see symmetric balance-sheet <em>equipoise</em> in action.",
+        "<strong>Verify Year-5 Parliamentary Audit (Card 2):</strong> Apply <code>hole_2026_ss2</code> (or <code>ss2</code>), toggle <code>PV Horizon: Yr 5 (2028)</code> vs. <code>2065 Full</code>, and inspect the 8-Lens Matrix view.",
+        "<strong>Track Local Council Rates &amp; SS2 Harvest Pacing:</strong> Inspect the <code>Sector 4B</code> household rates dividend (+NZ$5,858/HH/yr by 2056) and test SS2 harvest dates (2039 / 2044 / 2049) in Card 4."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("hole_2026_ss2");
+        setPmLens("lens5");
+        clickPmSel('.audit-yr-btn[data-idx="42"]');
+        clickPmView("lenses");
+      },
+      spotlights: ["lensSelect", "horizonCtrlWrap", "localRatesMirageStrip"]
+    },
+    economists: {
+      bullets: [
+        "<strong>Isolate Topkis Complementarity Wedges (Cards 2 &amp; 3):</strong> Switch between <code>Lens 3 (Siloed CBAx, zero cross-lane wedges)</code> and <code>Lens 4 (Full GE + Synergy Wedges)</code> in the <em>Synergy Wedges</em> view.",
+        "<strong>Out-of-Sample Twin &amp; Housing-Squeeze Profiles (Card 2):</strong> Toggle <code>NZ: Dunedin_22</code>, <code>NZ: MetroSqueeze_GUiNZ</code>, and <code>FI: FBC1987</code> (Finland register twin) under frozen structural parameters.",
+        "<strong>Couple K=16 Epidemiological Lifetables:</strong> Enable <code>SDG / BODE&sup3; (+On)</code> and select <code>Lens 8</code> to inspect <code>#sdgTelemetryStrip</code> shadow-price blind spots, or open Tab 2 for the algebraic README."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        clickPmSel('.sdg-fb-btn[data-sdgfb="on"]');
+        setPmExpr("ss2");
+        setPmLens("lens8");
+        clickPmView("wedges");
+      },
+      spotlights: ["lensSelect", "viewBtnsRow", "sdgTelemetryStrip"]
+    },
+    creatives: {
+      bullets: [
+        "<strong>Dramatize 'The Road Not Taken' (Card 1):</strong> Toggle <code>coalition_2026</code> against <code>road_not_taken</code>—or click <strong>Flip &plusmn; Signs</strong>—to see what symmetric cultural, civic, and youth investment unlocks on the same national books.",
+        "<strong>Explore Civic, Active-Street &amp; Cultural Multipliers:</strong> Inspect <code>+C32</code> (<em>Paneke P&#333;neke</em> safe school &amp; active routes) and <code>+C34</code> (50% philanthropic/cultural donation credit) in the sidebar lanes.",
+        "<strong>Follow Young Creator Retention (KPI 5):</strong> Watch net skilled youth migration (<code>#kpiBox5</code>) reverse from trans-Tasman brain drain into domestic creative vitality."
+      ],
+      apply: () => {
+        clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+        clickPmSel('.prof-lens-btn[data-prof="Dunedin_22"]');
+        setPmExpr("road_not_taken");
+        setPmLens("lens4");
+        clickPmView("trajectory");
+      },
+      spotlights: ["btnInvertSigns", "kpiBox5", "viewBtnsRow"]
+    }
+  };
+
+  let activePmKaupapa = "policy";
+  function renderPmKaupapaTab(kpKey) {
+    kpKey = KAUPAPA_ALIASES[kpKey] || kpKey;
+    if (!KAUPAPA_SPECS[kpKey]) kpKey = "policy";
+    activePmKaupapa = kpKey;
+    document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => b.classList.toggle("active", b.dataset.kp === kpKey));
+    const narr = document.getElementById("kaupapaNarrative");
+    const hint = document.getElementById("kaupapaDeepLinkHint");
+    if (narr) narr.innerHTML = "<ul>" + KAUPAPA_SPECS[kpKey].bullets.map(s => `<li>${s}</li>`).join("") + "</ul>";
+    if (hint) hint.innerHTML = `Deep-link: <code>?kaupapa=${kpKey}</code>`;
+  }
+  function pulsePmSpotlights(ids) {
+    (ids || []).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("kaupapa-spotlight");
+      void el.offsetWidth;
+      el.classList.add("kaupapa-spotlight");
+      setTimeout(() => el.classList.remove("kaupapa-spotlight"), 2800);
+    });
+  }
+  const btnPmKp = document.getElementById("btnKaupapaGuide");
+  const drwPmKp = document.getElementById("kaupapaDrawer");
+  const clsPmKp = document.getElementById("btnCloseKaupapa");
+  if (btnPmKp && drwPmKp) {
+    btnPmKp.addEventListener("click", () => {
+      clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+      drwPmKp.classList.toggle("open");
+      renderPmKaupapaTab(activePmKaupapa);
+    });
+  }
+  if (clsPmKp && drwPmKp) clsPmKp.addEventListener("click", () => drwPmKp.classList.remove("open"));
+  document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => {
+    b.addEventListener("click", () => renderPmKaupapaTab(b.dataset.kp));
+  });
+  const appPmKp = document.getElementById("btnApplyKaupapaPreset");
+  if (appPmKp) {
+    appPmKp.addEventListener("click", () => {
+      const sp = KAUPAPA_SPECS[activePmKaupapa];
+      if (!sp) return;
+      sp.apply();
+      syncUIAndRender();
+      pulsePmSpotlights(sp.spotlights);
+    });
+  }
+  renderPmKaupapaTab("policy");
+  try {
+    const qRaw = (new URLSearchParams(window.location.search).get("kaupapa") || "").toLowerCase();
+    const qKey = KAUPAPA_ALIASES[qRaw] || qRaw;
+    if (KAUPAPA_SPECS[qKey]) {
+      if (drwPmKp) drwPmKp.classList.add("open");
+      renderPmKaupapaTab(qKey);
+      KAUPAPA_SPECS[qKey].apply();
+      setTimeout(() => pulsePmSpotlights(KAUPAPA_SPECS[qKey].spotlights), 250);
+    }
+  } catch (_) {}
+"""
+    if "activePmKaupapa" not in html:
+        anch_init = "  buildSidebar();\n  syncUIAndRender();\n})();"
+        assert anch_init in html, "Missing buildSidebar/syncUIAndRender init anchor in Policy Mirage HTML"
+        html = html.replace(
+            anch_init,
+            "  buildSidebar();\n" + pm_kaupapa_js + "\n  syncUIAndRender();\n})();",
+            1,
+        )
+    return html
+
+
+def apply_kaupapa_clearinghouse_drawer(html: str) -> str:
+    if ".kp-hdr-row" not in html:
+        assert "</style>" in html, "Missing </style> in Clearinghouse HTML"
+        html = html.replace("</style>", SHARED_KAUPAPA_CSS + "\n</style>", 1)
+
+    old_h1 = '  <h1>IGWelfare — "Thick" vs. "Thin" Citizens\' Assembly Combinatorial Clearinghouse Explorer</h1>'
+    new_h1 = (
+        '  <div class="kp-hdr-row">\n'
+        '    <h1>IGWelfare — "Thick" vs. "Thin" Citizens\' Assembly Combinatorial Clearinghouse Explorer</h1>\n'
+        '    <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>\n'
+        "  </div>"
+    )
+    if 'id="btnKaupapaGuide"' not in html:
+        assert old_h1 in html, "Missing header h1 anchor in Clearinghouse HTML"
+        html = html.replace(old_h1, new_h1, 1)
+
+    if 'id="kaupapaDrawer"' not in html:
+        anch_wrap = '  <!-- COLLAPSIBLE ASSEMBLY & ALGEBRAIC README -->'
+        assert anch_wrap in html, "Missing assemblyReadmeCard comment anchor in Clearinghouse HTML"
+        html = html.replace(
+            anch_wrap,
+            build_kaupapa_drawer_markup("3. Policy-Makers &amp; Treasury (&psi; Homotopy)").replace("    <!--", "  <!--")
+            + "\n  <!-- COLLAPSIBLE ASSEMBLY & ALGEBRAIC README -->",
+            1,
+        )
+
+    ch_kaupapa_js = r"""
+  // Wave 8: 5-Lens Kaupapa Guide Drawer & Deep-Link Router (?kaupapa=...)
+  const KAUPAPA_ALIASES = { iwi: "philanthropy", community: "philanthropy", directors: "venture", founders: "venture", treasury: "policy", econ: "economists", research: "economists", arts: "creatives", civic: "creatives" };
+  function setChProfileKey(profId) {
+    const btn = Array.from(document.querySelectorAll("#chProfileBtns button")).find(
+      b => (b.dataset.prof === profId || b.dataset.chprof === profId || (b.textContent || "").indexOf(profId) >= 0)
+    );
+    if (btn) btn.click();
+  }
+  function setChPsiLog2(v) {
+    const sld = document.getElementById("psiSlider");
+    if (sld) { sld.value = String(v); sld.dispatchEvent(new Event("input")); }
+    else log2Psi = v;
+  }
+  function setChPersona(pKey) {
+    const btn = Array.from(document.querySelectorAll("button[data-preset]")).find(b => b.dataset.preset === pKey);
+    if (btn) btn.click();
+    else if (PRESETS[pKey]) { activePresetKey = pKey; agents = JSON.parse(JSON.stringify(PRESETS[pKey])); buildAssemblyControls(); }
+  }
+  function setChCheckbox(id, flag) {
+    const el = document.getElementById(id);
+    if (el && el.checked !== !!flag) { el.checked = !!flag; el.dispatchEvent(new Event("change")); }
+  }
+  function setChHaircut(hcVal) {
+    const el = Array.from(document.querySelectorAll("[data-hc], input[name='hcMode'], input[type='radio']")).find(
+      x => Math.abs(parseFloat(x.dataset.hc !== undefined ? x.dataset.hc : x.value) - hcVal) < 0.01
+    );
+    if (el) {
+      if (el.tagName === "INPUT") { el.checked = true; el.dispatchEvent(new Event("change")); }
+      else el.click();
+    } else {
+      synergyHaircut = hcVal;
+    }
+  }
+
+  const KAUPAPA_SPECS = {
+    philanthropy: {
+      bullets: [
+        "<strong>See Why Assemblies <code>A1</code> (Early Years) &amp; <code>A2</code> (Wh&#257;nau/Housing) Escape 3-Year Rationing:</strong> Compare <em>Thin Cash</em> (which slashes A1/A2 due to 3-yr cash drain) against <em>Thick Clearinghouse</em> (where 25-yr contracts <code>K01–K15</code> fund universal Gate 1–2 wraparound).",
+        "<strong>Couple Lifetable &amp; Hospital Prevention (Card 2):</strong> Check <code>+UN SDG &amp; BODE&sup3;</code> to credit frontline childhood &amp; community care with downstream hospital/ACC savings.",
+        "<strong>Protect Capacity Pacing (Card 2):</strong> Toggle <code>13-Wave Early-Adopter Bridge</code> on/off to see why steady <em>Te K&#257;hui Waka</em> pacing prevents early workforce bottlenecks."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.0);
+        setChCheckbox("chkWaveBridge", true);
+        setChCheckbox("chkAllowFireSale", false);
+        setChCheckbox("chkSdgFeedback", true);
+      },
+      spotlights: ["chkWaveBridge", "chkSdgFeedback", "kGrid"]
+    },
+    venture: {
+      bullets: [
+        "<strong>Trace Assembly <code>A4</code> (Enterprise Shift) &times; <code>A1/A2</code> Contracts (<code>K01–K15</code>):</strong> Watch <code>Panel D</code> round-by-round convergence as <code>z_l &rarr; z_h</code> tax rotation pairs with domestic talent retention.",
+        "<strong>Stress-Test Energy &amp; Dry-Hydro Shocks (Card 3):</strong> Select <code>S2 (Exergy / Grid)</code> or <code>S4 (Dry-Hydro)</code>, raise shock severity <code>&lambda;</code>, and drag Datacenter PPA sliders <code>&phi;<sub>N</sub>, &phi;<sub>S</sub></code> (0.00 &rarr; 1.00) to expand <code>Panel B</code> survival zones.",
+        "<strong>Audit Asset Stewardship vs. Fire-Sales (Card 2):</strong> Toggle <code>Allow Asset Fire-Sales</code> to see how short-term privatization cash bookings erode long-run balance-sheet solvency in <code>Panel C</code>."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChCheckbox("chkAllowFireSale", false);
+        const shSel = document.getElementById("shockSelect");
+        if (shSel) { shSel.value = "1"; shSel.dispatchEvent(new Event("change")); }
+        const lamEl = document.getElementById("lamSlider");
+        if (lamEl) { lamEl.value = "0.65"; lamEl.dispatchEvent(new Event("input")); }
+      },
+      spotlights: ["shockSelect", "phiDcNSlider", "subPanelB"]
+    },
+    policy: {
+      bullets: [
+        "<strong>Drag the 1972 &rarr; 2026 Backlog Homotopy Slider (<code>&psi;</code>, Card 1):</strong> Move <code>&psi;</code> from <code>1/16x (1972 Dunedin)</code> to <code>1.00x (2026 LTFM)</code> to watch 3-yr <em>Thin</em> viability collapse from ~79% to &lt;6% while 25-yr <em>Thick</em> clearing holds above 85% (<code>Panel A</code>).",
+        "<strong>Watch Fiscal Hawks Flip from Brake to Enabler (Card 2):</strong> Switch personas to <em>Fiscal Hawks</em>—under Thin cash rules they trigger Mode-1 liability erosion (<code>Panel C</code>), whereas under Thick 25-yr <code>V_ACTUARIAL</code> rules they back full investment.",
+        "<strong>Apply Treasury/ACC 30% Attribution Haircuts:</strong> Test <code>0% / 30% / 50%</code> synergy haircuts while tracking Crown–Local <code>Sector 4B</code> rates relief and <code>K15</code> Two-Key PAYE harvests in Card 3."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.30);
+        setChCheckbox("chkWaveBridge", true);
+        setChCheckbox("chkAllowFireSale", false);
+      },
+      spotlights: ["psiSlider", "subPanelA", "subPanelC"]
+    },
+    economists: {
+      bullets: [
+        "<strong>Simultaneous Vickrey-Nearest-Core vs. Sequential <code>A1&rarr;A5</code> Clearing (Card 2):</strong> Toggle protocol order to measure hold-up and submodular truncation when cross-assembly Topkis supermodularity (<code>H_SYN</code>) is not priced jointly.",
+        "<strong>Run 1,000-Trial Dirichlet-Simplex Monte Carlo:</strong> Click <strong>Re-Run 1,000-Trial Monte Carlo</strong> to audit Thin Nominal vs. Thin Viable vs. Thick Viable closure across all 6 citizen archetype buckets, and export CSV.",
+        "<strong>Cross-Country Twin &amp; Inline MathJax Proofs:</strong> Switch Card 1 to <code>FI_FBC1987</code> (Finland twin) and click the <code>Doc 2T / 2B / 2C / 1F</code> pills in the Guide bar below to inspect the formal theorems."
+      ],
+      apply: () => {
+        setChProfileKey("FI_FBC1987");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        setChHaircut(0.0);
+      },
+      spotlights: ["chProfileBtns", "btnRunMC", "assemblyReadmeCard"]
+    },
+    creatives: {
+      bullets: [
+        "<strong>Explore Assembly <code>A3</code> (Civic Mycelium &amp; Joiner Passport):</strong> Expand the 5 Assembly cards and adjust <code>A3</code>'s sliders to see how grassroots arts, clubs, and <em>kapa haka</em> (<code>K03, K08, K12</code>) cushion macro shocks across all five lanes.",
+        "<strong>Compare Ordinary Kiwis vs. Polarized Silos (Card 2):</strong> Switch between <em>Citizens' Sortition</em>, <em>Mandate Silos</em>, and <em>CoL Populists</em> to see why representative citizens equipped with honest long-horizon ledgers outperform partisan silos.",
+        "<strong>Read the Citizens' Assembly Blueprint (<code>Doc 1F</code>):</strong> Click the <code>Doc 1F</code> pill on the Guide bar below to open the deliberative sortition compact."
+      ],
+      apply: () => {
+        setChProfileKey("NZ_Dunedin1972");
+        setChPsiLog2(0.0);
+        setChPersona("sortition");
+        const expBtn = document.getElementById("btnExpandAllAsm");
+        if (expBtn) expBtn.click();
+      },
+      spotlights: ["chAsmFoldBar", "assembliesContainer", "kGrid"]
+    }
+  };
+
+  let activeChKaupapa = "policy";
+  function renderChKaupapaTab(kpKey) {
+    kpKey = KAUPAPA_ALIASES[kpKey] || kpKey;
+    if (!KAUPAPA_SPECS[kpKey]) kpKey = "policy";
+    activeChKaupapa = kpKey;
+    document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => b.classList.toggle("active", b.dataset.kp === kpKey));
+    const narr = document.getElementById("kaupapaNarrative");
+    const hint = document.getElementById("kaupapaDeepLinkHint");
+    if (narr) narr.innerHTML = "<ul>" + KAUPAPA_SPECS[kpKey].bullets.map(s => `<li>${s}</li>`).join("") + "</ul>";
+    if (hint) hint.innerHTML = `Deep-link: <code>?kaupapa=${kpKey}</code>`;
+  }
+  function pulseChSpotlights(ids) {
+    (ids || []).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("kaupapa-spotlight");
+      void el.offsetWidth;
+      el.classList.add("kaupapa-spotlight");
+      setTimeout(() => el.classList.remove("kaupapa-spotlight"), 2800);
+    });
+  }
+  const btnChKp = document.getElementById("btnKaupapaGuide");
+  const drwChKp = document.getElementById("kaupapaDrawer");
+  const clsChKp = document.getElementById("btnCloseKaupapa");
+  if (btnChKp && drwChKp) {
+    btnChKp.addEventListener("click", () => {
+      drwChKp.classList.toggle("open");
+      renderChKaupapaTab(activeChKaupapa);
+    });
+  }
+  if (clsChKp && drwChKp) clsChKp.addEventListener("click", () => drwChKp.classList.remove("open"));
+  document.querySelectorAll("#kaupapaTabs .kaupapa-tab").forEach(b => {
+    b.addEventListener("click", () => renderChKaupapaTab(b.dataset.kp));
+  });
+  const appChKp = document.getElementById("btnApplyKaupapaPreset");
+  if (appChKp) {
+    appChKp.addEventListener("click", () => {
+      const sp = KAUPAPA_SPECS[activeChKaupapa];
+      if (!sp) return;
+      sp.apply();
+      refreshAll(true);
+      pulseChSpotlights(sp.spotlights);
+    });
+  }
+  renderChKaupapaTab("policy");
+  try {
+    const qRaw = (new URLSearchParams(window.location.search).get("kaupapa") || "").toLowerCase();
+    const qKey = KAUPAPA_ALIASES[qRaw] || qRaw;
+    if (KAUPAPA_SPECS[qKey]) {
+      if (drwChKp) drwChKp.classList.add("open");
+      renderChKaupapaTab(qKey);
+      KAUPAPA_SPECS[qKey].apply();
+      setTimeout(() => pulseChSpotlights(KAUPAPA_SPECS[qKey].spotlights), 250);
+    }
+  } catch (_) {}
+"""
+    if "activeChKaupapa" not in html:
+        anch_init = "  // Initialize\n  buildAssemblyControls();\n  refreshAll(true);\n})();"
+        assert anch_init in html, "Missing buildAssemblyControls/refreshAll init anchor in Clearinghouse HTML"
+        html = html.replace(
+            anch_init,
+            "  // Initialize\n  buildAssemblyControls();\n" + ch_kaupapa_js + "\n  refreshAll(true);\n})();",
+            1,
+        )
+    return html
+
+
+def sync_kaupapa_drawers(mirage_path: Path, clearing_path: Path) -> None:
+    mirage_path.write_text(apply_kaupapa_policy_mirage_drawer(mirage_path.read_text(encoding="utf-8")), encoding="utf-8")
+    clearing_path.write_text(apply_kaupapa_clearinghouse_drawer(clearing_path.read_text(encoding="utf-8")), encoding="utf-8")
+
+
 def verify_zero_stale_anchors(docs_dir: Path) -> None:
     banned = ["+NZD 567.8B", "+NZD 661.2B", "+24.70% Nat CE", "Includes +13.47 pp Topkis Synergy", "$`", "Simultaneous Package"]
     for fn in ["igwelfare_sankey_explorer.html", "igwelfare_policy_mirage_explorer.html", "igwelfare_clearinghouse_explorer.html"]:
@@ -4445,6 +4984,8 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
     assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
+    for kp_req in ("phiRetainSlider", "kaupapaDrawer", "btnKaupapaGuide", "topGateHdrs", "regionalRetention", "col3-bento-stack", "bento-mini-grid", "phiModeBadge", "isoSheetBentoStrip", "phiExtremesLegend"):
+        assert kp_req in sk_txt, f"Sankey Wave 6A hook {kp_req!r} missing"
     for sk_req in ("sdgSankeyBtns", "activeSdgMode", "profiles_sdg", "sdg-sk-btn", "govScopeSankeyBtns", "localRatesSankeyStrip", "buildCrownOnlyView", "localRates"):
         assert sk_req in sk_txt, f"Sankey Wave H9b SDG switch hook '{sk_req}' missing"
 
@@ -4517,6 +5058,7 @@ def main() -> None:
     sync_sankey_explorer(sankey_path, profs, args.output_dir)
     sync_policy_mirage_explorer(mirage_path, profs, sdg_payload)
     sync_clearinghouse_explorer(clearing_path, profs)
+    sync_kaupapa_drawers(mirage_path, clearing_path)
     verify_zero_stale_anchors(args.docs_dir)
 
     print("Synchronized all 3 interactive HTML explorers in docs/ (including Wave H7 K=16 UN SDG & BODE3 Lens 8) across NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987.")

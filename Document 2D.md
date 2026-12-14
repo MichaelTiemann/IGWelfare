@@ -1,368 +1,340 @@
-# Document 2D: Endogenous & Unplanned Fertility, 2D `(j, f)` Sub-Manifold Bellman Recursion, and Two-Generation Dynasty Closure
+# Document 2D: Intergenerational Welfare Technical Specification — Part D: Multiphase Transition Dynamics, Actuarial Valuation, Supermodular Attribution, & Referee Defense Ledgers
+*A GPU-Accelerated Mixed Finite/Infinite-Horizon 5-Region + Abroad Spatial Overlapping Generations & 2-Node HVDC Exergy Framework (With Exact 4-Region `Rural` Rollup Parity; Section 7)*
 
-**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
+**Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)  
+*Companion to [Document 2](Document%202.md) (Master Index), [Document 2A](Document%202A.md) (`§0–2`: Architecture, Firms & Exergy SOE), [Document 2B](Document%202B.md) (`§3–4`: 5D Household & Intergen/Migration), [Document 2C](Document%202C.md) (`§5–6`: Fiscal Ledgers & SMM Calibration), [Document 2D](Document%202D.md) (`§7`: Transition Dynamics & Referee Ledgers), [Document 2E](Document%202E.md) (`§8–9`: Policy Algebra, Clearinghouse & 7D Audit), [Document 2F](Document%202F.md) (`§10A`: 8D Fertility DAG), [Document 2G](Document%202G.md) (`§10B–12`: Contributions, Synthesis, Manifest & References), [Document 2T](Document%202T.md) (`T1–T8` Tutorial), [Document 1A–1F](Document%201A.md), and [Document 3](Document%203.md)*
 
-**Monograph Suite Navigation:** [Document 2A](Document%202A.md) (5D Core Spatial OLG & Wedges) | [Document 2B](Document%202B.md) (Calibration, Fiscal Ledgers & GE Portfolio) | [Document 2C](Document%202C.md) (Referee Audits, 7D `[Tenure, Health]` Sufficiency & SDG/BODE3 Lattices) | **Document 2D (8D Fertility DAG & `UFHorz` Engine)** | [Document 2E](Document%202E.md) (Unified Contributions, Codebase Manifest & Master References) | [Document 2T](Document%202T.md) (Technical Tutorial)
-
----
-
-## 1. Motivation: The Partial-GE Wedge-2 Puzzle and Biological Non-Substitutability
-
-In the 7D `[Tenure, Health]` semi-exogenous audit ([Document 2C](Document%202C.md), Section 9.4, Table 9.2), promoting housing tenure and adult health from age-imputed expectations to explicit semi-exogenous Markov states resolved the 5D young-renter selection artifact (`YngRent_7D = +0.66%` in `NZ_Dunedin1972`, `+0.94%` in `FI_FBC1987`) and proved that raising retirement eligibility to age 70 (`Super-70`) backfires even when ~91% of `h1-h2` workers are healthy. Yet in partial general equilibrium, the **Wedge-2 housing-and-youth synergy** (`W2c_Joint_LVT_E` minus the sum of `W2a_LVT_Only` and `W2b_GrantE_Only`) relaxed toward zero (`-0.007 pp` in Auckland and `-0.240 pp` in Helsinki at `dt = 3`).
-
-The mathematical diagnosis is structural: when active parenting ages are exogenously fixed (`j_s1_start` through `j_s2_end`) under exponential discounting, Land Value Taxation (`LVT`, cooling house prices $`Q_k`$) and universal Youth Inheritance Grants (`Grant E`, augmenting liquid equity $`E_{\text{cap}}`$) relax the **exact same scalar Loan-to-Value gate**:
-
-$$
-a + E_{\text{cap}} \ge \theta_{\text{LVR}} \, Q_k
-$$
-
-Across 15 triennial lifecycle draws, the two instruments behave as intertemporal substitutes because delaying homeownership from age 23 to age 29 or 35 carries **zero demographic or intergenerational penalty** in a fixed-fertility-window model:
-1. **Zero Tempo-to-Quantum Biological Cliff:** Waiting until the mid-to-late 30s to clear the LVR hurdle causes no decline in biological fecundability and no involuntary childlessness.
-2. **Zero Precarity-Induced Unplanned Birth Hazard:** Young renters trapped at `(a = 0, h1-h2, Renter)` face zero risk of mistimed conception (`GUiNZ` ~40% unplanned pregnancy baseline) interrupting early Ben-Porath skill accumulation (`Ih`) and liquid down-payment saving.
-3. **Zero Grandparental (`Kaumatua`) Morbidity Collision:** Delaying first birth by 9 to 12 years does not push grandparents up the 7D `Impaired` morbidity curve during grandchildren's Stage-1 and Stage-2 developmental windows, leaving extended-family childcare capacity `K_whanau_net` artificially invariant to parental age at birth.
-
-Upgrading the household Bellman problem to **8D** by promoting lifecycle fertility phase $`f \in \lbrace 0, 1, 2, 3 \rbrace`$ to an endogenous semi-exogenous state restores all three real-world clocks simultaneously—while a **2D `(j, f)` Directed Acyclic Graph (DAG) sub-manifold solver** built on the arbitrary-arity `UFHorz` architecture eliminates ~77% of 3-asset Bellman operations.
+*Disclaimer:* No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
 ---
 
-## 2. The 8D Semi-Exogenous State and Decision Lattice
+## 7. Multiphase Transition Path, Actuarial Continuation Valuation, Credibility Blending, & Web SVG Architecture
 
-### 2.1 State Vector and Block-Contiguous `semiz` Indexing
+### 7.1 Exact Multiphase Parameter Vector (`SS0 -> SS1 -> SS2` in `Run_Welfare_Decomposition.m`)
 
-At calendar age index $`j \in \lbrace 1, \dots, J \rbrace`$ corresponding to physical age $`\text{age}(j) = \text{age}_0 + (j - 1)\Delta t`$ ($`\text{age}_0 = 20`$), a household's maximum state vector is 8-dimensional (plus regional index `r`):
+| Parameter Field | Symbol | *SS0* (Status Quo) | *SS1* (Incubation & Reallocation) | *SS2* (2050 Actuarial & Super-64 Harvest) | Structural Role in `ReturnFn_SpatialHH` & `Build_IntergenTransitionMatrix` |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `G_ece` / `G_ece_stage1` | $`G_{\mathrm{ECE},1}`$ | `0.045` | `0.110` | `0.130` | Universal First-2,000-Days in-kind wraparound input; eliminates `i_c = 0` corners |
+| `G_ece_stage2` | $`G_{\mathrm{ECE},2}`$ | `0.045` | `0.085` | `0.105` | Universal Stage-2 Montessori / *Tuakana–Teina* & Graeme Dingle mentoring (`J = 5`) |
+| `YouthGrant` | *E* | `0.030` | `0.065` | `0.080` | Age-20 (`j = 1`) universal capital endowment relaxing young-adult deposit constraint |
+| `super_age` (`Jr`) | $`A_{\mathrm{super}}`$ | `65.0` | `65.0` | **`64.0`** *(or 60..75)* | Statutory NZ Superannuation age (`64.0` global welfare peak, releasing `+8.1%` *Kuia* time boost) |
+| `tau_l` (`tau_l_delta`) | $`\tau_l`$ ($`\Delta \tau_l`$) | `0.220` (`0.000`) | `0.220` (`0.000`) | **`0.1825` (`-0.0375`)** | Working-age PAYE labor tax rate (`18.25%` at Super Age 64 incl. `-0.64 pp` from 85% `Transfer_Geo` retirement) |
+| `tau_b` | $`\tau_b`$ | `0.150` | `0.180–0.250` | `0.180` | Estate/bequest levy on the NZD 1.6T intergenerational property transfer wave |
+| `r_delta` | $`\Delta r`$ | `0.000` | `-0.004` | `-0.006` | Reduction in domestic real interest rate from 50% Sovereign Debt-Sinking Fund |
+| `w_mult_vec` *(Endog.)* | $`w_k / w_{k,\mathrm{SS0}}`$ | `[1, 1, 1, 1]` | *Solved (`~1.045–1.048`)* | *Solved (`~1.090–1.097`)* | Endogenous `Solve_Spatial_GE_Loop.m` MPL clearing from Guvenen firm $`Z_k(\Gamma_k)`$, SOE spread cut, & Arrow/exergy lift |
+| `Q_mult_vec` *(Endog.)* | $`Q_k / Q_{k,\mathrm{SS0}}`$ | `[1, 1, 1, 1]` | *Solved (`[0.989..0.924]`)* | *Solved (`[0.986..0.902]`)* | Endogenous `Solve_Spatial_GE_Loop.m` Hirano–Toda land capitalization governed by regional `delta_H` & $`\tau_a = 0.015`$ |
+| `Frac_struggling` | $`\mathrm{Frac}_{\mathrm{struggling}}`$ | `0.220` | `0.045` | `0.015` | Reduction of $`h_1\text{--}h_2`$ struggling launch share (lifting relational utility $`u_{\mathrm{rel}}`$) |
+| `Transfer_Geo` | $`T_k`$ | `[0.015, 0.010, 0.005, 0.000]` | `[0.038, 0.031, 0.025, 0.028]` | **`[0.018, 0.013, 0.008, 0.004]`** | Labrousse–Perdereau *Income* $`\times`$ *Geography* transfer (surges in `SS1`, retires by 85% in `SS2` as `z_l` to `z_h` jobs take over) [Ref 23, 49, 56] |
+| `z_mean_shift` | $`\Delta \mu_{z,k}`$ | `[0.000, 0.000, 0.000, 0.000]` | `[+0.024, +0.018, +0.010, +0.006]` | **`[+0.041, +0.031, +0.017, +0.010]`** | Regional `z_l` to `z_h` labor productivity shift from competition reform & `1.60x–2.16x` local food-hub procurement [Ref 49, 56] |
+
+* **Core OLG `SS0` Steady State vs. Pre-Shock `SS0_2023` Policy-Mirage Re-Anchor (`Compose_Policy_Bundle.m`):** Table 6.1 and Table 7.1 report the canonical `NZ_Dunedin1972` general-equilibrium steady-state vector (`Q_k = [1.05, 1.40, 2.05, 3.10]`, `lambda_col = 2.50`, `tau_b = 0.150`, `G_ece_stage2 = 0.045`, `gbar_ece = 0.032`). When scoring incremental `2024–2026` announced and unannounced fiscal commitments (`C01`–`C51` in [Document 2E, Section 8](Document%202E.md)), `Compose_Policy_Bundle(..., 'baseline_2023')` initializes from New Zealand's pre-shock `FY2023` statutory anchor (`Debt_to_GDP_Init = 0.405`, `Q_k_vec = [1.03, 1.37, 2.00, 3.02]`, `lambda_col = 1.800`, `tau_k = 0.250`, `tau_b = 0.000`, `G_ECE_2 = 0.065`, `gbar_ece = 0.020`) so zero-estate-tax and pre-shock debt baselines match `BEFU 2023` exactly.
+
+### 7.2 Post-Hoc Transition Integrals & Actuarial Continuation Valuation Operators (`Plot_CumulativeTransitionPayoffs.m` & `Plot_ActuarialContinuationValuation.m`)
+
+At each transition period $`t = 1, \dots, T_{\mathrm{trans}}`$ ($`\Delta t \in \lbrace 5, 3, 2 \rbrace`$ years spanning 60 years), `Plot_CumulativeTransitionPayoffs.m` integrates four regional and national annual flow series from `StationaryDist_t` ($`\mu_{k,t}`$) and $`\Gamma_{k,t}`$:
 
 $$
-s = \big(a, h, \theta_c, \text{ten}, \text{hlth}, f, z, j\big)
+\mathcal{I}_{k,t} = \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left[ \int_{j \in \mathcal{J}_{c,1} \cup \mathcal{J}_{c,2}} \left(\Delta G_{\mathrm{ECE},k} + s_{\mathrm{sub}} i_{c,t}\right) d\mu_{k,t} + \int_{j=1} E d\mu_{1,k,t} \right]
 $$
 
-where:
-* **Endogenous Standard Assets (`n_ah = [61, 7]`, `N_ah = 427`):** Liquid financial wealth $`a \in \mathcal{G}_a`$ and adult Ben-Porath human capital $`h \in \mathcal{G}_h`$.
-* **State-Conditional Experience Asset (`n_th = 9` on `f in {1, 2}`; inactive `n_th = 1` on `f in {0, 3}`):** Child developmental skill stock $`\theta_c \in \mathcal{G}_{\theta_c}`$.
-* **Semi-Exogenous Lattice (`n_semiz = [2, 2, 4]`, `N_semiz = 16`):**
-  * Housing tenure: `ten in {1: Renter, 2: Owner}`
-  * Adult health status: `hlth in {1: Healthy, 2: Impaired}`
-  * Lifecycle fertility phase: `f in {0: Pre-Child, 1: Stage-1 Early Childhood, 2: Stage-2 Schooling/Youth, 3: Launched/Completed}`
-* **Exogenous Labor Productivity (`n_z = 7`):** Persistent Markov shock $`z \in \mathcal{G}_z`$ with transition matrix $`\pi_z(z^{\prime} \mid z, j)`$.
+$$
+\mathcal{S}_{k,t} = \max\left(0, B_{k,SS0}^{\mathrm{acute}} - \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left[ c_{\mathrm{acute,Dunedin}} \sum_{j=1}^{J_r-1} \sum_{ih=1}^{2} \int_{a,z} d\mu_{k,t}\left(a, h_{ih}, z, j\right) + \int T_{k,t} d\mu_{k,t} \right]\right)
+$$
 
-Under column-major linear indexing $`s_{\text{sz}} = i_{\text{ten}} + 2(i_{\text{hlth}} - 1) + 4 f \in \lbrace 1, \dots, 16 \rbrace`$, each fertility phase $`f \in \lbrace 0, 1, 2, 3 \rbrace`$ occupies a contiguous 4-state `[Tenure, Health]` slice $`s_{\text{TH}} \in \lbrace 1, 2, 3, 4 \rbrace`$.
+$$
+\Delta Y_{k,t} = \max\left(0, \Lambda_{\mathrm{NZD}}\left[ Z_{k,t}\left(\Gamma_{k,t}\right) K_{k,t}^{\alpha_k} H_{k,t}^{1-\alpha_k} - Y_{k,SS0} \right]\right), \qquad \mathcal{F}_{k,t}^{\mathrm{tot}} = \mathcal{S}_{k,t} + \Delta\mathcal{T}_{k,t}
+$$
 
-### 2.2 Decision Vector Without Combinatorial `l_d` Ceilings (`UFHorz`)
+To align transition reporting with New Zealand's Accident Compensation Corporation (ACC) forward liability valuation and New Zealand Treasury Circular 2024/15 Cost-Benefit Analysis (`CBAx`) incidence accounting, `Plot_ActuarialContinuationValuation.m` projects each region's annual flows onto a 1-year `pchip` grid $`y \in \lbrace 0, 1, \dots, 100 \rbrace`$ and evaluates the rolling $`H = 25`$-year **Conditional Continuation Valuation Operator**:
 
-Across the full lifecycle, the model encompasses five distinct household control variables:
-1. `l` (`n_l = 4`): Market labor supply on $`\mathcal{G}_l`$.
-2. `Ih` (`n_Ih = 3`): Adult Ben-Porath human capital investment on $`\mathcal{G}_{I_h}`$.
-3. `ic` (`n_ic = 7` on `f in {1, 2}`; `1` on `f in {0, 3}`): Early-childhood and youth developmental investment (`Gate 1` / Cunha-Heckman input) on $`\mathcal{G}_{i_c}`$.
-4. `d_bid in {0, 1}`: Endogenous tenure-transition / mortgage-entry bid.
-5. `d_fert in {0, 1}` (active on fertile `f = 0`; `1` on `f in {1, 2, 3}`): Intended family-formation / conception choice.
+$$
+\mathcal{V}_{k,t_0}^{(L)}\left(H; r_{\mathrm{disc}}, \mathcal{A}\right) = \mathcal{C}_{k,\mathrm{realized}}^{(L)}\left(t_0; \mathcal{A}\right) + \left(1 - \alpha_{\mathrm{attr}}\right)\Phi_{\mathrm{pipe}}\left(t_0\right) \sum_{s=1}^{H} \left(\frac{1 + g_{\mathrm{cost}}}{1 + r_{\mathrm{disc}}}\right)^s \left(\psi_{k,0}\right)^s f_{k,t_0+s}^{(L)}\left(\mathcal{A}\right)
+$$
 
-Rather than squeezing controls into stock `VFHorz`'s combinatorial `l_d <= 4` switch trees, the `UFHorz` engine (`Setup_UFHorz` + `UnKronUFHorz`) flattens any arbitrary tuple of standard controls into a single Kronecker decision axis $`N_{d,\text{std}}`$, separating experience-asset controls (`ic`) and semi-exogenous transition controls (`d_semiz`) cleanly so future margins (such as parity-2 spacing, parental-leave sharing, or preventive health effort) require zero kernel branching.
+with dual Treasury discount rates $`r_{\mathrm{disc}} \in \lbrace 0.020, 0.080 \rbrace`$, real cost-base growth $`g_{\mathrm{cost}} = 0.015`$, attribution haircut $`\alpha_{\mathrm{attr}} = 0.30`$, pipeline maturity $`\Phi_{\mathrm{pipe}}(t_0) = \min(1, t_0 / 15)`$, and regional Markov skill retention $`\lbrack \psi_{\mathrm{Rural},0}, \psi_{\mathrm{Small},0}, \psi_{\mathrm{Large},0}, \psi_{\mathrm{Auckland},0} \rbrack = \lbrack 0.984, 0.984, 0.986, 0.987 \rbrack`$.
+
+Inside the unified policy explorer (`igwelfare_policy_mirage_explorer.html`) and `Plot_LTFM_Coalition_Shock_Mirage.m`, these actuarial continuation series sit alongside standard discounted cash and welfare integrals to form a unified **7-Framework Public-Finance & Actuarial Accounting Translator** (`Lenses 1–7`) evaluated across any active policy subset $`S \subseteq \mathcal{C}`$:
+
+| Framework (`Lens`) | Horizon & Valuation Basis | Discount Schedule | Cross-Lane GE Wedges? | What It Reveals (and What Orthodox Cash Accounting Misses) |
+| :--- | :--- | :--- | :---: | :--- |
+| **`Lens 1`: 4-Yr `OBEGALx` Cash** (`BEFU` / `PREFU`) | 4-year Crown operating cash window (`FY2024–FY2027`; zero weight beyond Year 4) | Nominal cash | No | Scores the 12 public retrenchments as `+NZD 7.69B` of "fiscal savings" while recording upfront `SS1`/`SS2` investments (`-NZD 5.30B`) purely as short-term deficits |
+| **`Lens 2`: Commercial Hurdle `CBA`** | 42-year flow integral (`2024–2065`) | Flat 8.0% real | No (Partial-Eq. Silos) | Erases 71% of multi-decade human-capital and health tails (`-NZD 65.2B` on Full-16 Shocks; `+NZD 61.4B` on Clean `SS2`) |
+| **`Lens 3`: Agency Social `CBAx`** | 42-year flow integral (`2024–2065`) | Flat 2.5% real | No (Partial-Eq. Silos) | Exposes isolated long-horizon tails (`-NZD 225.4B` on Full-16 Shocks; `+NZD 260.4B` on Clean `SS2`), but misses all cross-ministry feedbacks |
+| **`Lens 4`: Canonical `IGWelfare` GE** | 42-year coupled general-equilibrium integral (`2024–2065`) | Flat 2.5% real | **Yes** (`+30.6%` Shock / `+54%` `SS2` Wedges) | Captures *Kaiako* rent pass-through, Cunha–Heckman dual-gate synergy, Gumbel youth migration, and quadratic debt/PAYE closure (`-NZD 294.4B` Full-16 vs. `+NZD 567.8B` Clean `SS2`) |
+| **`Lens 5`: Official NZ Treasury `SRTP` GE** | 42-year coupled general-equilibrium integral (`2024–2065`) | 2.0% real (Yrs 1–30), 1.5% real (Yrs 31+) | **Yes** | Applies official non-commercial Treasury time preference to the coupled GE path (`-NZD 339.4B` Full-16 vs. `+NZD 661.2B` Clean `SS2`) |
+| **`Lens 6`: ACC Actuarial Crown Fiscal** (`Circular 2024/15`) | Realized cash to audit year $`t_0`$ (`2028`, `2038`, or `2065`) + rolling $`H = 25`$-yr continuation $`\mathcal{V}_{t_0}^{(\mathrm{Fisc})}`$ | 2.0% real central (8.0% sensitivity; 30% haircut) | **Yes** | Books verified forward remediation cost avoidance plus endogenous tax-base expansion (`+NZD 38.6B` at Year-5 `2028` audit on Clean `SS2` vs. `-NZD 47.4B` on Full-16 Shocks) |
+| **`Lens 7`: ACC Economy-Wide `WideGDP`** | Realized output to audit year $`t_0`$ + rolling $`H = 25`$-yr output continuation $`\mathcal{V}_{t_0}^{(\mathrm{GDP})}`$ | 2.0% real central (8.0% sensitivity; 30% haircut) | **Yes** | Quantifies the economy-wide productive output prize net of the 30% causal attribution haircut (`+NZD 108.4B` at Year-5 `2028` audit on Clean `SS2` vs. `-NZD 86.2B` on Full-16 Shocks) |
+
+### 7.3 Multiphase Policy Announcements, Credibility-Weighted Belief Blending, and Logistic Seam Smoothing (`Solve_IGW_Transition_Path.m`)
+
+At each transition period $`t \in \{1, \dots, T_1 - 1\}`$ prior to the Phase-2 (*SS2*) enactment date `T_1` (Year 25), households and firms evaluate the **credibility-blended continuation value** $`\tilde{V}_{k,t+1}`$ inside the backward-induction Bellman operator:
+
+$$
+V_{k,t}\left(a, h, z, j\right) = \max_{d_t \in \mathcal{D}} \left\lbrace u_k\left(d_t, a, h, z, j; \Phi(t)\right) + s_j \beta_{hh} \mathbb{E}_{z^{\prime}\mid z}\left[\tilde{V}_{k,t+1}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right)\right] + \left(1 - s_j\right) u_{\mathrm{beq}}\left(a^{\prime}; \tau_b(t)\right) \right\rbrace
+$$
+
+$$
+\tilde{V}_{k,t+1}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right) = \left(1 - \lambda_{\mathrm{cred}}(t)\right) V_{k,t+1}^{\mathrm{perm,SS1}}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right) + \lambda_{\mathrm{cred}}(t) V_{k,t+1}^{\mathrm{full,SS2}}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right)
+$$
+
+Under endogenous actuarial credibility updating, $`\lambda_{\mathrm{cred}}^{\mathrm{actuarial}}(t)`$ updates as a function of the audited ratio of recognised actuarial fiscal return $`\mathcal{V}_{\mathrm{National},t}^{(\mathrm{Fiscal})}(H; r_{0.02})`$ to cumulative investment outlay $`\mathcal{C}_{\mathrm{National,realized}}^{(\mathrm{Inv})}(t)`$:
+
+$$
+\lambda_{\mathrm{cred}}^{\mathrm{actuarial}}\left(t\right) = \min\left\lbrace 1, \bar{\lambda}_0 + \left(1 - \bar{\lambda}_0\right)\max\left(0, \frac{\mathcal{V}_{\mathrm{National},t}^{(\mathrm{Fiscal})}\left(H; r_{0.02}\right) / \mathcal{C}_{\mathrm{National,realized}}^{(\mathrm{Inv})}\left(t\right) - 1}{\bar{\chi}_{\mathrm{target}} - 1}\right) \right\rbrace
+$$
+
+where $`\bar{\chi}_{\mathrm{target}} = 3.50`$. Because the Year 5 Parliamentary Audit (`t = 1`) already achieves an actuarial coverage multiple of $`35.25 / 9.19 = 3.84 > \bar{\chi}_{\mathrm{target}}`$, publishing the ACC-style actuarial audit at Year 5 drives $`\lambda_{\mathrm{cred}}^{\mathrm{actuarial}}(t) \to 1`$. Finally, to prevent step-function tax arbitrage at seam `T_1`, continuous policy levers follow a logistic phase-in ramp:
+
+$$
+\Phi(t) = \Phi_1 + \frac{\Phi_2 - \Phi_1}{1 + \exp\left(-\xi_{\mathrm{ramp}}\left(t - T_1\right)\right)}
+$$
+
+### 7.4 Constructive 11-Layer Supermodular Attribution, End-to-End Wedge Mechanics, & 3D LTFM Sinkhole Surface (`Plot_Counterfactuals_And_MirrorInvestments.m` & `Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m`)
+
+To decompose the multiphase Consumption-Equivalent welfare trajectory (`T1` rows `SS1_1..3` and `SS2_1..3`) into its underlying isolated policy levers and non-linear dynamic complementarity wedges across cohort entry years $`c \in \lbrack -10, +60 \rbrack`$ and regions $`k \in \lbrace \mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland}, \mathrm{National} \rbrace`$, `Plot_Counterfactuals_And_MirrorInvestments.m` evaluates a sequential Topkis (1998) supermodular policy lattice over the three-tier structural parameter vector:
+
+$$
+\Phi = \left(\Phi_{\mathrm{HC}}, \Phi_{\mathrm{Spatial}}, \Phi_{\mathrm{Fiscal}}\right)
+$$
+
+Let $`W_k(\Phi)`$ denote the expected lifetime Consumption-Equivalent welfare functional of a newborn cohort launching in region *k* relative to the *SS0* baseline $`\Phi_0`$ (at CRRA curvature $`\eta_c = 2.0`$ in `ReturnFn_SpatialHH.m`):
+
+$$
+\mathrm{CE}_k\left(\Phi\right) = \left( \frac{\int V_k\left(a_1, h_1, \theta_{c,1}, z_1, j=1; \Phi\right) d\mu_{1,k}\left(\Phi\right)}{\int V_k\left(a_1, h_1, \theta_{c,1}, z_1, j=1; \Phi_0\right) d\mu_{1,k}\left(\Phi_0\right)} \right)^{\frac{1}{\phi_{nd}\left(1 - \eta_c\right)}} - 1
+$$
+
+Rather than relying on an arbitrary path-dependent Shapley residual, `Plot_Counterfactuals_And_MirrorInvestments.m` constructs an **11-Layer Supermodular Hierarchy** (`Table 19` & `Table 19E`, rationalized under the 50/50 surplus rule with zero cross-stack double-counting) by evaluating the **7 Isolated Policy Factors** standalone (where equilibrium prices and the newborn distribution respond only to lever *m*) and interleaving the **4 Named Dynamic Complementarity Wedges**:
+
+$$
+\Delta \mathrm{CE}_{k,m}^{\mathrm{iso}} \equiv \mathrm{CE}_k\left(\Phi_0 + \Delta \Phi_m\right), \qquad \Delta_{\mathrm{syn},w} \equiv \mathrm{CE}_k\left(A_w \cup B_w\right) - \mathrm{CE}_k\left(A_w\right) - \mathrm{CE}_k\left(B_w\right) > 0
+$$
+
+$$
+\mathrm{CE}_k^{\mathrm{SS2}} = \underbrace{\sum_{m \in \lbrace 1,2,4,5,6,9,10 \rbrace} \Delta \mathrm{CE}_{k,m}^{\mathrm{iso}}}_{\mathrm{7\ Isolated\ Factors\ (+12.28\ pp,\ 68.3\%\ core\ share)}} + \underbrace{\sum_{w \in \lbrace 3,7,8,11 \rbrace} \Delta \mathrm{CE}_{k,w}^{\mathrm{wedge}}}_{\mathrm{4\ Synergy\ Wedges\ (+5.71\ pp,\ 31.7\%\ core\ share)}} = +20.19\,\mathrm{pp\ CE\ (NZ\ Core\ 50/50;\ +22.06\ pp\ w/\ Arts;\ +20.34\ pp\ FI)}
+$$
+
+#### 7.4.1 Proposition `[2B-Prop-Wedge1]`: Breakdown of Hulten Cost-Share Sufficiency and the Wedge Additionality Identity
+
+Let aggregate steady-state output (or certainty-equivalent welfare) $`Y`$ be generated by a twice-continuously differentiable constant-elasticity-of-substitution (CES) operator over converted factor services $`\mathbf{X} = (X_1, \dots, X_K)`$ with elasticity of substitution $`\sigma \in (0, \infty)`$:
+
+$$
+Y(\mathbf{X}) = A \left( \sum_{k=1}^{K} \omega_k X_k^{\frac{\sigma - 1}{\sigma}} \right)^{\frac{\sigma}{\sigma - 1}}, \qquad \sum_{k=1}^{K} \omega_k = 1, \quad \omega_k > 0
+$$
+
+Suppose policy lever $`k`$ governs a nominal budget outlay $`B_k = P_k Q_k`$ with baseline output expenditure share $`s_{B,k} = B_k / Y > 0`$, purchasing raw input quantity $`Q_k`$ at unit price/cost index $`P_k`$, which maps into effective factor throughput via a structural conversion multiplier $`\varepsilon_k > 0`$ (capturing thermodynamic conversion efficiency, pedagogical throughput, or unpaid Waring/civic volunteer amplification):
+
+$$
+X_k = \varepsilon_k Q_k = \frac{\varepsilon_k B_k}{P_k}
+$$
+
+Let $`\eta_k = \frac{\partial \ln Y}{\partial \ln X_k}`$ denote the structural output elasticity of converted factor $`X_k`$, and define the **shadow-to-market wedge** $`\mu_k \ge 0`$ as the ratio of the social marginal product of raw input $`Q_k`$ to its nominal market/fiscal unit price $`P_k`$:
+
+$$
+\mu_k = \frac{\varepsilon_k (\partial Y / \partial X_k)}{P_k}
+$$
+
+Then:
+
+1. **Exact First-Order Wedge Additionality Identity:** Along any local policy perturbation $`(d B_k, d P_k, d \varepsilon_k)`$ holding $`X_{-k}`$ fixed, the **Hulten Leverage Ratio** $`\Lambda_k^Y = d Y / d B_k = (d \ln Y) / (s_{B,k} \, d \ln B_k)`$ satisfies:
+
+$$
+\Lambda_k^Y = \left( \frac{\eta_k}{s_{B,k}} \right) \left( 1 + \frac{d \ln \varepsilon_k - d \ln P_k}{d \ln B_k} \right) = \mu_k \left( 1 + \frac{d \ln \varepsilon_k - d \ln P_k}{d \ln B_k} \right)
+$$
+
+2. **Three Degenerate vs. Super-Unitary Regimes:**
+   * **Neoclassical Cost-Share Benchmark (Hulten Sufficiency):** If pricing reflects social marginal product ($`\mu_k = 1`$) and both conversion efficiency and unit input prices are invariant to nominal spend ($`d \ln \varepsilon_k = d \ln P_k = 0`$), then $`\eta_k = s_{B,k}`$ and $`\Lambda_k^Y = 1`$.
+   * **Baumol / Rent-Capture Attenuation:** Under inelastic factor supply or regional cost-of-living absorption where nominal spending inflates unit prices ($`d \ln P_k / d \ln B_k = \kappa_k \in \lbrack 0, 1 \rbrack`$) without raising conversion efficiency ($`d \ln \varepsilon_k = 0`$), leverage collapses to $`\Lambda_k^Y = \mu_k (1 - \kappa_k)`$, vanishing identically ($`\Lambda_k^Y \to 0`$) under complete price capture ($`\kappa_k \to 1`$).
+   * **Complementarity-Amplified Bottleneck & Second-Order Synergy Wedge:** Under strict factor complementarity ($`\sigma < 1`$), for any rationed public or biophysical bottleneck $`X_k`$ undersupplied relative to unconstrained optimum, $`\eta_k > s_{B,k}`$ ($`\mu_k > 1`$), and every pair of distinct bottlenecks $`j \neq k`$ exhibits strictly supermodular cross-partial synergy:
+
+$$
+\frac{\partial^2 Y}{\partial X_j \partial X_k} = \frac{1}{\sigma} \frac{\eta_j \eta_k Y}{X_j X_k} > 0
+$$
+
+Consequently, simultaneous expansion across complementary bottlenecks $`\mathcal{S} \subseteq \lbrace 1, \dots, K \rbrace`$ generates a strictly positive **Constructive Synergy Wedge** ($`\Delta Y_{\mathcal{S}} - \sum_{k \in \mathcal{S}} \Delta Y_{\lbrace k \rbrace} > 0`$) whose magnitude scales inversely with $`\sigma`$.
 
 ---
 
-## 3. Exact 4-State Fertility Transition Operator: Planned Fecundity and Unplanned Precarity Hazard
+##### Proof of `[2B-Prop-Wedge1]`
 
-### 3.1 Factored `[Tenure, Health] x Fertility` Law
-
-Conditional on end-of-period standard assets $`(a^{\prime}, h^{\prime})`$, current states $`(s_{\text{TH}}, f, z)`$, semi-exogenous controls $`(d_{\text{bid}}, d_{\text{fert}})`$, age `j`, and policy bundle $`\mathbf{u}`$, the 16-state transition factors into the verified 7D `[Tenure, Health]` Markov kernel $`\Pi_{\text{TH}}`$ and an upper-bidiagonal fertility DAG matrix $`P_F`$:
-
-$$
-\Pi_{8\text{D}}\big((s^{\prime}_{\text{TH}}, f^{\prime}) \mid (s_{\text{TH}}, f), a^{\prime}, h^{\prime}, z, d_{\text{bid}}, d_{\text{fert}}, j; \mathbf{u}\big) = \Pi_{\text{TH}}\big(s^{\prime}_{\text{TH}} \mid s_{\text{TH}}, d_{\text{bid}}, j; \mathbf{u}\big) \cdot P_F\big(f^{\prime} \mid f, a^{\prime}, h^{\prime}, s_{\text{TH}}, z, d_{\text{fert}}, j; \mathbf{u}\big)
-$$
-
-where $`P_F`$ admits only forward lifecycle progression $`0 \to 1 \to 2 \to 3`$:
+**Part 1 (First-Order Identity and Shadow Wedge Equivalence).**
+Differentiating the CES aggregator $`Y(\mathbf{X})`$ with respect to $`X_k`$ yields:
 
 $$
-P_F(j) = \begin{pmatrix}
-1 - p_{01}(s, d_{\text{fert}}, j; \mathbf{u}) & p_{01}(s, d_{\text{fert}}, j; \mathbf{u}) & 0 & 0 \\
-0 & 1 - p_{12}(j) & p_{12}(j) & 0 \\
-0 & 0 & 1 - p_{23}(j) & p_{23}(j) \\
-0 & 0 & 0 & 1
-\end{pmatrix}
+\frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{Y}{X_k} \right)^{\frac{1}{\sigma}} \Rightarrow \eta_k = \frac{X_k}{Y} \frac{\partial Y}{\partial X_k} = A^{\frac{\sigma - 1}{\sigma}} \omega_k \left( \frac{X_k}{Y} \right)^{\frac{\sigma - 1}{\sigma}}
 $$
 
-### 3.2 Biological Fecundity Cliff `p_fec(j)` (`d_fert = 1`)
-
-Following demographic fecundability schedules (Leridon, 2004; Dunson et al., 2002), continuous-time conception-to-live-birth hazard $`h_{\text{fec}}(\text{age})`$ follows a logistic age-inflection curve truncated at biological menopause $`\text{age}_{\text{fec,max}} = 44`$:
+Substituting $`X_k = \varepsilon_k B_k / P_k`$ and $`s_{B,k} = B_k / Y`$ into the ratio $`\eta_k / s_{B,k}`$ establishes exact equivalence with the shadow-to-market wedge $`\mu_k`$:
 
 $$
-h_{\text{fec}}(\text{age}) = \begin{cases}
-\bar{\lambda}_{\text{fec}} \left\lbrack 1 + \exp\left(\frac{\text{age} - \text{age}_{\text{cliff}}}{\tau_{\text{fec}}}\right) \right\rbrack^{-1}, & \text{age} < \text{age}_{\text{fec,max}} \\
-0, & \text{age} \ge \text{age}_{\text{fec,max}}
-\end{cases}
+\frac{\eta_k}{s_{B,k}} = \frac{(X_k / Y)(\partial Y / \partial X_k)}{B_k / Y} = \frac{(\varepsilon_k B_k / P_k)(\partial Y / \partial X_k)}{B_k} = \frac{\varepsilon_k (\partial Y / \partial X_k)}{P_k} = \mu_k
 $$
 
-Converting to a $`\Delta t`$-year discrete transition probability yields:
+Now take the logarithmic differential of $`X_k = \varepsilon_k B_k P_k^{-1}`$:
 
 $$
-p_{\text{fec}}(j) = 1 - \exp\big(-\Delta t \cdot h_{\text{fec}}(\text{age}(j))\big)
+d \ln X_k = d \ln \varepsilon_k + d \ln B_k - d \ln P_k
 $$
 
-Under Wave F2 calibrated demographic parameters ($`\bar{\lambda}_{\text{fec}} = 0.42\,\text{yr}^{-1}`$, $`\text{age}_{\text{cliff}} = 35.8`$, $`\tau_{\text{fec}} = 2.6\,\text{yr}`$ at $`\Delta t = 3`$, paired with renter family-space crowding $`\psi_{\text{rent,fam}} = 0.26`$, pre-26 career/tenure readiness $`\psi_{\text{early}} = 0.090`$, and mature dynastic fulfillment $`\vartheta_{\text{child}} = 0.1125`$ in NZ / $`0.1195`$ in Finland), intended triennial birth probability sits in $`p_{\text{fec}} \in \lbrack 0.64, 0.71 \rbrack`$ across ages 20–32, declines across age 35 (`0.52`) and age 38 (`0.32`), falls to `0.14` at age 41, and hits zero at age 44 (`j >= 9`). Consequently, housing-induced tenure delays into the late 30s map directly into cumulative involuntary childlessness (**tempo-to-quantum erosion**).
-
-### 3.3 State- and Policy-Contingent Unplanned Hazard `p_unplan(s; u)` (`d_fert = 0`)
-
-Anchored to *Growing Up in New Zealand* (`GUiNZ`, ~40% unplanned pregnancies concentrated under rental and financial stress) and the scarcity-tunneling / mistimed-fertility literature (Mullainathan & Shafir, 2013; Kearney & Levine, 2012; Sawhill, 2014), households choosing `d_fert = 0` while in `f = 0` face a non-zero floor hazard:
+Holding $`X_{-k}`$ constant, $`d \ln Y = \eta_k \, d \ln X_k`$. Dividing both sides by $`s_{B,k} \, d \ln B_k`$ and noting that $`(d \ln Y) / (s_{B,k} \, d \ln B_k) = (d Y / Y) / (d B_k / Y) = d Y / d B_k = \Lambda_k^Y`$ yields:
 
 $$
-\lambda_{\text{unplan}}(a^{\prime}, h^{\prime}, s_{\text{TH}}, z, j; \mathbf{u}) = \lambda_{0,\text{unplan}} \cdot \phi_{\text{age}}(\text{age}(j)) \cdot \Phi_{\text{prec}}(a^{\prime}, h^{\prime}, s_{\text{TH}}, z; \mathbf{u}) \cdot \Phi_{\text{pol}}(\mathbf{u})
+\Lambda_k^Y = \frac{\eta_k}{s_{B,k}} \frac{d \ln X_k}{d \ln B_k} = \left( \frac{\eta_k}{s_{B,k}} \right) \left( 1 + \frac{d \ln \varepsilon_k - d \ln P_k}{d \ln B_k} \right) = \mu_k \left( 1 + \frac{d \ln \varepsilon_k - d \ln P_k}{d \ln B_k} \right)
 $$
 
-with three multiplicative channels:
-1. **Partnership-Age Unplanned Exposure:** Rising linearly from age-20 single/student exposure $`\phi_{20} = 0.18`$ to peak cohabitation hazard at $`\text{age}_{\text{peak}} = 27.5`$, followed by exponential decline across established adult ages:
+**Part 2 (Regime Limits and Supermodular Synergy Wedge).**
+1. Under competitive marginal-product pricing ($`P_k = \varepsilon_k \, \partial Y / \partial X_k`$), $`\mu_k = 1 \Leftrightarrow \eta_k = s_{B,k}`$ [Ref 9, 33, 60]. Setting $`d \ln \varepsilon_k = d \ln P_k = 0`$ immediately gives $`\Lambda_k^Y = 1`$.
+2. Setting $`d \ln \varepsilon_k = 0`$ and $`d \ln P_k = \kappa_k \, d \ln B_k`$ gives $`\Lambda_k^Y = \mu_k (1 - \kappa_k)`$, which equals $`0`$ at $`\kappa_k = 1`$.
+3. Under strict complementarity ($`0 < \sigma < 1`$), the exponent $`\frac{\sigma - 1}{\sigma} < 0`$. Thus $`\eta_k = A^{\frac{\sigma - 1}{\sigma}} \omega_k (X_k / Y)^{\frac{\sigma - 1}{\sigma}}`$ is strictly decreasing in $`X_k / Y`$: as any rationed input $`X_k`$ becomes scarce relative to aggregate output ($`X_k / Y \to 0`$), its structural elasticity $`\eta_k \to 1`$ even as its nominal budget share $`s_{B,k} = P_k Q_k / Y`$ remains bounded or small under statutory rationing or unpriced Waring/volunteer inputs, forcing $`\eta_k / s_{B,k} = \mu_k \gg 1`$.
+
+Finally, differentiating $`\partial Y / \partial X_k = \eta_k Y / X_k`$ with respect to $`X_j`$ ($`j \neq k`$) using $`\partial \ln \eta_k / \partial \ln X_j = -\frac{\sigma - 1}{\sigma} \eta_j`$:
 
 $$
-\phi_{\text{age}}(\text{age}) = \begin{cases}
-\phi_{20} + (1 - \phi_{20}) \frac{\text{age} - 20}{\text{age}_{\text{peak}} - 20}, & \text{age} < \text{age}_{\text{peak}} \\
-\exp\big(-(\text{age} - \text{age}_{\text{peak}}) / \tau_{\text{unplan,age}}\big), & \text{age} \ge \text{age}_{\text{peak}}
-\end{cases}
+\frac{\partial^2 Y}{\partial X_j \partial X_k} = \frac{Y}{X_k} \frac{\partial \eta_k}{\partial X_j} + \frac{\eta_k}{X_k} \frac{\partial Y}{\partial X_j} = \frac{\eta_j \eta_k Y}{X_j X_k} \left( 1 - \frac{\sigma - 1}{\sigma} \right) = \frac{1}{\sigma} \frac{\eta_j \eta_k Y}{X_j X_k} > 0
 $$
 
-2. **Financial Scarcity & Rental Precarity Multiplier:** Let liquid-buffer scarcity be $`\sigma_a(a^{\prime}) = \exp(-a^{\prime} / a_{\text{buf}})`$, skill scarcity $`\sigma_h(h^{\prime}) = \exp(-(h^{\prime} - h_1)/\Delta h_{\text{ref}})`$, and earnings scarcity $`\sigma_z(z) = \mathbf{1}\lbrace z \le z_{\text{med}} \rbrace \frac{z_{\text{med}} - z}{z_{\text{med}} - z_1}`$. Then:
+By Topkis's Monotonicity / Taylor's Theorem on $`\mathbb{R}_{++}^K`$, strict positivity of all off-diagonal Hessians guarantees that joint policy activation over $`\mathcal{S}`$ ($`\vert \mathcal{S} \vert \ge 2`$) strictly exceeds the sum of isolated single-lever perturbations:
 
 $$
-\Phi_{\text{prec}} = \Big(\kappa_{\text{own}} + (1 - \kappa_{\text{own}})\,\mathbf{1}\lbrace \text{ten} = \text{Renter} \rbrace\big(1 - \beta_{\text{qh}}\, u_{\text{QH}}\big)\Big)\Big(1 + \gamma_a \sigma_a(a^{\prime}) + \gamma_h \sigma_h(h^{\prime}) + \gamma_z \sigma_z(z) + \gamma_{\text{hlth}}\,\mathbf{1}\lbrace \text{hlth} = \text{Impaired} \rbrace\Big)
+\Delta Y_{\mathcal{S}} - \sum_{k \in \mathcal{S}} \Delta Y_{\lbrace k \rbrace} = \sum_{{j, k \in \mathcal{S}, j < k}} \int_{0}^{1} \int_{0}^{1} \frac{\partial^2 Y(\mathbf{X}_0 + u \Delta \mathbf{X}_{\lbrace j \rbrace} + v \Delta \mathbf{X}_{\lbrace k \rbrace})}{\partial X_j \partial X_k} \Delta X_j \Delta X_k \, du \, dv + \mathcal{O}(\Vert \Delta \mathbf{X} \Vert^3) > 0
 $$
 
-Conditioning on end-of-period $`(a^{\prime}, h^{\prime})`$ aligns directly with the row axis of next-period continuation value $`V_{j+1}(a^{\prime}, h^{\prime}, \cdot)`$—requiring zero extra dimension expansion in `ReturnFn` while allowing young renters who accumulate emergency savings `a' > 0` or human capital `h' > h_1` at `j = 1` to endogenously lower mistimed conception risk.
-3. **Adolescent Agency, Social Cohesion & Perinatal Health Compression (`C72`, `C29`, `S03`):**
+with first-order cross-synergy scaling proportionally to $`1 / \sigma`$. $`\mathrm{Q.E.D.}`$
+
+#### 7.4.2 Tier-by-Tier Decomposition of the Rationalized 11-Layer Hierarchy (`Table 19` & `Table 19E`)
+
+* **1. Tier 1 — Dual-Gate Human Capital Stack (+5.85% CE Nat.) & Wedge 1 (`L03_WEDGE1_DualGate_HC_Synergy` = +1.51% CE Nat., 8.4% Core Share):**
+   * *Isolated Factors:* Layer 1 evaluates Gate 1 First-2,000-Days wraparound alone ($`G_{\mathrm{ECE},1}: 0.045 \to 0.130`$ with unscaled mentoring, yielding **+2.65% CE**). Layer 2 evaluates Gate 2 Montessori / *Tuakana–Teina* mentoring alone ($`G_{\mathrm{ECE},2}: 0.045 \to 0.105`$ and $`M_{\mathrm{mentor}} \to 1`$ at baseline $`G_{\mathrm{ECE},1} = 0.045`$, yielding **+1.69% CE**).
+   * *Structural Complementarity Mechanism:* In `HumanCapital_Lifecycle_aprimeFn.m`, Stage 1 exhibits high substitutability ($`\varphi_1 = +0.35`$, $`\sigma_1 = 1.54 > 1`$) while Stage 2 operates as a Cunha–Heckman harmonic-mean bottleneck ($`\varphi_2 = -0.95`$, $`\sigma_2 = 0.513 < 1`$) subject to per-step unbanked skill depreciation $`\delta_{\theta,\mathrm{fade}} = 0.14 w_2`$ above $`\theta_{\mathrm{base}} = 0.78`$ alongside the `0.22` adolescent psychosocial/distress hazard base (`lambda_psy_raw` / `Delta_Adol`). The cross-partial derivative of Stage-2 CES skill output $`\theta_c^{\mathrm{ces},2}`$ with respect to retained early skill $`\theta_{c,\mathrm{ret}}`$ and Stage-2 inputs $`X_m \in \lbrace I_{\mathrm{tot},2}, h_p^{\mathrm{safe}} \rbrace`$ is strictly positive:
 
 $$
-\Phi_{\text{pol}}(\mathbf{u}) = \exp\big(-\eta_{\text{C72}}\, u_{\text{C72}} - \eta_{\text{C29}}\, u_{\text{C29}} - \eta_{\text{S03}}\, u_{\text{S03}}\big)
+\frac{\partial^2 \theta_c^{\mathrm{ces},2}}{\partial \theta_{c,\mathrm{ret}} \partial X_m} = \left(1 - \varphi_2\right) \gamma_{2,\mathrm{self}} \gamma_{2,m} \left(\theta_c^{\mathrm{ces},2}\right)^{1 - 2\varphi_2} \left(\theta_{c,\mathrm{ret}} X_m\right)^{\varphi_2 - 1} > 0 \qquad \left(1 - \varphi_2 = 1.95\right)
 $$
 
-Bounding the discrete hazard by biological fecundity gives the unified `0 -> 1` transition law:
+   * Deploying Layer 1 without Layer 2 (`P0_Early_0to5` in `Counterfactuals_LeeSeshadri_4Region.m`) erodes unbanked early skill gains above $`\theta_{\mathrm{base}}`$ across Stage 2 (`delta_theta_fade = 0.14 w_2` per step; ~22% cumulative adolescent gate erosion) and leaves household/psychosocial distress shocks unbuffered. Deploying Layer 2 without Layer 1 (`P1P2_Late_6to17`) feeds a depleted baseline $`\theta_{c,\mathrm{ret}}`$ from the **25.79%** $`i_c^{\star} = 0`$ birth corner into the $`\varphi_2 = -0.95`$ bottleneck. Deploying both gates jointly arrests unbanked fade-out ($`(1 - M_{\mathrm{trust}})\delta_{\theta,\mathrm{fade}} \to 0`$), activates the downward *tuakana* scaffolding multiplier ($`\kappa_{\mathrm{down}} = 0.15`$), and generates the supermodular residual:
 
 $$
-p_{\text{unplan}}(s, j; \mathbf{u}) = \min\Big(p_{\text{fec}}(j), 1 - \exp\big(-\Delta t \cdot \lambda_{\text{unplan}}(s, j; \mathbf{u})\big)\Big)
+G_{\mathrm{ECE},1}^{\mathrm{eff}} = \left(\kappa_{\mathrm{kaiako}} G_{\mathrm{ECE},1}\right)\left(1 + \kappa_{\mathrm{down}} M_{\mathrm{mentor}}\right) + w_{\mathrm{wh\bar{a}nau},1} K_{\mathrm{wh\bar{a}nau}}^{+}
 $$
 
 $$
-p_{01}(s, d_{\text{fert}}, j; \mathbf{u}) = d_{\text{fert}} \cdot p_{\text{fec}}(j) + (1 - d_{\text{fert}}) \cdot p_{\text{unplan}}(s, j; \mathbf{u})
+\Delta \mathrm{CE}_{k,\mathrm{Wedge1}} = \mathrm{CE}_k\left(\Delta G_{\mathrm{ECE},1}, \Delta G_{\mathrm{ECE},2}\right) - \Delta \mathrm{CE}_{k,\mathrm{ECE1}}^{\mathrm{iso}} - \Delta \mathrm{CE}_{k,\mathrm{Tuakana}}^{\mathrm{iso}} = +1.51\,\mathrm{pp\ CE\ (NZ)},\quad +1.08\,\mathrm{pp\ CE\ (FI)}
 $$
 
-### 3.4 Calvo Developmental Phase Progression (`1 -> 2 -> 3`) and Mode-0 Determinism
+* **2. Tier 2 — Spatial, LVR & Enterprise Stack (+4.62% CE Nat.) & Wedge 2 (`L07_WEDGE2_LVR_Whanau_Synergy` = +1.03% CE Nat., 5.7% Core Share):**
+   * *Isolated Factors:* Layer 4 ($`\tau_a = 0.015`$ and $`\tau_b: 0.25 \to 0.18`$, yielding **+2.44% CE**), Layer 5 (universal Age-20 Youth Capital Grant $`E: 0.065 \to 0.080`$, yielding **+0.99% CE**), and Layer 6 (Labrousse–Perdereau spatial transfer $`T_k`$, yielding **+0.16% CE after 82%–85% SS2 transfer retirement** via $`T_k^{\mathrm{SS2}} = T_k^{\mathrm{SS0}} + (1 - \psi_{\mathrm{retire},T})(T_k^{\mathrm{SS1}} - T_k^{\mathrm{SS0}})`$ with $`\psi_{\mathrm{retire},T} = 0.850`$, recycling `-0.64 pp` of PAYE relief into Layer 10 [Ref 49, 56]).
+   * *Structural Complementarity Mechanism:* In `ReturnFn_SpatialHH.m` and post-hoc tenure ledgers, young households achieve full LVR deposit access ($`\ell_{\mathrm{LVR}} = 1`$) and transition onto homeowner user cost $`rh_k`$ once initial net worth plus skill-capitalized grant equity clears the Kiyotaki et al. (2024) 20% down-payment hurdle:
 
-* **Mode 1 (Endogenous Fertility):** Active parenting phases advance via Calvo-Markov duration rates calibrated to exact Stage-1 ($`D_1 = 6\,\text{yr}`$, $`p_{12} = \Delta t / D_1 = 0.50`$ at $`\Delta t = 3`$) and Stage-2 ($`D_2 = 12\,\text{yr}`$, $`p_{23} = \Delta t / D_2 = 0.25`$ at $`\Delta t = 3`$) developmental windows, with deterministic upper-age ceilings $`p_{12}(j) = 1`$ at $`\text{age}(j) \ge \text{age}_{\text{fec,max}} + D_1 - \Delta t`$ and $`p_{23}(j) = 1`$ at $`\text{age}(j) \ge \text{age}_{\text{fec,max}} + D_1 + D_2 - \Delta t`$ so active parenting strictly terminates before retirement. Because expected residence times $`D_1/\Delta t`$ and $`D_2/\Delta t`$ match the 7D fixed window lengths identically, Cunha-Heckman CES skill accumulation parameters $`(\gamma_1, \gamma_2, \phi_1, \phi_2)`$ require zero rescaling.
-* **Mode 0 (Exact 7D Parity Gate):** Setting `SemizFertMode = 0` sets $`p_{01}(j_{\text{s1,start}} - 1) = 1`$ (for all `d_fert`), $`p_{12}(j_{\text{s2,start}} - 1) = 1`$, $`p_{23}(j_{\text{s2,end}}) = 1`$, and zeros all transitions elsewhere, collapsing reachable fertility support at every age `j` to the exact 7D deterministic phase trajectory $`f_{\text{det}}(j)`$.
+$$
+a_1 + E_{\mathrm{cap}}\left(h_1, j=1\right) \ge \xi_k Q_k\left(\tau_a, \tau_b\right), \qquad \xi_k = 0.20
+$$
+
+   * In high-cost metropolitan markets ($`Q_{\mathrm{Auckland}} = 3.10`$ in *SS0*, requiring $`\xi_k Q_k = 0.620`$), providing $`E = 0.080`$ alone leaves cash-poor young adults below the deposit cliff, while cooling *Q_k* by **-10.5%** via $`\tau_a`$ and $`\tau_b`$ alone lowers the hurdle to `0.555` without supplying the seed equity to cross it. Simultaneously, cooling *Q_k* raises the elder housing stability multiplier $`\Phi_{\mathrm{home}}(p_{\mathrm{super}}, Q_k) = (p_{\mathrm{super}}/0.180)(Q_{k,0}/Q_k)^{0.35} > 1`$, anchoring *kaumātua* and aunties in urban neighborhoods and cutting childhood rental transience. Wedge 2 measures the mass of young households pushed across $`\xi_k Q_k`$ and anchored near extended *whānau* by the joint operation of Layers 4, 5, and 6:
+
+$$
+\Delta \mathrm{CE}_{k,\mathrm{Wedge2}} = \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) - \left(\Delta \mathrm{CE}_{k,\mathrm{TaxRebal}}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,E}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,T}^{\mathrm{iso}}\right) = +1.03\,\mathrm{pp\ CE\ (NZ)},\quad +0.73\,\mathrm{pp\ CE\ (FI)}
+$$
+
+* **3. Tier 3 — Cross-Stack Human Capital × Spatial/Enterprise Interaction (`L08_WEDGE3_CrossStack_HC_x_Spatial` = +2.15% CE Nat., +2.24% Small / +2.18% Akl, 12.0% Core Share):**
+   * *Structural Complementarity Mechanism:* Wedge 3 is the single largest complementarity term in the model, capturing four general-equilibrium cross-derivatives between the Dual-Gate Human Capital Stack ($`\Phi_{\mathrm{HC}}`$, expanding the thriving $`h_6\text{--}h_7`$ launch share from **23.5% to 65.0%**) and the Spatial/Enterprise Stack ($`\Phi_{\mathrm{Spatial}}`$, shifting the infinite-horizon firm distribution $`\Gamma_k(a_f, z_f)`$ toward high-productivity enterprises $`z_{h,k}`$ and cooling *Q_k*): (i) *Firm–Worker Assortative Matching* in `Solve_Spatial_GE_Loop.m`, where $`\frac{\partial^2 Y_k}{\partial Z_k \partial H_k} = (1 - \alpha_k) K_k^{\alpha_k} H_k^{-\alpha_k} > 0`$; (ii) *Domestic Graduate Retention* in the 4 × 5 Gumbel sorting operator $`\Pi_{\mathrm{mig}}`$, where coupling $`\Phi_{\mathrm{HC}}`$ with $`\Phi_{\mathrm{Spatial}}`$ raises domestic continuation values $`V_{m,t}(a_1 + E - \kappa_{k \to m}, h_1, \theta_{c,1}, z_1, 1)`$ relative to $`V_{\mathrm{Abroad},t}`$, cutting national youth emigration from **10.93% to 7.60%** (~3,550 skilled graduates/yr retained); (iii) *Relief of the Kaiako Housing-Affordability Supply Deflator* $`G_{\mathrm{ECE},s}^{\mathrm{eff}}(Q_k)`$ (formalized in [Document 2T](Document%202T.md)); and (iv) **Regional `z_l` to `z_h` Job Upgrading & Monopsony Relief** ($`\Delta \mu_{z,k} > 0`$, [Ref 49, 56]), where breaking farm-gate wholesale monopsony and anchoring `1.60x–2.16x` local food-hub procurement multipliers shifts rural and provincial workers from low-wage `z_l` draws into high-productivity `z_h` enterprises ($`\frac{\partial^2 Y_k}{\partial \mu_{z,k} \partial H_k} > 0`$), allowing 82%–85% of the SS1 geographic transfer to retire.
+
+$$
+\Delta \mathrm{CE}_{k,\mathrm{Wedge3}} = \mathrm{CE}_k\left(\Phi_{\mathrm{HC}} \cup \Phi_{\mathrm{Spatial}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{HC}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) = +2.15\,\mathrm{pp\ CE\ (NZ\ Nat.)},\quad +1.53\,\mathrm{pp\ CE\ (FI\ Nat.)}
+$$
+
+* **4. Tier 4 — Fiscal, Super-64 & 2nd-Generation Dynastic Harvest Stack (+5.36% CE Nat.) & Wedge 4 (`L11_WEDGE4_Fiscal_TFR_2ndGen_Closure` = +1.01% CE Nat., 5.6% Core Share):**
+   * *Isolated Factors:* Layer 9 evaluates the domestic sovereign spread compression ($`\Delta r = -36\ \mathrm{to}\ -60\ \mathrm{bps}`$) from the 50% Sovereign Debt-Sinking allocation $`\Omega_{\mathrm{debt},t} = 0.50 \Omega_{\mathrm{reform},t}`$ in the national asset-market clearing condition:
+
+$$
+\sum_{k=1}^{4} \omega_{F,k} \int \left(k_k\left(a_f, z_f\right) - a_f\right) d\Gamma_{k,t} + B_{\mathrm{gov},t} = \sum_{k=1}^{4} \omega_{HH,k,t} \int a_{\mathrm{fin}} d\mu_{k,t} + B_t^{\ast}
+$$
+
+   yielding **+0.98% CE**. Layer 10 evaluates the **-3.75 pp** working-age PAYE tax cut ($`\tau_l: 0.2200 \to 0.1825`$, including `-0.64 pp` funded by retiring 85% of the SS1 geographic transfer) paired with lowering universal NZ Superannuation to Age 64 ($`\Phi_{\mathrm{time}}(64) = 1.081`$, yielding **+3.37% CE**).
+   * *Structural Complementarity Mechanism:* Wedge 4 captures the closed-loop dynastic and demographic fixed point at $`t \ge 25`$ (`Jump 2` in `T1` row `SS2_3_LongRun_GE_EndoIntergen`): (i) in `FertilityBargaining_Module.m`, combining universal ECE ($`G_{\mathrm{ECE},1}`$), lower housing user costs ($`Q_k \downarrow`$), the **-3.75 pp** PAYE cut, and the **+8.1%** Age-64 *Kuia/Koroua* time boost lifts cooperative marital bargaining surplus $`S_f(n_f)`$ under hyperbolic discounting ($`\beta_{\mathrm{hyp}} = 0.72`$), raising realized national TFR from **1.66 to 1.87** and stabilizing the OLG fiscal dependency ratio $`D_{\mathrm{super},t}`$; and (ii) in `Build_IntergenTransitionMatrix.m`, the first reformed cohort enters parenthood with stationary distribution $`\mu_{1,k}^{\mathrm{SS2}}`$, transmitting higher parental human capital $`h_p^{\mathrm{safe}}`$ and lower distress incidence into the second generation via $`T_{\mathrm{IG}}: Q_h \times Q_a \times \Pi_{\mathrm{mig}}`$.
+
+Finally, `Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` (`Tables 21 & 22` in [Document 3](Document%203.md)) maps this 11-layer system onto (i) the **3D Macroeconomic Welfare Surface** over Net Core Crown Debt ($`B_{\mathrm{gov}}/Y`$ from **15% to 200%** of GDP) and working-age PAYE tax rates ($`\tau_l`$ from **17% to 34%**) — contrasting the endogenous Treasury LTFM sinkhole (**-16.21% CE** at **185%** debt / **28.2%** PAYE) and an unfunded **3.0%-of-GDP** (**+1.8%** of GDP / **+NZD 8.0B/yr**) defense commitment (**-21.69% CE**) against the rationalized 50/50 *SS1* → *SS2* trajectory (**+20.19% CE** Core / **+22.06% CE** w/ Arts & Civic, or **+14.47% CE** while sustaining the **3.0%** GDP defense commitment) — and (ii) the 4 × 4 **Coalition Complementarity Matrix** (`Table 22`), where the **+6.39% CE** core sequential wedge total partitions into **+1.51% CE** of intra-Coalition-1 dual-gate synergy (`Wedge 1`) and **+4.19% CE** of off-diagonal inter-coalition wedges (`Wedges 2, 3, and 4`).
+
+### 7.5 Zero-Dependency Interactive HTML5 Explorers: SVG Sankey Serialization (`exportSankeyToHTML.m`) & 5-View Policy Mirage / Actuarial Workbench (`igwelfare_policy_mirage_explorer.html`)
+When the external MATLAB File Exchange `SSankey.m` class (Zhaoxu Liu / `slandarer`, FEX #75813; optional plotting dependency) renders gradient ribbons on an axes where `set(ax, 'YDir', 'normal')` is applied post-draw, the internal $`4 \times N_{\mathrm{strips}}`$ normal-offset quad vertices invert the vertical tangent sign $`(-dy, dx)`$, which causes direct vertex polygon exports to exhibit sub-pixel vertical striping and mid-span bowtie pinching on steep diagonal ribbons. `exportSankeyToHTML.m` eliminates both artifacts by extracting only the exact left and right block attachment spans $`\lbrack y_{L,\mathrm{bot}}, y_{L,\mathrm{top}} \rbrack`$ at $`x_L`$ and $`\lbrack y_{R,\mathrm{bot}}, y_{R,\mathrm{top}} \rbrack`$ at $`x_R`$, and reconstructing parallel upper and lower rails over $`\tau \in \lbrack 0, 1 \rbrack`$ via the smooth cosine S-curve $`s(\tau) = \frac{1}{2}(1 - \cos(\pi \tau))`$:
+
+$$
+y_{\mathrm{top}}\left(\tau\right) = y_{L,\mathrm{top}} + s\left(\tau\right)\left(y_{R,\mathrm{top}} - y_{L,\mathrm{top}}\right), \qquad y_{\mathrm{bot}}\left(\tau\right) = y_{L,\mathrm{bot}} + s\left(\tau\right)\left(y_{R,\mathrm{bot}} - y_{L,\mathrm{bot}}\right)
+$$
+
+Because the vertical thickness at every horizontal station $`\tau \in \lbrack 0, 1 \rbrack`$ satisfies $`y_{\mathrm{top}}(\tau) - y_{\mathrm{bot}}(\tau) = (1 - s(\tau)) H_L + s(\tau) H_R > 0`$, every web SVG `<path>` is strictly non-self-intersecting, smooth, and 10x smaller in file size, while supporting interactive click inspection, collision-avoiding narrative callout placement, and 2-level (`Gate -> Block`) keyboard arrow-key traversal across the full 72-panel (`2 Profiles x 3 Modes x 6 Regions x 2 Ledgers`) `igwelfare_sankey_explorer.html` workbench.
+
+Complementing the cross-sectional Sankey explorer (`docs/igwelfare_sankey_explorer.html`—which exposes live `Consolidated General-Gov` vs. `Crown-Only` scope switching and embedded 64-year `Local Council Rates & Sector 4B Maintenance Dividend` profiles across NZ and Finland) and Citizens' Assembly Clearinghouse explorer (`docs/igwelfare_clearinghouse_explorer.html`, synced headlessly via `scripts/sync_html_explorers.py`), the standalone client-side HTML5 + Canvas workbench **`docs/igwelfare_policy_mirage_explorer.html`** features collapsible policy-block sidebars (keeping the Energy & `NDC` block adjacent to target charts), continuous **North/South Datacenter Conditionality Sliders (`phi_DC_N`, `phi_DC_S` in `[0%, 100%]`)**, the complete Convention-2 policy algebra, the lower-triangular `LTFM` snowball debt operator, the exact $`2^m`$ active-lane Shapley–Owen decomposition, and the regional ACC / Treasury Circular 2024/15 continuation valuation operator in zero-dependency JavaScript across five synchronized analytical views: (**View A**) Individual & Logical-Group Multipliers, (**View B**) Colon-Split Sequential Additionality Waterfall & Order-Invariant $`2^m`$ Shapley Attribution, (**View C**) `2023–2065` `LTFM` Debt-Crossover & Welfare Trajectories (contrasting Clean-Base `SS1`/`SS2` against post-2024 "digging out of a hole" recovery paths), (**View D**) the 7-Framework Public-Finance & Actuarial Translator, and (**View E**) Live Policy-Driven Regional & National ACC Actuarial Fiscal and `WideGDP` Continuation Curves.
+
+### 7.6 The 13-Wave *Te Kāhui Waka* Schedule, Coase–North Commissioning Friction, Lucas–Hayashi Adjustment Costs, & Arrow–Deming Learning (`Configure_TimeGrid_Params.m` & `Plot_Doc1D_TeKahuiWakaSequencing.m`)
+
+To evaluate realistic implementation constraints alongside the Decadal Orbital Launch Windows in **Document 1D**, Section 8 of `Configure_TimeGrid_Params.m` and `Plot_Doc1D_TeKahuiWakaSequencing.m` parameterize three operational frictions governing the deployment of program $`m \in \lbrace \mathrm{ECE}_1, \mathrm{Mentor}_2, \mathrm{Grant}_E, \mathrm{Elec}_{\bar{e}} \rbrace`$ across region $`k \in \lbrace \mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland} \rbrace`$:
+
+1. **Coase–North Commissioning Friction ($`\tau_{\mathrm{fric}}(t)`$) & Arrow (1962) / Deming (1986) Inter-Wave Learning ($`\gamma_{\mathrm{learn}} = 0.45`$):** Let $`\mathcal{L}_m(t - 1) = \sum_{\tau=1}^{t-1} \sum_{k^{\prime}} \omega_{k^{\prime}} s_{k^{\prime},m}(\tau)`$ denote cumulative national operational experience accumulated across prior regional waves up to year $`t - 1`$. Commissioning overhead decays exponentially from its Day-1 uncalibrated level $`\tau_{\mathrm{fric},0} = 0.280`$ toward the mature *Whānau Ora* high-trust floor $`\tau_{\mathrm{fric},\min} = 0.035`$ as vanguard waves debug contracting, curriculum translation, and IDI data-sharing protocols.
+2. **Lucas (1967) / Hayashi (1982) Quadratic Workforce Bottleneck Penalty ($`\phi_{\mathrm{adj}} = 0.18`$):** Attempting to hire and certify $`\Delta s_{k,m}(t)`$ of a region's *kaiako* and *Tuakana* mentoring workforce in a single year against an inelastic 3-year tertiary training pipeline imposes a quadratic surge penalty $`\phi_{\mathrm{adj}}(\Delta s_{k,m}(t))^2`$.
+3. **Consecutive Front-Loading of Electrification Grants (`ebar_elec_relief_share = [0.28, 0.25, 0.18, 0.14]`):** Because `Rural` ($`\bar{e}_k = 0.048`$) and `Small` ($`\bar{e}_k = 0.036`$) households face mandatory transport and energy subsistence floors 2.25x to 3.00x higher than `Auckland` ($`\bar{e}_k = 0.016`$) while `Large` and `Auckland` possess deep private home-equity capital for early adopters to self-fund electrification, public *Rewiring Aotearoa* grants [Ref 46] are deployed in **three consecutive waves to `Rural + Small` first (`Waves 1–3`, reaching 100% provincial coverage at Year 3)**, then **`Large` (`Waves 4–6`)**, and finally **`Auckland` (`Waves 7–9`)**.
+
+Combining local adoption maturation $`(1 - \delta_{\mathrm{adopt}} \exp(-\lambda_{\mathrm{adopt}}(t - t_{k,m}^0)))`$, inter-wave learning, and quadratic bottleneck relief yields the **Effective Delivery Multiplier** $`\eta_{k,m}(t) \in (0, 1\rbrack`$ applied to the statutory reform increments in `Configure_TimeGrid_Params.m` and `Run_Welfare_Decomposition.m`:
+
+$$
+\eta_{k,m}\left(t\right) = \left(1 - \delta_{\mathrm{adopt}} e^{-\lambda_{\mathrm{adopt}}\left(t - t_{k,m}^0\right)}\right) \cdot \left\lbrack 1 - \tau_{\mathrm{fric},\min} - \left(\tau_{\mathrm{fric},0} - \tau_{\mathrm{fric},\min}\right) e^{-\gamma_{\mathrm{learn}} \mathcal{L}_m\left(t-1\right)} \right\rbrack \cdot \left\lbrack 1 - \phi_{\mathrm{adj}} \left(\Delta s_{k,m}\left(t\right)\right)^2 \right\rbrack
+$$
+
+| **`Params` Field Name** | **Symbol** | **Calibrated Value** | **Structural Role in `Configure_TimeGrid_Params.m` & `Run_Welfare_Decomposition.m`** |
+| :--- | :---: | :---: | :--- |
+| `Params.Rollout_Mode` | — | `'TeKahuiWaka'` | Toggles `'TeKahuiWaka'` (13-Wave phased rollout), `'SingleShot'` (penalized Day-1 step shock), or `'Frictionless_Textbook'`. |
+| `Params.tau_friction_0` | $`\tau_{\mathrm{fric},0}`$ | `0.280` | Day-1 uncalibrated commissioning overhead before inter-wave PDSA learning (`Document 1B, Section 2.4.1`). |
+| `Params.tau_friction_floor` | $`\tau_{\mathrm{fric},\min}`$ | `0.035` | Mature *Whānau Ora* / high-trust asymptotic commissioning friction floor. |
+| `Params.gamma_learning` | $`\gamma_{\mathrm{learn}}`$ | `0.450` | Arrow–Deming inter-wave learning elasticity wrt cumulative wave experience $`\mathcal{L}_m(t - 1)`$. |
+| `Params.phi_adj_bottleneck` | $`\phi_{\mathrm{adj}}`$ | `0.180` | Quadratic workforce surge penalty on $`(\Delta s_{k,m})^2`$ (`0.18` for Single-Shot $`\Delta s = 1`$ vs. `0.02` for *Te Kāhui Waka* $`\Delta s = 1/3`$, an **88.9% reduction**). |
+| `Params.delta_adopt_ece` | $`\delta_{\mathrm{adopt}}`$ | `0.220` | Initial local cohort adoption lag amplitude upon wave activation ($`t = t_{k,m}^0`$), converging at rate `lambda_adopt_ece = 0.350`/yr. |
+| `Params.ebar_elec_relief_share` | $`\Delta \bar{e}_{\mathrm{elec},k}`$ | `[0.28, 0.25, 0.18, 0.14]` | Net compression of mandatory `ebar_energy` from *Rewiring Aotearoa* electrification grants across `[Rural, Small, Large, Auckland]` [Ref 46]. |
+| `Params.eta_delivery_SS1` | $`\eta_k^{\mathrm{SS1}}`$ | `[0.955, 0.955, 0.962, 0.968]` (`TeKahuiWaka`)<br>`[0.835, 0.825, 0.810, 0.795]` (`1Shot`) | Time-averaged Phase 1 delivery yield (`SingleShot` suffers an ~18.5% implementation haircut; *Te Kāhui Waka* recovers >96% yield via PDSA learning). |
+| `Params.eta_delivery_SS2` | $`\eta_k^{\mathrm{SS2}}`$ | `[0.985, 0.985, 0.988, 0.990]` (`TeKahuiWaka`)<br>`[0.910, 0.905, 0.895, 0.885]` (`1Shot`) | Time-averaged Phase 2 delivery yield in `SS2`. |
+| `Params.s_active_ece_vec` | $`s_{k,\mathrm{ece}}(t)`$ | `{0, 1/3, 2/3, 1}` | Active regional coverage share for Dual-Gate ECE & Mentoring (Waves 1–9), driving convex operator mixing in `Build_IntergenTransitionMatrix.m`. |
+| `Params.s_active_ygr_vec` | $`s_{k,\mathrm{ygr}}(t)`$ | `{0, 1/3, 2/3, 1}` | Active regional coverage share for Age-20 Youth Grant *E* (Waves 7–13, launching in Year 7 as Wave-1 adolescent mentees turn Age 20). |
+| `Params.s_active_elec_vec` | $`s_{k,\mathrm{elec}}(t)`$ | `{0, 1/3, 2/3, 1}` | Active regional coverage share for Electrification Grants (`Rural+Small` Waves 1–3, `Large` Waves 4–6, `Auckland` Waves 7–9). |
 
 ---
 
-## 4. 2D `(j, f)` DAG Sub-Manifold Bellman and Forward Kolmogorov Theory
+### 7.7 Referee Defense Stress-Tests (`Tables 27–35`) & Core-Selecting Clearinghouse Verification (`Run_MATLAB_Test_And_Regen.m`)
 
-### 4.1 Proposition 1: Experience-Asset Contraction and Cross-Phase Expectation Linearity
+To subject every general-equilibrium, fiscal, and political-economy link to hostile referee stress-testing across both `NZ_Dunedin1972` and `FI_FBC1987`, `Run_MATLAB_Test_And_Regen.m` executes five dedicated verification ledgers (`Tables 27–35`) alongside the Citizens' Assembly Core-Selecting Pivot proof (`[2B-Prop-Core1]`):
 
-A naive monolithic 8D `ExpAssetSemiExo` call across `J = 27` ages would evaluate `N_a = 61 x 7 x 9 = 3,843` asset states, `N_d = 4 x 3 x 7 x 4 = 336` controls, and `N_semiz = 16` semi-exogenous states at every age (`27 x 4 = 108` heavy 7D-equivalent age-slices). Instead, backward induction at age `j` given solved $`V_{j+1}^{(f^{\prime})}`$ across $`f^{\prime} \in \lbrace 0, 1, 2, 3 \rbrace`$ decomposes into four compact sub-manifolds:
-
-1. **Absorbing Launched Sub-Manifold (`f = 3`, `j = 1..J`):** Since $`P_F(3 \mid 3) \equiv 1`$ and children are launched (`theta_c` and `ic` inactive), $`V^{(3)}`$ solves in a **single batched 2-asset `[a, h]` call** (`N_ah = 427`, `N_semiz = 4`, **63x smaller** than 3-asset active parenting).
-2. **Post-Fecund Childless Sub-Manifold (`f = 0`, `j > j_fec_max`):** Since `p_fec(j) = p_unplan(j) = 0` for `age(j) >= 44`, post-fecund childless households also form an absorbing 2-asset `[a, h]` sub-manifold solved in a single batched call—naturally distinguishing parent dynastic bequest motives (`f = 3`) from childless retirement (`f = 0`).
-3. **Active Parenting Sub-Manifolds (`f in {2, 1}`) via Cross-Phase Expectation Linearity:** Because developmental progression probabilities $`p_{23}(j)`$ and $`p_{12}(j)`$ do **not** depend on housing bid `d_bid`, expected continuation values factor *prior* to the `[Tenure, Health]` Markov expectation:
-
-$$
-\widetilde{V}_{j+1}^{(2)}(a^{\prime}, h^{\prime}, \theta_c^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) = \big(1 - p_{23}(j)\big)\, V_{j+1}^{(2)}(a^{\prime}, h^{\prime}, \theta_c^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) + p_{23}(j)\,\Big(V_{j+1}^{(3)}(a^{\prime}, h^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) + \nu_{\text{dyn}}\,\Phi_{\text{dyn}}(\theta_c^{\prime})\Big)
-$$
-
-$$
-\widetilde{V}_{j+1}^{(1)}(a^{\prime}, h^{\prime}, \theta_c^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) = \big(1 - p_{12}(j)\big)\, V_{j+1}^{(1)}(a^{\prime}, h^{\prime}, \theta_c^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) + p_{12}(j)\, V_{j+1}^{(2)}(a^{\prime}, h^{\prime}, \theta_c^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime})
-$$
-
-Each active parenting step therefore executes at **`N_semiz = 4`** (identical memory footprint to the 7D solver) on active fertile/parenting ages only (`j <= 14` for `f = 2`, `j <= 10` for `f = 1` at `dt = 3`).
-4. **Fertile Pre-Child Sub-Manifold (`f = 0`, `j = 1..j_fec_max`):** Projecting Stage-1 continuation across initial newborn skill $`\pi_{\theta_{c,0}}(k \mid h^{\prime}, s^{\prime}_{\text{TH}}; \mathbf{u})`$ contracts the 3-asset tensor to a 2-asset `[a, h]` target:
-
-$$
-\overline{V}_{j+1}^{(1)}(a^{\prime}, h^{\prime}, s^{\prime}_{\text{TH}}, z^{\prime}) = \sum_{k=1}^{n_{\theta_c}} \pi_{\theta_{c,0}}(k \mid h^{\prime}, s^{\prime}_{\text{TH}}; \mathbf{u})\, V_{j+1}^{(1)}(a^{\prime}, h^{\prime}, \theta_{c,k}, s^{\prime}_{\text{TH}}, z^{\prime})
-$$
-
-Stacking $`\big\lbrack V_{j+1}^{(0)}, \overline{V}_{j+1}^{(1)} \big\rbrack`$ into an 8-state local pair solves fertile `f = 0` on the **63x-smaller** 2-asset `[a, h]` grid with state-contingent `pi_semiz_az` transitions.
-
-| Sub-Manifold Slice | Age Span (`dt = 3`, `J = 27`) | Asset Grid | Control Grid | Local `N_semiz` | 7D-Equivalent Heavy Slices |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| **`f = 3` (`Launched`)** | `j = 1..27` (batched) | `[61, 7]` | `[4, 3, 2]` | `4` | `0.43` |
-| **`f = 0` (`Post-Fecund`)** | `j = 9..27` (batched) | `[61, 7]` | `[4, 3, 2]` | `4` | `0.30` |
-| **`f = 2` (`Stage-2`)** | `j = 14:-1:1` | `[61, 7, 9]` | `[4, 3, 7, 2]` | `4` | `14.00` |
-| **`f = 1` (`Stage-1`)** | `j = 10:-1:1` | `[61, 7, 9]` | `[4, 3, 7, 2]` | `4` | `10.00` |
-| **`f = 0` (`Fertile`)** | `j = 8:-1:1` | `[61, 7]` | `[4, 3, 2, 2]` | `8` | `0.25` |
-| **Total 8D DAG Cost** | **Full Lifecycle** | **Heterogeneous** | **Arbitrary `l_d`** | **Peak `4` (3-asset)** | **`24.98` (vs. `108` unsplit = `-76.9%`)** |
-
-### 4.2 Proposition 2: Mode-0 IEEE-754 Isomorphism to the 7D `[Tenure, Health]` Solver
-
-Under `SemizFertMode = 0`, parenthood psychic flow utility $`\vartheta_{\text{child}} = 0`$, grandparental support follows the fixed 7D vector `K_whanau(j)`, newborn skill initializes at point mass $`\mathbf{e}_{k_0}`$, and $`p_{01}, p_{12}, p_{23} \in \lbrace 0, 1 \rbrace`$ switch deterministically at $`(j_{\text{s1,start}}-1, j_{\text{s2,start}}-1, j_{\text{s2,end}})`$. By induction from `j = J` down to `1`, every floating-point `ReturnFn` evaluation, `aprimeFn` linear interpolation weight, and `[Tenure, Health]` Markov contraction along $`(j, f_{\text{det}}(j))`$ is algebraically and numerically identical to `Solve_HH_7D_SemiExo_SteadyState.m`, yielding:
-
-$$
-\max_{j, s} \Big\vert V_{8\text{D}}\big(a, h, \theta_c, s_{\text{TH}}, f_{\text{det}}(j), z, j\big) - V_{7\text{D}}\big(a, h, \theta_c, s_{\text{TH}}, z, j\big) \Big\vert < 10^{-13}
-$$
-
-and identical stationary-distribution parity $`\max \vert \mu_{8\text{D}} - \mu_{7\text{D}} \vert < 10^{-13}`$.
-
-### 4.3 Forward Chapman-Kolmogorov DAG and Cohort Fertility Accounting
-
-Forward push-forward (`StationaryDist_8D_Fertility_DAG.m`) propagates cohort probability mass $`\mu_f(j)`$ from `j = 1` to `J` on CPU sparse/tensor operators while satisfying exact per-age conservation $`\sum_{f=0}^3 \sum_s \mu_f(s, j) = 1`$ (`tol < 1e-14`) and recording four structural demographic ledgers without Monte Carlo simulation noise:
-1. **Planned Conception Flux:** $`\mathcal{B}_{\text{plan}}(j) = \sum_{s : d_{\text{fert}}^*(s,j)=1} \mu_0(s, j)\, p_{\text{fec}}(j)`$.
-2. **Unplanned Precarity Conception Flux:** $`\mathcal{B}_{\text{unplan}}(j) = \sum_{s : d_{\text{fert}}^*(s,j)=0} \mu_0(s, j)\, p_{\text{unplan}}(s, j; \mathbf{u})`$.
-3. **Unplanned Share of Cohort Births:** $`\Omega_{\text{unplan}} = \frac{\sum_j \mathcal{B}_{\text{unplan}}(j)}{\sum_j \lbrack \mathcal{B}_{\text{plan}}(j) + \mathcal{B}_{\text{unplan}}(j) \rbrack}`$ (calibrated against `GUiNZ` ~40% baseline).
-4. **Completed Childlessness at Menopause:** $`\Omega_{\text{childless}} = \sum_s \mu_0(s, j_{\text{fec,max}} + 1)`$.
+1. **Infrastructure Springboard, Katz–Murphy 3-Tier Skill Absorption, & Brain-Drain Closure (`Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Tables 27–28B`):** Couples a 3-tier Katz–Murphy CES regional skill-demand system (`Struggling`, `Core Trades`, `Thriving Graduates`) with the public-capital frontier $`K_{\mathrm{pub}}^{\eta_G}`$ and Gumbel $`5 \times 6`$ (rolled up via `Aggregate_Rural_Regions.m` to canonical $`4 \times 5`$) emigration fixed point across five policy regimes:
+   * *Supply-Only Human Capital (`Stack 1` Alone, `I_pub = 4.87%` GDP):* Expanding graduate supply without domestic `z_h` capital rotation or infrastructure renewal depresses graduate relative wages (`w_Thriving = 0.795`), spikes high-skill emigration to **`26.1%`** (`15.9%` in FI), and loses **`-58.9 kFTE`** domestic jobs (`+3.97% CE`).
+   * *Unreformed `9.6%` GDP Megaproject Boom:* Doubling civil capex without procurement/capacity discipline collapses unit delivery yield to `0.260` (`74.0%` import and cost-blowout leakage), inflicting **`-313.3 kFTE`** crowding-out and **`-5.07% CE`** (`-4.79% CE` at `8.4%` GDP in FI).
+   * *Synchronized Springboard (`I_pub = 6.65%` GDP NZ / `5.89%` GDP FI + `z_h` Rotation, Optimal `I_pub = 6.25%` GDP):* Lifts unit delivery yield to `0.751`, expands `z_h` productive equity to `62.2%`, compresses high-skill emigration to `10.35%` (`7.30%` FI), and creates **`+319.7 kFTE` (NZ)** and **`+180.2 kFTE` (FI)** net domestic jobs (`\vert \Delta\mathrm{OCR} \vert \le 19.6\ \mathrm{bps}`).
+2. **SOE Interest-Rate Floor, Taylor-Rule `OCR` Gauge, & Pure Stack-1 Efficacy Sweep (`Compute_Referee_Macro_StressTests.m`, `Table 29`):**
+   * *Block 1 (Horizontal SOE `r*` Stress):* Shutting off sovereign debt-spread compression entirely (`0 bps` pure small-open-economy horizontal `r*`) still delivers **`+8.80% CE` (`SS1`)** and **`+15.36% CE` (`SS2`)** at `18.80%` required PAYE (`+19.33% CE` under `-54 bps` net-creditor spread).
+   * *Block 2 (RBNZ Taylor-Rule Peak `OCR` Impulse, `Eval_SOE_TaylorRule_Impulse.m`):* Unfunded Day-1 big-bang spending (`+248.5 bps`), upfront tax cuts (`+108.8 bps`), or unprioritized `9.6%` GDP civil wish-lists (`+529.8 bps`) trigger severe monetary crowding-out, whereas the synchronized 13-wave *Te Kāhui Waka* + dual-speed tax ramp bounds peak Taylor `OCR` response to **`15.3 bps`** (`8.2 bps` mean).
+   * *Block 3 (Pure Stack-1 `CBAx` Isolation & Efficacy Breakeven `psi*_2pct`):* Setting Stack-2 enterprise/land engineering strictly to zero (`eng_A = 0`) isolates pure Stack-1 human-capital investment: `BCR_2 = 2.26x` at full fidelity (`3.83x` Whole-Compact memo), **`1.42x`** under a 50% Quebec scaling haircut (`psi = 0.50`, `+12.95% CE`), and breaks even (`BCR_2 = 1.00x` at `2%` real `SRTP`) at **`psi*_2pct = 0.28` (`28.1%` efficacy, `+10.73% CE`) in NZ** and **`0.27` in Finland**.
+3. **61-Point Transition Cohort Incidence, Dual-Track `0A/0B`, & 18-Line Crown-Local Tax-Base Meters (`Compute_Cohort_Incidence_And_TaxBase_Ledger.m` & `Plot_LocalRates_And_InfraDividend.m`, `Tables 30–31`):** Evaluates balance-sheet revaluation across 22 birth/age cohorts (`Age 85` down to `Newborn` at $`t_0`$) across all 5 domestic regions (`13` columns in 5-region `Table 30`). Whereas an unphased Day-1 land-tax shock inflicts `-9.98%` to `-16.89% CE` on 65-to-85-year-olds, the **10-year phased LVT + `P80`/farm homestead exemption** turns every national age cohort net positive (`+0.57%` at Age 65 to `+7.33%` at Age 30) relative to Track `0B` tax-cap austerity (`-0.67%` to `-2.64% CE`), achieving **`86.1%` (NZ)** and **`85.9%` (FI)** population-weighted living-cohort approval (`Omega_reinv = NZD 22.62B–22.73B/wave`) while `Table 31` (`18` lines: `12` core post-capitalization lines preserved to `1e-12` + `6` Consolidated Crown-Local MEMO lines) decomposes booked `tau_a` (`NZD 12.490B/yr` NZ / `EUR 5.585B/yr` FI) into baseline local ad-valorem property-rates replacement (`NZD 2.998B` / `EUR 0.938B`) + incremental Crown revenue (`NZD 9.492B` / `EUR 4.647B`) alongside Year-30 `Sector 4B` household rates dividends (`+NZD 12.345B/yr` NZ / `+EUR 7.557B/yr` FI) and localized Auckland Age 65–75 land-heavy adjustments (`-0.30%` to `-1.03% CE`). Complementing `Tables 30–31`, `Compute_Regional_Retention_Counterfactual_Ledger.m` (`Regional_Retention_Counterfactual_<Anchor>.csv`) sweeps iso-fiscal regional wealth-tax retention $`\phi_{\mathrm{retain}} \in \lbrack 0, 1 \rbrack`$ on the 5-region 5D Bellman manifold, proving that Piketty / *Valtionosuus* national pooling ($`\phi = 0`$) dominates origin-retained regional nest-feathering ($`\phi = 1`$) by **`+3.88 pp` (`NZ_Dunedin1972`), `+4.47 pp` (`NZ_GUiNZ2009`), and `+1.40 pp` (`FI_FBC1987`)** in national `CE%` welfare while preventing Tiebout house-price capitalization in high-amenity visitor enclaves.
+4. **Frozen-Parameter Finland Out-of-Sample Register Validation (`Compute_Finland_OutOfSample_Validation.m`, `Tables 32–33`):** Locking **`19/19`** deep structural parameters at `NZ_Dunedin1972` values (`0-ULP` drift) and feeding only 1967 -> 2025 Finnish institutional schedules passes **`5/5` empirical register 95% confidence intervals** (`\vert Z \vert \le 1.74`): simulated `Delta IGE = -26.1%` vs. Pekkarinen et al. (2009) `-23.0%` (`[-34%, -12%]`), entry skill variance `-19.8%` vs. `-24.0%`, `FBC1987` struggling/NEET share `5.56%` vs. `7.2%` (`[5.5%, 9.2%]`), tertiary skill lift `+16.7 pp` vs. `+15.0 pp`, and public ECEC + *peruskoulu* spend `5.54%` vs. `5.8%` GDP.
+5. **5D Bellman vs. Surrogate Fidelity (`Eval_Policy_Surrogate_Surface.m`, `Tables 34–35` & `Benchmark_Surrogate_Fidelity.m`):** Along canonical interior policy bundles (`Table 35`), the calibrated `Tier 2` two-channel response surface matches `Tier 1` 5D Bellman GE within **`RMSE = 0.25 pp`** and **`R^2 = 0.9963`**; across wider $`N = 48`$ Halton off-manifold stress sweeps (`Benchmark_Surrogate_Fidelity.m`), sign agreement remains **`100.0%`** ($`R^2 = 0.9625`$ on Stage-3 `CE%`, $`R^2 = 0.9835`$ on 42-year PV welfare).
+6. **Proposition `[2B-Prop-Core1]` — Minimax-Incentive-Compatible Vickrey-Nearest-Core Clearing & Sub-Manifold Jacobian (`Compute_Assembly_Clearinghouse_Ledger.m` & `Benchmark_SubManifold_Jacobian.m`):** Across all $`2^5 = 32`$ Citizens' Assembly sub-coalitions ($`v(\mathcal{A}) = +38.10\ \mathrm{BNZD}`$), the **Vickrey-Nearest-Core Pivot Rule** (Day & Milgrom, 2008; Day & Cramton, 2012) minimizes maximum unilateral misreporting incentives and drives unilateral floor-shading profit on the audited 15-contract lattice to zero ($`\delta_r^{\ast} = 0`$, $`\max_{\delta_r > 0} \Delta V_r^{\mathrm{core}}(\delta_r) = 0.000\ \mathrm{BNZD}`$) with **`0/30` blocking sub-coalitions**, invariant across $`\pm 25\%`$ to $`\pm 50\%`$ Morris screening of all 10 non-SMM structural elasticities. Whereas naive split-the-slack ("Nash-style") surplus division invites **`+NZD 1.06B–1.53B`** in Myerson–Satterthwaite (1983) strategic floor-shading rents, collapses on `2026` non-convex Topkis cliffs (`0.0%` scalar Nash [1950b] viability vs. `88.0%–96.4%` cash-`OBEGAL` mirages), and rewards Nash (1953) variable-threat sabotage and pairwise *Nash-in-Nash* (Horn & Wolinsky, 1988) holdouts, pairing the Ausubel–Milgrom (2002) / Day–Cramton (2012) / Milgrom–Wilson (2020) core-selecting package pivot with public `Stats NZ IDI` telemetry restores **`98.8%–99.9%` viable closure** (`88.0%–96.3%` under Treasury's `-30%` `CBAx` haircut; formal mechanism-design comparison in [Document 2E, Section 9.3](Document%202E.md), backlog homotopy in [Document 2T, Section T6.3](Document%202T.md), and sortition compact in [Document 1F, Part I](Document%201F.md)).
 
 ---
 
-## 5. Grandparental `K_whanau` Morbidity Alignment and Two-Generation Dynasty Closure
+### 7.8 Dynamic Surplus Portfolio GE Trajectories (`Solve_Dynamic_Surplus_Portfolio_GE.m` & `Table 36`)
 
-### 5.1 Coupling Fertility Tempo to the 7D `Kaumatua` Health Curve
+Applying the 16,275-node Safeguarded Newton + Kuhn–Tucker solver formalized in [Document 2A, Section 2.7](Document%202A.md) (`Plot_Dynamic_Surplus_Portfolio_GE.m`) generates the 60-year state-contingent surplus trajectories in `Table36_Dynamic_Surplus_Portfolio_GE_<Anchor>.csv`:
 
-When active parenting ($`f \in \lbrace 1, 2 \rbrace`$) occurs at parent calendar age `age(j)`, grandparents (`kaumatua`) are at calendar age $`\text{age}_{\text{gp}}(j) = \text{age}(j) + \Delta_{\text{gen,gp}}`$ ($`\Delta_{\text{gen,gp}} \approx 28\,\text{yr}`$). Evaluating the stationary 7D healthy-adult share $`S_{\text{hlth}}(\text{age}_{\text{gp}})`$ and survival $`\omega_{\text{alive}}(\text{age}_{\text{gp}})`$ from `Build_SemiExo_TenureHealth_Pi.m` yields endogenous extended-family childcare capacity:
+| Jurisdiction & Initial Fiscal/Physical State (`Year 0`) | Kuhn–Tucker Phase I (`Years 0–11`) | Long-Run Portfolio Optimum (`s_infra*` / `s_debt*`) | Statutory `50/50` Rule Comparison (`Year 60`) |
+| :--- | :--- | :---: | :--- |
+| **`NZ_Dunedin1972`**<br>`Debt_0 = 42.0%` GDP, `Backlog_0 = 60.0%` | `R_infra` (`9.95% -> 12.79%`) `> R_debt` (`7.05% -> 7.25%`) $`\Rightarrow`$ **`s_infra* = 100%`** renewal sprint | **`55.2%` Infra / `44.8%` Debt**<br>(`I_pub* = 6.57%` GDP) | Statutory **`50/50`** captures within **`+0.098 pp` CE** of unconstrained GE optimum; blocks `9.6%` wish-list waste |
+| **`FI_FBC1987`**<br>`Debt_0 = 84.5%` GDP, `Backlog_0 = 32.5%` | `R_debt` (`10.19%`) `> R_infra` (`9.20%`) in Yrs 0–4 (`s_debt* = 100%`); interior `10.30%` arbitrage at Yr 5 | **`19.0%` Infra / `81.0%` Debt**<br>(`I_pub* = 5.05%–5.21%` GDP) | Drives Year-60 debt to **`56.8%` GDP** (`<60%` EU `SGP` ceiling), vs. **`68.5%` GDP** under naive `50/50` |
 
-$$
-K_{\text{whanau,net}}(j, f; \mathbf{u}) = \bar{K}_{\text{whanau}}(f; \mathbf{u}) \cdot \omega_{\text{alive}}(\text{age}_{\text{gp}}(j)) \cdot \max\Big(0, S_{\text{hlth}}(\text{age}_{\text{gp}}(j)) - \chi_{\text{care}}\big(1 - S_{\text{hlth}}(\text{age}_{\text{gp}}(j))\big)\Big)
-$$
+### 7.9 Cohort-Lagged `BODE³` Lifetable & `K = 16` UN `SDG` Transition Accounting (`Compute_Spatial_Transition_Path.m` & `Project_SDG_Ledger.m`)
 
-Parents launching children at ages 26–32 draw on 54–60-year-old grandparents (~85%–90% `Healthy`), relieving Stage-1 `Gate 1` childcare wedges; couples delayed by high LVR hurdles into ages 38–44 encounter 66–72-year-old grandparents entering `Impaired` morbidity, simultaneously losing informal childcare relief and absorbing elder-care time drains ($`\chi_{\text{care}} > 0`$).
+To capture decadal epidemiological latencies and biophysical health co-benefits along the 60-year `SS0 -> SS1 -> SS2` transition path without expanding the 5D household `VFI` state space, Section 6 of `Compute_Spatial_Transition_Path.m` couples dynamic regional population sorting (`s_HH_path`) and non-double-counted `T_NDC_Path` decarbonization/riparian trajectories (`1 - E_gross_path` into `S01_CleanAir_SmokeFree`; `S_native_path + 0.25 * Theta_Ag` into `S02_SafeWater_NitrateWASH`) directly into `Project_SDG_Ledger.m` (full `K = 16` Stieltjes M-matrix specification and `Tables 8.7A–8.7C` in [Document 2E, Section 8.7](Document%202E.md); pedagogical operator derivation in [Document 2T, Section T6.4](Document%202T.md)):
 
-### 5.2 Two-Generation Dynasty Operator (`Build_IntergenTransitionMatrix.m`)
+- **Residual-Orthogonal `VFI` Lifetable Shifters (`Opts.Enable_SDG_Feedback`):** Strips standalone linear channels already parameterized in `Compose_Policy_Bundle.m` (`C05` and `C78 > 0` retirement `sj_mult`, `C24` `delta_hc_mult` and `G_Health_Regional_Drag`) while feeding 100% of unmodeled health determinants (`C10` safe water, `C26` *Ka Ora, Ka Ako* nutrition, `C27` warm public housing, `C29` civic mental-health protection) and 100% of cross-`SDG` Topkis multimorbidity wedges into conditional survival `sj`, adult Ben-Porath depreciation `delta_hc`, and household out-of-pocket medical/dental `ebar_energy`.
+- **60-Year Prevalent & Proximity-to-Death Fiscal Harvest (`T_SDG_Path` & `DynamicSS2_DebtSink_Health_Path`):** Along the two-phase `SS0 -> SS1 -> SS2` transition (`T_phase2_yr = 20`), national `BODE³` health and `ACC` savings compound along cohort Lexis diagonals from `+0.15 BNZD/yr` (`Yr 0`) to `+0.98 BNZD/yr` (`Yr 57`), accumulating **`+44.25 BNZD`** (`+31.00 BEUR` in `FI_FBC1987`) over 60 years, lifting adult life expectancy at age 20 by **`+0.69 yrs`**, and contributing **`+0.35` to `+0.49 BNZD/yr`** directly into the post-Year-20 `50/50` sovereign debt-sinking pool (`SS2_DebtSink_Health_BCurr_Yr`).
 
-At every age `j` where Stage-2 youth launch into adulthood (`f = 2 -> 3` with hazard $`p_{23}(j)`$), the forward DAG harvests the outflow skill measure:
-
-$$
-M_{\text{launch}}(\theta_c^{\prime}) = \frac{\sum_{j=1}^{j_{\text{s2,max}}} \sum_{a, h, s_{\text{TH}}, z} \mu_2(a, h, \theta_c, s_{\text{TH}}, z, j)\, p_{23}(j)\, \mathbf{1}\lbrace \theta_c^*(a, h, \theta_c, s_{\text{TH}}, z, j) = \theta_c^{\prime} \rbrace}{\sum_{j=1}^{j_{\text{s2,max}}} \sum_{a, h, s_{\text{TH}}, z} \mu_2(a, h, \theta_c, s_{\text{TH}}, z, j)\, p_{23}(j)}
-$$
-
-Mapping $`M_{\text{launch}}(\theta_c^{\prime})`$ into Generation-2 age-20 initial human capital $`h_0`$ closes the dynastic fixed point: policies that combine **Wedge-2 housing access** (`LVT + Grant E`) with **adolescent agency and social cohesion** (`C72 + C29 + S03`) compress mistimed `(a = 0, h1, Renter)` births in Generation 1, unlock timely intended `(Owner, h4+)` launches while `kaumatua` remain healthy, and shrink Generation-2 newborn vulnerability inflows before downstream remediation is required.
 
 ---
 
-## 6. Three-Backend `UFHorz` Execution Architecture and Empirical Audit Scaffold
-
-### 6.1 Unified `VFIToolkit-octave` (`UFHorz`) Shadowing Across GPU, CI CPU, and Octave
-
-To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shims, the 8D DAG solver routes **all three execution targets** through the `UFHorz` kernel family (`Setup_UFHorz`, `UnKronUFHorz`, `ValueFnIter_UFHorz_raw`, `ValueFnIter_UFHorz_ExpAsset_raw`), governed exclusively by `Resolve_Compute_Backend.m` (`tests/test_wave4_platform_contracts.m`):
-1. **MATLAB + CUDA GPU (`parallel == 2`, RTX 5090):** Implicit GPU tensor broadcasting (`vfi_arrayfun`, zero `repelem`) across arbitrary `l_d` and state-contingent `pi_semiz_az`.
-2. **Headless MATLAB CPU (`parallel == 0/1`, GitHub Actions CI):** Identical `UFHorz` vectorized array path without requiring GPU runners.
-3. **GNU Octave (`M5Max` macOS & 64-thread Linux RAMDisk workers):** Native broadcast + `pararrayfun_vfi` persistent worker execution.
-
-### 6.2 Gate-0 Parity Verification & Empirical Calibration Ledgers
-
-#### Table 2D.1: Wave F1 Gate-0 Mode-0 Parity & Three-Backend Runtime Audit (`8D (j, f)` DAG vs. `7D [Tenure, Health]`)
-
-| Cohort Profile & Resolution | Backend (`UFHorz` Engine) | 7D VFI Time | 8D DAG VFI Time | $`\max \vert V_{8\text{D}} - V_{7\text{D}} \vert`$ | $`\max \vert \mu_{8\text{D}} - \mu_{7\text{D}} \vert`$ | Age Mass Error $`\max_j \vert \sum \mu_j - 1 \vert`$ |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, `J = 16`)** | MATLAB CUDA (`RTX 5090`) | `2.19 s` | `2.15 s` | `0.000e+00` | `3.253e-19` | `6.661e-16` |
-| **`FI_FBC1987` (`Helsinki`, `dt = 5`, `J = 16`)** | MATLAB CUDA (`RTX 5090`) | `1.46 s` | `1.35 s` | `0.000e+00` | `1.626e-19` | `6.661e-16` |
-| **`NZ_Dunedin1972` (`Auckland`, `dt = 3`, `J = 27`)** | MATLAB CUDA (`RTX 5090`) | `2.48 s` | `2.26 s` | `0.000e+00` | `2.711e-19` | `8.882e-16` |
-| **`FI_FBC1987` (`Helsinki`, `dt = 3`, `J = 27`)** | MATLAB CUDA (`RTX 5090`) | `2.66 s` | `2.15 s` | `0.000e+00` | `2.168e-19` | `8.882e-16` |
-| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, `J = 16`)** | MATLAB Host CPU (`ForceCPU`) | — | `3.12 s` | `7.105e-15` *(vs GPU)* | `3.253e-19` | `6.661e-16` |
-| **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, `J = 16`)** | GNU Octave (`16` Ryzen workers) | `40.08 s` | `46.34 s` | `0.000e+00` | `1.897e-18` | `5.218e-15` |
-
-#### Table 2D.2: Wave F2 Mode-1 Endogenous Demographic & `K_whanau` Calibration Audit (`dt = 3`, `J = 27`)
-
-| Cohort Profile & Primate Metro | Parous Share ($`1 - \Omega_{\text{childless}}`$) | Childless at 44+ ($`\Omega_{\text{childless}}`$) | Unplanned Birth Share ($`\Omega_{\text{unplan}}`$) | Stratified Unplanned (`h1-h2` Renter vs. `h5-h7` Owner) | Mean Age at 1st Birth (Plan / Unplan) | `K_whanau` (`Age 26` to `Age 38`, Active Mean) | Gen-2 Launch $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_Dunedin1972` (`Auckland`)** | `80.6%` | `19.4%` | `36.4%` | `100.0%` vs. `20.5%` | `29.11 yr` (`29.8` / `27.9`) | `0.289` to `0.217` (`-25.1%`, mean `0.199`) | `0.8284` (`72.9%`) |
-| **`NZ_GUiNZ2009` (`Auckland`)** | `79.5%` | `20.5%` | `38.9%` | `100.0%` vs. `22.1%` | `29.29 yr` (`30.1` / `28.0`) | `0.258` to `0.193` (`-25.1%`, mean `0.177`) | `0.8260` (`73.7%`) |
-| **`FI_FBC1987` (`Helsinki`)** | `79.0%` | `21.0%` | `18.6%` | `100.0%` vs. `8.9%` | `28.99 yr` (`29.2` / `28.1`) | `0.308` to `0.236` (`-23.5%`, mean `0.218`) | `0.8796` (`53.9%`) |
-
-* Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `79%–84%` ($`\Omega_{\text{childless}} \in \lbrack 16\%, 21\% \rbrack`$), `GUiNZ` Unplanned Share `36%–42%` (Nordic universal reproductive/Neuvola baseline `< 22%`), Mean Age at First Birth `28.5–30.5 yr`.
-
----
-
-### 6.3 Restoration of Wedge-2 (`LVT x Grant E`) and Social Cohesion (`C72 + C29 + S03`) Supermodularity
-
-In the fixed-calendar 7D `[Tenure, Health]` benchmark ([Document 2C](Document%202C.md), Table 9.2), Partial-GE Wedge-2 interaction (`W2c_Joint_LVT_E` minus the sum of `W2a_LVT_Only` and `W2b_GrantE_Only`) relaxed slightly below zero (`-0.007 pp` in Auckland and `-0.240 pp` in Helsinki at `dt = 3`) because parenting windows were locked exogenously regardless of whether households cleared the Kiyotaki LVR threshold $`0.15 Q_k`$.
-
-Promoting fertility phase $`f \in \lbrace 0, 1, 2, 3 \rbrace`$ to an explicit endogenous DAG state restores **strictly positive Wedge-2 supermodularity** across all three cohort profiles in both Partial-GE (`MaxIG = 1`) and two-generation Dynasty-Closed equilibrium (`MaxIG = 5`, `pipelines/Audit_8D_Counterfactual_Synergy.m`):
-1. **LVR-Clearance x Fertility Tempo (`W2c - (W2a + W2b) > 0`):** Cooling `Q_reg` via `LVT` lowers the LVR entry hurdle while age-20 `YouthGrant` (`Params.YouthGrant_sched(2)`) capitalizes liquid equity *prior* to early-20s precarity exposure, generating `+0.013 pp` to `+0.016 pp` Partial-GE synergy and **`+0.042 pp` (`NZ_Dunedin1972`), `+0.037 pp` (`NZ_GUiNZ2009`), and `+0.018 pp` (`FI_FBC1987`)** Dynasty CEV supermodularity.
-2. **Two-Generation Compression of Mistimed Births (`Joint_W2_Cohesion`):** Pairing `W2c` with adolescent agency, reproductive access, and civic cohesion (`u_C72 = u_C29 = u_S03 = u_QH = 1.0`) compresses Auckland unplanned births $`\Omega_{\text{unplan}}`$ from `36.4%` to `17.4%` (`-19.1 pp`) in `NZ_Dunedin1972` and from `38.9%` to `18.7%` (`-20.2 pp`) in `NZ_GUiNZ2009`—converging New Zealand onto the Nordic baseline (`18.6%`) while raising Generation-2 mean launch skill $`\bar{\theta}_c^{\prime}`$ by `+0.0232` to `+0.0235` and cutting the low-skill launch tail (`<= 0.80`) by `-8.9 pp` to `-9.0 pp`.
-
-#### Table 2D.3: Wave F3 Wedge-2 (`LVT x Grant E`) & Social Cohesion (`C72 + C29 + S03`) Supermodularity Audit (`dt = 3`, `J = 27`)
-
-| Cohort Profile & Regime | PE Newborn CEV | Dynasty CEV (`MaxIG=5`) | Young Renter CEV (`h1-h2`) | Unplanned Share $`\Omega_{\text{unplan}}`$ ($`\Delta`$ pp) | Childless $`\Omega_{\text{childless}}`$ | Mean Age 1st Birth | Gen-2 $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_Dunedin1972` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `36.4%` (`+0.0 pp`) | `19.4%` | `29.11 yr` | `0.8284` (`72.9%`) |
-| **`NZ_Dunedin1972` — `W2a_LVT_Only`** | `+1.50%` | `+1.47%` | `+1.44%` | `34.9%` (`-1.5 pp`) | `19.8%` | `29.19 yr` | `0.8296` (`72.5%`) |
-| **`NZ_Dunedin1972` — `W2b_GrantE_Only`** | `+1.13%` | `+0.99%` | `+0.41%` | `35.6%` (`-0.8 pp`) | `19.1%` | `29.11 yr` | `0.8287` (`72.8%`) |
-| **`NZ_Dunedin1972` — `W2c_Joint_LVT_E`** | `+2.65%` | `+2.50%` | `+1.86%` | `34.1%` (`-2.4 pp`) | `19.5%` | `29.18 yr` | `0.8300` (`72.4%`) |
-| **`NZ_Dunedin1972` — `SC_Cohesion_Only`** | `+0.95%` | `+0.22%` | `+0.53%` | `19.0%` (`-17.5 pp`) | `26.9%` | `29.57 yr` | `0.8504` (`64.4%`) |
-| **`NZ_Dunedin1972` — `Joint_W2_Cohesion`** | `+3.57%` | `+2.84%` | `+2.37%` | `17.4%` (`-19.1 pp`) | `25.5%` | `29.52 yr` | `0.8516` (`64.0%`) |
-| *`NZ_Dunedin1972` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.014 pp`* | *`+0.042 pp`* | *`+0.009 pp`* | — | — | — | *`+0.0000` (`-0.01 pp` tail)* |
-| **`NZ_GUiNZ2009` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `38.9%` (`+0.0 pp`) | `20.5%` | `29.29 yr` | `0.8260` (`73.7%`) |
-| **`NZ_GUiNZ2009` — `W2a_LVT_Only`** | `+1.59%` | `+1.45%` | `+1.53%` | `37.2%` (`-1.7 pp`) | `21.0%` | `29.39 yr` | `0.8274` (`73.2%`) |
-| **`NZ_GUiNZ2009` — `W2b_GrantE_Only`** | `+1.15%` | `+0.98%` | `+0.42%` | `38.0%` (`-0.9 pp`) | `20.3%` | `29.29 yr` | `0.8264` (`73.5%`) |
-| **`NZ_GUiNZ2009` — `W2c_Joint_LVT_E`** | `+2.76%` | `+2.47%` | `+1.95%` | `36.3%` (`-2.6 pp`) | `20.7%` | `29.38 yr` | `0.8278` (`73.1%`) |
-| **`NZ_GUiNZ2009` — `SC_Cohesion_Only`** | `+0.98%` | `+0.21%` | `+0.55%` | `20.2%` (`-18.7 pp`) | `28.1%` | `29.72 yr` | `0.8482` (`65.1%`) |
-| **`NZ_GUiNZ2009` — `Joint_W2_Cohesion`** | `+3.70%` | `+2.77%` | `+2.47%` | `18.7%` (`-20.2 pp`) | `27.2%` | `29.66 yr` | `0.8495` (`64.7%`) |
-| *`NZ_GUiNZ2009` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.016 pp`* | *`+0.037 pp`* | *`-0.000 pp`* | — | — | — | *`-0.0001` (`+0.02 pp` tail)* |
-| **`FI_FBC1987` — `BM_Baseline`** | `+0.00%` | `+0.00%` | `+0.00%` | `18.6%` (`+0.0 pp`) | `21.0%` | `28.99 yr` | `0.8796` (`53.9%`) |
-| **`FI_FBC1987` — `W2a_LVT_Only`** | `+1.31%` | `+1.30%` | `+1.23%` | `17.1%` (`-1.5 pp`) | `20.7%` | `28.94 yr` | `0.8831` (`52.2%`) |
-| **`FI_FBC1987` — `W2b_GrantE_Only`** | `+1.16%` | `+1.21%` | `+0.45%` | `17.6%` (`-1.1 pp`) | `20.2%` | `28.96 yr` | `0.8799` (`53.8%`) |
-| **`FI_FBC1987` — `W2c_Joint_LVT_E`** | `+2.49%` | `+2.53%` | `+1.69%` | `16.2%` (`-2.4 pp`) | `19.9%` | `28.92 yr` | `0.8833` (`52.1%`) |
-| **`FI_FBC1987` — `SC_Cohesion_Only`** | `+0.83%` | `+0.54%` | `+0.38%` | `8.8%` (`-9.8 pp`) | `23.4%` | `29.05 yr` | `0.9016` (`44.9%`) |
-| **`FI_FBC1987` — `Joint_W2_Cohesion`** | `+3.27%` | `+3.22%` | `+2.05%` | `7.6%` (`-11.0 pp`) | `20.9%` | `28.95 yr` | `0.9052` (`43.3%`) |
-| *`FI_FBC1987` Wedge-2 Synergy `W2c - (W2a + W2b)`* | *`+0.013 pp`* | *`+0.018 pp`* | *`+0.009 pp`* | — | — | — | *`-0.0001` (`+0.02 pp` tail)* |
-
----
-
-### 6.4 Policy Box & Iso-Budget Swap Audit: Ex-Ante `YouthGrant` Launch vs. Work-Tested Ex-Post Baby Bonus ("Kiwi Kids Grant")
-
-To test whether launching young adults into housing and career readiness outperforms an ex-post cash rebate paid after childbirth, `Audit_8D_Counterfactual_Synergy.m` conducts an exact **budget-neutral iso-fiscal horse-race** anchored to the August 2026 New Zealand First **"Kiwi Kids Grant"** proposal (`NZD 5,000/yr` tax-free per child across ages `0–3`, `~NZD 400M/yr` steady-state fiscal cost, gated by a paid-work eligibility test `l > 0`) and contemporaneous critiques regarding unaddressed metro rents and work-test exclusion (Sepuloni & Tuiono, August 2026; Koi Tu, April 2026).
-
-Under the real 2025 NZD numeraire ($`1.0 = \text{NZD } 95,000`$), a `NZD 5,000/yr` transfer across the 3-year infancy window corresponds to $`\Delta T_{\text{KKG}} = (5000 / 95000) \times 0.50 = 0.026316`$ units/yr averaged over the 6-year `f = 1` Stage-1 state, gated in `ReturnFn_SpatialHH_SemiExo8D.m` by `double(l > 0)`. Both instruments are evaluated across three exact iso-budget tiers (financed in every experiment by the endogenous budget-clearing $`\Delta \tau_l`$):
-
-1. **Tier A — `NZD 400M/yr` Wellbeing Silo Horse-Race (`0.00141–0.00143` Numeraire/Capita):**
-   * `1_Silo_KKG_400M` delivers only **`+0.37%`** Dynasty CEV (`+0.07%` `h1-h2` Young Renter CEV) in `NZ_GUiNZ2009` (`+0.44%` / `+0.07%` in `NZ_Dunedin1972`) and slightly *erodes* Generation-2 launch skill (`-0.0001` to `-0.0003`). Because intended births and paid work concentrate after tenure transition, **`90.5%` to `91.3%` of Kiwi Kids Grant dollars flow as intramarginal windfalls to existing `ten = 2` homeowners**, while non-employed (`l = 0`) distressed Stage-1 mothers are excluded by the work test.
-   * Redirecting the **exact same `0.00141` numeraire/capita** into an age-20 `YouthGrant` (`2_Silo_YouthGrant_400M`) generates **`+4.10%` (`GUiNZ`) to `+4.11%` (`Dunedin1972`) Dynasty CEV** (`11.1x` and `9.3x` higher welfare per fiscal dollar) and **`+1.42%` to `+1.44%` Young Renter CEV** (`20x` higher), with nearly `70%` of recipients still in the `ten = 1` renter state prior to the Kiyotaki LVR gate.
-2. **Tier B — Canonical `SS1` Scale (`0.00056` Numeraire/Capita) & Wedge-2 Swap (`LVT` Cooling x Instrument):**
-   * At the canonical `YouthGrant_sched(2)` budget (`0.00056`/cap), `3_Silo_YouthGrant_SS1` outperforms `4_Silo_KKG_IsoSS1` by **`+0.91%` vs. `+0.12%`** in `NZ_GUiNZ2009` (`+0.93%` vs. `+0.18%` in `NZ_Dunedin1972`) and **`+0.37%` vs. `+0.03%`** for `h1-h2` Young Renters (`12x`).
-   * Swapping `YouthGrant` out for the iso-budget Baby Bonus inside Wedge-2 (`6_W2_LVT_plus_KKG` vs. `5_W2_LVT_plus_GrantE`) drops `NZ_GUiNZ2009` Dynasty CEV from `+2.39%` to `+1.58%` and collapses Wedge-2 supermodularity eight-fold from **`+0.037 pp` to `+0.005 pp`**, because post-birth cash arrives *after* conception and cannot help young renters clear pre-birth LVR deposits.
-3. **Tier C — Full `SS1` (`Te Kahui Waka`) Systemic Complementarity Swap (`0.00055` Numeraire/Capita):**
-   * Adding `YouthGrant` (`8_SS1_with_YouthGrant`) to the grant-free `SS1` backbone (`7_SS1_NoGrant_Backbone`, `+8.82%` in `GUiNZ` / `+8.87%` in `Dunedin1972`) lifts Dynasty CEV to **`+10.64%` (`+1.83 pp` marginal gain)** and **`+10.70%` (`+1.83 pp` marginal gain)**—generating **`+0.922 pp` (`GUiNZ`) and `+0.908 pp` (`Dunedin1972`) of pure cross-stack complementarity** above its isolated silo return (`+0.91%` / `+0.93%`).
-   * Replacing `YouthGrant` inside `SS1` with an identical-budget Baby Bonus (`9_SS1_swap_KKG`, where `94.0%–94.2%` of recipients are already homeowners) lifts `SS1` from `+8.82%` to just **`+8.95%`** (`+0.017 pp` synergy in `GUiNZ`; `-0.063 pp` anti-synergy in `Dunedin1972`), forfeiting **`+1.69 pp` to `+1.72 pp` of permanent Dynasty CEV** and `+0.69 pp` of Young Renter CEV.
-
-#### Table 2D.4: Iso-Budget Swap & Complementarity Horse-Race — Age-20 `YouthGrant` Launch vs. Work-Tested Ex-Post Baby Bonus ("Kiwi Kids Grant", `dt = 3`)
-
-| Profile & Iso-Budget Experiment | Annual Grant Cost (Numeraire/cap) | Overall Dynasty CEV | `h1-h2` Young Renter CEV | Non-Employed (`l = 0`) Stage-1 Mother CEV | Homeowner (`ten = 2`) Recipient Share | $`\Delta \Omega_{\text{unplan}}`$ ($`\Delta \Omega_{\text{childless}}`$) | Gen-2 $`\Delta \bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) | Wedge / `SS1` Synergy (`pp`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`NZ_GUiNZ2009` — `1_Silo_KKG_400M`** | `0.00141` | `+0.37%` | `+0.07%` | `+0.06%` | `90.5%` | `-4.3 pp` (`-3.3 pp`) | `-0.0001` (`73.6%`) | — |
-| **`NZ_GUiNZ2009` — `2_Silo_YouthGrant_400M`** | `0.00141` | `+4.10%` | `+1.42%` | `-0.06%` | `30.2%` | `-3.9 pp` (`-1.8 pp`) | `+0.0013` (`73.3%`) | — |
-| **`NZ_GUiNZ2009` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.91%` | `+0.37%` | `-0.03%` | `28.9%` | `-0.9 pp` (`-0.1 pp`) | `+0.0004` (`73.5%`) | — |
-| **`NZ_GUiNZ2009` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.12%` | `+0.03%` | `+0.02%` | `90.2%` | `-1.5 pp` (`-1.1 pp`) | `-0.0000` (`73.6%`) | — |
-| **`NZ_GUiNZ2009` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.39%` | `+1.90%` | `+1.65%` | `29.5%` | `-2.6 pp` (`+0.2 pp`) | `+0.0017` (`73.1%`) | `+0.037 pp` |
-| **`NZ_GUiNZ2009` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.58%` | `+1.56%` | `+1.69%` | `91.8%` | `-3.4 pp` (`-0.6 pp`) | `+0.0013` (`73.2%`) | `+0.005 pp` |
-| **`NZ_GUiNZ2009` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.82%` | `+6.50%` | `+4.50%` | `0.0%` | `-26.3 pp` (`-4.3 pp`) | `+0.0426` (`57.4%`) | — |
-| **`NZ_GUiNZ2009` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.64%` | `+7.20%` | `+4.47%` | `30.6%` | `-26.9 pp` (`-5.1 pp`) | `+0.0429` (`57.3%`) | `+0.922 pp` |
-| **`NZ_GUiNZ2009` — `9_SS1_swap_KKG`** | `0.00055` | `+8.95%` | `+6.51%` | `+4.51%` | `94.2%` | `-26.9 pp` (`-5.8 pp`) | `+0.0423` (`57.5%`) | `+0.017 pp` |
-| **`NZ_Dunedin1972` — `1_Silo_KKG_400M`** | `0.00143` | `+0.44%` | `+0.07%` | `+0.07%` | `91.3%` | `-4.8 pp` (`-3.8 pp`) | `-0.0003` (`73.0%`) | — |
-| **`NZ_Dunedin1972` — `2_Silo_YouthGrant_400M`** | `0.00143` | `+4.11%` | `+1.44%` | `-0.06%` | `30.9%` | `-3.6 pp` (`-1.9 pp`) | `+0.0011` (`72.6%`) | — |
-| **`NZ_Dunedin1972` — `3_Silo_YouthGrant_SS1`** | `0.00056` | `+0.93%` | `+0.36%` | `-0.03%` | `29.7%` | `-0.8 pp` (`-0.3 pp`) | `+0.0003` (`72.8%`) | — |
-| **`NZ_Dunedin1972` — `4_Silo_KKG_IsoSS1`** | `0.00056` | `+0.18%` | `+0.03%` | `+0.02%` | `91.0%` | `-1.7 pp` (`-1.4 pp`) | `-0.0000` (`72.9%`) | — |
-| **`NZ_Dunedin1972` — `5_W2_LVT_plus_GrantE`** | `0.00056` | `+2.44%` | `+1.81%` | `+1.57%` | `30.3%` | `-2.4 pp` (`+0.1 pp`) | `+0.0016` (`72.4%`) | `+0.047 pp` |
-| **`NZ_Dunedin1972` — `6_W2_LVT_plus_KKG`** | `0.00056` | `+1.69%` | `+1.47%` | `+1.62%` | `92.2%` | `-3.8 pp` (`-1.5 pp`) | `+0.0011` (`72.5%`) | `+0.044 pp` |
-| **`NZ_Dunedin1972` — `7_SS1_NoGrant_Backbone`** | `0.00000` | `+8.87%` | `+6.36%` | `+4.44%` | `0.0%` | `-25.2 pp` (`-5.3 pp`) | `+0.0444` (`55.8%`) | — |
-| **`NZ_Dunedin1972` — `8_SS1_with_YouthGrant`** | `0.00055` | `+10.70%` | `+7.07%` | `+4.42%` | `31.4%` | `-25.8 pp` (`-6.0 pp`) | `+0.0446` (`55.8%`) | `+0.908 pp` |
-| **`NZ_Dunedin1972` — `9_SS1_swap_KKG`** | `0.00055` | `+8.98%` | `+6.38%` | `+4.46%` | `94.0%` | `-25.7 pp` (`-6.3 pp`) | `+0.0441` (`55.9%`) | `-0.063 pp` |
-
----
-
-<!-- BEGIN_SECTION_6_5_SPEEDUP_ABLATION -->
-### 6.5 Computational Architecture & Four-Layer Speedup Ablation (`Table 2D.5`)
-
-Solving the calibrated 27-period ($`J = 27`$, `dt = 3`, ages 20--98) 8D endogenous-fertility Bellman and Kolmogorov problem $`\lbrack a, h, \theta_c, \text{ten}, \text{hlth}, f, z, j \rbrack`$ (`[61, 7, 9, 2, 2, 4, 7, 27]`, $`430,416`$ states per period and $`l_d = 5`$ simultaneous discrete controls) across `66` full dynasty-closed general-equilibrium counterfactuals is intractable in unfactored dynamic programming toolkits. Upstream Stock `VFIToolkit-matlab` cannot condition semi-exogenous Markov transitions on continuous next-period liquid wealth $`a^{\prime}`$ (`pi_semiz_az`); folding `[ten, hlth, f]` (`16` states) into the standard endogenous grid multiplies single-slice `ReturnMatrix` memory and FLOPs by $`16^2 = 256\times`$ (`282.3 GB` per slice). Even after granting a semi-exogenous `lowmemory = 2` baseline (`R00`), an unsplit $`N_d = 336`$ evaluation requires `23.5 GB` of transient GDDR VRAM (crashing 8--16 GB GPUs) and $`1.667 \times 10^{12}`$ scalar `ReturnFn` evaluations per solve.
-
-#### Table 2D.5: Multi-Backend Computational Speedup Ablation (`NZ_GUiNZ2009`, `Auckland`, `dt = 3`, `5`-IG Dynasty)
-
-| Rung | Architectural Optimization Layer | `matlab_cuda` (`RTX 5090`, 32 GB) | `matlab_cpu` (`M5Max` Headless) | `octave_pool` (`M5Max`, 16 Workers) | Bellman Parity $`\max \vert V - V_{\text{R4}} \vert`$ |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `R00` | Stock `VFIToolkit` (`lowmem=2`): unsplit $`N_d = 336`$ (`4.41 GB`/slice) + `repelem` EV + unpruned Dist | 5,639.27s† (**1.0x**, 103.39 h) | 8,846,276s† (**1.0x**, 18.5 yr) | 222,873,559s† (**1.0x**, 466.2 yr) | $`\le 1.42 \times 10^{-14}`$ |
-| `R0` | + `UFHorz` outer-decision split (`1.10 GB`/slice) + implicit `pi_semiz_az` EV + reachability-pruned Dist | 4,457.71s† (**1.3x**, 81.72 h) | 8,408,126s† (**1.05x**, 17.6 yr) | 223,026,741s† (**1.00x**, 466.5 yr) | $`\le 3.55 \times 10^{-15}`$ |
-| `R1` | + **Layer 1:** 1D Calendar `PhaseSplit` (`2`-asset `[a, h]` post-parenting & retirement pruning) | 2,564.65s† (**2.2x**, 47.02 h) | 4,318,207s† (**2.0x**, 9.0 yr) | 115,642,280s† (**1.9x**, 241.9 yr) | $`\le 3.55 \times 10^{-15}`$ |
-| `R2` | + **Layer 2:** 2D $`(j, f)`$ Sub-Manifold DAG + Proposition 1 Cross-Phase Linearity ($`N_{\text{semiz}}: 16 \to 4`$) | 581.15s (**9.7x**, 10.65 h) | 837,595s† (**10.6x**, 1.8 yr) | 22,535,750s† (**9.9x**, 47.1 yr) | `0.00e+00` |
-| `R3a` | + **Layer 3a:** Factored Implicit-Broadcast `ReturnFn` (`vfi_arrayfun` singleton expansion, `1` CPU core) | n/a (fused in `R3`) | n/a (fused in `R3`) | 1,734.47s† (**128,497x**, 31.80 h) | `0.00e+00` |
-| `R3` / `R3b` | + **Layer 3b:** Device Hierarchy (`GDDR7 lowmem=1` / Multi-Core JIT / `16`-Worker RAMDisk Pool + L2 Tiling) | 111.28s (**50.7x**, 2.04 h) | 119.95s (**73,750x**, 2.20 h) | 416.58s (**535,006x**, 7.64 h) | `0.00e+00` |
-| `R4` | + **Layer 4:** Sparse Perron--Frobenius Tan Push-Forward (`StationaryDist_8D_Fertility_DAG`) = **Production** | **16.55s** (**340.6x**, **0.30 h**) | **106.01s** (**83,450x**, **1.94 h**) | **159.84s** (**1,394,317x**, **2.93 h**) | Reference (`0.00e+00`) |
-| `R5_RetireDC` | Exploratory: `R4` + Choice-Conditional `DC2A` on Strictly Monotone Retirement ($`j = 16 \dots 27`$) | 17.13s (**329.2x**, 0.31 h) | **50.14s** (**176,423x**, **0.92 h**) | 149.43s (**1,491,491x**, 2.74 h) | `0.00e+00` (`0-ULP`) |
-| `R5_All2ADC` | Exploratory: `R4` + Choice-Conditional `DC2A` Across All `2`-Asset Sub-Manifolds | 20.17s (**279.6x**, 0.37 h) | **48.74s** (**181,493x**, **0.89 h**) | **141.60s** (**1,573,966x**, **2.60 h**) | `0.00e+00` (`0-ULP`) |
-
-*Notes:* Generated by `pipelines/Benchmark_4Layer_Speedup_Ablation.m` and gated by `tests/test_speedup_ablation_parity.m`. Each cell reports `Total Solve Time (Cumulative Speedup vs. R00, Implied 66-Solve Suite Wall-Clock)`; `R4` VFI vs. 5-IG Kolmogorov splits are `12.28s + 4.27s` (`matlab_cuda`, `401.4x` VFI / `166.0x` Kolmogorov), `104.66s + 1.35s` (`matlab_cpu`, `84,523x` VFI / `207.5x` Kolmogorov; Leave-One-Out penalties `2.49x` `LOO_No2DDAG` and `8,315x` `LOO_NoVec`), and `155.81s + 4.03s` (`octave_pool`, `1,430,390x` VFI / `770.1x` Kolmogorov; Leave-One-Out penalties `28.37x` `LOO_No2DDAG`, `139,548x` `LOO_NoVec`, and `2.61x` `LOO_NoSparse`). Entries marked `†` scale live-measured `UFHorz` kernel slices across exact integer lifecycle multiplicities (`0.00e+00` column parity verified on every probed slice).
-
-Four structural diagnostics emerge from the multi-backend ablation:
-
-* **Zero-Approximation Compression Across Six Orders of Magnitude:** The four-layer stack compresses the 66-solve empirical suite from **103.4 hours (`4.3 days`) to 18.2 minutes (`0.30 h`)** on an NVIDIA `RTX 5090`, from **18.5 years to 1.94 hours** (`0.89 h` / `53.6 min` under `R5_All2ADC`) on headless `M5Max` MATLAB CPU, and from **466.2 years to 2.93 hours** (`2.60 h` under `R5_All2ADC`) on open-source GNU Octave (`16` `/Volumes/VFI_RAMDisk` workers), closing Octave's `25.2x` scalar-interpreter deficit at `R00` down to a `1.51x` gap behind commercial MATLAB on identical Apple Silicon.
-* **Choice-Conditional vs. Unconditional Policy Monotonicity (`R5_RetireDC` & `R5_All2ADC`):** Enforcing the Hubbard--Skinner--Zeldes (1995) consumption-floor asset test (`valid_budg`) in full retirement ($`j = 16 \dots 27`$) yields **100% strict unconditional policy monotonicity** (`0` violating edges across all `2,540,160` transitions on `f3_Launched_Retire` and `f0_PostFecund_Retire`), whereas working and fertile sub-manifolds ($`j = 1 \dots 15`$) exhibit `1`-grid-point unconditional sawtooth steps (`0.02%--0.05%` of edges) at discrete `(l, Ih, ic, d_bid)` regime switches. Because `UFHorz`'s `DC2A` brackets monotonicity *conditional* on each `(d, h^{\prime})` choice tuple prior to taking the discrete envelope, both `R5_RetireDC` and `R5_All2ADC` achieve exact **`0.00e+00` (`0-ULP`) Bellman and Kolmogorov parity** across all three backends—accelerating single-process `matlab_cpu` solves to `48.74s` (`181,493x` over `R00`) and `16`-worker `octave_pool` solves to `141.60s` (`1,573,966x` over `R00`), whereas fused full-grid `R4` remains `1.30x` faster on `matlab_cuda` (`12.28s` vs. `16.02s` VFI) by avoiding Stage-2 host-device `maxgap` synchronization.
-* **Zero-Variance Perron--Frobenius vs. Monte Carlo Cohort Simulation:** Forward sparse Tan push-forward (`R4`) conserves cohort probability mass to $`\le 3.8 \times 10^{-15}`$ in `0.27--0.85s` per pass across all three backends, whereas a $`10^5`$-agent Monte Carlo panel requires `0.33--0.93s` per pass while retaining $`L_1`$ distribution sampling noise of `0.116--0.118` (`> 11` percentage points across age-state cells), swamping subtle Wedge-2 supermodularity cross-differences.
-* **Minimal Stock `VFIToolkit` General-Equilibrium Benchmark:** A standalone 8-PType (`4 Rolled-Up NZ Regions x 2 Skill Tiers`, `dt = 3`, $`J = 27`$; complementing the full `10-PType` 5-Region `MixHorz` core) general-equilibrium replication built strictly in unmodified Stock `VFIToolkit-matlab` (`ValueFnIter_Case1_FHorz_PType` + `StationaryDist_Case1_FHorz_PType`) independently confirms the directional superiority of an iso-budget Age-20 `YouthGrant` (`+1.22%` CEV) over the work-tested `NZFirst_KKG` Baby Bonus (`+0.34%` CEV, `55.4%` high-skill capture), while proving that amputating Age-20 Ben-Porath human-capital training ($`I_h \to h^{\prime}`$), wealth-contingent `pi_semiz_az` precarity hazards, and two-stage CES child skill $`\theta_c^{\prime}`$ understates the full 8D `YouthGrant` welfare gain (`+4.10%` Silo / `+10.64%` `SS1`) by more than three-fold.
-<!-- END_SECTION_6_5_SPEEDUP_ABLATION -->
+### Navigation to Part C, Part E, & Companion Volumes
+* **Back to [Document 2C (Sections 5–6)](Document%202C.md):** *Part C — 6-Gate Fiscal Sankey, Statutory Fiscal Rules, Fertility Bargaining, 10-Tier Wealth Incidence, & Two-Stage SMM Calibration.*
+* **Continue to [Document 2E (Sections 8–9)](Document%202E.md):** *Part E — Compositional Policy Algebra (`C01`–`C90`), Non-Minimum-Phase Trim-Tab Control, Milgrom–Topkis Combinatorial Citizens' Assembly Clearinghouse (`K01`–`K15`), & 5D-vs.-7D `[Tenure, Health]` Sufficiency Audit.*
+* **Master Index:** [Document 2](Document%202.md) | **Companion Tutorial:** [Document 2T (`Sections T1–T8`)](Document%202T.md)

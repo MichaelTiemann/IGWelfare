@@ -112,21 +112,19 @@ axA     = nexttile(1); hold(axA, 'on');
 Traj_15 = [Traj_11, Traj_Arts];
 h_area  = area(axA, Yr_Grid, Traj_15, 'LineWidth', 0.6, 'EdgeColor', [0.18 0.18 0.18]);
 for k = 1:11
-    pch_a = findobj(h_area(k), 'type', 'patch');
-    set(pch_a, 'FaceColor', layer_colors(k, :));
+    set(h_area(k), 'FaceColor', layer_colors(k, :));
     if Is_Wedge(k)
-        set(pch_a, 'FaceAlpha', 0.92, 'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 1.0);
+        set(h_area(k), 'FaceAlpha', 0.94, 'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 1.0);
     else
-        set(pch_a, 'FaceAlpha', 0.78);
+        set(h_area(k), 'FaceAlpha', 0.80);
     end
     set(h_area(k), 'DisplayName', Layer_Legend_Labels{k});
 end
 for j = 1:4
-    k15   = 11 + j;
-    pch_c = findobj(h_area(k15), 'type', 'patch');
-    set(pch_c, 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], ...
-        'FaceAlpha', 0.88, 'EdgeColor', [0.15 0.15 0.15], 'LineWidth', 0.75);
-    set(h_area(k15), 'HandleVisibility', 'off');
+    k15 = 11 + j;
+    set(h_area(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], ...
+        'FaceAlpha', 0.90, 'EdgeColor', [0.15 0.15 0.15], 'LineWidth', 0.75, ...
+        'HandleVisibility', 'off');
 end
 
 if enable_arts
@@ -179,9 +177,9 @@ ylabel(axA, 'Lifetime Consumption-Equivalent Welfare Gain (CE %)', 'FontSize', 1
 xlim(axA, [-3, 63]); xticks(axA, 0:10:60); ylim(axA, [y_bot_lim, y_top_lim]);
 grid(axA, 'on'); box(axA, 'on');
 if enable_arts
-    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_arts, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 6.0);
+    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_arts, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 7.2);
 else
-    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 6.2);
+    legend(axA, [h_area(1:5), h_pale, h_area(6:11), h_tot, h_1sh, h_iso], 'Location', 'northwest', 'FontSize', 7.4);
 end
 
 % --- PANEL B: REGIONAL & NATIONAL SS2 STACKED BUILD-UP WITH DIVIDER BAR & ARTS CAP ---
@@ -192,16 +190,14 @@ b_reg = bar(axB, x_5, SS2_15x5', 'stacked', 'BarWidth', bar_w, 'EdgeColor', [0.1
 for k = 1:11
     set(b_reg(k), 'FaceColor', layer_colors(k, :));
     if Is_Wedge(k)
-        set(b_reg(k), 'LineWidth', 1.1);
-        set(findobj(b_reg(k), 'type', 'patch'), 'FaceAlpha', 0.94);
+        set(b_reg(k), 'LineWidth', 1.1, 'FaceAlpha', 0.94);
     else
-        set(findobj(b_reg(k), 'type', 'patch'), 'FaceAlpha', 0.80);
+        set(b_reg(k), 'FaceAlpha', 0.80);
     end
 end
 for j = 1:4
     k15 = 11 + j;
-    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9);
-    set(findobj(b_reg(k15), 'type', 'patch'), 'FaceAlpha', 0.90);
+    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9, 'FaceAlpha', 0.90);
 end
 
 Reg_Default_5 = sum(SS2_11x5, 1);
@@ -236,24 +232,24 @@ for c = 1:5
                 if k == 6 || k == 10, txt_col = [0.12 0.12 0.12]; end
             end
             text(axB, c, y_mid, lbl_str, 'HorizontalAlignment', 'center', ...
-                'FontSize', 6.5, 'FontWeight', 'bold', 'Color', txt_col);
+                'FontSize', 8.2, 'FontWeight', 'bold', 'Color', txt_col);
         end
         cum_bot = cum_bot + val_kc;
     end
     if enable_arts
         y_cap_mid = Reg_Default_5(c) + 0.5 * Reg_ArtsCap_5(c);
         text(axB, c, y_cap_mid, sprintf('+%0.2f%% Arts', Reg_ArtsCap_5(c)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 6.3, 'FontWeight', 'bold', ...
-            'Color', [0.12 0.04 0.18], 'BackgroundColor', [1 1 1], 'Margin', 1.0);
-        text(axB, c, Reg_Totals_5(c) + 0.95, ...
+            'HorizontalAlignment', 'center', 'FontSize', 7.8, 'FontWeight', 'bold', ...
+            'Color', [0.12 0.04 0.18], 'BackgroundColor', [1 1 1], 'Margin', 1.2);
+        text(axB, c, Reg_Totals_5(c) + 1.05, ...
             sprintf('Arts Total: %+.2f%%\n(Base %+.2f%% | +%0.2f%%)', Reg_Totals_5(c), Reg_Default_5(c), Reg_ArtsCap_5(c)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'FontWeight', 'bold', 'Color', [0.18 0.04 0.28]);
+            'HorizontalAlignment', 'center', 'FontSize', 8.4, 'FontWeight', 'bold', 'Color', [0.18 0.04 0.28]);
     else
         iso_sum_c = sum(SS2_11x5(~Is_Wedge, c));
         wed_sum_c = sum(SS2_11x5(Is_Wedge, c));
-        text(axB, c, Reg_Totals_5(c) + 0.85, ...
+        text(axB, c, Reg_Totals_5(c) + 0.95, ...
             sprintf('Total: %+.2f%%\n(Iso %+.1f%% | ★Syn %+.1f%%)', Reg_Totals_5(c), iso_sum_c, wed_sum_c), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.5, 'FontWeight', 'bold', 'Color', [0.05 0.15 0.05]);
+            'HorizontalAlignment', 'center', 'FontSize', 8.4, 'FontWeight', 'bold', 'Color', [0.05 0.15 0.05]);
     end
 end
 
@@ -439,7 +435,26 @@ h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFa
     'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
 y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
-y_mir_bot = -8.8;
+y_mir_bot = -9.8;
+
+% Scale Reference Band: Annualized Once-per-Decade Macro/Housing Crisis Wealth Haircut
+% (~6.3% to 8.2% CE/yr = ~15B-19.5B NZD/yr annualized 10-yr shock loss, >2x gross SS1 outlay, 0 asset built)
+hc_ce_hi  = -6.30;
+hc_ce_lo  = -8.20;
+hc_ce_mid = 0.5 * (hc_ce_hi + hc_ce_lo);
+h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce_hi], [0.96 0.89 0.86], ...
+    'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
+    'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
+    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
+uistack(h_ov7, 'bottom');
+dec_yrs = 10:10:50;
+plot(axM, dec_yrs, hc_ce_mid * ones(size(dec_yrs)), 'v', 'Color', [0.62 0.18 0.16], ...
+    'MarkerFaceColor', [0.82 0.32 0.26], 'MarkerSize', 5.4, 'HandleVisibility', 'off');
+text(axM, 31.0, hc_ce_lo - 0.52, ...
+    sprintf('Once-per-Decade Crisis Wealth Haircut Scale (~%.0f–%.0fB %s/yr annualized drawdown @ Yrs 10..50 — >2x gross SS1 outlay, zero return)', ...
+    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO), ...
+    'HorizontalAlignment', 'center', 'FontSize', 7.4, 'FontWeight', 'bold', ...
+    'Color', [0.54 0.14 0.12], 'BackgroundColor', [1.0 0.97 0.95], 'EdgeColor', [0.74 0.34 0.28], 'Margin', 1.8);
 
 m_pos_f   = L.Yr_Fine >= 0;
 def_30_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 30.0, 'linear');
@@ -472,9 +487,9 @@ xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
 
 bp16_r = b_pos16(:)'; bpsp_r = b_pos_sp(:)'; bn6_r = b_neg6(:)'; bnsp_r = b_neg_sp(:)';
 if enable_arts
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:6), h_ov1, h_ov2, h_ov2E, h_ov3, h_ov4, h_ov5, h_ov6];
+    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:6), h_ov1, h_ov2, h_ov2E, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
 else
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6];
+    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
 end
 lgd_mir = legend(axM, leg_handles, 'Location', 'northwest', 'FontSize', 6.4, 'NumColumns', 2);
 IGW_UI_Style('legend_alpha', lgd_mir, 0.76);

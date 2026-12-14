@@ -1,7 +1,7 @@
 # Factor Conversion vs. Nominal Outlay: Exergy Effects, Wedge Additionality, and Structural Isomorphisms in `IGWelfare`
 
 **Status:** Empirically Grounded Technical Specification & Cross-Country Synthesis (`NZ_Dunedin1972` & `FI_FBC1987`)  
-**Companion Routing:** Formal analytical propositions and proofs are routed to **[Document 2A](../Document%202A.md)** (Sections `2.4.1`, `2.5.1`, and `3.3.1`); supermodular wedge theory, profile schemas, calibration tables, and post-hoc ledger identities are routed to **[Document 2B](../Document%202B.md)** (Section `7.4.1` and `[Ref 9, 33]`).
+**Companion Routing:** Formal analytical propositions and proofs are routed to **[Document 2A](../Document%202A.md)** (Sections `2.4.1`, `2.5.1`, and `3.3.1`); supermodular wedge theory, profile schemas, calibration tables, and post-hoc ledger identities are routed to **[Document 2C](../Document%202C.md)** (Section `7.4.1` and `[Ref 9, 33]`).
 
 ---
 
@@ -92,7 +92,7 @@ $$
 d \ln X_k - d \ln B_k = d \ln \varepsilon_k - d \ln P_k
 $$
 
-Evaluating total output (or consumption-equivalent welfare) response relative to nominal outlay yields the **Wedge Additionality Identity** (proved formally in **Document 2B**, Section `7.4.1`, Proposition `[2B-Prop-Wedge1]`):
+Evaluating total output (or consumption-equivalent welfare) response relative to nominal outlay yields the **Wedge Additionality Identity** (proved formally in **Document 2C**, Section `7.4.1`, Proposition `[2B-Prop-Wedge1]`):
 
 $$
 \Lambda_k^Y \equiv \frac{d Y}{d B_k} = \left( \frac{\eta_k}{s_{B,k}} \right) \left( 1 + \frac{d \ln \varepsilon_k - d \ln P_k}{d \ln B_k} \right)
@@ -210,7 +210,7 @@ In keeping with `IGWelfare` and `VFIToolkit-matlab` (`MixHorz` / `UFHorz`) desig
 * **Section `2.5.1` — Proposition `[2A-Prop-Civic1]` (Polycentric Volunteer Co-Production Gearing, `SNA` Input-Cost Blindness, and Asymmetric Disinvestment Sinkholes):** Proves why statutory civic seed grants crowd in `76–79 kFTE` of Ostrom–Waring volunteer co-production (`24.3x` leverage), why `Vote Arts` / `C15` cuts and `Super Age 70` trigger nonlinear reactive remediation sinkholes, and why `Tier 1` input-cost `SNA` accounting mis-signs `~65,000 FTE` reactive-to-capacitating labor release.
 * **Section `3.3.1` — Proposition `[2A-Prop-Factor2]` (Observational Equivalence Failure in Aggregate Public Skill Outlays — Metropolitan Cost-of-Living Deflation vs. Frontier Saturation):** Proves non-identifiability of nominal `B_edu,s,k` under metropolitan `Q_k` *Kaiako* cost-of-living absorption (`Auckland` vs. `Helsinki` in `P1P2_Late_6to17`) and derives the concave Stage-1 saturation threshold explaining why standalone tax-financed `P0_Early_0to5` is strongly welfare-positive in `NZ_Dunedin1972` (`+0.83%` to `+0.89%` CE) yet slightly negative in saturated `FI_FBC1987` (`-0.04%` to `-0.05%` CE).
 
-### 7.2 Routed to **[Document 2B](../Document%202B.md)** (Coupled General-Equilibrium Synthesis, Calibration, & Attribution)
+### 7.2 Routed to **[Document 2C](../Document%202C.md)** (Coupled General-Equilibrium Synthesis, Calibration, & Attribution)
 
 * **Section `7.4.1` — Proposition `[2B-Prop-Wedge1]` (Breakdown of Hulten Cost-Share Sufficiency and the Wedge Additionality Identity):** Master derivation of $`\Lambda_k^Y = (\eta_k / s_{B,k})\lbrack 1 + (d\ln\varepsilon_k - d\ln P_k)/d\ln B_k \rbrack`$ and off-diagonal Topkis Hessian positivity ($`\propto 1/\sigma`$), explaining why Constructive Synergy Wedges generate `31.6%–37.4%` of rationalized 50/50 steady-state welfare across both `NZ_Dunedin1972` (`+20.19%` Core / `+22.06%` Arts) and `FI_FBC1987` (`+20.34%` Core / `+22.19%` Arts).
 * **Section `9` (`[Ref 9]` & `[Ref 33]`) — Master Reference Anchors:** Integrates Hulten (1978) and Baqaee & Farhi (2019) alongside Keen, Ayres, & Standish (2019) in `[Ref 9]`, and Hendren & Sprung-Keyser (2020) alongside NZ Treasury `CBAx` Circular 2024/15 guidance in `[Ref 33]`.

@@ -72,9 +72,9 @@ else
     cols = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.93 0.69 0.13; 0.49 0.18 0.56];
 end
 
-% --- FIGURE 1: DARUICH COHORT WELFARE TRAJECTORY ---
+% --- FIGURE 1: DARUICH COHORT WELFARE TRAJECTORY (PORTRAIT FOR SIDE-BY-SIDE TABLE 1 LAYOUT) ---
 vis_tp = IGW_UI_Style('headless_vis');
-fig1 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig1_Daruich_Cohort_Welfare_4Region', 'Visible', vis_tp);
+fig1 = IGW_UI_Style('figure_iso', 'A4_portrait', 'Name', 'Fig1_Daruich_Cohort_Welfare_4Region', 'Visible', vis_tp);
 hold on;
 h_lines = gobjects(N_reg, 1);
 for r_idx = 1:N_reg
@@ -87,47 +87,45 @@ for r_idx = 1:N_reg
             'LineWidth', 1.3, 'Color', c_rgb, 'HandleVisibility', 'off');
     end
 end
-xline(0,  '--k', 'Reform Year 0 (SS1)', 'LineWidth', 1.2, 'HandleVisibility', 'off');
-xline(20, ':r',  'Year 20 (First-2000-Days Cohort Enters Workforce)', 'LineWidth', 1.4, 'HandleVisibility', 'off');
+xline(0,  '--k', 'Year 0 (SS1 Launch)', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+xline(20, ':r',  'Year 20 (1st Cohort Enters Work)', 'LineWidth', 1.4, 'HandleVisibility', 'off');
 if has_SS2
     xline(T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], ...
-        'Label', sprintf('Year %d (SS2: 2050 Debt-Sinking & Tax-Relief Dividend)', T_phase2_yr), ...
+        'Label', sprintf('Year %d (SS2 50/50 Harvest)', T_phase2_yr), ...
         'LineWidth', 1.6, 'FontWeight', 'bold', 'HandleVisibility', 'off');
-    title(sprintf('Multiphase %d-Region Cohort Welfare Transition Path: SS0 \\rightarrow SS1 \\rightarrow SS2 (dt = %d yr)', N_reg, dt));
+    title({sprintf('Multiphase %d-Region Cohort Welfare Path', N_reg), ...
+           sprintf('SS0 \\rightarrow SS1 \\rightarrow SS2 (dt = %d yr)', dt)}, 'FontWeight', 'bold');
     h_ann = plot(NaN, NaN, '-ok', 'LineWidth', 1.8, 'MarkerSize', 5);
     h_mit = plot(NaN, NaN, '--k', 'LineWidth', 1.3);
-    legend([h_lines; h_ann; h_mit], [Regions(:)', {'Pre-Announced SS2 (\lambda_{cred}=1)', 'Unannounced MIT Shock (\lambda_{cred}=0)'}], 'Location', 'northwest');
+    legend([h_lines; h_ann; h_mit], [Regions(:)', {'Pre-Announced SS2 (\lambda_{cred}=1)', 'Unannounced MIT Shock (\lambda_{cred}=0)'}], ...
+        'Location', 'northwest', 'FontSize', 8.8);
 else
-    title(sprintf('%d-Region Cohort Welfare Transition Path (dt = %d yr)', N_reg, dt));
-    legend(h_lines, Regions, 'Location', 'northwest');
+    title(sprintf('%d-Region Cohort Welfare Transition Path (dt = %d yr)', N_reg, dt), 'FontWeight', 'bold');
+    legend(h_lines, Regions, 'Location', 'northwest', 'FontSize', 8.8);
 end
-grid on;
-xlabel('Cohort Birth/Entry Year Relative to Reform');
-ylabel('Lifetime Consumption Equivalent Welfare (CE %)');
+grid on; box on;
+xlabel('Cohort Birth/Entry Year Relative to Reform', 'FontWeight', 'bold');
+ylabel('Lifetime Consumption Equivalent Welfare (CE %)', 'FontWeight', 'bold');
 
-% --- FIGURE 2: KIYOTAKI HOUSING & REGIONAL POPULATION SHARES ---
+% --- FIGURE 2: ENDOGENOUS REGIONAL HOUSEHOLD POPULATION SHARES (RANKED TOP-TO-BOTTOM) ---
 fig2 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig2_Kiyotaki_Housing_Estates_4Region', 'Visible', vis_tp);
-subplot(1, 2, 1); hold on;
+ax_f2 = axes(fig2); hold(ax_f2, 'on');
+h_pop = gobjects(N_reg, 1);
 for r_idx = 1:N_reg
     c_rgb = cols(mod(r_idx - 1, size(cols, 1)) + 1, :);
-    plot(Trans_Years, Q_path(:, r_idx), '-s', 'LineWidth', 2.0, 'Color', c_rgb, 'MarkerSize', 4);
+    h_pop(r_idx) = plot(ax_f2, Trans_Years, 100 * s_HH_path(:, r_idx), '-^', ...
+        'LineWidth', 2.2, 'Color', c_rgb, 'MarkerSize', 4.5);
 end
 if has_SS2
-    xline(T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], 'Label', 'SS2 Infra Dividend', 'LineWidth', 1.3, 'HandleVisibility', 'off');
+    xline(ax_f2, T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], ...
+        'Label', 'SS2 Retention & Infra Lift', 'LineWidth', 1.4, 'FontWeight', 'bold', 'HandleVisibility', 'off');
 end
-grid on; xlabel('Years Post-Reform'); ylabel('Regional House Price Index (Q_k)');
-title('Regional Housing Price Cooling'); legend(Regions, 'Location', 'northeast');
-
-subplot(1, 2, 2); hold on;
-for r_idx = 1:N_reg
-    c_rgb = cols(mod(r_idx - 1, size(cols, 1)) + 1, :);
-    plot(Trans_Years, 100 * s_HH_path(:, r_idx), '-^', 'LineWidth', 2.0, 'Color', c_rgb, 'MarkerSize', 4);
-end
-if has_SS2
-    xline(T_phase2_yr, '-.', 'Color', [0.00, 0.55, 0.25], 'Label', 'SS2 Retention Lift', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-end
-grid on; xlabel('Years Post-Reform'); ylabel('Share of National Households (%)');
-title(sprintf('Endogenous %d-Region Population Shares', N_reg)); legend(Regions, 'Location', 'best');
+[~, pop_ord] = sort(s_HH_path(1, :), 'descend');
+grid(ax_f2, 'on'); box(ax_f2, 'on');
+xlabel(ax_f2, 'Years Post-Reform', 'FontWeight', 'bold');
+ylabel(ax_f2, 'Share of National Households (%)', 'FontWeight', 'bold');
+title(ax_f2, sprintf('Endogenous %d-Region Household Population Shares (60-Year Transition)', N_reg), 'FontWeight', 'bold');
+legend(ax_f2, h_pop(pop_ord), Regions(pop_ord), 'Location', 'eastoutside', 'FontSize', 9.2);
 
 % --- FIGURE 3: BRAIN-DRAIN CLOSURE & SOCIAL COHESION ---
 fig3 = IGW_UI_Style('figure_iso', 'A4_landscape', 'Name', 'Fig3_BrainDrain_Cohesion_4Region', 'Visible', vis_tp);

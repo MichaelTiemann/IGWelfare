@@ -30,55 +30,12 @@ if log_unanchored && isfield(FertOut, 'ce_anchor_fallback') && ~isempty(FertOut.
         FertOut.ce_anchor_64, FertOut.ce_anchor_fallback);
 end
 
-figFert = IGW_UI_Style('figure_iso', 'A3_landscape', ...
-    'Name', '4-Region Fertility Bargaining, Whanau Networks & NZ Super U-Curve');
-tiledlayout(2, 2, 'TileSpacing', 'loose', 'Padding', 'loose');
+vis_fb  = IGW_UI_Style('headless_vis');
+figFert = IGW_UI_Style('figure_iso', 'A4_landscape', ...
+    'Name', 'NZ Super Retirement-Age U-Curve (Ages 60-75)', 'Visible', vis_fb);
 
-scen_labels = {'1. Baseline (65)', '2. Hyperbolic', '3. ECE Relief', '4. SS1 Pkg (65)', ...
-    '5. Austerity (70)', sprintf('6. SS2 (Age %.0f)', super_age_ss2_target)};
-scen_cats   = categorical(scen_labels, scen_labels);
-
-% --- PANEL A: 4-REGION TOTAL FERTILITY RATE ---
-ax1 = nexttile; hold(ax1, 'on');
-bar(ax1, scen_cats, TFR_mat, 'grouped');
-yline(ax1, 2.10, 'k--', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-% Place Replacement (2.1) callout cleanly above the low Group 2 (Hyperbolic) bars:
-text(ax1, scen_cats(2), 2.18, 'Replacement TFR (2.10)', 'HorizontalAlignment', 'center', ...
-    'FontSize', 8.2, 'FontWeight', 'bold', 'BackgroundColor', 'w', 'EdgeColor', [0.3 0.3 0.3], 'Margin', 1.5);
-ylim(ax1, [0, 2.85]);
-xtickangle(ax1, 20);
-ylabel(ax1, 'Total Fertility Rate (TFR)', 'FontWeight', 'bold');
-if super_age_ss2_target < 65
-    title(ax1, sprintf('A. 4-Region Total Fertility Rate (TFR: SS2 Age %.0f Reaches Replacement)', super_age_ss2_target), 'FontWeight', 'bold');
-else
-    title(ax1, 'A. 4-Region Total Fertility Rate (TFR)', 'FontWeight', 'bold');
-end
-legend(ax1, Regions, 'Location', 'northwest', 'Orientation', 'horizontal', 'FontSize', 8.5);
-grid(ax1, 'on'); box(ax1, 'on');
-
-% --- PANEL B: METROPOLITAN DIFFERENTIAL FERTILITY GAP ---
-ax2 = nexttile;
-metro_idx = unique([Params.Representative_Urban_Idx, Params.Primate_Region_Idx], 'stable');
-bar(ax2, scen_cats, DiffFert_mat(:, metro_idx), 'grouped');
-ylim(ax2, [0, max(0.46, max(DiffFert_mat(:)) * 1.32)]);
-xtickangle(ax2, 20);
-ylabel(ax2, 'Low-Skill minus High-Skill Births', 'FontWeight', 'bold');
-title(ax2, sprintf('B. Metropolitan Differential Fertility Gap (%s)', strjoin(Regions(metro_idx), ' vs ')), 'FontWeight', 'bold');
-legend(ax2, Regions(metro_idx), 'Location', 'northeast', 'FontSize', 8.5);
-grid(ax2, 'on'); box(ax2, 'on');
-
-% --- PANEL C: 4-REGION LOW-SKILL COHORT HARDSHIP SHARE ---
-ax3 = nexttile;
-bar(ax3, scen_cats, Struggling_mat, 'grouped');
-ylim(ax3, [0, max(30, max(Struggling_mat(:)) * 1.25)]);
-xtickangle(ax3, 20);
-ylabel(ax3, 'Struggling Launch Share (%)', 'FontWeight', 'bold');
-title(ax3, sprintf('C. 4-Region Struggling Launch Cohort Share (Age 70 Spike vs Age %.0f Compression)', super_age_ss2_target), 'FontWeight', 'bold');
-legend(ax3, Regions, 'Location', 'northeast', 'FontSize', 8.5);
-grid(ax3, 'on'); box(ax3, 'on');
-
-% --- PANEL D: CONTINUOUS NZ SUPER RETIREMENT-AGE U-CURVE (AGES 60 TO 75) ---
-ax4 = nexttile; hold(ax4, 'on');
+% --- STANDALONE CONTINUOUS NZ SUPER RETIREMENT-AGE U-CURVE (AGES 60 TO 75) ---
+ax4 = axes(figFert); hold(ax4, 'on');
 
 % Highlight the Age 64-65 Sweet-Spot Band
 yyaxis(ax4, 'left');
@@ -114,7 +71,7 @@ for row_c = 1:size(tax_callouts, 1)
     idx_a = find(SuperAge_Grid == k_a, 1);
     t_val = Tax_UCurve_SS2(idx_a);
     text(ax4, x_pos, t_val + y_off, sprintf('Age %d:\n%.2f%%', k_a, t_val), ...
-        'HorizontalAlignment', 'center', 'FontSize', 7.4, 'FontWeight', 'bold', ...
+        'HorizontalAlignment', 'center', 'FontSize', 8.8, 'FontWeight', 'bold', ...
         'Color', [0.65 0.05 0.05], 'BackgroundColor', [1.0 0.98 0.98], 'EdgeColor', [0.85 0.25 0.25], 'Margin', 1.5);
 end
 
@@ -133,7 +90,7 @@ idx_65 = find(SuperAge_Grid == 65, 1);
 text(ax4, 68.3, CE_UCurve_SS2(idx_64) + 0.4, ...
     sprintf('★ Welfare Peak (Age 64): %+.2f%% CE (%.2f%% Tax)\n   Age 65 Tax Min: %+.2f%% CE (%.2f%% Tax)', ...
     CE_UCurve_SS2(idx_64), Tax_UCurve_SS2(idx_64), CE_UCurve_SS2(idx_65), Tax_UCurve_SS2(idx_65)), ...
-    'HorizontalAlignment', 'center', 'FontSize', 7.5, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'center', 'FontSize', 9.0, 'FontWeight', 'bold', ...
     'Color', [0.00 0.38 0.15], 'BackgroundColor', [0.94 1.00 0.95], 'EdgeColor', [0.00 0.45 0.20], 'Margin', 2);
 
 ylim(ax4, [0.0, 34.0]); % Gives generous headroom at the top for the northwest legend box!
@@ -143,8 +100,8 @@ set(vfi_active_ax(ax4), 'YColor', [0.00 0.42 0.18]);
 xlim(ax4, [59.5, 75.5]);
 xticks(ax4, 60:1:75);
 xlabel(ax4, 'Statutory NZ Superannuation Eligibility Age (Years)', 'FontWeight', 'bold');
-title(ax4, 'D. The Retirement-Age U-Curve (Ages 60-75): Required Tax vs. National Welfare', 'FontWeight', 'bold');
-legend(ax4, [p_u_ss2, p_w_ss2, p_u_ss0], 'Location', 'northwest', 'FontSize', 7.0);
+title(ax4, 'The Retirement-Age U-Curve (Ages 60-75): Required Working-Age Tax vs. National Welfare', 'FontSize', 11.2, 'FontWeight', 'bold');
+legend(ax4, [p_u_ss2, p_w_ss2, p_u_ss0], 'Location', 'northwest', 'FontSize', 8.8);
 grid(ax4, 'on'); box(ax4, 'on');
 
 do_export = isfield(Opts, 'Export_Tables_Figures') && logical(Opts.Export_Tables_Figures);
@@ -155,9 +112,13 @@ if do_export
     end
     out_dir = Resolve_IGW_OutputDir(explicit_dir, Params.Profile_ID);
     IGW_UI_Style('export_png', figFert, fullfile(out_dir, 'FigFert_4Region_Bargaining_Solvency.png'), 300);
-    writetable(FertOut.T_Fert1,  fullfile(out_dir, 'Table7_4Region_Fertility_Bargaining_TFR.csv'), 'WriteRowNames', true);
-    writetable(FertOut.T_Fert2,  fullfile(out_dir, 'Table8_4Region_Fertility_Struggling_NZSuperTax.csv'), 'WriteRowNames', true);
-    writetable(FertOut.T_UCurve, fullfile(out_dir, 'Table8B_SuperAge_UCurve_60to75.csv'));
+    plot_only_fb = isfield(Opts, 'PlotOnly') && logical(Opts.PlotOnly);
+    if ~plot_only_fb && isfield(FertOut, 'T_Fert1')
+        writetable(FertOut.T_Fert1,  fullfile(out_dir, 'Table7_4Region_Fertility_Bargaining_TFR.csv'), 'WriteRowNames', true);
+        writetable(FertOut.T_Fert2,  fullfile(out_dir, 'Table8_4Region_Fertility_Struggling_NZSuperTax.csv'), 'WriteRowNames', true);
+        writetable(FertOut.T_UCurve, fullfile(out_dir, 'Table8B_SuperAge_UCurve_60to75.csv'));
+    end
+    if strcmpi(vis_fb, 'off') && ishandle(figFert), close(figFert); end
 end
 
 end
