@@ -2811,8 +2811,7 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
     if old_ss2_olg in html:
         html = html.replace(old_ss2_olg, new_ss2_olg, 1)
 
-    if "debtBase: profDebtB0.slice()," not in html:
-        html = html.replace("debtBase: DEBT_B0.slice(),", "debtBase: profDebtB0.slice(),", 1)
+    html = re.sub(r"debtBase:\s*DEBT_B0(?:\.slice\(\))?,", "debtBase: profDebtB0.slice(),", html)
 
     label_swaps = [
         (
@@ -5354,7 +5353,21 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const grossPrimShare = grossPreSS2End / Math.max(1.0, gdpActNormB[T_LEN - 1]);
     const netReqShare    = netReqEnd / Math.max(1.0, gdpActNormB[T_LEN - 1]);
 
+    const prudentTargetPct = isFiProf ? 60.0 : 30.0;
+    let prudentGoalYear = null;
+    let zeroDebtYear    = null;
+    for (let t = 2; t < T_LEN; t++) {
+      if (prudentGoalYear === null && debtShock[t - 1] > prudentTargetPct && debtShock[t] <= prudentTargetPct) {
+        prudentGoalYear = YEARS[t];
+      }
+      if (zeroDebtYear === null && debtShock[t - 1] > 0.0 && debtShock[t] <= 0.0) {
+        zeroDebtYear = YEARS[t];
+      }
+    }
+
     for (let sExt = 1; sExt <= 18; sExt++) {
+      const yExt = YEARS[T_LEN - 1] + sExt;
+      const prevD1Pct = (sExt === 1) ? debtShock[T_LEN - 1] : ((dActExt / Math.max(1.0, gdp0Ext * (1.0 + (gRatioEnd - 1.0) * (1.0 + 0.003 * (sExt - 1))))) * 100.0);
       gdp0Ext *= gBaseExt;
       const gdp1Ext = gdp0Ext * (1.0 + (gRatioEnd - 1.0) * (1.0 + 0.003 * sExt));
       const d0PctExt = profDebtB0[T_LEN - 1] + (d0Yr60Target - profDebtB0[T_LEN - 1]) * Math.pow(sExt / 18.0, 1.12);
@@ -5371,6 +5384,12 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       dActExt = dActExt + dsActExt - (pb0Ext + dPrimExt);
       dBaseExt = dBaseNext;
       const d1PctExt = (dActExt / Math.max(1.0, gdp1Ext)) * 100.0;
+      if (prudentGoalYear === null && prevD1Pct > prudentTargetPct && d1PctExt <= prudentTargetPct) {
+        prudentGoalYear = yExt;
+      }
+      if (zeroDebtYear === null && prevD1Pct > 0.0 && d1PctExt <= 0.0) {
+        zeroDebtYear = yExt;
+      }
       const sinkExt  = Math.min(1.0, Math.max(0.0, (d0PctExt - d1PctExt) / 25.0));
       const earnExt  = u77Pos * gateEnd * (YEARS[T_LEN - 1] >= yHarv ? 1.0 : 0.0) * 0.0060 * sinkExt;
       dsBaseExt = evalRealSovRate(d0PctExt, 0.0) * dBaseExt;
@@ -5380,6 +5399,9 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const debtYr60Pct = (dActExt / Math.max(1.0, gdpYr60Norm)) * 100.0;
     const debtFixedYr60Pct = (dActExt / Math.max(1.0, gdp0Ext)) * 100.0;
     const debtBaseYr60Pct = d0Yr60Target;
+    const debtActYr60B = dActExt * gSc;
+    const gdpActYr60B  = gdpYr60Norm * gSc;
+    const isUnclosedExtrap = (zeroDebtYear !== null && (!stabOnEnd || debtYr60Pct < -8.0)) || (debtYr60Pct > 240.0);
 
     let debtServCoverYear = null;
     for (let t = 2; t < T_LEN; t++) {
@@ -5403,7 +5425,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         assert anch_ret in html, "Missing cgMult return anchor in Policy Mirage HTML"
         html = html.replace(anch_ret, debt_engine_js + "\n    " + anch_ret.lstrip(), 1)
 
-    old_ret_pattern = re.compile(r"      dcDiag(?:,\n      gdpBaseB,.*?\n      debtServCoverYear)?\n    \};", flags=re.S)
+    old_ret_pattern = re.compile(r"      dcDiag(?:,\n      gdpBaseB,.*?\n      (?:debtServCoverYear|isUnclosedExtrap))?\n    \};", flags=re.S)
     new_ret_dc = (
         "      dcDiag,\n"
         "      gdpBaseB,\n"
@@ -5421,17 +5443,24 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         "      cumObegalAllB,\n"
         "      cumWelfareAllB,\n"
         "      debtYr60Pct,\n"
+        "      debtActYr60B,\n"
+        "      gdpActYr60B,\n"
         "      debtFixedYr60Pct,\n"
         "      debtBaseYr60Pct,\n"
-        "      debtServCoverYear\n"
+        "      debtServCoverYear,\n"
+        "      prudentTargetPct,\n"
+        "      prudentGoalYear,\n"
+        "      zeroDebtYear,\n"
+        "      isUnclosedExtrap\n"
         "    };"
     )
     assert old_ret_pattern.search(html), "Missing dcDiag return tail in Policy Mirage HTML"
     html = old_ret_pattern.sub(lambda _: new_ret_dc, html, count=1)
 
-    # 2. Inject / replace #trajectorySubBar right above #actuarialSubBar inside the chart card
-    traj_subbar_html = """          <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:7px 11px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
-            <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between;">
+    # 2. Inject / replace #trajectorySubBar (with Kaupapa-style Explain Drawer + Terminal Milestone Extrapolation Banner)
+    traj_subbar_html = """          <!-- TRAJ_SUBBAR_OPTB_START -->
+          <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;">
               <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
                 <strong style="font-size:11.5px; color:#0f293a;">Debt &amp; Fiscal Display:</strong>
                 <button type="button" class="traj-ref-btn active" data-tmode="level" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP &middot; Table 21)</button>
@@ -5439,13 +5468,17 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
                 <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
                 <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" title="Compare cumulative policy impact by year ($B) against both SS0 LTFM and Active Policy total sovereign debt stock ($B)">4. Cumul. Impact vs. Total Debt ($B)</button>
               </div>
-              <span id="trajCoverSummaryTxt" style="font-size:11.1px; color:#334155; font-variant-numeric:tabular-nums;"></span>
+              <button type="button" id="trajGuideToggleBtn" style="font-size:11.2px; font-weight:600; color:#0f293a; background:#e2e8f0; border:1px solid #94a3b8; border-radius:5px; padding:3px 9px; cursor:pointer;" title="Expand plain-English explanation of all symbols, double-entry channels, and model extrapolation boundaries">&#128214; Explain Ledger &amp; Shorthand &#9662;</button>
             </div>
-            <div style="margin-top:4px; font-size:10.6px; color:#475569;"><strong>Double&ndash;Entry Fiscal &amp; Real&ndash;GDP Ledger (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> Baseline <code>SS0</code> follows <code>Table 21</code> LTFM (<code>127.3%</code> NZ / <code>144.5%</code> FI @ <code>2065</code>; <code>185.0%</code> / <code>180.5%</code> @ <code>Yr 60</code>). Numerator <code>D_t(u)</code> integrates direct primary cash + net automatic tax buoyancy (<code>&tau;_net &middot; &Delta;Y_t</code>) + real sovereign interest saved (<code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> to <code>0.00</code>); denominator <code>Y_t(u)</code> reflects endogenous real GDP expansion (dotted curve isolates <code>D_t / Y_0</code> numerator effect).</div>
-          </div>"""
-    if 'id="trajectorySubBar"' in html:
+            <div id="trajCoverSummaryTxt" style="margin-top:5px; font-size:11.2px; color:#1e293b; font-variant-numeric:tabular-nums;"></div>
+            <div id="trajExtrapBanner" style="display:none; margin-top:6px; padding:6px 10px; border-radius:5px; font-size:11.1px; line-height:1.42;"></div>
+            <div style="margin-top:4px; font-size:10.5px; color:#475569;"><strong>Double&ndash;Entry Identity (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> <code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> (Direct Primary Cash + Tax Buoyancy <code>&tau;_net &middot; &Delta;Y_t</code> + Sovereign Interest Saved). Click <strong>Explain Ledger &amp; Shorthand</strong> for a full plain-English breakdown.</div>
+            <div id="trajPlainGuideDrawer" style="display:none; margin-top:9px; padding:11px 13px; background:#ffffff; border:1px solid #94a3b8; border-left:4px solid #0f705c; border-radius:6px; font-size:11.4px; line-height:1.5; color:#1e293b;"></div>
+          </div>
+          <!-- TRAJ_SUBBAR_OPTB_END -->"""
+    if "<!-- TRAJ_SUBBAR_OPTB_START -->" in html:
         html = re.sub(
-            r'          <div id="trajectorySubBar".*?</div>\n          </div>',
+            r"          <!-- TRAJ_SUBBAR_OPTB_START -->.*?          <!-- TRAJ_SUBBAR_OPTB_END -->",
             lambda _: traj_subbar_html,
             html,
             count=1,
@@ -5501,32 +5534,120 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const effIdx = (activeLens === "lens1") ? 4 : activeAuditIdx;
     const lTag = LENS_INFO[activeLens].tag;
 
-    // Update trajectory sub-bar summary telemetry
+    // Update trajectory sub-bar summary telemetry, terminal milestone banner, and expandable plain-English guide
     const sumEl = document.getElementById("trajCoverSummaryTxt");
+    const extEl = document.getElementById("trajExtrapBanner");
+    const gdeEl = document.getElementById("trajPlainGuideDrawer");
+    const idxEnd = LAct.years.length - 1;
+    const ds0AtH = LAct.debtServBaseB[effIdx];
+    const ds1AtH = LAct.debtServActB[effIdx];
+    const d0AtH  = LAct.debtBaseB[effIdx];
+    const d1AtH  = LAct.debtActB[effIdx];
+    const wfAtH  = LAct.welfareFlowB[effIdx];
+    const cumAtH = lensCurveAct[effIdx];
+
     if (sumEl) {
-      const ds0AtH = LAct.debtServBaseB[effIdx];
-      const ds1AtH = LAct.debtServActB[effIdx];
-      const d0AtH  = LAct.debtBaseB[effIdx];
-      const d1AtH  = LAct.debtActB[effIdx];
-      const wfAtH  = LAct.welfareFlowB[effIdx];
-      const cumAtH = lensCurveAct[effIdx];
+      const yr60StockTxt = `${sym}${LAct.debtActYr60B.toFixed(0)}B${LAct.debtActYr60B < -0.5 ? " Net Asset" : ""}`;
+      const yr60Badge = ` &middot; <strong>2065: ${LAct.debtShock[idxEnd].toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       if (activeTrajRefMode === "level") {
         const dPctH  = LAct.debtShock[effIdx];
         const dFixH  = LAct.debtFixedGdpPct[effIdx];
         const d0PctH = LAct.debtBase[effIdx];
         const gPctH  = LAct.gdpDeltaPct[effIdx];
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | SS0 ${d0PctH.toFixed(1)}%) &middot; Real GDP <strong>${gPctH >= 0 ? "+" : ""}${gPctH.toFixed(1)}%</strong> &middot; <strong>Yr 60: ${LAct.debtYr60Pct.toFixed(1)}%</strong> (SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
+        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | SS0 ${d0PctH.toFixed(1)}%) &middot; Real GDP <strong>${gPctH >= 0 ? "+" : ""}${gPctH.toFixed(1)}%</strong>${yr60Badge}`;
       } else if (activeTrajRefMode === "service") {
         const covRatio = ds1AtH > 0.01 ? (wfAtH / ds1AtH) : 0.0;
-        const covTxt = LAct.debtServCoverYear ? `Overtakes Interest in <strong>${LAct.debtServCoverYear}</strong>` : (wfAtH >= 0 ? "Below Annual Interest" : "Adds Interest + Loss");
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Policy Flow <strong>${fmtSignedB(wfAtH)}/yr</strong> vs Interest <strong>${sym}${ds1AtH.toFixed(1)}B/yr</strong> (SS0 ${sym}${ds0AtH.toFixed(1)}B/yr) &middot; <strong>${covRatio >= 0 ? "+" : ""}${covRatio.toFixed(2)}x</strong> (${covTxt})`;
+        const covTxt = ds1AtH <= 0.01 ? "<strong>Zero Interest (Debt Extinguished)</strong>" : (LAct.debtServCoverYear ? `Overtakes Interest in <strong>${LAct.debtServCoverYear}</strong>` : (wfAtH >= 0 ? "Below Annual Interest" : "Adds Interest + Loss"));
+        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Flow <strong>${fmtSignedB(wfAtH)}/yr</strong> vs Interest <strong>${sym}${ds1AtH.toFixed(1)}B/yr</strong> (SS0 ${sym}${ds0AtH.toFixed(1)}B/yr${ds1AtH > 0.01 ? `, <strong>${covRatio >= 0 ? "+" : ""}${covRatio.toFixed(2)}x</strong>` : ""} &middot; ${covTxt})${yr60Badge}`;
       } else if (activeTrajRefMode === "stock") {
-        const stkRatio = d1AtH > 0.1 ? (cumAtH / d1AtH) * 100.0 : 0.0;
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Cumul. ${lTag} <strong>${fmtSignedB(cumAtH)}</strong> vs Debt Stock <strong>${sym}${d1AtH.toFixed(0)}B</strong> (SS0 ${sym}${d0AtH.toFixed(0)}B) &middot; <strong>${stkRatio >= 0 ? "+" : ""}${stkRatio.toFixed(1)}% of Debt</strong>`;
+        const stkRatioTxt = d1AtH > 0.5
+          ? `<strong>${(cumAtH / d1AtH) >= 0 ? "+" : ""}${((cumAtH / d1AtH) * 100.0).toFixed(1)}% of Debt</strong>`
+          : `<strong>Net Asset / Debt-Free</strong>`;
+        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Cumul. ${lTag} <strong>${fmtSignedB(cumAtH)}</strong> vs ${YEARS[effIdx]} Stock <strong>${sym}${d1AtH.toFixed(0)}B</strong> (SS0 ${sym}${d0AtH.toFixed(0)}B, ${stkRatioTxt})${yr60Badge}`;
       } else {
         const wdgH = LAct.debtShock[effIdx] - LAct.debtBase[effIdx];
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt Wedge <strong>${wdgH >= 0 ? "+" : ""}${wdgH.toFixed(1)} pp GDP</strong> (${LAct.debtShock[effIdx].toFixed(1)}% vs ${LAct.debtBase[effIdx].toFixed(1)}% SS0) &middot; SS0 Interest ${sym}${ds0AtH.toFixed(1)}B/yr`;
+        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt Wedge <strong>${wdgH >= 0 ? "+" : ""}${wdgH.toFixed(1)} pp GDP</strong> (${LAct.debtShock[effIdx].toFixed(1)}% vs ${LAct.debtBase[effIdx].toFixed(1)}% SS0)${yr60Badge}`;
       }
+    }
+
+    // Terminal Policy-Goal Milestone & Unclosed Mathematical Extrapolation Warning Banner
+    if (extEl) {
+      if (!hasPolicy) {
+        extEl.style.display = "none";
+      } else if (LAct.zeroDebtYear !== null && LAct.isUnclosedExtrap) {
+        const prudTxt = LAct.prudentGoalYear ? `Prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> achieved in <strong>${LAct.prudentGoalYear}</strong>; ` : "";
+        extEl.style.display = "block";
+        extEl.style.background = "#fffbeb";
+        extEl.style.border = "1px solid #f59e0b";
+        extEl.style.color = "#78350f";
+        extEl.innerHTML = `<strong>&#9888; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0% Net Crown Debt):</strong> ${prudTxt}Gross sovereign debt is extinguished in <strong>${LAct.zeroDebtYear}</strong>. Post-${LAct.zeroDebtYear} net-asset figures (<strong>${LAct.debtShock[idxEnd].toFixed(1)}% / ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% / ${sym}${LAct.debtActYr60B.toFixed(0)}B in Yr 60</strong>) are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, there is no feedback tension in the model to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
+      } else if (LAct.debtYr60Pct > 240.0) {
+        extEl.style.display = "block";
+        extEl.style.background = "#fef2f2";
+        extEl.style.border = "1px solid #ef4444";
+        extEl.style.color = "#7f1d1d";
+        extEl.innerHTML = `<strong>&#9888; Unclosed Sovereign Distress Extrapolation:</strong> Beyond ~200% Debt/GDP, trajectories (<strong>${LAct.debtShock[idxEnd].toFixed(1)}% in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% in Yr 60</strong>) are mechanical no-policy-response extrapolations; in practice bond-market closure or fiscal consolidation forces adjustment long before Yr 60.`;
+      } else if (LAct.prudentGoalYear !== null || (LAct.ss2FundedShare > 0.05 && LAct.debtYr60Pct <= LAct.prudentTargetPct + 6.0)) {
+        const goalYrTxt = LAct.prudentGoalYear ? `achieves the <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> prudent anchor in <strong>${LAct.prudentGoalYear}</strong> and ` : "";
+        extEl.style.display = "block";
+        extEl.style.background = "#ecfdf5";
+        extEl.style.border = "1px solid #10b981";
+        extEl.style.color = "#064e3b";
+        extEl.innerHTML = `<strong>&#10003; Closed Two-Key Equilibrium:</strong> Active policy ${goalYrTxt}stabilizes smoothly at <strong>${LAct.debtShock[idxEnd].toFixed(1)}% GDP in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% GDP (${sym}${LAct.debtActYr60B.toFixed(0)}B) in Yr 60 (2083)</strong> (${Math.round(100 * LAct.ss2FundedShare)}% Two-Key surplus-backed harvest recycles ongoing surpluses into household PAYE &amp; infrastructure relief rather than open-ended asset hoarding).`;
+      } else {
+        extEl.style.display = "none";
+      }
+    }
+
+    // Populate Collapsible Plain-English Elaboration Drawer (Kaupapa-style guide to all shorthand & numbers)
+    if (gdeEl) {
+      let sumDirB = 0.0, sumTaxB = 0.0, sumIntB = 0.0;
+      for (let t = 1; t <= idxEnd; t++) {
+        sumDirB += LAct.directPrimCurrB[t];
+        sumTaxB += LAct.macroTaxCurrB[t];
+        sumIntB += LAct.intSavedCurrB[t];
+      }
+      const numDropPp = LAct.debtBase[idxEnd] - LAct.debtFixedGdpPct[idxEnd];
+      const denDropPp = LAct.debtFixedGdpPct[idxEnd] - LAct.debtShock[idxEnd];
+      const jurName   = (iso === "EUR") ? "Finland (2025 Cohort)" : (activeProfile === "MetroSqueeze_GUiNZ" ? "New Zealand (GUiNZ 2009 MetroSqueeze)" : "New Zealand (Dunedin 1972 Anchor)");
+      const goalCardBody = !hasPolicy
+        ? `No policy commitments are active. You are viewing the pure <strong>Table 21 SS0 LTFM Baseline</strong>: aging demographics and healthcare/superannuation drift push net public debt from <strong>${LAct.debtBase[0].toFixed(1)}% (${sym}${LAct.debtBaseB[0].toFixed(0)}B)</strong> in 2023 to <strong>${LAct.debtBase[idxEnd].toFixed(1)}% (${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B)</strong> in 2065 and <strong>${LAct.debtBaseYr60Pct.toFixed(1)}%</strong> by Year 60 (2083).`
+        : (LAct.zeroDebtYear !== null && LAct.isUnclosedExtrap
+            ? `<strong>Why does Yr 60 say ${LAct.debtYr60Pct.toFixed(1)}% GDP when 2065 is only ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}%)?</strong> Because the chart ends at <strong>2065 (Year 42)</strong>&mdash;just after gross debt hits zero in <strong>${LAct.zeroDebtYear}</strong>. Over Years 43&ndash;60 (2066&ndash;2083), keeping <code>SS2</code> (<code>C77+C78</code>) switched OFF leaves high baseline PAYE tax rates running on a <strong>+${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong> larger economy with <strong>${sym}0B/yr</strong> debt service. That banks ~${sym}${((LAct.debtActB[idxEnd] - LAct.debtActYr60B) / 18.0).toFixed(0)}B/yr for 18 more years, reaching <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B</strong> (a <strong>${Math.abs(LAct.debtYr60Pct).toFixed(1)}% of GDP</strong> Sovereign Wealth Fund) on <strong>${sym}${LAct.gdpActYr60B.toFixed(0)}B</strong> of 2083 real GDP. <em>Because SS1-Only includes no tax-cut or dividend-payout feedback tension to arrest surplus hoarding, post-${LAct.zeroDebtYear} values are mechanical extrapolations.</em>`
+            : `<strong>Model Closure Status:</strong> ${LAct.prudentGoalYear ? `Crosses prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% GDP</strong> threshold in <strong>${LAct.prudentGoalYear}</strong>. ` : ""}By <strong>2065 (Year 42)</strong>, net debt stands at <strong>${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}% of ${sym}${LAct.gdpActB[idxEnd].toFixed(0)}B Real GDP)</strong>, continuing over Years 43&ndash;60 (2066&ndash;2083) to <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B (${LAct.debtYr60Pct.toFixed(1)}% of ${sym}${LAct.gdpActYr60B.toFixed(0)}B Real GDP)</strong>.`);
+
+      gdeEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
+          <strong style="font-size:12.2px; color:#0f293a;">Plain-English Guide to the Double-Entry Sovereign Debt &amp; Real-GDP Ledger (${jurName})</strong>
+          <span style="font-size:10.5px; color:#64748b;">All dollar figures in constant 2023 ${iso} (${sym}B = billions)</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:9px 13px;">
+          <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
+            <strong style="color:#0f293a;">1. Glossary of Shorthand Terms</strong><br>
+            &bull; <strong><code>SS0</code> (Status-Quo Drift):</strong> Treasury Long-Term Fiscal Model (LTFM) baseline from <code>Table 21</code> with zero reforms (<code>${LAct.debtBase[0].toFixed(1)}%</code> in 2023 &rarr; <code>${LAct.debtBase[idxEnd].toFixed(1)}%</code> in 2065 &rarr; <code>${LAct.debtBaseYr60Pct.toFixed(1)}%</code> in Yr 60).<br>
+            &bull; <strong><code>Fixed-Y0 (Dt / Y0)</code>:</strong> Active policy debt stock divided by <em>unchanged</em> baseline GDP. Isolates pure fiscal cash debt paydown.<br>
+            &bull; <strong><code>Endog. Dt / Yt</code>:</strong> True Debt-to-GDP: active debt stock <code>D_t(u)</code> divided by policy-expanded real GDP <code>Y_t(u)</code>.<br>
+            &bull; <strong><code>Yr 60 (2083)</code>:</strong> 60-year generational horizon (18 years beyond the 2023&ndash;2065 chart window) matching <code>Document 3, Table 21</code>.
+          </div>
+          <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
+            <strong style="color:#0f293a;">2. Three Non-Double-Counted Cash Channels (2024&ndash;2065)</strong><br>
+            Cumulative OBEGAL change (<code>${fmtSignedB(LAct.cumObegalAllB[idxEnd], 1)}</code>) equals exact debt-stock reduction (<code>SS0 ${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B &minus; Policy ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B</code>):<br>
+            &bull; <strong>Direct Primary Cash:</strong> <code>${fmtSignedB(sumDirB, 1)}</code> (net departmental outlays &amp; direct fiscal savings after stripping macro tax feedback).<br>
+            &bull; <strong>Macro Tax Buoyancy (<code>&tau;_net &middot; &Delta;Y_t</code>):</strong> <code>${fmtSignedB(sumTaxB, 1)}</code> (automatic tax revenue from a <strong>${LAct.gdpDeltaPct[idxEnd] >= 0 ? "+" : ""}${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong> real GDP change).<br>
+            &bull; <strong>Sovereign Interest Saved:</strong> <code>${fmtSignedB(sumIntB, 1)}</code> (compounding coupon savings from lower debt stock &amp; earned spread compression).
+          </div>
+          <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
+            <strong style="color:#0f293a;">3. Numerator vs. Denominator Split (@ 2065)</strong><br>
+            &bull; <strong>Starting SS0 2065 Baseline:</strong> <code>${LAct.debtBase[idxEnd].toFixed(1)}% GDP</code> (<code>${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B</code> debt on <code>${sym}${LAct.gdpBaseB[idxEnd].toFixed(0)}B</code> SS0 GDP).<br>
+            &bull; <strong>Step A &mdash; Fiscal Numerator (<code>&Delta;D_t</code>):</strong> Moves ratio by <strong>${numDropPp >= 0 ? "&minus;" : "+"}${Math.abs(numDropPp).toFixed(1)} pp</strong> to <code>${LAct.debtFixedGdpPct[idxEnd].toFixed(1)}%</code> (<code>${sym}${LAct.debtActB[idxEnd].toFixed(0)}B</code> debt on SS0 GDP).<br>
+            &bull; <strong>Step B &mdash; Real-GDP Denominator (<code>&Delta;Y_t</code>):</strong> Real GDP moves to <code>${sym}${LAct.gdpActB[idxEnd].toFixed(0)}B</code> (<strong>${LAct.gdpDeltaPct[idxEnd] >= 0 ? "+" : ""}${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong>), shifting ratio a further <strong>${denDropPp >= 0 ? "&minus;" : "+"}${Math.abs(denDropPp).toFixed(1)} pp</strong> to <strong><code>${LAct.debtShock[idxEnd].toFixed(1)}% GDP</code></strong>.<br>
+            &bull; <strong>Two-Key Backing (<code>C77+C78</code>):</strong> <strong>${Math.round(100 * LAct.ss2FundedShare)}%</strong> surplus-backed (locks <code>C78</code> PAYE cuts inside 50% of earned Phase-1 surplus).
+          </div>
+          <div style="background:#fefce8; padding:8px 10px; border-radius:5px; border:1px solid #fde68a;">
+            <strong style="color:#78350f;">4. Terminal Goal Date &amp; Extrapolation Boundary</strong><br>
+            ${goalCardBody}
+          </div>
+        </div>`;
     }
 
     const W = 1020, H = 600;
@@ -5579,7 +5700,13 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
           <td class="${LAct.directPrimCurrB[i] >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.directPrimCurrB[i])}/yr</td>
           <td class="${buoyPlusInt >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.macroTaxCurrB[i])} + ${fmtSignedB(LAct.intSavedCurrB[i])}</td>
         </tr>`;
-      }).join("");
+      }).join("") + `<tr style="background:#f1f5f9;font-weight:700;border-top:2px solid #94a3b8;">
+        <td><strong>2083 (Yr 60 SS)</strong></td>
+        <td>${LAct.debtBaseYr60Pct.toFixed(1)}%</td>
+        <td>${LAct.debtFixedYr60Pct.toFixed(1)}%</td>
+        <td class="${LAct.debtYr60Pct <= LAct.debtBaseYr60Pct + 1e-4 ? "pos-txt" : "neg-txt"}"><strong>${LAct.debtYr60Pct.toFixed(1)}%</strong></td>
+        <td colspan="3" style="color:#334155;">Yr 60 Stock: <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B</strong>${LAct.debtActYr60B < -0.5 ? " (Net Crown Asset / Unclosed Extrap.)" : ""} on <strong>${sym}${LAct.gdpActYr60B.toFixed(0)}B</strong> Real GDP</td>
+      </tr>`;
       lastExportCSV = csvRows.join("\\n");
       lastExportName = `Table_PolicyMirage_OptionB_DebtGDP_${activeProfile}_${YEARS[effIdx]}.csv`;
     } else if (activeTrajRefMode === "service") {
@@ -5721,6 +5848,26 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       ctx.beginPath();
       idxs.forEach((i, k) => { const px = xOf(yrs[i]), py = yOf(aSub[k]); k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
       ctx.stroke();
+    }
+
+    // Mark Terminal Goal Achievement Dot (0% Debt Extinguished or Prudent Anchor) on Panel A/B if achieved within chart window
+    if (hasPolicy) {
+      const goalYr = (LAct.zeroDebtYear && LAct.zeroDebtYear <= maxYr) ? LAct.zeroDebtYear : ((LAct.prudentGoalYear && LAct.prudentGoalYear <= maxYr) ? LAct.prudentGoalYear : null);
+      if (goalYr !== null) {
+        const gi = yrs.indexOf(goalYr);
+        if (gi >= 0) {
+          const gx = xOf(goalYr), gy = yOf(LAct.debtShock[gi]);
+          ctx.fillStyle = (LAct.zeroDebtYear === goalYr) ? "#d97706" : "#0f705c";
+          ctx.beginPath(); ctx.arc(gx, gy, 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 9.3px sans-serif";
+          const alR = gx > x0 + w * 0.56;
+          ctx.textAlign = alR ? "right" : "left";
+          const gTxt = (LAct.zeroDebtYear === goalYr)
+            ? `0% Debt Goal (${goalYr} · Extrap. ->)`
+            : `<=${LAct.prudentTargetPct.toFixed(0)}% Goal (${goalYr})`;
+          ctx.fillText(gTxt, gx + (alR ? -7 : 7), Math.min(y0 + h - 8, gy + 13));
+        }
+      }
     }
 
     // Terminal / Yr-60 annotation badge in Panel A (2023-2065)
@@ -6126,9 +6273,18 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         assert old_act_toggle in html, "Missing actuarialSubBar display toggle in Policy Mirage HTML"
         html = html.replace(old_act_toggle, new_both_toggle, 1)
 
-    old_kpi4 = '    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP<br>vs ${baseDebtAtH.toFixed(1)}% LTFM Base`;'
-    new_kpi4 = """    const Lkpi = rCoupledSameLens.ledger || IGW_ENGINE.evalVectorLedger(new Array(CAT.length).fill(0.0), activeProfile, activeHarvYrs, activePersistMode);
+    new_kpi4 = """    // WAVE_OPTB_KPI4_START
+    const Lkpi = IGW_ENGINE.evalVectorLedger(stateToUVec(itemState), activeProfile, activeHarvYrs, activePersistMode);
     const pSymKpi = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
+    const trueBaseAtH = (Lkpi.debtBase && Lkpi.debtBase[effDebtIdx] !== undefined) ? Lkpi.debtBase[effDebtIdx] : baseDebtAtH;
+    const trueActAtH  = (Lkpi.debtShock && Lkpi.debtShock[effDebtIdx] !== undefined) ? Lkpi.debtShock[effDebtIdx] : debtAtH;
+    const yr60ActPct  = (Lkpi.debtYr60Pct !== undefined) ? Lkpi.debtYr60Pct : trueActAtH;
+    const yr60BasePct = (Lkpi.debtBaseYr60Pct !== undefined) ? Lkpi.debtBaseYr60Pct : trueBaseAtH;
+    const yr60Col     = (yr60ActPct <= yr60BasePct + 1e-4) ? "var(--pos)" : "var(--neg)";
+    const yr60ExtrapTag = (Lkpi.zeroDebtYear !== null && Lkpi.isUnclosedExtrap)
+      ? ` &middot; <span style="color:#b45309;" title="Gross debt reaches 0% in ${Lkpi.zeroDebtYear}; subsequent net-asset accumulation is an unclosed mathematical extrapolation without SS2 harvest">0% in ${Lkpi.zeroDebtYear} (Extrap.)</span>`
+      : (Lkpi.prudentGoalYear ? ` &middot; &le;${Lkpi.prudentTargetPct.toFixed(0)}% in ${Lkpi.prudentGoalYear}` : "");
+    const yr60KpiLine = `<br>Yr 60 (2083): <strong style="color:${yr60Col};">${yr60ActPct.toFixed(1)}% GDP</strong> (vs ${yr60BasePct.toFixed(1)}% SS0)${yr60ExtrapTag}`;
     const dsActAtH = Lkpi.debtServActB ? Lkpi.debtServActB[effDebtIdx] : 0.0;
     const ds0AtH   = Lkpi.debtServBaseB ? Lkpi.debtServBaseB[effDebtIdx] : 0.0;
     const wfFlowH  = Lkpi.welfareFlowB ? Lkpi.welfareFlowB[effDebtIdx] : 0.0;
@@ -6140,11 +6296,33 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       const covCol = covX >= 1.0 ? "var(--pos)" : (covX >= 0.0 ? "var(--mirage)" : "var(--neg)");
       const yrNote = Lkpi.debtServCoverYear ? ` (Covers ${Lkpi.debtServCoverYear})` : "";
       coverKpiLine = `<br>Debt-Serv Cover: <strong style="color:${covCol};">${covX >= 0 ? "+" : ""}${covX.toFixed(2)}x</strong> vs ${pSymKpi}${dsActAtH.toFixed(1)}B/y${yrNote}`;
+    } else {
+      coverKpiLine = `<br>Debt Service: <strong style="color:var(--pos);">${pSymKpi}0.0B/yr</strong> (Debt-Free from ${Lkpi.zeroDebtYear || effDebtYr})`;
     }
-    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: ${debtAtH.toFixed(1)}% GDP (vs ${baseDebtAtH.toFixed(1)}% SS0)${coverKpiLine}`;"""
-    if "Debt-Serv Cover:" not in html:
-        assert old_kpi4 in html, "Missing kpiWedgeSub innerHTML anchor in Policy Mirage HTML"
-        html = html.replace(old_kpi4, new_kpi4, 1)
+    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: <strong>${trueActAtH.toFixed(1)}% GDP</strong> (vs ${trueBaseAtH.toFixed(1)}% SS0)${yr60KpiLine}${coverKpiLine}`;
+    // WAVE_OPTB_KPI4_END"""
+    html = re.sub(
+        r"Cross-Gate Additionality &(?:amp;)? 2065 Debt",
+        "Cross-Gate Additionality &amp; 2065 / Yr-60 Debt",
+        html,
+        flags=re.I,
+    )
+    html = html.replace(
+        "2065 Net Debt: 271.4% GDP (vs 200.0% Base)",
+        "2065 Net Debt: 127.3% GDP (Table 21 SS0) · Yr 60: 185.0%",
+    )
+    if "    // WAVE_OPTB_KPI4_START" in html:
+        html = re.sub(
+            r"    // WAVE_OPTB_KPI4_START.*?    // WAVE_OPTB_KPI4_END",
+            lambda _: new_kpi4,
+            html,
+            count=1,
+            flags=re.S,
+        )
+    else:
+        kpi_line_re = re.compile(r'(?:^[ \t]*const Lkpi\s*=[\s\S]*?\n)?^[ \t]*document\.getElementById\("kpiWedgeSub"\)\.innerHTML\s*=\s*`[^`]*`;', flags=re.M)
+        assert kpi_line_re.search(html), "Missing kpiWedgeSub innerHTML assignment in Policy Mirage HTML"
+        html = kpi_line_re.sub(lambda _: new_kpi4, html, count=1)
 
     # 6. Bind .traj-ref-btn click listeners cleanly once
     traj_btn_listeners = """  document.querySelectorAll(".traj-ref-btn").forEach(btn => {
@@ -6153,7 +6331,20 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       document.querySelectorAll(".traj-ref-btn").forEach(b => b.classList.toggle("active", b.dataset.tmode === activeTrajRefMode));
       syncUIAndRender();
     });
-  });"""
+  });
+  const trajGuideBtn = document.getElementById("trajGuideToggleBtn");
+  if (trajGuideBtn) {
+    trajGuideBtn.addEventListener("click", () => {
+      const drw = document.getElementById("trajPlainGuideDrawer");
+      if (!drw) return;
+      const isOpen = (drw.style.display !== "none");
+      drw.style.display = isOpen ? "none" : "block";
+      trajGuideBtn.innerHTML = isOpen
+        ? "&#128214; Explain Ledger &amp; Shorthand &#9662;"
+        : "&#128214; Hide Ledger Explanation &#9652;";
+      trajGuideBtn.style.background = isOpen ? "#e2e8f0" : "#ccebe3";
+    });
+  }"""
 
     # 7. Fix KPI Box 2 (4-Lane Ministerial Silos) & standalone C78 eval under C77 Two-Key Lock
     old_silo_kpi = """    let siloSumSameLens = 0.0;
