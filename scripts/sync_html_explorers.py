@@ -5396,12 +5396,14 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       dsActExt  = evalRealSovRate(Math.max(0.0, d1PctExt), polSpreadProxy - earnExt + lastUnfundedSpreadAdd) * Math.max(0.0, dActExt);
     }
     const gdpYr60Norm = gdp0Ext * (1.0 + (gRatioEnd - 1.0) * (1.0 + 0.003 * 18.0));
-    const debtYr60Pct = (dActExt / Math.max(1.0, gdpYr60Norm)) * 100.0;
-    const debtFixedYr60Pct = (dActExt / Math.max(1.0, gdp0Ext)) * 100.0;
-    const debtBaseYr60Pct = d0Yr60Target;
-    const debtActYr60B = dActExt * gSc;
-    const gdpActYr60B  = gdpYr60Norm * gSc;
-    const isUnclosedExtrap = (zeroDebtYear !== null && (!stabOnEnd || debtYr60Pct < -8.0)) || (debtYr60Pct > 240.0);
+    const rawYr60Pct  = (dActExt / Math.max(1.0, gdpYr60Norm)) * 100.0;
+    const debtYr60Pct = Math.max(0.0, rawYr60Pct);
+    const debtFixedYr60Pct = Math.max(0.0, (dActExt / Math.max(1.0, gdp0Ext)) * 100.0);
+    const debtBaseYr60Pct  = d0Yr60Target;
+    const debtActYr60B     = Math.max(0.0, dActExt * gSc);
+    const unallocYr60B     = Math.max(0.0, -dActExt * gSc);
+    const gdpActYr60B      = gdpYr60Norm * gSc;
+    const isUnclosedExtrap = (zeroDebtYear !== null && (!stabOnEnd || rawYr60Pct < -2.0)) || (rawYr60Pct > 240.0);
 
     let debtServCoverYear = null;
     for (let t = 2; t < T_LEN; t++) {
@@ -5425,7 +5427,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         assert anch_ret in html, "Missing cgMult return anchor in Policy Mirage HTML"
         html = html.replace(anch_ret, debt_engine_js + "\n    " + anch_ret.lstrip(), 1)
 
-    old_ret_pattern = re.compile(r"      dcDiag(?:,\n      gdpBaseB,.*?\n      (?:debtServCoverYear|isUnclosedExtrap))?\n    \};", flags=re.S)
+    old_ret_pattern = re.compile(r"      dcDiag(?:,\n      gdpBaseB,[\s\S]*?)?\n    \};")
     new_ret_dc = (
         "      dcDiag,\n"
         "      gdpBaseB,\n"
@@ -5444,6 +5446,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         "      cumWelfareAllB,\n"
         "      debtYr60Pct,\n"
         "      debtActYr60B,\n"
+        "      unallocYr60B,\n"
         "      gdpActYr60B,\n"
         "      debtFixedYr60Pct,\n"
         "      debtBaseYr60Pct,\n"
@@ -5476,18 +5479,15 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
             <div id="trajPlainGuideDrawer" style="display:none; margin-top:9px; padding:11px 13px; background:#ffffff; border:1px solid #94a3b8; border-left:4px solid #0f705c; border-radius:6px; font-size:11.4px; line-height:1.5; color:#1e293b;"></div>
           </div>
           <!-- TRAJ_SUBBAR_OPTB_END -->"""
-    if "<!-- TRAJ_SUBBAR_OPTB_START -->" in html:
-        html = re.sub(
-            r"          <!-- TRAJ_SUBBAR_OPTB_START -->.*?          <!-- TRAJ_SUBBAR_OPTB_END -->",
-            lambda _: traj_subbar_html,
-            html,
-            count=1,
-            flags=re.S,
-        )
-    else:
-        anch_act_sub = '          <div id="actuarialSubBar"'
-        assert anch_act_sub in html, "Missing actuarialSubBar anchor in Policy Mirage HTML"
-        html = html.replace(anch_act_sub, traj_subbar_html + "\n" + anch_act_sub, 1)
+    # Unconditionally strip any prior #trajectorySubBar (comment-wrapped or unwrapped) up to #actuarialSubBar:
+    html = re.sub(
+        r"[ \t]*(?:<!-- TRAJ_SUBBAR_OPTB_START -->|<div id=\"trajectorySubBar\")[\s\S]*?(?=[ \t]*<div id=\"actuarialSubBar\")",
+        "",
+        html,
+    )
+    m_act = re.search(r"^[ \t]*<div id=\"actuarialSubBar\"", html, flags=re.M)
+    assert m_act, "Missing actuarialSubBar anchor in Policy Mirage HTML"
+    html = html[:m_act.start()] + traj_subbar_html + "\n" + html[m_act.start():]
 
     # 3. Ensure `let activeTrajRefMode = "level";` is declared cleanly once
     html = re.sub(r'\n  let activeTrajRefMode = "(?:zero|level)";', "", html)
@@ -5542,16 +5542,16 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const ds0AtH = LAct.debtServBaseB[effIdx];
     const ds1AtH = LAct.debtServActB[effIdx];
     const d0AtH  = LAct.debtBaseB[effIdx];
-    const d1AtH  = LAct.debtActB[effIdx];
+    const d1AtH  = Math.max(0.0, LAct.debtActB[effIdx]);
     const wfAtH  = LAct.welfareFlowB[effIdx];
     const cumAtH = lensCurveAct[effIdx];
 
     if (sumEl) {
-      const yr60StockTxt = `${sym}${LAct.debtActYr60B.toFixed(0)}B${LAct.debtActYr60B < -0.5 ? " Net Asset" : ""}`;
-      const yr60Badge = ` &middot; <strong>2065: ${LAct.debtShock[idxEnd].toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
+      const yr60StockTxt = (LAct.zeroDebtYear !== null) ? `0% Goal Achieved ${LAct.zeroDebtYear}` : `${sym}${LAct.debtActYr60B.toFixed(0)}B`;
+      const yr60Badge = ` &middot; <strong>2065: ${Math.max(0.0, LAct.debtShock[idxEnd]).toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       if (activeTrajRefMode === "level") {
-        const dPctH  = LAct.debtShock[effIdx];
-        const dFixH  = LAct.debtFixedGdpPct[effIdx];
+        const dPctH  = Math.max(0.0, LAct.debtShock[effIdx]);
+        const dFixH  = Math.max(0.0, LAct.debtFixedGdpPct[effIdx]);
         const d0PctH = LAct.debtBase[effIdx];
         const gPctH  = LAct.gdpDeltaPct[effIdx];
         sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | SS0 ${d0PctH.toFixed(1)}%) &middot; Real GDP <strong>${gPctH >= 0 ? "+" : ""}${gPctH.toFixed(1)}%</strong>${yr60Badge}`;
@@ -5580,7 +5580,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         extEl.style.background = "#fffbeb";
         extEl.style.border = "1px solid #f59e0b";
         extEl.style.color = "#78350f";
-        extEl.innerHTML = `<strong>&#9888; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0% Net Crown Debt):</strong> ${prudTxt}Gross sovereign debt is extinguished in <strong>${LAct.zeroDebtYear}</strong>. Post-${LAct.zeroDebtYear} net-asset figures (<strong>${LAct.debtShock[idxEnd].toFixed(1)}% / ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% / ${sym}${LAct.debtActYr60B.toFixed(0)}B in Yr 60</strong>) are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, there is no feedback tension in the model to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
+        extEl.innerHTML = `<strong>&#9888; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0% Net Crown Debt):</strong> ${prudTxt}Gross sovereign debt is extinguished in <strong>${LAct.zeroDebtYear}</strong>. Displayed Sovereign Debt stops at <strong>0.0% GDP (${sym}0B)</strong> from <strong>${LAct.zeroDebtYear}</strong> onward; post-${LAct.zeroDebtYear} unallocated surpluses (<code>+${sym}${Math.max(0, -LAct.debtActB[idxEnd]).toFixed(0)}B</code> by 2065 &rarr; <code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60) are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, there is no feedback tension in the model to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
       } else if (LAct.debtYr60Pct > 240.0) {
         extEl.style.display = "block";
         extEl.style.background = "#fef2f2";
@@ -5666,8 +5666,8 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, true,  effIdx, sym, "service", hasPolicy);
       drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "service", hasPolicy);
     } else {
-      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtBaseB, LAct.debtActB, false, effIdx, sym, "stock", hasPolicy);
-      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtBaseB, LAct.debtActB, true,  effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map(v => Math.max(0, v)), false, effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map(v => Math.max(0, v)), true,  effIdx, sym, "stock", hasPolicy);
       drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "stock", hasPolicy);
     }
 
@@ -5786,8 +5786,8 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const bSub = idxs.map(i => LAct.debtBase[i]);
-    const fSub = idxs.map(i => LAct.debtFixedGdpPct[i]);
-    const aSub = idxs.map(i => LAct.debtShock[i]);
+    const fSub = idxs.map(i => Math.max(0.0, LAct.debtFixedGdpPct[i]));
+    const aSub = idxs.map(i => Math.max(0.0, LAct.debtShock[i]));
     const allVals = hasPolicy ? [...bSub, ...fSub, ...aSub] : bSub;
     const yMax = Math.max(100.0, Math.max(...allVals) * 1.14);
     const yMin = Math.min(0.0, Math.min(...allVals) * 1.12);
@@ -6129,7 +6129,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const polLine = isServ ? LAct.welfareFlowB : lensCurveAct;
     const polBars = isServ ? LAct.obegalCurrB  : LAct.cumObegalAllB;
     const refSS0  = isServ ? LAct.debtServBaseB : LAct.debtBaseB;
-    const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB;
+    const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB.map(v => Math.max(0, v));
 
     const maxPos = Math.max(5.0, Math.max(...polLine, ...polBars, ...refSS0, ...refPol, 0) * 1.15);
     const minNeg = Math.min(-2.0, Math.min(...polLine, ...polBars, ...refPol, 0) * 1.18);
@@ -6277,7 +6277,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     const Lkpi = IGW_ENGINE.evalVectorLedger(stateToUVec(itemState), activeProfile, activeHarvYrs, activePersistMode);
     const pSymKpi = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
     const trueBaseAtH = (Lkpi.debtBase && Lkpi.debtBase[effDebtIdx] !== undefined) ? Lkpi.debtBase[effDebtIdx] : baseDebtAtH;
-    const trueActAtH  = (Lkpi.debtShock && Lkpi.debtShock[effDebtIdx] !== undefined) ? Lkpi.debtShock[effDebtIdx] : debtAtH;
+    const trueActAtH  = Math.max(0.0, (Lkpi.debtShock && Lkpi.debtShock[effDebtIdx] !== undefined) ? Lkpi.debtShock[effDebtIdx] : debtAtH);
     const yr60ActPct  = (Lkpi.debtYr60Pct !== undefined) ? Lkpi.debtYr60Pct : trueActAtH;
     const yr60BasePct = (Lkpi.debtBaseYr60Pct !== undefined) ? Lkpi.debtBaseYr60Pct : trueBaseAtH;
     const yr60Col     = (yr60ActPct <= yr60BasePct + 1e-4) ? "var(--pos)" : "var(--neg)";

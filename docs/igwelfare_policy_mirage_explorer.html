@@ -715,19 +715,6 @@
             <h2 style="margin:0;" id="canvasHeaderTitle">View A — Shock-by-Shock &amp; Logical Group Multipliers</h2>
             <span style="font-size:11.5px; color:var(--muted);" id="canvasHeaderSub">Evaluated under Lens 4: 2.5% Real Full General-Equilibrium IGWelfare</span>
           </div>
-          <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:7px 11px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
-            <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between;">
-              <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
-                <strong style="font-size:11.5px; color:#0f293a;">Debt &amp; Fiscal Display:</strong>
-                <button type="button" class="traj-ref-btn active" data-tmode="level" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP &middot; Table 21)</button>
-                <button type="button" class="traj-ref-btn" data-tmode="zero" title="Compare Net Debt-to-GDP Wedge (Delta pp GDP vs. SS0 / Counterfactual) alongside Annual OBEGAL, Welfare Flow, and Active Lens Trajectory">2. Net Debt Wedge (&Delta; pp GDP)</button>
-                <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
-                <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" title="Compare cumulative policy impact by year ($B) against both SS0 LTFM and Active Policy total sovereign debt stock ($B)">4. Cumul. Impact vs. Total Debt ($B)</button>
-              </div>
-              <span id="trajCoverSummaryTxt" style="font-size:11.1px; color:#334155; font-variant-numeric:tabular-nums;"></span>
-            </div>
-            <div style="margin-top:4px; font-size:10.6px; color:#475569;"><strong>Double&ndash;Entry Fiscal &amp; Real&ndash;GDP Ledger (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> Baseline <code>SS0</code> follows <code>Table 21</code> LTFM (<code>127.3%</code> NZ / <code>144.5%</code> FI @ <code>2065</code>; <code>185.0%</code> / <code>180.5%</code> @ <code>Yr 60</code>). Numerator <code>D_t(u)</code> integrates direct primary cash + net automatic tax buoyancy (<code>&tau;_net &middot; &Delta;Y_t</code>) + real sovereign interest saved (<code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> to <code>0.00</code>); denominator <code>Y_t(u)</code> reflects endogenous real GDP expansion (dotted curve isolates <code>D_t / Y_0</code> numerator effect).</div>
-          </div>
           <!-- TRAJ_SUBBAR_OPTB_START -->
           <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
             <div style="display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;">
@@ -2456,12 +2443,14 @@ const IGW_ENGINE = (function() {
       dsActExt  = evalRealSovRate(Math.max(0.0, d1PctExt), polSpreadProxy - earnExt + lastUnfundedSpreadAdd) * Math.max(0.0, dActExt);
     }
     const gdpYr60Norm = gdp0Ext * (1.0 + (gRatioEnd - 1.0) * (1.0 + 0.003 * 18.0));
-    const debtYr60Pct = (dActExt / Math.max(1.0, gdpYr60Norm)) * 100.0;
-    const debtFixedYr60Pct = (dActExt / Math.max(1.0, gdp0Ext)) * 100.0;
-    const debtBaseYr60Pct = d0Yr60Target;
-    const debtActYr60B = dActExt * gSc;
-    const gdpActYr60B  = gdpYr60Norm * gSc;
-    const isUnclosedExtrap = (zeroDebtYear !== null && (!stabOnEnd || debtYr60Pct < -8.0)) || (debtYr60Pct > 240.0);
+    const rawYr60Pct  = (dActExt / Math.max(1.0, gdpYr60Norm)) * 100.0;
+    const debtYr60Pct = Math.max(0.0, rawYr60Pct);
+    const debtFixedYr60Pct = Math.max(0.0, (dActExt / Math.max(1.0, gdp0Ext)) * 100.0);
+    const debtBaseYr60Pct  = d0Yr60Target;
+    const debtActYr60B     = Math.max(0.0, dActExt * gSc);
+    const unallocYr60B     = Math.max(0.0, -dActExt * gSc);
+    const gdpActYr60B      = gdpYr60Norm * gSc;
+    const isUnclosedExtrap = (zeroDebtYear !== null && (!stabOnEnd || rawYr60Pct < -2.0)) || (rawYr60Pct > 240.0);
 
     let debtServCoverYear = null;
     for (let t = 2; t < T_LEN; t++) {
@@ -2529,6 +2518,7 @@ const IGW_ENGINE = (function() {
       cumWelfareAllB,
       debtYr60Pct,
       debtActYr60B,
+      unallocYr60B,
       gdpActYr60B,
       debtFixedYr60Pct,
       debtBaseYr60Pct,
@@ -3412,16 +3402,16 @@ const IGW_ENGINE = (function() {
     const ds0AtH = LAct.debtServBaseB[effIdx];
     const ds1AtH = LAct.debtServActB[effIdx];
     const d0AtH  = LAct.debtBaseB[effIdx];
-    const d1AtH  = LAct.debtActB[effIdx];
+    const d1AtH  = Math.max(0.0, LAct.debtActB[effIdx]);
     const wfAtH  = LAct.welfareFlowB[effIdx];
     const cumAtH = lensCurveAct[effIdx];
 
     if (sumEl) {
-      const yr60StockTxt = `${sym}${LAct.debtActYr60B.toFixed(0)}B${LAct.debtActYr60B < -0.5 ? " Net Asset" : ""}`;
-      const yr60Badge = ` &middot; <strong>2065: ${LAct.debtShock[idxEnd].toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
+      const yr60StockTxt = (LAct.zeroDebtYear !== null) ? `0% Goal Achieved ${LAct.zeroDebtYear}` : `${sym}${LAct.debtActYr60B.toFixed(0)}B`;
+      const yr60Badge = ` &middot; <strong>2065: ${Math.max(0.0, LAct.debtShock[idxEnd]).toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       if (activeTrajRefMode === "level") {
-        const dPctH  = LAct.debtShock[effIdx];
-        const dFixH  = LAct.debtFixedGdpPct[effIdx];
+        const dPctH  = Math.max(0.0, LAct.debtShock[effIdx]);
+        const dFixH  = Math.max(0.0, LAct.debtFixedGdpPct[effIdx]);
         const d0PctH = LAct.debtBase[effIdx];
         const gPctH  = LAct.gdpDeltaPct[effIdx];
         sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | SS0 ${d0PctH.toFixed(1)}%) &middot; Real GDP <strong>${gPctH >= 0 ? "+" : ""}${gPctH.toFixed(1)}%</strong>${yr60Badge}`;
@@ -3450,7 +3440,7 @@ const IGW_ENGINE = (function() {
         extEl.style.background = "#fffbeb";
         extEl.style.border = "1px solid #f59e0b";
         extEl.style.color = "#78350f";
-        extEl.innerHTML = `<strong>&#9888; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0% Net Crown Debt):</strong> ${prudTxt}Gross sovereign debt is extinguished in <strong>${LAct.zeroDebtYear}</strong>. Post-${LAct.zeroDebtYear} net-asset figures (<strong>${LAct.debtShock[idxEnd].toFixed(1)}% / ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% / ${sym}${LAct.debtActYr60B.toFixed(0)}B in Yr 60</strong>) are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, there is no feedback tension in the model to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
+        extEl.innerHTML = `<strong>&#9888; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0% Net Crown Debt):</strong> ${prudTxt}Gross sovereign debt is extinguished in <strong>${LAct.zeroDebtYear}</strong>. Displayed Sovereign Debt stops at <strong>0.0% GDP (${sym}0B)</strong> from <strong>${LAct.zeroDebtYear}</strong> onward; post-${LAct.zeroDebtYear} unallocated surpluses (<code>+${sym}${Math.max(0, -LAct.debtActB[idxEnd]).toFixed(0)}B</code> by 2065 &rarr; <code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60) are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, there is no feedback tension in the model to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
       } else if (LAct.debtYr60Pct > 240.0) {
         extEl.style.display = "block";
         extEl.style.background = "#fef2f2";
@@ -3536,8 +3526,8 @@ const IGW_ENGINE = (function() {
       drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, true,  effIdx, sym, "service", hasPolicy);
       drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "service", hasPolicy);
     } else {
-      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtBaseB, LAct.debtActB, false, effIdx, sym, "stock", hasPolicy);
-      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtBaseB, LAct.debtActB, true,  effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map(v => Math.max(0, v)), false, effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map(v => Math.max(0, v)), true,  effIdx, sym, "stock", hasPolicy);
       drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "stock", hasPolicy);
     }
 
@@ -3656,8 +3646,8 @@ const IGW_ENGINE = (function() {
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const bSub = idxs.map(i => LAct.debtBase[i]);
-    const fSub = idxs.map(i => LAct.debtFixedGdpPct[i]);
-    const aSub = idxs.map(i => LAct.debtShock[i]);
+    const fSub = idxs.map(i => Math.max(0.0, LAct.debtFixedGdpPct[i]));
+    const aSub = idxs.map(i => Math.max(0.0, LAct.debtShock[i]));
     const allVals = hasPolicy ? [...bSub, ...fSub, ...aSub] : bSub;
     const yMax = Math.max(100.0, Math.max(...allVals) * 1.14);
     const yMin = Math.min(0.0, Math.min(...allVals) * 1.12);
@@ -3999,7 +3989,7 @@ const IGW_ENGINE = (function() {
     const polLine = isServ ? LAct.welfareFlowB : lensCurveAct;
     const polBars = isServ ? LAct.obegalCurrB  : LAct.cumObegalAllB;
     const refSS0  = isServ ? LAct.debtServBaseB : LAct.debtBaseB;
-    const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB;
+    const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB.map(v => Math.max(0, v));
 
     const maxPos = Math.max(5.0, Math.max(...polLine, ...polBars, ...refSS0, ...refPol, 0) * 1.15);
     const minNeg = Math.min(-2.0, Math.min(...polLine, ...polBars, ...refPol, 0) * 1.18);
@@ -4733,7 +4723,7 @@ const IGW_ENGINE = (function() {
     const Lkpi = IGW_ENGINE.evalVectorLedger(stateToUVec(itemState), activeProfile, activeHarvYrs, activePersistMode);
     const pSymKpi = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
     const trueBaseAtH = (Lkpi.debtBase && Lkpi.debtBase[effDebtIdx] !== undefined) ? Lkpi.debtBase[effDebtIdx] : baseDebtAtH;
-    const trueActAtH  = (Lkpi.debtShock && Lkpi.debtShock[effDebtIdx] !== undefined) ? Lkpi.debtShock[effDebtIdx] : debtAtH;
+    const trueActAtH  = Math.max(0.0, (Lkpi.debtShock && Lkpi.debtShock[effDebtIdx] !== undefined) ? Lkpi.debtShock[effDebtIdx] : debtAtH);
     const yr60ActPct  = (Lkpi.debtYr60Pct !== undefined) ? Lkpi.debtYr60Pct : trueActAtH;
     const yr60BasePct = (Lkpi.debtBaseYr60Pct !== undefined) ? Lkpi.debtBaseYr60Pct : trueBaseAtH;
     const yr60Col     = (yr60ActPct <= yr60BasePct + 1e-4) ? "var(--pos)" : "var(--neg)";
