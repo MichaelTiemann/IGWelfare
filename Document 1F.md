@@ -138,6 +138,23 @@ To give Citizens' Assemblies an honest instrument panel, we equip them with New 
 * Whenever an Assembly cuts or defers maintenance on pipes, children, health, or civic life, the dashboard immediately books the conservatively discounted 25-year repair liability.
 * Conversely, whenever an Assembly invests in proven prevention that verifiably moves children, infrastructure, or communities off the failure track, the dashboard books the audited long-term savings (using Treasury's official `CBAx` 2.0% real discount rate alongside a tough 8.0% stress-test rate and a 30% safety haircut).
 
+#### Sidebar: Reading Both Halves of the Debt-to-GDP Fraction
+
+Every parliamentary budget debate eventually comes back to one number: **public debt as a share of GDP (`Debt / GDP`)**. Yet ordinary citizens are rarely shown that `Debt / GDP` is a **fraction with two moving halves**:
+
+* **The Top Number (Numerator — Crown Debt Stock):** How much the government owes after tallying direct spending, tax revenue, and interest costs.
+* **The Bottom Number (Denominator — Real Economy / GDP):** How productive, healthy, and capable our working-age population and physical infrastructure actually are.
+
+A conventional 3-year cash spreadsheet only watches the **top number** while silently assuming the **bottom number never changes**. That single shortcut creates a recurring fiscal mirage:
+
+| Policy Choice | What Happens to the Top Number (Debt) | What Happens to the Bottom Number (Real GDP) | Resulting `Debt / GDP` Trajectory |
+| :--- | :--- | :--- | :--- |
+| **Thin Cash Austerity** *(Cut prevention & maintenance)* | Looks smaller for 1–3 years on paper, then swells as crisis bills and lost tax revenue arrive. | Shrinks as deferred pipes, housing stress, and youth hardship erode long-run earning power. | **Rises higher** than baseline—the "cash saving" backfires from both ends of the fraction. |
+| **Unfunded Silo Spend** *(Spend without tax or growth closure)* | Rises steadily with higher borrowing and compounding interest costs. | Lifts modestly in isolated pockets, but too little to cover the debt bill. | **Drifts upward**—unsustainable without complementary supply-side and tax reform. |
+| **Thick Joined-Up Compact** *(Early investment + fair tax rotation + 50/50 rule)* | Bounded near-term incubation bridge, then falls rapidly via avoided crisis costs, higher tax buoyancy, and saved interest. | Expands permanently as thriving cohorts, cooler metro housing, and productive firms lift real output. | **Falls sharply from both ends** (from a projected `185%–200%` drift down toward `22%` of GDP). |
+
+Giving Citizens' Assemblies an honest dashboard means putting **both halves of the fraction** on the table at once—separating pure cash debt paydown (`Fixed-Y0`) from real economic growth (`Endogenous Dt / Yt`). Readers who want the exact double-entry algebra behind this split can jump to [Document 2T (§T1.1)](./Document%202T.md) or test any policy mix live in the [Policy Mirage Explorer](./docs/igwelfare_policy_mirage_explorer.html?kaupapa=policy) (`View C`).
+
 Equipped with this shared foundation, everyday citizens are ready to deliberate—not over ideological slogans, but over genuine multi-generational prudence.
 
 ---
