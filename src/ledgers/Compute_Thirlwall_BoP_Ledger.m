@@ -27,12 +27,12 @@ end
 
 % Six canonical regimes probing numerator (S2 scaling) and denominator (exergy, DC, S5) levers:
 Scenarios = { ...
-    '1_SS0_LTFM',               'ss0_ltfm',            struct(); ...
-    '2_SS0_Defence_3pct',       'ss0_defence_3pct',    struct(); ...
-    '3_SS2_Phase2_Reform',      'phase2_reform',       struct(); ...
-    '4_SS2_DC_Unbacked_00',     'phase2_reform',       struct('phi_DC_N', 0.0, 'phi_DC_S', 0.0); ...
-    '5_SS2_DC_Conditional_11',  'phase2_reform',       struct('phi_DC_N', 1.0, 'phi_DC_S', 1.0); ...
-    '6_SS2_Defence_3pct',       'phase2_defence_3pct', struct()};
+    'S1_SS0_LTFM',              'ss0_ltfm',            struct(); ...
+    'S2_SS0_Defence_3pct',      'ss0_defence_3pct',    struct(); ...
+    'S3_SS2_Phase2_Reform',     'phase2_reform',       struct(); ...
+    'S4_SS2_DC_Unbacked_00',    'phase2_reform',       struct('phi_DC_N', 0.0, 'phi_DC_S', 0.0); ...
+    'S5_SS2_DC_Conditional_11', 'phase2_reform',       struct('phi_DC_N', 1.0, 'phi_DC_S', 1.0); ...
+    'S6_SS2_Defence_3pct',      'phase2_defence_3pct', struct()};
 
 nS = size(Scenarios, 1);
 
@@ -40,9 +40,9 @@ nS = size(Scenarios, 1);
 gY_30_pct       = zeros(nS, 1);  gY_60_pct       = zeros(nS, 1);
 x_30_pct        = zeros(nS, 1);  x_60_pct        = zeros(nS, 1);
 m_30_pct        = zeros(nS, 1);  m_60_pct        = zeros(nS, 1);
-pi_arc_30       = nan(nS, 1);    pi_arc_60       = nan(nS, 1);
-gB_30_pct       = nan(nS, 1);    gB_60_pct       = nan(nS, 1);
-gap_30_pp       = nan(nS, 1);    gap_60_pp       = nan(nS, 1);
+pi_arc_30       = zeros(nS, 1);  pi_arc_60       = zeros(nS, 1);
+gB_30_pct       = zeros(nS, 1);  gB_60_pct       = zeros(nS, 1);
+gap_30_pp       = zeros(nS, 1);  gap_60_pp       = zeros(nS, 1);
 dMY_60_pp       = zeros(nS, 1);  dXY_60_pp       = zeros(nS, 1);
 dM_Fossil_60    = zeros(nS, 1);  dM_Base_60      = zeros(nS, 1);
 dM_DC_60        = zeros(nS, 1);  dM_Def_60       = zeros(nS, 1);
@@ -58,8 +58,14 @@ for s = 1:nS
     s_id   = Scenarios{s, 1};
     r_code = Scenarios{s, 2};
     s_opts = Scenarios{s, 3};
-    if isfield(Opts, 'Enable_NDC')
-        s_opts.Enable_NDC = Opts.Enable_NDC;
+    fwd_keys = {'Enable_NDC', 'Enable_Thirlwall_Closure', 'Thirlwall_pi_nonenergy', ...
+                'Thirlwall_eta_M_rer', 'Thirlwall_eta_X1_rer', 'Thirlwall_eta_X2_rer', ...
+                'Thirlwall_rer_tb_slope', 'Thirlwall_gamma_r_crowd', 'Thirlwall_NFA_Cap_Upper'};
+    for fk = 1:numel(fwd_keys)
+        fn = fwd_keys{fk};
+        if isfield(Opts, fn)
+            s_opts.(fn) = Opts.(fn);
+        end
     end
 
     Eq   = Compute_5Sector_Exergy_Equilibrium(Params, r_code, s_opts);
@@ -79,12 +85,13 @@ for s = 1:nS
     M_fos_t  = Eq.Fossil_Import_BCurr_t(:);
     M_def_t  = Eq.Def_Imports_BCurr_t(:);
     M_ndc_t  = Eq.NDC_Outflow_BCurr_t(:);
-    M_nonE_t = M_tot_t - (M_fos_t + M_def_t + M_ndc_t);
-    M_base_t = 0.175 * Eq.Y_ExDC_BCurr_t(:);
-    M_dc_t   = M_nonE_t - M_base_t;
+    M_base_t = Eq.Base_NonEnergy_Imp_BCurr_t(:);
+    M_dc_t   = Eq.DC_HW_Import_BCurr_t(:);
 
-    % Sector 2 non-DC export share of total exports:
-    X_S2_exDC_t = 0.78 * (Eq.Y_Sector_SNA_Tx6(:, 2) - 0.45 * Eq.DC_Enclave_SNA_BCurr_t(:));
+    % Sector 2 non-DC export share of total exports (accounting for Armington RER factor when active):
+    eta_x2_eff  = Eq.Thirlwall_Params.Thirlwall_eta_X2_rer;
+    X_S2_exDC_t = Eq.SecSpec.SOE.S2_Export_Share * (Eq.Y_Sector_SNA_Tx6(:, 2) - 0.45 * Eq.DC_Enclave_SNA_BCurr_t(:)) ...
+                .* (Eq.RER_NonTradable_t(:) .^ (-eta_x2_eff));
     s2_xsh_t    = 100.0 * (X_S2_exDC_t ./ max(1e-12, X_t));
 
     % Instantaneous log-growth paths (annualized, 1st-order central/forward diff, 0 loops):
@@ -105,7 +112,11 @@ for s = 1:nS
     m_30_pct(s)  = 100.0 * m30;   m_60_pct(s)  = 100.0 * m60;
 
     % Realized arc import elasticity pi_hat = ln(M_T/M_0) / ln(Y_T/Y_0)
-    % and weak-form Thirlwall ceiling g_B = x / pi_hat (defined when g_Y > 0 and pi_hat > 0):
+    % and autonomous-import-adjusted Harrod-Thirlwall ceiling:
+    %   g_B = (x - s_auton * m_auton) / (s_base * pi_nonenergy)
+    % Separating income-induced base imports (strictly positive denominator) from autonomous FX
+    % flows (fossil + DC hardware + defence + NDC) yields finite, sign-consistent g_B and
+    % ThirlwallGap = g_Y - g_B across both expanding (SS2) and contracting (SS0) regimes.
     dlnY30 = log(Y_t(idx30) / Y_t(1));
     dlnY60 = log(Y_t(idx60) / Y_t(1));
     dlnM30 = log(M_tot_t(idx30) / M_tot_t(1));
@@ -113,18 +124,25 @@ for s = 1:nS
 
     if abs(dlnY30) > 1e-4
         pi_arc_30(s) = dlnM30 / dlnY30;
-        if dlnY30 > 0 && pi_arc_30(s) > 0.05
-            gB_30_pct(s) = x_30_pct(s) / pi_arc_30(s);
-            gap_30_pp(s) = gY_30_pct(s) - gB_30_pct(s);
-        end
     end
     if abs(dlnY60) > 1e-4
         pi_arc_60(s) = dlnM60 / dlnY60;
-        if dlnY60 > 0 && pi_arc_60(s) > 0.05
-            gB_60_pct(s) = x_60_pct(s) / pi_arc_60(s);
-            gap_60_pp(s) = gY_60_pct(s) - gB_60_pct(s);
-        end
     end
+
+    M_auton_t  = M_fos_t + M_dc_t + M_def_t + M_ndc_t;
+    pi_base    = Eq.Thirlwall_Params.Thirlwall_pi_nonenergy;
+
+    s_base_30  = 0.5 * (M_base_t(1) / M_tot_t(1) + M_base_t(idx30) / M_tot_t(idx30));
+    s_auton_30 = 1.0 - s_base_30;
+    m_aut_30   = 100.0 * ((M_auton_t(idx30) / max(1e-12, M_auton_t(1))) ^ (1.0 / dt30) - 1.0);
+    gB_30_pct(s) = (x_30_pct(s) - s_auton_30 * m_aut_30) / max(1e-9, s_base_30 * pi_base);
+    gap_30_pp(s) = gY_30_pct(s) - gB_30_pct(s);
+
+    s_base_60  = 0.5 * (M_base_t(1) / M_tot_t(1) + M_base_t(idx60) / M_tot_t(idx60));
+    s_auton_60 = 1.0 - s_base_60;
+    m_aut_60   = 100.0 * ((M_auton_t(idx60) / max(1e-12, M_auton_t(1))) ^ (1.0 / dt60) - 1.0);
+    gB_60_pct(s) = (x_60_pct(s) - s_auton_60 * m_aut_60) / max(1e-9, s_base_60 * pi_base);
+    gap_60_pp(s) = gY_60_pct(s) - gB_60_pct(s);
 
     % Exact additive channel contributions to cumulative % import change (sum == 100*(M_60/M_0 - 1)):
     M0 = M_tot_t(1);
@@ -196,7 +214,11 @@ Out = struct( ...
     'CSV_Path',          csv_path);
 
 if verbose_flg
-    fprintf('\n=== THIRLWALL BoP & IMPORT-ELASTICITY DIAGNOSTIC (%s) ===\n', Params.Profile_ID);
+    mode_tag = 'OPEN-LOOP';
+    if isfield(Opts, 'Enable_Thirlwall_Closure') && logical(Opts.Enable_Thirlwall_Closure)
+        mode_tag = 'CLOSED-LOOP THIRLWALL';
+    end
+    fprintf('\n=== THIRLWALL BoP & IMPORT-ELASTICITY DIAGNOSTIC (%s | %s) ===\n', Params.Profile_ID, mode_tag);
     disp(ThirlwallTable);
     fprintf('\n=== 60-YEAR CUMULATIVE IMPORT GROWTH DECOMPOSITION (%% OF YR-0 IMPORTS) ===\n');
     disp(ImportDecompTable);

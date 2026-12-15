@@ -53,6 +53,28 @@ External_SOE_And_Defence:
   Defence_Import_Share: 0.620
   Waring_Shadow_Wage_Frac: 0.720
   Household_Unpaid_Care_kFTE_SS0: 610.0
+  # Section 4 baseline trade-accounting shares & BoP closure (exact Wave-6 open-loop parity):
+  S1_Export_Share: 0.720              # Primary tradables (S1) export share of SNA output
+  S2_Export_Share: 0.780              # Non-DC manufacturing/knowledge (S2) export share of SNA output
+  DC_Export_Share_Base: 0.420         # Unconditioned datacenter enclave export share (phi_DC = 0)
+  DC_Export_Share_PhiGain: 0.280      # Incremental enclave export share under phi_DC -> 1 conditionality
+  DC_Import_Leak_Base: 0.780          # Unconditioned enclave GPU/hardware & profit FX leakage share
+  DC_Import_Leak_PhiCut: 0.260        # Enclave FX leakage reduction under phi_DC -> 1 conditionality
+  Base_NonEnergy_Imp_Share: 0.175     # Baseline ex-DC non-energy import share of Y_ExDC
+  NFA_TB_Passthrough: 0.380           # Trade-balance-to-NFA/GDP cumulative integration factor
+  NFA_Floor_OpenLoop: -1.450          # Lower NFA/GDP solvency clamp
+  NFA_Cap_OpenLoop: 0.350             # Open-loop upper NFA/GDP clamp (Wave-6 parity)
+  Spread_NFA_Exp_Floor: -0.450        # Lower exponent floor on (NFA_Bar - NFA_t) in sovereign spread
+  RER_TB_Slope_OpenLoop: 0.180        # Open-loop RER sensitivity to d(TB/GDP)
+  RER_GridMarkup_Slope: -0.060        # RER drag per unit of grid oligopoly markup above baseline
+  # Opt-in Closed-Loop Thirlwall SOE Trade Elasticities (Enable_Thirlwall_Closure = true):
+  Thirlwall_pi_nonenergy: 1.350       # Non-energy import income elasticity; OECD SOE range 1.2-1.7 (verify vs national SNA)
+  Thirlwall_eta_M_rer: 0.450          # Import volume RER elasticity; Campa & Goldberg (2005) OECD pass-through ~0.5
+  Thirlwall_eta_X1_rer: 0.350         # S1 primary tradables RER elasticity; NZ Treasury WP 13/26 template default
+  Thirlwall_eta_X2_rer: 0.650         # S2 manufacturing/knowledge RER elasticity; NZ Treasury WP 13/26 template default
+  Thirlwall_rer_tb_slope: 1.500       # d(RER)/d(TB/GDP); inverse IMF EBA/ESR CA-to-REER semi-elasticity (~0.65)
+  Thirlwall_gamma_r_crowd: 1.500      # Sovereign-spread S2/S3 crowd-out semi-elasticity (aligned w/ Spatial GE r_delta)
+  Thirlwall_NFA_Cap_Upper: 0.650      # Net-creditor NFA/GDP ceiling unclamping SS2 regimes (vs 0.35 open-loop cap)
 
 Public_Asset_Stewardship:
   Privatization_FireSale_Discount: 0.280
