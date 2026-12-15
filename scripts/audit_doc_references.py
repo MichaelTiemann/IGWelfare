@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""Pan-document header extractor and cross-reference auditor for IGWelfare Markdown docs."""
+
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from pathlib import Path
+import re
+import sys
+from urllib.parse import unquote
+
+
+ROOT = Path(".")
+
+# Regexes
+FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
+
+# Match numbered section prefixes at start of heading text:
+# e.g. "0. Epistemic...", "1.1 Mixed...", "T7.3B Stress...", "Part IV: ..."
+SEC_NUM_RE = re.compile(
+    r"^(?:Section\s+|Sec\.\s*)?(T?\d+(?:\.\d+)*[A-Z]?)\b"
+)
+PART_RE = re.compile(r"^Part\s+([IVX]+|\d+)\b", re.IGNORECASE)
+
+# Match explicit cross-doc section citations in link labels or prose:
+# e.g. "[Document 2E, Section 9.4](Document%202E.md)"
+#      "[Document 2A, Sections 2.3–2.5](Document%202A.md)"
+#      "[Document 1F, Part V](Document%201F.md)"
+LINK_SEC_LABEL_RE = re.compile(
+    r"(?:Sections?|Sec\.|§)\s*(T?\d+(?:\.\d+)*[A-Z]?)(?:\s*[–—-]\s*(T?\d+(?:\.\d+)*[A-Z]?))?",
+    re.IGNORECASE,
+)
+LINK_PART_LABEL_RE = re.compile(
+    r"\bParts?\s+([IVX]+|\d+)\b",
+    re.IGNORECASE,
+)
+
+# Plain-text cross-doc citations outside brackets:
+# e.g. "Document 2D, Section 7.4" or "Document 2E §8.7"
+PROSE_DOC_SEC_RE = re.compile(
+    r"\bDocument\s+(1[A-F]|2[A-GT]?|3|4)\s*(?:,\s*)?(?:Sections?|Sec\.|§)\s*(T?\d+(?:\.\d+)*[A-Z]?)\b"
+)
+
+# Master Reference Library definitions & citations
+REF_DEF_RE = re.compile(r"^\s*[-*]\s+\*\*\[(\d+)\]\*\*")
+REF_CITE_BLOCK_RE = re.compile(r"\[Refs?\s+([0-9,\s–—-]+)\]")
+
+
+def gfm_slug(text: str) -> str:
+    """Approximate GitHub Flavored Markdown heading anchor slug."""
+    # Strip inline markdown links [label](url) -> label
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    # Strip inline code/math backticks and basic emphasis
+    s = s.replace("`", "").replace("$", "").replace("*", "").replace("_", "")
+    s = s.strip().lower()
+    s = re.sub(r"[^\w\s-]", "", s)
+    s = s.replace(" ", "-")
+    return s
+
+
+def iter_non_fenced_lines(path: Path):
+    """Yield (lineno, line) skipping fenced code blocks."""
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for lineno, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        m = FENCE_RE.match(raw)
+        if m:
+            tok = m.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = tok[0]
+                fence_len = len(tok)
+            elif tok[0] == fence_char and len(tok) >= fence_len:
+                in_fence = False
+            continue
+        if not in_fence:
+            yield lineno, raw
+
+
+def discover_markdown_files(include_docs_dir: bool) -> list[Path]:
+    files: list[Path] = []
+    files.extend(sorted(ROOT.glob("Document*.md")))
+    for extra in ("README.md", "USER_GUIDE.md", "GLOSSARY.md", "Finland_Twin_Validation.md"):
+        p = ROOT / extra
+        if p.exists():
+            files.append(p)
+    if include_docs_dir and (ROOT / "docs").is_dir():
+        files.extend(sorted((ROOT / "docs").glob("*.md")))
+    # Deduplicate preserving order
+    seen = set()
+    out = []
+    for f in files:
+        r = f.resolve()
+        if r not in seen:
+            seen.add(r)
+            out.append(f)
+    return out
+
+
+def parse_doc_structure(files: list[Path]):
+    """Extract headings, section IDs, slugs, and defined [Ref N] entries."""
+    headers_by_file: dict[Path, list[tuple[int, int, str]]] = {}
+    sec_ids_by_file: dict[Path, set[str]] = defaultdict(set)
+    parts_by_file: dict[Path, set[str]] = defaultdict(set)
+    slugs_by_file: dict[Path, set[str]] = defaultdict(set)
+    sec_owners: dict[str, list[str]] = defaultdict(list)
+    part_owners: dict[str, list[str]] = defaultdict(list)
+    defined_refs: dict[int, list[str]] = defaultdict(list)
+
+    for f in files:
+        hlist = []
+        slug_counts: dict[str, int] = defaultdict(int)
+        for lineno, line in iter_non_fenced_lines(f):
+            hm = HEADING_RE.match(line)
+            if hm:
+                level = len(hm.group(1))
+                title = hm.group(2).strip()
+                hlist.append((lineno, level, title))
+
+                # GFM slug with duplicate suffix handling
+                base_slug = gfm_slug(title)
+                if slug_counts[base_slug] == 0:
+                    slugs_by_file[f].add(base_slug)
+                else:
+                    slugs_by_file[f].add(f"{base_slug}-{slug_counts[base_slug]}")
+                slug_counts[base_slug] += 1
+
+                # Clean title for section-number detection
+                clean_title = title.lstrip("*` ")
+                sm = SEC_NUM_RE.match(clean_title)
+                if sm:
+                    sid = sm.group(1)
+                    sec_ids_by_file[f].add(sid)
+                    if f.name not in sec_owners[sid]:
+                        sec_owners[sid].append(f.name)
+
+                pm = PART_RE.match(clean_title)
+                if pm:
+                    pid = pm.group(1).upper()
+                    parts_by_file[f].add(pid)
+                    if f.name not in part_owners[pid]:
+                        part_owners[pid].append(f.name)
+
+            rm = REF_DEF_RE.match(line)
+            if rm:
+                defined_refs[int(rm.group(1))].append(f"{f}:{lineno}")
+
+        headers_by_file[f] = hlist
+
+    return (
+        headers_by_file,
+        sec_ids_by_file,
+        parts_by_file,
+        slugs_by_file,
+        sec_owners,
+        part_owners,
+        defined_refs,
+    )
+
+
+def expand_ref_numbers(spec: str) -> list[int]:
+    """Expand '11, 14, 61–64' into [11, 14, 61, 62, 63, 64]."""
+    nums: list[int] = []
+    for chunk in spec.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        rm = re.match(r"^(\d+)\s*[–—-]\s*(\d+)$", chunk)
+        if rm:
+            a, b = int(rm.group(1)), int(rm.group(2))
+            if a <= b and (b - a) <= 50:
+                nums.extend(range(a, b + 1))
+        elif chunk.isdigit():
+            nums.append(int(chunk))
+    return nums
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Audit IGWelfare Markdown headers and cross-references.")
+    ap.add_argument("--no-docs-dir", action="store_true", help="Skip docs/*.md files.")
+    ap.add_argument(
+        "--write-index",
+        type=Path,
+        default=Path("/tmp/igw_header_index.md"),
+        help="Path to write full extracted header index (default: /tmp/igw_header_index.md).",
+    )
+    args = ap.parse_args()
+
+    files = discover_markdown_files(include_docs_dir=not args.no_docs_dir)
+    if not files:
+        print("ERROR: No Markdown files found in current directory.", file=sys.stderr)
+        return 1
+
+    (
+        headers_by_file,
+        sec_ids_by_file,
+        parts_by_file,
+        slugs_by_file,
+        sec_owners,
+        part_owners,
+        defined_refs,
+    ) = parse_doc_structure(files)
+
+    # Write full header index for reference
+    idx_lines = ["# Extracted Header Index\n"]
+    for f in files:
+        idx_lines.append(f"\n## `{f}`\n")
+        for lineno, level, title in headers_by_file[f]:
+            indent = "  " * (level - 1)
+            idx_lines.append(f"{indent}- L{lineno} (`{'#' * level}`): {title}")
+    args.write_index.write_text("\n".join(idx_lines) + "\n", encoding="utf-8")
+
+    # Compact console map of Document *.md top-level (##) sections
+    print("=== Compact Section Map (Document *.md, ## headers) ===")
+    for f in files:
+        if not f.name.startswith("Document"):
+            continue
+        h2s = [title for _, lvl, title in headers_by_file[f] if lvl == 2]
+        sec_summary = ", ".join(
+            (SEC_NUM_RE.match(t.lstrip("*` ")).group(1) if SEC_NUM_RE.match(t.lstrip("*` ")) else t[:28])
+            for t in h2s
+        )
+        print(f"  {f.name:16s} ({len(headers_by_file[f]):3d} headers): {sec_summary}")
+
+    # Run reference audits
+    missing_files: list[str] = []
+    missing_anchors: list[str] = []
+    missing_sections: list[str] = []
+    missing_parts: list[str] = []
+    missing_refs: list[str] = []
+
+    file_lookup = {f.resolve(): f for f in files}
+
+    for f in files:
+        for lineno, line in iter_non_fenced_lines(f):
+            # 1. Markdown links
+            for label, raw_target in MD_LINK_RE.findall(line):
+                target = raw_target.strip()
+                if target.startswith(("http://", "https://", "mailto:", "tel:")):
+                    continue
+
+                # Separate fragment (#anchor) and query (?foo=bar)
+                frag = ""
+                if "#" in target:
+                    path_part, frag = target.split("#", 1)
+                else:
+                    path_part = target
+                path_part = path_part.split("?", 1)[0]
+                path_part = unquote(path_part)
+
+                if path_part == "":
+                    resolved = f.resolve()
+                else:
+                    resolved = (f.parent / path_part).resolve()
+
+                if not resolved.exists():
+                    missing_files.append(f"{f}:{lineno} -> [{label}]({raw_target})")
+                    continue
+
+                target_doc = file_lookup.get(resolved)
+
+                # Validate explicit #anchor if target is an indexed .md file
+                if frag and target_doc is not None:
+                    if frag.lower() not in slugs_by_file[target_doc]:
+                        missing_anchors.append(
+                            f"{f}:{lineno} -> [{label}]({raw_target}) (anchor '#{frag}' not found in {target_doc.name})"
+                        )
+
+                # Validate "Section X.Y" inside link label against target .md file
+                if target_doc is not None and target_doc.suffix == ".md":
+                    for sm in LINK_SEC_LABEL_RE.finditer(label):
+                        for sid in (sm.group(1), sm.group(2)):
+                            if not sid:
+                                continue
+                            if sid not in sec_ids_by_file[target_doc]:
+                                hint = sec_owners.get(sid, [])
+                                hint_str = f" (found in: {', '.join(hint)})" if hint else " (not found in any doc)"
+                                missing_sections.append(
+                                    f"{f}:{lineno} -> [{label}]({raw_target}): Section {sid} missing in {target_doc.name}{hint_str}"
+                                )
+                    for pm in LINK_PART_LABEL_RE.finditer(label):
+                        pid = pm.group(1).upper()
+                        if pid not in parts_by_file[target_doc]:
+                            hint = part_owners.get(pid, [])
+                            hint_str = f" (found in: {', '.join(hint)})" if hint else ""
+                            missing_parts.append(
+                                f"{f}:{lineno} -> [{label}]({raw_target}): Part {pid} missing in {target_doc.name}{hint_str}"
+                            )
+
+            # 2. Plain-text "Document 2X, Section Y.Z" outside links
+            # Strip markdown links first to avoid double-reporting
+            plain_line = MD_LINK_RE.sub("", line)
+            for pm in PROSE_DOC_SEC_RE.finditer(plain_line):
+                doc_code, sid = pm.group(1), pm.group(2)
+                target_path = (ROOT / f"Document {doc_code}.md").resolve()
+                target_doc = file_lookup.get(target_path)
+                if target_doc is None:
+                    missing_files.append(f"{f}:{lineno} -> prose 'Document {doc_code}, Section {sid}' (file missing)")
+                elif sid not in sec_ids_by_file[target_doc]:
+                    hint = sec_owners.get(sid, [])
+                    hint_str = f" (found in: {', '.join(hint)})" if hint else " (not found in any doc)"
+                    missing_sections.append(
+                        f"{f}:{lineno} -> prose 'Document {doc_code}, Section {sid}': missing in {target_doc.name}{hint_str}"
+                    )
+
+            # 3. [Ref N] / [Refs A–B] citations
+            if defined_refs:
+                for rm in REF_CITE_BLOCK_RE.finditer(line):
+                    for ref_num in expand_ref_numbers(rm.group(1)):
+                        if ref_num not in defined_refs:
+                            missing_refs.append(f"{f}:{lineno} -> [Ref {ref_num}] not defined in Master Reference Library")
+
+    # Report summary
+    print(f"\nFull header index written to: {args.write_index}")
+    print(f"Scanned {len(files)} Markdown files | {len(defined_refs)} unique [Ref N] definitions indexed.")
+
+    def report_bucket(title: str, items: list[str], limit: int = 60) -> None:
+        print(f"\n=== {title} ({len(items)}) ===")
+        if not items:
+            print("  PASS: 0 issues.")
+            return
+        for item in items[:limit]:
+            print(f"  - {item}")
+        if len(items) > limit:
+            print(f"  ... and {len(items) - limit} more.")
+
+    report_bucket("Missing Local Files", missing_files)
+    report_bucket("Missing Markdown #Anchors", missing_anchors)
+    report_bucket("Mismatched Cross-Document Sections", missing_sections)
+    report_bucket("Mismatched Cross-Document Parts", missing_parts)
+    report_bucket("Undefined [Ref N] Citations", missing_refs)
+
+    total_errors = (
+        len(missing_files)
+        + len(missing_anchors)
+        + len(missing_sections)
+        + len(missing_parts)
+        + len(missing_refs)
+    )
+    print(f"\nTOTAL ISSUES: {total_errors}")
+    return 1 if total_errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

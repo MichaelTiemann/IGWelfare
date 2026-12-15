@@ -86,7 +86,7 @@ Every leader across Aotearoa carries vital mandates (*kaupapa*) within their own
   * **Revolutionary Change, Not Revolutionary Chaos:** Piketty and Saez (2013, *Econometrica* 81(5), 1851–1886; expanded in Piketty, 2020, *Capital and Ideology*) show that optimal progressive bequest taxation exceeds 50%–60% under standard social welfare weights. We propose a peak rate roughly half that (`25%`, stepping down to `18%` in `SS2`)—not because half is theoretically optimal, but because it is the minimum adjustment needed to move New Zealand from compounding debt to durable prosperity.
 
 **Double-Click / Verify:**
-* *Receipts & Wealth-Bracket Audit:* [Part IV (§3)](#distributional-incidence-across-10-survey-anchored-earn--own-tiers-productive-vs-passive-asset-bifurcation-and-balance-sheet-resilience) and [Document 1B](Document%201B.md) (10-Tier Earn + Own incidence & progressive PAYE `Tables 37–38`).
+* *Receipts & Wealth-Bracket Audit:* [Part IV (§3)](#distributional-incidence-across-10-earn--own-tiers-productive-vs-passive-capital) and [Document 1B](Document%201B.md) (10-Tier Earn + Own incidence & progressive PAYE `Tables 37–38`).
 * *Formal Equations & Empirical Sources:* [Document 2A §2](Document%202A.md) (Guvenen infinite-horizon firms & Hirano–Toda land wedge) and [Document 2G §4, Folders 1 & 5](Document%202G.md) (`Refs 1–10`, `41–50`, including Piketty & Saez 2013).
 * *Interactive Explorers (Pre-Focused for Directors & Venture):* [72-Panel Sankey Explorer](docs/igwelfare_sankey_explorer.html?kaupapa=venture) · [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=venture) · [Citizens' Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html?kaupapa=venture).
 
@@ -212,7 +212,7 @@ No single sector can enact this transformation alone, and no sector needs to wai
 > * **Working-age housing and enterprise (`Aspect 2`, Ages 20–64) decide whether talent stays:** Without cooling metro rents and shifting tax drag off operating firms, higher skills leak overseas via brain drain.
 > * **Retirement and capital rotation (`Aspect 3`, Ages 65–99) close the loop:** Channeling New Zealand's `NZD 1.6T` estate wave into productive capital and Age-64 grandparental care lifts the Social Cohesion Index (`100 -> 126`).
 >
-> **Double-Click / Verify:** Receipts & parameter mappings in [Document 1B §2](Document%201B.md) · Formal lifecycle operators in [Document 2A §2–§3](Document%202A.md) · Empirical literature in [Document 2G §4, Folders 1–3](Document%202G.md).
+> **Double-Click / Verify:** Receipts & parameter mappings in [Document 1B §2](Document%201B.md) · Formal lifecycle operators in [Document 2A §2](Document%202A.md) & [Document 2B §3](Document%202B.md) · Empirical literature in [Document 2G §4, Folders 1–3](Document%202G.md).
 
 To understand how an economy simultaneously shapes child development, working-age housing and enterprise choices, and retirement security, we trace how three interconnected generations of economic agents experience their choices, development, and fates across the lifecycle:
 
