@@ -3847,6 +3847,14 @@ def apply_clearinghouse_ui_and_doc_modal(html: str, docs_dir: Path) -> str:
         assert diag_anch in html, 'Missing personaDiagBox anchor in Clearinghouse HTML'
         html = html.replace('  // Core Single-Cohort Auction Solver', persona_tip_js + '\n\n  // Core Single-Cohort Auction Solver', 1)
         html = html.replace(diag_anch, '    syncPersonaButtonTooltips();\n' + diag_anch, 1)
+    old_thick_blk = '    // 2. Thick Compact Trajectory (Active Haircut) & Reference -30% Haircut\n    function thickCurve(res, extraHc) {\n      const ceRatio = Math.max(0.0, res.trueCE / Math.max(6.0, CH_PROFILES[activeChProfile].ss2CePct));\n      const targetAsym = (res.viableClosed ? (94.0 + 18.0 * ceRatio) : Math.max(22.0, 68.0 * ceRatio)) * (1.0 - 0.18 * extraHc);\n      const start0 = 54.0 + 10.0 * res.useWaveBridge;\n      return yrs.map(t => {\n        const ramp = 1.0 - Math.exp(-0.56 * t);\n        const waveDip = (1.0 - res.useWaveBridge) * (t >= 2 ? -9.5 * psiB : 0.0);\n        const sHit = (t >= 2) ? -shockDragTk * (1.0 + 0.7 * extraHc) * Math.min(1.0, (t - 1) / 2.5) : 0.0;\n        return start0 + (targetAsym - start0) * ramp + waveDip + sHit;\n      });\n    }'
+    new_thick_blk = '    // 2. Thick Compact Trajectory (Active Haircut) & Reference -30% Haircut (strictly bounded in [0, 100]%)\n    function thickCurve(res, extraHc) {\n      const ceRatio = Math.min(1.0, Math.max(0.0, res.trueCE / Math.max(6.0, CH_PROFILES[activeChProfile].ss2CePct)));\n      const targetAsym = (res.viableClosed ? Math.min(100.0, 68.0 + 32.0 * ceRatio) : Math.max(22.0, 68.0 * ceRatio)) * (1.0 - 0.18 * extraHc);\n      const start0 = 54.0 + 10.0 * res.useWaveBridge;\n      return yrs.map(t => {\n        const ramp = 1.0 - Math.exp(-0.56 * t);\n        const waveDip = (1.0 - res.useWaveBridge) * (t >= 2 ? -9.5 * psiB : 0.0);\n        const sHit = (t >= 2) ? -shockDragTk * (1.0 + 0.7 * extraHc) * Math.min(1.0, (t - 1) / 2.5) : 0.0;\n        return Math.min(100.0, Math.max(0.0, start0 + (targetAsym - start0) * ramp + waveDip + sHit));\n      });\n    }'
+    if old_thick_blk in html:
+        html = html.replace(old_thick_blk, new_thick_blk, 1)
+    old_thin_m1 = '      // Mode 1: Cash-Rule Hawks / Deregulators / Omitted-Liability Cuts -> immediate erosion into arrears & backlog\n      const y0 = 76.0 - 22.0 * Math.max(0, -meanU) + 10.0 * rThin.fireSale;\n      const sugar = rThin.fireSale * (t === 1 ? 9.0 : (t === 2 ? 2.0 : -14.0 * Math.min(1, (t - 2) / 2)));\n      const dropMag = (46.0 + 82.0 * cutSeverity) * psiB + 0.90 * shockDragTh;\n      const val = y0 - dropMag * (1.0 - Math.exp(-0.78 * t)) + sugar;\n      return Math.max(-68.0, val);'
+    new_thin_m1 = '      // Mode 1: Cash-Rule Hawks / Deregulators / Omitted-Liability Cuts -> immediate erosion into arrears & backlog\n      const y0 = 76.0 - 22.0 * Math.max(0, -meanU) + 10.0 * rThin.fireSale;\n      const sugar = rThin.fireSale * (t === 1 ? 9.0 : (t === 2 ? 2.0 : -14.0 * Math.min(1, (t - 2) / 2)));\n      const posCushion = 1.0 - 0.35 * Math.min(1.0, Math.max(0.0, meanU));\n      const dropMag = (46.0 * posCushion + 82.0 * cutSeverity) * psiB + 0.90 * shockDragTh;\n      const val = y0 - dropMag * (1.0 - Math.exp(-0.78 * t)) + sugar;\n      return Math.max(-68.0, val);'
+    if old_thin_m1 in html:
+        html = html.replace(old_thin_m1, new_thin_m1, 1)
 
     # 2. Inject Doc Reader Modal CSS
     if "button.readme-doc-pill" not in html:
@@ -4758,7 +4766,7 @@ def apply_ns4_clearinghouse_hooks(html: str) -> str:
         <div class="asm-head">
           <span class="asm-collapse-btn" data-aidx="${idx}" title="Click to minimize or expand ${m.code}: ${m.name}"><span class="asm-chev">&#9662;</span><span>${m.code}: ${m.name}</span></span>"""
 
-    if "asm-collapse-btn" not in html:
+    if "function applyAsmCollapseSet(" not in html:
         assert old_asm_item in html, "Missing assembly-item template in Clearinghouse HTML"
         html = html.replace(old_asm_item, new_asm_item, 1)
 
@@ -5334,6 +5342,35 @@ def apply_kaupapa_clearinghouse_drawer(html: str) -> str:
             "  // Initialize\n  buildAssemblyControls();\n" + ch_kaupapa_js + "\n  refreshAll(true);\n})();",
             1,
         )
+    auc_css = '  .kp-hdr-btns { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }\n  .auction-pill-btn {\n    cursor: pointer; background: #e0f2fe; color: #0c4a6e; border: 1.5px solid #7dd3fc;\n    border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;\n    letter-spacing: 0.1px; box-shadow: 0 1px 4px rgba(0,0,0,0.16); white-space: nowrap;\n  }\n  .auction-pill-btn:hover { background: #bae6fd; border-color: #ffffff; color: #082f49; }\n  .auction-guide-drawer {\n    display: none; background: #ffffff; border: 1.5px solid #0284c7; border-left: 5px solid #0284c7;\n    border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;\n    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.10);\n  }\n  .auction-guide-drawer.open { display: block; }\n  .auction-guide-grid {\n    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n    gap: 10px 14px; margin-top: 8px; font-size: 11.6px; line-height: 1.48; color: #1e293b;\n  }\n  .auction-guide-card {\n    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 11px;\n  }\n  .auction-guide-card h4 {\n    margin: 0 0 5px 0; font-size: 12.1px; color: #0f293a;\n  }\n  .auction-guide-card ul { margin: 4px 0 0 16px; padding: 0; }\n  .auction-guide-card li { margin-bottom: 3px; }'
+    auc_drawer_html = '  <!-- COLLAPSIBLE AUCTION PROCESS & SLIDER EXPLAINER DRAWER -->\n    <div class="auction-guide-drawer" id="auctionGuideDrawer">\n      <div class="kaupapa-hdr">\n        <strong style="font-size:13px; color:#0c4a6e;">Auction Process Guide &mdash; Reading Posture (&alpha;), Simplex Weights, and Thin vs. Thick Bids</strong>\n        <button type="button" id="btnCloseAuctionGuide" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>\n      </div>\n      <div class="auction-guide-grid">\n        <div class="auction-guide-card">\n          <h4>1. Posture (&alpha; &isin; [&minus;0.20, +1.00])</h4>\n          <p style="margin:0;">Sets each assembly&rsquo;s starting reform ambition before the 28-round t&acirc;tonnement auction begins:</p>\n          <ul>\n            <li><strong>&alpha; &lt; 0 (&minus;0.20):</strong> Active retrenchment / upfront spending cuts.</li>\n            <li><strong>&alpha; &approx; 0.00:</strong> Status-quo caution (<em>Custodians</em>).</li>\n            <li><strong>&alpha; &rarr; +1.00:</strong> Full generational reform ambition across all five lanes.</li>\n          </ul>\n        </div>\n        <div class="auction-guide-card">\n          <h4>2. Silo / Hawk / Coop Simplex (Sum = 100%)</h4>\n          <p style="margin:0;">Blends three behavioural reaction functions inside each assembly:</p>\n          <ul>\n            <li><strong>Silo (Mandate):</strong> Bids its own lane aggressively; hits Yr-2 OBEGAL/FX walls in <em>Thin</em> mode, but locks in Topkis synergies (<code>H_SYN</code>) in <em>Thick</em> mode.</li>\n            <li><strong>Hawk (Fiscal Guardian):</strong> Slashes upfront social lanes (<code>A1</code>&ndash;<code>A3</code>) under 3-yr <em>Thin</em> cash rules, then <strong>flips to enabler</strong> once 25-yr <code>V_ACTUARIAL</code> harvests clear.</li>\n            <li><strong>Coop (Steward):</strong> Internalizes cross-assembly compacts (<code>K01</code>&ndash;<code>K15</code>) and 13-wave pacing.</li>\n          </ul>\n        </div>\n        <div class="auction-guide-card">\n          <h4>3. What <code>Thin: x | Thick: y</code> Means</h4>\n          <p style="margin:0;">Not a min/max slider range&mdash;these are the <strong>converged equilibrium bids</strong> (<code>u_m* &isin; [&minus;0.30, +1.00]</code>) produced by the exact same citizens under two accounting ledgers:</p>\n          <ul>\n            <li><strong>Thin (3-Yr Cash OBEGAL):</strong> Sees only 3-year departmental cash flows; omits 25-year deferred liabilities and cross-lane savings.</li>\n            <li><strong>Thick (25-Yr Vickrey-Nearest-Core):</strong> Prices 25-year actuarial returns, cross-sector relief, and <code>K01</code>&ndash;<code>K15</code> compacts simultaneously.</li>\n          </ul>\n        </div>\n        <div class="auction-guide-card">\n          <h4>4. Yr-6 Attainment vs. Thin Outturn (Panel C)</h4>\n          <ul>\n            <li><strong>Thick Attainment (0&ndash;100%):</strong> Realized 6-year delivery bounded at <code>100%</code> when all five assemblies clear their critical closure threshold (<code>uCrit</code>).</li>\n            <li><strong>Thin Outturn:</strong> Realized 6-year performance after omitted-liability erosion (<em>Mode 1 Cash Squeeze</em>) or Yr-2 fiscal fracture (<em>Mode 2 Unbuffered Silo</em>)&mdash;diverging sharply from the dashed <em>Nominal Cash Mirage</em> line.</li>\n          </ul>\n        </div>\n      </div>\n    </div>'
+    auc_js = '  // Auction Process Explainer Drawer toggle (paired beside Kaupapa Guide)\n  const btnAucGuide = document.getElementById("btnAuctionGuide");\n  const drwAucGuide = document.getElementById("auctionGuideDrawer");\n  const btnCloseAuc = document.getElementById("btnCloseAuctionGuide");\n  if (btnAucGuide && drwAucGuide) {\n    btnAucGuide.addEventListener("click", () => {\n      const willOpen = !drwAucGuide.classList.contains("open");\n      drwAucGuide.classList.toggle("open", willOpen);\n      const kpDrw = document.getElementById("kaupapaDrawer");\n      if (willOpen && kpDrw) kpDrw.classList.remove("open");\n    });\n  }\n  if (btnCloseAuc && drwAucGuide) {\n    btnCloseAuc.addEventListener("click", () => drwAucGuide.classList.remove("open"));\n  }'
+    if ".auction-pill-btn" not in html:
+        assert ".kaupapa-pill-btn {" in html, "Missing .kaupapa-pill-btn CSS anchor in Clearinghouse HTML"
+        html = html.replace("  .kaupapa-pill-btn {", auc_css + "\n  .kaupapa-pill-btn {", 1)
+    if 'id="btnAuctionGuide"' not in html:
+        kp_btn_line = '    <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>'
+        assert kp_btn_line in html, "Missing btnKaupapaGuide button line in Clearinghouse HTML"
+        both_btns = (
+            '    <div class="kp-hdr-btns">\n'
+            '      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>\n'
+            '      <button type="button" class="auction-pill-btn" id="btnAuctionGuide" title="Explain Posture (alpha), Silo/Hawk/Coop simplex weights, and Thin vs. Thick equilibrium bids">&#x2696;&#xFE0F; Auction Process (&alpha;, Postures &amp; Thin/Thick)</button>\n'
+            '    </div>'
+        )
+        html = html.replace(kp_btn_line, both_btns, 1)
+    if 'id="auctionGuideDrawer"' not in html:
+        kp_drw_anch = '  <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->'
+        assert kp_drw_anch in html, "Missing Kaupapa drawer anchor in Clearinghouse HTML"
+        html = html.replace(kp_drw_anch, auc_drawer_html + "\n\n" + kp_drw_anch, 1)
+    if 'getElementById("btnAuctionGuide")' not in html:
+        kp_js_anch = '  const btnChKp = document.getElementById("btnKaupapaGuide");'
+        assert kp_js_anch in html, "Missing btnChKp JS anchor in Clearinghouse HTML"
+        html = html.replace(kp_js_anch, auc_js + "\n\n" + kp_js_anch, 1)
+    # Close Auction Process drawer whenever Kaupapa drawer opens
+    old_kp_open = '      drwChKp.classList.toggle("open");'
+    new_kp_open = '      const willOpenKp = !drwChKp.classList.contains("open"); drwChKp.classList.toggle("open", willOpenKp); const aDrw = document.getElementById("auctionGuideDrawer"); if (willOpenKp && aDrw) aDrw.classList.remove("open");'
+    if old_kp_open in html:
+        html = html.replace(old_kp_open, new_kp_open, 1)
     return html
 
 
@@ -6551,6 +6588,10 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     ch_vtxt = (docs_dir / "igwelfare_clearinghouse_explorer.html").read_text(encoding="utf-8")
     assert "Small-Open-Economy Shock Stress-Test (λ)" not in ch_vtxt, "Card 3 header still contains wrapping (λ)"
     assert "function syncPersonaButtonTooltips(" in ch_vtxt, "Clearinghouse persona button tooltips missing"
+    assert "Math.min(100.0, 68.0 + 32.0 * ceRatio)" in ch_vtxt, "Clearinghouse thickCurve >100% cap missing"
+    assert "const posCushion = 1.0 - 0.35" in ch_vtxt, "Clearinghouse Mode-1 positive-meanU cushion missing"
+    assert "function applyAsmCollapseSet(" in ch_vtxt and 'getElementById("btnFocusGridAsm")' in ch_vtxt, "Clearinghouse assembly fold JS listeners missing"
+    assert 'getElementById("btnAuctionGuide")' in ch_vtxt and 'id="auctionGuideDrawer"' in ch_vtxt, "Clearinghouse Auction Process explainer drawer/listener missing"
 
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
     assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"

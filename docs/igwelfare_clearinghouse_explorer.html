@@ -776,6 +776,31 @@
 
   .kp-hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
   .kp-hdr-row h1 { margin: 0 !important; }
+  .kp-hdr-btns { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .auction-pill-btn {
+    cursor: pointer; background: #e0f2fe; color: #0c4a6e; border: 1.5px solid #7dd3fc;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;
+    letter-spacing: 0.1px; box-shadow: 0 1px 4px rgba(0,0,0,0.16); white-space: nowrap;
+  }
+  .auction-pill-btn:hover { background: #bae6fd; border-color: #ffffff; color: #082f49; }
+  .auction-guide-drawer {
+    display: none; background: #ffffff; border: 1.5px solid #0284c7; border-left: 5px solid #0284c7;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.10);
+  }
+  .auction-guide-drawer.open { display: block; }
+  .auction-guide-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px 14px; margin-top: 8px; font-size: 11.6px; line-height: 1.48; color: #1e293b;
+  }
+  .auction-guide-card {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 11px;
+  }
+  .auction-guide-card h4 {
+    margin: 0 0 5px 0; font-size: 12.1px; color: #0f293a;
+  }
+  .auction-guide-card ul { margin: 4px 0 0 16px; padding: 0; }
+  .auction-guide-card li { margin-bottom: 3px; }
   .kaupapa-pill-btn {
     cursor: pointer; background: #10b981; color: #052e16; border: 1.5px solid #a7f3d0;
     border-radius: 999px; padding: 6px 14px; font-size: 12.2px; font-weight: 800;
@@ -822,12 +847,58 @@
 <header>
   <div class="kp-hdr-row">
     <h1>IGWelfare — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse Explorer</h1>
-    <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+    <div class="kp-hdr-btns">
+      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+      <button type="button" class="auction-pill-btn" id="btnAuctionGuide" title="Explain Posture (alpha), Silo/Hawk/Coop simplex weights, and Thin vs. Thick equilibrium bids">&#x2696;&#xFE0F; Auction Process (&alpha;, Postures &amp; Thin/Thick)</button>
+    </div>
   </div>
   <p>Interactive Agent-Based Model, Document 2T Telemetry, &amp; SOE Shock Stress-Testing across Five Parallel Citizens' Assemblies (<code>K01</code>–<code>K15</code>): why flat cash spreadsheets worked in <strong>1972 (1/16x Dunedin Baseline)</strong> yet bifurcate into "Fool's Gold" mirages and Year-2 policy fractures under <strong>2026 (1.0x LTFM)</strong> backlogs while 26,901-state Topkis clearing holds.</p>
 </header>
 
 <div class="wrap">
+
+  <!-- COLLAPSIBLE AUCTION PROCESS & SLIDER EXPLAINER DRAWER -->
+    <div class="auction-guide-drawer" id="auctionGuideDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0c4a6e;">Auction Process Guide &mdash; Reading Posture (&alpha;), Simplex Weights, and Thin vs. Thick Bids</strong>
+        <button type="button" id="btnCloseAuctionGuide" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="auction-guide-grid">
+        <div class="auction-guide-card">
+          <h4>1. Posture (&alpha; &isin; [&minus;0.20, +1.00])</h4>
+          <p style="margin:0;">Sets each assembly&rsquo;s starting reform ambition before the 28-round t&acirc;tonnement auction begins:</p>
+          <ul>
+            <li><strong>&alpha; &lt; 0 (&minus;0.20):</strong> Active retrenchment / upfront spending cuts.</li>
+            <li><strong>&alpha; &approx; 0.00:</strong> Status-quo caution (<em>Custodians</em>).</li>
+            <li><strong>&alpha; &rarr; +1.00:</strong> Full generational reform ambition across all five lanes.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>2. Silo / Hawk / Coop Simplex (Sum = 100%)</h4>
+          <p style="margin:0;">Blends three behavioural reaction functions inside each assembly:</p>
+          <ul>
+            <li><strong>Silo (Mandate):</strong> Bids its own lane aggressively; hits Yr-2 OBEGAL/FX walls in <em>Thin</em> mode, but locks in Topkis synergies (<code>H_SYN</code>) in <em>Thick</em> mode.</li>
+            <li><strong>Hawk (Fiscal Guardian):</strong> Slashes upfront social lanes (<code>A1</code>&ndash;<code>A3</code>) under 3-yr <em>Thin</em> cash rules, then <strong>flips to enabler</strong> once 25-yr <code>V_ACTUARIAL</code> harvests clear.</li>
+            <li><strong>Coop (Steward):</strong> Internalizes cross-assembly compacts (<code>K01</code>&ndash;<code>K15</code>) and 13-wave pacing.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>3. What <code>Thin: x | Thick: y</code> Means</h4>
+          <p style="margin:0;">Not a min/max slider range&mdash;these are the <strong>converged equilibrium bids</strong> (<code>u_m* &isin; [&minus;0.30, +1.00]</code>) produced by the exact same citizens under two accounting ledgers:</p>
+          <ul>
+            <li><strong>Thin (3-Yr Cash OBEGAL):</strong> Sees only 3-year departmental cash flows; omits 25-year deferred liabilities and cross-lane savings.</li>
+            <li><strong>Thick (25-Yr Vickrey-Nearest-Core):</strong> Prices 25-year actuarial returns, cross-sector relief, and <code>K01</code>&ndash;<code>K15</code> compacts simultaneously.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>4. Yr-6 Attainment vs. Thin Outturn (Panel C)</h4>
+          <ul>
+            <li><strong>Thick Attainment (0&ndash;100%):</strong> Realized 6-year delivery bounded at <code>100%</code> when all five assemblies clear their critical closure threshold (<code>uCrit</code>).</li>
+            <li><strong>Thin Outturn:</strong> Realized 6-year performance after omitted-liability erosion (<em>Mode 1 Cash Squeeze</em>) or Yr-2 fiscal fracture (<em>Mode 2 Unbuffered Silo</em>)&mdash;diverging sharply from the dashed <em>Nominal Cash Mirage</em> line.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
 
   <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
     <div class="kaupapa-drawer" id="kaupapaDrawer">
@@ -1389,6 +1460,7 @@
     return base * Math.max(0.60, 1.0 - w * (isThick ? 0.85 : 1.05) * dc.deltaAmp);
   }
   let kViewMode = "thick";
+  const collapsedAssemblies = new Set();
   let mcSeed = 20261124;
   let lastHomotopyCSV = "";
 
@@ -1417,10 +1489,11 @@
     asmContainer.innerHTML = "";
     ASM_META.forEach((m, idx) => {
       const div = document.createElement("div");
-      div.className = "assembly-item";
+      div.className = "assembly-item" + (collapsedAssemblies.has(idx) ? " collapsed" : "");
+      div.id = `asmItem_${idx}`;
       div.innerHTML = `
         <div class="asm-head">
-          <span>${m.code}: ${m.name}</span>
+          <span class="asm-collapse-btn" data-aidx="${idx}" title="Click to minimize or expand ${m.code}: ${m.name}"><span class="asm-chev">&#9662;</span><span>${m.code}: ${m.name}</span></span>
           <span class="asm-bids" id="bidTxt_${idx}">Thin: 0.00 | Thick: 0.00</span>
         </div>
         <div class="asm-sliders">
@@ -1447,6 +1520,16 @@
         </div>
       `;
       asmContainer.appendChild(div);
+    });
+
+    asmContainer.querySelectorAll(".asm-collapse-btn").forEach(hdr => {
+      hdr.addEventListener("click", () => {
+        const idx = parseInt(hdr.dataset.aidx, 10);
+        if (collapsedAssemblies.has(idx)) collapsedAssemblies.delete(idx);
+        else collapsedAssemblies.add(idx);
+        const itemEl = document.getElementById(`asmItem_${idx}`);
+        if (itemEl) itemEl.classList.toggle("collapsed", collapsedAssemblies.has(idx));
+      });
     });
 
     asmContainer.querySelectorAll("input[type='range']").forEach(inp => {
@@ -1744,16 +1827,16 @@
       return base + 1.1 * Math.min(t, 4) + 3.5 * rThin.fireSale * (t <= 3 ? 1 : -0.5);
     });
 
-    // 2. Thick Compact Trajectory (Active Haircut) & Reference -30% Haircut
+    // 2. Thick Compact Trajectory (Active Haircut) & Reference -30% Haircut (strictly bounded in [0, 100]%)
     function thickCurve(res, extraHc) {
-      const ceRatio = Math.max(0.0, res.trueCE / Math.max(6.0, CH_PROFILES[activeChProfile].ss2CePct));
-      const targetAsym = (res.viableClosed ? (94.0 + 18.0 * ceRatio) : Math.max(22.0, 68.0 * ceRatio)) * (1.0 - 0.18 * extraHc);
+      const ceRatio = Math.min(1.0, Math.max(0.0, res.trueCE / Math.max(6.0, CH_PROFILES[activeChProfile].ss2CePct)));
+      const targetAsym = (res.viableClosed ? Math.min(100.0, 68.0 + 32.0 * ceRatio) : Math.max(22.0, 68.0 * ceRatio)) * (1.0 - 0.18 * extraHc);
       const start0 = 54.0 + 10.0 * res.useWaveBridge;
       return yrs.map(t => {
         const ramp = 1.0 - Math.exp(-0.56 * t);
         const waveDip = (1.0 - res.useWaveBridge) * (t >= 2 ? -9.5 * psiB : 0.0);
         const sHit = (t >= 2) ? -shockDragTk * (1.0 + 0.7 * extraHc) * Math.min(1.0, (t - 1) / 2.5) : 0.0;
-        return start0 + (targetAsym - start0) * ramp + waveDip + sHit;
+        return Math.min(100.0, Math.max(0.0, start0 + (targetAsym - start0) * ramp + waveDip + sHit));
       });
     }
     const thickActive = thickCurve(rThick, synergyHaircut);
@@ -1783,7 +1866,8 @@
       // Mode 1: Cash-Rule Hawks / Deregulators / Omitted-Liability Cuts -> immediate erosion into arrears & backlog
       const y0 = 76.0 - 22.0 * Math.max(0, -meanU) + 10.0 * rThin.fireSale;
       const sugar = rThin.fireSale * (t === 1 ? 9.0 : (t === 2 ? 2.0 : -14.0 * Math.min(1, (t - 2) / 2)));
-      const dropMag = (46.0 + 82.0 * cutSeverity) * psiB + 0.90 * shockDragTh;
+      const posCushion = 1.0 - 0.35 * Math.min(1.0, Math.max(0.0, meanU));
+      const dropMag = (46.0 * posCushion + 82.0 * cutSeverity) * psiB + 0.90 * shockDragTh;
       const val = y0 - dropMag * (1.0 - Math.exp(-0.78 * t)) + sugar;
       return Math.max(-68.0, val);
     });
@@ -3034,6 +3118,26 @@
     if (e.key === "Escape") closeDocReaderModal();
   });
 
+  function applyAsmCollapseSet(idxList) {
+    collapsedAssemblies.clear();
+    idxList.forEach(i => collapsedAssemblies.add(i));
+    for (let i = 0; i < 5; i++) {
+      const el = document.getElementById(`asmItem_${i}`);
+      if (el) el.classList.toggle("collapsed", collapsedAssemblies.has(i));
+    }
+    const focBtn = document.getElementById("btnFocusGridAsm");
+    if (focBtn) focBtn.classList.toggle("active", collapsedAssemblies.has(0) && collapsedAssemblies.has(1) && collapsedAssemblies.has(2) && !collapsedAssemblies.has(3));
+  }
+  const btnExpAsm = document.getElementById("btnExpandAllAsm");
+  const btnFocAsm = document.getElementById("btnFocusGridAsm");
+  const btnColAsm = document.getElementById("btnCollapseAllAsm");
+  if (btnExpAsm) btnExpAsm.addEventListener("click", () => applyAsmCollapseSet([]));
+  if (btnFocAsm) btnFocAsm.addEventListener("click", () => {
+    const isFoc = collapsedAssemblies.has(0) && collapsedAssemblies.has(1) && collapsedAssemblies.has(2) && !collapsedAssemblies.has(3);
+    applyAsmCollapseSet(isFoc ? [] : [0, 1, 2]);
+  });
+  if (btnColAsm) btnColAsm.addEventListener("click", () => applyAsmCollapseSet([0, 1, 2, 3, 4]));
+
   // Initialize
   buildAssemblyControls();
 
@@ -3175,12 +3279,28 @@
       setTimeout(() => el.classList.remove("kaupapa-spotlight"), 2800);
     });
   }
+  // Auction Process Explainer Drawer toggle (paired beside Kaupapa Guide)
+  const btnAucGuide = document.getElementById("btnAuctionGuide");
+  const drwAucGuide = document.getElementById("auctionGuideDrawer");
+  const btnCloseAuc = document.getElementById("btnCloseAuctionGuide");
+  if (btnAucGuide && drwAucGuide) {
+    btnAucGuide.addEventListener("click", () => {
+      const willOpen = !drwAucGuide.classList.contains("open");
+      drwAucGuide.classList.toggle("open", willOpen);
+      const kpDrw = document.getElementById("kaupapaDrawer");
+      if (willOpen && kpDrw) kpDrw.classList.remove("open");
+    });
+  }
+  if (btnCloseAuc && drwAucGuide) {
+    btnCloseAuc.addEventListener("click", () => drwAucGuide.classList.remove("open"));
+  }
+
   const btnChKp = document.getElementById("btnKaupapaGuide");
   const drwChKp = document.getElementById("kaupapaDrawer");
   const clsChKp = document.getElementById("btnCloseKaupapa");
   if (btnChKp && drwChKp) {
     btnChKp.addEventListener("click", () => {
-      drwChKp.classList.toggle("open");
+      const willOpenKp = !drwChKp.classList.contains("open"); drwChKp.classList.toggle("open", willOpenKp); const aDrw = document.getElementById("auctionGuideDrawer"); if (willOpenKp && aDrw) aDrw.classList.remove("open");
       renderChKaupapaTab(activeChKaupapa);
     });
   }
