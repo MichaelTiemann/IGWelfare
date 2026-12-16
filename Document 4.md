@@ -55,30 +55,31 @@ $$
 
 Evaluating New Zealand's `Dunedin_22` baseline (`evalVectorLedger`, Sustained / 20-Yr Harvest) across the `[0.0%, 250.0%]` sovereign Net Debt/GDP institutional domain—where `250.0%` marks the sovereign market-closure ceiling—reveals **three starkly different tomographic archetypes**:
 
-### Table 4.1: Verified `Dunedin_22` Three-Archetype Tomographic Triad
+![Figure 4.1 — View C Economic Tomography: Before/After Across the Top (A to D) and the Mechanism Below (B to C)](./output/NZ_Dunedin1972/Fig_Doc4_ViewC_Tomographic_Triad_Dunedin_22.png)
 
-| Archetype & Preset | Horizon | Policy Debt/GDP vs. `SS0` | Fixed-$`Y_0`$ ($`D_t / Y_{0,t}`$) | Numerator $`\Delta_{\text{Debt}}`$ | Denominator $`\Delta_{\text{GDP}}`$ | Real GDP $`\Delta\%`$ | Cumul. `OBEGAL` | Welfare `PV25` | Tomographic Regime Diagnosis |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **I. Unfunded Giveaway**<br>`Announced (C01–11)` (`n=11`) | `2027 (4Y)`<br>`2028 (5Y)`<br>`2038 (15Y)`<br>`2065 (42Y)` | `49.2%` vs. `44.8%`<br>`51.9%` vs. `45.9%`<br>`88.3%` vs. `61.2%`<br>`250.0%` (`335.3%` raw) | `48.7%`<br>`51.1%`<br>`84.6%`<br>`250.0%` cap | **`+3.9 pp`**<br>**`+5.2 pp`**<br>**`+23.4 pp`**<br>*Debt-led* | `+0.5 pp`<br>`+0.8 pp`<br>`+3.7 pp`<br>*Shrink-amp* | `-1.0%`<br>`-1.4%`<br>`-4.2%`<br>`-5.8%` | `-NZD 18.0B`<br>`-NZD 24.6B`<br>`-NZD 132.6B`<br>`-NZD 1,776.3B` | `-NZD 0.1B`<br>`-NZD 1.1B`<br>`-NZD 22.5B`<br>`-NZD 148.5B` | **Immediate Numerator Breach:** Upfront tax and landlord concessions bleed `-NZD 18.0B` in 4 years and breach `250%` sovereign market closure in **`2060`** (`2059` in Finland). |
-| **II. False Austerity Mirage**<br>`Unannounced (C21–29)` (`n=12`) | `2027 (4Y)`<br>`2028 (5Y)`<br>`2038 (15Y)`<br>`2065 (42Y)` | `44.5%` vs. `44.8%`<br>`45.9%` vs. `45.9%`<br>`70.3%` vs. `61.2%`<br>`227.2%` vs. `127.3%` | `44.2%`<br>`45.4%`<br>`67.3%`<br>`210.6%` | **`-0.6 pp`**<br>**`-0.5 pp`**<br>**`+6.1 pp`**<br>**`+83.3 pp`** (`83%`) | **`+0.3 pp`**<br>**`+0.5 pp`**<br>**`+3.0 pp`**<br>**`+16.6 pp`** (`17%`) | `-0.8%`<br>`-1.1%`<br>`-4.2%`<br>`-7.3%` | **`+NZD 2.9B`**<br>**`+NZD 2.5B`**<br>`-NZD 35.0B`<br>`-NZD 785.5B` | `-NZD 3.4B`<br>`-NZD 5.5B`<br>`-NZD 40.7B`<br>**`-NZD 184.4B`** | **4-Yr Cash Mirage -> Yr-5 Denominator Cancellation -> 2068 Insolvency:** Science, R&D, and social cuts book `+NZD 2.9B` 4-yr cash, get cancelled 1:1 by `-1.1%` GDP shrinkage in `2028`, starve tax buoyancy, destroy **more** household welfare (`-NZD 184.4B`) than `Announced`, and breach `250%` in **`2068`** (`2072` in Finland). |
-| **III. Productive Incubation**<br>`SS1->SS2 (50/50 · Table 21)` (`n=8`) | `2027 (4Y)`<br>`2028 (5Y)`<br>`2038 (15Y)`<br>`2065 (42Y)` | `44.8%` vs. `44.8%`<br>`45.0%` vs. `45.9%`<br>`40.9%` vs. `61.2%`<br>`29.6%` vs. `127.3%` | `45.9%`<br>`46.7%`<br>`46.8%`<br>`38.8%` | `+1.1 pp`<br>`+0.8 pp`<br>**`-14.4 pp`**<br>**`-88.5 pp`** (`91%`) | **`-1.1 pp`**<br>**`-1.7 pp`**<br>**`-5.9 pp`**<br>**`-9.2 pp`** (`9%`) | `+2.6%`<br>`+3.7%`<br>`+14.6%`<br>`+31.2%` | `-NZD 5.1B`<br>`-NZD 3.7B`<br>`+NZD 81.2B`<br>`+NZD 833.0B` | `+NZD 6.0B`<br>`+NZD 10.0B`<br>`+NZD 82.9B`<br>**`+NZD 467.3B`** | **Stern-Kick -> Tax-Buoyancy Paydown:** `-NZD 5.1B` 4-yr human-capital investment is offset in Year 4 (`44.8%`) by `+2.6%` real GDP lift, expands 2065 GDP `+31.2%`, reaches `<= 30%` in `2064` (`29.6%` in `2065` -> `22.1%` in Yr 60), and delivers `+NZD 467.3B` welfare PV. |
+*Figure 4.1: Counter-clockwise economic tomography (`Dunedin_22`, `View C` Option B endogenous ledger, `2023–2065`). Read across the top row for the macro before-and-after (**Panel A** vs. **Panel D**), and trace the bottom row (**Panel B → Panel C**) to see why four-year cash cuts backfire and how targeted ecological and infrastructure stewardship flips the sovereign trajectory.*
 
-*Stacked Coalition Diagnostic:* Combining Archetypes I and II (`2026 Coalition (All)`, `n=23`) compounds both channels—contracting real GDP by `-13.1%` in New Zealand (`-12.2%` in Finland), eroding `-NZD 357.9B` (`-EUR 241.8B`) in welfare present value, and breaching the `250.0%` sovereign market-closure ceiling in **`2053`** (`2052` in Finland).
+> **The Core Law of Intergenerational Accounting:** A budget that shrinks the future economy to book a four-year cash saving is not fiscal discipline—it is eating the seed corn and calling the lighter barn a surplus.
 
-### What the Triad Proves About 4-Year Cash Scoring
+### Reading Figure 4.1 Counter-Clockwise (`A → B → C → D`)
 
-Look solely at the `2027 (4Y)` `Cumul. OBEGAL` column in Table 4.1:
-* A thin 4-year cash rule ranks **Archetype II (`Unannounced` cuts, `+NZD 2.9B`)** first, **Archetype III (`SS1->SS2` investment, `-NZD 5.1B`)** second, and **Archetype I (`Announced` giveaways, `-NZD 18.0B`)** third.
-* By **Year 5 (`2028`)**, Archetype II's `-0.5 pp` numerator saving is already wiped out 1-for-1 by its `+0.5 pp` denominator contraction (`45.9%` vs. `45.9%` `SS0`), while Archetype III's `+3.7%` real GDP expansion has already pushed its Debt-to-GDP ratio **below** baseline (`45.0%` vs. `45.9%`).
-* By **Year 42 (`2065`)**, the 4-year cash winner (`Unannounced`) has driven Debt-to-GDP to **`227.2%`** (heading to `250%` closure in `2068`) and destroyed **`-NZD 184.4B`** in household welfare, while the 4-year cash "cost" (`SS1->SS2`) has compressed Debt-to-GDP to **`29.6%`** (`91%` via tax-buoyancy and interest-saved numerator paydown, `9%` via real-GDP denominator growth) and generated **`+NZD 467.3B`** in welfare present value.
+* **Panel A (`NW`, Before — The Unfunded Giveaway):** The `Announced (C01–11)` tax and landlord concessions bleed **`-NZD 17.9B`** in four-year `OBEGAL` cash while simultaneously eroding productive capacity (`-5.2%` real GDP by `2065`). Because both halves of the ratio move the wrong way, sovereign Net Debt-to-GDP hits the **`250%` market-closure ceiling in `2060`** (`325.0%` raw) and destroys **`-NZD 149.9B`** in household welfare present value (`PV25`).
+* **Panel B (`SW`, Show Work — The False Austerity Mirage):** The `Unannounced (n=12)` cuts to science, R&D, public housing, and social care are the exact policies a four-year cash budget celebrates first—booking **`+NZD 3.5B`** in upfront `OBEGAL` savings (`44.4%` vs. `44.8%` `SS0` in `2027`). Yet by **Year 5 (`2028`)**, `-1.1%` real GDP contraction has already erased nearly all of that gain (`45.7%` vs. `45.9%` `SS0`). Starved of tax buoyancy and human-capital compounding, Debt-to-GDP climbs to **`212.6%` by `2065`** (`82%` numerator bleed, `18%` denominator shrinkage), shrinking real GDP by **`-7.3%`** and wiping out **`-NZD 139.9B`** in household welfare.
+* **Panel C (`SE`, Show Work — The Sustainability Lever):** You do not need to wait for a full national overhaul to watch this mechanism operate. Isolating **seven sustainability and public-science commitments** from the Policy Mirage Explorer—balance-sheet water pooling (`C10`), EV and clean-exergy feebates (`C11`), Marsden & Endeavour science (`C22`), rail-enabled Cook Strait corridors (`C23`), NIWA open earth telemetry (`C31`), safe cycleways (`C32`), and domestic Paris `NDC` mitigation (`C51`)—exposes the mirage in miniature:
+  * **Cutting those seven bills (`-7`)** books a **`+NZD 0.7B`** four-year cash surplus, yet leaves Debt-to-GDP *worse* than baseline by Year 5 (`46.1%` vs. `45.9%`) and drives `2065` debt to **`173.8%`** (`-3.9%` GDP, `-NZD 61.1B` welfare `PV25`).
+  * **Funding them as stewardship (`+7`)** looks like a **`-NZD 3.0B`** four-year cash cost, yet bends `2065` Debt-to-GDP down to **`96.2%`** (`+4.2%` GDP, `+NZD 73.6B` welfare `PV25`).
+  * **The Sustainability Spread:** A **`NZD 3.65B`** four-year cash decision (`+0.65B` vs. `-3.00B`) opens a **`77.6 percentage-point` debt gap**, an **`+8.1 percentage-point` real-GDP gap**, and a **`+NZD 134.6B` household welfare swing** over a single working generation.
+* **Panel D (`NE`, After — Productive Incubation):** Placing the full `SS1 → SS2 (50/50)` compact directly across from Panel A closes the circle. Its **`-NZD 5.2B`** four-year human-capital investment is offset in Year 4 (`44.8%` vs. `44.8%` `SS0`) by **`+2.6%`** real GDP lift, pulls Debt-to-GDP below baseline by Year 5 (`45.1%` vs. `45.9%`), expands `2065` real GDP by **`+31.2%`**, compresses `2065` Debt-to-GDP to **`30.2%`** (`90%` via tax-buoyancy and interest-saved numerator paydown, `10%` via real-GDP denominator growth), and delivers **`+NZD 459.7B`** in welfare present value.
 
-![Figure 4.1 — Why Four-Year Cash Budgets and Generational Accounting Rank the Same Policies in Opposite Order](./output/NZ_Dunedin1972/Fig_Doc3_Accounting_Lens_Translator_Dunedin_22.png)
+*Stacked Coalition & Interactive Audit:* Combining Panels A and B (`2026 Coalition (All)`, `n=23`) compounds both channels—contracting real GDP by `-13.1%` in New Zealand (`-12.2%` in Finland) and breaching the `250.0%` market-closure ceiling in **`2053`** (`2052` in Finland). Readers can toggle any single bill in Panel C or test custom combinations live in the interactive **`Policy Mirage Explorer → View C`** (`docs/igwelfare_policy_mirage_explorer.html`).
 
-*Figure 4.1: Reading the same policies through different fiscal lenses. What looks like a modest short-term cash saving inside a 4-year budget window often turns into a large multi-decade liability once lost tax buoyancy and rising social-remediation costs are counted.*
+![Figure 4.2 — Why Four-Year Cash Budgets and Generational Accounting Rank the Same Policies in Opposite Order](./output/NZ_Dunedin1972/Fig_Doc3_Accounting_Lens_Translator_Dunedin_22.png)
 
-![Figure 4.2 — Apples-to-Apples Annual Flows: What Goes Out Below Zero vs. What Compounds Above Zero](./output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
+*Figure 4.2: Reading the same policies through different fiscal lenses. What looks like a modest short-term cash saving inside a 4-year budget window often turns into a large multi-decade liability once lost tax buoyancy and rising social-remediation costs are counted.*
 
-*Figure 4.2: A household-style view of the full 60-year ledger. Bars below zero show every public dollar invested each year alongside the red line of status-quo debt drift; stacked bars above zero show the compounding household and fiscal returns—including the hatched Arts & Civic cap—that retire the upfront outlay and turn the whole compact strongly positive.*
+![Figure 4.3 — Apples-to-Apples Annual Flows: What Goes Out Below Zero vs. What Compounds Above Zero](./output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
+
+*Figure 4.3: A household-style view of the full 60-year ledger. Bars below zero show every public dollar invested each year alongside the red line of status-quo debt drift; stacked bars above zero show the compounding household and fiscal returns—including the hatched Arts & Civic cap—that retire the upfront outlay and turn the whole compact strongly positive.*
 
 ---
 
@@ -95,13 +96,13 @@ Just as a single Debt-to-GDP scalar hides the numerator/denominator split, a sin
 | **3. `Paneke_Poneke_C32p`** (Protected urban cycleways & school routes) | `-0.62` | **`+19.64`** | `+1.85 hr/wk` effective time; `-3.38 pp` burnout | **Multi-Ledger Trim-Tab:** Converts dead commute time into health restoration and relieves `+0.67 hr/wk` of parental school-run drag; compounds with clubs (`+C29`) to `+45.69 BNZD`. |
 | **4. `SS2_Full_Stewardship`** (`SS2` + `C29, C31, C32, C51`) | `-14.34` | **`+731.30`** *(clean spillover `+39.78B` at `m_Ref = 1.00`)* | `+7.31 hr/wk` time; `-8.14 pp` burnout; `+0.3162` `SEEA`; `GERD -> 2.14% GDP` | **Joined-Up Capacity Activation:** Unlocks the `~75%` of outer-ring time, nature, and R&D capacity left idle by fiscal-only compacts without double-counting. |
 
-![Figure 4.3 — The Four-Ring Telescope: Tracking Money, Human Time, Nature, and Innovation in Their Native Units](./output/NZ_Dunedin1972/Fig_Doc2T_FourRing_Telescope_Dunedin_22.png)
+![Figure 4.4 — The Four-Ring Telescope: Tracking Money, Human Time, Nature, and Innovation in Their Native Units](./output/NZ_Dunedin1972/Fig_Doc2T_FourRing_Telescope_Dunedin_22.png)
 
-*Figure 4.3: Why dollars alone miss half the economy. Co-registering financial assets alongside weekly family time budgets (`168 hr/wk`), catchment ecosystem health, and science bench capacity exposes hidden bottlenecks—such as burnout cliffs or sensor-darkening cuts—without inventing artificial dollar prices.*
+*Figure 4.4: Why dollars alone miss half the economy. Co-registering financial assets alongside weekly family time budgets (`168 hr/wk`), catchment ecosystem health, and science bench capacity exposes hidden bottlenecks—such as burnout cliffs or sensor-darkening cuts—without inventing artificial dollar prices.*
 
-![Figure 4.4 — How Physical Time, Nature, and Innovation Spill Over Into the Public Balance Sheet](./output/NZ_Dunedin1972/Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png)
+![Figure 4.5 — How Physical Time, Nature, and Innovation Spill Over Into the Public Balance Sheet](./output/NZ_Dunedin1972/Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png)
 
-*Figure 4.4: Side-by-side comparison of the four pathology scans in Table 4.2, contrasting zero-cash telemetry cuts and Age-70 pension hikes against safe cycleways and joined-up full stewardship.*
+*Figure 4.5: Side-by-side comparison of the four pathology scans in Table 4.2, contrasting zero-cash telemetry cuts and Age-70 pension hikes against safe cycleways and joined-up full stewardship.*
 
 ---
 
@@ -124,13 +125,13 @@ A third governance blind spot arises when small open economies evaluate climate 
 
 *Epistemic Floor & Precautionary Check:* Even when every Tier-3 cross-hazard cascade is switched off (`Enable_Tier3_Cascades = false`), `SS2` still expands Aotearoa's red-line survival frontier to **`2.67x`–`6.90x`** and delivers **`+2.16 pp CE` (`NZD 362.3B` `PV2%`)** of pure balance-sheet and direct-infrastructure option value (`+1.54 pp CE` / `EUR 167.1B` in Finland). Independently, the opt-in ex-ante 5D Bellman tail-risk check (`Table 41`) confirms that turning left-tail capability hazards on widens the `SS2` vs. `SS0` welfare advantage from `+20.16 pp` (tail-risk OFF) to **`+25.11 pp`** (tail-risk ON)—and **`+28.16 pp`** over offshore-`NDC`/pine drift (`B5 - B2`).
 
-![Figure 4.5 — Five Absorptive Buffers and Reverse Stress-Test Survival Frontiers Across Nine Hazards](./output/NZ_Dunedin1972/Fig_Doc1G_Resilience_Slack_And_Frontiers_Dunedin_22.png)
+![Figure 4.6 — Five Absorptive Buffers and Reverse Stress-Test Survival Frontiers Across Nine Hazards](./output/NZ_Dunedin1972/Fig_Doc1G_Resilience_Slack_And_Frontiers_Dunedin_22.png)
 
-*Figure 4.5: How much punishment the economy can absorb before households hit a hardship red line. Under status-quo drift (`R1`) or offshore-credit shortcuts (`R2`), eight of nine hazard rays break below a `1.0x` historical event; under full stewardship (`R6`), survival headroom expands three- to five-fold.*
+*Figure 4.6: How much punishment the economy can absorb before households hit a hardship red line. Under status-quo drift (`R1`) or offshore-credit shortcuts (`R2`), eight of nine hazard rays break below a `1.0x` historical event; under full stewardship (`R6`), survival headroom expands three- to five-fold.*
 
-![Figure 4.6 — The 75-Year Decadal Debt Ratchet vs. Self-Healing High-Slack Recovery](./output/NZ_Dunedin1972/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_Dunedin_22.png)
+![Figure 4.7 — The 75-Year Decadal Debt Ratchet vs. Self-Healing High-Slack Recovery](./output/NZ_Dunedin1972/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_Dunedin_22.png)
 
-*Figure 4.6: What happens when a once-per-decade shock hits a stretched balance sheet versus a resilient one. On the status-quo path, each decade's crisis ratchets sovereign debt permanently higher (`228.3%` -> `394.1%` of GDP); on the high-slack `SS2` path, the economy absorbs shocks and recovers with zero terminal ratchet.*
+*Figure 4.7: What happens when a once-per-decade shock hits a stretched balance sheet versus a resilient one. On the status-quo path, each decade's crisis ratchets sovereign debt permanently higher (`228.3%` -> `394.1%` of GDP); on the high-slack `SS2` path, the economy absorbs shocks and recovers with zero terminal ratchet.*
 
 ---
 
