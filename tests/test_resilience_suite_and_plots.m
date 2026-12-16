@@ -15,7 +15,7 @@ function test_resilience_suite_and_plots()
 setup_igw_paths();
 
 figs_init = findall(0, 'Type', 'figure');
-vis_init  = get(0, 'DefaultFigureVisible');
+vis_init  = char(get(0, 'DefaultFigureVisible'));
 
 tmp_off = tempname();
 mkdir(tmp_off);
@@ -85,7 +85,7 @@ for kf = 1:numel(req_files)
 end
 
 % Verify reentrant figure & visibility restoration:
-assert(strcmp(get(0, 'DefaultFigureVisible'), vis_init), ...
+assert(strcmp(char(get(0, 'DefaultFigureVisible')), vis_init), ...
     'Run_IGW_Spatial_Suite failed to restore DefaultFigureVisible.');
 assert(numel(findall(0, 'Type', 'figure')) == numel(figs_init), ...
     'Run_IGW_Spatial_Suite leaked open figure handles in Headless_Batch mode.');
@@ -109,7 +109,7 @@ assert(isempty(S_ZT3.ResilienceOut.Ledger41), ...
 %% 4. Twin Jurisdiction Figure Parity (FI_FBC1987)
 tmp_fi = tempname();
 mkdir(tmp_fi);
-old_v = get(0, 'DefaultFigureVisible');
+old_v = char(get(0, 'DefaultFigureVisible'));
 set(0, 'DefaultFigureVisible', 'off');
 P_FI = Configure_Model_Params(struct('Profile_ID', 'FI_FBC1987', 'dt', 3));
 F1_FI = Plot_Doc1G_Resilience_Slack_And_Frontiers(P_FI, struct('OutputDir', tmp_fi));
