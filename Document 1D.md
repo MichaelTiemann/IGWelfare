@@ -139,8 +139,9 @@ Credit where due: **Barnardos Aotearoa** catalyzed New Zealand's 25-year generat
 Once *Te Kāhui Waka* launches **Phase 1 (`SS1` — Capability & Balance-Sheet Foundation)** at Year 0, when should Parliament trigger **Phase 2 (`SS2` — The `-3.75 pp` Working-Age PAYE Tax Cut `22.0% → 18.25%` & Enterprise Builder Slingshot)**? In the generational wave-convolution operator (`Ω_echo`), each `SS1` cohort wave $`w \in \lbrace 1, \dots, 13 \rbrace`$ echoes into prime enterprise formation and parenting (`Ages 26–35`) roughly $`T_{\mathrm{gen}} \approx 20.5`$ years after launch:
 
 $$
-\Omega_{\mathrm{echo},m}(t) = \sum_{w=1}^{13} \Delta s_m(w) \cdot \mathbb{I}(t > w + T_{\mathrm{gen},m}) \left[1 - \exp\left(-\frac{t - (w + T_{\mathrm{gen},m})}{\tau_{\mathrm{echo}}}\right)\right]
+\Omega_{\mathrm{echo},m}(t) = \sum_{w=1}^{13} \Delta s_m(w) \cdot \mathbb{I}(t > w + T_{\mathrm{gen},m}) \left\lbrack1 - \exp\left(-\frac{t - (w + T_{\mathrm{gen},m})}{\tau_{\mathrm{echo}}}\right)\right\rbrack
 $$
+
 Crucially, young adults make their highest-elasticity **trans-Tasman migration (`Node 18`)** and **Productive Enterprise Builder sorting (`Node 20`, `z_l → z_h`)** decisions as they enter **Gate 4 (`Age 20–29`)**. **`Figure 1D.5`** and **`Figure 1D.6`** evaluate three decadal `SS2` launch windows on top of the live *Te Kāhui Waka* ledger (`Table 22`):
 
 <div align="center" style="text-align: center; break-inside: avoid; page-break-inside: avoid;">

@@ -35,15 +35,15 @@
 At each transition period $`t = 1, \dots, T_{\mathrm{trans}}`$ ($`\Delta t \in \lbrace 5, 3, 2 \rbrace`$ years spanning 60 years), `Plot_CumulativeTransitionPayoffs.m` integrates four regional and national annual flow series from `StationaryDist_t` ($`\mu_{k,t}`$) and $`\Gamma_{k,t}`$:
 
 $$
-\mathcal{I}_{k,t} = \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left[ \int_{j \in \mathcal{J}_{c,1} \cup \mathcal{J}_{c,2}} \left(\Delta G_{\mathrm{ECE},k} + s_{\mathrm{sub}} i_{c,t}\right) d\mu_{k,t} + \int_{j=1} E d\mu_{1,k,t} \right]
+\mathcal{I}_{k,t} = \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left\lbrack \int_{j \in \mathcal{J}_{c,1} \cup \mathcal{J}_{c,2}} \left(\Delta G_{\mathrm{ECE},k} + s_{\mathrm{sub}} i_{c,t}\right) d\mu_{k,t} + \int_{j=1} E d\mu_{1,k,t} \right\rbrack
 $$
 
 $$
-\mathcal{S}_{k,t} = \max\left(0, B_{k,SS0}^{\mathrm{acute}} - \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left[ c_{\mathrm{acute,Dunedin}} \sum_{j=1}^{J_r-1} \sum_{ih=1}^{2} \int_{a,z} d\mu_{k,t}\left(a, h_{ih}, z, j\right) + \int T_{k,t} d\mu_{k,t} \right]\right)
+\mathcal{S}_{k,t} = \max\left(0, B_{k,SS0}^{\mathrm{acute}} - \Lambda_{\mathrm{NZD}} \omega_{HH,k,t} \left\lbrack c_{\mathrm{acute,Dunedin}} \sum_{j=1}^{J_r-1} \sum_{ih=1}^{2} \int_{a,z} d\mu_{k,t}\left(a, h_{ih}, z, j\right) + \int T_{k,t} d\mu_{k,t} \right\rbrack\right)
 $$
 
 $$
-\Delta Y_{k,t} = \max\left(0, \Lambda_{\mathrm{NZD}}\left[ Z_{k,t}\left(\Gamma_{k,t}\right) K_{k,t}^{\alpha_k} H_{k,t}^{1-\alpha_k} - Y_{k,SS0} \right]\right), \qquad \mathcal{F}_{k,t}^{\mathrm{tot}} = \mathcal{S}_{k,t} + \Delta\mathcal{T}_{k,t}
+\Delta Y_{k,t} = \max\left(0, \Lambda_{\mathrm{NZD}}\left\lbrack Z_{k,t}\left(\Gamma_{k,t}\right) K_{k,t}^{\alpha_k} H_{k,t}^{1-\alpha_k} - Y_{k,SS0} \right\rbrack\right), \qquad \mathcal{F}_{k,t}^{\mathrm{tot}} = \mathcal{S}_{k,t} + \Delta\mathcal{T}_{k,t}
 $$
 
 To align transition reporting with New Zealand's Accident Compensation Corporation (ACC) forward liability valuation and New Zealand Treasury Circular 2024/15 Cost-Benefit Analysis (`CBAx`) incidence accounting, `Plot_ActuarialContinuationValuation.m` projects each region's annual flows onto a 1-year `pchip` grid $`y \in \lbrace 0, 1, \dots, 100 \rbrace`$ and evaluates the rolling $`H = 25`$-year **Conditional Continuation Valuation Operator**:
@@ -71,7 +71,7 @@ Inside the unified policy explorer (`igwelfare_policy_mirage_explorer.html`) and
 At each transition period $`t \in \{1, \dots, T_1 - 1\}`$ prior to the Phase-2 (*SS2*) enactment date `T_1` (Year 25), households and firms evaluate the **credibility-blended continuation value** $`\tilde{V}_{k,t+1}`$ inside the backward-induction Bellman operator:
 
 $$
-V_{k,t}\left(a, h, z, j\right) = \max_{d_t \in \mathcal{D}} \left\lbrace u_k\left(d_t, a, h, z, j; \Phi(t)\right) + s_j \beta_{hh} \mathbb{E}_{z^{\prime}\mid z}\left[\tilde{V}_{k,t+1}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right)\right] + \left(1 - s_j\right) u_{\mathrm{beq}}\left(a^{\prime}; \tau_b(t)\right) \right\rbrace
+V_{k,t}\left(a, h, z, j\right) = \max_{d_t \in \mathcal{D}} \left\lbrace u_k\left(d_t, a, h, z, j; \Phi(t)\right) + s_j \beta_{hh} \mathbb{E}_{z^{\prime}\mid z}\left\lbrack\tilde{V}_{k,t+1}\left(a^{\prime}, h^{\prime}, z^{\prime}, j+1\right)\right\rbrack + \left(1 - s_j\right) u_{\mathrm{beq}}\left(a^{\prime}; \tau_b(t)\right) \right\rbrace
 $$
 
 $$
@@ -111,7 +111,7 @@ $$
 $$
 
 $$
-\mathrm{CE}_k^{\mathrm{SS2}} = \underbrace{\sum_{m \in \lbrace 1,2,4,5,6,9,10 \rbrace} \Delta \mathrm{CE}_{k,m}^{\mathrm{iso}}}_{\mathrm{7\ Isolated\ Factors\ (+12.28\ pp,\ 68.3\%\ core\ share)}} + \underbrace{\sum_{w \in \lbrace 3,7,8,11 \rbrace} \Delta \mathrm{CE}_{k,w}^{\mathrm{wedge}}}_{\mathrm{4\ Synergy\ Wedges\ (+5.71\ pp,\ 31.7\%\ core\ share)}} = +20.19\,\mathrm{pp\ CE\ (NZ\ Core\ 50/50;\ +22.06\ pp\ w/\ Arts;\ +20.34\ pp\ FI)}
+\mathrm{CE}_k^{\mathrm{SS2}} = \underbrace{\sum_{m \in \lbrace 1,2,4,5,6,9,10 \rbrace} \Delta \mathrm{CE}_{k,m}^{\mathrm{iso}}}_{\mathrm{7~Isolated~Factors~(+12.28~pp,~68.3\%~core~share)}} + \underbrace{\sum_{w \in \lbrace 3,7,8,11 \rbrace} \Delta \mathrm{CE}_{k,w}^{\mathrm{wedge}}}_{\mathrm{4~Synergy~Wedges~(+5.71~pp,~31.7\%~core~share)}} = +20.19\,\mathrm{pp~CE~(NZ~Core~50/50;~+22.06~pp~w/~Arts;~+20.34~pp~FI)}
 $$
 
 #### 7.4.1 Proposition `[2B-Prop-Wedge1]`: Breakdown of Hulten Cost-Share Sufficiency and the Wedge Additionality Identity
@@ -218,7 +218,7 @@ G_{\mathrm{ECE},1}^{\mathrm{eff}} = \left(\kappa_{\mathrm{kaiako}} G_{\mathrm{EC
 $$
 
 $$
-\Delta \mathrm{CE}_{k,\mathrm{Wedge1}} = \mathrm{CE}_k\left(\Delta G_{\mathrm{ECE},1}, \Delta G_{\mathrm{ECE},2}\right) - \Delta \mathrm{CE}_{k,\mathrm{ECE1}}^{\mathrm{iso}} - \Delta \mathrm{CE}_{k,\mathrm{Tuakana}}^{\mathrm{iso}} = +1.51\,\mathrm{pp\ CE\ (NZ)},\quad +1.08\,\mathrm{pp\ CE\ (FI)}
+\Delta \mathrm{CE}_{k,\mathrm{Wedge1}} = \mathrm{CE}_k\left(\Delta G_{\mathrm{ECE},1}, \Delta G_{\mathrm{ECE},2}\right) - \Delta \mathrm{CE}_{k,\mathrm{ECE1}}^{\mathrm{iso}} - \Delta \mathrm{CE}_{k,\mathrm{Tuakana}}^{\mathrm{iso}} = +1.51\,\mathrm{pp~CE~(NZ)},\quad +1.08\,\mathrm{pp~CE~(FI)}
 $$
 
 * **2. Tier 2 — Spatial, LVR & Enterprise Stack (+4.62% CE Nat.) & Wedge 2 (`L07_WEDGE2_LVR_Whanau_Synergy` = +1.03% CE Nat., 5.7% Core Share):**
@@ -232,14 +232,14 @@ $$
    * In high-cost metropolitan markets ($`Q_{\mathrm{Auckland}} = 3.10`$ in *SS0*, requiring $`\xi_k Q_k = 0.620`$), providing $`E = 0.080`$ alone leaves cash-poor young adults below the deposit cliff, while cooling *Q_k* by **-10.5%** via $`\tau_a`$ and $`\tau_b`$ alone lowers the hurdle to `0.555` without supplying the seed equity to cross it. Simultaneously, cooling *Q_k* raises the elder housing stability multiplier $`\Phi_{\mathrm{home}}(p_{\mathrm{super}}, Q_k) = (p_{\mathrm{super}}/0.180)(Q_{k,0}/Q_k)^{0.35} > 1`$, anchoring *kaumātua* and aunties in urban neighborhoods and cutting childhood rental transience. Wedge 2 measures the mass of young households pushed across $`\xi_k Q_k`$ and anchored near extended *whānau* by the joint operation of Layers 4, 5, and 6:
 
 $$
-\Delta \mathrm{CE}_{k,\mathrm{Wedge2}} = \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) - \left(\Delta \mathrm{CE}_{k,\mathrm{TaxRebal}}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,E}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,T}^{\mathrm{iso}}\right) = +1.03\,\mathrm{pp\ CE\ (NZ)},\quad +0.73\,\mathrm{pp\ CE\ (FI)}
+\Delta \mathrm{CE}_{k,\mathrm{Wedge2}} = \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) - \left(\Delta \mathrm{CE}_{k,\mathrm{TaxRebal}}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,E}^{\mathrm{iso}} + \Delta \mathrm{CE}_{k,T}^{\mathrm{iso}}\right) = +1.03\,\mathrm{pp~CE~(NZ)},\quad +0.73\,\mathrm{pp~CE~(FI)}
 $$
 
 * **3. Tier 3 — Cross-Stack Human Capital × Spatial/Enterprise Interaction (`L08_WEDGE3_CrossStack_HC_x_Spatial` = +2.15% CE Nat., +2.24% Small / +2.18% Akl, 12.0% Core Share):**
    * *Structural Complementarity Mechanism:* Wedge 3 is the single largest complementarity term in the model, capturing four general-equilibrium cross-derivatives between the Dual-Gate Human Capital Stack ($`\Phi_{\mathrm{HC}}`$, expanding the thriving $`h_6\text{--}h_7`$ launch share from **23.5% to 65.0%**) and the Spatial/Enterprise Stack ($`\Phi_{\mathrm{Spatial}}`$, shifting the infinite-horizon firm distribution $`\Gamma_k(a_f, z_f)`$ toward high-productivity enterprises $`z_{h,k}`$ and cooling *Q_k*): (i) *Firm–Worker Assortative Matching* in `Solve_Spatial_GE_Loop.m`, where $`\frac{\partial^2 Y_k}{\partial Z_k \partial H_k} = (1 - \alpha_k) K_k^{\alpha_k} H_k^{-\alpha_k} > 0`$; (ii) *Domestic Graduate Retention* in the 4 × 5 Gumbel sorting operator $`\Pi_{\mathrm{mig}}`$, where coupling $`\Phi_{\mathrm{HC}}`$ with $`\Phi_{\mathrm{Spatial}}`$ raises domestic continuation values $`V_{m,t}(a_1 + E - \kappa_{k \to m}, h_1, \theta_{c,1}, z_1, 1)`$ relative to $`V_{\mathrm{Abroad},t}`$, cutting national youth emigration from **10.93% to 7.60%** (~3,550 skilled graduates/yr retained); (iii) *Relief of the Kaiako Housing-Affordability Supply Deflator* $`G_{\mathrm{ECE},s}^{\mathrm{eff}}(Q_k)`$ (formalized in [Document 2T](Document%202T.md)); and (iv) **Regional `z_l` to `z_h` Job Upgrading & Monopsony Relief** ($`\Delta \mu_{z,k} > 0`$, [Ref 49, 56]), where breaking farm-gate wholesale monopsony and anchoring `1.60x–2.16x` local food-hub procurement multipliers shifts rural and provincial workers from low-wage `z_l` draws into high-productivity `z_h` enterprises ($`\frac{\partial^2 Y_k}{\partial \mu_{z,k} \partial H_k} > 0`$), allowing 82%–85% of the SS1 geographic transfer to retire.
 
 $$
-\Delta \mathrm{CE}_{k,\mathrm{Wedge3}} = \mathrm{CE}_k\left(\Phi_{\mathrm{HC}} \cup \Phi_{\mathrm{Spatial}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{HC}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) = +2.15\,\mathrm{pp\ CE\ (NZ\ Nat.)},\quad +1.53\,\mathrm{pp\ CE\ (FI\ Nat.)}
+\Delta \mathrm{CE}_{k,\mathrm{Wedge3}} = \mathrm{CE}_k\left(\Phi_{\mathrm{HC}} \cup \Phi_{\mathrm{Spatial}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{HC}}\right) - \mathrm{CE}_k\left(\Phi_{\mathrm{Spatial}}\right) = +2.15\,\mathrm{pp~CE~(NZ~Nat.)},\quad +1.53\,\mathrm{pp~CE~(FI~Nat.)}
 $$
 
 * **4. Tier 4 — Fiscal, Super-64 & 2nd-Generation Dynastic Harvest Stack (+5.36% CE Nat.) & Wedge 4 (`L11_WEDGE4_Fiscal_TFR_2ndGen_Closure` = +1.01% CE Nat., 5.6% Core Share):**

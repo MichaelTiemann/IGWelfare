@@ -29,7 +29,7 @@ Conventional policy scorecards (`CBAx` spreadsheets and linear fiscal trackers) 
 1. **The Economic Lattice & Exterior Wedge Rendering (Topkis Supermodularity):** Let $`W(\mathbf{u})`$ denote solved general-equilibrium lifetime Consumption-Equivalent welfare over the policy lattice. For any two orthogonal policy sub-vectors $`\mathbf{u}_A`$ and $`\mathbf{u}_B`$ (with simultaneous bundling operator $`\mathbf{u}_A \oplus \mathbf{u}_B`$), the second-order Taylor/Shapley–Owen expansion around `SS0` ($`\mathbf{u} = \mathbf{0}`$) decomposes total welfare lift into linear marginal main effects plus a bilinear **supermodular synergy tensor** $`\mathbf{H}_{AB} = \frac{\partial^2 W}{\partial \mathbf{u}_A \partial \mathbf{u}_B}`$:
 
 $$
-\Delta W\left(\mathbf{u}_A \oplus \mathbf{u}_B\right) = \Delta W\left(\mathbf{u}_A\right) + \Delta W\left(\mathbf{u}_B\right) + \underbrace{\mathbf{u}_A^{\top} \mathbf{H}_{AB} \mathbf{u}_B}_{\Lambda_{\mathrm{sym}}\left(A, B\right) > 0\ \left(\mathrm{Bundling\ Wedge}\right)}
+\Delta W\left(\mathbf{u}_A \oplus \mathbf{u}_B\right) = \Delta W\left(\mathbf{u}_A\right) + \Delta W\left(\mathbf{u}_B\right) + \underbrace{\mathbf{u}_A^{\top} \mathbf{H}_{AB} \mathbf{u}_B}_{\Lambda_{\mathrm{sym}}\left(A, B\right) > 0\ \left(\mathrm{Bundling~Wedge}\right)}
 $$
 
    * *Constructive vs. Destructive Sign Symmetry:* Because $`\mathbf{H}_{AB}`$ has strictly positive cross-partials across human capability (`Gate 1/2`), civic belonging (`Joiner Passport`), housing/enterprise tax rotation (`tau_a` / `Grant E`), and clean exergy (`CERF`), setting $`\mathbf{u}_A > \mathbf{0}, \mathbf{u}_B > \mathbf{0}`$ generates large **constructive synergy wedges** (`Tables 19 & 19E`). Conversely, simultaneous disinvestment ($`\mathbf{u}_A < \mathbf{0}, \mathbf{u}_B < \mathbf{0}`$—e.g., cutting community arts/mentoring *while* retrenching public water/housing upkeep) still yields $`\mathbf{u}_A^{\top} \mathbf{H}_{AB} \mathbf{u}_B > 0`$ in *compounded damage*, explaining why siloed austerity triggers nonlinear fiscal sinkholes rather than additive savings!
@@ -56,9 +56,9 @@ To enforce global economic and physical defensibility across both `Plot_LTFM_Coa
 
 $$
 u_i\left(s_i\right) = \begin{cases}
-  d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = -1 \quad \left(\mathrm{Calibrated\ 2024\text{--}2026\ Shock},\ C_i^{\mathrm{shk}},\ \tau_i^{\mathrm{shk}}\right) \\
-  0 & \mathrm{if}\  s_i = 0 \quad \left(\mathrm{Pre\text{-}Shock\ 2023\ Baseline}\ \mathrm{SS0}\right) \\
-  -m_i^{\mathrm{pos}} d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = +1 \quad \left(\mathrm{Regime\text{-}Bounded\ +Reform},\ C_i^{\mathrm{pos}},\ \tau_i^{\mathrm{pos}}\right)
+  d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = -1 \quad \left(\mathrm{Calibrated~2024--2026~Shock},\ C_i^{\mathrm{shk}},\ \tau_i^{\mathrm{shk}}\right) \\
+  0 & \mathrm{if}\  s_i = 0 \quad \left(\mathrm{Pre-Shock~2023~Baseline}\ \mathrm{SS0}\right) \\
+  -m_i^{\mathrm{pos}} d_i^{\mathrm{ref}} & \mathrm{if}\  s_i = +1 \quad \left(\mathrm{Regime-Bounded~+Reform},\ C_i^{\mathrm{pos}},\ \tau_i^{\mathrm{pos}}\right)
 \end{cases}
 $$
 

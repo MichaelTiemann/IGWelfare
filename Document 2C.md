@@ -45,7 +45,7 @@ $$
 At *Gate 6 (the Annualized Adult Fiscal Ledger, `J = 10..16`, Nodes 22–29)*, the cohort-weighted *Net Fiscal Balance* $`\Omega_{\mathrm{fiscal}}`$ (indicated visually by the single black breakeven bar with gold marker measured upward from the dotted Debit/Credit boundary between **Node 26** and **Node 27**) is:
 
 $$
-\Omega_{\mathrm{fiscal}} = \underbrace{\left(\mathrm{Tax}_{\mathrm{GST+Cap+Beq},27} + \mathrm{Tax}_{\mathrm{PAYE},28}\right)}_{\mathrm{Good\ Tax\ Credits\ (Nodes\ 27+28)}} - \underbrace{\left(\mathrm{Burden}_{\mathrm{Exits\ 1,2,4\ (Nodes\ 22,23,25)}} + \mathrm{Outlay}_{\mathrm{Infra+Health+Super},26}\right)}_{\mathrm{Direct\ Crown\ Outlay\ Debits\ (Nodes\ 22,23,25,26)}}
+\Omega_{\mathrm{fiscal}} = \underbrace{\left(\mathrm{Tax}_{\mathrm{GST+Cap+Beq},27} + \mathrm{Tax}_{\mathrm{PAYE},28}\right)}_{\mathrm{Good~Tax~Credits~(Nodes~27+28)}} - \underbrace{\left(\mathrm{Burden}_{\mathrm{Exits~1,2,4~(Nodes~22,23,25)}} + \mathrm{Outlay}_{\mathrm{Infra+Health+Super},26}\right)}_{\mathrm{Direct~Crown~Outlay~Debits~(Nodes~22,23,25,26)}}
 $$
 
 Under the *2050 Sovereign Debt-Sinking & Public Reinvestment Protocol* (`Build_Multiphase_2050_Protocol_Table`), any positive net fiscal surplus $`\Omega_{\mathrm{reform}} = \max(0, \Omega_{\mathrm{fiscal}})`$ is partitioned 50/50 in the centered callout badge between Nodes 27 and 28:
@@ -91,6 +91,7 @@ $$
 $$
 W_f(n_f) = u_f(n_f) + \beta_{\mathrm{hyp}} \delta V_f^{\prime}(n_f)
 $$
+
 directly on the uncommitted fertility margin inside `Compute_FiscalSolvency_And_Fertility.m` (paired with our `experienceasset = 1` child skill law of motion and $`\mathcal{T}_{\mathrm{IG}}`$ dynastic closure) achieves exact mathematical equivalence on the Cao and Li (2022) fertility wedge while keeping the `i_c = 0` hardship corner purely credit- and rent-driven.
 
 ### 5.4 Endogenous NZ Superannuation Solvency & The Retirement-Age U-Curve (Ages 60 to 75 in `Compute_FiscalSolvency_And_Fertility.m`)
@@ -104,7 +105,7 @@ $$
 In a pay-as-you-go universal pension system with replacement benefit $`p_{\mathrm{super}}`$ and consumption-floor top-up $`\underline{c}`$, the required working-age labor tax rate $`\tau_{l,t}^{\mathrm{req}}(A_{\mathrm{super}})`$ needed to maintain New Zealand Superannuation solvency is inversely proportional to average working-age effective earnings base $`\bar{H}_t = \sum_k \omega_{HH,k,t} \int_{j < J_r} w_{k,t} z h \ell \, d\mu_{k,t}`$ and directly proportional to $`D_{A_{\mathrm{super}},t}`$:
 
 $$
-\tau_{l,t}^{\mathrm{req}}\left(A_{\mathrm{super}}\right) = \tau_{l,\mathrm{non\text{-}super}} - \underbrace{\Delta \tau_{l,\mathrm{retire}}\left(\psi_{\mathrm{retire},T}\right)}_{\mathrm{85\%\ T_k\ Retirement\ Dividend\ (-0.64\ pp)}} + \frac{\sum_{k=1}^{4} \omega_{HH,k,t} \sum_{j=J_r}^{J} \int \left\lbrack p_{\mathrm{super}} + \underline{c}_{\mathrm{health}}\left(a, h, j\right) \right\rbrack d\mu_{k,t}}{\bar{H}_t}
+\tau_{l,t}^{\mathrm{req}}\left(A_{\mathrm{super}}\right) = \tau_{l,\mathrm{non-super}} - \underbrace{\Delta \tau_{l,\mathrm{retire}}\left(\psi_{\mathrm{retire},T}\right)}_{\mathrm{85\%~T_k~Retirement~Dividend~(-0.64~pp)}} + \frac{\sum_{k=1}^{4} \omega_{HH,k,t} \sum_{j=J_r}^{J} \int \left\lbrack p_{\mathrm{super}} + \underline{c}_{\mathrm{health}}\left(a, h, j\right) \right\rbrack d\mu_{k,t}}{\bar{H}_t}
 $$
 
 Sweeping the statutory eligibility age continuously over $`A_{\mathrm{super}} \in \lbrack 60, 75 \rbrack`$ in `FertilityBargaining_Module.m` (`Table8B_SuperAge_UCurve_60to75.csv`) captures the asymmetric demographic, fiscal, and *whānau* trade-offs on both sides of the statutory baseline $`A_{\mathrm{base}} = 65.0`$:
@@ -112,7 +113,7 @@ Sweeping the statutory eligibility age continuously over $`A_{\mathrm{super}} \i
 1. **Above Age 65 ($`A_{\mathrm{super}} > 65`$ — The Fiscal Substitution Leak & Whānau Care Squeeze):** When evaluating austerity proposals that raise $`A_{\mathrm{super}}`$ to `67, 70, ..., 75`, the fraction of displaced seniors able to sustain healthy full-time work decays exponentially at rate $`\lambda_{\mathrm{morb},65+} = 0.18\,\mathrm{yr}^{-1}`$ from $`\theta_{\mathrm{healthy},65} = 0.48`$, shifting 52% to 68% of displaced seniors onto Supported Living, Jobseeker hardship, and acute geriatric hospital/ACC care (`phi_geriatric_leak_base = 1.15`, slope `0.085/yr`) while withdrawing grandparent caregiving time at rate $`\eta_{\mathrm{elder}} = 0.09\text{ yr}^{-1}`$ ($`\Phi_{\mathrm{time}}(70) = 0.638`$, a -36.2% loss) and imposing a sandwich elder-care tax-base drag $`\psi_{\mathrm{sandwich}} = 0.35`$ on prime-age adult children:
 
 $$
-\Delta \mathrm{NetSavings}_t\left(A_{\mathrm{super}}\right) = \left[1 - \lambda_{\mathrm{leak}}\left(A_{\mathrm{super}}\right)\right] \sum_{k=1}^{4} \omega_{HH,k,t} \int_{65 \le \mathrm{age}(j) < A_{\mathrm{super}}} p_{\mathrm{super}} d\mu_{k,t}^{SS0}
+\Delta \mathrm{NetSavings}_t\left(A_{\mathrm{super}}\right) = \left\lbrack1 - \lambda_{\mathrm{leak}}\left(A_{\mathrm{super}}\right)\right\rbrack \sum_{k=1}^{4} \omega_{HH,k,t} \int_{65 \le \mathrm{age}(j) < A_{\mathrm{super}}} p_{\mathrm{super}} d\mu_{k,t}^{SS0}
 $$
 
    Consequently, raising the pension age to 70 under status-quo demographics drives the struggling launch share up to 25.4% in Rural and 18.0% in Auckland and pushes required PAYE taxes **up** to 25.00% (22.48% even under *SS2*, wiping out the entire tax cut).
@@ -123,7 +124,7 @@ $$
 To evaluate welfare incidence across the empirical joint distribution of gross household income $`Y_m`$ and net worth $`W_m`$ (`Annual Income + Net Worth`, spanning $`M_{\mathrm{tier}} = 10`$ official survey-anchored benchmarks from `Tier 1: NZD 45k + 12k` at P12 to `Tier 10: NZD 6.5M + 140M` at P99.99, anchored to Stats NZ Household Economic Survey June 2024/2025, Rashbrooke 2021, the IRD High-Wealth Individuals Research Project 2023, and the *NBR Rich List*), `Plot_WealthBracket_GiveAndGain.m` decomposes the Consumption-Equivalent welfare change $`\Delta\mathrm{CE}_m\left(\omega_{\mathrm{ent}}\right)`$ as a function of the household's operating-enterprise equity share $`\omega_{\mathrm{ent}} \in \lbrack 0, 1 \rbrack`$ (where $`\omega_{\mathrm{ent}} = 0.80`$ for **Active Growth Entrepreneurs** $`z_f = z_{h,k}`$ and $`\omega_{\mathrm{ent}} = 0.15`$ for **Passive Residential Land Hoarders** $`z_f = z_{\ell,k}`$):
 
 $$
-\Delta\mathrm{CE}_m\left(\omega_{\mathrm{ent}}\right) = \underbrace{\left(\Delta\mathrm{CE}_{m,\mathrm{House}} + \Delta\mathrm{CE}_{m,\mathrm{WealthTax}} + \Delta\mathrm{CE}_{m,\mathrm{Estate}}\right)}_{\mathrm{3\ Fiscal\ Give\ Channels}\ \left(\le 0\right)} + \underbrace{\left(\Delta\mathrm{CE}_{m,\mathrm{ECE+Rent}} + \Delta\mathrm{CE}_{m,\mathrm{PAYE}} + \omega_{\mathrm{ent}}\Delta\mathrm{CE}_{m,\mathrm{Firm}} + \Delta\mathrm{CE}_{m,\mathrm{Cohesion}}\right)}_{\mathrm{4\ Economic\ Gain\ Channels}\ \left(> 0\right)}
+\Delta\mathrm{CE}_m\left(\omega_{\mathrm{ent}}\right) = \underbrace{\left(\Delta\mathrm{CE}_{m,\mathrm{House}} + \Delta\mathrm{CE}_{m,\mathrm{WealthTax}} + \Delta\mathrm{CE}_{m,\mathrm{Estate}}\right)}_{\mathrm{3~Fiscal~Give~Channels}\ \left(\le 0\right)} + \underbrace{\left(\Delta\mathrm{CE}_{m,\mathrm{ECE+Rent}} + \Delta\mathrm{CE}_{m,\mathrm{PAYE}} + \omega_{\mathrm{ent}}\Delta\mathrm{CE}_{m,\mathrm{Firm}} + \Delta\mathrm{CE}_{m,\mathrm{Cohesion}}\right)}_{\mathrm{4~Economic~Gain~Channels}\ \left(> 0\right)}
 $$
 
 Because Guvenen et al. (2023) capital reallocation raises the after-tax return on high-productivity operating equity $`\Delta R_k(z_{h,k}) > 0`$ while the -3.75 pp (`22.0% -> 18.25%`, incl. `-0.64 pp` from 85% `Transfer_Geo` retirement) *SS2* PAYE cut and -60 bps interest rate reduction boost disposable cash flow, **100% of households across the bottom 90% (`Tiers 1–5`, up to `P90: 240k + 2.15M`) come out unconditionally ahead (`+3.6% to +25.4% CE`), Active Growth Entrepreneurs remain net welfare positive at `P99` (`+3.6% CE`) and the `IRD High-Wealth >=NZD 50M Threshold` (`Tier 9: 2.1M + 50M`, `+1.2% CE`), and break even at the `NBR Rich List Median` (`Tier 10: 6.5M + 140M`, `-0.1% CE`)**. Even on a portfolio-average basis across top-1% wealth holders (`Tiers 8–10`), post-reform retained net worth equals **90.2% to 94.6%** of baseline fortune (and **95.3% to 98.5%** for active business owners)—representing a smaller balance-sheet adjustment than routine once-a-decade macroeconomic drawdowns (1987 equities `-60%`, 2008 GFC equities `-40%` / real house prices `-12%`, and the 2021–2024 RBNZ monetary tightening cycle where real Auckland/Wellington house prices fell `-22% to -27%`).

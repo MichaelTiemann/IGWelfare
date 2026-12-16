@@ -146,7 +146,7 @@ $$
 **3. The Endogenous Pension–*Whānau* Coupling Operator ($`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{eff}}(k)`$):** To make New Zealand Superannuation parameters ($`A_{\mathrm{super}}, p_{\mathrm{super}}`$) and regional housing user costs (*Q_k*) endogenously legible to the younger parenting generation without expanding the 5D GPU state vector $`(a, h, \theta_c, z, j)`$, `Configure_TimeGrid_Params.m`, `HumanCapital_Lifecycle_aprimeFn.m`, `ReturnFn_SpatialHH.m`, and `Build_IntergenTransitionMatrix.m` evaluate effective regional *whānau* capacity $`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{eff}}(k) = K_{\mathrm{wh\bar{a}nau},0}(k) \cdot \Phi_{\mathrm{super}}(k)`$ from baseline proximity $`K_{\mathrm{wh\bar{a}nau},0} = \lbrack 0.42, 0.38, 0.32, 0.28 \rbrack`$ (`[Rural, Small, Large, Auckland]`) and the **Elder Time & Housing Stability Factor** $`\Phi_{\mathrm{super}}(k) \in \lbrack 0.45, 1.25 \rbrack`$:
 
 $$
-\Phi_{\mathrm{super}}(k) = \underbrace{\Phi_{\mathrm{time}}\left(A_{\mathrm{super}}\right)}_{\mathrm{Kuia\ /\ Aunty\ time\ availability}} \times \underbrace{\min\left(1.15, \max\left(0.50, \frac{p_{\mathrm{super}}}{0.18} \cdot \left(\frac{Q_{k,0}}{Q_k}\right)^{0.35}\right)\right)}_{\mathrm{Elder\ neighborhood\ tenure\ stability}}
+\Phi_{\mathrm{super}}(k) = \underbrace{\Phi_{\mathrm{time}}\left(A_{\mathrm{super}}\right)}_{\mathrm{Kuia~/~Aunty~time~availability}} \times \underbrace{\min\left(1.15, \max\left(0.50, \frac{p_{\mathrm{super}}}{0.18} \cdot \left(\frac{Q_{k,0}}{Q_k}\right)^{0.35}\right)\right)}_{\mathrm{Elder~neighborhood~tenure~stability}}
 $$
 
 - *Downstream Channels:* Where $`\Phi_{\mathrm{time}}(A_{\mathrm{super}}) = \exp(-\eta_{\mathrm{elder}}(A_{\mathrm{super}} - 65))`$ for $`A_{\mathrm{super}} \ge 65`$ ($`\eta_{\mathrm{elder}} = 0.09\text{ yr}^{-1}`$, yielding a -36.2% loss at Age 70: $`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{eff}} \to [0.27, 0.24, 0.20, 0.18]`$) and $`\Phi_{\mathrm{time}}(A_{\mathrm{super}}) = 1 + 0.16 \tanh((65 - A_{\mathrm{super}})/1.80)`$ for $`A_{\mathrm{super}} < 65`$ (+8.1% boost at Age 64). In turn, $`K_{\mathrm{wh\bar{a}nau}}^{\mathrm{eff}}(k)`$ feeds directly into (i) Stage-1 informal *whānau* care and pooled *whānau* human capital $`\bar{h}_p`$, (ii) Stage-2 fade-out retention (`fade_residual`) and adolescent crisis buffering $`\Psi_{J=5}`$ (`psi_unemp_step`), and (iii) domestic youth retention (`whanau_stay_pull`) in $`\Pi_{\mathrm{mig}}`$.
@@ -198,7 +198,7 @@ $$
 3. **Concave Stage-1 Frontier Saturation vs. Starved Bottlenecks (`FI_FBC1987` vs. `NZ_Dunedin1972` on `P0_Early_0to5`):** Let $`\mathrm{MVPF}_{s,k}`$ denote the net welfare change of a tax-financed increment $`d B_{\mathrm{edu},1,k} > 0`$ holding Stage-2 mentoring fixed ($`M_{\mathrm{mentor}} = 0`$), where $`\mathrm{MCF}(\tau_l) > 1`$ is the marginal cost of public funds at labor wedge $`\tau_l`$. The marginal Stage-1 skill yield with respect to nominal spending is:
 
 $$
-\frac{\partial \Theta_1}{\partial B_{\mathrm{edu},1,k}} = \gamma_{1,\mathrm{inv}} \left(\frac{\Theta_1}{I_{1,k}}\right)^{1 - \varphi_1} \frac{\partial G_{\mathrm{ECE},1}^{\mathrm{eff}}(k)}{\partial B_{\mathrm{edu},1,k}}, \qquad \mathrm{retained\ at\ Gate\ 3\ by}\ \left(1 - \delta_{\theta,\mathrm{fade}}\right)
+\frac{\partial \Theta_1}{\partial B_{\mathrm{edu},1,k}} = \gamma_{1,\mathrm{inv}} \left(\frac{\Theta_1}{I_{1,k}}\right)^{1 - \varphi_1} \frac{\partial G_{\mathrm{ECE},1}^{\mathrm{eff}}(k)}{\partial B_{\mathrm{edu},1,k}}, \qquad \mathrm{retained~at~Gate~3~by}\ \left(1 - \delta_{\theta,\mathrm{fade}}\right)
 $$
 
    * **Starved Baseline (`NZ_Dunedin1972`):** When baseline $`G_{\mathrm{ECE},1,0}`$ is low and a large birth share sits at $`i_c = 0`$ ($`I_{1,k} \to \bar{g}_{\mathrm{ECE}}`$ small) with moderate $`\tau_l = 0.220`$, $`(\Theta_1 / I_{1,k})^{1 - \varphi_1}`$ is large and net welfare $`d \mathrm{CE}_{\mathrm{LR}} / d B_{\mathrm{edu},1,k} > 0`$.
@@ -271,9 +271,9 @@ where the Adolescent Gate (`J = 5`) transition term $`\Delta_{\mathrm{Adol}}(z_p
 
 $$
 \Delta_{\mathrm{Adol}}\left(z_p, M_{\mathrm{Tuakana}}\right) = \begin{cases}
--0.22 & \mathrm{if}\ z_p = z_1\ \mathrm{and\ unbuffered}\ \left(M_{\mathrm{Tuakana}} = 0\right) \\
-0.00 & \mathrm{if\ standard\ schooling}\ \left(z_p > z_1, M_{\mathrm{Tuakana}} = 0\right) \\
-+0.05\ \left(\mathrm{SS0}\right),\ +0.11\ \left(\mathrm{SS1}\right),\ +0.14\ \left(\mathrm{SS2}\right) & \mathrm{if\ mentored}\ \left(M_{\mathrm{Tuakana}} = 1\right)
+-0.22 & \mathrm{if}\ z_p = z_1\ \mathrm{and~unbuffered}\ \left(M_{\mathrm{Tuakana}} = 0\right) \\
+0.00 & \mathrm{if~standard~schooling}\ \left(z_p > z_1, M_{\mathrm{Tuakana}} = 0\right) \\
++0.05\ \left(\mathrm{SS0}\right),\ +0.11\ \left(\mathrm{SS1}\right),\ +0.14\ \left(\mathrm{SS2}\right) & \mathrm{if~mentored}\ \left(M_{\mathrm{Tuakana}} = 1\right)
 \end{cases}
 $$
 

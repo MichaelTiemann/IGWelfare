@@ -218,7 +218,7 @@ $$
 Aligning the governance accounting horizon $`T_{\mathrm{horizon}} = 81`$ years with the physical asset life of human capability via the Social Rate of Time Preference ($`r_{\mathrm{SRTP}} = 0.02`$) yields the Year-5 ACC actuarial present-value release:
 
 $$
-\mathrm{NPV}_{\mathrm{ACC}}(t = 5) = \sum_{s=1}^{81} \frac{\Delta \mathbb{E}\left[ \tau_y w_s h_s - \sum_{x \in \lbrace 1,2,4 \rbrace} C_x \mathbb{I}(\mathrm{Exit}_x) \right]}{(1 + r_{\mathrm{SRTP}})^s} = \mathrm{NZD}\ 35.25\mathrm{B\ to\ }40.86\mathrm{B}
+\mathrm{NPV}_{\mathrm{ACC}}(t = 5) = \sum_{s=1}^{81} \frac{\Delta \mathbb{E}\left\lbrack \tau_y w_s h_s - \sum_{x \in \lbrace 1,2,4 \rbrace} C_x \mathbb{I}(\mathrm{Exit}_x) \right\rbrack}{(1 + r_{\mathrm{SRTP}})^s} = \mathrm{NZD}\ 35.25\mathrm{B~to~}40.86\mathrm{B}
 $$
 
 #### 2.4.2 Akerlof–Kranton Adolescent Identity Utility and Topkis Coalition Supermodularity
@@ -231,7 +231,7 @@ $$
 Finally, let $`\mathcal{A}_1`$ denote the actuarial and tax-rebalancing policy vector and $`\mathcal{A}_2`$ denote the polycentric community and cultural-stewardship vector. By Topkis's (1998) Supermodularity Theorem, the social welfare functional $`\mathcal{W}(\mathcal{A}_1, \mathcal{A}_2)`$ exhibits strictly positive complementarity across the two institutional architectures:
 
 $$
-\mathcal{W}(\mathcal{A}_1 \cup \mathcal{A}_2) - \left[ \mathcal{W}(\mathcal{A}_1) + \mathcal{W}(\mathcal{A}_2) \right] = \Delta_{\mathrm{k\bar{\imath}ato}} > 0
+\mathcal{W}(\mathcal{A}_1 \cup \mathcal{A}_2) - \left\lbrack \mathcal{W}(\mathcal{A}_1) + \mathcal{W}(\mathcal{A}_2) \right\rbrack = \Delta_{\mathrm{k\bar{\imath}ato}} > 0
 $$
 
 #### 2.4.3 Calibrating the Social Cohesion Index (`S_t: 100.0 -> 112.0-118.4 -> 126.0`) to Transparency International's CPI ("Social Credit Rating")
@@ -308,7 +308,7 @@ To eliminate cross-account ontological distortion while reconciling model flows 
 Let $`K_{\mathrm{whanau},0}(k) \in [0, 1]`$ denote the baseline regional extended-*whānau* proximity and alloparental network intensity across the four spatial regions $`k \in \{\mathrm{Rural}, \mathrm{Small}, \mathrm{Large}, \mathrm{Auckland}\}`$, calibrated at baseline to:
 
 $$
-K_{\mathrm{whanau},0} = \left[0.42, 0.38, 0.32, 0.28\right] \quad (\text{or } [0.65, 0.50, 0.30, 0.20] \text{ in unadjusted proximity units})
+K_{\mathrm{whanau},0} = \left\lbrack0.42, 0.38, 0.32, 0.28\right\rbrack \quad (\text{or } \lbrack0.65, 0.50, 0.30, 0.20\rbrack \text{ in unadjusted proximity units})
 $$
 
 This gradient reflects higher multigenerational co-residence and proximity in rural and provincial regions versus nuclear-household isolation in high-rent metropolitan Auckland.
@@ -367,7 +367,7 @@ I_{\mathrm{tot},1} = \max\left(10^{-4}, i_c + G_{\mathrm{ece},1}\left(1 + \kappa
 $$
 
 $$
-\theta_c^{\mathrm{target},1} = \left[\gamma_{1,\mathrm{self}}\left(\theta_c\right)^{\varphi_1} + \gamma_{1,\mathrm{inv}}\left(I_{\mathrm{tot},1}\right)^{\varphi_1} + \gamma_{1,\mathrm{par}}\left(h_p^{\mathrm{safe}}\right)^{\varphi_1}\right]^{1/\varphi_1}
+\theta_c^{\mathrm{target},1} = \left\lbrack\gamma_{1,\mathrm{self}}\left(\theta_c\right)^{\varphi_1} + \gamma_{1,\mathrm{inv}}\left(I_{\mathrm{tot},1}\right)^{\varphi_1} + \gamma_{1,\mathrm{par}}\left(h_p^{\mathrm{safe}}\right)^{\varphi_1}\right\rbrack^{1/\varphi_1}
 $$
 
 * **Channel 3: Stage-2 Unbanked Skill Fade-Out Anchoring (School & Adolescent Years, $`j \in [j_{s2,\mathrm{start}}, j_{s2,\mathrm{end}}]`$).** Without sustained adolescent scaffolding, early Stage-1 skill gains above the baseline endowment ($`\theta_{\mathrm{base}} = 0.65`$) erode at rate $`\delta_{\theta,\mathrm{fade}} = 0.22 w_2`$. School-based *Tuakana–Teina* mentoring $`M_{\mathrm{mentor}}`$ and extended *whānau* holiday/transition anchoring $`K_{\mathrm{whanau}}(k)`$ jointly arrest this fade-out:
@@ -383,7 +383,7 @@ I_{\mathrm{tot},2} = \max\left(10^{-4}, i_c + G_{\mathrm{ece},2} + \bar{g}_{\mat
 $$
 
 $$
-\theta_c^{\mathrm{ces},2} = \left[\gamma_{2,\mathrm{self}}\left(\theta_c^{\mathrm{ret}}\right)^{\varphi_2} + \gamma_{2,\mathrm{inv}}\left(I_{\mathrm{tot},2}\right)^{\varphi_2} + \gamma_{2,\mathrm{par}}\left(h_p^{\mathrm{safe}}\right)^{\varphi_2}\right]^{1/\varphi_2}
+\theta_c^{\mathrm{ces},2} = \left\lbrack\gamma_{2,\mathrm{self}}\left(\theta_c^{\mathrm{ret}}\right)^{\varphi_2} + \gamma_{2,\mathrm{inv}}\left(I_{\mathrm{tot},2}\right)^{\varphi_2} + \gamma_{2,\mathrm{par}}\left(h_p^{\mathrm{safe}}\right)^{\varphi_2}\right\rbrack^{1/\varphi_2}
 $$
 
   When a nuclear household suffers an unemployment, health, or housing-cost shock that forces private child investment to the corner ($`i_c < 0.01`$), the adolescent faces a toxic family-stress penalty $`\psi_{\mathrm{unemp}} = 0.045`$ per sub-period step. Active school mentoring $`M_{\mathrm{mentor}}`$ buffers 80% of this shock, while having an aunty's or grandmother's sanctuary ($`K_{\mathrm{whanau}}(k)`$) independently buffers 55% of the residual distress alongside a positive socio-emotional leadership lift $`\kappa_{\mathrm{up}}`$:
@@ -436,7 +436,7 @@ $$
 * **Unified PAYE Tax Solvency Identity ($`\tau_l^{\mathrm{req}}`$):** Anchored to the 2026 statutory baseline $`\tau_{l,0} = 22.00\%`$ at $`\mathrm{Dep}_{2026} = 24.50\%`$:
 
 $$
-\tau_l^{\mathrm{req}}\left(A_{\mathrm{super}}\right) = 0.22 + \beta_{\mathrm{dep}}\left(\mathrm{DepRatio}_{\mathrm{eff}}\left(A_{\mathrm{super}}\right) - \mathrm{Dep}_{2026}\right) - \beta_{\mathrm{hardship}}\Delta\overline{\mathrm{Struggling}} - \mathbb{I}_{SS2}\left[\Delta\tau_{\mathrm{harvest}}^{SS2}\min\left(1.05, \Phi_{\mathrm{time}}\right) - \psi_{\mathrm{aust}}\max\left(0, A_{\mathrm{super}} - 65\right)^{1.35}\right]
+\tau_l^{\mathrm{req}}\left(A_{\mathrm{super}}\right) = 0.22 + \beta_{\mathrm{dep}}\left(\mathrm{DepRatio}_{\mathrm{eff}}\left(A_{\mathrm{super}}\right) - \mathrm{Dep}_{2026}\right) - \beta_{\mathrm{hardship}}\Delta\overline{\mathrm{Struggling}} - \mathbb{I}_{SS2}\left\lbrack\Delta\tau_{\mathrm{harvest}}^{SS2}\min\left(1.05, \Phi_{\mathrm{time}}\right) - \psi_{\mathrm{aust}}\max\left(0, A_{\mathrm{super}} - 65\right)^{1.35}\right\rbrack
 $$
 
 ---
@@ -499,7 +499,7 @@ Evaluating the unified government budget identity and rationalized 5D Bellman ho
 Let $`s_1 = (a_1, h_1, \theta_c, z, k)`$ denote the initial household state vector at Gate 1 (ages 0–5) across the four domestic regions $`k \in \lbrace 1, 2, 3, 4 \rbrace`$ (`Rural`, `Small`, `Large`, `Auckland`), with dimension *k* = 5 denoting `Abroad`. Under Stone–Geary non-homothetic preferences with regional housing subsistence requirement $`p_{H,k}(j)\bar{h}`$ and mandatory transport/energy floor $`\bar{e}_k`$, private parental cash enrichment $`i_c^\star(s_1, t)`$ satisfies the Kuhn–Tucker condition:
 
 $$
-i_c^\star(s_1, t) = \max\left\lbrace 0, \theta_c \left[ y_{\mathrm{disp},k}(s_1) + T_k(t) - p_{H,k}(t)\bar{h} - \bar{e}_{k}(t) - \bar{g}_{\mathrm{ECE}} \right] \right\rbrace
+i_c^\star(s_1, t) = \max\left\lbrace 0, \theta_c \left\lbrack y_{\mathrm{disp},k}(s_1) + T_k(t) - p_{H,k}(t)\bar{h} - \bar{e}_{k}(t) - \bar{g}_{\mathrm{ECE}} \right\rbrack \right\rbrace
 $$
 
 Define the critical disposable-income boundary:
@@ -521,7 +521,7 @@ $$
 Let $`\nu_k(a_1, Q_k) \in [0, 1]`$ denote early-childhood residential relocation intensity in private rental tenure (calibrated to *Growing Up in New Zealand* Report 5, where **45.3%** of all children—and **~66%** of children in private rentals—moved at least once by age 2). Residential churn erodes early skill retention by $`(1 - \zeta \nu_k)`$ entering the Stage-2 school-age CES technology ($`\varphi_2 = -0.95 < 0`$). Because Stage-2 inputs exhibit strong Cunha–Heckman dynamic complementarity ($`\sigma_2 = \frac{1}{1 - \varphi_2} = 0.51 < 1`$), the cross-partial derivatives of expected adult skill readiness with respect to universal in-kind wraparound $`G_{\mathrm{ECE},1}`$ and the struggling corner share $`\Pr(i_c^\star = 0)`$ as well as tenure stabilization ($`-\nu_k`$) are strictly positive:
 
 $$
-\frac{\partial^2 \mathbb{E}[\theta'_c]}{\partial G_{\mathrm{ECE},1} \partial \Pr(i_c^\star = 0)} > 0 \quad \text{and} \quad \frac{\partial^2 \mathbb{E}[\theta'_c]}{\partial G_{\mathrm{ECE},1} \partial (-\nu_k)} > 0
+\frac{\partial^2 \mathbb{E}\lbrack\theta'_c\rbrack}{\partial G_{\mathrm{ECE},1} \partial \Pr(i_c^\star = 0)} > 0 \quad \text{and} \quad \frac{\partial^2 \mathbb{E}\lbrack\theta'_c\rbrack}{\partial G_{\mathrm{ECE},1} \partial (-\nu_k)} > 0
 $$
 
 Consequently, evaluating the unbuffered $`SS0`$ fiscal remediation functional across Exits 1, 2, and 4 under the `MetroSqueeze_GUiNZ` stationary measure yields an additional **+NZD 10.8B/yr** in projected 2050 structural drag (**NZD 17.7B/yr** → **NZD 28.5B/yr**), while increasing the Year-5 ACC actuarial return multiple of the integrated reform package in `Table 16` from **3.84x** (**NZD 35.25B**) to **4.26x** (**NZD 39.14B**, or **4.45x** including full transience recovery):
@@ -742,7 +742,7 @@ $$
 Consider a liquidity-constrained Gate 1 household subject to benefit abatement rate $`\tau_{\mathrm{abate}} \in [0.70, 0.90]`$ that increases low-wage labor supply by $`\Delta \ell_{\mathrm{coerced}} > 0`$, inducing a one-for-one reduction in parental developmental time $`\Delta \ell_{\mathrm{child}} = -\Delta \ell_{\mathrm{coerced}} < 0`$. Differentiating Stage-1 skill $`\theta'_c`$ with respect to coerced labor hours yields:
 
 $$
-\frac{d \theta'_c}{d \ell_{\mathrm{coerced}}} = \frac{\partial \theta'_c}{\partial I_{\mathrm{tot},1}} \left[ \mathbb{I}(i_c^\star > 0) w_{\min}(1 - \tau_{\mathrm{abate}}) - \gamma_{1,\mathrm{par}} w_k h_p \right] < 0
+\frac{d \theta'_c}{d \ell_{\mathrm{coerced}}} = \frac{\partial \theta'_c}{\partial I_{\mathrm{tot},1}} \left\lbrack \mathbb{I}(i_c^\star > 0) w_{\min}(1 - \tau_{\mathrm{abate}}) - \gamma_{1,\mathrm{par}} w_k h_p \right\rbrack < 0
 $$
 
 At or near the Stone–Geary corner ($`\mathbb{I}(i_c^\star > 0) = 0`$), the marginal cash term vanishes while the loss of parental care time $`-\gamma_{1,\mathrm{par}} w_k h_p`$ strictly degrades early skill formation $`\theta'_c`$.

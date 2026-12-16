@@ -22,13 +22,13 @@ Before stepping into the micro household state space, consider the most watched 
 In conventional parliamentary scoring, $`d_t`$ is treated as a **"thin" scalar** moved exclusively by direct departmental cash cuts or spending lines against an unchanged baseline GDP path $`Y_{0,t}`$. In reality, $`d_t(\mathbf{u})`$ is a **"thick" general-equilibrium ratio** whose numerator (real net sovereign debt stock $`D_t(\mathbf{u})`$) and denominator (real economic output $`Y_t(\mathbf{u})`$) co-evolve under the policy vector $`\mathbf{u}`$. Relative to the `Table 21` status-quo `SS0` Long-Term Fiscal Model (`LTFM`) baseline $`(D_{0,t}, Y_{0,t})`$—where New Zealand net Crown debt drifts from `42.0%` of GDP in 2023 toward `127.3%` in 2065 and `185%–200%` by Year 60 under unchanged settings—the total change in Debt-to-GDP admits an exact two-step telescoping decomposition:
 
 $$
-\Delta \left(\frac{D_t}{Y_t}\right) = \frac{D_t(\mathbf{u})}{Y_t(\mathbf{u})} - \frac{D_{0,t}}{Y_{0,t}} = \underbrace{\frac{D_t(\mathbf{u}) - D_{0,t}}{Y_{0,t}}}_{\mathrm{Step\ A:\ Fiscal\ Numerator\ (\Delta D_t\ at\ Fixed\ Y_0)}} + \underbrace{D_t(\mathbf{u}) \left(\frac{1}{Y_t(\mathbf{u})} - \frac{1}{Y_{0,t}}\right)}_{\mathrm{Step\ B:\ Real\text{-}GDP\ Denominator\ (\Delta Y_t)}}
+\Delta \left(\frac{D_t}{Y_t}\right) = \frac{D_t(\mathbf{u})}{Y_t(\mathbf{u})} - \frac{D_{0,t}}{Y_{0,t}} = \underbrace{\frac{D_t(\mathbf{u}) - D_{0,t}}{Y_{0,t}}}_{\mathrm{Step~A:~Fiscal~Numerator~(\Delta D_t~at~Fixed~Y_0)}} + \underbrace{D_t(\mathbf{u}) \left(\frac{1}{Y_t(\mathbf{u})} - \frac{1}{Y_{0,t}}\right)}_{\mathrm{Step~B:~Real-GDP~Denominator~(\Delta Y_t)}}
 $$
 
 Furthermore, the numerator stock change $`\Delta D_t(\mathbf{u}) = D_t(\mathbf{u}) - D_{0,t}`$ obeys a strict **non-double-counted double-entry cash identity** (`Table 21` and `Ring 4`):
 
 $$
-\Delta D_t(\mathbf{u}) \equiv -\sum_{s=1}^{t} \Delta \mathrm{OBEGAL}_s(\mathbf{u}) = -\sum_{s=1}^{t} \Big(\underbrace{\Delta P_s^{\mathrm{dir}}(\mathbf{u})}_{\mathrm{Direct\ Primary\ Cash}} + \underbrace{\tau_{\mathrm{net}} \cdot \Delta Y_s(\mathbf{u})}_{\mathrm{Macro\ Tax\ Buoyancy}} + \underbrace{\Delta I_s(\mathbf{u})}_{\mathrm{Sovereign\ Interest\ Saved}}\Big)
+\Delta D_t(\mathbf{u}) \equiv -\sum_{s=1}^{t} \Delta \mathrm{OBEGAL}_s(\mathbf{u}) = -\sum_{s=1}^{t} \Big(\underbrace{\Delta P_s^{\mathrm{dir}}(\mathbf{u})}_{\mathrm{Direct~Primary~Cash}} + \underbrace{\tau_{\mathrm{net}} \cdot \Delta Y_s(\mathbf{u})}_{\mathrm{Macro~Tax~Buoyancy}} + \underbrace{\Delta I_s(\mathbf{u})}_{\mathrm{Sovereign~Interest~Saved}}\Big)
 $$
 
 This exact accounting identity exposes why "thin" 3-year cash scorecards routinely misclassify both austerity and long-horizon investment:
@@ -46,13 +46,15 @@ Rather than expanding the exogenous Markov state space via a Cartesian product $
 * **"Thin" Numbers (Deterministic Means Modeled in Spreadsheets):** A conventional spreadsheet tracks a single real-numbered average per cohort or region—such as mean household income $`\bar{y}_k`$, average regional house price *Q_k*, average public early-childhood expenditure $`G_{\mathrm{ece}}`$, and average extended *whānau* support $`\bar{K}_{\mathrm{wh\bar{a}nau}}`$—and feeds those scalar averages into real-valued algebraic formulas:
 
 $$
-Y_{\mathrm{Excel}} = f\left(\mathbb{E}[a], \mathbb{E}[h], \mathbb{E}[\theta_c], \mathbb{E}[z]\right)
+Y_{\mathrm{Excel}} = f\left(\mathbb{E}\lbrack a \rbrack, \mathbb{E}\lbrack h \rbrack, \mathbb{E}\lbrack \theta_c \rbrack, \mathbb{E}\lbrack z \rbrack\right)
 $$
-* **"Thick" Numbers (Probability Distributions Over Markov Transition Matrices Modeled in the VFI Toolkit):** In our model, household state variables are not scalars; they are probability distributions $`\mu_k(a, h, \theta_c, z, j)`$ defined over a discrete state slice of $`61 \times 7 \times 9 \times 7 = 26,901`$ states per age cohort $`j \in \{1, \dots, J\}`$ and spatial region $`k`$. (Note that `26,901` is a *single* `(j, k)` age-region slice: across `J = 27` adult cohorts at production `dt = 3`, the 5D household solver tracks **`726,327` states per region**—aggregated or decomposed across 4- or 5-region spatial layouts as needed, and validated against an explicit `107,604`-per-slice / `2.91M`-per-region 7D `[Tenure, Health]` Bellman expansion in [Document 2E, Section 9.4](Document%202E.md).) At every age step, the Bellman operator integrates the nonlinear value function across the $`7 \times 7`$ Markov transition matrix $`\pi_{z,k}(z^{\prime}\mid z)`$:
+
+* **"Thick" Numbers (Probability Distributions Over Markov Transition Matrices Modeled in the VFI Toolkit):** In our model, household state variables are not scalars; they are probability distributions $`\mu_k(a, h, \theta_c, z, j)`$ defined over a discrete state slice of $`61 \times 7 \times 9 \times 7 = 26,901`$ states per age cohort $`j \in \lbrace 1, \dots, J \rbrace`$ and spatial region $`k`$. (Note that `26,901` is a *single* `(j, k)` age-region slice: across `J = 27` adult cohorts at production `dt = 3`, the 5D household solver tracks **`726,327` states per region**—aggregated or decomposed across 4- or 5-region spatial layouts as needed, and validated against an explicit `107,604`-per-slice / `2.91M`-per-region 7D `[Tenure, Health]` Bellman expansion in [Document 2E, Section 9.4](Document%202E.md).) At every age step, the Bellman operator integrates the nonlinear value function across the $`7 \times 7`$ Markov transition matrix $`\pi_{z,k}(z^{\prime}\mid z)`$:
 
 $$
-Y_{\mathrm{VFI}} = \mathbb{E}_{\mu_k}\left[f\left(a, h, \theta_c, z\right)\right] = \sum_{a, h, \theta_c, z} \mu_k\left(a, h, \theta_c, z, j\right) f\left(a, h, \theta_c, z\right)
+Y_{\mathrm{VFI}} = \mathbb{E}_{\mu_k}\left\lbrack f\left(a, h, \theta_c, z\right)\right\rbrack = \sum_{a, h, \theta_c, z} \mu_k\left(a, h, \theta_c, z, j\right) f\left(a, h, \theta_c, z\right)
 $$
+
 Whenever the structural law of motion $`f(\cdot)`$ is strongly concave, features kinked corner constraints (*i_c* = 0, $`a^{\prime} \ge 0`$), or exhibits harmonic-mean bottlenecks ($`\varphi_2 = -0.95 < 0`$), **Jensen's Inequality** guarantees a massive divergence between the function of the average and the average of the function:
 
 $$
@@ -142,7 +144,7 @@ In public administration, scaling nominal early-childhood expenditure `G_ece_sta
 We replace the spatially invariant scalar `G_ece` with a **two-component price-manifold conditioned operator** (`kaiako_prod` in `HumanCapital_Lifecycle_aprimeFn.m` and `ReturnFn_SpatialHH.m`), multiplying the cross-regional metropolitan rent drag (`kaiako_spatial`, anchored at $`Q_{\mathrm{ref}} = 1.65`$ with exponent `0.34`) by the intertemporal reform cooling factor (`kaiako_cooling`, anchored to `Params.Q_reg_base` with elasticity $`\nu_{\mathrm{kaiako}} = 0.35`$):
 
 $$
-G_{\mathrm{ece},s}^{\mathrm{eff}}\left(Q_k\right) = G_{\mathrm{ece},s} \cdot \underbrace{\left(\frac{1.65}{\max\left(0.80, Q_k\right)}\right)^{0.34}}_{\mathrm{Cross\text{-}Regional\ Rent\ Drag}} \cdot \underbrace{\left(\frac{\max\left(0.50, Q_{\mathrm{reg,base},k}\right)}{\max\left(0.50, Q_k\right)}\right)^{0.35}}_{\mathrm{Intertemporal\ Cooling\ Lift}}
+G_{\mathrm{ece},s}^{\mathrm{eff}}\left(Q_k\right) = G_{\mathrm{ece},s} \cdot \underbrace{\left(\frac{1.65}{\max\left(0.80, Q_k\right)}\right)^{0.34}}_{\mathrm{Cross-Regional~Rent~Drag}} \cdot \underbrace{\left(\frac{\max\left(0.50, Q_{\mathrm{reg,base},k}\right)}{\max\left(0.50, Q_k\right)}\right)^{0.35}}_{\mathrm{Intertemporal~Cooling~Lift}}
 $$
 
 This functional conditioning generates an endogenous **Cross-Cohort Dynamic Complementarity Wedge** between Aspect 3 (the Guvenen et al. property-to-enterprise tax shift) and Aspect 1 (First-2,000-Days skill formation): when land-tax rebalancing cools Auckland house prices by 7.5% in `SS1` and 10.5% in `SS2` (from 3.10 down to 2.87 and 2.77), every dollar of Crown ECE investment in Auckland automatically gains 2.8% to 4.0% in real *Kaiako* staffing and retention capacity.
@@ -189,7 +191,7 @@ $$
 1 - s_j^{\mathrm{eff}}\left(h, j\right) = \min\left(0.99, \max\left(0.01, \left(1 - s_j\right)\exp\left(0.05\left(1.05 - h\right)\right)\right)\right)
 $$
 
-When a policy simulation raises the NZ Superannuation eligibility age (`Jr`) above 65, manual, rural, and lower-skilled workers (`h_1 = 0.45` and `h_2 = 0.65`, where Māori and Pasifika workers are disproportionately represented due to historical childhood material hardship) face a 22% to 35% higher physical disutility of working past age 65 (`psi_wear > 1`) comonotonically coupled with a higher late-life mortality hazard $`1 - sj_{\text{eff}}(h, j)`$. Consequently, evaluating the Bellman expectation over the stationary distribution $`\mu_k(a, h, \theta_c, z, j)`$ endogenously reproduces both the **38% to 52% disability/hardship benefit substitution leak** and the **regressive life-expectancy penalty** that make raising the pension age fiscally and socially inferior to front-loaded human-capital investment.
+When a policy simulation raises the NZ Superannuation eligibility age (`Jr`) above 65, manual, rural, and lower-skilled workers (`h_1 = 0.45` and `h_2 = 0.65`, where Māori and Pasifika workers are disproportionately represented due to historical childhood material hardship) face a 22% to 35% higher physical disutility of working past age 65 (`psi_wear > 1`) comonotonically coupled with a higher late-life mortality hazard $`1 - sj_{\mathrm{eff}}(h, j)`$. Consequently, evaluating the Bellman expectation over the stationary distribution $`\mu_k(a, h, \theta_c, z, j)`$ endogenously reproduces both the **38% to 52% disability/hardship benefit substitution leak** and the **regressive life-expectancy penalty** that make raising the pension age fiscally and socially inferior to front-loaded human-capital investment.
 
 ---
 
@@ -200,6 +202,7 @@ In a deterministic spreadsheet, a regional household transfer ($`T_k`$) is treat
 $$
 z_{k}^{\mathrm{eff}}(i_z) = z_{k,\mathrm{base}}(i_z) + \Delta \mu_{z,k}, \qquad T_k^{\mathrm{SS2}} = T_k^{\mathrm{SS0}} + (1 - \psi_{\mathrm{retire},T})\bigl(T_k^{\mathrm{SS1}} - T_k^{\mathrm{SS0}}\bigr)
 $$
+
 Because the Labrousse–Perdereau transfer schedule is concentrated in the lower tail `(z_1, z_2)` where $`a < 0.12 Q_k`$, shifting probability mass $`\mu_k(a,h,\theta_c,z,j)`$ out of low-wage `z_l` monopsony states into high-productivity `z_h` enterprise jobs raises Rural welfare by **+2.81 pp in `SS1`** and **+2.42 pp in `SS2`**, allowing **$`\psi_{\mathrm{retire},T} = 0.85`$ (`85%`) of the Phase-1 geographic transfer top-up to retire in `SS2`** and recycling **`-0.64 pp`** into the working-age PAYE tax cut ($`\tau_l: 0.220 \to 0.1825`$, i.e. `22.0% -> 18.25%`) without adding a single exogenous grid dimension.
 
 ---
@@ -224,7 +227,7 @@ Why does a "thin" representative-agent model miss $`\mathbf{H}_{AB}`$ almost ent
 * **Integrated Over the State Tensor ("Thick" Evaluation):** When integrated against the thick probability density $`\mu_k(s; \mathbf{u})`$, expectation smooths micro-level indicator gates into cumulative distribution hazards (**aggregation smoothing**). Differentiating the expected cohort payoff $`W_k(\mathbf{u}) = \int v(s; \mathbf{u}) \, d\mu_k(s; \mathbf{u})`$ with respect to $`(u_A, u_B)`$ exposes **three distinct channels of Topkis supermodularity**:
 
 $$
-\frac{\partial^2 W_k}{\partial u_A \partial u_B} = \underbrace{\int \frac{\partial^2 v(s; \mathbf{u})}{\partial u_A \partial u_B} d\mu_k(s)}_{\mathrm{(i)\ Direct\ Micro-Curvature}} + \underbrace{\int \left( \frac{\partial v}{\partial u_A} \frac{\partial d\mu_k}{\partial u_B} + \frac{\partial v}{\partial u_B} \frac{\partial d\mu_k}{\partial u_A} \right)}_{\mathrm{(ii)\ Threshold\ Mass-Shift\ Coupling}} + \underbrace{\int v(s; \mathbf{u}) \frac{\partial^2 d\mu_k(s; \mathbf{u})}{\partial u_A \partial u_B}}_{\mathrm{(iii)\ Comonotonic\ Tail\ Clearing}} > 0
+\frac{\partial^2 W_k}{\partial u_A \partial u_B} = \underbrace{\int \frac{\partial^2 v(s; \mathbf{u})}{\partial u_A \partial u_B} d\mu_k(s)}_{\mathrm{(i)~Direct~Micro-Curvature}} + \underbrace{\int \left( \frac{\partial v}{\partial u_A} \frac{\partial d\mu_k}{\partial u_B} + \frac{\partial v}{\partial u_B} \frac{\partial d\mu_k}{\partial u_A} \right)}_{\mathrm{(ii)~Threshold~Mass-Shift~Coupling}} + \underbrace{\int v(s; \mathbf{u}) \frac{\partial^2 d\mu_k(s; \mathbf{u})}{\partial u_A \partial u_B}}_{\mathrm{(iii)~Comonotonic~Tail~Clearing}} > 0
 $$
 
 Every one of the **Four Dynamic Complementarity Wedges (`+6.39 pp CE` Core / `+8.26 pp CE` w/ Arts & Civic in [Document 2D, Section 7.4](Document%202D.md))** is generated directly by the dimension-free state-contingent operators specified in Section T4 of this tutorial:
@@ -267,8 +270,9 @@ In a "thin" spreadsheet where policies add scalar percentages to aggregate GDP, 
 In [Document 1F](Document%201F.md) and `Run_Contingency_Suite.m` (`Compute_Assembly_Clearinghouse_Ledger.m` and `Compute_Contract_Shock_Sensitivity_Ledger.m`), national policy coordination is partitioned across **Five Parallel Citizens' Assemblies** (`m` in `{1..5}`), linked by **15 bilateral contingent contracts** (`K01`–`K15` in `citizens_assembly_contracts.csv`). Each Assembly submits a **ranged contingent bid**:
 
 $$
-\mathrm{Bid}_m : \quad \mathrm{Provided\ Inputs}\ \mathbf{X}_m \in \left\lbrack \underline{\mathbf{X}}_m, \overline{\mathbf{X}}_m \right\rbrack \quad \Longrightarrow \quad \mathrm{We\ Enact}\ \mathbf{u}_m\ \mathrm{to\ Deliver}\ \mathbf{U}_m\left(\mu_k\right) \in \left\lbrack \underline{\mathbf{U}}_m, \overline{\mathbf{U}}_m \right\rbrack
+\mathrm{Bid}_m : \quad \mathrm{Provided~Inputs}\ \mathbf{X}_m \in \left\lbrack \underline{\mathbf{X}}_m, \overline{\mathbf{X}}_m \right\rbrack \quad \Longrightarrow \quad \mathrm{We~Enact}\ \mathbf{u}_m\ \mathrm{to~Deliver}\ \mathbf{U}_m\left(\mu_k\right) \in \left\lbrack \underline{\mathbf{U}}_m, \overline{\mathbf{U}}_m \right\rbrack
 $$
+
 In economic mechanism design (Milgrom, 2004; Cramton, Shoham, & Steinberg, 2006), reconciling five assembly mandates on a shared national balance sheet is formally a **multi-party combinatorial contract auction**. Whether that auction deadlocks in partisan austerity or discovers a shock-resilient positive-sum core depends entirely on whether the clearinghouse runs on **thin spreadsheet numbers** or **thick state-contingent numbers**:
 
 ### T6.1 Thin-Spreadsheet Double Auction vs. Thick Supermodular Combinatorial Clearinghouse
@@ -355,9 +359,16 @@ Where existing multi-column satellite matrices (`NAMEA`, `EXIOBASE`, `SHDB`) rel
 
 To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Telescope.m` organizes the coupled system as a **Multi-Modal Bordered Block-Matrix Stack**—co-registering four incommensurable native-unit modalities onto the shared household manifold, just as multi-messenger astrophysics pairs electromagnetic and gravitational waves on a single event without converting one carrier into the other's units *(legacy `4-Ring` / `Telescope` identifiers are retained in MATLAB script and figure filenames for code stability)*:
 
-$$\mathbf{H}_{\mathrm{4-Ring}} = \begin{bmatrix} \mathbf{H}_{AA} & \mathbf{H}_{AT} & \mathbf{H}_{AN} & \mathbf{H}_{AI} \\ \mathbf{H}_{TA} & \mathbf{H}_{TT} & \mathbf{H}_{TN} & \mathbf{H}_{TI} \\ \mathbf{H}_{NA} & \mathbf{H}_{NT} & \mathbf{H}_{NN} & \mathbf{H}_{NI} \\ \mathbf{H}_{IA} & \mathbf{H}_{IT} & \mathbf{H}_{IN} & \mathbf{H}_{II} \end{bmatrix}$$
+$$
+\mathbf{H}_{\mathrm{4-Ring}} = \begin{bmatrix}
+\mathbf{H}_{AA} & \mathbf{H}_{AT} & \mathbf{H}_{AN} & \mathbf{H}_{AI} \\
+\mathbf{H}_{TA} & \mathbf{H}_{TT} & \mathbf{H}_{TN} & \mathbf{H}_{TI} \\
+\mathbf{H}_{NA} & \mathbf{H}_{NT} & \mathbf{H}_{NN} & \mathbf{H}_{NI} \\
+\mathbf{H}_{IA} & \mathbf{H}_{IT} & \mathbf{H}_{IN} & \mathbf{H}_{II}
+\end{bmatrix}
+$$
 
-Diagonal blocks remain strictly in native units—`BCurr` / `% CE` (`Asset`), effective `hr/wk` (`Time`), `UN SEEA-EA [0, 1]` condition (`Nature`), and Recombinant Blueprint Flow (`Innovation`)—while off-diagonal blocks enter through **Normalized Multiplicative Gates** $`M_{X \to Y}(\Delta X)`$ satisfying $`M_{X \to Y}(\mathbf{0}) \equiv 1`$. Whenever `Enable_Time`, `Enable_Nature`, or `Enable_Innovation` is `false`, that ring's state vector clamps to its `SS0` baseline trajectory ($`\Delta \tilde{\mathbf{\tau}} = \mathbf{0}`$, $`\Delta \mathbf{E}_k = \mathbf{0}`$, or $`\Delta \mathcal{I}_k = 0`$), forcing its outgoing multipliers to `1.0` and collapsing $`\mathbf{H}_{\mathrm{4\text{-}Ring}}`$ identically to its active principal submatrix across all $`2^3 = 8`$ boolean combinations.
+Diagonal blocks remain strictly in native units—`BCurr` / `% CE` (`Asset`), effective `hr/wk` (`Time`), `UN SEEA-EA [0, 1]` condition (`Nature`), and Recombinant Blueprint Flow (`Innovation`)—while off-diagonal blocks enter through **Normalized Multiplicative Gates** $`M_{X \to Y}(\Delta X)`$ satisfying $`M_{X \to Y}(\mathbf{0}) \equiv 1`$. Whenever `Enable_Time`, `Enable_Nature`, or `Enable_Innovation` is `false`, that ring's state vector clamps to its `SS0` baseline trajectory ($`\Delta \tilde{\mathbf{\tau}} = \mathbf{0}`$, $`\Delta \mathbf{E}_k = \mathbf{0}`$, or $`\Delta \mathcal{I}_k = 0`$), forcing its outgoing multipliers to `1.0` and collapsing $`\mathbf{H}_{\mathrm{4-Ring}}`$ identically to its active principal submatrix across all $`2^3 = 8`$ boolean combinations.
 
 Simultaneously, the statutory policy basis (`M = 34`, `cond = 5.54`) cleanly separates the **`33`-commitment domestic policy block** (`C01`–`C11`, `C21`–`C32`, `C41`, `C51`, `C71`–`C78`—now seating **`C31` NIWA / Public-Good Earth & Bioeconomy Telemetry** and **`C32` *Paneke Pōneke* Protected Urban Cycleways & Active Mobility** directly alongside `C21` Callaghan and `C22` Marsden/Endeavour) from the bordered **34th geopolitical security lever (`C33` Sovereign 3% GDP Defence Posture)**.
 

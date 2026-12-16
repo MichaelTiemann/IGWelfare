@@ -314,6 +314,59 @@ def main() -> int:
                         if ref_num not in defined_refs:
                             missing_refs.append(f"{f}:{lineno} -> [Ref {ref_num}] not defined in Master Reference Library")
 
+    # 4. MathJax & GFM Display-Math Hygiene (zero raw $$ leaks or accidental Setext H2)
+    mathjax_issues: list[str] = []
+    _d1 = chr(36)
+    _d2 = _d1 * 2
+    _inline_m = _d1 + "`"
+    for f in files:
+        if f.name.startswith("HANDOFF"):
+            continue
+        _ls = f.read_text(encoding="utf-8", errors="ignore").splitlines()
+        _in_f = False
+        _in_m = False
+        _m_start = 0
+        for _i, _ln in enumerate(_ls, 1):
+            _s = _ln.strip()
+            if _s.startswith("```"):
+                _in_f = not _in_f
+                continue
+            if _in_f:
+                continue
+            if _s == _d2:
+                if not _in_m:
+                    if _i > 1 and _ls[_i - 2].strip() != "":
+                        mathjax_issues.append(f"{f}:{_i} -> Missing blank line BEFORE opening display-math fence")
+                    _in_m = True
+                    _m_start = _i
+                else:
+                    if _i < len(_ls) and _ls[_i].strip() != "":
+                        mathjax_issues.append(f"{f}:{_i} -> Missing blank line AFTER closing display-math fence")
+                    _in_m = False
+                continue
+            _s_nocode = re.sub(re.escape(_d1) + r"`[^`]+`" + re.escape(_d1), " ", _s)
+            _s_nocode = re.sub(r"`[^`]*`", " ", _s_nocode)
+            if _d2 in _s_nocode:
+                mathjax_issues.append(f"{f}:{_i} -> Non-isolated / single-line display-math fence")
+                continue
+            if _in_m:
+                if r"\hline" in _ln:
+                    mathjax_issues.append(f"{f}:{_i} -> Fragile '\\hline' inside display math")
+                if re.search(r"\\mathrm\{[^}]*\\ ", _ln):
+                    mathjax_issues.append(f"{f}:{_i} -> Backslash-space inside \\mathrm{{...}}")
+                if re.search(r"\\mathrm\{[^}]*\\text\{", _ln):
+                    mathjax_issues.append(f"{f}:{_i} -> Nested '\\text{{...}}' inside \\mathrm{{...}}")
+                _stripped = re.sub(r"\\sqrt\[[^\]]*\]|\\\\\[[^\]]*\]|\\begin\{[^}]+\}\[[^\]]*\]", "", _ln)
+                if "[" in _stripped or "]" in _stripped:
+                    mathjax_issues.append(f"{f}:{_i} -> Raw '[' or ']' inside display math (use \\lbrack / \\rbrack)")
+            else:
+                if _s == "---" and _i > 1 and _ls[_i - 2].strip() != "" and not _ls[_i - 2].strip().startswith("---"):
+                    mathjax_issues.append(f"{f}:{_i} -> Missing blank line before '---' (accidental Setext H2)")
+                if _s.startswith(">") and (_inline_m in _ln or _d2 in _s_nocode):
+                    mathjax_issues.append(f"{f}:{_i} -> Math delimiter inside blockquote '>'")
+        if _in_m:
+            mathjax_issues.append(f"{f}:{_m_start} -> Unclosed display-math block")
+
     # Report summary
     print(f"\nFull header index written to: {args.write_index}")
     print(f"Scanned {len(files)} Markdown files | {len(defined_refs)} unique [Ref N] definitions indexed.")
@@ -333,6 +386,7 @@ def main() -> int:
     report_bucket("Mismatched Cross-Document Sections", missing_sections)
     report_bucket("Mismatched Cross-Document Parts", missing_parts)
     report_bucket("Undefined [Ref N] Citations", missing_refs)
+    report_bucket("MathJax & GFM Display-Math Hygiene", mathjax_issues)
 
     total_errors = (
         len(missing_files)
@@ -340,6 +394,7 @@ def main() -> int:
         + len(missing_sections)
         + len(missing_parts)
         + len(missing_refs)
+        + len(mathjax_issues)
     )
     print(f"\nTOTAL ISSUES: {total_errors}")
     return 1 if total_errors else 0
