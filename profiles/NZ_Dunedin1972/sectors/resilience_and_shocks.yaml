@@ -1,0 +1,72 @@
+Metadata:
+  Schema_Version: "1.0"
+  Description: "Aotearoa NZ 5-Slack Resilience Basin, 7-Shock Orthogonal Basis (H1-H7), SDG/NDC & Te Tiriti Stress Parameters"
+  Enable_Resilience_Default: false
+  Enable_Tier3_Cascades_Default: true
+  Historical_Decadal_Shock_PctGDP: 0.100      # NZ Treasury He Tirohanga Mokopuna 2025 (~10% GDP/decade fiscal shock average)
+  Ratchet_Horizon_Steps_T: 25                 # 75-yr transition window at dt = 3 (60-yr active + 15-yr settling tail)
+  Decadal_Shock_Steps: [3, 7, 11, 15, 19]     # Canonical decadal arrival steps (Years 9, 21, 33, 45, 57)
+
+Slack_Gates_And_Basins:
+  # Ordered [S1_Trunk, S2_Natural, S3_CareCivic, S4_Autonomy, S5_BalanceSheet] in (0, 1]^5
+  S_SS0_Init_5: [0.400, 0.460, 0.380, 0.340, 0.420]     # SS0: 60% S4B backlog, pine/trawl pressure, lean S4A, 68% fossil end-use
+  S_SS1_Target_5: [0.620, 0.660, 0.650, 0.610, 0.640]   # SS1: 13-wave incubation, CERF ramp, LVT phase-in, early Gate 1-2 exits
+  S_SS2_Target_5: [0.844, 0.850, 0.860, 0.820, 0.850]   # SS2: 15.6% S4B backlog (0.844 integrity), Taiao, 65k S4A + 79k FTE, 21.5% debt
+  S_Ref_Norm_5: [0.400, 0.460, 0.380, 0.340, 0.420]     # Normalization anchor ensuring M_k(S_SS0) == 1.000 at baseline
+  Eps_Pole_5: [0.120, 0.100, 0.120, 0.140, 0.120]       # Queueing-pole margin eps_k > 0 preventing singular division near u -> 1
+  Gamma_Gate_5: [1.150, 1.250, 1.100, 1.050, 1.100]     # Convexity exponents gamma_k (highest ecological tipping convexity on S2)
+  Pine_Monoculture_S2_Drag: 0.140                       # S2 catchment/slash penalty when relying on steep-country exotic pine for NDC
+  BottomTrawl_Benthic_S2_Drag: 0.110                    # S2 benthic nursery penalty when deferring H7 selective fisheries transition
+  Taiao_And_Regen_S2_Lift: 0.240                        # S2 native sponge-catchment & marine reserve restoration gain in SS2
+  Offshore_NDC_S4_S5_Drag: 0.090                        # S4/S5 BoP & fiscal buffer drag when NDC shortfall is paid via offshore FX
+
+Shock_Primitives_7:
+  # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]
+  Annual_Arrival_Prob_7: [0.045, 0.080, 0.050, 0.060, 0.035, 0.065, 0.075]
+  Direct_GDP_Hit_Pct_7: [0.048, 0.026, 0.042, 0.034, 0.052, 0.045, 0.031]
+  Fiscal_Emergency_PctGDP_7: [0.042, 0.014, 0.036, 0.025, 0.028, 0.032, 0.024]
+  S4B_Trunk_Damage_Pct_7: [0.085, 0.005, 0.000, 0.010, 0.012, 0.008, 0.005]
+  S1_Primary_Export_Hit_7: [0.060, 0.180, 0.240, 0.070, 0.280, 0.050, 0.160]
+  S2_Knowledge_Output_Hit_7: [0.035, 0.045, 0.060, 0.095, 0.110, 0.085, 0.040]
+  S3_NonTrad_Markup_Spike_7: [0.055, 0.020, 0.045, 0.085, 0.090, 0.030, 0.025]
+  Waring_Care_Surge_Pct_7: [0.065, 0.020, 0.185, 0.160, 0.055, 0.040, 0.025]
+  Cohort_Hardship_Push_pp_7: [0.024, 0.012, 0.035, 0.032, 0.028, 0.038, 0.018]
+  Housing_Q_Haircut_Pct_7: [0.075, 0.015, 0.030, 0.025, 0.040, 0.165, 0.045]
+  Sov_Spread_Jump_bps_7: [35.0, 20.0, 40.0, 30.0, 65.0, 180.0, 55.0]
+  Base_HalfLife_Years_7: [10.5, 4.5, 15.0, 4.0, 3.5, 6.0, 12.0]
+  HalfLife_Slack_Compression: 0.520                     # Fractional half-life compression as governing slack rises SS0 -> SS2
+  Primary_Slack_Anchor_Idx_7: [1, 2, 3, 3, 4, 5, 4]     # Primary slack gate index k in {1..5} damping each shock H1..H7
+  Secondary_Slack_Anchor_Idx_7: [2, 4, 2, 4, 5, 1, 2]   # Secondary slack gate index (e.g. H1<-S2 slash, H2<-S4 hydro, H7<-S2 nature)
+
+Spatial_Shock_Incidence:
+  # Canonical 4-region intensive incidence multipliers [Rural, Small, Large, Auckland]
+  Reg_Incidence_H1_4: [1.200, 1.300, 1.150, 0.720]      # Fault/cyclone/slash exposure highest in provincial towns, Rural, Wellington
+  Reg_Incidence_H2_4: [1.650, 1.250, 0.800, 0.680]      # Pastoral drought + South hydro lake shortfall + North thermal peaking
+  Reg_Incidence_H3_4: [1.250, 1.100, 0.950, 0.920]      # Livestock/marine/canopy biosecurity in Rural/Small + urban human contagion
+  Reg_Incidence_H4_4: [1.150, 1.200, 0.980, 0.880]      # Provincial hospital/ferry/cold-chain bottlenecks + metro acute triage
+  Reg_Incidence_H5_4: [1.300, 1.150, 0.920, 0.880]      # Maritime diesel, fertilizer, medical & spare-parts chokepoint
+  Reg_Incidence_H6_4: [0.780, 0.840, 1.020, 1.220]      # Stagflationary rate-property LVR cliff & z_l leverage concentrated in Auckland
+  Reg_Incidence_H7_4: [1.450, 1.250, 0.880, 0.760]      # NDC pine/ag/CBAM & bottom-trawling transition concentrated in Rural & Small
+  Rural_South_Rel_Weight_7: [0.950, 1.350, 0.900, 1.050, 1.000, 0.950, 1.100]
+
+Cascade_Coupling_Matrix:
+  # Off-diagonal SS0 cascade weights Gamma^0_{m -> n} (row m triggers col n; diagonal must be 0.000; spectral radius < 1)
+  Gamma_From_H1_7: [0.000, 0.000, 0.060, 0.240, 0.080, 0.180, 0.030]   # H1 -> H4 (hospital/freight paralysis) & H6 (insurance/debt)
+  Gamma_From_H2_7: [0.000, 0.000, 0.080, 0.050, 0.000, 0.140, 0.170]   # H2 -> H7 (dry-year thermal NDC breach) & H6 (FX/power spike)
+  Gamma_From_H3_7: [0.000, 0.000, 0.000, 0.280, 0.110, 0.130, 0.050]   # H3 -> H4 (Te Whatu Ora/school triage collapse) & H5/H6
+  Gamma_From_H4_7: [0.000, 0.000, 0.190, 0.000, 0.040, 0.160, 0.030]   # H4 -> H3 (untreated morbidity becomes endemic) & H6 (OCR/exit)
+  Gamma_From_H5_7: [0.000, 0.120, 0.050, 0.230, 0.000, 0.170, 0.060]   # H5 -> H4 (diesel/parts starve warehouses & health) & H2/H6
+  Gamma_From_H6_7: [0.050, 0.000, 0.040, 0.220, 0.030, 0.000, 0.080]   # H6 -> H4 (pro-cyclical Track 0B austerity / fire-sale drag)
+  Gamma_From_H7_7: [0.090, 0.070, 0.220, 0.040, 0.000, 0.190, 0.000]   # H7 deferral -> H3 (benthic/forest collapse), H1 (slash) & H6
+  RED_Breach_Fiscal_PctGDP: 0.085                                      # Single-wave fiscal emergency ceiling before RED plenary trigger
+  RED_Breach_Hardship_pp: 0.045                                        # Cohort hardship jump threshold before RED plenary trigger
+  AMBER_To_RED_Band_Ratio: 0.620                                       # Ratio of AMBER auto-remedy threshold to RED breaking frontier
+
+SDG_NDC_And_Treaty_Anchors:
+  NDC_Cumulative_Gap_SS0_Mt: 84.0                       # 2026-2035 cumulative NZ NDC1/NDC2 shortfall benchmark (Treasury TP 26/01)
+  NDC_Domestic_Closure_Share_SS2: 0.860                 # Share of NDC gap closed domestically via CERF, phi_DC & Taiao in SS2
+  Benthic_Trawl_Exposure_SS0: 0.680                     # Demersal/shelf habitat harvest share exposed to bottom-contact trawl gear
+  Benthic_Trawl_Exposure_SS2: 0.150                     # Selective acoustic/longline & restorative aquaculture target in SS2
+  Treaty_Customary_Asset_Vuln_SS0: 0.580                # Te Tiriti fisheries/forestry/whenua & marae exposure under SS0 slack
+  Treaty_CoGovernance_Gain_SS2: 0.360                   # Whanau Ora, iwi/hapu Taiao & marae civil-defence resilience lift in SS2
+  Bellman_Tail_DownJump_SS0: 0.065                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check

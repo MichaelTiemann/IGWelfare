@@ -50,6 +50,9 @@ if do_shap
         compute_lane_shapley_pv25(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, Comp_Mat, disc_25, disc_80, disc_srtp, prof_tag, audit_idx, Opts);
     S.Additionality_Wedge_PV25 = S.PV25_BNZD - S.Silo_Sum_PV25;
 end
+if logical(get_opt(Opts, 'Include_OptionB_ViewC', false))
+    S.ViewC = eval_viewc_optionb(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, disc_25, prof_tag, Opts);
+end
 end
 
 %% ========================================================================
@@ -740,6 +743,13 @@ Cat.IsCore13        = is_core13;
 Cat.SkillEmig       = double(PC.Skill_Emig_Elast(:));
 Cat.MetroEmig       = double(PC.Metro_Emig_Elast(:));
 Cat.PairScale       = pair_scale;
+Cat.ClaimedPosFull  = clm_pos;
+if isfield(T, 'Mirage_Pos_Sign'), Cat.MiragePosFull = double(T.Mirage_Pos_Sign(:)); else, Cat.MiragePosFull = -mir_shk; end
+if isfield(T, 'Tau_Pos_Yrs'),     Cat.TauPosFull    = double(T.Tau_Pos_Yrs(:));     else, Cat.TauPosFull    = tau_shk;  end
+if isfield(T, 'Sustained_Share'), Cat.SustShare     = double(T.Sustained_Share(:)); else, Cat.SustShare     = 0.35 * ones(nC, 1); end
+if isfield(T, 'Decay_Rate_Yr'),   Cat.DecayRate     = double(T.Decay_Rate_Yr(:));   else, Cat.DecayRate     = 0.14 * ones(nC, 1); end
+if isfield(T, 'Hysteresis_Mult'), Cat.HystMult      = double(T.Hysteresis_Mult(:)); else, Cat.HystMult      = 1.10 * ones(nC, 1); end
+if isfield(T, 'Mirage_Category'), Cat.MirageCat     = double(T.Mirage_Category(:)); else, Cat.MirageCat     = ones(nC, 1); end
 Cat.Channel_Impacts = PC.Channel_Impacts;
 Cat.Gate_Params     = PC.Gate_Params;
 end
@@ -1021,4 +1031,360 @@ dc_ov = struct( ...
     'Y_SNA_2050_BNZD',      GDP_B(idx_2050), ...
     'Y_ExDC_2050_BNZD',     Y_ExDC_B(idx_2050), ...
     'DC_Enclave_2050_BNZD', dc_enclave_B(idx_2050));
+end
+%% ========================================================================
+%  OPT-IN OPTION B VIEW-C TOMOGRAPHIC LEDGER (MIRRORS HTML evalVectorLedger)
+%  ========================================================================
+function V = eval_viewc_optionb(uVec, P0, Cat, yr, Debt_B0, Tax_B0, GDP_B, disc_25, prof_tag, Opts)
+yr      = yr(:);
+T_len   = numel(yr);
+nC      = numel(Cat.CodeNum);
+harvYrs = double(get_opt(Opts, 'Harvest_Yrs', 20));
+yHarv   = 2024.0 + harvYrs;
+isFi    = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
+
+qAct      = uVec .* Cat.RefDir;
+effClm    = double(qAct >= 0) .* Cat.Claimed + double(qAct < 0) .* Cat.ClaimedPosFull;
+effTau    = double(qAct >= 0) .* Cat.Tau     + double(qAct < 0) .* Cat.TauPosFull;
+posC77    = find(Cat.CodeNum == 77, 1);
+posC78    = find(Cat.CodeNum == 78, 1);
+posC06    = find(Cat.CodeNum == 6,  1);
+u77Pos    = min(1.0, max(0.0, u_by_code(uVec, Cat, 77)));
+u78Pos    = min(1.0, max(0.0, u_by_code(uVec, Cat, 78)));
+hasSS2Pos = (u77Pos > 0.0 || u78Pos > 0.0);
+
+uShk    = uVec .* double(qAct > 0);
+uPreSS2 = uVec;
+if ~isempty(posC77) && uVec(posC77) > 0, uPreSS2(posC77) = 0.0; end
+if ~isempty(posC78) && uVec(posC78) > 0, uPreSS2(posC78) = 0.0; end
+
+wShk      = abs(uShk) .* Cat.Claimed;
+wRef1     = abs(uPreSS2) .* double(uPreSS2 .* Cat.RefDir < 0) .* Cat.ClaimedPosFull;
+shockWt   = sum(wShk);
+baseRefWt = sum(wRef1);
+tauShk    = 5.5; if shockWt   > 0, tauShk  = sum(wShk  .* Cat.Tau)        / shockWt;   end
+tauRef1   = 9.5; if baseRefWt > 0, tauRef1 = sum(wRef1 .* Cat.TauPosFull) / baseRefWt; end
+
+isRefPos = Cat.IsRefPos;
+vNegAll  = Cat.PairScale .* (isRefPos .* max(0.0, -uVec)    + (~isRefPos) .* max(0.0,  uVec));
+vPos1    = Cat.PairScale .* (isRefPos .* max(0.0,  uPreSS2) + (~isRefPos) .* max(0.0, -uPreSS2));
+vPosAll  = Cat.PairScale .* (isRefPos .* max(0.0,  uVec)    + (~isRefPos) .* max(0.0, -uVec));
+lsNeg = zeros(4, 1); lsPos1 = zeros(4, 1); lsPosAll = zeros(4, 1);
+for ln = 1:4
+    idxL = Cat.LaneIdx{ln};
+    lsNeg(ln)    = sum(vNegAll(idxL));
+    lsPos1(ln)   = sum(vPos1(idxL));
+    lsPosAll(ln) = sum(vPosAll(idxL));
+end
+pairNeg  = lsNeg(1)*lsNeg(2) + lsNeg(1)*lsNeg(3) + lsNeg(2)*lsNeg(3) + 0.65 * sum(lsNeg(1:3)) * lsNeg(4);
+pairPos1 = lsPos1(1)*lsPos1(2) + lsPos1(1)*lsPos1(3) + lsPos1(2)*lsPos1(3) + 0.65 * sum(lsPos1(1:3)) * lsPos1(4);
+pairPosA = lsPosAll(1)*lsPosAll(2) + lsPosAll(1)*lsPosAll(3) + lsPosAll(2)*lsPosAll(3) + 0.65 * sum(lsPosAll(1:3)) * lsPosAll(4);
+
+cgNeg    = min(0.32, 0.016 * pairNeg  + 0.14 * max(0.0, -u_by_code(uVec, Cat, 24))    * max(0.0, -u_by_code(uVec, Cat, 5)));
+cgPos1   = min(0.36, 0.018 * pairPos1 + 0.14 * max(0.0,  u_by_code(uPreSS2, Cat, 24)) * max(0.0,  u_by_code(uPreSS2, Cat, 5)));
+cgPosAll = min(0.36, 0.018 * pairPosA + 0.14 * max(0.0,  u_by_code(uVec, Cat, 24))    * max(0.0,  u_by_code(uVec, Cat, 5)));
+mShk     = 1.0 + cgNeg;
+mRef1    = 1.0 + cgPos1;
+mRefSS2  = 1.0 + cgPosAll;
+
+zeroC = struct('dTauL', 0, 'dTauK', 0, 'hRaw', 0, 'cRaw', 0, 'sRaw', 0, 'oRaw', 0, 'uRetSoc', 0);
+P1    = compose_bundle_32(uVec, false, Cat, Opts);
+RAll  = extract_raw_coefs(P1, P0, uVec, Cat);
+if hasSS2Pos
+    PPre = compose_bundle_32(uPreSS2, false, Cat, Opts);
+    RPre = extract_raw_coefs(PPre, P0, uPreSS2, Cat);
+    RSS2 = diff_raw_coefs_local(RAll, RPre);
+else
+    RPre = RAll;
+    RSS2 = zeroC;
+end
+if shockWt > 0 && baseRefWt > 0
+    RShk  = extract_raw_coefs(compose_bundle_32(uShk, false, Cat, Opts), P0, uShk, Cat);
+    RRef1 = diff_raw_coefs_local(RPre, RShk);
+elseif shockWt > 0
+    RShk  = RPre;
+    RRef1 = zeroC;
+else
+    RShk  = zeroC;
+    RRef1 = RPre;
+end
+
+NZ_T21_B0 = [42.0, 42.3776, 43.0316, 43.8571, 44.8184, 45.8951, 47.0738, 48.3447, 49.7001, 51.1342, ...
+             52.6418, 54.219, 55.8621, 57.5681, 59.3341, 61.158, 63.0373, 64.9704, 66.9552, 68.9904, ...
+             71.0744, 73.2058, 75.3833, 77.6059, 79.8724, 82.1818, 84.5332, 86.9256, 89.3583, 91.8303, ...
+             94.3411, 96.8897, 99.4757, 102.0983, 104.7569, 107.4509, 110.1797, 112.9429, 115.74, ...
+             118.5703, 121.4335, 124.3291, 127.2566]';
+FI_T21_B0 = [84.5, 84.9316, 85.5776, 86.3404, 87.1905, 88.112, 89.0948, 90.1317, 91.2172, 92.3471, ...
+             93.518, 94.727, 95.9718, 97.2502, 98.5605, 99.9011, 101.2707, 102.6679, 104.0917, 105.541, ...
+             107.015, 108.5127, 110.0335, 111.5765, 113.1411, 114.7268, 116.3329, 117.9589, 119.6043, ...
+             121.2686, 122.9514, 124.6522, 126.3706, 128.1064, 129.859, 131.6283, 133.4137, 135.2152, ...
+             137.0322, 138.8647, 140.7122, 142.5746, 144.4516]';
+if isFi
+    profDebtB0 = FI_T21_B0;
+    gdpBaseB   = 452.2 * (1.0112 .^ (yr - 2026.0));
+else
+    profDebtB0 = (yr <= 2026) .* Debt_B0(:) + (yr > 2026) .* NZ_T21_B0;
+    gdpBaseB   = GDP_B(:);
+end
+
+chi_debt     = get_opt(Opts, 'Chi_Debt_Quad', 0.00032);
+profCeSurfB0 = eval_doc3_surf(profDebtB0, Tax_B0(:), chi_debt);
+
+rRealBase  = 0.0235 - 0.0060 * double(isFi);
+rRealSlope = 0.0080 - 0.0028 * double(isFi);
+rRealGamma = 1.36   - 0.08   * double(isFi);
+rRealMaxEx = 0.0520 - 0.0040 * double(isFi);
+dThresh    = 38.0   + 32.0   * double(isFi);
+polSpread  = 0.00025 * (shockWt - 0.65 * baseRefWt);
+evalSovR   = @(dPct, exSp) min(0.082, max(0.006, rRealBase ...
+    + (rRealMaxEx * (rRealSlope * (max(0.0, dPct - dThresh) / 45.0) .^ rRealGamma)) ...
+      ./ (rRealMaxEx + (rRealSlope * (max(0.0, dPct - dThresh) / 45.0) .^ rRealGamma)) ...
+    + max(-0.012, min(0.025, exSp))));
+
+sDirAll       = -uVec .* Cat.RefDir;
+netRetImpulse = sum(sDirAll .* (Cat.SkillEmig + 0.5 * Cat.MetroEmig));
+ring4Scale    = 1.0 + double(isFi) * ((27.8339 / 29.9611) - 1.0);
+dirPrimKeep   = 0.520000;
+tauNetBuoy    = 0.124238 + double(isFi) * (0.036758 - 0.124238);
+ss2StabRec    = 0.420117 + double(isFi) * (0.451523 - 0.420117);
+u73Act        = min(1.0, max(0.0, u_by_code(uVec, Cat, 73)));
+geoRet        = max(0.0, u_by_code(uVec, Cat, 75)) * max(0.0, u_by_code(uVec, Cat, 76));
+
+% Vectorized Phase-1 upfront cash & pre-SS2 GDP growth matrix across [T x nC]
+scGdp         = GDP_B(:) / 452.2;
+scGdpOptB     = gdpBaseB / 452.2;
+profGdpRatio  = scGdpOptB ./ max(1e-9, scGdp);
+wRamp4Yr      = exp(-max(0.0, yr - 2027.5) / 4.5);
+activeMask    = double(yr >= 2024);
+
+signedMir     = double(qAct >= 0) .* (qAct .* Cat.MirageSign) + double(qAct < 0) .* ((-qAct) .* Cat.MiragePosFull);
+excludeSS2    = ((Cat.CodeNum == 77) | (Cat.CodeNum == 78)) & (uVec > 0);
+kernMat       = (wRamp4Yr + (1.0 - wRamp4Yr) .* Cat.SustShare(:)') .* scGdp;     % [T x nC]
+termMat       = kernMat .* (signedMir .* (effClm / 4.0))';
+termMat(:, excludeSS2) = 0.0;
+if ~isempty(posC06) && qAct(posC06) > 0 && u73Act > 0
+    c06Mask = (yr >= 2027);
+    closeR  = min(1.0, max(0.0, yr - 2026.0) / 2.0);
+    termMat(c06Mask, posC06) = termMat(c06Mask, posC06) .* (1.0 - 0.92 * u73Act * closeR(c06Mask));
+end
+upVec = activeMask .* sum(termMat, 2);
+upVec(yr == 2024 | yr == 2025) = upVec(yr == 2024 | yr == 2025) - 0.35 * max(0.0, -u_by_code(uVec, Cat, 23));
+if geoRet > 0
+    gMask = (yr >= 2036);
+    upVec(gMask) = upVec(gMask) + 0.85 * 0.42 * geoRet * (1.0 ./ (1.0 + exp(-(yr(gMask) - 2040.0) / 2.5))) .* scGdp(gMask);
+end
+
+onShkVec  = activeMask .* (1.0 - exp(-max(0.0, yr - 2024.0) / tauShk));
+onRef1Vec = activeMask .* (1.0 - exp(-max(0.0, yr - 2024.0) / tauRef1));
+hTail1    = (mShk * RShk.hRaw * onShkVec + mRef1 * RRef1.hRaw * onRef1Vec) .* scGdp;
+cTail1    = (mShk * RShk.cRaw * onShkVec + mRef1 * RRef1.cRaw * onRef1Vec) .* scGdp;
+sTail1    = (mShk * RShk.sRaw * onShkVec + mRef1 * RRef1.sRaw * onRef1Vec) .* scGdp;
+oTail1    = (mShk * RShk.oRaw * onShkVec + mRef1 * RRef1.oRaw * onRef1Vec) .* scGdp;
+preSS2Ob  = upVec + hTail1 + cTail1 + sTail1;
+
+% Vectorized pre-SS2 endogenous GDP growth gYPre(t)
+tauY      = max(5.5, Cat.Tau * 1.35);
+gMat      = (1.0 - exp(-max(0.0, yr - 2023.5) ./ tauY(:)')) .^ 1.68;            % [T x nC]
+isSS1P    = (Cat.CodeNum >= 71) & (Cat.CodeNum <= 76);
+prodBeta  = zeros(nC, 1);
+for i = 1:nC
+    cn = Cat.CodeNum(i);
+    if isSS1P(i)
+        if cn == 76, pb = 0.0148;
+        elseif cn == 71 || cn == 72, pb = 0.0118;
+        elseif cn == 73 || cn == 74, pb = 0.0092;
+        else, pb = 0.0045;
+        end
+    else
+        if cn == 33, pb = 0.0018;
+        elseif Cat.MirageCat(i) == 1, pb = 0.0042;
+        elseif Cat.MirageCat(i) == 3, pb = 0.0022;
+        else, pb = 0.0009;
+        end
+    end
+    prodBeta(i) = 0.80 * pb;
+end
+clmOptB   = double(sDirAll > 0) .* Cat.ClaimedPosFull + double(sDirAll <= 0) .* Cat.Claimed;
+contribM  = gMat .* (sDirAll .* clmOptB .* prodBeta)';
+contribM(:, (Cat.CodeNum == 77) | (Cat.CodeNum == 78)) = 0.0;
+posMask   = double(sDirAll >= 0)';
+negMask   = double(sDirAll <  0)';
+ln1Cap    = sum(contribM .* posMask .* double(Cat.Lane == 1)', 2);
+ln2Cap    = sum(contribM .* posMask .* double(Cat.Lane == 2)', 2);
+ln3Cap    = sum(contribM .* posMask .* (double(Cat.Lane == 3)' + 0.5 * double(Cat.Lane == 4)'), 2);
+shkDrag   = sum(contribM .* negMask, 2);
+posSum    = ln1Cap + ln2Cap + ln3Cap;
+posGeo    = ((ln1Cap > 0) & (ln2Cap > 0) & (ln3Cap > 0)) .* ((max(0.0, ln1Cap .* ln2Cap .* ln3Cap)) .^ (1.0/3.0));
+cohSyn    = 1.0 + 0.35 * ((posSum > 1e-9) .* (3.0 * posGeo ./ max(1e-9, posSum)));
+migBoost  = 0.16 * netRetImpulse * ((1.0 - exp(-max(0.0, yr - 2023.5) / 13.5)) .^ 1.60);
+gYPre     = activeMask .* ring4Scale .* (posSum .* cohSyn + 1.05 * shkDrag + migBoost);
+
+grossPosRet  = preSS2Ob - upVec;
+prePrimRaw   = (grossPosRet > 0.0) .* (upVec + dirPrimKeep * grossPosRet) + (grossPosRet <= 0.0) .* preSS2Ob;
+prePrimAdj   = prePrimRaw .* profGdpRatio;
+preMacroTax  = activeMask .* (tauNetBuoy * gYPre .* gdpBaseB);
+preTotPrim   = prePrimAdj + preMacroTax;
+
+% Recursive sovereign budget constraint (debt_t depends on debt_{t-1})
+debtBaseB    = (profDebtB0 / 100.0) .* gdpBaseB;
+debtActB     = zeros(T_len, 1);
+debtServ0B   = zeros(T_len, 1);
+debtServ1B   = zeros(T_len, 1);
+debtFixedPct = zeros(T_len, 1);
+debtEndoPct  = zeros(T_len, 1);
+gdpActB      = zeros(T_len, 1);
+gdpDeltaPct  = zeros(T_len, 1);
+netObegalB   = zeros(T_len, 1);
+fiscFlowPct  = zeros(T_len, 1);
+debtCommit   = zeros(T_len, 1);
+welfareFlowB = zeros(T_len, 1);
+
+twoKeyGuarded = (u77Pos > 0.0);
+for t = 1:T_len
+    y = yr(t);
+    dDebtPrev = 0.0;
+    if t > 1, dDebtPrev = debtEndoPct(t - 1) - profDebtB0(t - 1); end
+
+    gStatSS2 = 0.0; onSS2 = 0.0;
+    if hasSS2Pos && y >= yHarv
+        gStatSS2 = min(1.0, (y - yHarv + 1.0) / 2.0);
+        onSS2    = 1.0 - exp(-(y - yHarv + 0.5) / 5.5);
+    end
+
+    sinkFrac      = min(1.0, max(0.0, -dDebtPrev / 25.0));
+    fullHSS2      = dirPrimKeep * mRefSS2 * RSS2.hRaw * onSS2 * scGdpOptB(t);
+    fullCSS2      = dirPrimKeep * mRefSS2 * RSS2.cRaw * onSS2 * scGdpOptB(t);
+    fullSSS2      = dirPrimKeep * mRefSS2 * RSS2.sRaw * onSS2 * scGdpOptB(t);
+    fullOSS2      = mRefSS2 * RSS2.oRaw * onSS2 * scGdp(t);
+    rawOut77      = 1.25 * u77Pos * gStatSS2 * scGdpOptB(t);
+    rawOut78      = (4.85 - 0.55 * geoRet) * u78Pos * gStatSS2 * scGdpOptB(t);
+    rawGrossSS2   = rawOut77 + rawOut78;
+    fullNetReq    = max(0.0, rawGrossSS2 - (fullHSS2 + fullCSS2 + fullSSS2));
+    holeUnclosed  = (t > 1 && y >= yHarv && shockWt > 0.0 && debtEndoPct(t - 1) >= profDebtB0(t - 1));
+    availSurp     = (~holeUnclosed) * max(0.0, preTotPrim(t));
+
+    if ~hasSS2Pos || gStatSS2 <= 0.0
+        gateOpen = 0.0;
+    elseif twoKeyGuarded
+        if fullNetReq > 1e-6, gateOpen = min(1.0, (0.50 * availSurp) / fullNetReq);
+        else, gateOpen = double(availSurp > 1e-6);
+        end
+    else
+        gateOpen = 1.0;
+    end
+
+    earnedSpread = u77Pos * gateOpen * gStatSS2 * 0.0060 * sinkFrac;
+    gYSS2 = 0.0;
+    if y >= yHarv && hasSS2Pos
+        ss2Mat = 1.0 - exp(-(y - yHarv + 1.0) / 8.5);
+        gYSS2  = ring4Scale * (0.032 * u77Pos * gateOpen * gStatSS2 * ss2Mat ...
+               + (0.008 + 0.018 * double(twoKeyGuarded)) * u78Pos * gateOpen * gStatSS2 * ss2Mat);
+    end
+    gYTot          = max(-0.35, gYPre(t) + gYSS2);
+    gdpDeltaPct(t) = 100.0 * gYTot;
+    gdpActB(t)     = gdpBaseB(t) * (1.0 + gYTot);
+
+    out77       = gateOpen * rawOut77;
+    out78       = gateOpen * rawOut78;
+    grossDraw   = out77 + out78;
+    hSS2        = gateOpen * fullHSS2;
+    cSS2        = gateOpen * fullCSS2;
+    sSS2        = gateOpen * fullSSS2;
+    oSS2        = gateOpen * fullOSS2;
+    netSS2Req   = max(0.0, grossDraw - (hSS2 + cSS2 + sSS2));
+    if twoKeyGuarded
+        fundedSh = gateOpen;
+        unfundDr = 0.0;
+    else
+        if netSS2Req > 1e-6, fundedSh = min(1.0, availSurp / netSS2Req); else, fundedSh = 1.0; end
+        unfundDr = max(0.0, netSS2Req - availSurp);
+    end
+    unfundSpread = double(unfundDr > 0.0) * (0.0012 * (unfundDr / max(0.2, scGdpOptB(t))) + 0.00018 * max(0.0, dDebtPrev) * gStatSS2);
+    sinkDivB     = 55.0 * earnedSpread * scGdp(t);
+    unfundDragB  = 55.0 * unfundSpread * scGdp(t);
+
+    macroTaxB    = double(y >= 2024) * (tauNetBuoy * (gdpActB(t) - gdpBaseB(t)));
+    baseDirPrimB = double(y >= 2024) * (prePrimAdj(t) - grossDraw + hSS2 + cSS2 + sSS2);
+
+    if t == 1 || y < 2024
+        debtActB(t)   = debtBaseB(t);
+        netObegalB(t) = 0.0;
+    else
+        pb0B       = debtServ0B(t - 1) - (debtBaseB(t) - debtBaseB(t - 1));
+        intSavedB  = debtServ0B(t - 1) - debtServ1B(t - 1);
+        intPart    = intSavedB; if shockWt <= 0.0, intPart = max(0.0, intSavedB); end
+        totIncGain = (baseDirPrimB + netSS2Req) + macroTaxB + intPart;
+        effStab    = ss2StabRec; if shockWt > 0.0, effStab = min(ss2StabRec, 0.38); end
+        ss2StabDiv = 0.0;
+        if twoKeyGuarded && u78Pos > 0.0 && gateOpen > 0.0 && y >= yHarv
+            ss2StabDiv = max(0.0, effStab * max(0.0, totIncGain) - netSS2Req) * u78Pos * gateOpen * gStatSS2;
+        end
+        dPrimB        = (baseDirPrimB - ss2StabDiv) + macroTaxB;
+        debtActB(t)   = debtActB(t - 1) + debtServ1B(t - 1) - (pb0B + dPrimB);
+        netObegalB(t) = dPrimB + intSavedB;
+    end
+
+    debtFixedPct(t) = (debtActB(t) / max(1.0, gdpBaseB(t))) * 100.0;
+    debtEndoPct(t)  = (debtActB(t) / max(1.0, gdpActB(t)))  * 100.0;
+
+    polOnT        = double(y >= 2024) * (1.0 - exp(-max(0.0, y - 2024.0) / 4.5));
+    r0T           = evalSovR(profDebtB0(t), 0.0);
+    r1T           = evalSovR(max(0.0, debtEndoPct(t)), polSpread * polOnT - earnedSpread + unfundSpread);
+    debtServ0B(t) = r0T * debtBaseB(t);
+    debtServ1B(t) = r1T * max(0.0, debtActB(t));
+
+    grossDrawSurf = gateOpen * (1.25 * u77Pos + (4.85 - 0.55 * geoRet) * u78Pos) * gStatSS2 * scGdp(t);
+    fiscFlowPct(t) = -(double(y >= 2024) * (preSS2Ob(t) - grossDrawSurf ...
+                     + gateOpen * mRefSS2 * (RSS2.hRaw + RSS2.cRaw + RSS2.sRaw) * onSS2 * scGdp(t)) / GDP_B(t)) * 100.0;
+    accC = sum((1.0165 .^ ((t - 1):-1:0)') .* fiscFlowPct(1:t));
+    debtCommit(t) = profDebtB0(t) + accC;
+
+    clRamp    = 1.0 / (1.0 + exp(-(y - 2033.0) / 3.2));
+    clRampSS2 = double(hasSS2Pos && y >= yHarv) / (1.0 + exp(-(y - (yHarv + 4.0)) / 2.5));
+    dDebtC    = debtCommit(t) - profDebtB0(t);
+    dTauLPre  = RPre.dTauL * (1.0 - 0.72 * clRamp);
+    dTauLSS2  = (RSS2.dTauL * gateOpen) * gStatSS2 * (1.0 - 0.78 * (1.0 - (double(twoKeyGuarded) + double(~twoKeyGuarded)*fundedSh)) * clRampSS2);
+    payeDiv   = double(baseRefWt > 0) * (0.035 * (1.0 - u78Pos * gateOpen * gStatSS2) * min(0.0, dDebtC) * clRamp);
+    taxShk    = Tax_B0(t) + dTauLPre + dTauLSS2 + 0.060 * max(0.0, dDebtC) * clRamp + payeDiv;
+    dCeSurf   = eval_doc3_surf(debtCommit(t), taxShk, chi_debt) - profCeSurfB0(t);
+    macroSfB  = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B(t));
+
+    u13Tail   = (RShk.uRetSoc * onShkVec(t) + RRef1.uRetSoc * onRef1Vec(t)) * scGdp(t);
+    dirPreB   = (-0.095 * RPre.dTauK) * double(y >= 2025) * scGdp(t) ...
+              + 0.68 * u13Tail + 1.20 * hTail1(t) + 1.25 * cTail1(t) + 1.15 * sTail1(t) + oTail1(t);
+    infraPrB  = 1.65 * (out77 / max(1e-9, profGdpRatio(t))) * onSS2 * (double(twoKeyGuarded) + double(~twoKeyGuarded) * (0.35 + 0.65 * fundedSh));
+    ss2OlgB   = infraPrB + (1.20 * hSS2 + 1.25 * cSS2 + 1.15 * sSS2 - 0.85 * unfundDr) / max(1e-9, profGdpRatio(t)) ...
+              + 1.15 * (sinkDivB - unfundDragB) + oSS2;
+    welfareFlowB(t) = macroSfB + dirPreB + ss2OlgB;
+end
+
+cumPV25B   = cumtrapz(yr, disc_25(:) .* welfareFlowB);
+cumObegalB = cumsum(netObegalB);
+idx250     = find(debtEndoPct >= 250.0, 1);
+breachYr   = NaN;
+if ~isempty(idx250), breachYr = yr(idx250); end
+
+V = struct( ...
+    'Years',           yr, ...
+    'Debt_B0',         profDebtB0, ...
+    'Debt_FixedY0',    debtFixedPct, ...
+    'Debt_Endo',       debtEndoPct, ...
+    'GDP_Delta_Pct',   gdpDeltaPct, ...
+    'Net_OBEGAL_B',    netObegalB, ...
+    'Cum_OBEGAL_B',    cumObegalB, ...
+    'Cum_PV25_B',      cumPV25B, ...
+    'OBEGAL4Yr_BNZD',  sum(netObegalB(yr >= 2024 & yr <= 2027)), ...
+    'PV25_BNZD',       cumPV25B(end), ...
+    'Breach_250_Year', breachYr);
+end
+
+function D = diff_raw_coefs_local(A, B)
+D = struct( ...
+    'dTauL',   A.dTauL   - B.dTauL, ...
+    'dTauK',   A.dTauK   - B.dTauK, ...
+    'hRaw',    A.hRaw    - B.hRaw, ...
+    'cRaw',    A.cRaw    - B.cRaw, ...
+    'sRaw',    A.sRaw    - B.sRaw, ...
+    'oRaw',    A.oRaw    - B.oRaw, ...
+    'uRetSoc', A.uRetSoc - B.uRetSoc);
 end

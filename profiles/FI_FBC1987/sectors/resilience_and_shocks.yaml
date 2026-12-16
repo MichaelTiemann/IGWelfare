@@ -1,0 +1,71 @@
+Metadata:
+  Schema_Version: "1.0"
+  Description: "Finland Twin 5-Slack Resilience Basin, 7-Shock Orthogonal Basis (H1-H7), EU SGP/LULUCF & Baltic Stress Parameters"
+  Enable_Resilience_Default: false
+  Enable_Tier3_Cascades_Default: true
+  Historical_Decadal_Shock_PctGDP: 0.065      # Finnish 1990s banking/Soviet trade, 2008/Nokia, COVID & 2022 energy/border cadence
+  Ratchet_Horizon_Steps_T: 25                 # 75-yr transition window at dt = 3 (60-yr active + 15-yr settling tail)
+  Decadal_Shock_Steps: [3, 7, 11, 15, 19]     # Canonical decadal arrival steps (Years 9, 21, 33, 45, 57)
+
+Slack_Gates_And_Basins:
+  # Ordered [S1_Trunk, S2_Natural, S3_CareCivic, S4_Autonomy, S5_BalanceSheet] in (0, 1]^5
+  S_SS0_Init_5: [0.675, 0.540, 0.620, 0.580, 0.490]     # SS0: 32.5% trunk backlog, LULUCF +9.44 Mt sink pressure, 84.5% public debt
+  S_SS1_Target_5: [0.780, 0.700, 0.760, 0.740, 0.630]   # SS1: SOTE/Valtionosuus renewal, Olkiluoto/clean heat, debt bend
+  S_SS2_Target_5: [0.878, 0.860, 0.880, 0.860, 0.790]   # SS2: 12.2% trunk backlog (0.878), forest/Baltic restoration, 56.8% SGP debt
+  S_Ref_Norm_5: [0.675, 0.540, 0.620, 0.580, 0.490]     # Normalization anchor ensuring M_k(S_SS0) == 1.000 at baseline
+  Eps_Pole_5: [0.120, 0.100, 0.120, 0.140, 0.120]       # Queueing-pole margin eps_k > 0
+  Gamma_Gate_5: [1.100, 1.200, 1.080, 1.050, 1.120]     # Convexity exponents (tight EU SGP fiscal/spread discipline on S5)
+  Pine_Monoculture_S2_Drag: 0.120                       # S2 boreal clear-cut / peatland LULUCF sink-loss penalty under high harvest
+  BottomTrawl_Benthic_S2_Drag: 0.080                    # S2 Baltic Sea benthic/eutrophication trophic fragility penalty
+  Taiao_And_Regen_S2_Lift: 0.210                        # S2 continuous-cover forestry, peatland rewetting & Baltic catchment gain
+  Offshore_NDC_S4_S5_Drag: 0.075                        # EU LULUCF / Effort-Sharing compliance transfer drag on S4/S5
+
+Shock_Primitives_7:
+  # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]
+  Annual_Arrival_Prob_7: [0.025, 0.055, 0.050, 0.055, 0.045, 0.060, 0.070]
+  Direct_GDP_Hit_Pct_7: [0.024, 0.019, 0.038, 0.031, 0.048, 0.044, 0.029]
+  Fiscal_Emergency_PctGDP_7: [0.020, 0.011, 0.034, 0.024, 0.030, 0.031, 0.022]
+  S4B_Trunk_Damage_Pct_7: [0.040, 0.004, 0.000, 0.008, 0.010, 0.006, 0.004]
+  S1_Primary_Export_Hit_7: [0.040, 0.130, 0.190, 0.060, 0.220, 0.050, 0.150]
+  S2_Knowledge_Output_Hit_7: [0.025, 0.030, 0.055, 0.085, 0.105, 0.080, 0.055]
+  S3_NonTrad_Markup_Spike_7: [0.035, 0.018, 0.040, 0.075, 0.080, 0.028, 0.022]
+  Waring_Care_Surge_Pct_7: [0.040, 0.015, 0.175, 0.150, 0.045, 0.035, 0.020]
+  Cohort_Hardship_Push_pp_7: [0.014, 0.008, 0.024, 0.022, 0.020, 0.028, 0.014]
+  Housing_Q_Haircut_Pct_7: [0.040, 0.010, 0.025, 0.020, 0.035, 0.135, 0.035]
+  Sov_Spread_Jump_bps_7: [20.0, 15.0, 35.0, 25.0, 60.0, 155.0, 45.0]
+  Base_HalfLife_Years_7: [6.5, 4.0, 13.5, 3.8, 3.5, 6.0, 11.0]
+  HalfLife_Slack_Compression: 0.480
+  Primary_Slack_Anchor_Idx_7: [1, 2, 3, 3, 4, 5, 4]
+  Secondary_Slack_Anchor_Idx_7: [4, 4, 2, 4, 5, 1, 2]
+
+Spatial_Shock_Incidence:
+  # Canonical 4-region intensive incidence multipliers [Rural, Small, Large, Helsinki]
+  Reg_Incidence_H1_4: [1.150, 1.100, 0.980, 0.860]      # Winter storm / grid-corridor / coastal surge exposure (low seismic)
+  Reg_Incidence_H2_4: [1.500, 1.200, 0.880, 0.740]      # Nordic hydro-basin dry year + boreal heat/drought stress
+  Reg_Incidence_H3_4: [1.200, 1.080, 0.960, 0.920]      # Spruce bark-beetle / avian-livestock / human pathogen vectors
+  Reg_Incidence_H4_4: [1.220, 1.160, 0.960, 0.860]      # SOTE wellbeing-county acute care & cyber/logistics bottlenecks
+  Reg_Incidence_H5_4: [1.240, 1.140, 0.950, 0.880]      # Baltic Sea maritime lane & eastern-border geopolitical isolation
+  Reg_Incidence_H6_4: [0.800, 0.860, 1.020, 1.180]      # Eurozone rate-property squeeze & household variable-rate debt in Helsinki
+  Reg_Incidence_H7_4: [1.380, 1.220, 0.920, 0.780]      # EU LULUCF forestry sink rules & pulp/industrial tech transition
+  Rural_South_Rel_Weight_7: [1.020, 1.150, 1.050, 0.950, 1.100, 0.980, 1.050]
+
+Cascade_Coupling_Matrix:
+  Gamma_From_H1_7: [0.000, 0.000, 0.030, 0.160, 0.060, 0.100, 0.020]
+  Gamma_From_H2_7: [0.000, 0.000, 0.090, 0.040, 0.000, 0.100, 0.140]
+  Gamma_From_H3_7: [0.000, 0.000, 0.000, 0.240, 0.090, 0.110, 0.060]
+  Gamma_From_H4_7: [0.000, 0.000, 0.170, 0.000, 0.040, 0.140, 0.030]
+  Gamma_From_H5_7: [0.000, 0.080, 0.040, 0.200, 0.000, 0.160, 0.070]
+  Gamma_From_H6_7: [0.040, 0.000, 0.030, 0.200, 0.030, 0.000, 0.070]
+  Gamma_From_H7_7: [0.050, 0.060, 0.190, 0.040, 0.000, 0.160, 0.000]
+  RED_Breach_Fiscal_PctGDP: 0.075
+  RED_Breach_Hardship_pp: 0.035
+  AMBER_To_RED_Band_Ratio: 0.640
+
+SDG_NDC_And_Treaty_Anchors:
+  NDC_Cumulative_Gap_SS0_Mt: 38.0                       # Finnish 2026-2035 LULUCF + Effort-Sharing cumulative gap benchmark (Mt CO2e)
+  NDC_Domestic_Closure_Share_SS2: 0.880                 # Domestic closure via clean district heat, peatland/forest sink & electrification
+  Benthic_Trawl_Exposure_SS0: 0.420                     # Baltic Sea coastal/pelagic habitat & nutrient-load vulnerability index
+  Benthic_Trawl_Exposure_SS2: 0.120                     # Restorative Baltic marine & catchment stewardship target in SS2
+  Treaty_Customary_Asset_Vuln_SS0: 0.340                # Northern/Sami natural-livelihood & regional municipal commons vulnerability
+  Treaty_CoGovernance_Gain_SS2: 0.280                   # Polycentric municipal/regional co-governance resilience lift in SS2
+  Bellman_Tail_DownJump_SS0: 0.050                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check
