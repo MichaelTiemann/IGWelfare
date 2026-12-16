@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Answer Key)](./Document%201B.md) | [Document 1C (Executive Brief)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Mycelium)](./Document%201E.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Documents 2A](./Document%202A.md), [2B](./Document%202C.md), [2C (Unified Model Specs)](./Document%202E.md) & [2T (Thick vs. Thin Tutorial)](./Document%202T.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Answer Key)](./Document%201B.md) | [Document 1C (Executive Brief)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Mycelium)](./Document%201E.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Documents 2A](./Document%202A.md), [2B](./Document%202C.md), [2C (Unified Model Specs)](./Document%202E.md) & [2T (Thick vs. Thin Tutorial)](./Document%202T.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md)
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 

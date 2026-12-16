@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (mdtiemann@gmail.com)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md)
 
 ---
 
