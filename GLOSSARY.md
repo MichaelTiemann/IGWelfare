@@ -4,7 +4,8 @@
 
 **Author:** [Michael Tiemann](https://github.com/MichaelTiemann) ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))
 **Date:** November 2026 | **Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
-*Companion Reference to [README.md](README.md), [Document 1C](Document%201C.md) (Executive Brief), [Document 3](Document%203.md) (Coalition Synthesis), [Document 1A](Document%201A.md) (Strategic Monograph), [Document 1B](Document%201B.md) (Policy & Audit Answer Key), [Document 1D](Document%201D.md) (Sequencing & Launch Plans), [Document 1E](Document%201E.md) (Civic Capacity), [Document 1F](Document%201F.md) (Citizens' Assemblies), and [Documents 2 / 2A / 2B / 2T](Document%202.md) (Technical Specifications)*
+
+*Companion Reference to [README.md](README.md), [Document 1C](Document%201C.md) (Executive Brief), [Document 3](Document%203.md) (Coalition Synthesis), [Document 1A](Document%201A.md) (Strategic Monograph), [Document 1B](Document%201B.md) (Policy & Audit Answer Key), [Document 1D](Document%201D.md) (Sequencing & Launch Plans), [Document 1E](Document%201E.md) (Civic Capacity), [Document 1F](Document%201F.md) (Citizens' Assemblies), and [Documents 2 / 2A–2E / 2G / 2T](Document%202.md) (Technical Specifications)*
 
 ---
 
@@ -26,6 +27,8 @@
 ## 1. Master Index of Pure Accounting Ledgers (`src/ledgers/`)
 
 Every quantitative claim across the monograph suite is produced by side-effect-free accounting modules in `src/ledgers/` operating on the solved 4-Region + `Abroad` dynamic-programming and 5-sector Small-Open-Economy (`SOE`) state arrays:
+
+### 1.1 Pure Accounting & Audit Ledgers (src/ledgers/)
 
 | Ledger Module (`src/ledgers/`) | Core Accounting Function | Key Exported Audit Table(s) (`output/<Profile_ID>/`) | Primary Monograph Anchor(s) |
 | :--- | :--- | :--- | :--- |
@@ -50,13 +53,23 @@ Every quantitative claim across the monograph suite is produced by side-effect-f
 | **`Eval_Policy_Surrogate_Surface.m`** | Benchmarks the atomic (`C01`–`C90`) analytical two-channel policy explorer (with live `LTFM` Net Migration `+/- %` and continuous 2-node North/South datacenter conditionality overlay `phi_DC_N`, `phi_DC_S` in `[0, 1]^2`) against exact 5D Bellman GE solutions across Epistemic Tiers `1`, `1B`, and `2`, proving **`RMSE = 0.25 pp`** and **`R^2 = 0.9963`** across interior bundles. | `Table34_Model_Epistemic_Tier_Registry.csv`, `Table35_*.csv` | [Doc 2A §2.6](Document%202A.md), [Doc 2D §7.8](Document%202D.md) |
 | **`Solve_Dynamic_Surplus_Portfolio_GE.m`** | Solves the 16,275-node 3D Safeguarded Newton + Kuhn-Tucker simplex FOC (`R_infra(s_infra*) = R_debt(s_debt*)`, `resid = 9.99e-16`), proving NZ's `s_infra* = 55.2%` / `s_debt* = 44.8%` lies within **`+0.098 pp` CE** of the statutory `50/50` rule while Finland (`84.5%` debt) optimally allocates **`s_debt* = 81.0%`** to reach `56.8%` GDP debt by Year 60. | `Table36_Dynamic_Surplus_Portfolio_GE_*.csv` | [Doc 1D §4](Document%201D.md), [Doc 2A §2.7](Document%202A.md), [Doc 2D §7.9](Document%202D.md) |
 
+| **`Compute_Thirlwall_BoP_Ledger.m`** | Audits open-loop and opt-in closed-loop (`Enable_Thirlwall_Closure`) Harrod–Thirlwall balance-of-payments growth ceilings (`g_B`), realized arc import elasticities (`pi_hat`), `ThirlwallGap = g_Y - g_B`, and exact 5-channel cumulative import decompositions (`Fossil`, `BaseNonEnergy`, `DC_HW`, `Defence`, `NDC`) across `SS0`, `SS2`, datacenter conditionality, and `3%` defence regimes. | `Table_Thirlwall_BoP_Diagnostic_*.csv` | [Doc 2A §2.3–2.5](Document%202A.md), [Doc 2C §5.6](Document%202C.md) |
 *(Supplemented by lifecycle gate decompositions `Table14_FiscalLedger_6Gate_Decomp_*.csv` and `Table15_ChildFates_5Stage_Decomp_*.csv` from `plots/Plot_ChildFiscal_SSankey.m` and `plots/Plot_ChildFates_SSankey.m`.)*
+
+### 1.2 Core Structural Solvers (`src/models/` & `src/solvers/`)
+
+| Core Solver Module | Structural Role | Primary Monograph Anchor(s) |
+| :--- | :--- | :--- |
+| **`Solve_IGW_Baseline_SteadyState.m`** / **`Solve_IGW_Transition_Path.m`** | Solves the 4/5-Region + `Abroad` 5D Bellman household & firm OLG steady states (`SS0`, `SS1`, `SS2`) and coupled 60-year transition paths. | [Doc 2A §1–2](Document%202A.md), [Doc 2B](Document%202B.md) |
+| **`Solve_Spatial_GE_Loop.m`** | Clears regional labor wages (`w_mult_vec`), housing prices (`Q_reg`), and `z_l / z_h` entrepreneurial sorting conditional on sovereign interest rate shifts (`r_delta`). | [Doc 2A §2.2](Document%202A.md), [Doc 2D §7.8](Document%202D.md) |
+| **`Compute_5Sector_Exergy_Equilibrium.m`** | Solves the 5-sector Small Open Economy (`S1`–`S5`), 2-node (`North`/`South`) HVDC exergy & datacenter overlay (`phi_DC_N`, `phi_DC_S`), Balance of Payments, `NFA_to_GDP_t`, `RER_pN_t`, and Schmitt–Grohé & Uribe spread `r_dom_t`. | [Doc 2A §2.3–2.5](Document%202A.md), [Doc 2C §5.6](Document%202C.md) |
+| **`Eval_SOE_TaylorRule_Impulse.m`** | Evaluates central-bank Taylor-rule `OCR` paths, non-tradable inflation (`pi_NT_pp_t`), and medium-run export crowd-out (`Cum_Export_CrowdOut_PctGDPYr`) across fiscal/infrastructure sequencing regimes. | [Doc 1B §6](Document%201B.md), [Doc 2D §7.8](Document%202D.md) |
 
 ---
 
 ## 2. Statutory Regimes (`SS0`, `SS1`, `SS2`), Launch Plans (`A, B, C`), & Fiscal Rules
 
-* **Layer-1 Parameter Backstop, Iso-Bellman `Local_Government_Overlay`, & 1-to-1 Naming Contract (`Load_Empirical_Profile.m` -> `Apply_Empirical_Data.m`):** Every jurisdiction's `profile.yaml` (after `Inherits_From` merge) is validated by `validate_dataspec_schema` to guarantee all 7 `Monetary` keys, 15 `Institutions` keys (`tau_l`, `tau_c`, `tau_k`, `tau_a`, `tau_b`, `p_super`, `s_sub`, `Super_Age_Base`, `Super_Age_SS1`, `Super_Age_SS2`, `Dep_Ratio_Anchor`, `Estate_Exemption`, `Target_NetMig_Rate`, `w_External`, `Q_External`—copied 1-to-1 onto `Params` with zero case-renaming), 10 `Local_Government_Overlay` keys (`Local_Tax_Label`, `Local_Mandate_Label`, `Local_Rev_PctGDP_SS0`, `Local_PropTax_Share_Of_tau_a_SS0`, `UAGC_Fixed_Share_SS0`, `Local_HumanCap_Mandate_Share`, `Reactive_BreakFix_Cost_Mult`, `Backlog_SteadyState_Target_Pct`, `Crown_Local_RevShare_Sched`, `Regional_Rates_Intensity_5x1`—decomposing `SS0` `tau_a` and regional `ebar_energy` into Crown vs. Local Council ad-valorem property rates `tau_rates_prop_reg` and regressive fixed charges `ebar_UAGC_reg` with `1e-12` `SS0` Bellman value-function invariance), `Regime_Schedules` vectors, and 7 `Actuarial` keys; missing keys fail fast with `IGWelfare:IncompleteProfileSchema`.
+* **Layer-1 Parameter Backstop, Iso-Bellman `Local_Government_Overlay`, & 1-to-1 Naming Contract (`Load_Empirical_Profile.m` -> `Apply_Empirical_Data.m`):** Every jurisdiction's `profile.yaml` (after `Inherits_From` merge) is validated by `validate_dataspec_schema` to guarantee all 7 `Monetary` keys, 15 `Institutions` keys (`tau_l`, `tau_c`, `tau_k`, `tau_a`, `tau_b`, `p_super`, `s_sub`, `Super_Age_Base`, `Super_Age_SS1`, `Super_Age_SS2`, `Dep_Ratio_Anchor`, `Estate_Exemption`, `Target_NetMig_Rate`, `w_External`, `Q_External`—copied 1-to-1 onto `Params` with zero case-renaming), 10 `Local_Government_Overlay` keys (`Local_Tax_Label`, `Local_Mandate_Label`, `Local_Rev_PctGDP_SS0`, `Local_PropTax_Share_Of_tau_a_SS0`, `UAGC_Fixed_Share_SS0`, `Local_HumanCap_Mandate_Share`, `Reactive_BreakFix_Cost_Mult`, `Backlog_SteadyState_Target_Pct`, `Crown_Local_RevShare_Sched`, `Regional_Rates_Intensity_5x1`—decomposing `SS0` `tau_a` and regional `ebar_energy` into Crown vs. Local Council ad-valorem property rates `tau_rates_prop_reg` and regressive fixed charges `ebar_UAGC_reg` with `1e-12` `SS0` Bellman value-function invariance), `Regime_Schedules` vectors, and 7 `Actuarial` keys; missing keys fail fast with `IGWelfare:IncompleteProfileSchema`. Companion 5-sector, biophysical exergy, `NDC`, and `SOE` external-balance parameters live in `profiles/<Profile_ID>/sectors/exergy_and_ndc.yaml` (inherited via `Inherits_From` when omitted, e.g. `NZ_GUiNZ2009 -> NZ_Dunedin1972`) and are loaded by `src/data/Load_Sectoral_Exergy_Spec.m`.
 
 ### 2.1 Tax-and-Spend Mechanics of `SS0`, `SS1`, and `SS2`
 
@@ -121,6 +134,8 @@ Many components of this compact challenge short-term political habits—just as 
 
 ## 5. Model Anatomy: Aspects, Sectors, Regions, Generations, Skills, & Capitals
 
+### 5.1 Core Domestic Topology, Grids, & Five Capitals
+
 * **Three Coupled Aspects (`Aspects 1, 2, & 3`):**
   * **`Aspect 1` — Intergenerational Human Capability & Belonging:** Two-stage childhood/adolescent skill formation (`Gates 1 & 2`), adult Ben-Porath learning, and pro-social civic participation.
   * **`Aspect 2` — Spatial Housing, *Whānau* Anchoring, & Lifecycle Mobility:** Regional housing tenure (`20%` LVR deposit gate), `5 x 6` Gumbel domestic/emigration sorting (with exact IIA rollup parity to the canonical `4 x 5` taxonomy), cooperative fertility bargaining, and the *kuia/koroua* NZ Super caregiving bridge.
@@ -148,6 +163,21 @@ Many components of this compact challenge short-term political habits—just as 
   2. **Residual After-Housing-Costs (`AHC`) Squeeze (`15.6%`–`16.4%` — `Node 2`):** Working families above gross income cutoffs whose metropolitan rent/mortgage service strips away time and cash for enrichment (*total early vulnerability = `25.1%` Dunedin / `27.2%` GUiNZ*).
   3. **Secure *Whānau* & Material Buffer (`74.9%` — `Node 3`):** Stable housing and extended *whānau/kuia* care scaffolding.
 * **Wellbeing Economy & Multiple Forms of Capital (Extending Treasury's *Living Standards Framework*):** Tracks stocks rather than raw input flows across **five capitals**: **(1) Human Capability** (`h`, `theta_c`, health), **(2) Social, Civic & Cultural Capital** (*whakapapa*, *manaakitanga*, `6` *Joiner* pillars, Ostrom trust), **(3) Natural & Biophysical Exergy Capital** (renewable `e_N` work, clean water/catchments, and opt-in `NDC` carbon balance when `Enable_NDC = true`), **(4) Productive & Network Physical Capital** (`z_h` plant, `Sector 4B` water/grid/housing stock), and **(5) Sovereign & Net Foreign Financial Capital** (Core Crown Debt `% GDP` and `NFA`).
+
+### 5.2 Small Open Economy (`SOE`), Trade Channels, & External Closure (`Compute_5Sector_Exergy_Equilibrium.m`)
+
+To make balance-of-payments dynamics and trade-constrained growth (e.g., Thirlwall's law) legible alongside domestic fiscal accounts, `IGWelfare` tracks external flows through four explicit import channels, two export engines, and a nonlinear sovereign-spread closure:
+
+* **Canonical Parameter Source:** `profiles/<Profile_ID>/sectors/exergy_and_ndc.yaml` (`Exergy`, `NDC`, and `SOE` blocks, loaded via `src/data/Load_Sectoral_Exergy_Spec.m`; profiles without a local override inherit from their `Inherits_From` parent in `profile.yaml`).
+
+| External Component | Formula / Structural Channel in `Compute_5Sector_Exergy_Equilibrium.m` | FX Role & Policy Lever |
+| :--- | :--- | :--- |
+| **Exports (`Exports_BNZD_t`)** | `0.72 * Y_S1 + 0.78 * Y_S2_exDC + (0.42 + 0.28 * phi_dc) * DC_Enclave` | **Net FX Earner.** `S1` is exposed to `Pi_trade_S1` (`pi_green`, `CBAM`, `Export_ToT_Hit`); `S2` scales via Arrow/Kaldor–Verdoorn spillovers (`Arrow_S2_Spillover_Eta`) and `h6–h7` skill supply. |
+| **Fossil-Fuel Imports (`Fossil_Bill_t`)** | `Fossil_Import_Bill_SS0 * p_F_mult * fossil_mult * (1 + 0.45 * dry_share)` | **Primary Denominator Lever.** Clean electrification (`w_clean`) compresses `fossil_mult` by up to `72%` (`~NZD 19.5B -> ~NZD 5.5B/yr`), permanently lowering aggregate import intensity. |
+| **Non-Energy & Datacenter Imports (`NonEnergy_Imp_t`)** | `0.175 * Y_ExDC + (0.78 - 0.26 * phi_dc) * DC_Enclave` | **Import-Leakage Wedge.** Baseline ex-DC imports scale linearly (`0.175 * Y_ExDC`, unitary elasticity); unconditioned hyperscale DCs (`phi_DC = 0`) leak `78%` of booked enclave `Y_SNA` abroad (`-36%` net trade drag). |
+| **Autonomous FX Drains (`Def_Imports`, `NDC_Outflow`)** | `Defence_Import_Share * Y_S5` + opt-in `NDC_Outflow_BNZD_t` (`Enable_NDC = true`) | **Structural BoP Headwinds.** Imported defence platforms (`Sector 5`) and offshore Paris mitigation purchases widen external deficits without adding domestic export capacity. |
+| **Net Foreign Assets (`NFA_to_GDP_t`)** | Integrates `0.38 * tb_gdp_delta_t` from `NFA_to_GDP_Init` (clamped to `[-1.45, 0.35]`), buffered by the `70/30` debt-sinking shield under shocks. | **External Solvency Stock.** Links multi-decade trade balances (`Trade_Bal_BNZD_t`) directly to national external indebtedness. |
+| **Sovereign Spread (`r_dom_t`) & `RER_pN_t`** | Schmitt–Grohé & Uribe spread: `r_dom_SS0 + rate_pulse + psi_sov_spread * (exp(NFA_Bar - NFA_to_GDP_t) - 1)` (central OECD sensitivity `1.80 bps/pp` Debt/GDP in `Table 29`); `RER_pN_t = 1 + 0.18 * tb_gdp_delta_t - 0.06 * (M_olig_t - m_grid0)`. | **Price/Rate Closure.** Currently evaluated open-loop in the 5-sector solver and passed as `r_delta` into `Solve_Spatial_GE_Loop` (alongside short-run `OCR` export crowd-out in `Eval_SOE_TaylorRule_Impulse`). |
 
 ---
 

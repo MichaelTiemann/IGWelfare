@@ -457,28 +457,126 @@ Y_S4B_Preventive_BCurr_t = Y_S4B_Tot_BCurr_t - Y_S4B_Reactive_BCurr_t;
 Y_S4B_Effective_Cap_BCurr_t = S4B_Deliv_Eff_t .* (Y_S4B_Preventive_BCurr_t + (Y_S4B_Reactive_BCurr_t / bf_cost_mult));
 
 %% 4. EXTERNAL BALANCE OF PAYMENTS, REAL EXCHANGE RATE (p_N_rel), & SCHMITT-GROHE/URIBE SPREAD r_t
-% Foreign-owned GPU/server refresh & profit repatriation offset ~78% of unbacked enclave SNA book output
+% Resolve baseline trade-accounting shares & BoP closure parameters from exergy_and_ndc.yaml (SecSpec.SOE):
+s1_exp_sh      = get_scalar_override(Opts, Params, SOE, 'S1_Export_Share');
+s2_exp_sh      = get_scalar_override(Opts, Params, SOE, 'S2_Export_Share');
+dc_exp_base    = get_scalar_override(Opts, Params, SOE, 'DC_Export_Share_Base');
+dc_exp_gain    = get_scalar_override(Opts, Params, SOE, 'DC_Export_Share_PhiGain');
+dc_imp_base    = get_scalar_override(Opts, Params, SOE, 'DC_Import_Leak_Base');
+dc_imp_cut     = get_scalar_override(Opts, Params, SOE, 'DC_Import_Leak_PhiCut');
+base_nonE_sh   = get_scalar_override(Opts, Params, SOE, 'Base_NonEnergy_Imp_Share');
+nfa_tb_pass    = get_scalar_override(Opts, Params, SOE, 'NFA_TB_Passthrough');
+nfa_floor      = get_scalar_override(Opts, Params, SOE, 'NFA_Floor_OpenLoop');
+nfa_cap_ol     = get_scalar_override(Opts, Params, SOE, 'NFA_Cap_OpenLoop');
+sp_exp_floor   = get_scalar_override(Opts, Params, SOE, 'Spread_NFA_Exp_Floor');
+rer_tb_ol      = get_scalar_override(Opts, Params, SOE, 'RER_TB_Slope_OpenLoop');
+rer_grid_slp   = get_scalar_override(Opts, Params, SOE, 'RER_GridMarkup_Slope');
+
+% Foreign-owned GPU/server refresh & profit repatriation offset dc_imp_base of unbacked enclave SNA output
 % unless domestic firming & sovereign AI/compute value-capture conditions (phi_DC > 0) are negotiated:
 phi_dc_weighted    = (phi_DC_N * DC_Share_N + phi_DC_S * DC_Share_S) ./ max(1e-12, DC_Share_Tot_t);
 phi_dc_weighted(DC_Share_Tot_t <= 0) = 0.0;
-DC_HW_Import_FX_t  = DC_Enclave_BCurr_t .* (0.78 - 0.26 * phi_dc_weighted);
-Exports_BNZD_t     = 0.72 * Y_Sector_SNA_Tx6(:, 1) + 0.78 * (Y_Sector_SNA_Tx6(:, 2) - 0.45 * DC_Enclave_BCurr_t) ...
-                   + (0.42 + 0.28 * phi_dc_weighted) .* DC_Enclave_BCurr_t;
+DC_HW_Import_FX_t  = DC_Enclave_BCurr_t .* (dc_imp_base - dc_imp_cut * phi_dc_weighted);
 Def_Imports_BNZD_t = SOE.Defence_Import_Share * Y_Sector_SNA_Tx6(:, 6);
-NonEnergy_Imp_t    = 0.175 * Y_ExDC_BCurr_t + DC_HW_Import_FX_t;
-Trade_Bal_BNZD_t   = Exports_BNZD_t - (Fossil_Bill_t + Def_Imports_BNZD_t + NDC_Outflow_BNZD_t + NonEnergy_Imp_t);
 
 % 70/30 Sovereign Debt-Sinking buffer activates strictly in proportion to realized external shock magnitude:
 ext_shk_mag        = min(1.8, 0.5*(s_oil + s_hydro) + s_tot + (s_rbps / 180.0));
 debt_sink_shield   = 0.11 * stab_on * ext_shk_mag .* w_p1;
-tb_gdp_delta_t     = (Trade_Bal_BNZD_t ./ Y_SNA_t) - (Trade_Bal_BNZD_t(1) / Y_SNA_t(1));
-NFA_to_GDP_t       = max(-1.45, min(0.35, SOE.NFA_to_GDP_Init + cumtrapz(t_col, 0.38 * tb_gdp_delta_t) ...
-                   + debt_sink_shield - 0.14 * rate_pulse * 10.0 - 0.42 * aust_eff_t .* (tau_60 .^ 1.3)));
 
-r_dom_t   = SOE.r_dom_SS0 + rate_pulse ...
-          + SOE.psi_sov_spread * (exp(max(-0.45, SOE.NFA_to_GDP_Bar - NFA_to_GDP_t)) - 1.0) ...
-          - (0.0060 + 0.0022 * stab_on * min(1.5, ext_shk_mag)) * w_ref .* w_p2;
-RER_pN_t  = 1.0 + 0.18 * tb_gdp_delta_t - 0.06 * (M_olig_t - m_grid0);
+thirlwall_on = logical(get_val(Opts, 'Enable_Thirlwall_Closure', get_val(Params, 'Enable_Thirlwall_Closure', 0.0)));
+if ~thirlwall_on
+    % Canonical Wave-6 open-loop external block (exact 0-ULP parity):
+    Exports_BNZD_t     = s1_exp_sh * Y_Sector_SNA_Tx6(:, 1) + s2_exp_sh * (Y_Sector_SNA_Tx6(:, 2) - 0.45 * DC_Enclave_BCurr_t) ...
+                       + (dc_exp_base + dc_exp_gain * phi_dc_weighted) .* DC_Enclave_BCurr_t;
+    Base_NonEnergy_t   = base_nonE_sh * Y_ExDC_BCurr_t;
+    NonEnergy_Imp_t    = Base_NonEnergy_t + DC_HW_Import_FX_t;
+    Trade_Bal_BNZD_t   = Exports_BNZD_t - (Fossil_Bill_t + Def_Imports_BNZD_t + NDC_Outflow_BNZD_t + NonEnergy_Imp_t);
+    tb_gdp_delta_t     = (Trade_Bal_BNZD_t ./ Y_SNA_t) - (Trade_Bal_BNZD_t(1) / Y_SNA_t(1));
+    NFA_to_GDP_t       = max(nfa_floor, min(nfa_cap_ol, SOE.NFA_to_GDP_Init + cumtrapz(t_col, nfa_tb_pass * tb_gdp_delta_t) ...
+                       + debt_sink_shield - 0.14 * rate_pulse * 10.0 - 0.42 * aust_eff_t .* (tau_60 .^ 1.3)));
+    r_dom_t            = SOE.r_dom_SS0 + rate_pulse ...
+                       + SOE.psi_sov_spread * (exp(max(sp_exp_floor, SOE.NFA_to_GDP_Bar - NFA_to_GDP_t)) - 1.0) ...
+                       - (0.0060 + 0.0022 * stab_on * min(1.5, ext_shk_mag)) * w_ref .* w_p2;
+    RER_pN_t           = 1.0 + rer_tb_ol * tb_gdp_delta_t + rer_grid_slp * (M_olig_t - m_grid0);
+    Thirlwall_Params   = struct('Active', false, 'Thirlwall_pi_nonenergy', 1.0, 'Thirlwall_eta_M_rer', 0.0, ...
+                         'Thirlwall_eta_X1_rer', 0.0, 'Thirlwall_eta_X2_rer', 0.0, 'Thirlwall_rer_tb_slope', rer_tb_ol, ...
+                         'Thirlwall_gamma_r_crowd', 0.0, 'Thirlwall_NFA_Cap_Upper', nfa_cap_ol);
+else
+    % Opt-in Closed-Loop Thirlwall SOE Trade Closure (profile-calibrated in exergy_and_ndc.yaml):
+    pi_nonenergy  = get_scalar_override(Opts, Params, SOE, 'Thirlwall_pi_nonenergy');
+    eta_M_rer     = get_scalar_override(Opts, Params, SOE, 'Thirlwall_eta_M_rer');
+    eta_X1_rer    = get_scalar_override(Opts, Params, SOE, 'Thirlwall_eta_X1_rer');
+    eta_X2_rer    = get_scalar_override(Opts, Params, SOE, 'Thirlwall_eta_X2_rer');
+    rer_tb_slope  = get_scalar_override(Opts, Params, SOE, 'Thirlwall_rer_tb_slope');
+    gamma_r_crowd = get_scalar_override(Opts, Params, SOE, 'Thirlwall_gamma_r_crowd');
+    nfa_cap_hi    = get_scalar_override(Opts, Params, SOE, 'Thirlwall_NFA_Cap_Upper');
+
+    Y_S2_pre      = Y_Sector_SNA_Tx6(:, 2);
+    Y_S3_pre      = Y_Sector_SNA_Tx6(:, 3);
+    Xdc_t         = (dc_exp_base + dc_exp_gain * phi_dc_weighted) .* DC_Enclave_BCurr_t;
+    M_auton_t     = Fossil_Bill_t + Def_Imports_BNZD_t + NDC_Outflow_BNZD_t + DC_HW_Import_FX_t;
+    rer_grid_adj  = rer_grid_slp * (M_olig_t - m_grid0);
+
+    r_dom_t       = SOE.r_dom_SS0 * ones(T_len, 1);
+    RER_pN_t      = ones(T_len, 1);
+
+    for iter_out = 1:18
+        % Sovereign-spread capital-formation feedback on S2 & S3 (invariant at t=1):
+        dr_sp_t        = r_dom_t - r_dom_t(1);
+        r_crowd_mult_t = max(0.75, min(1.15, exp(-gamma_r_crowd * dr_sp_t)));
+        Y_Sector_SNA_Tx6(:, 2) = Y_S2_pre .* r_crowd_mult_t;
+        Y_Sector_SNA_Tx6(:, 3) = Y_S3_pre .* r_crowd_mult_t;
+        Y_SNA_t                = sum(Y_Sector_SNA_Tx6, 2);
+        Y_ExDC_BCurr_t         = Y_SNA_t - DC_Enclave_BCurr_t;
+
+        X1_0_t     = s1_exp_sh * Y_Sector_SNA_Tx6(:, 1);
+        X2_0_t     = s2_exp_sh * (Y_Sector_SNA_Tx6(:, 2) - 0.45 * DC_Enclave_BCurr_t);
+        M_base_0_t = base_nonE_sh * Y_ExDC_BCurr_t(1) * ((Y_ExDC_BCurr_t ./ max(1e-12, Y_ExDC_BCurr_t(1))) .^ pi_nonenergy);
+        tb_gdp_0   = (X1_0_t(1) + X2_0_t(1) + Xdc_t(1) - (M_base_0_t(1) + M_auton_t(1))) / Y_SNA_t(1);
+
+        % Vectorized Marshall-Lerner Newton solve for RER_pN_t (strictly monotone root, 0 time loops):
+        R = RER_pN_t;
+        for iter_ml = 1:10
+            X_R    = X1_0_t .* (R .^ (-eta_X1_rer)) + X2_0_t .* (R .^ (-eta_X2_rer)) + Xdc_t;
+            Mb_R   = M_base_0_t .* (R .^ eta_M_rer);
+            TB_R   = X_R - (Mb_R + M_auton_t);
+            dtb_R  = (TB_R ./ Y_SNA_t) - tb_gdp_0;
+            F_R    = R - (1.0 + rer_tb_slope * dtb_R + rer_grid_adj);
+            dTB_dR = -eta_X1_rer * X1_0_t .* (R .^ (-eta_X1_rer - 1.0)) ...
+                     -eta_X2_rer * X2_0_t .* (R .^ (-eta_X2_rer - 1.0)) ...
+                     -eta_M_rer  * M_base_0_t .* (R .^ (eta_M_rer - 1.0));
+            dF_dR  = 1.0 - rer_tb_slope * (dTB_dR ./ Y_SNA_t);
+            R_next = max(0.55, min(1.85, R - F_R ./ dF_dR));
+            R_next(1) = 1.0;
+            if max(abs(R_next - R)) < 1e-12
+                R = R_next;
+                break;
+            end
+            R = R_next;
+        end
+        RER_pN_t         = R;
+        Exports_BNZD_t   = X1_0_t .* (R .^ (-eta_X1_rer)) + X2_0_t .* (R .^ (-eta_X2_rer)) + Xdc_t;
+        Base_NonEnergy_t = M_base_0_t .* (R .^ eta_M_rer);
+        NonEnergy_Imp_t  = Base_NonEnergy_t + DC_HW_Import_FX_t;
+        Trade_Bal_BNZD_t = Exports_BNZD_t - (M_auton_t + Base_NonEnergy_t);
+        tb_gdp_delta_t   = (Trade_Bal_BNZD_t ./ Y_SNA_t) - tb_gdp_0;
+
+        NFA_to_GDP_t = max(nfa_floor, min(nfa_cap_hi, SOE.NFA_to_GDP_Init + cumtrapz(t_col, nfa_tb_pass * tb_gdp_delta_t) ...
+                     + debt_sink_shield - 0.14 * rate_pulse * 10.0 - 0.42 * aust_eff_t .* (tau_60 .^ 1.3)));
+        r_dom_new    = SOE.r_dom_SS0 + rate_pulse ...
+                     + SOE.psi_sov_spread * (exp(max(sp_exp_floor, SOE.NFA_to_GDP_Bar - NFA_to_GDP_t)) - 1.0) ...
+                     - (0.0060 + 0.0022 * stab_on * min(1.5, ext_shk_mag)) * w_ref .* w_p2;
+        if max(abs(r_dom_new - r_dom_t)) < 1e-10
+            r_dom_t = r_dom_new;
+            break;
+        end
+        r_dom_t = 0.55 * r_dom_new + 0.45 * r_dom_t;
+    end
+    Thirlwall_Params = struct('Active', true, 'Thirlwall_pi_nonenergy', pi_nonenergy, 'Thirlwall_eta_M_rer', eta_M_rer, ...
+                       'Thirlwall_eta_X1_rer', eta_X1_rer, 'Thirlwall_eta_X2_rer', eta_X2_rer, ...
+                       'Thirlwall_rer_tb_slope', rer_tb_slope, 'Thirlwall_gamma_r_crowd', gamma_r_crowd, ...
+                       'Thirlwall_NFA_Cap_Upper', nfa_cap_hi);
+end
 
 if is_s2n_primary
     T_primary_flow_t = T_S2N_t;
@@ -550,8 +648,11 @@ Out.Def_Imports_BCurr_t     = Def_Imports_BNZD_t;
 Out.Def_Imports_BNZD_t      = Def_Imports_BNZD_t;
 Out.NDC_Outflow_BCurr_t     = NDC_Outflow_BNZD_t;
 Out.NDC_Outflow_BNZD_t      = NDC_Outflow_BNZD_t;
-Out.Exports_BCurr_t         = Exports_BNZD_t;
-Out.Exports_BNZD_t          = Exports_BNZD_t;
+Out.Base_NonEnergy_Imp_BCurr_t = Base_NonEnergy_t;
+Out.DC_HW_Import_BCurr_t       = DC_HW_Import_FX_t;
+Out.Thirlwall_Params           = Thirlwall_Params;
+Out.Exports_BCurr_t            = Exports_BNZD_t;
+Out.Exports_BNZD_t             = Exports_BNZD_t;
 Out.Trade_Balance_BCurr_t   = Trade_Bal_BNZD_t;
 Out.Trade_Balance_BNZD_t    = Trade_Bal_BNZD_t;
 Out.NFA_to_GDP_t            = NFA_to_GDP_t;
