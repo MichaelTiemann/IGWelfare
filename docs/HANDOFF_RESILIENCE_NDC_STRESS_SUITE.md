@@ -86,9 +86,9 @@ where $\epsilon_k > 0$ sets the queueing-pole margin near zero slack ($u \to 1$)
   - `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m`
   - `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`
   - Reentrant `SuiteOpts` integration (`Enable_Resilience`, `Enable_Tier3_Cascades`, `Enable_Bellman_Tail_Feedback`) + `USER_GUIDE.md`.
-- [ ] **Wave R4 — `Document 1G.md` (*Sustainability, Treaty Obligations, & All-Hazards Economic Resilience*):**
+- [x] **Wave R4 — `Document 1G.md` (*Sustainability, Treaty Obligations, & All-Hazards Economic Resilience*):**
   - Complete policy/sustainability monograph answering `SDG`, `NDC`, *Te Tiriti*, primary-sector transition (forestry/fisheries/ag), and decadal debt-ratchet questions across `NZ_Dunedin1972` and `FI_FBC1987`.
-- [ ] **Wave R5 — `Document 2R.md` (*Technical Specification: Unpriced Resilience Slack, Orthogonal Shock Physics, & Stress Tomography*):**
+- [x] **Wave R5 — `Document 2R.md` (*Technical Specification: Unpriced Resilience Slack, Orthogonal Shock Physics, & Stress Tomography*):**
   - Formal equations, literature positioning, $O(1)$ Kronecker proofs, reverse stress-test solver specification, and `Zero-Tier-3` bounds.
 - [ ] **Wave R6 — `Document 4.md` Third Canonical Thick-Number Application & Pan-Suite Audit:**
   - Add canonical application #3 (*Thin Scalar Risk/Carbon Accounting vs. Thick Multi-Plane Resilience Tomography*) to `Document 4.md`, update `README.md` & `GLOSSARY.md`, and clear `python3 scripts/audit_doc_references.py` to `TOTAL ISSUES: 0`.
