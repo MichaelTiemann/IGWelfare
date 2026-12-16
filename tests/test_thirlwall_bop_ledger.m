@@ -23,7 +23,9 @@ req_soe_keys = { ...
     'RER_TB_Slope_OpenLoop', 'RER_GridMarkup_Slope', ...
     'Thirlwall_pi_nonenergy', 'Thirlwall_eta_M_rer', 'Thirlwall_eta_X1_rer', ...
     'Thirlwall_eta_X2_rer', 'Thirlwall_rer_tb_slope', 'Thirlwall_gamma_r_crowd', ...
-    'Thirlwall_NFA_Cap_Upper'};
+    'Thirlwall_NFA_Cap_Upper', ...
+    'S1_Reg_Export_Weights_4', 'S2_Reg_Export_Weights_4', 'Foreign_RE_Reg_Weights_4', ...
+    'Foreign_Land_Ownership_Share', 'Foreign_Mortgage_Q_Elasticity'};
 for k = 1:numel(req_soe_keys)
     fn = req_soe_keys{k};
     assert(isfield(Eq_nz_ol.SecSpec.SOE, fn), 'Missing NZ SOE YAML key: %s', fn);
@@ -90,5 +92,48 @@ Out_nz_cl = Compute_Thirlwall_BoP_Ledger(P_nz, struct('Verbose', false, 'Enable_
 assert(Out_nz_cl.ThirlwallTable.NFA_GDP_60_Pct(6) < Out_nz_cl.ThirlwallTable.NFA_GDP_60_Pct(3), ...
     'Expected NZ closed-loop S6 Defence NFA < S3 Reform NFA.');
 
-fprintf('[PASS] test_thirlwall_bop_ledger: all parity, YAML, additivity, NaN-free, and closed-loop checks passed.\n');
+%% 3. Spatial Pre- vs. Post-Thirlwall Overlay & Foreign Real-Estate Channel
+ov_runs = { ...
+    'NZ_Overlay_NoNDC', P_nz, struct('Verbose', false, 'Enable_NDC', false); ...
+    'NZ_Overlay_NDC',   P_nz, struct('Verbose', false, 'Enable_NDC', true); ...
+    'FI_Overlay_NoNDC', P_fi, struct('Verbose', false, 'Enable_NDC', false)};
+
+for r = 1:size(ov_runs, 1)
+    tag = ov_runs{r, 1};
+    M   = Compute_Thirlwall_Mirror_Overlay(ov_runs{r, 2}, ov_runs{r, 3});
+
+    % Zero NaN / Inf across spatial matrices & mirror trajectories:
+    assert(all(isfinite(M.Pre_12x5(:))) && all(isfinite(M.Post_12x5(:))) && all(isfinite(M.Delta_12x5(:))), ...
+        '%s: Non-finite entry in 12x5 spatial overlay matrices.', tag);
+    assert(all(isfinite(M.L_post.Total_Kahui_CE(:))) && all(isfinite(M.L_post.LTFM_Ann_Deficit_CE(:))), ...
+        '%s: Non-finite entry in post-Thirlwall mirror trajectories.', tag);
+
+    % Exact population-weighted national rollup (col 5 == cols 1..4 * pop_w'):
+    err_rollup = max(abs(M.Delta_12x5(:, 1:4) * M.L_pre.Pop_Weights(:) - M.Delta_12x5(:, 5)));
+    assert(err_rollup < 1e-12, '%s: Regional-to-National rollup error = %.3e.', tag, err_rollup);
+
+    % Profile-agnostic DeltaTable_12 schema (dMetro_pp, never hardcoded dAuckland_pp):
+    assert(ismember('dMetro_pp', M.DeltaTable_12.Properties.VariableNames), ...
+        '%s: Expected profile-agnostic dMetro_pp column in DeltaTable_12.', tag);
+
+    % L10 stays strictly 0.000 (no ToT misattribution); L12 isolates external ToT lift:
+    assert(max(abs(M.Delta_12x5(10, :))) < 1e-12, '%s: L10 PAYE/Super layer must remain 0.000.', tag);
+    assert(all(M.Delta_12x5(12, :) > 0), '%s: L12 Ext BoP ToT must be strictly positive in SS2.', tag);
+
+    % Active L04 foreign real-estate / capital-account channel (non-flat, Metro > Small):
+    assert(all(M.Delta_12x5(4, :) > 0), '%s: L04 foreign RE / capital-account lift must be positive.', tag);
+    assert(M.Delta_12x5(4, 4) > M.Delta_12x5(4, 2), '%s: Expected Metro L04 foreign RE lift > Small.', tag);
+
+    % Non-flat spatial trade incidence on L06 (Rural export drag) and L08 (Metro z_h lift):
+    assert(M.Delta_12x5(6, 1) < 0, '%s: Expected negative Rural L06 RER export squeeze.', tag);
+    assert(M.Delta_12x5(6, 4) > M.Delta_12x5(6, 1), '%s: Expected Metro L06 > Rural L06.', tag);
+    assert(M.Delta_12x5(8, 4) > M.Delta_12x5(8, 1), '%s: Expected Metro L08 > Rural L08.', tag);
+end
+
+% Bounded L09 incremental spread scaling on FI_FBC1987 (0.35 spread-share guard):
+M_fi = Compute_Thirlwall_Mirror_Overlay(P_fi, struct('Verbose', false, 'Enable_NDC', false));
+assert(M_fi.Delta_12x5(9, 5) > 0 && M_fi.Delta_12x5(9, 5) < 1.0, ...
+    'FI L09 incremental spread lift out of expected (0, 1.0) pp range: %.3f.', M_fi.Delta_12x5(9, 5));
+
+fprintf('[PASS] test_thirlwall_bop_ledger: all parity, YAML, additivity, NaN-free, spatial overlay, and foreign-RE checks passed.\n');
 end

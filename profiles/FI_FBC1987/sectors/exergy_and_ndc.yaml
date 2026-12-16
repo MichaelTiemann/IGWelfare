@@ -75,6 +75,12 @@ External_SOE_And_Defence:
   Thirlwall_rer_tb_slope: 1.100       # d(RER)/d(TB/GDP); higher trade openness + Eurozone nominal-rate rigidity
   Thirlwall_gamma_r_crowd: 1.500      # Sovereign-spread S2/S3 crowd-out semi-elasticity (aligned w/ Spatial GE r_delta)
   Thirlwall_NFA_Cap_Upper: 0.650      # Net-creditor NFA/GDP ceiling unclamping SS2 regimes (vs 0.35 open-loop cap)
+  # Spatial trade incidence & foreign real-estate / capital-account channels (closed-loop overlay):
+  S1_Reg_Export_Weights_4: [0.440, 0.280, 0.180, 0.100]      # Forestry/pulp/primary shares [Rural, Small, Large, Helsinki]
+  S2_Reg_Export_Weights_4: [0.070, 0.150, 0.300, 0.480]      # ICT/machinery tradable shares (illustrative; verify vs Statistics Finland)
+  Foreign_RE_Reg_Weights_4: [0.120, 0.100, 0.260, 0.520]     # Foreign commercial/housing exposure (illustrative; verify vs Bank of Finland)
+  Foreign_Land_Ownership_Share: 0.080                        # Non-resident share of taxed land/commercial base (estimate; verify vs Vero/BoF)
+  Foreign_Mortgage_Q_Elasticity: 0.050                       # Urban Q_k sensitivity to NFA/offshore funding shift (Eurozone anchor; estimate)
 
 Public_Asset_Stewardship:
   Privatization_FireSale_Discount: 0.260

@@ -75,6 +75,12 @@ External_SOE_And_Defence:
   Thirlwall_rer_tb_slope: 1.500       # d(RER)/d(TB/GDP); inverse IMF EBA/ESR CA-to-REER semi-elasticity (~0.65)
   Thirlwall_gamma_r_crowd: 1.500      # Sovereign-spread S2/S3 crowd-out semi-elasticity (aligned w/ Spatial GE r_delta)
   Thirlwall_NFA_Cap_Upper: 0.650      # Net-creditor NFA/GDP ceiling unclamping SS2 regimes (vs 0.35 open-loop cap)
+  # Spatial trade incidence & foreign real-estate / capital-account channels (closed-loop overlay):
+  S1_Reg_Export_Weights_4: [0.460, 0.300, 0.140, 0.100]      # Primary export shares [Rural, Small, Large, Auckland] (matches S1 solver)
+  S2_Reg_Export_Weights_4: [0.080, 0.160, 0.300, 0.460]      # Knowledge/mfg tradable shares (illustrative; verify vs Stats NZ regional GDP)
+  Foreign_RE_Reg_Weights_4: [0.180, 0.120, 0.250, 0.450]     # Foreign land/commercial/mortgage exposure (illustrative; verify vs LINZ/OIA)
+  Foreign_Land_Ownership_Share: 0.120                        # Non-resident share of taxed unimproved land/commercial base (estimate; verify vs LINZ)
+  Foreign_Mortgage_Q_Elasticity: 0.080                       # Urban Q_k sensitivity to NFA/offshore bank-funding shift (estimate; verify vs RBNZ)
 
 Public_Asset_Stewardship:
   Privatization_FireSale_Discount: 0.280
