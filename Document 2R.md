@@ -224,10 +224,10 @@ Two publication-grade plot modules consume `Tables 37–41` via `Resolve_IGW_Out
 
 ## References
 
-All citations in `Document 2R` map directly to the consolidated 87-reference Master Library in **[Document 2G (§4)](Document%202G.md)**:
+All citations in `Document 2R` map directly to the consolidated 83-reference Master Library in **[Document 2G (§4)](Document%202G.md)**:
 
 * **[Ref 9]** (`Folder 1`): Baqaee & Farhi (2019), non-linear network shock amplification beyond Hulten's Theorem.
 * **[Ref 31]** (`Folder 4`): New Zealand Treasury (*Te Tai Ōhanga*, 2025), *He Tirohanga Mokopuna 2025* (`10%` of GDP per-decade fiscal shock benchmark).
-* **[Ref 84]** (`Folder 9`): Tiemann & Kirkby (2026), `VFIToolkit` / `UFHorz` experience-asset OLG solvers.
-* **[Ref 86]** (`Folder 10`): `NGFS` & `BIS` (2023–2025), reverse stress-testing and compound polycrisis methodologies.
-* **[Ref 87]** (`Folder 10`): Dixit & Pindyck (1994), *Investment under Uncertainty* (resilience real-option valuation).
+* **[Ref 88]** (`Folder 9`): Tiemann & Kirkby (2026), `VFIToolkit` / `UFHorz` experience-asset OLG solvers.
+* **[Ref 91]** (`Folder 10`): `NGFS` & `BIS` (2023–2025), reverse stress-testing and compound polycrisis methodologies.
+* **[Ref 92]** (`Folder 10`): Dixit & Pindyck (1994), *Investment under Uncertainty* (resilience real-option valuation).
