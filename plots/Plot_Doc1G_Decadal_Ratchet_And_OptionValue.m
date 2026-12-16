@@ -169,8 +169,8 @@ fill(ax3, [yrs; flipud(yrs)], [MC.ROV_Flow_CE_pp_T; flipud(MC.ROV_ZeroTier3_Flow
 plot(ax3, yrs, MC.ROV_Flow_CE_pp_T,           '-',  'Color', c_teal, 'LineWidth', 2.9);
 plot(ax3, yrs, MC.ROV_ZeroTier3_Flow_CE_pp_T, '--', 'Color', c_navy, 'LineWidth', 2.4);
 
-text(ax3, yrs(2), 0.88 * ymax_c, ...
-    sprintf('75-Yr 2%% SRTP Avoided Damage: %.0f B %s (Zero-Tier-3 Floor: %.0f B %s)', ...
+text(ax3, yrs(2), 0.76 * ymax_c, ...
+    sprintf('75-Yr 2%% SRTP Avoided Damage: %.0f B %s\n(Zero-Tier-3 Floor: %.0f B %s)', ...
     MC.ROV_PV2pct_BCurr, L40.Currency_ISO, MC.ROV_ZeroTier3_PV2pct_BCurr, L40.Currency_ISO), ...
     'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.6, 'FontWeight', 'bold', ...
     'HorizontalAlignment', 'left', 'Color', [0.10, 0.22, 0.20]);
@@ -192,64 +192,96 @@ grid(ax3, 'on');
 
 %% ========================================================================
 %  PANEL D (SE): 1.0x-Kronecker VFI Toolkit Ex-Ante Precautionary Check
+%  4-Row Overlaid Ghost-Bar Layout (Tail OFF ghost/anchor vs. Tail ON solid)
 %% ========================================================================
 ax4 = axes('Parent', fig, 'Position', pos_SE);
 vfi_active_ax(ax4);
 hold(ax4, 'on');
-set(ax4, 'FontName', 'Helvetica', 'FontSize', 8.9, 'Box', 'on');
+set(ax4, 'FontName', 'Helvetica', 'FontSize', 9.0, 'Box', 'on');
 
-ord_b = (6:-1:1)';
-yb    = (1:6)';
-ce_b  = B41.Welfare_CE_vs_B0_6(ord_b);
-p_b   = 100.0 * B41.Tail_Hazard_p_6(ord_b);
-lbl_cases = {
-    'B5: SS2 Compact (Tail ON)';
-    'B4: SS2 Compact (Tail OFF)';
-    'B3: SS1 Foundation (Tail ON)';
-    'B2: Offshore NDC/Pine (Tail ON)';
-    'B1: SS0 Baseline (Tail ON)';
-    'B0: SS0 Baseline (Tail OFF)'
-};
+ce6 = B41.Welfare_CE_vs_B0_6(:);   % [B0:SS0_OFF, B1:SS0_ON, B2:NDC_ON, B3:SS1_ON, B4:SS2_OFF, B5:SS2_ON]
+p6  = 100.0 * B41.Tail_Hazard_p_6(:);
 
-cols_b = [c_teal; c_navy; c_emrld; c_red; c_amber; c_slate];
-bh_d   = 0.32;
-for i = 1:6
-    v  = ce_b(i);
+% 4 Regime rows (bottom to top: y=1 SS2, y=2 SS1, y=3 Offshore NDC/Pine, y=4 SS0 Baseline)
+y_reg     = (1:4)';
+lbl_reg   = {'SS2 Compact'; 'SS1 Foundation'; 'Offshore NDC/Pine'; 'SS0 Baseline'};
+ce_on_4   = [ce6(6); ce6(4); ce6(3); ce6(2)];
+p_on_4    = [p6(6);  p6(4);  p6(3);  p6(2)];
+cols_on_4 = [c_teal; c_emrld; c_red; c_amber];
+
+bh = 0.27;
+
+ce_off_ss1 = B41.SS1_TailFeedback_OFF_CE_Pct;
+
+% 1. Ghost bars for SS1 Tail OFF (y=2) and SS2 Tail OFF (B4, y=1) behind solid Tail ON bars
+patch(ax4, [0.0, ce_off_ss1, ce_off_ss1, 0.0], [2.0 - bh, 2.0 - bh, 2.0 + bh, 2.0 + bh], ...
+    c_navy, 'FaceAlpha', 0.18, 'EdgeColor', c_navy, 'LineStyle', '--', 'LineWidth', 1.4);
+x_off_ss2 = ce6(5);
+patch(ax4, [0.0, x_off_ss2, x_off_ss2, 0.0], [1.0 - bh, 1.0 - bh, 1.0 + bh, 1.0 + bh], ...
+    c_navy, 'FaceAlpha', 0.18, 'EdgeColor', c_navy, 'LineStyle', '--', 'LineWidth', 1.4);
+
+% 2. Solid bars for Tail ON across all 4 regimes
+for r = 1:4
+    v  = ce_on_4(r);
     x0 = min(0.0, v);
     x1 = max(0.0, v);
-    patch(ax4, [x0, x1, x1, x0], [yb(i) - bh_d, yb(i) - bh_d, yb(i) + bh_d, yb(i) + bh_d], ...
-        cols_b(i, :), 'FaceAlpha', 0.86, 'EdgeColor', cols_b(i, :) * 0.72, 'LineWidth', 0.85);
+    patch(ax4, [x0, x1, x1, x0], [y_reg(r) - bh, y_reg(r) - bh, y_reg(r) + bh, y_reg(r) + bh], ...
+        cols_on_4(r, :), 'FaceAlpha', 0.88, 'EdgeColor', cols_on_4(r, :) * 0.72, 'LineWidth', 0.9);
 end
 
-xmin_d = min(-12.0, 1.42 * min(ce_b));
-xmax_d = max(26.0,  1.38 * max(ce_b));
+% 3. Zero line & Tail OFF anchor markers for SS0 Baseline (y=4) and Offshore NDC/Pine (y=3, both p=0 -> B0)
+plot(ax4, [0.0, 0.0], [0.35, 4.48], '-', 'Color', [0.25, 0.30, 0.36], 'LineWidth', 1.1);
+plot(ax4, [ce6(1); ce6(1)], [4.0; 3.0], 'o', 'MarkerSize', 6.5, 'MarkerFaceColor', [1.0, 1.0, 1.0], ...
+    'MarkerEdgeColor', c_navy, 'LineWidth', 1.6);
+
+xmin_d = min(-22.5, 2.15 * min(ce6));
+xmax_d = max(31.5,  1.56 * max(ce6));
 span_d = xmax_d - xmin_d;
 
-for i = 1:6
-    v = ce_b(i);
-    tag_i = sprintf('%+.2f%% (p=%.1f%%)', v, p_b(i));
-    if v >= 0.0
-        xt = v + 0.016 * span_d;
-        ha = 'left';
-    else
-        xt = v - 0.016 * span_d;
-        ha = 'right';
-    end
-    text(ax4, xt, yb(i), tag_i, 'Interpreter', 'none', 'FontName', 'Helvetica', ...
-        'FontSize', 7.2, 'FontWeight', 'bold', 'HorizontalAlignment', ha, ...
-        'VerticalAlignment', 'middle', 'Color', [0.12, 0.18, 0.24]);
-end
+% 4. Two-line numeric callouts (Tail ON top; Tail OFF delta or p-value bottom)
+drag_ss0 = ce6(2) - ce6(1);
+drag_ndc = ce6(3) - ce6(1);
+drag_ss1 = ce6(4) - ce_off_ss1;
+drag_ss2 = ce6(6) - ce6(5);
 
-plot(ax4, [0.0, 0.0], [0.3, 6.7], '-', 'Color', [0.25, 0.30, 0.36], 'LineWidth', 1.1);
-text(ax4, xmin_d + 0.02 * span_d, 6.45, ...
+% Row 4 (SS0 Baseline): left of B1 bar
+text(ax4, ce6(2) - 0.015 * span_d, 4.0, ...
+    sprintf('ON: %+.2f%% (p=%.1f%%)\nOFF: %+.2f%% (%+.2f pp)', ce6(2), p6(2), ce6(1), drag_ss0), ...
+    'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.0, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', 'Color', [0.12, 0.18, 0.24]);
+
+% Row 3 (Offshore NDC/Pine): left of B2 bar (p=0 anchor == B0 = 0.00%)
+text(ax4, ce6(3) - 0.015 * span_d, 3.0, ...
+    sprintf('ON: %+.2f%% (p=%.1f%%)\nOFF: %+.2f%% (%+.2f pp)', ce6(3), p6(3), ce6(1), drag_ndc), ...
+    'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.0, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', 'Color', [0.12, 0.18, 0.24]);
+
+% Row 2 (SS1 Foundation): right of SS1 Tail OFF ghost tip
+text(ax4, max(ce_off_ss1, ce6(4)) + 0.015 * span_d, 2.0, ...
+    sprintf('ON: %+.2f%% (p=%.1f%%)\nOFF: %+.2f%% (%+.2f pp)', ce6(4), p6(4), ce_off_ss1, drag_ss1), ...
+    'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.0, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Color', [0.12, 0.18, 0.24]);
+
+% Row 1 (SS2 Compact): right of B4 ghost tip
+text(ax4, max(ce6(5), ce6(6)) + 0.015 * span_d, 1.0, ...
+    sprintf('ON: %+.2f%% (p=%.1f%%)\nOFF: %+.2f%% (%+.2f pp)', ce6(6), p6(6), ce6(5), drag_ss2), ...
+    'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.1, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Color', [0.12, 0.18, 0.24]);
+
+% 5. Top precautionary dividend banner + compact Tail OFF / Tail ON key
+text(ax4, xmin_d + 0.02 * span_d, 4.82, ...
     sprintf('Ex-Ante Precautionary Dividend = %+.2f pp CE (1.0x State Ratio; 0-ULP OFF)', ...
     B41.Precautionary_Dividend_CE_pp), ...
     'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 7.3, 'FontWeight', 'bold', ...
     'HorizontalAlignment', 'left', 'Color', c_teal);
+text(ax4, xmin_d + 0.02 * span_d, 4.56, ...
+    'Solid bar = Tail ON (live hazard p)   |   Dashed ghost / circle = Tail OFF (p=0.0%)', ...
+    'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 6.9, ...
+    'HorizontalAlignment', 'left', 'Color', [0.24, 0.30, 0.38]);
 
-set(ax4, 'YTick', yb, 'YTickLabel', lbl_cases);
+set(ax4, 'YTick', y_reg, 'YTickLabel', lbl_reg);
 xlim(ax4, [xmin_d, xmax_d]);
-ylim(ax4, [0.35, 6.85]);
+ylim(ax4, [0.35, 5.02]);
 xlabel(ax4, 'VFI Toolkit Dynastic Welfare vs. B0 (CE %; 26,901 Canonical States/Age)', ...
     'Interpreter', 'none', 'FontName', 'Helvetica', 'FontSize', 9.1, 'FontWeight', 'bold');
 title(ax4, 'D. VFI Toolkit 1.0x Bellman Precautionary Tail-Compression Dividend', ...

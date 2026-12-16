@@ -68,6 +68,8 @@ out_dir_in   = get_str_opt(Opts,  'OutputDir',             '');
 run_A = strcmp(mode_sel, 'ALL') || strcmp(mode_sel, 'A') || strcmp(mode_sel, 'SINGLE_IMPULSE_AND_CASCADES');
 run_B = strcmp(mode_sel, 'ALL') || strcmp(mode_sel, 'B') || strcmp(mode_sel, 'REVERSE_STRESS_FRONTIER');
 run_C = strcmp(mode_sel, 'ALL') || strcmp(mode_sel, 'C') || strcmp(mode_sel, 'DECADAL_SHOCK_RATCHET');
+run_D = strcmp(mode_sel, 'D')   || strcmp(mode_sel, 'SEQUENCING_AND_CLOSURE') || ...
+        get_bool_opt(Opts, 'Include_Mode_D', false);
 
 DataSpec = Load_Empirical_Profile(Params.Profile_ID, sp_mode);
 Spec     = Load_Resilience_And_Shock_Spec(DataSpec);
@@ -88,7 +90,7 @@ OCL_Cfg = derive_actuarial_ocl_config(Params, DataSpec, Topo);
 csv_dir = '';
 if write_csv
     if isempty(out_dir_in)
-        csv_dir = Resolve_IGW_OutputDir(Params.Profile_ID);
+        csv_dir = Resolve_IGW_OutputDir('', Params.Profile_ID);
     else
         csv_dir = out_dir_in;
     end
@@ -106,7 +108,7 @@ Out.Enable_Tier3_Cascades = enable_tier3;
 Out.Mode_Executed         = mode_sel;
 Out.Actuarial_OCL_Config  = OCL_Cfg;
 Out.Spec_Digest           = Spec.Digest;
-Out.CSV_Paths             = struct('Table38', '', 'Table39', '', 'Table40', '');
+Out.CSV_Paths             = struct('Table38', '', 'Table39', '', 'Table40', '', 'Table42', '');
 
 if run_A
     ModeA = eval_mode_a_impulses(Params, DataSpec, Spec, Topo, Pop_W, OCL_Cfg, enable_resil, enable_tier3);
@@ -130,21 +132,36 @@ if run_B
     Out.Table39 = ModeB.Table39;
 end
 
-if run_C
+ModeC = [];
+if run_C || run_D
     ModeC = eval_mode_c_ratchet(Params, DataSpec, Spec, OCL_Cfg, enable_resil, enable_tier3);
-    if write_csv
-        p40 = fullfile(csv_dir, sprintf('Table40_Decadal_Ratchet_And_OptionValue_%s.csv', Params.Profile_ID));
-        write_audit_csv(p40, ModeC.CSV_Headers, ModeC.CSV_Cols);
-        Out.CSV_Paths.Table40 = p40;
+    if run_C
+        if write_csv
+            p40 = fullfile(csv_dir, sprintf('Table40_Decadal_Ratchet_And_OptionValue_%s.csv', Params.Profile_ID));
+            write_audit_csv(p40, ModeC.CSV_Headers, ModeC.CSV_Cols);
+            Out.CSV_Paths.Table40 = p40;
+        end
+        Out.ModeC   = ModeC;
+        Out.Table40 = ModeC.Table40;
     end
-    Out.ModeC   = ModeC;
-    Out.Table40 = ModeC.Table40;
+end
+
+if run_D
+    ModeD = eval_mode_d_sequencing_and_closure(Params, DataSpec, Spec, OCL_Cfg, ModeC, enable_resil, enable_tier3, Opts);
+    if write_csv
+        p42 = fullfile(csv_dir, sprintf('Table42_Resilience_Sequencing_And_Closure_%s.csv', Params.Profile_ID));
+        write_audit_csv(p42, ModeD.CSV_Headers, ModeD.CSV_Cols);
+        Out.CSV_Paths.Table42 = p42;
+    end
+    Out.ModeD   = ModeD;
+    Out.Table42 = ModeD.Table42;
 end
 
 if verbose_flag
     if run_A, disp(Out.Table38); end
     if run_B, disp(Out.Table39); end
     if run_C, disp(Out.Table40); end
+    if run_D, disp(Out.Table42); end
 end
 end
 
@@ -737,13 +754,22 @@ MC.ROV_ZeroTier3_PV2pct_BCurr      = Sim_ZeroT3.ROV_PV2_BCurr;
 MC.Active_Sim                      = Sim_Active;
 MC.ZeroTier3_Sim                   = Sim_ZeroT3;
 MC.Table40                         = Table40;
+MC.ModeD_Inputs                    = struct( ...
+    'S_Path_SS0_Tx5', S_Path_SS0_Tx5, 'S_Path_SS2_Tx5', S_Path_SS2_Tx5, ...
+    's_Debt_Path_T', s_Debt_Path_T, 'Omega_Surplus_T', Omega_Surplus_T, ...
+    'GDP_BCurr_T', GDP_BCurr_T, 'prob_w', prob_w, 'gamma_debt', gamma_debt);
 MC.CSV_Headers                     = headers;
 MC.CSV_Cols                        = cols;
 end
 
 function Sim = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shock_T, ...
     prob_w, theta_dec, S_SS0_Base_Tx5, S_SS2_Base_Tx5, Debt_SS0_Unshk, Debt_SS2_Unshk, ...
-    s_Debt_Path_T, Omega_Surplus_T, CE_SS0_Unshk, CE_SS2_Unshk, GDP_BCurr_T, gamma_debt, enable_resil, tier3_on)
+    s_Debt_Path_T, Omega_Surplus_T, CE_SS0_Unshk, CE_SS2_Unshk, GDP_BCurr_T, gamma_debt, enable_resil, tier3_on, inst_alpha_T)
+if nargin < 23 || isempty(inst_alpha_T)
+    inst_alpha_T = ones(T, 1);
+else
+    inst_alpha_T = min(1.0, max(0.0, double(inst_alpha_T(:))));
+end
 
 P7       = Spec.Shocks;
 IB       = DataSpec.Infrastructure_Baseline;
@@ -795,8 +821,10 @@ for t = 1:T
 
     if t > 1
         % OCL liability amortizes over H_Window_Yrs (faster under SS2 preventative rehabilitation):
+        a_inst_t   = inst_alpha_T(t);
+        eff_2_t    = (1.0 - a_inst_t) * eff_base + a_inst_t * eff_ref;
         ocl_dec0   = exp(-dt / H_win);
-        ocl_dec2   = exp(-dt / (H_win * (eff_base / eff_ref)));
+        ocl_dec2   = exp(-dt / (H_win * (eff_base / eff_2_t)));
         OCL_SS0(t) = OCL_SS0(t - 1) * ocl_dec0;
         OCL_SS2(t) = OCL_SS2(t - 1) * ocl_dec2;
 
@@ -846,11 +874,16 @@ for t = 1:T
         GDP_Scarring_SS2(t) = GDP_Scarring_SS2(t) + gdp_hit2;
 
         % Physical trunk & fiscal draw scars slack stocks; repaired at rate eff_cur * dep_k:
+        a_shk_t     = inst_alpha_T(t);
+        cap_s2_t    = (1.0 - a_shk_t) * 0.22 + a_shk_t * 0.12;
+        coef_s2_t   = (1.0 - a_shk_t) * 0.30 + a_shk_t * (0.20 * (eff_base / eff_ref));
         scarring_S0 = min(0.22 * S_SS0_Base_Tx5(t, :), scarring_S0 * dec0 + 0.30 * (s4b_hit0 + fis_hit0 / 100.0));
-        scarring_S2 = min(0.12 * S_SS2_Base_Tx5(t, :), scarring_S2 * dec2 + 0.20 * (eff_base / eff_ref) * (s4b_hit2 + fis_hit2 / 100.0));
+        scarring_S2 = min(cap_s2_t * S_SS2_Base_Tx5(t, :), scarring_S2 * dec2 + coef_s2_t * (s4b_hit2 + fis_hit2 / 100.0));
     else
-        scarring_S0 = scarring_S0 * exp(-eff_base * dep_k * dt);
-        scarring_S2 = scarring_S2 * exp(-eff_ref  * 2.0 * dep_k * dt);
+        a_rep_t     = inst_alpha_T(t);
+        rep_rate_2  = (1.0 - a_rep_t) * eff_base + a_rep_t * (eff_ref * 2.0);
+        scarring_S0 = scarring_S0 * exp(-eff_base  * dep_k * dt);
+        scarring_S2 = scarring_S2 * exp(-rep_rate_2 * dep_k * dt);
     end
 
     b0_anchor = Debt_SS0_Unshk(1);
@@ -866,8 +899,9 @@ Debt_SS0_Shk = Debt_SS0_Unshk + Ratchet_Debt_SS0;
 Debt_SS2_Shk = Debt_SS2_Unshk + Ratchet_Debt_SS2;
 
 % Structural flow CE% drag = real output scarring + MCF-weighted annual OCL burden + MCF-weighted shock debt service:
-CE_Drag_SS0 = GDP_Scarring_SS0 + mcf * (OCL_SS0 / H_win) + Spread_Drag_SS0;
-CE_Drag_SS2 = GDP_Scarring_SS2 + (OCL_SS2 / H_win)       + Spread_Drag_SS2;
+mcf_2_T     = (1.0 - inst_alpha_T) * mcf + inst_alpha_T * 1.0;
+CE_Drag_SS0 = GDP_Scarring_SS0 + mcf * (OCL_SS0 / H_win)     + Spread_Drag_SS0;
+CE_Drag_SS2 = GDP_Scarring_SS2 + mcf_2_T .* (OCL_SS2 / H_win) + Spread_Drag_SS2;
 
 CE_SS0_Shk    = CE_SS0_Unshk - CE_Drag_SS0;
 CE_SS2_Shk    = CE_SS2_Unshk - CE_Drag_SS2;
@@ -1017,4 +1051,330 @@ if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
 else
     s = defv;
 end
+end
+%% ========================================================================
+%  MODE D (OPT-IN): SEQUENCING NON-COMMUTATIVITY & ASSEMBLY CLOSURE SENSITIVITY
+%% ========================================================================
+function MD = eval_mode_d_sequencing_and_closure(Params, DataSpec, Spec, OCL_Cfg, MC, enable_resil, enable_tier3, Opts)
+I      = MC.ModeD_Inputs;
+T      = MC.Horizon_Steps_T;
+dt     = MC.dt_Years;
+elap_T = MC.Elapsed_Years_T(:);
+is_shk = MC.Is_Shock_Step_T(:);
+shk_st = MC.Decadal_Shock_Steps(:);
+theta  = MC.Theta_Decadal_Scale;
+
+S0_Tx5   = I.S_Path_SS0_Tx5;
+S2_Tx5   = I.S_Path_SS2_Tx5;
+Debt0    = MC.Debt_SS0_Unshocked_T(:);
+Debt2    = MC.Debt_SS2_Unshocked_T(:);
+sDebt    = I.s_Debt_Path_T(:);
+Omega2   = I.Omega_Surplus_T(:);
+CE0      = MC.CE_SS0_Unshocked_T(:);
+CE2      = MC.CE_SS2_Unshocked_T(:);
+GDP_T    = I.GDP_BCurr_T(:);
+prob_w   = I.prob_w(:);
+g_debt   = I.gamma_debt;
+
+% Reference full pre-emptive SS2 benchmark (Order B, alpha = 1.0, p_fail = 0.0):
+Sim_Full     = MC.Active_Sim;
+Sim_Full_ZT3 = MC.ZeroTier3_Sim;
+rov_full_pv2 = Sim_Full.ROV_PV2_BCurr;
+rov_full_ce  = Sim_Full.ROV_Mean_CE_pp;
+rov_zt3_pv2  = Sim_Full_ZT3.ROV_PV2_BCurr;
+debt_full_end = Sim_Full.Debt_SS2_Shk(end);
+rat_full_end  = Sim_Full.Debt_Ratchet_SS2_T(end);
+
+% Accumulators for Table 42 rows:
+row_blk   = {};
+row_id    = {};
+row_param = [];
+row_rov_m = [];
+row_rov_p10 = [];
+row_zt3_m = [];
+row_ce_m  = [];
+row_ret   = [];
+row_loss  = [];
+row_nonlin = [];
+row_debt_m = [];
+row_debt_p90 = [];
+row_rat_m = [];
+row_rat_p90 = [];
+
+% -------------------------------------------------------------------------
+% BLOCK 1: Before-vs.-After Shock Non-Commutativity ([H, R] != 0)
+% Compare Order B (enact at step 1, before Shock 1) vs Order A_k (delay until
+% step after Shock k = 1, 2, 3) under the exact same decadal shock schedule:
+% -------------------------------------------------------------------------
+n_shk_avail = numel(shk_st);
+delay_steps = [1];
+delay_ids   = {'B1_OrderB_PreEmptive_Yr0'};
+for k = 1:min(3, n_shk_avail)
+    k_st = min(T, shk_st(k) + 1);
+    delay_steps(end + 1) = k_st; %#ok<AGROW>
+    delay_ids{end + 1}   = sprintf('B1_OrderA%d_AfterShock%d_Yr%d', k, k, round(elap_T(k_st))); %#ok<AGROW>
+end
+
+Seq_Summary = struct('Case_ID', {delay_ids'}, 'Enact_Step', delay_steps(:), ...
+    'Enact_Year', elap_T(delay_steps), 'ROV_PV2_BCurr', zeros(numel(delay_steps), 1), ...
+    'Commutator_Loss_PV2_BCurr', zeros(numel(delay_steps), 1), ...
+    'Terminal_Debt_PctGDP', zeros(numel(delay_steps), 1), ...
+    'Terminal_Ratchet_PctGDP', zeros(numel(delay_steps), 1));
+
+for j = 1:numel(delay_steps)
+    k_en = delay_steps(j);
+    idx_prog = max(1, (1:T)' - k_en + 1);
+    pre_mask = ((1:T)' < k_en);
+    [Sc, Dc, Oc, CEc] = build_delayed_trajectory(S0_Tx5, S2_Tx5, Debt0, Debt2, Omega2, CE0, CE2, elap_T, idx_prog, pre_mask);
+
+    inst_j = double(~pre_mask);
+    Sim_j = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+        prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, enable_tier3, inst_j);
+    Sim_j_zt3 = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+        prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, false, inst_j);
+
+    loss_pv2 = rov_full_pv2 - Sim_j.ROV_PV2_BCurr;
+    ret_pct  = 100.0 * Sim_j.ROV_PV2_BCurr / max(1e-9, rov_full_pv2);
+
+    Seq_Summary.ROV_PV2_BCurr(j)             = Sim_j.ROV_PV2_BCurr;
+    Seq_Summary.Commutator_Loss_PV2_BCurr(j) = loss_pv2;
+    Seq_Summary.Terminal_Debt_PctGDP(j)      = Sim_j.Debt_SS2_Shk(end);
+    Seq_Summary.Terminal_Ratchet_PctGDP(j)   = Sim_j.Debt_Ratchet_SS2_T(end);
+
+    row_blk{end+1,1}    = 'Sequencing_NonCommutativity'; %#ok<AGROW>
+    row_id{end+1,1}     = delay_ids{j}; %#ok<AGROW>
+    row_param(end+1,1)  = elap_T(k_en); %#ok<AGROW>
+    row_rov_m(end+1,1)  = Sim_j.ROV_PV2_BCurr; %#ok<AGROW>
+    row_rov_p10(end+1,1)= Sim_j.ROV_PV2_BCurr; %#ok<AGROW>
+    row_zt3_m(end+1,1)  = Sim_j_zt3.ROV_PV2_BCurr; %#ok<AGROW>
+    row_ce_m(end+1,1)   = Sim_j.ROV_Mean_CE_pp; %#ok<AGROW>
+    row_ret(end+1,1)    = ret_pct; %#ok<AGROW>
+    row_loss(end+1,1)   = loss_pv2; %#ok<AGROW>
+    row_nonlin(end+1,1) = -loss_pv2; %#ok<AGROW>
+    row_debt_m(end+1,1) = Sim_j.Debt_SS2_Shk(end); %#ok<AGROW>
+    row_debt_p90(end+1,1)= Sim_j.Debt_SS2_Shk(end); %#ok<AGROW>
+    row_rat_m(end+1,1)  = Sim_j.Debt_Ratchet_SS2_T(end); %#ok<AGROW>
+    row_rat_p90(end+1,1)= Sim_j.Debt_Ratchet_SS2_T(end); %#ok<AGROW>
+end
+
+% -------------------------------------------------------------------------
+% BLOCK 2: Partial Assembly Closure Sweep (alpha in {0, 0.25, 0.50, 0.75, 1.00})
+% Measures nonlinear deviation ROV(alpha) - alpha * ROV(1):
+% -------------------------------------------------------------------------
+alphas = [0.00; 0.25; 0.50; 0.75; 1.00];
+Alpha_Summary = struct('Alpha', alphas, 'ROV_PV2_BCurr', zeros(numel(alphas), 1), ...
+    'Linear_Ref_PV2_BCurr', alphas * rov_full_pv2, 'Nonlinearity_Wedge_BCurr', zeros(numel(alphas), 1), ...
+    'Terminal_Debt_PctGDP', zeros(numel(alphas), 1), 'Terminal_Ratchet_PctGDP', zeros(numel(alphas), 1));
+
+for j = 1:numel(alphas)
+    a  = alphas(j);
+    Sc  = (1.0 - a) * S0_Tx5 + a * S2_Tx5;
+    Dc  = (1.0 - a) * Debt0  + a * Debt2;
+    Oc  = a * Omega2;
+    CEc = (1.0 - a) * CE0    + a * CE2;
+
+    inst_a = a * ones(T, 1);
+    Sim_a = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+        prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, enable_tier3, inst_a);
+    Sim_a_zt3 = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+        prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, false, inst_a);
+
+    nl_wedge = Sim_a.ROV_PV2_BCurr - a * rov_full_pv2;
+    loss_pv2 = rov_full_pv2 - Sim_a.ROV_PV2_BCurr;
+    ret_pct  = 100.0 * Sim_a.ROV_PV2_BCurr / max(1e-9, rov_full_pv2);
+
+    Alpha_Summary.ROV_PV2_BCurr(j)            = Sim_a.ROV_PV2_BCurr;
+    Alpha_Summary.Nonlinearity_Wedge_BCurr(j) = nl_wedge;
+    Alpha_Summary.Terminal_Debt_PctGDP(j)     = Sim_a.Debt_SS2_Shk(end);
+    Alpha_Summary.Terminal_Ratchet_PctGDP(j)  = Sim_a.Debt_Ratchet_SS2_T(end);
+
+    row_blk{end+1,1}    = 'Partial_Closure_Alpha'; %#ok<AGROW>
+    row_id{end+1,1}     = sprintf('B2_PartialClosure_Alpha_%03d', round(100 * a)); %#ok<AGROW>
+    row_param(end+1,1)  = a; %#ok<AGROW>
+    row_rov_m(end+1,1)  = Sim_a.ROV_PV2_BCurr; %#ok<AGROW>
+    row_rov_p10(end+1,1)= Sim_a.ROV_PV2_BCurr; %#ok<AGROW>
+    row_zt3_m(end+1,1)  = Sim_a_zt3.ROV_PV2_BCurr; %#ok<AGROW>
+    row_ce_m(end+1,1)   = Sim_a.ROV_Mean_CE_pp; %#ok<AGROW>
+    row_ret(end+1,1)    = ret_pct; %#ok<AGROW>
+    row_loss(end+1,1)   = loss_pv2; %#ok<AGROW>
+    row_nonlin(end+1,1) = nl_wedge; %#ok<AGROW>
+    row_debt_m(end+1,1) = Sim_a.Debt_SS2_Shk(end); %#ok<AGROW>
+    row_debt_p90(end+1,1)= Sim_a.Debt_SS2_Shk(end); %#ok<AGROW>
+    row_rat_m(end+1,1)  = Sim_a.Debt_Ratchet_SS2_T(end); %#ok<AGROW>
+    row_rat_p90(end+1,1)= Sim_a.Debt_Ratchet_SS2_T(end); %#ok<AGROW>
+end
+
+% -------------------------------------------------------------------------
+% BLOCK 3: Stochastic Term-by-Term Parliamentary Closure Failure (p_fail)
+% Fixed-seed pure-arithmetic LCG (0-ULP portable across MATLAB & GNU Octave):
+% -------------------------------------------------------------------------
+N_mc = 200;
+if isstruct(Opts) && isfield(Opts, 'ModeD_MC_Draws') && ~isempty(Opts.ModeD_MC_Draws)
+    N_mc = max(20, round(double(Opts.ModeD_MC_Draws)));
+end
+p_fails = [0.00; 0.15; 0.30; 0.50; 0.75];
+U_mc    = deterministic_lcg_uniform(T, N_mc, 20261217);
+
+MC_Summary = struct('P_Fail', p_fails, 'Mean_ROV_PV2_BCurr', zeros(numel(p_fails), 1), ...
+    'P10_ROV_PV2_BCurr', zeros(numel(p_fails), 1), 'Expected_Gridlock_Loss_BCurr', zeros(numel(p_fails), 1), ...
+    'Mean_Terminal_Debt_PctGDP', zeros(numel(p_fails), 1), 'P90_Terminal_Debt_PctGDP', zeros(numel(p_fails), 1), ...
+    'Mean_Terminal_Ratchet_PctGDP', zeros(numel(p_fails), 1), 'P90_Terminal_Ratchet_PctGDP', zeros(numel(p_fails), 1));
+
+for j = 1:numel(p_fails)
+    pf = p_fails(j);
+    if pf == 0.0
+        rov_vec  = repmat(rov_full_pv2, N_mc, 1);
+        zt3_vec  = repmat(rov_zt3_pv2,  N_mc, 1);
+        ce_vec   = repmat(rov_full_ce,  N_mc, 1);
+        debt_vec = repmat(debt_full_end, N_mc, 1);
+        rat_vec  = repmat(rat_full_end,  N_mc, 1);
+    else
+        rov_vec  = zeros(N_mc, 1);
+        zt3_vec  = zeros(N_mc, 1);
+        ce_vec   = zeros(N_mc, 1);
+        debt_vec = zeros(N_mc, 1);
+        rat_vec  = zeros(N_mc, 1);
+        for m = 1:N_mc
+            adv      = double(U_mc(:, m) >= pf);
+            c_adv    = cumsum(adv);
+            pre_mask = (c_adv == 0);
+            idx_prog = min(T, max(1, c_adv)); % Exact 0-ULP match to 1:T when pf == 0; strictly <= t for pf > 0
+            inst_m   = double(~pre_mask);
+            [Sc, Dc, Oc, CEc] = build_delayed_trajectory(S0_Tx5, S2_Tx5, Debt0, Debt2, Omega2, CE0, CE2, elap_T, idx_prog, pre_mask);
+
+            Sim_m = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+                prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, enable_tier3, inst_m);
+            Sim_m_zt3 = simulate_ratchet_pair(Params, DataSpec, Spec, OCL_Cfg, T, dt, elap_T, is_shk, ...
+                prob_w, theta, S0_Tx5, Sc, Debt0, Dc, sDebt, Oc, CE0, CEc, GDP_T, g_debt, enable_resil, false, inst_m);
+
+            rov_vec(m)  = Sim_m.ROV_PV2_BCurr;
+            zt3_vec(m)  = Sim_m_zt3.ROV_PV2_BCurr;
+            ce_vec(m)   = Sim_m.ROV_Mean_CE_pp;
+            debt_vec(m) = Sim_m.Debt_SS2_Shk(end);
+            rat_vec(m)  = Sim_m.Debt_Ratchet_SS2_T(end);
+        end
+    end
+
+    m_rov   = mean(rov_vec);
+    p10_rov = local_quantile(rov_vec, 0.10);
+    m_zt3   = mean(zt3_vec);
+    m_ce    = mean(ce_vec);
+    m_debt  = mean(debt_vec);
+    p90_d   = local_quantile(debt_vec, 0.90);
+    m_rat   = mean(rat_vec);
+    p90_r   = local_quantile(rat_vec, 0.90);
+    g_loss  = rov_full_pv2 - m_rov;
+    ret_pct = 100.0 * m_rov / max(1e-9, rov_full_pv2);
+
+    MC_Summary.Mean_ROV_PV2_BCurr(j)           = m_rov;
+    MC_Summary.P10_ROV_PV2_BCurr(j)            = p10_rov;
+    MC_Summary.Expected_Gridlock_Loss_BCurr(j) = g_loss;
+    MC_Summary.Mean_Terminal_Debt_PctGDP(j)    = m_debt;
+    MC_Summary.P90_Terminal_Debt_PctGDP(j)     = p90_d;
+    MC_Summary.Mean_Terminal_Ratchet_PctGDP(j) = m_rat;
+    MC_Summary.P90_Terminal_Ratchet_PctGDP(j)  = p90_r;
+
+    row_blk{end+1,1}    = 'Assembly_Closure_Failure_MC'; %#ok<AGROW>
+    row_id{end+1,1}     = sprintf('B3_Gridlock_pFail_%02dpct', round(100 * pf)); %#ok<AGROW>
+    row_param(end+1,1)  = pf; %#ok<AGROW>
+    row_rov_m(end+1,1)  = m_rov; %#ok<AGROW>
+    row_rov_p10(end+1,1)= p10_rov; %#ok<AGROW>
+    row_zt3_m(end+1,1)  = m_zt3; %#ok<AGROW>
+    row_ce_m(end+1,1)   = m_ce; %#ok<AGROW>
+    row_ret(end+1,1)    = ret_pct; %#ok<AGROW>
+    row_loss(end+1,1)   = g_loss; %#ok<AGROW>
+    row_nonlin(end+1,1) = m_rov - (1.0 - pf) * rov_full_pv2; %#ok<AGROW>
+    row_debt_m(end+1,1) = m_debt; %#ok<AGROW>
+    row_debt_p90(end+1,1)= p90_d; %#ok<AGROW>
+    row_rat_m(end+1,1)  = m_rat; %#ok<AGROW>
+    row_rat_p90(end+1,1)= p90_r; %#ok<AGROW>
+end
+
+headers = { ...
+    'Analysis_Block', 'Case_ID', 'Control_Param', ...
+    'ROV_PV2pct_Mean_BCurr', 'ROV_PV2pct_P10_BCurr', 'ZeroTier3_ROV_PV2pct_BCurr', ...
+    'ROV_Mean_CE_pp', 'ROV_Retention_Pct', 'Forgone_ROV_Loss_BCurr', ...
+    'Nonlinearity_Wedge_BCurr', 'Terminal_Debt_Mean_PctGDP', 'Terminal_Debt_P90_PctGDP', ...
+    'Terminal_Ratchet_Mean_PctGDP', 'Terminal_Ratchet_P90_PctGDP'};
+
+cols = { ...
+    row_blk, row_id, row_param, ...
+    row_rov_m, row_rov_p10, row_zt3_m, ...
+    row_ce_m, row_ret, row_loss, ...
+    row_nonlin, row_debt_m, row_debt_p90, ...
+    row_rat_m, row_rat_p90};
+
+Table42 = table(cols{:}, 'VariableNames', headers);
+
+MD = struct();
+MD.MC_Draws         = N_mc;
+MD.Full_ROV_PV2     = rov_full_pv2;
+MD.Sequencing       = Seq_Summary;
+MD.Partial_Closure  = Alpha_Summary;
+MD.Closure_Failure  = MC_Summary;
+MD.Table42          = Table42;
+MD.CSV_Headers      = headers;
+MD.CSV_Cols         = cols;
+end
+
+function [Sc, Dc, Oc, CEc] = build_delayed_trajectory(S0_Tx5, S2_Tx5, Debt0, Debt2, Omega2, CE0, CE2, elap_T, idx_prog, pre_mask)
+T   = numel(elap_T);
+Sc  = S2_Tx5(idx_prog, :);
+Oc  = Omega2(idx_prog);
+CEc = CE2(idx_prog);
+Dc  = zeros(T, 1);
+
+% Zero Phase-2 surplus sink until 15 enacted years have elapsed on the stalled clock:
+Oc(elap_T(idx_prog) < 15.0) = 0.0;
+
+if any(pre_mask)
+    Sc(pre_mask, :) = S0_Tx5(pre_mask, :);
+    Oc(pre_mask)    = 0.0;
+    CEc(pre_mask)   = CE0(pre_mask);
+end
+
+% Continuous unshocked debt path: tracks SS0 while stalled, then follows SS2 unshocked increments:
+Dc(1) = Debt0(1);
+for t = 2:T
+    if pre_mask(t)
+        Dc(t) = Debt0(t);
+    elseif idx_prog(t) == idx_prog(t - 1)
+        % Stalled term: debt drifts by the SS0 baseline increment for this step:
+        Dc(t) = Dc(t - 1) + (Debt0(t) - Debt0(t - 1));
+    else
+        % Enacted term: debt evolves by the SS2 unshocked step increment:
+        k_cur  = idx_prog(t);
+        k_prev = max(1, k_cur - 1);
+        Dc(t)  = max(15.0, Dc(t - 1) + (Debt2(k_cur) - Debt2(k_prev)));
+    end
+end
+end
+
+function U = deterministic_lcg_uniform(nR, nC, seed)
+% Pure-arithmetic Lehmer/Park-Miller LCG (0-ULP identical across MATLAB & GNU Octave):
+mod_m = 2147483647.0;
+mul_a = 48271.0;
+state = mod(double(seed), mod_m);
+if state <= 0, state = 1.0; end
+nTot  = nR * nC;
+uvec  = zeros(nTot, 1);
+for i = 1:nTot
+    state   = mod(mul_a * state, mod_m);
+    uvec(i) = state / mod_m;
+end
+U = reshape(uvec, nR, nC);
+end
+
+function qv = local_quantile(x, q)
+xs = sort(double(x(:)));
+n  = numel(xs);
+if n == 1
+    qv = xs(1);
+    return;
+end
+pos = 1.0 + q * (n - 1);
+lo  = floor(pos);
+hi  = ceil(pos);
+w   = pos - lo;
+qv  = (1.0 - w) * xs(lo) + w * xs(hi);
 end

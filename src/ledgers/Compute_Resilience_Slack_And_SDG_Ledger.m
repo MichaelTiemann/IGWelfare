@@ -331,7 +331,7 @@ AuditTable = table(cols{:}, 'VariableNames', headers);
 csv_path = '';
 if write_csv
     if isempty(out_dir_in)
-        out_dir = Resolve_IGW_OutputDir(Params.Profile_ID);
+        out_dir = Resolve_IGW_OutputDir('', Params.Profile_ID);
     else
         out_dir = out_dir_in;
     end

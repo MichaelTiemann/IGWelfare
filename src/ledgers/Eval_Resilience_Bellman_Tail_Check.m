@@ -182,6 +182,13 @@ end
 Precaut_Asset_Shift(1:4) = 100.0 * (Mean_Assets(1:4) - Mean_Assets(1)) / max(1e-12, Mean_Assets(1));
 Precaut_Asset_Shift(5:6) = 100.0 * (Mean_Assets(5:6) - Mean_Assets(5)) / max(1e-12, Mean_Assets(5));
 
+% Matched deterministic (p = 0) anchor for SS1 Foundation so all 4 regimes carry exact OFF vs. ON pairs
+% (B2 Offshore NDC/Pine shares SS0's deterministic VFI parameters, so its p = 0 anchor is B0 = 0.00% identically):
+Sol_SS1_Off = eval_vfi_bellman_case( ...
+    G_SS0, z_grid_ss1, pi_z_ss1, P_SS1_VFI, Sol_Ref0.jDist, Regs, pop_w, D_left, 0.0, max_ig_it);
+ce_reg_ss1_off = 100.0 * (((Sol_SS1_Off.EV_Reg ./ Sol_Ref0.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
+ce_ss1_off_nat = sum(pop_w .* ce_reg_ss1_off);
+
 % Exact CE% gain of SS2 vs SS0 under deterministic (B4 vs B0) vs tail-aware (B5 vs B1) transitions:
 ce_reg_det  = 100.0 * (((Sols{5}.EV_Reg ./ Sols{1}.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
 ce_reg_tail = 100.0 * (((Sols{6}.EV_Reg ./ Sols{2}.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
@@ -220,7 +227,7 @@ Table41 = table(cols{:}, 'VariableNames', headers);
 csv_path = '';
 if write_csv
     if isempty(out_dir_in)
-        out_dir = Resolve_IGW_OutputDir(P0.Profile_ID);
+        out_dir = Resolve_IGW_OutputDir('', P0.Profile_ID);
     else
         out_dir = out_dir_in;
     end
@@ -261,6 +268,9 @@ Out.Precautionary_Hoarding_Pct_6   = Precaut_Asset_Shift;
 Out.Low_Skill_Mass_Pct_6           = Low_h_Share_Pct;
 Out.Abroad_Emig_Pct_6              = Abroad_Emig_Pct;
 Out.Welfare_CE_vs_B0_6             = Welfare_CE_vs_B0;
+Out.SS1_TailFeedback_OFF_CE_Pct    = ce_ss1_off_nat;
+Out.Regime_OFF_CE_4                = [Welfare_CE_vs_B0(1); Welfare_CE_vs_B0(1); ce_ss1_off_nat; Welfare_CE_vs_B0(5)];
+Out.Regime_ON_CE_4                 = [Welfare_CE_vs_B0(2); Welfare_CE_vs_B0(3); Welfare_CE_vs_B0(4); Welfare_CE_vs_B0(6)];
 Out.Table41                        = Table41;
 Out.CSV_Path                       = csv_path;
 

@@ -224,7 +224,7 @@ Two structural insights in `Table39_Reverse_Stress_Frontiers_*.csv` deserve spec
 
 ---
 
-## 6. Breaking the 75-Year Decadal Debt Ratchet and Measuring Real-Option Value (`Tables 40–41`)
+## 6. Breaking the 75-Year Decadal Debt Ratchet and Measuring Real-Option Value (`Tables 40–42`)
 
 ### 6.1 The 75-Year Decadal Ratchet Simulation (`2025–2097`, `Table 40`)
 
@@ -279,6 +279,20 @@ Look at the remarkable behavioral reversal in `Tail_Induced_Asset_Shift_Pct` acr
 
 * **The Low-Slack Scarring Trap (`B1` & `B2`):** Textbook representative-agent theory predicts that turning on uninsurable background risk (`p > 0`) makes households save *more* (precautionary saving). In `IGWelfare`'s heterogeneous-household OLG economy under `SS0` (`B1`), aggregate household assets actually **fall by `-10.79%`** (`-15.20%` under degraded `B2`; `-8.28%` and `-10.47%` in Finland)! Why? Because families pinned near `Node 1–2` `AHC` rent/mortgage squeeze cannot build precautionary buffers when hit by left-tail capability and income down-jumps—the realized scarring drain on earnings and assets overwhelms precautionary saving by the affluent, dragging national welfare down **`-7.55% CE`** (`-10.59% CE` in `B2`).
 * **Unlocking Healthy Precautionary Agency in `SS1` (`B3`) and High-Slack Security in `SS2` (`B5`):** Once Phase 1 (`B3_SS1_Foundation_TailON`) lifts young families off the `i_c = 0` floor and halves tail hazard arrival (`p = 0.0306`), households *do* respond to residual uncertainty by building **`+10.70%` higher precautionary assets** (`+12.64%` in Finland), cutting `Abroad` emigration from `10.98%` to `7.26%` and delivering `+9.20% CE` (`+16.74 pp` above `B1`). By Phase 2 (`B5_SS2_Compact_TailFeedback_ON`), public and ecological buffers are so strong (`p = 0.0186`) that households no longer need to over-hoard defensive sterile liquidity (`-2.95%` vs. deterministic `B4`), `Abroad` emigration drops nearly in half to **`5.60%`** (`4.26%` in Finland), and the net welfare gain of `SS2` over `SS0` **widens from `+20.16 pp` (tail-risk OFF: `B4 - B0`) to `+25.11 pp` (tail-risk ON: `B5 - B1`), and `+28.16 pp` over offshore-`NDC`/pine drift (`B5 - B2`)**.
+
+### 6.3 Why Timing and Assembly Closure Matter: Shock Non-Commutativity and Gridlock Risk (`Table 42`)
+
+Building absorptive slack *before* a shock hits and rebuilding *after* the shock hits do not commute—even when both paths end at the exact same statutory compact (`Compute_Shock_Cascade_And_Ratchet_Ledger.m`, opt-in `Mode = 'D'`; formal operator derivation in **[Document 2R (§5.3)](Document%202R.md)**).
+
+![Before-vs.-After Shock Non-Commutativity, Partial Assembly Closure Nonlinearity, and Stochastic Parliamentary Gridlock Sensitivity](./output/NZ_Dunedin1972/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_Dunedin_22.png)
+
+*Figure 1G.3: Mode D sequencing and closure sensitivity (`NZ_Dunedin1972`, `Table 42`, `N = 200` portable Monte Carlo draws). Waiting until after decadal shocks arrive permanently forfeits option value and re-opens the sovereign debt ratchet; half-measures blunt early cascades without closing long-run debt drift; and recurrent parliamentary gridlock skews terminal debt sharply upward in the `P90` tail.*
+
+Three practical governance findings follow directly from `Table 42` across `NZ_Dunedin1972` and `FI_FBC1987`:
+
+* **The Cost of "Fix It After the Next Crisis" (`Order B` vs. `Order A1`–`A3`):** Enacting the `SS2` compact at Year 0 (`Order B`) preserves the full **`NZD 1,077.3B`** (`EUR 463.8B` in Finland) 75-year avoided-damage option value and finishes at `16.4%` (`40.9%` FI) terminal debt with a `0.0 pp` shock ratchet. Waiting until after Shock 1 (Year 9) permanently forfeits **`NZD 169.2B`** (`EUR 71.0B`) and lifts terminal debt to `41.7%` (`+7.6 pp` ratchet in NZ); waiting until after Shock 2 (Year 21) forfeits **`NZD 401.4B`** (`EUR 169.3B`, `97.3%` debt); and waiting until after Shock 3 (Year 33) forfeits **`NZD 645.8B`** (`EUR 270.6B`, nearly `60%` of total option value) and pushes terminal debt to **`176.0%`** (`+75.6 pp` ratchet; `150.5%` in Finland).
+* **Half-Measures Blunt Early Shocks Without Closing the Debt Ratchet (`alpha = 0.50`):** Because queueing-pole damage is steepest near depleted slack, closing the first `50%` of the `SS0 -> SS2` gap already captures **`74.6%`** of total option value in New Zealand (`NZD 804.0B`, `+NZD 265.3B` above linear scaling; `69.9%` / `+EUR 92.3B` in Finland). Yet `50%` closure still leaves terminal debt at **`155.2%` of GDP** (`+32.9 pp` ratchet in NZ; `136.3%` in Finland)—proving why partial compacts buy breathing room without retiring long-run sovereign fragility.
+* **Deliberative Gridlock Carries Asymmetric Tail Risk (`p_fail` per 3-Year Term):** Under a `30%` per-term parliamentary closure-failure rate, mean option-value retention stays high (`90.5%` in NZ; `90.1%` in Finland), yet `P90` terminal debt already climbs to **`140.3%` of GDP** (`127.8%` FI). At `50%` per-term failure, `P10` downside option value drops to **`NZD 706.1B`** and `P90` debt reaches **`204.4%`** (`+50.5 pp` ratchet); at `75%` failure, `P10` retention collapses to **`26.8%` (`NZD 288.6B`)** and `P90` debt hits **`327.8%` of GDP** (`+125.6 pp` ratchet; `253.9%` in Finland). Because `SS2` is already net-positive along the unshocked path, delaying enactment under a decadal shock calendar forfeits compounding rather than avoiding an unneeded cost.
 
 ---
 

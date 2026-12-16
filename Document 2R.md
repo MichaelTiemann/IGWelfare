@@ -80,7 +80,17 @@ $$
 M_k(S_{k,t}) = \left( \frac{\epsilon_k + S_{k,t}}{\epsilon_k + S_{k,\mathrm{ref}}} \right)^{-\gamma_k}, \qquad M_k(S_{k,\mathrm{ref}}) = 1
 $$
 
-Setting $`\gamma_k = 0`$ recovers unamplified/linear shock scaling; positive $`\gamma_k > 0`$ captures Baqaee-Farhi second-order complementarity and queueing-pole blow-up as $`S_{k,t}`$ erodes toward zero, bounded smoothly by $`\epsilon_k > 0`$.
+Setting $`\gamma_k = 0`$ recovers unamplified/linear shock scaling. For any $`\gamma_k > 0`$ and $`\epsilon_k > 0`$, the gate is strictly decreasing, strictly convex, and smoothly bounded on $`S_{k,t} \in (0, 1\rbrack`$:
+
+$$
+M_k^{\prime}(S_{k,t}) = -\frac{\gamma_k}{\epsilon_k + S_{k,t}} M_k(S_{k,t}) < 0, \qquad M_k^{\prime\prime}(S_{k,t}) = \frac{\gamma_k (\gamma_k + 1)}{(\epsilon_k + S_{k,t})^2} M_k(S_{k,t}) > 0
+$$
+
+$$
+1 \le M_k(S_{k,t}) < M_k(0^{+}) = \left( 1 + \frac{S_{k,\mathrm{ref}}}{\epsilon_k} \right)^{\gamma_k} < \infty \qquad \forall \; S_{k,t} \in (0, S_{k,\mathrm{ref}}\rbrack
+$$
+
+Strict convexity ($`M_k^{\prime\prime} > 0`$) is the exact operator-level mechanism behind Baqaee-Farhi nonlinear amplification: by Jensen's inequality, volatility in slack around a depleted baseline raises expected shock damage strictly above the mean-slack evaluation, while $`\epsilon_k > 0`$ guarantees finite, Lipschitz-continuous derivatives everywhere on the domain.
 
 ### 2.2 `BaqaeeFarhi_Util_Pressure`, `NDC` Offshore `PV2%`, and `SDG_Composite_Resilience_Score` (`Table 37`)
 
@@ -115,11 +125,19 @@ $$
 \rho\left( \mathbf{\Gamma}(\mathbf{S}_t) \right) < 1
 $$
 
-the Neumann series converges to the exact cascade resolvent:
+the Neumann series converges to the exact nonnegative cascade resolvent. Specifically, defining each slack channel's normalized deficit ratio $`u_{\mathrm{rat},k}(\mathbf{S}_t) = (1 - S_{k,t}) / (1 - S_{k,\mathrm{ref}})`$ and each shock's primary/secondary anchor blend $`u_{\mathrm{gov},m}(\mathbf{S}_t) = w_{\mathrm{pri},m} u_{\mathrm{rat},p(m)} + (1 - w_{\mathrm{pri},m}) u_{\mathrm{rat},q(m)}`$, the state-contingent coupling matrix scales the calibrated baseline matrix $`\mathbf{\Gamma}_0 \ge \mathbf{0}`$ by symmetric utilization congruence:
 
 $$
-\mathbf{c}_t = \left( \mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t) \right)^{-1} \mathbf{d}_t = \sum_{q=0}^{\infty} \mathbf{\Gamma}(\mathbf{S}_t)^q \mathbf{d}_t
+\mathbf{\Gamma}(\mathbf{S}_t) = \kappa_t \left( \mathbf{\Gamma}_0 \odot \sqrt{\mathbf{u}_{\mathrm{gov}}(\mathbf{S}_t) \mathbf{u}_{\mathrm{gov}}(\mathbf{S}_t)^{\top}} \right), \qquad \kappa_t = \min\left\lbrace 1, \frac{1 - \min_k \epsilon_k}{\rho_{\mathrm{raw}}(\mathbf{S}_t)} \right\rbrace
 $$
+
+where $`\odot`$ denotes the Hadamard product and $`\kappa_t \in (0, 1\rbrack`$ enforces the strict sub-critical ceiling $`\rho(\mathbf{\Gamma}(\mathbf{S}_t)) \le 1 - \min_k \epsilon_k < 1`$. Because $`\mathbf{\Gamma}(\mathbf{S}_t) \ge \mathbf{0}`$ and $`\rho(\mathbf{\Gamma}(\mathbf{S}_t)) < 1`$, $`\mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t)`$ is a nonsingular M-matrix whose inverse is entrywise nonnegative and bounded below by the identity:
+
+$$
+\mathbf{c}_t = \left( \mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t) \right)^{-1} \mathbf{d}_t = \sum_{q=0}^{\infty} \mathbf{\Gamma}(\mathbf{S}_t)^q \mathbf{d}_t \ge \mathbf{d}_t
+$$
+
+This entrywise inequality ($`(\mathbf{I}_7 - \mathbf{\Gamma})^{-1} \ge \mathbf{I}_7`$) provides a formal mathematical proof that the `Zero-Tier-3` setting (`Enable_Tier3_Cascades = false`, $`\mathbf{\Gamma} = \mathbf{0}`$) is a strict lower bound on cascaded shock losses whenever $`\mathbf{d}_t \ge \mathbf{0}`$.
 
 In `Table 37` and `Table 38`, `Cascade_Spectral_Radius` reports $`\rho(\mathbf{\Gamma})`$ (`0.496` in NZ `R1_SS0`, `0.588` in degraded `R2`, and `0.246` in `R6_SS2`), confirming strict sub-criticality ($`\rho < 1`$) across all regimes. `Compute_Shock_Cascade_And_Ratchet_Ledger.m` exports `Table38_H1_H7_Impulse_Decomposition_<Profile_ID>.csv` (Mode A), reporting for each regime (`SS0_StatusQuo`, `SS1_Phase1`, `SS2_Compact`) and shock (`H1`–`H7`): `Direct_Slack_Gate`, `Recovery_HalfLife_Yrs`, `Direct_GDP_Hit_Pct`, `Cascaded_GDP_Hit_Pct`, `Direct_Fiscal_PctGDP`, `Cascaded_Fiscal_PctGDP`, `Tier3_Cascade_Fiscal_Wedge_PctGDP`, `Induced_25Yr_OCL_PctGDP`, `Cum_PV2pct_GDP_Loss_PctYr`, `S4B_BreakFix_Surge_Pct`, `S1_Primary_Export_Hit_Pct`, `S2_Knowledge_Hit_Pct`, `Waring_Care_Surge_HrWk`, `Cohort_Hardship_Push_pp`, `Housing_Q_Haircut_Pct`, `Sov_Spread_Jump_bps`, `Rural_GDP_Hit_Pct`, and `Primate_Metro_GDP_Hit_Pct`.
 ---
@@ -177,6 +195,34 @@ $$
 
 Running the identical loop with `Enable_Tier3_Cascades = false` yields the `Zero-Tier-3` evidentiary floor (`NZ_Dunedin1972`: `ROV = 6.42 pp CE` / `NZD 1,077.3B`, `ZT3 = 2.16 pp CE` / `NZD 362.3B`; `FI_FBC1987`: `ROV = 4.27 pp CE` / `EUR 463.8B`, `ZT3 = 1.54 pp CE` / `EUR 167.1B`), exported to `Table40_Decadal_Ratchet_And_OptionValue_<Profile_ID>.csv`.
 
+### 5.3 Sequencing Non-Commutativity, Partial Closure, and Parliamentary Gridlock (`Mode D`, `Table 42`)
+
+To quantify path-dependence and institutional execution risk directly on the Mode C debt-ratchet and `OCL` scarring physics, opt-in **`Mode = 'D'`** of `Compute_Shock_Cascade_And_Ratchet_Ledger.m` exports `Table42_Resilience_Sequencing_And_Closure_<Profile_ID>.csv` across three diagnostic blocks (all anchored to the `0-ULP` boundary condition $`\mathrm{ROV}(0) = 0`$ via the institutional-activation weight $`\alpha_{\mathrm{inst},t} \in \lbrack 0, 1 \rbrack`$):
+
+1. **Before-vs.-After Shock Non-Commutativity ($`\lbrack \mathcal{H}, \mathcal{R} \rbrack \neq 0`$):** Let $`\mathcal{R}`$ denote the `SS0 -> SS2` resilience ramp and $`\mathcal{H}`$ denote the decadal shock propagator. Comparing pre-emptive enactment at Year 0 (**Order B**) against reactive enactment delayed until after Shock $`k \in \lbrace 1, 2, 3 \rbrace`$ (**Order $`\mathcal{A}_k`$**) under the identical decadal shock calendar isolates the permanent commutator loss:
+
+$$
+\Delta^{\mathrm{comm}}_k = \mathrm{ROV}_{\mathrm{PV2}}(\text{Order B}) - \mathrm{ROV}_{\mathrm{PV2}}(\text{Order } \mathcal{A}_k) > 0
+$$
+
+2. **Partial Assembly Closure Nonlinearity ($`\alpha \in \lbrace 0, 0.25, 0.50, 0.75, 1.00 \rbrace`$):** Evaluates incomplete slack and surplus closure against linear scaling $`\alpha \cdot \mathrm{ROV}_{\mathrm{PV2}}(1)`$, reporting the exact concavity wedge $`\Delta^{\mathrm{nl}}(\alpha) = \mathrm{ROV}_{\mathrm{PV2}}(\alpha) - \alpha \cdot \mathrm{ROV}_{\mathrm{PV2}}(1)`$. Because the queueing gate $`M_k(S_k)`$ is strictly convex near depleted slack, the first `50%` of closure yields disproportionate `ROV` relief (`+NZD 265.3B` above linear in NZ; `+EUR 92.3B` in FI), yet fails to retire the sovereign debt ratchet (`155.2%` GDP terminal debt in NZ; `136.3%` in FI).
+3. **Stochastic Term-by-Term Closure Failure ($`p_{\mathrm{fail}} \in \lbrace 0\%, 15\%, 30\%, 50\%, 75\% \rbrace`$):** Uses a fixed-seed, pure-arithmetic Lehmer LCG (`N = 200` portable draws, `0-ULP` identical across MATLAB and GNU Octave) where each 3-year parliamentary term (`dt = 3`) stalls with probability $`p_{\mathrm{fail}}`$ while decadal shocks still arrive on schedule, tracking mean and `P10` `ROV` retention alongside mean and `P90` terminal debt and ratchet wedges.
+
+#### Table 2R.1: Verified `Mode D` Sequencing Commutator, Partial-Closure, and Gridlock Audit (`Table 42`)
+
+| Mode D Benchmark Case | `NZ_Dunedin1972` `ROV` (`B NZD`) | `NZ` Forgone Loss (`B NZD`) | `NZ` Term. Debt (`Mean / P90`) | `FI_FBC1987` `ROV` (`B EUR`) | `FI` Forgone Loss (`B EUR`) | `FI` Term. Debt (`Mean / P90`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Order B` (Pre-Emptive, Yr 0)** | `1,077.3` | `0.0` | `16.4%` | `463.8` | `0.0` | `40.9%` |
+| **`Order A1` (After Shock 1, Yr 9)** | `908.1` | `-169.2` | `41.7%` (`+7.6 pp` rat.) | `392.8` | `-71.0` | `58.2%` (`0.0 pp` rat.) |
+| **`Order A2` (After Shock 2, Yr 21)** | `675.9` | `-401.4` | `97.3%` (`+32.6 pp` rat.) | `294.5` | `-169.3` | `96.9%` (`+12.5 pp` rat.) |
+| **`Order A3` (After Shock 3, Yr 33)** | `431.5` | `-645.8` | `176.0%` (`+75.6 pp` rat.) | `193.2` | `-270.6` | `150.5%` (`+36.4 pp` rat.) |
+| **Partial Closure `alpha = 0.50`** | `804.0` (`74.6%`) | `-273.4` (`+265.3` vs lin.) | `155.2%` (`+32.9 pp` rat.) | `324.2` (`69.9%`) | `-139.6` (`+92.3` vs lin.) | `136.3%` (`+12.6 pp` rat.) |
+| **Gridlock `p_fail = 30% / term`** | `974.7` (`P10: 884.1`) | `-102.7` | `100.2% / 140.3%` | `417.7` (`P10: 379.4`) | `-46.1` | `100.5% / 127.8%` |
+| **Gridlock `p_fail = 50% / term`** | `841.2` (`P10: 706.1`) | `-236.2` | `166.1% / 204.4%` | `361.0` (`P10: 301.5`) | `-102.8` | `149.1% / 182.2%` |
+| **Gridlock `p_fail = 75% / term`** | `535.1` (`P10: 288.6`) | `-542.3` | `274.6% / 327.8%` | `239.9` (`P10: 149.2`) | `-223.9` | `226.0% / 253.9%` |
+
+*Scope Note on the Option Value of Waiting:* In classical real-options settings (Dixit & Pindyck, 1994 [Ref 92]), delaying an irreversible expenditure can occasionally pay off if the expenditure carries negative standalone returns and exogenous shocks arrive stochastically after a long dry spell. In `Mode D`, two explicit conditions govern the sign of delay: (i) the `SS2` compact is already net-positive along the *unshocked* trajectory (`16.4%` vs. `228.3%` NZ terminal debt), so waiting forfeits unshocked compounding rather than avoiding a sunk cost; and (ii) decadal shock waves are evaluated on a deterministic calendar schedule (`Mode C`). Modeling stochastic shock-free dry spells would require coupling a Poisson hazard clock to the `p_fail` draw.
+
 ---
 
 ## 6. Opt-In Precautionary 5D Bellman Tail-Risk Referee Check (`Table 41`)
@@ -191,10 +237,20 @@ $$
 \mathbf{\Pi}_z(p) = (1 - p) \, \mathbf{\Pi}_{z,0} + p \, \mathbf{D}_{\mathrm{left}}, \qquad \mathbf{\Pi}_z(p) \, \mathbf{1} = \mathbf{1}
 $$
 
-where $`\mathbf{D}_{\mathrm{left}}`$ is a row-stochastic left-tail shift matrix concentrating probability mass onto lower productivity rungs.
+where $`\mathbf{D}_{\mathrm{left}} \in \mathbb{R}^{n_z \times n_z}`$ is the parameter-free single-rung left-shift Markov operator:
+
+$$
+(\mathbf{D}_{\mathrm{left}})_{i,j} = \begin{cases} 1, & i = 1 \text{ and } j = 1 \\ 1, & i \ge 2 \text{ and } j = i - 1 \\ 0, & \text{otherwise} \end{cases}
+$$
+
+Because every row of $`\mathbf{D}_{\mathrm{left}}`$ shifts probability mass weakly leftward relative to any increasing-ordered Rouwenhorst matrix $`\mathbf{\Pi}_{z,0}`$, raising $`p`$ induces a strict first-order stochastic dominance (FOSD) deterioration in next-period productivity transitions; under monotone, concave CRRA household utility ($`\eta_c \neq 1`$), activating tail risk (`p > 0`) weakly lowers certainty-equivalent dynastic welfare relative to the matched `p = 0` deterministic anchor. Let $`\mathrm{EV}_{r}(k)`$ denote the stationary newborn expected value in region $`r`$ under benchmark case $`k`$, with population weights $`\omega_r`$. The national CE% lift of case $`k`$ against reference $`k_0`$ and the ex-ante precautionary dividend of `SS2` over `SS0` are evaluated exactly as:
+
+$$
+\mathrm{CE}(k \vert k_0) = 100 \sum_{r=1}^{N_{\mathrm{reg}}} \omega_r \left\lbrack \left( \frac{\mathrm{EV}_r(k)}{\mathrm{EV}_r(k_0)} \right)^{\frac{1}{1 - \eta_c}} - 1 \right\rbrack, \qquad \Delta^{\mathrm{prec}}_{\mathrm{SS2}} = \mathrm{CE}(\mathrm{B5} \vert \mathrm{B1}) - \mathrm{CE}(\mathrm{B4} \vert \mathrm{B0})
+$$
 
 * **Exact `1.0x` State-Space Ratio:** Canonical production grids preserve `[61, 7, 9, 7] = 26,901` states per age-region slice (`726,327` states per region across `J = 27` cohorts at `dt = 3`) with Kronecker expansion ratio identically `1.0`. (`Grid_Mode = 'compact'` provides fast 4-region CPU/Octave sweeps at `dt = 3`, `J = 27`, `n_z = 7`; `Grid_Mode = 'canonical'` runs the full `[61, 7, 9, 7]` GPU/cluster grid.)
-* **Exact `0-ULP` Reduction (`p = 0`):** When `Enable_Bellman_Tail_Feedback = false` (`B0` and `B4`), $`\mathbf{\Pi}_z(0) = \mathbf{\Pi}_{z,0}`$ identically, producing `0-ULP` drift against the unperturbed baseline value function `V` and stationary distribution `StatDist`.
+* **Exact `0-ULP` Reduction (`p = 0`) & Matched 4-Regime `OFF`/`ON` Pairs:** When `Enable_Bellman_Tail_Feedback = false` (`p = 0`), $`\mathbf{\Pi}_z(0) = \mathbf{\Pi}_{z,0}`$ identically, producing `0-ULP` drift against the unperturbed baseline value function `V` and stationary distribution `StatDist`. Alongside the six canonical `Table 41` audit rows (`B0`–`B5`), `Eval_Resilience_Bellman_Tail_Check.m` also solves the matched deterministic `SS1` anchor (`SS1_TailFeedback_OFF_CE_Pct`) and exports `Regime_OFF_CE_4` / `Regime_ON_CE_4` across all four regimes (`SS0`, `Offshore NDC/Pine`, `SS1`, `SS2`; note that `Offshore NDC/Pine` shares `SS0`'s deterministic VFI parameters, so its exact `p = 0` anchor is `B0 = 0.00%`).
 * **Exported Audit Table:** `Table41_Resilience_Bellman_Precautionary_Check_<Profile_ID>.csv` reports `Tail_DownJump_Hazard_p`, `Tail_Induced_Asset_Shift_Pct`, `Abroad_Emigration_Pct`, and `Welfare_CE_vs_B0_Pct` across `B0`–`B5`.
 
 ---
@@ -219,6 +275,12 @@ Two publication-grade plot modules consume `Tables 37–41` via `Resolve_IGW_Out
 
 * `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
 * `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
+
+![75-Year Decadal Debt Ratchet, Cohort Hysteresis, Unpriced Resilience Option Value, and Matched 4-Regime 1.0x Bellman Precautionary Check](output/NZ_Dunedin1972/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_Dunedin_22.png)
+
+* `plots/Plot_Doc1G_Sequencing_And_Closure_Sensitivity.m` -> `output/<Profile_ID>/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_<AnchorTag>.png`
+
+![Before-vs.-After Shock Non-Commutativity, Partial Assembly Closure Nonlinearity, and Stochastic Parliamentary Gridlock Sensitivity](output/NZ_Dunedin1972/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_Dunedin_22.png)
 
 ---
 
