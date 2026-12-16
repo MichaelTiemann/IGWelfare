@@ -4,7 +4,7 @@
 **Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-> **Monograph Suite Navigation:** [Document 1A–1F](Document%201A.md) (Strategy, Answer Key, Brief, Rollout, Civic Capital, & Citizens' Assembly Compact) | [Document 2](Document%202.md) & [2A–2G](Document%202A.md) (Technical Specification) | [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial) | [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) | **Document 4 (Diagnostic Tomography & Field Guide)**
+> **Monograph Suite Navigation:** [Document 1A–1G](Document%201A.md) (Strategy, Answer Key, Brief, Rollout, Civic Capital, Citizens' Assembly Compact, & [Resilience/Treaty Stewardship](Document%201G.md)) | [Document 2](Document%202.md), [2A–2G](Document%202A.md), & [2R](Document%202R.md) (Technical & Resilience Specifications) | [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial) | [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) | **Document 4 (Diagnostic Tomography & Field Guide)**
 
 *Disclaimer:* No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
@@ -89,7 +89,28 @@ Just as a single Debt-to-GDP scalar hides the numerator/denominator split, a sin
 
 ---
 
-## 5. Run Your Own Scan: A Five-Minute Interactive Explorer Workbook
+## 5. Thin Scalar Risk & Carbon Accounting vs. Thick Multi-Plane Resilience Tomography
+
+A third governance blind spot arises when small open economies evaluate climate treaties (`NDC1`/`NDC2`), natural-capital stewardship, and macro-fiscal shock buffers through thin scalar scorecards. Under strict `0-ULP` pure-economic isolation (`Enable_Resilience = false`, `Enable_NDC = false`), every welfare gain of the Two-Phase Generational Compact (`+20.19% CE`, `+319.7 kFTE` jobs, Age 64–65 Super solvency) holds without assuming a single basis point of avoided disaster loss. Activating the opt-in **Unpriced Resilience, `NDC`/`SDG`, & 7-Shock Stress Tomography** suite (`Enable_Resilience = true`, preserving the exact `1.0x` `[61, 7, 9, 7]` Bellman state space; full policy and technical specifications in [Document 1G](Document%201G.md) and [Document 2R](Document%202R.md)) exposes two thin-scalar mirages:
+
+1. **The Thin-Scalar Carbon & Offshore-Credit Mirage (`NDC` Paradox):** Global Integrated Assessment Models (`DICE`, `REMIND`) and 3-year cash budgets treat offshore `NDC` credit purchases (`NZD 11.83B–12.89B` `PV2%`) and steep-country exotic *Pinus radiata* monoculture (`R2_Offshore_NDC_Pine_Monoculture`) as "least-cost compliance." Thick multi-plane tomography across **five native-unit absorptive slack stocks** ($`S_1 \dots S_5`$: hard trunks, natural basins, clinical/civic surge, exergy/trade autonomy, and balance-sheet headroom) shows that outsourcing mitigation drains foreign exchange ($`S_4, S_5`$) and strips catchment slack ($`S_2: 0.460 \to 0.320`$), pushing expected cascaded fiscal shock costs from **`2.34%` to `3.61%` of GDP/yr** and dropping `SDG` Composite Resilience from `36.0` to **`30.7/100`**.
+2. **The Thin-Scalar Fiscal-Headroom Mirage (`Cohort_Hardship` Cliffs & the 75-Year Debt Ratchet):** Standard sovereign stress tests ask only whether bond auctions clear—making `42%` initial net Crown debt look comfortably buffered. Reverse stress testing along nine orthogonal and compound hazard rays (`H1`–`H9`) proves that **`Cohort_Hardship`**, not sovereign bond closure, is the binding red-line margin on every ray: low-slack `SS0` households fail at sub-historical shock multiples (`0.62x`–`0.81x` across eight of nine rays), minting overlapping 25-year `OCL` scarring liabilities that ratchet 75-year net Crown debt from `228.3%` unshocked to **`394.1%` of GDP** (`+165.8 pp` shock wedge; Finland `206.6% -> 291.2%`, `+84.6 pp`).
+
+### Table 4.3: Verified Multi-Plane Resilience & 7-Shock Stress Tomography (`NZ_Dunedin1972` & `FI_FBC1987`)
+
+| Regime & Twin | Expected Fiscal Shock Direct (`ZT3`) / Total (`% GDP/yr`) | `SDG` Score (`/100`) & `NDC` 2035 Gap | Red-Line Survival Frontier (`H1`–`H9` `RED`) | 75-Yr Shocked Debt (`2097`) & Ratchet Wedge | Ex-Ante 5D Bellman Tail-ON (`Table 41`) | Multi-Plane Tomographic Diagnosis |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`R1` `SS0` Status-Quo Drift** (`NZ`) | `1.12%` / **`2.34%`** | **`36.0`** (`84.00 Mt`, `NZD 11.83B`) | `0.62x`–`1.08x` (`< 1.0x` on `8/9` rays) | **`394.1%`** (`+165.8 pp` vs. `228.3%`) | **`-7.55% CE`** (`-10.79%` assets) | **Low-Slack Scarring Trap:** Degrading slack (`0.400 -> 0.276`) compounds Treasury's `10% GDP/decade` shock ratchet; tail risk drains assets instead of building precautionary buffers. |
+| **`R2` Offshore-`NDC` & Pine Drift** (`NZ`) | `1.36%` / **`3.61%`** | **`30.7`** (`91.56 Mt`, `NZD 12.89B`) | *Degraded below `R1`* | *Amplified FX & slash spiral* | **`-10.59% CE`** (`-15.20%` assets) | **Carbon-Shortcut Mirage:** Offshore credit FX bleed and exotic-pine slash amplify `H1`/`H3` cascades (`rho = 0.588`), worsening welfare `-3.04 pp` below `R1`. |
+| **`R3` Deferred `H7` Benthic & Trunk** (`NZ`) | `1.28%` / **`3.10%`** | **`31.8`** (`84.00 Mt`, `0.829` trawl) | *Degraded (`S1 = 0.342`, `S2 = 0.350`)* | *Deferred break-fix ratchet* | *Tracked via `S1`/`S2` gate* | **Transition Deferral Paradox (`H7 -> H1/H2/H3`):** Deferring selective fisheries and `Sector 4B` renewals strips physical and benthic buffers, inflating ecological amplification (`M_2 = 1.314x`). |
+| **`R6` `SS2` Full Compact + `Taiao` & Treaty** (`NZ`) | `0.56%` / **`0.76%`** | **`83.8`** (`11.76 Mt`, `NZD 1.66B`) | **`2.44x`–`5.26x`** (`3.56x`–`5.04x` lift) | **`16.4%`** (**`0.0 pp`** ratchet) | **`+17.57% CE`** (`+25.11 pp` vs. `B1`) | **Self-Healing High-Slack Equilibrium:** Cuts expected fiscal shock tax by `68%`, unlocks **`+6.42 pp CE`** (`NZD 1,077.3B` `PV2%`) Real-Option Value (`+2.16 pp` / `NZD 362.3B` `Zero-Tier-3`), and halves `Abroad` emigration (`10.98% -> 5.60%`). |
+| **Nordic Twin `R1 -> R6`** (`FI_FBC1987`) | `1.64% ->` **`0.89%`** | `56.5 ->` **`87.1`** (`38.0 -> 4.56 Mt`) | `0.78x–1.43x ->` **`1.65x–4.31x`** | `291.2% ->` **`40.9%`** (`+84.6 -> 0.0 pp`) | `-5.57% ->` **`+12.61% CE`** | **Cross-Country Validation:** Higher baseline municipal slack (`S1 = 0.675`) explains Finland's `+20.5 pt` `SS0` head start; `SS2` delivers **`+4.27 pp CE`** (`EUR 463.8B` `PV2%`; `+1.54 pp` `Zero-Tier-3`) option value and zero terminal ratchet. |
+
+*Epistemic Floor & Precautionary Check:* Even when every Tier-3 cross-hazard cascade is switched off (`Enable_Tier3_Cascades = false`), `SS2` still expands Aotearoa's red-line survival frontier to **`2.67x`–`6.90x`** and delivers **`+2.16 pp CE` (`NZD 362.3B` `PV2%`)** of pure balance-sheet and direct-infrastructure option value (`+1.54 pp CE` / `EUR 167.1B` in Finland). Independently, the opt-in ex-ante 5D Bellman tail-risk check (`Table 41`) confirms that turning left-tail capability hazards on widens the `SS2` vs. `SS0` welfare advantage from `+20.16 pp` (tail-risk OFF) to **`+25.11 pp`** (tail-risk ON)—and **`+28.16 pp`** over offshore-`NDC`/pine drift (`B5 - B2`).
+
+---
+
+## 6. Run Your Own Scan: A Five-Minute Interactive Explorer Workbook
 
 Every finding in Tables 4.1 and 4.2 can be audited directly in your browser—no MATLAB or Octave installation required. Open the [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=policy) and [Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html) and try four quick scans:
 
@@ -101,12 +122,15 @@ Every finding in Tables 4.1 and 4.2 can be audited directly in your browser—no
    Toggle `SS1` on and check the live Drèze–Stern blind-spot strip to see why enacting partial capability bills automatically raises the marginal social return on unlegislated complements (`S07 Acute Oncology`, `S11 Whānau Care`, `S08 Immunisation/Biosecurity`).
 4. **Stress-Test Deliberative Closure Under Synergy Haircuts (`Clearinghouse Explorer`):**
    Compare 1972-style low backlogs (`82.4%` scalar closure) against 2026 backlogs (`0.0%` scalar closure, `96.4%` false-positive cash truces), then apply the **`-30%` `CBAx` attribution haircut** and **`-50%` double haircut** to verify that ranged, state-contingent multi-assembly compacts retain `96.3%` and `60.0%` viable closure respectively—and survive past `1.25σ` correlated external shocks.
+5. **Audit All-Hazards Slack, Reverse Frontiers, & Decadal Debt Ratchet (`Enable_Resilience = true`):**
+   Run `SuiteOpts.Enable_Resilience = true` (see [USER_GUIDE.md](USER_GUIDE.md)) to reproduce `Table37_Resilience_Slack_And_SDG_Audit_*.csv` through `Table41_Resilience_Bellman_Precautionary_Check_*.csv` and inspect `Fig_Doc1G_Resilience_Slack_And_Frontiers_*.png` and `Fig_Doc1G_Decadal_Ratchet_And_OptionValue_*.png` across both `NZ_Dunedin1972` and `FI_FBC1987`.
 
 ---
 
-## 6. Where to Go Next in the Monograph Suite
+## 7. Where to Go Next in the Monograph Suite
 
 * **For the full mathematical derivation of thick vs. thin operators, Jensen's Inequality, and the 4-Plane Matrix Stack:** [Document 2T](Document%202T.md).
 * **For the micro-founded 5D/7D/8D Bellman equations, Finnish twin validation, and 4-Tier contribution registry:** [Document 2A–2G](Document%202A.md).
+* **For the unpriced resilience channel, `NDC`/`SDG` & *Te Tiriti* stewardship, 7-shock stress tomography, and formal specification:** [Document 1G](Document%201G.md) and [Document 2R](Document%202R.md).
 * **For the narrative coalition synthesis and public-facing fiscal architecture:** [Document 3](Document%203.md).
 * **For the Five-Assembly Citizens' Assembly compact, contingent contracts (`K01–K15`), and sortition governance:** [Document 1F](Document%201F.md).

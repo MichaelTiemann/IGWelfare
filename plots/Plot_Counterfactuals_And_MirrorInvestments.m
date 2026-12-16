@@ -190,14 +190,16 @@ b_reg = bar(axB, x_5, SS2_15x5', 'stacked', 'BarWidth', bar_w, 'EdgeColor', [0.1
 for k = 1:11
     set(b_reg(k), 'FaceColor', layer_colors(k, :));
     if Is_Wedge(k)
-        set(b_reg(k), 'LineWidth', 1.1, 'FaceAlpha', 0.94);
+        set(b_reg(k), 'LineWidth', 1.1);
+        local_set_face_alpha(b_reg(k), 0.94);
     else
-        set(b_reg(k), 'FaceAlpha', 0.80);
+        local_set_face_alpha(b_reg(k), 0.80);
     end
 end
 for j = 1:4
     k15 = 11 + j;
-    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9, 'FaceAlpha', 0.90);
+    set(b_reg(k15), 'FaceColor', 0.68 * wedge_colors_4(j, :) + 0.32 * [1 1 1], 'LineWidth', 0.9);
+    local_set_face_alpha(b_reg(k15), 0.90);
 end
 
 Reg_Default_5 = sum(SS2_11x5, 1);
@@ -446,7 +448,7 @@ h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce
     'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
     'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
     abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
-uistack(h_ov7, 'bottom');
+ch_axM = get(axM, 'Children'); set(axM, 'Children', [ch_axM(ch_axM ~= h_ov7); h_ov7]);
 dec_yrs = 10:10:50;
 plot(axM, dec_yrs, hc_ce_mid * ones(size(dec_yrs)), 'v', 'Color', [0.62 0.18 0.16], ...
     'MarkerFaceColor', [0.82 0.32 0.26], 'MarkerSize', 5.4, 'HandleVisibility', 'off');
@@ -565,4 +567,12 @@ end
 if ~isempty(xs_all)
     plot(ax, xs_all, ys_all, '-', 'Color', line_col, 'LineWidth', 0.55, 'HandleVisibility', 'off');
 end
+end
+
+function local_set_face_alpha(h, alpha_val)
+    if isprop(h, 'FaceAlpha')
+        set(h, 'FaceAlpha', alpha_val);
+    else
+        set(findobj(h, 'type', 'patch'), 'FaceAlpha', alpha_val);
+    end
 end
