@@ -355,14 +355,7 @@ Where existing multi-column satellite matrices (`NAMEA`, `EXIOBASE`, `SHDB`) rel
 
 To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Telescope.m` organizes the coupled system as a **Multi-Modal Bordered Block-Matrix Stack**—co-registering four incommensurable native-unit modalities onto the shared household manifold, just as multi-messenger astrophysics pairs electromagnetic and gravitational waves on a single event without converting one carrier into the other's units *(legacy `4-Ring` / `Telescope` identifiers are retained in MATLAB script and figure filenames for code stability)*:
 
-$$
-\mathbf{H}_{\mathrm{4\text{-}Ring}} = \left\lbrack \begin{array}{c|c|c|c}
-\mathbf{H}_{AA} & \mathbf{H}_{AT} & \mathbf{H}_{AN} & \mathbf{H}_{AI} \\ \hline
-\mathbf{H}_{TA} & \mathbf{H}_{TT} & \mathbf{H}_{TN} & \mathbf{H}_{TI} \\ \hline
-\mathbf{H}_{NA} & \mathbf{H}_{NT} & \mathbf{H}_{NN} & \mathbf{H}_{NI} \\ \hline
-\mathbf{H}_{IA} & \mathbf{H}_{IT} & \mathbf{H}_{IN} & \mathbf{H}_{II}
-\end{array} \right\rbrack
-$$
+$$\mathbf{H}_{\mathrm{4-Ring}} = \begin{bmatrix} \mathbf{H}_{AA} & \mathbf{H}_{AT} & \mathbf{H}_{AN} & \mathbf{H}_{AI} \\ \mathbf{H}_{TA} & \mathbf{H}_{TT} & \mathbf{H}_{TN} & \mathbf{H}_{TI} \\ \mathbf{H}_{NA} & \mathbf{H}_{NT} & \mathbf{H}_{NN} & \mathbf{H}_{NI} \\ \mathbf{H}_{IA} & \mathbf{H}_{IT} & \mathbf{H}_{IN} & \mathbf{H}_{II} \end{bmatrix}$$
 
 Diagonal blocks remain strictly in native units—`BCurr` / `% CE` (`Asset`), effective `hr/wk` (`Time`), `UN SEEA-EA [0, 1]` condition (`Nature`), and Recombinant Blueprint Flow (`Innovation`)—while off-diagonal blocks enter through **Normalized Multiplicative Gates** $`M_{X \to Y}(\Delta X)`$ satisfying $`M_{X \to Y}(\mathbf{0}) \equiv 1`$. Whenever `Enable_Time`, `Enable_Nature`, or `Enable_Innovation` is `false`, that ring's state vector clamps to its `SS0` baseline trajectory ($`\Delta \tilde{\mathbf{\tau}} = \mathbf{0}`$, $`\Delta \mathbf{E}_k = \mathbf{0}`$, or $`\Delta \mathcal{I}_k = 0`$), forcing its outgoing multipliers to `1.0` and collapsing $`\mathbf{H}_{\mathrm{4\text{-}Ring}}`$ identically to its active principal submatrix across all $`2^3 = 8`$ boolean combinations.
 
@@ -421,6 +414,7 @@ $$
    * *View D2 — Cross-Jurisdiction `GERD` (`% GDP`, `SDG 9.5.1`) Trajectory (`NZ_Dunedin1972` vs. `FI_FBC1987`):* Tracks effective national R&D intensity side-by-side across `7` policy regimes. Thin corporate asset expensing (`+C08`) barely moves `GERD` (`1.47% -> 1.48% GDP` in `NZ`), and `Pure_SS2_Compact` (`1.70%` `NZ`; `3.41%` `FI`) or `Stewardship_4_Alone` (`1.89%` `NZ`; `3.79%` `FI`) each stall short of national targets alone; uniting both blocks in `SS2_Full_Stewardship` reaches **`2.14% GDP` in New Zealand** (crossing `2.00%`) and **`4.31% GDP` in Finland**—cleanly crossing Finland's statutory **`4.00% GDP` Parliamentary R&D Funding Act (`1092/2022`) target** even after strict nameplate saturation (`2.65%` `NZ` / `4.81%` `FI` uncapped).
 
 ![Ring 4 Recombinant Innovation Deep-Dive: Institutional Engine Bandwidth, Nameplate Saturation, and Cross-Jurisdiction GERD Trajectory](output/NZ_Dunedin1972/Fig_Doc2T_Ring4_Innovation_And_Nameplate_Dunedin_22.png)
+
 ---
 
 ### T7.4 Multi-Ring Stress Tests & Progressive 4-Stage Schur-Complement Waterfall

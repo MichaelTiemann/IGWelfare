@@ -140,6 +140,7 @@ $$
 This entrywise inequality ($`(\mathbf{I}_7 - \mathbf{\Gamma})^{-1} \ge \mathbf{I}_7`$) provides a formal mathematical proof that the `Zero-Tier-3` setting (`Enable_Tier3_Cascades = false`, $`\mathbf{\Gamma} = \mathbf{0}`$) is a strict lower bound on cascaded shock losses whenever $`\mathbf{d}_t \ge \mathbf{0}`$.
 
 In `Table 37` and `Table 38`, `Cascade_Spectral_Radius` reports $`\rho(\mathbf{\Gamma})`$ (`0.496` in NZ `R1_SS0`, `0.588` in degraded `R2`, and `0.246` in `R6_SS2`), confirming strict sub-criticality ($`\rho < 1`$) across all regimes. `Compute_Shock_Cascade_And_Ratchet_Ledger.m` exports `Table38_H1_H7_Impulse_Decomposition_<Profile_ID>.csv` (Mode A), reporting for each regime (`SS0_StatusQuo`, `SS1_Phase1`, `SS2_Compact`) and shock (`H1`–`H7`): `Direct_Slack_Gate`, `Recovery_HalfLife_Yrs`, `Direct_GDP_Hit_Pct`, `Cascaded_GDP_Hit_Pct`, `Direct_Fiscal_PctGDP`, `Cascaded_Fiscal_PctGDP`, `Tier3_Cascade_Fiscal_Wedge_PctGDP`, `Induced_25Yr_OCL_PctGDP`, `Cum_PV2pct_GDP_Loss_PctYr`, `S4B_BreakFix_Surge_Pct`, `S1_Primary_Export_Hit_Pct`, `S2_Knowledge_Hit_Pct`, `Waring_Care_Surge_HrWk`, `Cohort_Hardship_Push_pp`, `Housing_Q_Haircut_Pct`, `Sov_Spread_Jump_bps`, `Rural_GDP_Hit_Pct`, and `Primate_Metro_GDP_Hit_Pct`.
+
 ---
 
 ## 4. Mode B: Bisection Reverse Stress-Test Survival Frontiers (`H1`–`H9`, `Table 39`)

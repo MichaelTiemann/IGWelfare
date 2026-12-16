@@ -69,6 +69,7 @@ Rather than asking reviewers to accept every micro-founded, biophysical, and pol
 ### 1.5 Next Tier-3-to-Tier-1 Graduation Candidate: `Wave C1` (`CareTimeMode`)
 
 Following the `5D -> 7D [Tenure, Health] -> 8D [Fertility]` graduation blueprint (Contribution 12), the next planned technical wave (`Wave C1`) promotes unpaid caregiving time (`l_u`) from Tier 3 into Tier 1 by introducing a 3-point intratemporal unpaid-care decision grid `d_grid_lu = [0.0; 0.15; 0.30]` inside `UFHorz` (**zero new state dimensions**, gated by `CareTimeMode = 0` for `0.000e+00` IEEE-754 parity). This directly micro-founds `Super-70` grandparental (`kaumātua` / `isovanhemmat`) care withdrawal and stress-tests `Sector 4A` volunteer gearing under endogenous household time budgets.
+
 ---
 
 ## 2. Cross-Country Macro-Calibration Validation Benchmarks, Finnish Twin Validation, & The Deming-to-Tokyo Coda
