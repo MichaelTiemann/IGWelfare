@@ -158,7 +158,7 @@ Across both `NZ_Dunedin1972` and `FI_FBC1987`, `Cohort_Hardship` is the binding 
 
 Mode C of `Compute_Shock_Cascade_And_Ratchet_Ledger.m` simulates a `T = 25` step horizon (`75` years at `dt = 3` yrs, `2025–2097`) comparing `SS0` drift against the `SS0 -> SS1 -> SS2` transition. Unshocked sovereign debt (`Debt_PctGDP_*_Unshocked`) and certainty-equivalent welfare (`CE_Pct_*_Unshocked`) are anchored directly to `Fiscal_Baseline`, `Solve_Dynamic_Surplus_Portfolio_GE`, and `Compute_Divergence_Trajectory_Ledger`—zero hardcoded surrogate curves.
 
-At each decadal shock arrival step (`Decadal_Shock_Arrival = 1`, calibrated to `Historical_Decadal_Shock_PctGDP = 0.100` from NZ Treasury *He Tirohanga Mokopuna 2025* [Ref 1]):
+At each decadal shock arrival step (`Decadal_Shock_Arrival = 1`, calibrated to `Historical_Decadal_Shock_PctGDP = 0.100` from NZ Treasury *He Tirohanga Mokopuna 2025* [Ref 31]):
 1. **Slack-Gated Fiscal Pulse:** The wave shock $`\Delta B_t`$ scales inversely with current slack $`\mathbf{S}_t`$ through $`M_k(S_{k,t})`$ and (when `Enable_Tier3_Cascades = true`) the cascade resolvent $`(\mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t))^{-1}`$.
 2. **Overlapping 25-Year `OCL` Scarring Overhang:** Each shock adds a decaying 25-year ACC-style cohort-scarring liability (`Active_OCL_Scarring_*_PctGDP`), which stacks across waves in `SS0` (`9.74%–10.89%` of GDP) while remaining bounded below `2.85%` of GDP in `SS2`.
 3. **Endogenous Slack Erosion vs. Stabilization:** In `SS0`, unrecovered shocks erode mean slack (`0.400 -> 0.276` in NZ), causing debt to ratchet from `228.3%` (unshocked) to `394.1%` of GDP (`+165.8 pp` ratchet wedge; `206.6% -> 291.2%` in Finland). In `SS2`, rising slack (`0.400 -> 0.844`) and automatic fiscal stabilizers retire each temporary emergency debt bulge completely (`16.4%` unshocked vs. `16.4%` shocked in NZ; `40.9%` vs. `40.9%` in Finland).
@@ -224,8 +224,10 @@ Two publication-grade plot modules consume `Tables 37–41` via `Resolve_IGW_Out
 
 ## References
 
-* **[Ref 1]** New Zealand Treasury (*Te Tai Ōhanga*) (2025). *He Tirohanga Mokopuna 2025: The Treasury's Combined Statement on the Long-Term Fiscal Position and Long-Term Insights Briefing*. Wellington.
-* **[Ref 2]** Baqaee, D. R., & Farhi, E. (2019). "The Macroeconomic Impact of Microeconomic Shocks: Beyond Hulten's Theorem." *Econometrica*, 87(4), 1155–1203.
-* **[Ref 3]** Kirkby, R. (2017–2025). *VFI Toolkit for MATLAB and GNU Octave (`UFHorz` / Experience-Asset OLG Solvers)*. `github.com/vfitoolkit`.
-* **[Ref 4]** Network for Greening the Financial System (`NGFS`) & Bank for International Settlements (`BIS`) (2023–2025). *Reverse Stress-Testing and Compound Polycrisis Methodologies*. Basel / Paris.
-* **[Ref 5]** Dixit, A. K., & Pindyck, R. S. (1994). *Investment under Uncertainty*. Princeton University Press.
+All citations in `Document 2R` map directly to the consolidated 87-reference Master Library in **[Document 2G (§4)](Document%202G.md)**:
+
+* **[Ref 9]** (`Folder 1`): Baqaee & Farhi (2019), non-linear network shock amplification beyond Hulten's Theorem.
+* **[Ref 31]** (`Folder 4`): New Zealand Treasury (*Te Tai Ōhanga*, 2025), *He Tirohanga Mokopuna 2025* (`10%` of GDP per-decade fiscal shock benchmark).
+* **[Ref 84]** (`Folder 9`): Tiemann & Kirkby (2026), `VFIToolkit` / `UFHorz` experience-asset OLG solvers.
+* **[Ref 86]** (`Folder 10`): `NGFS` & `BIS` (2023–2025), reverse stress-testing and compound polycrisis methodologies.
+* **[Ref 87]** (`Folder 10`): Dixit & Pindyck (1994), *Investment under Uncertainty* (resilience real-option valuation).

@@ -72,6 +72,14 @@ Look solely at the `2027 (4Y)` `Cumul. OBEGAL` column in Table 4.1:
 * By **Year 5 (`2028`)**, Archetype II's `-0.5 pp` numerator saving is already wiped out 1-for-1 by its `+0.5 pp` denominator contraction (`45.9%` vs. `45.9%` `SS0`), while Archetype III's `+3.7%` real GDP expansion has already pushed its Debt-to-GDP ratio **below** baseline (`45.0%` vs. `45.9%`).
 * By **Year 42 (`2065`)**, the 4-year cash winner (`Unannounced`) has driven Debt-to-GDP to **`227.2%`** (heading to `250%` closure in `2068`) and destroyed **`-NZD 184.4B`** in household welfare, while the 4-year cash "cost" (`SS1->SS2`) has compressed Debt-to-GDP to **`29.6%`** (`91%` via tax-buoyancy and interest-saved numerator paydown, `9%` via real-GDP denominator growth) and generated **`+NZD 467.3B`** in welfare present value.
 
+![Figure 4.1 — Why Four-Year Cash Budgets and Generational Accounting Rank the Same Policies in Opposite Order](./output/NZ_Dunedin1972/Fig_Doc3_Accounting_Lens_Translator_Dunedin_22.png)
+
+*Figure 4.1: Reading the same policies through different fiscal lenses. What looks like a modest short-term cash saving inside a 4-year budget window often turns into a large multi-decade liability once lost tax buoyancy and rising social-remediation costs are counted.*
+
+![Figure 4.2 — Apples-to-Apples Annual Flows: What Goes Out Below Zero vs. What Compounds Above Zero](./output/NZ_Dunedin1972/Fig_11Layer_Welfare_And_MirrorInvestments_Dunedin_22.png)
+
+*Figure 4.2: A household-style view of the full 60-year ledger. Bars below zero show every public dollar invested each year alongside the red line of status-quo debt drift; stacked bars above zero show the compounding household and fiscal returns—including the hatched Arts & Civic cap—that retire the upfront outlay and turn the whole compact strongly positive.*
+
 ---
 
 ## 4. Beyond Dollars: Diagnostic Scans Across Four Native-Unit Planes
@@ -86,6 +94,14 @@ Just as a single Debt-to-GDP scalar hides the numerator/denominator split, a sin
 | **2. `Super70_Trap`** (Debt-first pension hike to Age 70) | **`+2.84`** | **`-59.62`** | `-1.99 hr/wk` time; **`+14.91 pp`** thick burnout tail | **Time-Strip-Mining Mirage:** Withdraws grandparental (*kaumātua* / *kuia*) care and pushes manual-tier cohorts onto burnout and disability-substitution cliffs. |
 | **3. `Paneke_Poneke_C32p`** (Protected urban cycleways & school routes) | `-0.62` | **`+19.64`** | `+1.85 hr/wk` effective time; `-3.38 pp` burnout | **Multi-Ledger Trim-Tab:** Converts dead commute time into health restoration and relieves `+0.67 hr/wk` of parental school-run drag; compounds with clubs (`+C29`) to `+45.69 BNZD`. |
 | **4. `SS2_Full_Stewardship`** (`SS2` + `C29, C31, C32, C51`) | `-14.34` | **`+731.30`** *(clean spillover `+39.78B` at `m_Ref = 1.00`)* | `+7.31 hr/wk` time; `-8.14 pp` burnout; `+0.3162` `SEEA`; `GERD -> 2.14% GDP` | **Joined-Up Capacity Activation:** Unlocks the `~75%` of outer-ring time, nature, and R&D capacity left idle by fiscal-only compacts without double-counting. |
+
+![Figure 4.3 — The Four-Ring Telescope: Tracking Money, Human Time, Nature, and Innovation in Their Native Units](./output/NZ_Dunedin1972/Fig_Doc2T_FourRing_Telescope_Dunedin_22.png)
+
+*Figure 4.3: Why dollars alone miss half the economy. Co-registering financial assets alongside weekly family time budgets (`168 hr/wk`), catchment ecosystem health, and science bench capacity exposes hidden bottlenecks—such as burnout cliffs or sensor-darkening cuts—without inventing artificial dollar prices.*
+
+![Figure 4.4 — How Physical Time, Nature, and Innovation Spill Over Into the Public Balance Sheet](./output/NZ_Dunedin1972/Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png)
+
+*Figure 4.4: Side-by-side comparison of the four pathology scans in Table 4.2, contrasting zero-cash telemetry cuts and Age-70 pension hikes against safe cycleways and joined-up full stewardship.*
 
 ---
 
@@ -107,6 +123,14 @@ A third governance blind spot arises when small open economies evaluate climate 
 | **Nordic Twin `R1 -> R6`** (`FI_FBC1987`) | `1.64% ->` **`0.89%`** | `56.5 ->` **`87.1`** (`38.0 -> 4.56 Mt`) | `0.78x–1.43x ->` **`1.65x–4.31x`** | `291.2% ->` **`40.9%`** (`+84.6 -> 0.0 pp`) | `-5.57% ->` **`+12.61% CE`** | **Cross-Country Validation:** Higher baseline municipal slack (`S1 = 0.675`) explains Finland's `+20.5 pt` `SS0` head start; `SS2` delivers **`+4.27 pp CE`** (`EUR 463.8B` `PV2%`; `+1.54 pp` `Zero-Tier-3`) option value and zero terminal ratchet. |
 
 *Epistemic Floor & Precautionary Check:* Even when every Tier-3 cross-hazard cascade is switched off (`Enable_Tier3_Cascades = false`), `SS2` still expands Aotearoa's red-line survival frontier to **`2.67x`–`6.90x`** and delivers **`+2.16 pp CE` (`NZD 362.3B` `PV2%`)** of pure balance-sheet and direct-infrastructure option value (`+1.54 pp CE` / `EUR 167.1B` in Finland). Independently, the opt-in ex-ante 5D Bellman tail-risk check (`Table 41`) confirms that turning left-tail capability hazards on widens the `SS2` vs. `SS0` welfare advantage from `+20.16 pp` (tail-risk OFF) to **`+25.11 pp`** (tail-risk ON)—and **`+28.16 pp`** over offshore-`NDC`/pine drift (`B5 - B2`).
+
+![Figure 4.5 — Five Absorptive Buffers and Reverse Stress-Test Survival Frontiers Across Nine Hazards](./output/NZ_Dunedin1972/Fig_Doc1G_Resilience_Slack_And_Frontiers_Dunedin_22.png)
+
+*Figure 4.5: How much punishment the economy can absorb before households hit a hardship red line. Under status-quo drift (`R1`) or offshore-credit shortcuts (`R2`), eight of nine hazard rays break below a `1.0x` historical event; under full stewardship (`R6`), survival headroom expands three- to five-fold.*
+
+![Figure 4.6 — The 75-Year Decadal Debt Ratchet vs. Self-Healing High-Slack Recovery](./output/NZ_Dunedin1972/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_Dunedin_22.png)
+
+*Figure 4.6: What happens when a once-per-decade shock hits a stretched balance sheet versus a resilient one. On the status-quo path, each decade's crisis ratchets sovereign debt permanently higher (`228.3%` -> `394.1%` of GDP); on the high-slack `SS2` path, the economy absorbs shocks and recovers with zero terminal ratchet.*
 
 ---
 
