@@ -308,6 +308,16 @@ fig_mir = IGW_UI_Style('figure_iso', 'A3_landscape', ...
     'Visible', vis_m);
 axM = axes(fig_mir); hold(axM, 'on');
 
+% Scale Reference Band drawn first so it sits at bottom of z-order in both MATLAB & Octave
+% (~6.3% to 8.2% CE/yr = ~15B-19.5B NZD/yr annualized 10-yr shock loss, >2x gross SS1 outlay, 0 asset built)
+hc_ce_hi  = -6.30;
+hc_ce_lo  = -8.20;
+hc_ce_mid = 0.5 * (hc_ce_hi + hc_ce_lo);
+h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce_hi], [0.96 0.89 0.86], ...
+    'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
+    'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
+    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
+
 m_split = Yr_Mir <  t_join;
 m_join  = Yr_Mir >= t_join;
 dx_half = 0.42;
@@ -318,21 +328,19 @@ pos12_colors = [layer_colors(1:4, :); c_pale_purple_pos; layer_colors(5:11, :)];
 arts4_colors = 0.68 * wedge_colors_4 + 0.32 * ones(4, 3);
 pos16_colors = [pos12_colors; arts4_colors];
 neg5_colors  = [0.78, 0.12, 0.18; 0.92, 0.38, 0.22; c_pale_purple_neg; 0.58, 0.20, 0.62; 0.32, 0.32, 0.48];
-neg6_colors  = [neg5_colors; 0.65 * neg5_colors(2, :) + 0.35 * [1 1 1]];
+neg6_colors  = [neg5_colors; 0.00, 0.72, 0.36];
 
 % Years 0..14 Left Half-Columns: Single-Phase Launch
 b_pos_1s = bar(axM, Yr_Mir(m_split) - dx_half, Pos_12_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
     'EdgeColor', [0.35 0.35 0.35], 'LineWidth', 0.35, 'HandleVisibility', 'off');
 for k = 1:12
     set(b_pos_1s(k), 'FaceColor', pos12_colors(k, :));
-    set(findobj(b_pos_1s(k), 'type', 'patch'), 'FaceAlpha', 0.60);
 end
 
 b_neg_1s = bar(axM, Yr_Mir(m_split) - dx_half, Neg_5_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
     'EdgeColor', [0.35 0.35 0.35], 'LineWidth', 0.35, 'HandleVisibility', 'off');
 for k = 1:5
     set(b_neg_1s(k), 'FaceColor', neg5_colors(k, :));
-    set(findobj(b_neg_1s(k), 'type', 'patch'), 'FaceAlpha', 0.60);
 end
 
 % Years 0..14 Right Half-Columns: 13-Wave Te Kāhui Waka + Arts Cap
@@ -340,14 +348,12 @@ b_pos_sp = bar(axM, Yr_Mir(m_split) + dx_half, Pos_16_Kh(m_split, :), 'stacked',
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55, 'HandleVisibility', 'off');
 for k = 1:16
     set(b_pos_sp(k), 'FaceColor', pos16_colors(k, :));
-    set(findobj(b_pos_sp(k), 'type', 'patch'), 'FaceAlpha', 0.92);
 end
 
 b_neg_sp = bar(axM, Yr_Mir(m_split) + dx_half, Neg_6_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55, 'HandleVisibility', 'off');
 for k = 1:6
     set(b_neg_sp(k), 'FaceColor', neg6_colors(k, :));
-    set(findobj(b_neg_sp(k), 'type', 'patch'), 'FaceAlpha', 0.92);
 end
 
 % Years 16..60 Unified Full-Width Columns
@@ -359,11 +365,9 @@ pos12_labels = [Layer_Legend_Labels(1:4), ...
     Layer_Legend_Labels(6:11)];
 for k = 1:12
     set(b_pos16(k), 'FaceColor', pos16_colors(k, :), 'DisplayName', pos12_labels{k});
-    set(findobj(b_pos16(k), 'type', 'patch'), 'FaceAlpha', 0.94);
 end
 for k = 13:16
     set(b_pos16(k), 'FaceColor', pos16_colors(k, :), 'HandleVisibility', 'off');
-    set(findobj(b_pos16(k), 'type', 'patch'), 'FaceAlpha', 0.90);
 end
 set(b_pos_sp(5), 'HandleVisibility', 'on', 'DisplayName', pos12_labels{5});
 set(b_pos16(5),  'HandleVisibility', 'off');
@@ -379,8 +383,9 @@ inv6_names = { ...
     sprintf('-\\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \\rightarrow 18.7x Marginal)', pass_lbl, -0.10 * NZD_Per_CE)};
 for k = 1:6
     set(b_neg6(k), 'FaceColor', neg6_colors(k, :), 'DisplayName', inv6_names{k});
-    set(findobj(b_neg6(k), 'type', 'patch'), 'FaceAlpha', 0.94);
 end
+set(b_neg6(6),   'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.40);
+set(b_neg_sp(6), 'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.40);
 set(b_neg_sp(3), 'HandleVisibility', 'on', 'DisplayName', inv6_names{3});
 set(b_neg6(3),   'HandleVisibility', 'off');
 if ~enable_arts
@@ -397,6 +402,16 @@ if enable_arts
         plot(axM, [xc - 0.52*bw_join*2, xc + 0.52*bw_join*2], [yd, yd], '-', ...
             'Color', [0.08 0.08 0.08], 'LineWidth', 2.2, 'HandleVisibility', 'off');
     end
+    [~, i_call] = min(abs(Yr_Mir - 46.0));
+    y_floor_46  = sum(Neg_6_Kh(i_call, :));
+    plot(axM, [Yr_Mir(i_call), Yr_Mir(i_call)], [y_floor_46, y_floor_46 - 1.05], '-', ...
+        'Color', [0.00, 0.48, 0.22], 'LineWidth', 1.2, 'HandleVisibility', 'off');
+    text(axM, Yr_Mir(i_call), y_floor_46 - 1.15, ...
+        sprintf('Joiner Passport Floor: %.2f%% CE (%.2fB/yr) -> +%.2f%% CE Arts Cap', ...
+        L.Neg_JoinerPassport_CE(i_call), L.Neg_JoinerPassport_CE(i_call)*NZD_Per_CE, sum(L.Pos_Arts_Mir(end, :))), ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FontSize', 7.4, 'FontWeight', 'bold', ...
+        'Color', [0.00, 0.36, 0.16], 'BackgroundColor', [0.95, 1.00, 0.97], ...
+        'EdgeColor', [0.00, 0.55, 0.26], 'Margin', 2.0);
 end
 
 m_sp_inc = Yr_Mir <= t_join;
@@ -439,16 +454,7 @@ h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFa
 y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
 y_mir_bot = -9.8;
 
-% Scale Reference Band: Annualized Once-per-Decade Macro/Housing Crisis Wealth Haircut
-% (~6.3% to 8.2% CE/yr = ~15B-19.5B NZD/yr annualized 10-yr shock loss, >2x gross SS1 outlay, 0 asset built)
-hc_ce_hi  = -6.30;
-hc_ce_lo  = -8.20;
-hc_ce_mid = 0.5 * (hc_ce_hi + hc_ce_lo);
-h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce_hi], [0.96 0.89 0.86], ...
-    'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
-    'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
-    abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
-ch_axM = get(axM, 'Children'); set(axM, 'Children', [ch_axM(ch_axM ~= h_ov7); h_ov7]);
+% Scale Reference Band markers & annotation (band patch h_ov7 drawn first at bottom of z-order)
 dec_yrs = 10:10:50;
 plot(axM, dec_yrs, hc_ce_mid * ones(size(dec_yrs)), 'v', 'Color', [0.62 0.18 0.16], ...
     'MarkerFaceColor', [0.82 0.32 0.26], 'MarkerSize', 5.4, 'HandleVisibility', 'off');
