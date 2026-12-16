@@ -82,7 +82,7 @@ where $\epsilon_k > 0$ sets the queueing-pole margin near zero slack ($u \to 1$)
   - `src/ledgers/Compute_Resilience_Slack_And_SDG_Ledger.m` -> `Table37_Resilience_Slack_And_SDG_Audit_*.csv`
   - `src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m` (Modes A, B, C; `T = 25` 75-yr ratchet window) -> `Table38_H1_H7_Impulse_Decomposition_*.csv`, `Table39_Reverse_Stress_Frontiers_*.csv`, `Table40_Decadal_Ratchet_And_OptionValue_*.csv`
   - `src/ledgers/Eval_Resilience_Bellman_Tail_Check.m` -> `Table41_Resilience_Bellman_Precautionary_Check_*.csv`
-- [ ] **Wave R3 — Publication Figures, `SuiteOpts` Wiring & `USER_GUIDE.md` (`plots/`, root):**
+- [x] **Wave R3 — Publication Figures, `SuiteOpts` Wiring & `USER_GUIDE.md` (`plots/`, root):**
   - `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m`
   - `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`
   - Reentrant `SuiteOpts` integration (`Enable_Resilience`, `Enable_Tier3_Cascades`, `Enable_Bellman_Tail_Feedback`) + `USER_GUIDE.md`.
