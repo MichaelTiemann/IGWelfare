@@ -4,6 +4,7 @@
 **Target Deliverables:**
 - **Code & Data (`Waves R1–R3`):** `profiles/*/sectors/resilience_and_shocks.yaml`, `src/data/Load_Resilience_And_Shock_Spec.m`, `src/ledgers/Compute_Resilience_Slack_And_SDG_Ledger.m`, `src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m`, `src/ledgers/Eval_Resilience_Bellman_Tail_Check.m`, `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m`, `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`, `SuiteOpts` hooks, and `USER_GUIDE.md`.
 - **Monographs (`Waves R4–R6`):** `Document 1G.md` (policy/sustainability/Treaty audience), `Document 2R.md` (formal technical specification), `Document 4.md` (third canonical "Thick Number" governance application), `GLOSSARY.md` / `README.md` sync, and `python3 scripts/audit_doc_references.py` (`TOTAL ISSUES: 0`).
+**Caution:** Don't be over-ambitious and try to deliver a wave in one fell swoop.  If the wave needs sub-waves to fit inside computational or output limits, please use subwaves.
 
 ---
 
@@ -26,6 +27,10 @@
    - Missing required keys in `resilience_and_shocks.yaml` must fail fast during validation.
 5. **4-Tier Epistemic Discipline (`Zero-Tier-3` Floor):**
    - Strictly separate Tier 1/2 accounting, BoP, and actuarial balance-sheet mechanics from Tier 3 biophysical/ecological cascade gates so setting `Enable_Tier3_Cascades = false` isolates the `Zero-Tier-3` evidentiary floor.
+6. **Zero Magic Numbers (YAML Data or Live Canonical Calculation Only):**
+   - Do not invent, estimate, or pre-calculate numbers in your head, and never embed ad-hoc scalar multipliers or logistic/exponential curve-fits in `.m` code to approximate a solved trajectory.
+   - **Empirical & Institutional Primitives:** Every external data anchor, threshold, or calibrated parameter must live in a validated `profiles/<Profile_ID>/*.yaml` file with a legible source comment.
+   - **Derived & Equilibrium Quantities:** Every model-implied quantity (value functions, stationary distributions, transition paths, fiscal/actuarial multipliers) must be computed visibly at runtime by calling the repository's canonical VFI Toolkit / `UFHorz` solvers and pure accounting ledgers—never by writing a standalone miniature toy Bellman loop or hardcoded surrogate formula.
 
 ---
 
@@ -73,7 +78,7 @@ where $\epsilon_k > 0$ sets the queueing-pole margin near zero slack ($u \to 1$)
   - `profiles/FI_FBC1987/sectors/resilience_and_shocks.yaml`
   - `src/data/Load_Resilience_And_Shock_Spec.m` (returns `Spec` with `.Slack`, `.Shocks`, `.Reg_Incidence_7x4`, `.Reg_Incidence_7xR`, `.Gamma0_7x7`, `.Cascade_SpectralRadius`, `.Resolvent_SS0_7x7`, `.Treaty_SDG`, `.Eval_Gate_Fn`, `.M_Gate_SS0_5`, `.M_Gate_SS1_5`, `.M_Gate_SS2_5`, `.Shock_Table`, `.Digest`)
   - `tests/test_resilience_shock_spec.m` (`[PASS]` across all 4 NZ/FI profiles, 5-reg strictly positive `rho_s = v_RS / v_RN` rural rollup conservation, and `0-ULP` baseline invariance).
-- [ ] **Wave R2 — Pure-Accounting Resilience, Reverse-Frontier & Ratchet Ledgers (`src/ledgers/`):**
+- [x] **Wave R2 — Pure-Accounting Resilience, Reverse-Frontier & Ratchet Ledgers (`src/ledgers/`):**
   - `src/ledgers/Compute_Resilience_Slack_And_SDG_Ledger.m` -> `Table37_Resilience_Slack_And_SDG_Audit_*.csv`
   - `src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m` (Modes A, B, C; `T = 25` 75-yr ratchet window) -> `Table38_H1_H7_Impulse_Decomposition_*.csv`, `Table39_Reverse_Stress_Frontiers_*.csv`, `Table40_Decadal_Ratchet_And_OptionValue_*.csv`
   - `src/ledgers/Eval_Resilience_Bellman_Tail_Check.m` -> `Table41_Resilience_Bellman_Precautionary_Check_*.csv`
