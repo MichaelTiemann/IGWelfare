@@ -1,0 +1,77 @@
+ID,Domain,Indicator,Tier,StatsNZ_HasData,Unit,SS0_National,Target_Rural_North,Target_Rural_South,Target_Small,Target_Large,Target_Auckland,Target_Rural,Target_Urban,Target_National,Delta_Rural,Delta_Urban,Delta_National
+"SUBJ_01","Subjective wellbeing","Ability to be yourself","C",true,"score_0_10",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"SUBJ_02","Subjective wellbeing","Experienced wellbeing","B",true,"score_0_10",7.400000,8.828317,8.946225,8.894873,8.909977,8.838877,8.875480,8.876799,8.876588,1.567353,1.459299,1.476588
+"SUBJ_03","Subjective wellbeing","Family wellbeing","B",true,"score_0_10",7.500000,9.261180,9.294108,9.275151,9.251887,9.177014,9.274351,9.228139,9.235533,1.787896,1.725559,1.735533
+"SUBJ_04","Subjective wellbeing","Hope for the future","B",true,"score_0_10",6.800000,8.697047,8.763552,8.727661,8.762698,8.639541,8.723649,8.702692,8.706045,1.947837,1.898084,1.906045
+"SUBJ_05","Subjective wellbeing","Life satisfaction","B",true,"score_0_10",7.600000,9.075235,9.142846,9.089377,9.125871,9.085556,9.102280,9.099078,9.099590,1.660492,1.468942,1.499590
+"SUBJ_06","Subjective wellbeing","Sense of control","B",true,"score_0_10",7.300000,8.913099,9.005932,8.961300,9.019017,8.952868,8.950233,8.975673,8.971602,1.786704,1.649678,1.671602
+"SUBJ_07","Subjective wellbeing","Sense of purpose","B",true,"score_0_10",7.700000,9.079297,9.079670,9.034296,9.053713,9.004617,9.079446,9.028235,9.036428,1.391497,1.325939,1.336428
+"CITY_01","Cities and settlements","Access to natural spaces","C",false,"share",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"CITY_02","Cities and settlements","Commuting time to work","C",false,"min_per_day",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"CITY_03","Cities and settlements","Homelessness","B",true,"share",0.008800,0.001372,0.001376,0.001316,0.001479,0.001811,0.001374,0.001567,0.001536,-0.005980,-0.007508,-0.007264
+"CITY_04","Cities and settlements","Housing affordability","A",true,"share_lt30pct_ahc",0.620000,0.897014,0.890467,0.897979,0.880057,0.854519,0.894395,0.874810,0.877944,0.206946,0.267657,0.257944
+"CITY_05","Cities and settlements","Housing quality","B",false,"share_warm_dry",0.680000,0.892788,0.896771,0.895440,0.893955,0.880637,0.894381,0.888973,0.889838,0.210260,0.209758,0.209838
+"CITY_06","Cities and settlements","Overcrowding","B",true,"share",0.108000,0.022942,0.023408,0.022537,0.026213,0.032530,0.023128,0.027727,0.026991,-0.059384,-0.085128,-0.081009
+"CITY_07","Cities and settlements","Resilience of infrastructure","A",false,"index_0_10",4.000000,6.900975,7.044596,6.999682,7.282560,7.266647,6.958423,7.195278,7.157381,3.602337,3.072627,3.157381
+"HLTH_01","Health","Amenable mortality","B",true,"per_100k",86.000000,50.834791,46.463715,48.583485,44.816624,46.271673,49.086361,46.483550,46.900000,-42.817239,-38.391954,-39.100000
+"HLTH_02","Health","Health equity","C",false,"gap_index",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"HLTH_03","Health","Health expectancy","B",true,"years",69.800000,73.976206,74.380178,74.266796,74.787046,74.718700,74.137795,74.610658,74.535000,5.237441,4.639297,4.735000
+"HLTH_04","Health","Mental health status (psychological distress)","A",true,"share_high_k10",0.119000,0.026926,0.023028,0.024689,0.022839,0.025107,0.025367,0.024288,0.024461,-0.106250,-0.092308,-0.094539
+"HLTH_05","Health","Self-reported health status: adult","B",true,"share_good_plus",0.855000,0.946667,0.953090,0.950508,0.955374,0.952864,0.949236,0.952965,0.952368,0.116573,0.093710,0.097368
+"HLTH_06","Health","Self-reported health status: child","B",true,"share_good_plus",0.962000,0.991727,0.993172,0.992363,0.993066,0.992489,0.992305,0.992631,0.992579,0.038119,0.029142,0.030579
+"HLTH_07","Health","Spiritual health","C",false,"score_0_10",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"HLTH_08","Health","Suicide","B",true,"per_100k",11.200000,3.530936,2.929285,3.402414,3.099727,3.457910,3.290276,3.331614,3.325000,-8.358936,-7.782822,-7.875000
+"AIR_01","Air quality","Illness attributable to air quality","B",true,"hosp_per_100k",39.500000,12.662161,10.264626,11.216012,12.080878,15.562188,11.703147,13.247020,13.000000,-24.595573,-26.862748,-26.500000
+"WATR_01","Water and sanitation","Drinking-water quality","A",true,"share_compliant",0.790000,0.909656,0.919960,0.914486,0.924443,0.922815,0.913778,0.920937,0.919792,0.167978,0.122518,0.129792
+"WATR_02","Water and sanitation","Safety of water for recreation and food gathering","B",true,"share_swimmable",0.600000,0.819440,0.862677,0.836945,0.851452,0.835126,0.836735,0.840680,0.840049,0.274023,0.233577,0.240049
+"LAND_01","Land","Active stewardship of land","B",false,"index_0_10",5.200000,7.979401,8.438562,8.116286,8.238199,8.001939,8.163066,8.107456,8.116354,3.105321,2.880360,2.916354
+"ECOS_01","Ecosystems","Biodiversity/native species","B",true,"share_non_threatened",0.220000,0.431086,0.492677,0.448648,0.461944,0.430716,0.455722,0.445468,0.447109,0.237940,0.225046,0.227109
+"CLIM_01","Climate","Costs of extreme weather events","A",true,"pct_gdp_yr",2.340000,0.956334,0.630377,0.826689,0.662318,0.763642,0.825951,0.750414,0.762500,-1.764558,-1.541870,-1.577500
+"WAST_01","Waste","Material intensity, including recycling, landfill inflows, second-hand economy","C",false,"t_per_capita",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"WAST_02","Waste","Waste flows in waterways and coastal marine environments","C",true,"items_per_100m",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"ECON_01","Economic standard of living","Child poverty: low income (after housing costs)","A",true,"share",0.175000,0.032001,0.029817,0.030316,0.033054,0.039489,0.031127,0.034884,0.034283,-0.121408,-0.144395,-0.140717
+"ECON_02","Economic standard of living","Child poverty: low income (before housing costs)","A",true,"share",0.126000,0.026569,0.022534,0.025026,0.022225,0.023084,0.024955,0.023374,0.023627,-0.128170,-0.097459,-0.102373
+"ECON_03","Economic standard of living","Child poverty: material hardship","A",true,"share",0.095000,0.020887,0.018131,0.019595,0.019071,0.020626,0.019784,0.019852,0.019841,-0.083020,-0.073662,-0.075159
+"ECON_04","Economic standard of living","Child poverty: poverty persistence","A",true,"share",0.072000,0.010228,0.008390,0.009476,0.008370,0.009029,0.009493,0.008954,0.009040,-0.082546,-0.059230,-0.062960
+"ECON_05","Economic standard of living","Income","A",true,"kNZD_hh_disp",98.500000,128.946488,133.192406,130.796424,136.398307,138.060176,130.644855,135.472409,134.700000,39.729895,35.527639,36.200000
+"ECON_06","Economic standard of living","Income adequacy","B",true,"share_enough_plus",0.615000,0.852607,0.863553,0.860391,0.865452,0.862510,0.856985,0.862811,0.861879,0.258740,0.244620,0.246879
+"ECON_07","Economic standard of living","Income inequality","A",true,"gini_0_1",0.325000,0.214488,0.205296,0.211192,0.215161,0.223977,0.210811,0.217606,0.216519,-0.110284,-0.108138,-0.108481
+"ECON_08","Economic standard of living","Low income","A",true,"share_ahc50",0.158000,0.039455,0.036067,0.037127,0.037583,0.040583,0.038100,0.038671,0.038580,-0.121304,-0.119062,-0.119420
+"ECON_09","Economic standard of living","Material wellbeing","A",true,"mwi_scaled_0_10",7.100000,9.199302,9.288780,9.246186,9.263737,9.218104,9.235093,9.240197,9.239381,2.277080,2.113152,2.139381
+"ECON_10","Economic standard of living","Net worth","A",true,"kNZD_median",397.000000,486.749295,512.243593,499.780987,512.999696,513.707095,496.947014,509.510092,507.500000,118.164014,109.040188,110.500000
+"ECON_11","Economic standard of living","Value of unpaid work","A",false,"kFTE_vol_care",79.000000,125.370167,118.714923,119.672870,113.944187,109.776175,122.708069,113.888939,115.300000,37.860571,36.002748,36.300000
+"SOCL_01","Social connections","Contact with family/whānau and friends","B",true,"share_weekly",0.785000,0.924072,0.913872,0.918327,0.903078,0.887522,0.919992,0.901120,0.904139,0.100257,0.122736,0.119139
+"SOCL_02","Social connections","Loneliness","B",true,"share_lonely",0.172000,0.051111,0.053441,0.054341,0.059772,0.067715,0.052043,0.061445,0.059941,-0.104496,-0.113500,-0.112059
+"SOCL_03","Social connections","Social support","A",true,"share_supported",0.915000,0.974900,0.969761,0.970640,0.965397,0.961288,0.972844,0.965227,0.966446,0.044709,0.052729,0.051446
+"KNOW_01","Knowledge and skills","Core competencies (non-cognitive skills)","A",false,"theta_c_index_0_10",5.800000,8.650650,8.826603,8.744242,8.902102,8.863049,8.721031,8.841146,8.821927,3.506623,2.929604,3.021927
+"KNOW_02","Knowledge and skills","Early childhood education participation","A",true,"share_enrolled",0.945000,0.984115,0.986419,0.985281,0.986613,0.985846,0.985037,0.985921,0.985780,0.050564,0.038916,0.040780
+"KNOW_03","Knowledge and skills","Education equity","B",false,"parity_ratio_0_1",0.720000,0.952611,0.960878,0.956257,0.962056,0.958830,0.955918,0.959090,0.958582,0.291589,0.228486,0.238582
+"KNOW_04","Knowledge and skills","Educational attainment","A",true,"share_l2_plus",0.815000,0.966028,0.970713,0.968069,0.973444,0.972566,0.967902,0.971552,0.970968,0.200492,0.147487,0.155968
+"KNOW_05","Knowledge and skills","Literacy, numeracy, and science skills of 15-year-olds","A",true,"pisa_mean_pts",488.000000,546.868604,552.964397,549.829852,555.203152,553.824375,549.306921,553.108205,552.500000,69.936941,63.464392,64.500000
+"GOVN_01","Governance","Corruption","C",true,"cpi_0_100",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"GOVN_02","Governance","Democratic participation","C",true,"turnout_share",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"GOVN_03","Governance","Institutional trust: parliament","B",true,"score_0_10",4.800000,7.599283,7.705662,7.595857,7.639761,7.454335,7.641834,7.551943,7.566326,2.914458,2.738110,2.766326
+"GOVN_04","Governance","Institutional trust: police","B",true,"score_0_10",6.700000,8.453825,8.461413,8.451413,8.488724,8.437234,8.456860,8.457161,8.457113,1.922833,1.725548,1.757113
+"GOVN_05","Governance","Justice equity","C",false,"parity_index",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"SAFE_01","Safety","Experience of discrimination","C",true,"share",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"SAFE_02","Safety","Family violence","B",true,"share_annual",0.048000,0.008931,0.007629,0.008138,0.007689,0.008224,0.008410,0.008034,0.008094,-0.047077,-0.038540,-0.039906
+"SAFE_03","Safety","Feelings of safety","B",true,"share_safe_night",0.610000,0.830521,0.831100,0.830613,0.835223,0.829255,0.830752,0.831483,0.831366,0.242607,0.217320,0.221366
+"SAFE_04","Safety","Harm against children","A",false,"share_ot_subst",0.024000,0.003480,0.002722,0.003156,0.002795,0.002991,0.003177,0.002978,0.003010,-0.027749,-0.019703,-0.020990
+"SAFE_05","Safety","Injury prevalence","A",true,"acc_claims_per_1k",365.000000,289.670386,284.254976,281.262620,276.366140,277.617200,287.504222,278.273005,279.750000,-93.045678,-83.765109,-85.250000
+"SAFE_06","Safety","Victimisation","B",true,"share_victim_yr",0.300000,0.119982,0.117495,0.118158,0.112989,0.116660,0.118987,0.115956,0.116441,-0.207584,-0.178983,-0.183559
+"WORK_01","Work","Employment rate","A",true,"share_15_64",0.782000,0.932934,0.941346,0.935369,0.943636,0.941522,0.936299,0.940416,0.939757,0.189308,0.151747,0.157757
+"WORK_02","Work","Hourly earnings","A",true,"NZD_median_hr",33.500000,46.311676,48.006479,46.940697,48.994751,49.285210,46.989597,48.525791,48.280000,16.190625,14.511310,14.780000
+"WORK_03","Work","Job satisfaction","B",true,"score_0_10",7.400000,8.879774,9.020280,8.953699,9.046481,8.981774,8.935976,8.993704,8.984467,1.785517,1.546172,1.584467
+"WORK_04","Work","Job strain","B",true,"share_high_strain",0.245000,0.113406,0.099889,0.104419,0.099105,0.109457,0.107999,0.104826,0.105334,-0.150612,-0.137582,-0.139666
+"WORK_05","Work","Not in employment, education, or training (NEET)","A",true,"share_15_24",0.124000,0.026120,0.022439,0.024854,0.021743,0.023298,0.024648,0.023263,0.023485,-0.124550,-0.095937,-0.100515
+"WORK_06","Work","Underutilisation","B",true,"share_ext_lf",0.112000,0.034936,0.030518,0.033618,0.030089,0.031777,0.033169,0.031782,0.032004,-0.096101,-0.076928,-0.079996
+"WORK_07","Work","Unemployment","A",true,"share_lf",0.046000,0.014851,0.013113,0.014431,0.012969,0.013647,0.014156,0.013662,0.013741,-0.038773,-0.031018,-0.032259
+"WORK_08","Work","Work/life balance","A",true,"share_satisfied",0.650000,0.844955,0.853942,0.852514,0.838941,0.813976,0.848550,0.832685,0.835223,0.170822,0.187966,0.185223
+"WORK_09","Work","Workplace accidents","A",true,"claims_per_1k_fte",94.000000,59.543990,56.207739,56.149690,53.825487,55.043269,58.209490,54.983907,55.500000,-41.639790,-37.901945,-38.500000
+"CULT_01","Culture","Engagement in cultural activities","A",true,"share_engaged",0.680000,0.879527,0.875624,0.872668,0.861783,0.843513,0.877966,0.857476,0.860755,0.155668,0.185533,0.180755
+"CULT_02","Culture","Intergenerational transfer of knowledge","B",false,"index_0_10",5.900000,8.806025,8.643359,8.680478,8.502503,8.327153,8.740959,8.482169,8.523576,2.620123,2.624233,2.623576
+"CULT_03","Culture","Te reo Māori speakers","C",true,"share_conversational",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"IDEN_01","Identity","Language development and retention","C",false,"index_0_10",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"IDEN_02","Identity","Sense of belonging","B",true,"score_0_10",8.100000,9.443036,9.423577,9.414038,9.386346,9.301524,9.435252,9.359824,9.371893,1.179217,1.289545,1.271893
+"LEIS_01","Leisure","Leisure and personal time","A",false,"hrs_per_wk",31.500000,36.797358,37.149047,37.098631,36.565109,35.691730,36.938034,36.362994,36.455000,4.770918,4.990063,4.955000
+"LEIS_02","Leisure","Satisfaction with leisure time","B",true,"score_0_10",6.700000,8.445993,8.544103,8.496664,8.412824,8.194591,8.485237,8.348186,8.370114,1.510552,1.700507,1.670114

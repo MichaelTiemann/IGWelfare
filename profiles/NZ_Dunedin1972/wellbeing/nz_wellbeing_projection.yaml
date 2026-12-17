@@ -1,0 +1,576 @@
+# New Zealand Wellbeing Projection Specification (Nga Tutohu Aotearoa - 76 Indicators)
+# Maps IGWelfare 5-plane solved states (Asset, Time, Nature, Innovation, Resilience)
+# onto Stats NZ's 18 wellbeing domains without expanding the 5D Bellman state space.
+# Tier A = Direct native model/ledger output (30)
+# Tier B = Calibrated sparse projection off solved 5-plane manifold (33)
+# Tier C = True observation nullspace ker(H), emitted as NaN rather than shadow-priced (13)
+
+Schema_Version: "1.0"
+Framework: "Nga_Tutohu_Aotearoa_76"
+
+Source_Channels_28:
+  # Asset Plane (8)
+  - {key: "ce_welfare_pct", plane: "Asset", ss2_dir: 1}
+  - {key: "y_hh_median_real", plane: "Asset", ss2_dir: 1}
+  - {key: "gini_disp", plane: "Asset", ss2_dir: -1}
+  - {key: "net_worth_median", plane: "Asset", ss2_dir: 1}
+  - {key: "dep17_hardship_share", plane: "Asset", ss2_dir: -1}
+  - {key: "ahc_squeeze_share", plane: "Asset", ss2_dir: -1}
+  - {key: "q_housing_to_inc", plane: "Asset", ss2_dir: -1}
+  - {key: "uagc_q1_ahc_share", plane: "Asset", ss2_dir: -1}
+  # Time Plane (5)
+  - {key: "waring_unpaid_fte", plane: "Time", ss2_dir: 1}
+  - {key: "kuia_care_dividend", plane: "Time", ss2_dir: 1}
+  - {key: "leisure_hrs_wk", plane: "Time", ss2_dir: 1}
+  - {key: "work_life_strain", plane: "Time", ss2_dir: -1}
+  - {key: "parent_enrichment_hrs", plane: "Time", ss2_dir: 1}
+  # Nature Plane (4)
+  - {key: "exergy_clean_share", plane: "Nature", ss2_dir: 1}
+  - {key: "fossil_import_mult", plane: "Nature", ss2_dir: -1}
+  - {key: "s2_basin_slack", plane: "Nature", ss2_dir: 1}
+  - {key: "h7_eco_deferral", plane: "Nature", ss2_dir: -1}
+  # Innovation & Capability Plane (6)
+  - {key: "h_struggling_share", plane: "Innovation", ss2_dir: -1}
+  - {key: "h_thriving_share", plane: "Innovation", ss2_dir: 1}
+  - {key: "ece_gate1_yield", plane: "Innovation", ss2_dir: 1}
+  - {key: "mentoring_gate2_yield", plane: "Innovation", ss2_dir: 1}
+  - {key: "zh_builder_share", plane: "Innovation", ss2_dir: 1}
+  - {key: "joiner_civic_index", plane: "Innovation", ss2_dir: 1}
+  # Resilience & Remediation Plane (5)
+  - {key: "s1_trunk_integrity", plane: "Resilience", ss2_dir: 1}
+  - {key: "s3_clinical_slack", plane: "Resilience", ss2_dir: 1}
+  - {key: "s5_balance_headroom", plane: "Resilience", ss2_dir: 1}
+  - {key: "exit12_child_distress", plane: "Resilience", ss2_dir: -1}
+  - {key: "exit4_acc_ocl_rate", plane: "Resilience", ss2_dir: -1}
+
+Indicators:
+  # 1. Subjective wellbeing (7)
+  - id: "SUBJ_01"
+    domain: "Subjective wellbeing"
+    name: "Ability to be yourself"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Stats NZ GSS; Citizens Assembly telemetry)"
+  - id: "SUBJ_02"
+    domain: "Subjective wellbeing"
+    name: "Experienced wellbeing"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.40}
+    loadings: {ce_welfare_pct: 0.25, leisure_hrs_wk: 0.20, work_life_strain: -0.25, dep17_hardship_share: -0.30}
+    source_anchor: "Stats NZ GSS / Treasury LSF"
+  - id: "SUBJ_03"
+    domain: "Subjective wellbeing"
+    name: "Family wellbeing"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 7.50}
+    loadings: {ce_welfare_pct: 0.25, dep17_hardship_share: -0.35, ahc_squeeze_share: -0.25, kuia_care_dividend: 0.20, parent_enrichment_hrs: 0.20}
+    source_anchor: "Stats NZ GSS / Whanau Ora outcomes"
+  - id: "SUBJ_04"
+    domain: "Subjective wellbeing"
+    name: "Hope for the future"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 6.80}
+    loadings: {h_thriving_share: 0.30, q_housing_to_inc: -0.30, s5_balance_headroom: 0.25, zh_builder_share: 0.25}
+    source_anchor: "Stats NZ GSS"
+  - id: "SUBJ_05"
+    domain: "Subjective wellbeing"
+    name: "Life satisfaction"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.60}
+    loadings: {ce_welfare_pct: 0.35, dep17_hardship_share: -0.30, joiner_civic_index: 0.20, s5_balance_headroom: 0.20}
+    source_anchor: "Stats NZ GSS / Treasury LSF"
+  - id: "SUBJ_06"
+    domain: "Subjective wellbeing"
+    name: "Sense of control"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.30}
+    loadings: {h_thriving_share: 0.25, h_struggling_share: -0.30, s5_balance_headroom: 0.25, ahc_squeeze_share: -0.20}
+    source_anchor: "Stats NZ GSS"
+  - id: "SUBJ_07"
+    domain: "Subjective wellbeing"
+    name: "Sense of purpose"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.70}
+    loadings: {h_thriving_share: 0.25, zh_builder_share: 0.25, joiner_civic_index: 0.30, waring_unpaid_fte: 0.15}
+    source_anchor: "Stats NZ GSS"
+
+  # 2. Cities and settlements (7)
+  - id: "CITY_01"
+    domain: "Cities and settlements"
+    name: "Access to natural spaces"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "logit", unit: "share", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (requires intra-urban GIS land-use satellite)"
+  - id: "CITY_02"
+    domain: "Cities and settlements"
+    name: "Commuting time to work"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "identity", unit: "min_per_day", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (NZTA Household Travel Survey satellite)"
+  - id: "CITY_03"
+    domain: "Cities and settlements"
+    name: "Homelessness"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.0088}
+    loadings: {q_housing_to_inc: 0.55, dep17_hardship_share: 0.45, ahc_squeeze_share: 0.35, exit4_acc_ocl_rate: 0.25}
+    source_anchor: "Stats NZ Census / Univ of Otago Severe Housing Deprivation"
+  - id: "CITY_04"
+    domain: "Cities and settlements"
+    name: "Housing affordability"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_lt30pct_ahc", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.620}
+    loadings: {q_housing_to_inc: -0.65, ahc_squeeze_share: -0.55, uagc_q1_ahc_share: -0.25}
+    source_anchor: "Stats NZ HES / IGWelfare Q_reg & Local_Government_Overlay"
+  - id: "CITY_05"
+    domain: "Cities and settlements"
+    name: "Housing quality"
+    spec: {tier: "B", stats_nz_has_data: false, link_fn: "logit", unit: "share_warm_dry", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.680}
+    loadings: {dep17_hardship_share: -0.45, q_housing_to_inc: -0.30, exergy_clean_share: 0.25, s1_trunk_integrity: 0.20}
+    source_anchor: "BRANZ House Condition Survey / Stats NZ GSS damp-mould proxy"
+  - id: "CITY_06"
+    domain: "Cities and settlements"
+    name: "Overcrowding"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.108}
+    loadings: {q_housing_to_inc: 0.55, ahc_squeeze_share: 0.45, dep17_hardship_share: 0.35}
+    source_anchor: "Stats NZ Census Canadian National Occupancy Standard"
+  - id: "CITY_07"
+    domain: "Cities and settlements"
+    name: "Resilience of infrastructure"
+    spec: {tier: "A", stats_nz_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 4.00}
+    loadings: {s1_trunk_integrity: 0.85, exergy_clean_share: 0.25, uagc_q1_ahc_share: -0.15}
+    source_anchor: "IGWelfare Sector 4B S_1 slack & Te Waihanga / DIA AMP backlog"
+
+  # 3. Health (8)
+  - id: "HLTH_01"
+    domain: "Health"
+    name: "Amenable mortality"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "identity", unit: "per_100k", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 86.0}
+    loadings: {s3_clinical_slack: -14.0, dep17_hardship_share: 12.0, exit12_child_distress: 8.0}
+    source_anchor: "MoH Mortality Collection / Te Whatu Ora"
+  - id: "HLTH_02"
+    domain: "Health"
+    name: "Health equity"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "identity", unit: "gap_index", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (requires Matakahi demographic concordance layer)"
+  - id: "HLTH_03"
+    domain: "Health"
+    name: "Health expectancy"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "identity", unit: "years", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 69.8}
+    loadings: {s3_clinical_slack: 1.40, dep17_hardship_share: -1.10, h_thriving_share: 0.90, exit4_acc_ocl_rate: -0.80}
+    source_anchor: "Stats NZ / MoH Health Expectancy"
+  - id: "HLTH_04"
+    domain: "Health"
+    name: "Mental health status (psychological distress)"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_high_k10", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.119}
+    loadings: {mentoring_gate2_yield: -0.45, exit12_child_distress: 0.50, ahc_squeeze_share: 0.30, s3_clinical_slack: -0.25}
+    source_anchor: "MoH NZHS K10 / IGWelfare Gate 2 & Exit 2 CAMHS"
+  - id: "HLTH_05"
+    domain: "Health"
+    name: "Self-reported health status: adult"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_good_plus", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 0.855}
+    loadings: {s3_clinical_slack: 0.35, dep17_hardship_share: -0.35, work_life_strain: -0.20, h_thriving_share: 0.20}
+    source_anchor: "MoH NZHS"
+  - id: "HLTH_06"
+    domain: "Health"
+    name: "Self-reported health status: child"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_good_plus", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.962}
+    loadings: {ece_gate1_yield: 0.40, dep17_hardship_share: -0.45, exit12_child_distress: -0.35, parent_enrichment_hrs: 0.20}
+    source_anchor: "MoH NZHS / GUiNZ"
+  - id: "HLTH_07"
+    domain: "Health"
+    name: "Spiritual health"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Te Whare Tapa Wha / Matakahi deliberative telemetry)"
+  - id: "HLTH_08"
+    domain: "Health"
+    name: "Suicide"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "identity", unit: "per_100k", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 11.2}
+    loadings: {mentoring_gate2_yield: -2.10, exit12_child_distress: 2.40, joiner_civic_index: -1.20, dep17_hardship_share: 1.10}
+    source_anchor: "Coronial Services / MoH Suicide Web Tool"
+
+  # 4. Air quality (1)
+  - id: "AIR_01"
+    domain: "Air quality"
+    name: "Illness attributable to air quality"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "identity", unit: "hosp_per_100k", higher_is_better: false, primary_plane: "Nature", ss0_baseline: 39.5}
+    loadings: {fossil_import_mult: 16.0, exergy_clean_share: -10.0}
+    source_anchor: "HAPINZ 3.0 / MfE Air Quality Reporting"
+
+  # 5. Water and sanitation (2)
+  - id: "WATR_01"
+    domain: "Water and sanitation"
+    name: "Drinking-water quality"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_compliant", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 0.790}
+    loadings: {s1_trunk_integrity: 0.85, s2_basin_slack: 0.25}
+    source_anchor: "Taumata Arowai / IGWelfare Sector 4B Three Waters S_1"
+  - id: "WATR_02"
+    domain: "Water and sanitation"
+    name: "Safety of water for recreation and food gathering"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_swimmable", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 0.600}
+    loadings: {s2_basin_slack: 0.65, s1_trunk_integrity: 0.35, h7_eco_deferral: -0.35}
+    source_anchor: "LAWA / MfE Our Freshwater"
+
+  # 6. Land (1)
+  - id: "LAND_01"
+    domain: "Land"
+    name: "Active stewardship of land"
+    spec: {tier: "B", stats_nz_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 5.20}
+    loadings: {s2_basin_slack: 0.55, h7_eco_deferral: -0.45, zh_builder_share: 0.25, joiner_civic_index: 0.20}
+    source_anchor: "MfE Our Land / IGWelfare Pillar 3 Taiao catchment hubs & S_2"
+
+  # 7. Ecosystems (1)
+  - id: "ECOS_01"
+    domain: "Ecosystems"
+    name: "Biodiversity/native species"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_non_threatened", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 0.220}
+    loadings: {s2_basin_slack: 0.45, h7_eco_deferral: -0.50, joiner_civic_index: 0.20}
+    source_anchor: "DOC NZTCS / MfE Environment Aotearoa"
+
+  # 8. Climate (1)
+  - id: "CLIM_01"
+    domain: "Climate"
+    name: "Costs of extreme weather events"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "pct_gdp_yr", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 2.34}
+    loadings: {s1_trunk_integrity: -0.65, s2_basin_slack: -0.55, h7_eco_deferral: 0.45}
+    source_anchor: "ICNZ / NHC Toka Tu Ake / IGWelfare Table 37-38 H1-H2 expected shock cost"
+
+  # 9. Waste (2)
+  - id: "WAST_01"
+    domain: "Waste"
+    name: "Material intensity, including recycling, landfill inflows, second-hand economy"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "identity", unit: "t_per_capita", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (requires MFA waste satellite)"
+  - id: "WAST_02"
+    domain: "Waste"
+    name: "Waste flows in waterways and coastal marine environments"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "identity", unit: "items_per_100m", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Sustainable Coastlines Litter Intelligence; MFA satellite)"
+
+  # 10. Economic standard of living (11)
+  - id: "ECON_01"
+    domain: "Economic standard of living"
+    name: "Child poverty: low income (after housing costs)"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.175}
+    loadings: {dep17_hardship_share: 0.65, ahc_squeeze_share: 0.60, q_housing_to_inc: 0.25}
+    source_anchor: "Stats NZ Child Poverty / IGWelfare Gate 1 Node 1-2"
+  - id: "ECON_02"
+    domain: "Economic standard of living"
+    name: "Child poverty: low income (before housing costs)"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.126}
+    loadings: {dep17_hardship_share: 0.70, h_struggling_share: 0.45, y_hh_median_real: -0.25}
+    source_anchor: "Stats NZ Child Poverty BHC50"
+  - id: "ECON_03"
+    domain: "Economic standard of living"
+    name: "Child poverty: material hardship"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.095}
+    loadings: {dep17_hardship_share: 1.00, ahc_squeeze_share: 0.25}
+    source_anchor: "Stats NZ DEP-17 / IGWelfare Gate 1 Node 1 (9.5% baseline)"
+  - id: "ECON_04"
+    domain: "Economic standard of living"
+    name: "Child poverty: poverty persistence"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.072}
+    loadings: {dep17_hardship_share: 0.75, h_struggling_share: 0.55, ece_gate1_yield: -0.35}
+    source_anchor: "Stats NZ IDI Longitudinal Child Poverty"
+  - id: "ECON_05"
+    domain: "Economic standard of living"
+    name: "Income"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "kNZD_hh_disp", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 98.5}
+    loadings: {y_hh_median_real: 28.0, h_thriving_share: 8.0}
+    source_anchor: "Stats NZ HES / IGWelfare solved household disposable income"
+  - id: "ECON_06"
+    domain: "Economic standard of living"
+    name: "Income adequacy"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_enough_plus", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.615}
+    loadings: {y_hh_median_real: 0.45, ahc_squeeze_share: -0.50, uagc_q1_ahc_share: -0.30}
+    source_anchor: "Stats NZ HES / GSS self-assessed income adequacy"
+  - id: "ECON_07"
+    domain: "Economic standard of living"
+    name: "Income inequality"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "gini_0_1", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.325}
+    loadings: {gini_disp: 0.45, h_struggling_share: 0.15}
+    source_anchor: "Stats NZ HES Gini / IGWelfare stationary distribution mu_{k,t}"
+  - id: "ECON_08"
+    domain: "Economic standard of living"
+    name: "Low income"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_ahc50", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.158}
+    loadings: {dep17_hardship_share: 0.45, ahc_squeeze_share: 0.55, uagc_q1_ahc_share: 0.25}
+    source_anchor: "Stats NZ HES Population AHC50"
+  - id: "ECON_09"
+    domain: "Economic standard of living"
+    name: "Material wellbeing"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "scale10", unit: "mwi_scaled_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.10}
+    loadings: {ce_welfare_pct: 0.45, dep17_hardship_share: -0.55, ahc_squeeze_share: -0.35}
+    source_anchor: "Stats NZ Material Wellbeing Index / IGWelfare Tier-3 CE%"
+  - id: "ECON_10"
+    domain: "Economic standard of living"
+    name: "Net worth"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "kNZD_median", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 397.0}
+    loadings: {net_worth_median: 95.0, s5_balance_headroom: 25.0}
+    source_anchor: "Stats NZ Household Net Worth / IGWelfare asset grid a"
+  - id: "ECON_11"
+    domain: "Economic standard of living"
+    name: "Value of unpaid work"
+    spec: {tier: "A", stats_nz_has_data: false, link_fn: "identity", unit: "kFTE_vol_care", higher_is_better: true, primary_plane: "Time", ss0_baseline: 79.0}
+    loadings: {waring_unpaid_fte: 24.0, kuia_care_dividend: 8.1, parent_enrichment_hrs: 6.0}
+    source_anchor: "IGWelfare Atkinson-Waring Three-Tier Ledger / Stats NZ Time Use"
+
+  # 11. Social connections (3)
+  - id: "SOCL_01"
+    domain: "Social connections"
+    name: "Contact with family/whānau and friends"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_weekly", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.785}
+    loadings: {kuia_care_dividend: 0.35, leisure_hrs_wk: 0.25, q_housing_to_inc: -0.25, joiner_civic_index: 0.20}
+    source_anchor: "Stats NZ GSS"
+  - id: "SOCL_02"
+    domain: "Social connections"
+    name: "Loneliness"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_lonely", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.172}
+    loadings: {joiner_civic_index: -0.45, kuia_care_dividend: -0.25, work_life_strain: 0.25, dep17_hardship_share: 0.20}
+    source_anchor: "Stats NZ GSS"
+  - id: "SOCL_03"
+    domain: "Social connections"
+    name: "Social support"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_supported", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.915}
+    loadings: {joiner_civic_index: 0.40, kuia_care_dividend: 0.35, waring_unpaid_fte: 0.25}
+    source_anchor: "Stats NZ GSS / IGWelfare K_whanau_base & 6 Civic Pillars"
+
+  # 12. Knowledge and skills (5)
+  - id: "KNOW_01"
+    domain: "Knowledge and skills"
+    name: "Core competencies (non-cognitive skills)"
+    spec: {tier: "A", stats_nz_has_data: false, link_fn: "scale10", unit: "theta_c_index_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 5.80}
+    loadings: {ece_gate1_yield: 0.55, mentoring_gate2_yield: 0.55, h_thriving_share: 0.40}
+    source_anchor: "Dunedin Study / GUiNZ / IGWelfare Cunha-Heckman theta_c state"
+  - id: "KNOW_02"
+    domain: "Knowledge and skills"
+    name: "Early childhood education participation"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_enrolled", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.945}
+    loadings: {ece_gate1_yield: 0.95, dep17_hardship_share: -0.25}
+    source_anchor: "MoE ECE Participation / IGWelfare Gate 1 G_ece,1"
+  - id: "KNOW_03"
+    domain: "Knowledge and skills"
+    name: "Education equity"
+    spec: {tier: "B", stats_nz_has_data: false, link_fn: "logit", unit: "parity_ratio_0_1", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.720}
+    loadings: {h_struggling_share: -0.65, ece_gate1_yield: 0.45, mentoring_gate2_yield: 0.40, dep17_hardship_share: -0.30}
+    source_anchor: "MoE Equity Index attainment parity / IGWelfare h1-h2 compression"
+  - id: "KNOW_04"
+    domain: "Knowledge and skills"
+    name: "Educational attainment"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_l2_plus", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.815}
+    loadings: {h_thriving_share: 0.65, h_struggling_share: -0.65, mentoring_gate2_yield: 0.35}
+    source_anchor: "MoE / Stats NZ HLFS / IGWelfare h_grid achievement distribution"
+  - id: "KNOW_05"
+    domain: "Knowledge and skills"
+    name: "Literacy, numeracy, and science skills of 15-year-olds"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "pisa_mean_pts", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 488.0}
+    loadings: {ece_gate1_yield: 16.0, mentoring_gate2_yield: 14.0, h_thriving_share: 15.0, dep17_hardship_share: -10.0}
+    source_anchor: "OECD PISA NZ / IGWelfare Gate 3 adolescent capability"
+
+  # 13. Governance (5)
+  - id: "GOVN_01"
+    domain: "Governance"
+    name: "Corruption"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "identity", unit: "cpi_0_100", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Transparency International CPI)"
+  - id: "GOVN_02"
+    domain: "Governance"
+    name: "Democratic participation"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "logit", unit: "turnout_share", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Electoral Commission; Citizens Assembly telemetry)"
+  - id: "GOVN_03"
+    domain: "Governance"
+    name: "Institutional trust: parliament"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 4.80}
+    loadings: {s5_balance_headroom: 0.35, s1_trunk_integrity: 0.30, joiner_civic_index: 0.35, gini_disp: -0.25}
+    source_anchor: "Stats NZ GSS / OECD Trust Survey"
+  - id: "GOVN_04"
+    domain: "Governance"
+    name: "Institutional trust: police"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 6.70}
+    loadings: {exit4_acc_ocl_rate: -0.35, joiner_civic_index: 0.30, h_struggling_share: -0.25}
+    source_anchor: "Stats NZ GSS"
+  - id: "GOVN_05"
+    domain: "Governance"
+    name: "Justice equity"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "identity", unit: "parity_index", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (requires Matakahi demographic justice satellite)"
+
+  # 14. Safety (6)
+  - id: "SAFE_01"
+    domain: "Safety"
+    name: "Experience of discrimination"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Stats NZ GSS; normative civic telemetry)"
+  - id: "SAFE_02"
+    domain: "Safety"
+    name: "Family violence"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_annual", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.048}
+    loadings: {exit12_child_distress: 0.50, dep17_hardship_share: 0.45, ahc_squeeze_share: 0.25, exit4_acc_ocl_rate: 0.30}
+    source_anchor: "MoJ NZCVS"
+  - id: "SAFE_03"
+    domain: "Safety"
+    name: "Feelings of safety"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_safe_night", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.610}
+    loadings: {exit4_acc_ocl_rate: -0.45, joiner_civic_index: 0.35, h_struggling_share: -0.25}
+    source_anchor: "Stats NZ GSS / MoJ NZCVS"
+  - id: "SAFE_04"
+    domain: "Safety"
+    name: "Harm against children"
+    spec: {tier: "A", stats_nz_has_data: false, link_fn: "logit", unit: "share_ot_subst", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.024}
+    loadings: {exit12_child_distress: 0.85, dep17_hardship_share: 0.45, ece_gate1_yield: -0.40}
+    source_anchor: "Oranga Tamariki IDI / IGWelfare Exit 1 adverse-exit ledger"
+  - id: "SAFE_05"
+    domain: "Safety"
+    name: "Injury prevalence"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "acc_claims_per_1k", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 365.0}
+    loadings: {exit4_acc_ocl_rate: 65.0, work_life_strain: 20.0}
+    source_anchor: "ACC Claims & Financial Condition Report / IGWelfare Actuarial Ledger"
+  - id: "SAFE_06"
+    domain: "Safety"
+    name: "Victimisation"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_victim_yr", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.300}
+    loadings: {exit4_acc_ocl_rate: 0.45, h_struggling_share: 0.35, joiner_civic_index: -0.25}
+    source_anchor: "MoJ NZCVS"
+
+  # 15. Work (9)
+  - id: "WORK_01"
+    domain: "Work"
+    name: "Employment rate"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_15_64", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.782}
+    loadings: {zh_builder_share: 0.45, h_thriving_share: 0.30, h_struggling_share: -0.45}
+    source_anchor: "Stats NZ HLFS / IGWelfare JobCreation Ledger (+319.7 kFTE)"
+  - id: "WORK_02"
+    domain: "Work"
+    name: "Hourly earnings"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "NZD_median_hr", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 33.50}
+    loadings: {y_hh_median_real: 6.50, h_thriving_share: 4.20, zh_builder_share: 3.10}
+    source_anchor: "Stats NZ LCI & HLFS / IGWelfare Katz-Murphy regional wage equilibrium"
+  - id: "WORK_03"
+    domain: "Work"
+    name: "Job satisfaction"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.40}
+    loadings: {zh_builder_share: 0.30, h_thriving_share: 0.25, work_life_strain: -0.35, s3_clinical_slack: 0.20}
+    source_anchor: "Stats NZ Survey of Working Life / GSS"
+  - id: "WORK_04"
+    domain: "Work"
+    name: "Job strain"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_high_strain", higher_is_better: false, primary_plane: "Time", ss0_baseline: 0.245}
+    loadings: {work_life_strain: 0.55, s3_clinical_slack: -0.30, h_struggling_share: 0.20}
+    source_anchor: "Stats NZ Survey of Working Life / Sector 4A burnout release"
+  - id: "WORK_05"
+    domain: "Work"
+    name: "Not in employment, education, or training (NEET)"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_15_24", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.124}
+    loadings: {h_struggling_share: 0.75, mentoring_gate2_yield: -0.45, zh_builder_share: -0.25}
+    source_anchor: "Stats NZ HLFS / IGWelfare Gate 4 h1-h2 launch ledger"
+  - id: "WORK_06"
+    domain: "Work"
+    name: "Underutilisation"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "logit", unit: "share_ext_lf", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.112}
+    loadings: {h_struggling_share: 0.50, zh_builder_share: -0.40, ece_gate1_yield: -0.20}
+    source_anchor: "Stats NZ HLFS"
+  - id: "WORK_07"
+    domain: "Work"
+    name: "Unemployment"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_lf", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.046}
+    loadings: {h_struggling_share: 0.55, zh_builder_share: -0.45}
+    source_anchor: "Stats NZ HLFS / IGWelfare JobCreation Ledger"
+  - id: "WORK_08"
+    domain: "Work"
+    name: "Work/life balance"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_satisfied", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.650}
+    loadings: {work_life_strain: -0.55, leisure_hrs_wk: 0.45, kuia_care_dividend: 0.20}
+    source_anchor: "Stats NZ Survey of Working Life / IGWelfare 168-hr time budget"
+  - id: "WORK_09"
+    domain: "Work"
+    name: "Workplace accidents"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "identity", unit: "claims_per_1k_fte", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 94.0}
+    loadings: {exit4_acc_ocl_rate: 22.0, work_life_strain: 10.0, zh_builder_share: -6.0}
+    source_anchor: "Stats NZ / ACC Work-Related Claims"
+
+  # 16. Culture (3)
+  - id: "CULT_01"
+    domain: "Culture"
+    name: "Engagement in cultural activities"
+    spec: {tier: "A", stats_nz_has_data: true, link_fn: "logit", unit: "share_engaged", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.680}
+    loadings: {joiner_civic_index: 0.65, leisure_hrs_wk: 0.25, ahc_squeeze_share: -0.20}
+    source_anchor: "Stats NZ GSS / IGWelfare Pillars 5-6 Joiner Civic Gearing Ledger"
+  - id: "CULT_02"
+    domain: "Culture"
+    name: "Intergenerational transfer of knowledge"
+    spec: {tier: "B", stats_nz_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 5.90}
+    loadings: {kuia_care_dividend: 0.55, mentoring_gate2_yield: 0.45, joiner_civic_index: 0.35}
+    source_anchor: "Stats NZ Te Kupenga / IGWelfare kuia-koroua & Tuakana-Teina channels"
+  - id: "CULT_03"
+    domain: "Culture"
+    name: "Te reo Māori speakers"
+    spec: {tier: "C", stats_nz_has_data: true, link_fn: "logit", unit: "share_conversational", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Stats NZ Census / Te Kupenga; Matakahi telemetry)"
+
+  # 17. Identity (2)
+  - id: "IDEN_01"
+    domain: "Identity"
+    name: "Language development and retention"
+    spec: {tier: "C", stats_nz_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Matakahi cultural & Pacific language telemetry)"
+  - id: "IDEN_02"
+    domain: "Identity"
+    name: "Sense of belonging"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 8.10}
+    loadings: {joiner_civic_index: 0.45, mentoring_gate2_yield: 0.30, q_housing_to_inc: -0.25, h_struggling_share: -0.20}
+    source_anchor: "Stats NZ GSS / IGWelfare Aspect 1 belonging & Joiner pillars"
+
+  # 18. Leisure (2)
+  - id: "LEIS_01"
+    domain: "Leisure"
+    name: "Leisure and personal time"
+    spec: {tier: "A", stats_nz_has_data: false, link_fn: "identity", unit: "hrs_per_wk", higher_is_better: true, primary_plane: "Time", ss0_baseline: 31.5}
+    loadings: {leisure_hrs_wk: 3.50, work_life_strain: -1.80, kuia_care_dividend: 0.80}
+    source_anchor: "Stats NZ Time Use Survey / IGWelfare 168-hr household time budget"
+  - id: "LEIS_02"
+    domain: "Leisure"
+    name: "Satisfaction with leisure time"
+    spec: {tier: "B", stats_nz_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 6.70}
+    loadings: {leisure_hrs_wk: 0.45, work_life_strain: -0.40, joiner_civic_index: 0.25}
+    source_anchor: "Stats NZ GSS"
+
+Spatial_Regions_5:
+  - {id: "Rural_North", pop_share: 0.096, macro_group: "Rural"}
+  - {id: "Rural_South", pop_share: 0.064, macro_group: "Rural"}
+  - {id: "Small", pop_share: 0.240, macro_group: "Urban"}
+  - {id: "Large", pop_share: 0.259, macro_group: "Urban"}
+  - {id: "Auckland", pop_share: 0.341, macro_group: "Urban"}
+
+Channel_Spatial_28:
+  # rn0..ak0 = uncentered SS0 regional state offsets (auto-demeaned by pop_share on load)
+  # rng..akg = relative SS2 regional incidence weights (auto-normalized to pop-mean 1.0 on load)
+  - {key: "ce_welfare_pct", rn0: -0.28, rs0: -0.05, sm0: -0.12, lg0: 0.06, ak0: 0.12, rng: 1.18, rsg: 1.04, smg: 1.06, lgg: 0.96, akg: 0.93}
+  - {key: "y_hh_median_real", rn0: -0.30, rs0: -0.05, sm0: -0.18, lg0: 0.08, ak0: 0.18, rng: 1.15, rsg: 1.02, smg: 1.08, lgg: 0.97, akg: 0.92}
+  - {key: "gini_disp", rn0: 0.05, rs0: -0.20, sm0: -0.08, lg0: 0.02, ak0: 0.18, rng: 1.08, rsg: 0.88, smg: 0.96, lgg: 0.98, akg: 1.06}
+  - {key: "net_worth_median", rn0: -0.32, rs0: 0.05, sm0: -0.15, lg0: 0.04, ak0: 0.16, rng: 1.14, rsg: 0.98, smg: 1.08, lgg: 1.00, akg: 0.91}
+  - {key: "dep17_hardship_share", rn0: 0.38, rs0: -0.24, sm0: 0.14, lg0: -0.12, ak0: -0.04, rng: 1.22, rsg: 0.86, smg: 1.08, lgg: 0.93, akg: 0.96}
+  - {key: "ahc_squeeze_share", rn0: -0.14, rs0: -0.32, sm0: -0.22, lg0: 0.06, ak0: 0.36, rng: 0.90, rsg: 0.78, smg: 0.88, lgg: 1.02, akg: 1.14}
+  - {key: "q_housing_to_inc", rn0: -0.38, rs0: -0.24, sm0: -0.30, lg0: 0.04, ak0: 0.44, rng: 0.82, rsg: 0.80, smg: 0.86, lgg: 1.00, akg: 1.18}
+  - {key: "uagc_q1_ahc_share", rn0: 0.42, rs0: 0.26, sm0: 0.24, lg0: -0.06, ak0: -0.30, rng: 1.24, rsg: 1.14, smg: 1.12, lgg: 0.96, akg: 0.85}
+  - {key: "waring_unpaid_fte", rn0: 0.24, rs0: 0.12, sm0: 0.10, lg0: -0.04, ak0: -0.16, rng: 1.06, rsg: 0.96, smg: 1.00, lgg: 0.98, akg: 1.01}
+  - {key: "kuia_care_dividend", rn0: 0.20, rs0: 0.08, sm0: 0.12, lg0: -0.04, ak0: -0.14, rng: 1.16, rsg: 1.00, smg: 1.08, lgg: 0.96, akg: 0.93}
+  - {key: "leisure_hrs_wk", rn0: 0.06, rs0: 0.20, sm0: 0.14, lg0: 0.02, ak0: -0.18, rng: 0.96, rsg: 0.88, smg: 0.94, lgg: 1.00, akg: 1.08}
+  - {key: "work_life_strain", rn0: 0.10, rs0: -0.20, sm0: -0.08, lg0: -0.02, ak0: 0.22, rng: 1.02, rsg: 0.86, smg: 0.94, lgg: 0.98, akg: 1.08}
+  - {key: "parent_enrichment_hrs", rn0: -0.24, rs0: 0.14, sm0: -0.06, lg0: 0.08, ak0: -0.10, rng: 1.18, rsg: 0.90, smg: 1.04, lgg: 0.95, akg: 0.98}
+  - {key: "exergy_clean_share", rn0: -0.05, rs0: 0.32, sm0: 0.04, lg0: 0.06, ak0: -0.18, rng: 1.06, rsg: 0.78, smg: 1.02, lgg: 0.98, akg: 1.03}
+  - {key: "fossil_import_mult", rn0: 0.06, rs0: -0.28, sm0: -0.04, lg0: 0.04, ak0: 0.18, rng: 1.02, rsg: 0.78, smg: 0.98, lgg: 1.02, akg: 1.06}
+  - {key: "s2_basin_slack", rn0: -0.34, rs0: 0.34, sm0: -0.08, lg0: 0.04, ak0: -0.16, rng: 1.22, rsg: 0.84, smg: 1.06, lgg: 0.95, akg: 0.97}
+  - {key: "h7_eco_deferral", rn0: 0.34, rs0: -0.16, sm0: 0.12, lg0: -0.10, ak0: -0.06, rng: 1.20, rsg: 0.90, smg: 1.06, lgg: 0.95, akg: 0.95}
+  - {key: "h_struggling_share", rn0: 0.36, rs0: -0.18, sm0: 0.15, lg0: -0.14, ak0: -0.06, rng: 1.22, rsg: 0.88, smg: 1.08, lgg: 0.93, akg: 0.95}
+  - {key: "h_thriving_share", rn0: -0.32, rs0: -0.04, sm0: -0.18, lg0: 0.12, ak0: 0.18, rng: 1.16, rsg: 1.00, smg: 1.08, lgg: 0.96, akg: 0.93}
+  - {key: "ece_gate1_yield", rn0: -0.34, rs0: 0.10, sm0: -0.14, lg0: 0.10, ak0: 0.04, rng: 1.20, rsg: 0.92, smg: 1.08, lgg: 0.94, akg: 0.95}
+  - {key: "mentoring_gate2_yield", rn0: -0.30, rs0: 0.08, sm0: -0.14, lg0: 0.08, ak0: 0.04, rng: 1.18, rsg: 0.92, smg: 1.08, lgg: 0.95, akg: 0.95}
+  - {key: "zh_builder_share", rn0: -0.26, rs0: 0.04, sm0: -0.16, lg0: 0.08, ak0: 0.10, rng: 1.14, rsg: 1.02, smg: 1.08, lgg: 0.98, akg: 0.92}
+  - {key: "joiner_civic_index", rn0: 0.16, rs0: 0.16, sm0: 0.08, lg0: 0.00, ak0: -0.18, rng: 1.04, rsg: 0.94, smg: 0.98, lgg: 0.98, akg: 1.04}
+  - {key: "s1_trunk_integrity", rn0: -0.40, rs0: -0.14, sm0: -0.24, lg0: 0.12, ak0: 0.22, rng: 1.26, rsg: 1.06, smg: 1.14, lgg: 0.94, akg: 0.87}
+  - {key: "s3_clinical_slack", rn0: -0.36, rs0: -0.10, sm0: -0.18, lg0: 0.16, ak0: 0.12, rng: 1.20, rsg: 1.04, smg: 1.10, lgg: 0.93, akg: 0.92}
+  - {key: "s5_balance_headroom", rn0: -0.26, rs0: 0.12, sm0: -0.06, lg0: 0.08, ak0: -0.08, rng: 1.14, rsg: 0.92, smg: 1.02, lgg: 0.96, akg: 1.00}
+  - {key: "exit12_child_distress", rn0: 0.34, rs0: -0.20, sm0: 0.14, lg0: -0.10, ak0: -0.04, rng: 1.20, rsg: 0.88, smg: 1.08, lgg: 0.94, akg: 0.96}
+  - {key: "exit4_acc_ocl_rate", rn0: 0.32, rs0: 0.14, sm0: 0.12, lg0: -0.10, ak0: -0.16, rng: 1.18, rsg: 1.04, smg: 1.08, lgg: 0.95, akg: 0.92}
