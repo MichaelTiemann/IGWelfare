@@ -224,7 +224,35 @@ $$
 
 *Scope Note on the Option Value of Waiting:* In classical real-options settings (Dixit & Pindyck, 1994 [Ref 92]), delaying an irreversible expenditure can occasionally pay off if the expenditure carries negative standalone returns and exogenous shocks arrive stochastically after a long dry spell. In `Mode D`, two explicit conditions govern the sign of delay: (i) the `SS2` compact is already net-positive along the *unshocked* trajectory (`16.4%` vs. `228.3%` NZ terminal debt), so waiting forfeits unshocked compounding rather than avoiding a sunk cost; and (ii) decadal shock waves are evaluated on a deterministic calendar schedule (`Mode C`). Modeling stochastic shock-free dry spells would require coupling a Poisson hazard clock to the `p_fail` draw.
 
+
+### 5.4 Historical and Chokepoint Empirical Backtest, Causal `GUiNZ` Bridge, and Mirage Audit (`Tables 43–43B`)
+
+`src/ledgers/Compute_Historical_Shock_Validation_Ledger.m` (consuming `src/data/Load_Historical_Shock_Events.m` and `profiles/NZ_Dunedin1972/sectors/historical_shock_events.yaml`, RFC-1321 MD5 `Digest` verified and `0-ULP` isolated from `Tables 37–42`) evaluates the exact queueing-pole gate $`M_k(S_k)`$, sub-critical resolvent $`(\mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}))^{-1}`$ [Ref 9], 60-step reverse-stress bisection [Ref 91], and 25-year `OCL` operator across six empirical and chokepoint New Zealand events (`2008–2026`, [Ref 31]):
+
+* **Sequential Slack Conservation & `2026` Boundary Closure:** For $`e \in \{1, \dots, 5\}`$, within-event conservation $`\mathbf{S}_{\mathrm{unrep}}(e) = \mathbf{S}_{\mathrm{used}}(e) - \mathbf{S}_{\mathrm{reb}}(e)`$ and inter-shock carryover $`\mathbf{S}_{\mathrm{pre}}(e+1) = \mathbf{S}_{\mathrm{post}}(e)`$ hold to `1.11e-16`, closing `2026` pre-shock slack identically onto `S_SS0_Init_5 = [0.400, 0.460, 0.380, 0.340, 0.420]` (`0.00e+00` residual).
+* **Causal Non-Anticipative `Dunedin1972 -> GUiNZ2009` Operator (`Table 43B`):** Evaluating cohort persistence $`\bar{\psi}^{(t_{\mathrm{gate}} - t_e)/5}`$ ($`\bar{\psi} = 0.9855`$) strictly over $`t_e \le t_{\mathrm{gate}}`$ and applying the canonical `0.5` `T_h` human-capital down-jump share from `apply_mass_conserving_scarring_61x7` yields `+14.15 pp` national struggle carryover at `2024` (`94.1%` of the observed `+15.03 pp` `NZ_Dunedin1972 -> NZ_GUiNZ2009` shift) and reproduces the regional metro-squeeze inversion (`r = 0.9899`) with `1.78e-15` mass-conservation residual.
+* **Broken-Window Denominator & Holding-Input Repeal Operators (`Table 43B`):** Reconstruction `Y_SNA` churn $`\Delta Y_{e,\mathrm{churn}} = (\mathrm{Ins}_e + \mathrm{Fis}_e)/\max(\Delta t, h_{1/2,e})`$ quantifies the sustainable ex-churn debt wedge (`+2.03 pp` peak 3-year `BEFU` wedge in `ChCh_2011`; `+2.37 pp` in `COVID_2020`), while repealing steady-state `SS2` preventive `Sector 4B` holding maintenance trades `+1.84%` GDP of apparent 3-year cash `OBEGAL` savings for a `96.39%` GDP 25-year `2%` `SRTP` snap-back liability (`52.4x` backfire multiplier) [Ref 92].
+
+#### Table 2R.2: Verified Historical & Chokepoint NZ Shock Validation Summary (`Table 43`, `NZ_Dunedin1972`)
+
+| Event (`Year`) | Epistemic Tag | $`\bar{S}_{\mathrm{pre}} \to \bar{S}_{\mathrm{post}}`$ | Rebuild Ratio | `ZT3` / `FT3` Fiscal (`% GDP`) | Empirical Fiscal (`% GDP`) | Residual (`FT3 - Emp`) | `CF SS2` Fiscal (`% GDP`) | End Debt `Actual` vs. `CF SS2` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`GFC_2008`** (`2008`) | Out-of-Sample | `0.676 -> 0.636` | `44.4%` | `2.80%` / `3.71%` | `4.20%` | `-0.49%` | `2.67%` | `15.0%` vs. `13.8%` |
+| **`ChCh_2011`** (`2011`) | Out-of-Sample | `0.636 -> 0.592` | `63.9%` | `6.59%` / `9.03%` | `8.80%` | `+0.23%` | `5.33%` | `25.4%` vs. `20.2%` |
+| **`Kaikoura_Wlg_2016`** (`2016`) | Out-of-Sample | `0.592 -> 0.574` | `75.0%` | `0.83%` / `1.22%` | `1.10%` | `+0.12%` | `0.59%` | `21.8%` vs. `14.2%` |
+| **`COVID_2020`** (`2020`) | Out-of-Sample | `0.574 -> 0.454` | `31.0%` | `8.60%` / `12.91%` | `18.50%` | `-5.59%` | `5.59%` | `38.5%` vs. `19.3%` |
+| **`Gabrielle_2023`** (`2023`) | Calibration Anchor | `0.454 -> 0.400` | `44.9%` | `1.09%` / `2.06%` | `1.80%` | `+0.26%` | `0.59%` | `41.5%` vs. `18.1%` |
+| **`Hormuz_Closure`** (`2026`) | Out-of-Sample (Live) | `0.400 -> 0.342` | `29.3%` | `1.60%` / `3.25%` | `2.80%` | `+0.45%` | `0.70%` | `43.7%` vs. `14.9%` |
+
 ---
+
+#### Doing More With Less: Commutator Headroom and the Climate-Adaptation Cost Paradox
+
+A primary reason climate adaptation and resilience investment stall in democratic legislatures is a **false additive framing**: finance ministries and voters already face heavy non-climate spending pressures (health, superannuation, core infrastructure, and debt service) and understandably balk at the prospect of *doubling* a fiscal bill they already feel unable to afford. The standalone counterfactual replay below (`Panel D` of `Fig_Doc1G_Historical_Shock_Validation`, exported for `NZ_Dunedin1972` alongside its `FI_FBC1987` Nordic twin ledgers) shows why that additive framing is inverted. Under `SS2`, pre-emptive slack is **not an extra cost stacked on top of `SS0`**—it is a **replacement posture that does more stabilization with less total fiscal outlay** by exploiting cross-stock commutators (`S1`–`S5`, `Sector 4B` preventive maintenance, and `S4` domestic electrification). Holding shocks on the flat portion of the queueing-convexity curve $`M_k(S_k)`$ compresses cumulative 2008–2026 Crown shock outlays by **`16.7%` of GDP** and `25-Yr OCL` cohort-scarring liabilities by **`15.9%` of GDP** (cutting the `2026` Hormuz fiscal hit by **`78.5%`**), while statutory between-shock surplus sinking retires debt rather than ratcheting it—opening **`28.8 pp` of sovereign debt headroom** (`14.9%` counterfactual vs. `43.7%` actual net Crown debt by `2026`). Spending wisely in the right commutator order *creates* the fiscal headroom that reactive crisis management destroys.
+
+![Doing More With Less: Counterfactual SS0 vs. SS2 Replay, Avoided Debt Ratchet, and S4 Electrification Shield (NZ_Dunedin1972)](./output/NZ_Dunedin1972/Fig_Doc2R_SS2_DoingMoreWithLess_Dunedin_22.png)
+
+*Companion standalone Panel D (`output/NZ_Dunedin1972/Fig_Doc2R_SS2_DoingMoreWithLess_Dunedin_22.png`; paired with the full 4-panel counter-clockwise validation dashboard in §7.3 and the `FI_FBC1987` Nordic twin comparisons in `Tables 37–42`). Each teal bar replaces the adjacent crimson `SS0` bar for the exact same physical shock, illustrating how pre-emptive buffers and cross-stock commutators shrink both acute fiscal outlays and long-horizon debt.*
 
 ## 6. Opt-In Precautionary 5D Bellman Tail-Risk Referee Check (`Table 41`)
 
@@ -272,7 +300,7 @@ In both `Compute_Resilience_Slack_And_SDG_Ledger.m` and `Compute_Shock_Cascade_A
 
 ### 7.3 Publication Figure Contracts (`plots/Plot_Doc1G_*.m`)
 
-Two publication-grade plot modules consume `Tables 37–41` via `Resolve_IGW_OutputDir(Profile_ID)`, `IGW_UI_Style`, and `igw_smart_incanvas_legend` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
+Four publication-grade plot modules consume `Tables 37–43B` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, and `igw_smart_incanvas_legend` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
 
 * `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
 * `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
@@ -282,6 +310,10 @@ Two publication-grade plot modules consume `Tables 37–41` via `Resolve_IGW_Out
 * `plots/Plot_Doc1G_Sequencing_And_Closure_Sensitivity.m` -> `output/<Profile_ID>/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_<AnchorTag>.png`
 
 ![Before-vs.-After Shock Non-Commutativity, Partial Assembly Closure Nonlinearity, and Stochastic Parliamentary Gridlock Sensitivity](output/NZ_Dunedin1972/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_Dunedin_22.png)
+
+* `plots/Plot_Doc1G_Historical_Shock_Validation.m` -> `output/<Profile_ID>/Fig_Doc1G_Historical_Shock_Validation_<AnchorTag>.png` + companion standalone `output/<Profile_ID>/Fig_Doc2R_SS2_DoingMoreWithLess_<AnchorTag>.png`
+
+![Historical and Chokepoint NZ Shock Validation (Counter-Clockwise: A. 5-Slack Double Stack & Net Crown Debt; B. Crown Fiscal Backtest Tier-1+2 Direct + Tier-3 Cascade vs. Actual; C. Human-Capital Landing Stacked Physical + Urban AHC Squeeze vs. GUiNZ; D. Counterfactual SS0 vs. SS2 Replay & S4 Electrification Shield)](output/NZ_Dunedin1972/Fig_Doc1G_Historical_Shock_Validation_Dunedin_22.png)
 
 ---
 

@@ -1,0 +1,208 @@
+# ==============================================================================
+# IGWelfare Historical & Chokepoint NZ Shock Validation Ledger (2008-2026)
+# File: profiles/NZ_Dunedin1972/sectors/historical_shock_events.yaml
+#
+# Conventions & Exact Invariants:
+#   - Slack vector order S = [S1_HardTrunk, S2_BiophysicalBasin, S3_SoftCivicSurge,
+#                             S4_ExergyTradeAutonomy, S5_BalanceSheetHeadroom] in [0, 1]^5.
+#   - Hazard basis H = [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra,
+#                       H5_Isolation, H6_Financial, H7_Transition], sum(w_7) == 1.0.
+#   - Within-event balance: S_Unreplaced_5 == S_Drawdown_5 - S_Rebuilt_5.
+#   - Sequential carryover: S_Pre_5(e+1) == S_Pre_5(e) - S_Drawdown_5(e) + S_Rebuilt_5(e).
+#   - 2026 boundary closure: S_Pre_5(Hormuz_Closure) == S_SS0_Init_5 = [0.40, 0.46, 0.38, 0.34, 0.42].
+# ==============================================================================
+
+Schema_Version: "1.0"
+Profile_ID: "NZ_Dunedin1972"
+Baseline_Anchor_Year: 2008
+
+Slack_Labels_5:
+  - "S1_HardTrunk"
+  - "S2_BiophysicalBasin"
+  - "S3_SoftCivicSurge"
+  - "S4_ExergyTradeAutonomy"
+  - "S5_BalanceSheetHeadroom"
+
+Hazard_Labels_7:
+  - "H1_Kinetic_Physical"
+  - "H2_Hydrometeorological_Drought"
+  - "H3_Biological_OneHealth"
+  - "H4_SoftInfra_Service_Collapse"
+  - "H5_Oceanic_Isolation"
+  - "H6_Financial_BalanceSheet"
+  - "H7_Treaty_Tech_Transition"
+
+Events:
+  - Event_ID: "GFC_2008"
+    Year: 2008
+    Event_Label: "2008 Global Financial Crisis & Finance-Company Collapse"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BNZD: 190.0
+    Shock_Mix_Weights_7: [0.00, 0.15, 0.00, 0.10, 0.05, 0.70, 0.00]
+    Raw_Physical_Scale_Lambda: 1.65
+    S_Pre_5:        [0.620, 0.640, 0.640, 0.620, 0.860]
+    S_Drawdown_5:   [0.040, 0.060, 0.050, 0.030, 0.180]
+    S_Rebuilt_5:    [0.020, 0.030, 0.030, 0.020, 0.060]
+    S_Unreplaced_5: [0.020, 0.030, 0.020, 0.010, 0.120]
+    Empirical_Direct_Loss_BNZD: 18.0
+    Empirical_Crown_Fiscal_PctGDP: 4.2
+    Empirical_Insurance_Reinsurance_BNZD: 0.0
+    Empirical_NetDebt_Start_PctGDP: 5.4
+    Empirical_NetDebt_End_PctGDP: 15.0
+    Empirical_Peak_GDP_Hit_Pct: -2.4
+    Onshore_Fuel_Days_Cover: 25.0
+    Audit_Code: "A_Prudence_OCR|B_NonBank_HousingDrift|C_LowSpread_Gate|D_ChinaDairyRebound"
+    Tomography_ExAnte_Signal: "Confirms exceptional S5 sovereign headroom (5.4% net Crown debt, 8.25% OCR) and active Marsden Point refining buffer; flags unpriced private mortgage leverage, non-bank finance-company tail risk (60+ failures 2006-2010), and 2007-2008 Waikato/South Island drought pressure on S2."
+    NZ_Actual_Action: "Rapid 575 bps OCR cut (8.25% to 2.50%), RBNZ wholesale liquidity facilities, Crown Retail Deposit Guarantee Scheme (~NZD 1.1B net fiscal cost, primarily South Canterbury Finance), and counter-cyclical automatic stabilizers (~4.0-4.2% GDP structural deficit peak); post-GFC credit flowed back into urban land rather than z_h enterprise."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Pre-2008 fiscal surplus discipline and rapid OCR/liquidity defense prevented systemic bank failure. Cell B Repudiated: Thin pre-2008 non-bank credit supervision and failure to pair post-GFC low interest rates with tau_a land-tax discipline primed the 2010s urban housing-affordability cliff."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: High starting S5 (0.860) held M_5(S_5) at 0.52x baseline and damped Tier-3 H6-to-H4 austerity contagion. Cell D Blind Spot: The 2009-2010 China stimulus and dairy terms-of-trade rebound cushioned NZ real GDP (-2.4% actual vs ~4.8% closed-H6 model hit) faster than a closed financial impulse predicts."
+    Primary_Sources:
+      - "NZ Treasury WP 16/05 Returning to Surplus & BEFU/HYEFU 2008-2011 (5.4% to 15.0% net debt; 4% structural deficit)"
+      - "NZ Treasury & Office of the Auditor-General Crown Retail Deposit Guarantee Scheme Post-Mortems (~NZD 1.1B net cost)"
+      - "RBNZ Financial Stability Reports 2007-2010 & Stats NZ 2007-2008 Drought GDP Series"
+
+  - Event_ID: "ChCh_2011"
+    Year: 2011
+    Event_Label: "2010-2011 Canterbury / Christchurch Earthquakes"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BNZD: 205.0
+    Shock_Mix_Weights_7: [0.55, 0.00, 0.00, 0.20, 0.00, 0.25, 0.00]
+    Raw_Physical_Scale_Lambda: 2.65
+    S_Pre_5:        [0.600, 0.610, 0.620, 0.610, 0.740]
+    S_Drawdown_5:   [0.180, 0.040, 0.140, 0.030, 0.220]
+    S_Rebuilt_5:    [0.120, 0.020, 0.080, 0.030, 0.140]
+    S_Unreplaced_5: [0.060, 0.020, 0.060, 0.000, 0.080]
+    Empirical_Direct_Loss_BNZD: 40.0
+    Empirical_Crown_Fiscal_PctGDP: 8.8
+    Empirical_Insurance_Reinsurance_BNZD: 31.0
+    Empirical_NetDebt_Start_PctGDP: 15.0
+    Empirical_NetDebt_End_PctGDP: 25.4
+    Empirical_Peak_GDP_Hit_Pct: -1.6
+    Onshore_Fuel_Days_Cover: 25.0
+    Audit_Code: "A_EQC_Reinsurance|B_SlowClaims_DeferredS1|C_CascadedLoss_OCL|D_OffshoreReinsuranceTransfer"
+    Tomography_ExAnte_Signal: "Confirms high solvency value of the EQC Natural Disaster Fund (~NZD 6.9B assets) and offshore reinsurance treaties; flags multi-decade 25-yr OCL mental-health and housing-displacement scarring tail and warns against funding post-quake fiscal consolidation via deferred national S1 Three Waters renewals."
+    NZ_Actual_Action: "Crown absorbed ~NZD 17.5B-18.0B direct net fiscal cost (~8.8% GDP: residential red-zone buyouts, SCIRT horizontal trunk rebuild, Southern Response); EQC NDF exhausted; post-2013 fiscal restraint trimmed net debt back toward ~19-23% GDP while municipal S1 water/pipe backlogs accumulated."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Pre-funded EQC + deep private reinsurance penetration and residential red-zone managed retreat protected national solvency. Cell B Repudiated: Protracted multi-year EQC/insurer litigation amplified S3 mental-health OCL scarring, while leaving EQC NDF reserves thin and national S1 renewals deferred."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Full Tier-3 cascaded fiscal cost (~9.1% GDP) and total economic damage (~19.5% GDP) match observed NZ Treasury/ICNZ scale and S3 OCL persistence. Cell D Blind Spot: ~NZD 31B in offshore private reinsurance inflows acted as an external capital-account S5 transfer outside closed domestic debt laws, turning physical destruction into positive rebuild Y_SNA GDP after a brief -1.6% dip."
+    Primary_Sources:
+      - "NZ Treasury WP 16/05 & Bose, Philip & Sullivan (2016) Canterbury Fiscal Cost (~NZD 17B-18B Crown; $6.9B EQC NDF)"
+      - "ICNZ & Toka Tu Ake EQC Canterbury Insured Loss Ledgers (~NZD 31B+ private/reinsured; NZD 40B total economic damage)"
+      - "Canterbury Wellbeing Survey & CERA/Treasury Post-Earthquake Mental Health Scarring Evaluations"
+
+  - Event_ID: "Kaikoura_Wlg_2016"
+    Year: 2016
+    Event_Label: "2016 Kaikoura / Wellington Earthquake (Mw 7.8)"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BNZD: 270.0
+    Shock_Mix_Weights_7: [0.45, 0.00, 0.00, 0.20, 0.30, 0.05, 0.00]
+    Raw_Physical_Scale_Lambda: 0.34
+    S_Pre_5:        [0.540, 0.590, 0.560, 0.610, 0.660]
+    S_Drawdown_5:   [0.120, 0.030, 0.060, 0.100, 0.050]
+    S_Rebuilt_5:    [0.090, 0.020, 0.040, 0.070, 0.050]
+    S_Unreplaced_5: [0.030, 0.010, 0.020, 0.030, 0.000]
+    Empirical_Direct_Loss_BNZD: 5.5
+    Empirical_Crown_Fiscal_PctGDP: 1.1
+    Empirical_Insurance_Reinsurance_BNZD: 2.27
+    Empirical_NetDebt_Start_PctGDP: 23.2
+    Empirical_NetDebt_End_PctGDP: 21.8
+    Empirical_Peak_GDP_Hit_Pct: -0.4
+    Onshore_Fuel_Days_Cover: 25.0
+    Audit_Code: "A_NCTIR_CoClaims|B_SingleCorridor_CookStrait|C_CorridorBottleneck|D_CoastalShippingReroute"
+    Tomography_ExAnte_Signal: "Flags single-point transport and port corridor fragility (SH1 + Main North Line rail + CentrePort) alongside Wellington CBD mid-rise seismic concentration as an S1/S4 network-bottleneck failure mode."
+    NZ_Actual_Action: "Rapid NCTIR alliance restoration of SH1 and rail corridor (~NZD 1.3B-2.0B within ~NZD 3.0B total Crown response); streamlined insurer-managed EQC claims model; Wellington CBD commercial demolitions and seismic-code upgrades caused multi-year civic/office displacement."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: High-trust NCTIR alliance procurement and single-point EQC/insurer claims settlement drastically cut claims friction relative to 2011. Cell B Repudiated: Persistent single-corridor South Island freight dependence and delayed Cook Strait ferry/port resilience upgrades left S4 inter-island slack degraded."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Full Tier-3 fiscal cost (~1.25% GDP vs 1.10% empirical) captures outsized H1+H5 trunk/freight severance relative to moderate macro GDP loss. Cell D Blind Spot: Rapid private coastal-shipping substitution and inland SH7 rerouting damped national output contagion (-0.4% peak dip vs ~1.6% static-corridor model hit)."
+    Primary_Sources:
+      - "ICNZ Natural Disaster Ledger (NZD 2.27B nominal / NZD 2.98B inflation-adjusted insured loss)"
+      - "NZ Treasury BEFU 2017 & Waka Kotahi NCTIR Alliance Post-Completion Reviews (~NZD 5.5B economic loss)"
+      - "Toka Tu Ake EQC / ResOrgs 2023 Kaikoura Claims Settlement Evaluation"
+
+  - Event_ID: "COVID_2020"
+    Year: 2020
+    Event_Label: "2020-2022 COVID-19 Pandemic, Border Closure & Refinery Exit"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BNZD: 325.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.35, 0.20, 0.20, 0.25, 0.00]
+    Raw_Physical_Scale_Lambda: 3.80
+    S_Pre_5:        [0.510, 0.580, 0.540, 0.580, 0.660]
+    S_Drawdown_5:   [0.070, 0.040, 0.220, 0.260, 0.280]
+    S_Rebuilt_5:    [0.030, 0.020, 0.090, 0.050, 0.080]
+    S_Unreplaced_5: [0.040, 0.020, 0.130, 0.210, 0.200]
+    Empirical_Direct_Loss_BNZD: 60.0
+    Empirical_Crown_Fiscal_PctGDP: 18.5
+    Empirical_Insurance_Reinsurance_BNZD: 0.0
+    Empirical_NetDebt_Start_PctGDP: 19.0
+    Empirical_NetDebt_End_PctGDP: 38.5
+    Empirical_Peak_GDP_Hit_Pct: -10.3
+    Onshore_Fuel_Days_Cover: 21.0
+    Audit_Code: "A_Border_WageSubsidy|B_LSAP_RefineryExit|C_DebtStepUp_S3Fatigue|D_EliminationVRebound"
+    Tomography_ExAnte_Signal: "Confirms rapid border quarantine and household Wage Subsidy floor (defending the i_c = 0 hardship corner); flags thin S3 ICU/clinical surge capacity, warns that untargeted monetary/fiscal stimulus (LSAP/FLP) without tau_a land-tax cooling inflates Q_reg, and flags the April 2022 Marsden Point closure as an uncompensated -0.21 S4 autonomy step-down."
+    NZ_Actual_Action: "Strict March 2020 border closure and elimination strategy; ~NZD 60B COVID-19 Response and Recovery Fund appropriations (18.5% GDP, including NZD 18.0B Wage Subsidy); RBNZ LSAP/FLP monetary expansion; April 2022 conversion of Marsden Point refinery to an import-only terminal with 21-28 day MSO rules."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Rapid border control and immediate Wage Subsidy prevented mass excess mortality and household balance-sheet default. Cell B Repudiated: Prolonged late-stage CRRF/LSAP stimulus without tau_a land-tax cooling bid house prices up >30%, burned ~5.3% GDP of excess S5 debt headroom without building permanent S1/S3 capacity, and allowed Marsden Point to close without pre-emptive SS2 electrification."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Captures the ~19.5 pp net Crown debt step-up, acute S3 clinical/educator burnout, and RED plenary threshold breach. Cell D Blind Spot: Model cascaded fiscal stabilization benchmark (~13.2% GDP) sits 5.3 pp below actual CRRF outlays (18.5% GDP, diagnosing late-stage fiscal overshoot), while NZ's 2020 elimination rebound beat generic H3 endemic output curves."
+    Primary_Sources:
+      - "NZ Treasury Reporting on COVID-19 Specific Appropriations (June 2023) & BEFU 2020-2023 (~NZD 60B CRRF; debt 19.0% to 38.5%)"
+      - "RBNZ Review and Assessment of the Formulation and Implementation of Monetary Policy 2017-2022"
+      - "MBIE Fuel Security & Marsden Point Refinery Closure Assessments (2022-2024)"
+
+  - Event_ID: "Gabrielle_2023"
+    Year: 2023
+    Event_Label: "2023 Cyclone Gabrielle & Auckland Anniversary Floods"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Calibration_Anchor"
+    Nominal_GDP_Anchor_BNZD: 395.0
+    Shock_Mix_Weights_7: [0.35, 0.40, 0.00, 0.05, 0.15, 0.05, 0.00]
+    Raw_Physical_Scale_Lambda: 0.46
+    S_Pre_5:        [0.470, 0.560, 0.410, 0.370, 0.460]
+    S_Drawdown_5:   [0.140, 0.150, 0.060, 0.060, 0.080]
+    S_Rebuilt_5:    [0.070, 0.050, 0.030, 0.030, 0.040]
+    S_Unreplaced_5: [0.070, 0.100, 0.030, 0.030, 0.040]
+    Empirical_Direct_Loss_BNZD: 14.5
+    Empirical_Crown_Fiscal_PctGDP: 1.8
+    Empirical_Insurance_Reinsurance_BNZD: 3.8
+    Empirical_NetDebt_Start_PctGDP: 38.5
+    Empirical_NetDebt_End_PctGDP: 41.5
+    Empirical_Peak_GDP_Hit_Pct: -0.6
+    Onshore_Fuel_Days_Cover: 21.0
+    Audit_Code: "A_Cat3Buyouts_LandInquiry|B_PineSlash_DeferredS1|C_Tier3_S1xS2_RuralCascade|D_MaraeIwiInformalSurge"
+    Tomography_ExAnte_Signal: "Flags compound S1 trunk backlog (East Coast SH2, bridges, power, telecoms, urban stormwater) + S2 steep-country exotic-pine slash drag (0.140) + post-COVID thinned S5 fiscal buffer (38.5% debt) pushing regional M_1(S_1) and M_2(S_2) into steep queueing convexity."
+    NZ_Actual_Action: "Emergency civil-defence response, ~NZD 7.1B (~1.8% GDP) North Island Weather Events transport/recovery and council Category-3 buyout co-funding, ~NZD 3.8B combined ICNZ/EQC insured payouts, and Ministerial Inquiry into Land Uses in Tairawhiti and Wairoa."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Shared Crown-council Category-3 managed-retreat buyouts and independent Tairawhiti forestry/catchment inquiry. Cell B Repudiated: Decades of deferred municipal S1 stormwater/road renewals and unpriced S2 steep-slope exotic-pine monoculture harvesting for ETS credits directly amplified physical trunk destruction."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Calibration anchor (NZD 14.5B economic loss in Doc 2T / Treasury LTIB 2025); Full Tier-3 fiscal cost (~1.95% GDP vs 1.80% empirical) and ~1.9x Rural-vs-Auckland incidence confirm S1xS2 cascade amplification. Cell D Blind Spot: Marae- and iwi-led informal S3 manaakitanga triage cushioned immediate East Coast human hardship faster than formal Crown agency parameters predict."
+    Primary_Sources:
+      - "NZ Treasury Te Ara Mokopuna LTIB 2025 & NIWE Assessments (NZD 9B-14.5B physical/economic damage; ~NZD 7.1B Crown)"
+      - "ICNZ & Toka Tu Ake EQC 2023-2024 NIWE Insured Loss Tallies (~NZD 3.8B combined Auckland Floods & Gabrielle)"
+      - "Ministerial Inquiry into Land Uses in Tairawhiti and Wairoa (May 2023) & PCE Catchment Reports"
+
+  - Event_ID: "Hormuz_Closure"
+    Year: 2026
+    Event_Label: "2026 Strait of Hormuz Chokepoint Disruption (Post-Marsden-Point)"
+    Event_Class: "Chokepoint_Stress_Or_Live"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BNZD: 452.2
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.05, 0.55, 0.35, 0.05]
+    Raw_Physical_Scale_Lambda: 0.55
+    S_Pre_5:        [0.400, 0.460, 0.380, 0.340, 0.420]
+    S_Drawdown_5:   [0.030, 0.040, 0.040, 0.180, 0.120]
+    S_Rebuilt_5:    [0.010, 0.010, 0.010, 0.060, 0.030]
+    S_Unreplaced_5: [0.020, 0.030, 0.030, 0.120, 0.090]
+    Empirical_Direct_Loss_BNZD: 16.5
+    Empirical_Crown_Fiscal_PctGDP: 2.8
+    Empirical_Insurance_Reinsurance_BNZD: 0.0
+    Empirical_NetDebt_Start_PctGDP: 40.9
+    Empirical_NetDebt_End_PctGDP: 43.7
+    Empirical_Peak_GDP_Hit_Pct: -1.8
+    Onshore_Fuel_Days_Cover: 21.0
+    Audit_Code: "A_Marsden93ML_DieselReserve|B_Uncompensated2022RefineryExit|C_RuralDieselUrea_Stagflation|D_ShortRunExportDiversion"
+    Tomography_ExAnte_Signal: "Enters at exact S_SS0_Init_5 ([0.40, 0.46, 0.38, 0.34, 0.42], 40.9% net Crown debt at 30 June 2026, -NZD 8.7B OBEGALx, 57% offshore bond holdings, and 21-day onshore diesel MSO). Flags 100% imported refined-fuel and 22% Gulf fertilizer exposure, showing reactive fuel-excise cuts burn S5 debt headroom without adding S4 days-of-cover, whereas pre-emptive SS2 electrification (2.93x e_N/e_F yield, ~NZD 14.5B/yr FX shield) cuts shock load by >68%."
+    NZ_Actual_Action: "Live 2026 Iran conflict triggered +40-60% global urea price jump, -27% Mar-Apr Gulf imports, and Asian refined-fuel supply risk; NZ avoided broad fuel-excise subsidies and deployed up to NZD 21.6M from the Regional Infrastructure Fund to open 93 ML (~9 extra days) of Government diesel storage at Marsden Point in July 2026 through Dec 2026/2027."
+    NZ_Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Fast, targeted NZD 21.6M Marsden Point 93 ML (+9-day) physical diesel reserve refurbishment outperformed untargeted cash fuel-excise cuts on S4-per-dollar efficiency. Cell B Repudiated: Allowing Marsden Point refining to close in 2022 without pre-emptive CERF/SS2 electrification or higher onshore diesel MSO left primary-sector diesel, jet fuel, and urea exposed with thin FY26 S5 fiscal buffer."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Full Tier-3 cascaded fiscal hit (~3.07% GDP vs 2.80% stress benchmark, debt 40.9% to 43.7% matching PREFU 2026's 43.9% peak) and intense S1 primary/Rural diesel-urea incidence match MFAT/MBIE 2026 diagnostics. Cell D Blind Spot: MFAT June 2026 trade data show NZ exporters rapidly rerouted dairy via Oman/Saudi land-bridges and non-Gulf markets, softening immediate export volume loss relative to static H5 weights."
+    Primary_Sources:
+      - "NZ Treasury Financial Statements of the Government for the Year Ended 30 June 2026 (40.9% net debt, $186.8B; PREFU 2026)"
+      - "MFAT Market Intelligence Reports: Trade & Economic Implications of the Iran Conflict (Mar & Jun 2026: +40-60% urea)"
+      - "MBIE Briefing REQ-0034222 Opening of Government Diesel Storage Tanks at Marsden Point (30 Jun 2026: 93 ML / +9d, $21.6M RIF)"
