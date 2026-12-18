@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md) | [Document 2 (Technical Overview)](./Document%202.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 2T (State-Constrained Theorems)](./Document%202T.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Document 4 (Thick Numbers Governance)](./Document%204.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md) | [Document 2 (Technical Overview)](./Document%202.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 2T (State-Constrained Theorems)](./Document%202T.md) | [Document 2W (Wellbeing Tomography)](./Document%202W.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Document 4 (Thick Numbers Governance)](./Document%204.md)
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
