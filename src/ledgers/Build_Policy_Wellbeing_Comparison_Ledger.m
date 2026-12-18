@@ -135,7 +135,7 @@ function [Comp_Res, Comp_Tbl] = Build_Policy_Wellbeing_Comparison_Ledger(Params,
         Dark_Improved(b)     = TA.DarkSensors_Improved;
         Dark_Worsened(b)     = TA.DarkSensors_Worsened;
         Dark_Mean_dEta(b)    = TA.DarkSensors_Mean_Goal_dEta;
-        Sigma_Obs_Rel_Pct(b) = R_b.Telescope.Nature.Sigma_Obs_Rel_Pct;
+        Sigma_Obs_Rel_Pct(b) = R_b.Tomography.Nature.Sigma_Obs_Rel_Pct;
         Sensor_Dark_Flag(b)  = logical(SL.Mirages.Sensor_Darkening_Mirage);
 
         Plane_Goal_Bx5(b, :)    = TA.Goal_Signed_dEta_By_Plane_5;

@@ -1,6 +1,6 @@
-function test_wave_t2_four_ring_telescope()
-%% WAVE T2 CONTRACT TEST: 4-RING BORDERED TELESCOPE [ASSET, TIME, NATURE, INNOVATION]
-% File: tests/test_wave_t2_four_ring_telescope.m
+function test_wave_t2_four_ring_tomography()
+%% WAVE T2 CONTRACT TEST: 4-RING BORDERED TOMOGRAPHY [ASSET, TIME, NATURE, INNOVATION]
+% File: tests/test_wave_t2_four_ring_tomography.m
 % Verifies:
 %   1. Exact SS0 zero-impulse identity & 168.0 hr/wk closure across all 2^3 = 8 ring masks
 %   2. Normalized Gate Modularity (principal-submatrix collapse when rings are disabled)
@@ -23,7 +23,7 @@ for m = 1:size(masks, 1)
     o_m = struct('Enable_Time', logical(masks(m,1)), ...
                  'Enable_Nature', logical(masks(m,2)), ...
                  'Enable_Innovation', logical(masks(m,3)));
-    T0 = Project_FourRing_Telescope(P_NZ, 'baseline_2023', o_m);
+    T0 = Project_FourRing_Tomography(P_NZ, 'baseline_2023', o_m);
     assert(abs(T0.Time.Delta_Eff_Total_Nat_HrWk) < 1e-13, 'SS0 Time delta must be zero.');
     assert(abs(T0.Nature.Delta_Composite_Nat)    < 1e-13, 'SS0 Nature delta must be zero.');
     assert(abs(T0.Innovation.Delta_Idea_Flow_Nat)< 1e-13, 'SS0 Innovation delta must be zero.');
@@ -33,11 +33,11 @@ end
 
 % 2. Normalized Multiplicative Gate Modularity (Principal-Submatrix Collapse)
 full_sp = {'ss2_clean_base', '+c29', '+c31', '+c32', '+c51'};
-T_Aonly = Project_FourRing_Telescope(P_NZ, full_sp, struct('Enable_Time', false, 'Enable_Nature', false, 'Enable_Innovation', false));
+T_Aonly = Project_FourRing_Tomography(P_NZ, full_sp, struct('Enable_Time', false, 'Enable_Nature', false, 'Enable_Innovation', false));
 assert(all(reshape(T_Aonly.Coupling_4x4(2:4, :), [], 1) == 0) && all(reshape(T_Aonly.Coupling_4x4(:, 2:4), [], 1) == 0), ...
     '[A]-only coupling matrix must be zero outside (1,1).');
 
-T_AT = Project_FourRing_Telescope(P_NZ, full_sp, struct('Enable_Time', true, 'Enable_Nature', false, 'Enable_Innovation', false));
+T_AT = Project_FourRing_Tomography(P_NZ, full_sp, struct('Enable_Time', true, 'Enable_Nature', false, 'Enable_Innovation', false));
 assert(T_AT.Time.Delta_Eff_Total_Nat_HrWk > 1.0 && abs(T_AT.Nature.Delta_Composite_Nat) < 1e-14 && ...
        abs(T_AT.Innovation.Delta_Idea_Flow_Nat) < 1e-14, ...
        'Waring-only [A,T] mode must light up Time while clamping Nature & Innovation to zero delta.');
@@ -45,14 +45,14 @@ assert(all(reshape(T_AT.Coupling_4x4(3:4, :), [], 1) == 0) && all(reshape(T_AT.C
     '[A,T] coupling matrix must collapse cleanly to leading 2x2 principal submatrix.');
 
 % 3. Thick vs Thin Jensen's Inequality on Burnout Tail & Super-70 Time-Strip-Mining Mirage
-T0_NZ  = Project_FourRing_Telescope(P_NZ,  'baseline_2023');
-T0_GUI = Project_FourRing_Telescope(P_GUI, 'baseline_2023');
+T0_NZ  = Project_FourRing_Tomography(P_NZ,  'baseline_2023');
+T0_GUI = Project_FourRing_Tomography(P_GUI, 'baseline_2023');
 assert(T0_NZ.Time.Burnout_Thick_Nat_Pct > 1.8 * T0_NZ.Time.Burnout_Thin_Nat_Pct, ...
     'Thick distribution burnout must substantially exceed Thin mean burnout via Jensens Inequality.');
 assert(T0_GUI.Time.Burnout_Thick_Nat_Pct > T0_NZ.Time.Burnout_Thick_Nat_Pct + 1.0, ...
     'GUiNZ metro rental/commute squeeze must exhibit higher baseline thick burnout than Dunedin.');
 
-T_Sup70 = Project_FourRing_Telescope(P_NZ, 'solve_debt_first_super70');
+T_Sup70 = Project_FourRing_Tomography(P_NZ, 'solve_debt_first_super70');
 assert(T_Sup70.Asset.OBEGAL_4Yr_BCurr > 1.0 && T_Sup70.Time.Delta_Burnout_Thick_Pct > 2.5 && ...
        T_Sup70.Mirages.Time_Strip_Mine_Mirage, ...
        'Super-70 austerity trap must be flagged as a Time-Strip-Mining Mirage.');
@@ -60,7 +60,7 @@ assert(T_Sup70.Asset.OBEGAL_4Yr_BCurr > 1.0 && T_Sup70.Time.Delta_Burnout_Thick_
 % 4. Within-Time Joint Production (J_tau) & Paneke Poneke (+C32) Active-Commute Additionalities
 assert(T0_NZ.Time.Joint_Prod_Bonus_Nat_HrWk > 4.0, ...
     'J_tau joint production + active commuting must generate >4 hr/wk effective co-benefit over raw hours.');
-T_PP = Project_FourRing_Telescope(P_NZ, 'paneke_poneke');
+T_PP = Project_FourRing_Tomography(P_NZ, 'paneke_poneke');
 assert(T_PP.Time.Delta_Act_Comm_Nat_HrWk > 0.40 && ...
        T_PP.Time.Delta_Dead_Comm_Nat_HrWk < -0.50 && ...
        T_PP.Time.Chauffeur_Relief_Nat_HrWk > 0.50 && ...
@@ -69,10 +69,10 @@ assert(T_PP.Time.Delta_Act_Comm_Nat_HrWk > 0.40 && ...
        'Paneke Poneke (+C32) must convert dead commute into active health time, release chauffeur hours, cut burnout, and lift urban nature.');
 
 % 5. NIWA (-C31) Sensor-Darkening Mirage & Zero-Cash-Delta Mandate-Shift Stress Test
-RepNZ = Build_FourRing_Telescope_Report(P_NZ);
+RepNZ = Build_FourRing_Tomography_Report(P_NZ);
 T_Dash = RepNZ.T_FourRing_Native_Dashboard;
 T_Mir  = RepNZ.T_CrossRing_Mirage_Audit;
-T_Wf   = RepNZ.T_Telescope_4Stage_Waterfall;
+T_Wf   = RepNZ.T_Tomography_4Stage_Waterfall;
 
 assert(T_Mir{'NIWA_Cut_C31m', 'Sensor_Darkening_Mirage'} == 1 && ...
        T_Dash{'NIWA_Cut_C31m', 'Sensor_Noise_Shift_Pct'} > 40.0 && ...
@@ -109,35 +109,35 @@ assert(c3 < c0 - 2.0, 'Closing Time, Nature, & Innovation loops on Coalition_202
 % 8. Compose_Policy_Bundle Default Invariance, Tier-2 Feedback, Hash Separation, & Finnish Twin Parity
 [P_Base, ~] = Compose_Policy_Bundle(P_NZ, struct(), 'baseline_2023');
 [P_Def,  ~] = Compose_Policy_Bundle(P_Base, struct(), full_sp);
-[P_FB, ~, M_FB] = Compose_Policy_Bundle(P_Base, struct(), full_sp, struct('Enable_Telescope_Feedback', true));
-assert(M_FB.Telescope_Feedback_Enabled && P_FB.delta_hc < P_Def.delta_hc && ...
+[P_FB, ~, M_FB] = Compose_Policy_Bundle(P_Base, struct(), full_sp, struct('Enable_Tomography_Feedback', true));
+assert(M_FB.Tomography_Feedback_Enabled && P_FB.delta_hc < P_Def.delta_hc && ...
        P_FB.ebar_energy.HH_Large < P_Def.ebar_energy.HH_Large && ...
        P_FB.w_reg.HH_Large > P_Def.w_reg.HH_Large, ...
-       'Compose_Policy_Bundle Enable_Telescope_Feedback failed to propagate 4-ring GE multipliers.');
+       'Compose_Policy_Bundle Enable_Tomography_Feedback failed to propagate 4-ring GE multipliers.');
 
-P_h0 = P_NZ; P_h0.Enable_Telescope_Feedback = false;
-P_h1 = P_NZ; P_h1.Enable_Telescope_Feedback = true;
+P_h0 = P_NZ; P_h0.Enable_Tomography_Feedback = false;
+P_h1 = P_NZ; P_h1.Enable_Tomography_Feedback = true;
 assert(strcmp(Get_ModelConfigHash('SS0_Test', P_h0, [], [], [], []), ...
               Get_ModelConfigHash('SS0_Test', P_h1, [], [], [], [])), ...
-       'SS0_* hash must remain invariant to Enable_Telescope_Feedback.');
+       'SS0_* hash must remain invariant to Enable_Tomography_Feedback.');
 assert(~strcmp(Get_ModelConfigHash('SSReform_Test', P_h0, [], [], [], []), ...
                Get_ModelConfigHash('SSReform_Test', P_h1, [], [], [], [])), ...
-       'SSReform_* hash must separate Enable_Telescope_Feedback false vs true.');
+       'SSReform_* hash must separate Enable_Tomography_Feedback false vs true.');
 
-RepFI = Build_FourRing_Telescope_Report(P_FI);
+RepFI = Build_FourRing_Tomography_Report(P_FI);
 assert(strcmp(RepFI.Jurisdiction, 'FI') && ...
-       RepFI.T_Telescope_4Stage_Waterfall{'SS2_Full_Stewardship', 'Total_Schur_Lift_BCurr'} > 2.0, ...
-       'Finnish twin 4-ring telescope report parity failed.');
+       RepFI.T_Tomography_4Stage_Waterfall{'SS2_Full_Stewardship', 'Total_Schur_Lift_BCurr'} > 2.0, ...
+       'Finnish twin 4-ring tomography report parity failed.');
 
 % 9. Bordered Row-34 (C33) Full M = 34 Span Closure (+C33 Import Drag vs. -C33 Onshore Dual-Use)
-T_C33p = Project_FourRing_Telescope(P_NZ, '+c33', struct('Enable_Telescope_Feedback', true));
-T_C33m = Project_FourRing_Telescope(P_NZ, '-c33', struct('Enable_Telescope_Feedback', true));
+T_C33p = Project_FourRing_Tomography(P_NZ, '+c33', struct('Enable_Tomography_Feedback', true));
+T_C33m = Project_FourRing_Tomography(P_NZ, '-c33', struct('Enable_Tomography_Feedback', true));
 assert(T_C33p.Innovation.Rel_Idea_Flow_Pct < -5.0 && T_C33p.Asset.PV25_ClosedLoop_BCurr < T_C33p.Asset.PV25_AssetOnly_BCurr, ...
        'Bordered +C33 offshore import surge must register negative Ring 4 & closed-loop PV25 drag.');
 assert(T_C33m.Innovation.Rel_Idea_Flow_Pct > 5.0 && T_C33m.Nature.Sigma_Obs_Rel_Pct < -10.0 && ...
        T_C33m.Asset.PV25_ClosedLoop_BCurr > T_C33m.Asset.PV25_AssetOnly_BCurr, ...
        'Bordered -C33 onshore dual-use resilience must lift Ring 4, cut Sigma_Obs, and add positive Schur lift.');
 
-fprintf('  [PASS] test_wave_t2_four_ring_telescope: SS2+Stewardship PV25 %.1f->%.1f->%.1f->%.1f BNZD, ZeroCash_Innov=%+.1f%%, Paneke_dAct=%+.2f hr/wk.\n', ...
+fprintf('  [PASS] test_wave_t2_four_ring_tomography: SS2+Stewardship PV25 %.1f->%.1f->%.1f->%.1f BNZD, ZeroCash_Innov=%+.1f%%, Paneke_dAct=%+.2f hr/wk.\n', ...
     s0, s1, s2, s3, T_Dash{'NIWA_ZeroCash_Swap', 'Delta_Innov_Flow_Pct'}, T_PP.Time.Delta_Act_Comm_Nat_HrWk);
 end

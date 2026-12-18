@@ -138,13 +138,13 @@ SDGCat  = Load_SDG_Capability_Catalog(DataSpec);
 idx_c33 = SDGCat.Code_To_Pos(33);
 
 for i = 1:nC
-    TC  = Project_FourRing_Telescope(Params, Cfg{i, 2}, b_opt);
+    TC  = Project_FourRing_Tomography(Params, Cfg{i, 2}, b_opt);
     T3  = TC{2};
     TAI = TC{3};
 
     u_bench          = T3.u_raw;
     u_bench(idx_c33) = 0.0;
-    T_Bench          = Project_FourRing_Telescope(Params, u_bench, ...
+    T_Bench          = Project_FourRing_Tomography(Params, u_bench, ...
         struct('Enable_NDC', en_NDC, 'Enable_Time', false, 'Enable_Nature', false, 'Enable_Innovation', true));
     phi_b            = T_Bench.Innovation.Policy_Pipeline_Nat;
 

@@ -11,7 +11,7 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
 %   5. Silo L1 (4-yr OBEGAL cash) & Silo L2 (25-yr PV / CE%) rank-reversal & pair-synergy audit.
 %
 % Epistemic & Hygiene Invariants:
-%   - Read-Only Downstream Tomography: Enable_Telescope_Feedback defaults to false; caller
+%   - Read-Only Downstream Tomography: Enable_Tomography_Feedback defaults to false; caller
 %     Params and Tier-1/Tier-2 core Bellman primitives remain 0-ULP untouched.
 %   - Zero Magic Numbers: Every unit conversion and coupling anchor is read declaratively
 %     from Spec.Bridge_Config and Spec.Channel_Scale_28 in nz_wellbeing_projection.yaml.
@@ -50,7 +50,7 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
     en_N   = logical(get_opt_local(Opts, 'Enable_Nature',             true));
     en_I   = logical(get_opt_local(Opts, 'Enable_Innovation',         true));
     en_NDC = logical(get_opt_local(Opts, 'Enable_NDC',                false));
-    fb_all = logical(get_opt_local(Opts, 'Enable_Telescope_Feedback', false));
+    fb_all = logical(get_opt_local(Opts, 'Enable_Tomography_Feedback', false));
 
     % 1. Resolve or retrieve cached SS0_2023 baseline state across all 1+3+1 engines
     ckey = make_ss0_cache_key(prof_id, Params_Work.dt, en_T, en_N, en_I, en_NDC, fb_all, Opts, Catalog.Digest);
@@ -144,7 +144,7 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
     Out.Wellbeing_Tbl44B  = S_Tbl;
     Out.Domain_Summary    = DomSum;
     Out.Tier_Audit        = TierAud;
-    Out.Telescope         = PolCtx.Tele;
+    Out.Tomography         = PolCtx.Tomo;
     Out.Synergy           = struct();
 
     % 6. Optional exact supermodular pair decomposition: Delta(A+B) - Delta(A) - Delta(B)
@@ -193,8 +193,8 @@ function Ctx = evaluate_policy_engine_state(Params_Anchor, SpecIn, Catalog, WBSp
     cpb_opts = struct( ...
         'Attach_SDG_Ledger',         true, ...
         'Enable_SDG_Feedback',       false, ...
-        'Attach_FourRing_Telescope', false, ...
-        'Enable_Telescope_Feedback', fb_all, ...
+        'Attach_FourRing_Tomography', false, ...
+        'Enable_Tomography_Feedback', fb_all, ...
         'Enable_NDC',                en_NDC);
     if isfield(Opts, 'Core13Scale') && ~isempty(Opts.Core13Scale)
         cpb_opts.Core13Scale = Opts.Core13Scale;
@@ -217,20 +217,20 @@ function Ctx = evaluate_policy_engine_state(Params_Anchor, SpecIn, Catalog, WBSp
         dials_raw = Meta_St.Raw_Dials;
     end
 
-    tele_opts = struct( ...
+    tomo_opts = struct( ...
         'Label',                      Meta_St.Bundle_Label, ...
         'Enable_Time',                en_T, ...
         'Enable_Nature',              en_N, ...
         'Enable_Innovation',          en_I, ...
         'Enable_NDC',                 en_NDC, ...
-        'Enable_Telescope_Feedback',  fb_all);
+        'Enable_Tomography_Feedback',  fb_all);
     if isfield(Opts, 'StationaryDist') && ~isempty(Opts.StationaryDist)
-        tele_opts.StationaryDist = Opts.StationaryDist;
+        tomo_opts.StationaryDist = Opts.StationaryDist;
     end
     if is_ss0_call
-        Tele_St = Project_FourRing_Telescope(P_St, 'baseline_2023', tele_opts);
+        Tomo_St = Project_FourRing_Tomography(P_St, 'baseline_2023', tomo_opts);
     else
-        Tele_St = Project_FourRing_Telescope(Params_Anchor, dials_raw, tele_opts);
+        Tomo_St = Project_FourRing_Tomography(Params_Anchor, dials_raw, tomo_opts);
     end
 
     surr_opts = struct('Skip_Actuarial', true, 'Enable_NDC', en_NDC);
@@ -241,7 +241,7 @@ function Ctx = evaluate_policy_engine_state(Params_Anchor, SpecIn, Catalog, WBSp
         surr_opts.Core13Scale = Opts.Core13Scale;
     end
     if fb_all && ~is_ss0_call
-        surr_opts.Telescope_ResVFI = Tele_St.Active_VFI_Shift;
+        surr_opts.Tomography_ResVFI = Tomo_St.Active_VFI_Shift;
     end
     Surr_St = Eval_Policy_Surrogate_Surface(dials_raw, surr_opts);
 
@@ -251,20 +251,20 @@ function Ctx = evaluate_policy_engine_state(Params_Anchor, SpecIn, Catalog, WBSp
         P_Ref = Params_Anchor;
     end
 
-    Raw_28x4 = extract_channel_levels_28x4(P_St, P_Ref, Meta_St, Surr_St, Tele_St, WBSpec, Opts, is_ss0_call);
+    Raw_28x4 = extract_channel_levels_28x4(P_St, P_Ref, Meta_St, Surr_St, Tomo_St, WBSpec, Opts, is_ss0_call);
 
     Ctx = struct( ...
         'Bundle_Label', Meta_St.Bundle_Label, ...
         'P_State',      P_St, ...
         'Meta',         Meta_St, ...
         'Surr',         Surr_St, ...
-        'Tele',         Tele_St, ...
+        'Tomo',         Tomo_St, ...
         'u_raw_vec',    u_raw_vec, ...
         'u_eff_vec',    u_eff_vec, ...
         'Raw_28x4',     Raw_28x4);
 end
 
-function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, Opts, is_ss0_call)
+function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tomo, WBSpec, Opts, is_ss0_call)
     BC         = WBSpec.Bridge_Config;
     Regions    = P0.Regions;
     R          = numel(Regions);
@@ -319,7 +319,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     adol_u0   = optional_scalar(P0,'psi_unemp_adol',        BC.psi_unemp_adol_ss0);
     eps_e     = optional_scalar(P, 'eps_h_energy',          BC.eps_h_energy_ss0);
 
-    St1   = Tele.State_Policy;
+    St1   = Tomo.State_Policy;
     W_R28 = St1.W_Rx28;
 
     % Ring 1 [Asset, Income, Inequality & Housing]: Channels 1..8
@@ -360,7 +360,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     uagc_row    = ((mu_row .* Q0_row) / BC.q1_retiree_inc_model_units) - lvt_rel_row;
 
     % Ring 2 [Marilyn Waring 168-Hr Thick Time]: Channels 9..13
-    eff_reg_4x4 = Tele.Time.Eff_Reg_Rx4_HrWk;
+    eff_reg_4x4 = Tomo.Time.Eff_Reg_Rx4_HrWk;
     tau_self_r  = reshape(eff_reg_4x4(:, 2), 1, R);
     tau_civ_r   = reshape(eff_reg_4x4(:, 3), 1, R);
     tau_nat_r   = reshape(eff_reg_4x4(:, 4), 1, R);
@@ -379,7 +379,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     parent_enr_r  = -conscript_r + chauff_r;
 
     % Ring 3 [UN SEEA-EA Biophysical Nature & Exergy]: Channels 14..17
-    E_true_4x4  = Tele.Nature.E_True_Rx4;
+    E_true_4x4  = Tomo.Nature.E_True_Rx4;
     wt_seea_4   = [BC.seea_wt_biodiv; BC.seea_wt_water; BC.seea_wt_canopy; BC.seea_wt_soil];
     E_comp_row  = reshape(E_true_4x4 * wt_seea_4, 1, R);
     E_wat_row   = reshape(E_true_4x4(:, 2), 1, R);
@@ -418,7 +418,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     g1_yield_row = G1_row;
     g2_yield_row = G2_row + (BC.mentor_to_g2_equiv * mentor);
 
-    idea_rel_row = reshape(Tele.Innovation.Idea_Flow_R ./ max(1e-9, Tele.Innovation.Idea_Flow_Base_R), 1, R);
+    idea_rel_row = reshape(Tomo.Innovation.Idea_Flow_R ./ max(1e-9, Tomo.Innovation.Idea_Flow_Base_R), 1, R);
     zh_rel_row   = zh_row ./ max(1e-9, zh0_row);
     zh_build_row = (BC.zh_firm_to_builder_gain * zh_rel_row) ...
                  + (BC.idea_flow_to_builder_gain * idea_rel_row);
@@ -436,7 +436,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     s1_trunk_row = -BC.rates_wedge_to_s1_drag * mu_wed_row ...
                  +  BC.water_sponge_to_s1_gain * E_wat_row ...
                  -  BC.commute_drag_to_s1_loss * dead_comm_r ...
-                 +  BC.infra_pv_to_s1_gain     * double(Tele.Asset.PV25_AssetOnly_BCurr);
+                 +  BC.infra_pv_to_s1_gain     * double(Tomo.Asset.PV25_AssetOnly_BCurr);
 
     psy_rel_row  = psy_row ./ max(1e-9, psy0_row);
     s3_clin_row  = -BC.hosp_mult_to_s3_drag  * hosp_m ...
@@ -620,11 +620,11 @@ function [DomSum, TierAud] = build_domain_and_tier_audit(Spec, W_Res, S_Res)
 end
 
 function Silos = build_silo_comparison_summary(PolCtx, BaseCtx, TierAud, BC)
-    l1_ob4   = double(PolCtx.Tele.Asset.OBEGAL_4Yr_BCurr);
+    l1_ob4   = double(PolCtx.Tomo.Asset.OBEGAL_4Yr_BCurr);
     debt_def = optional_bc_scalar(BC, 'debt_init_cpb_ss0', 0.0);
     l1_ddebt = optional_scalar(PolCtx.P_State, 'Debt_to_GDP_Init', debt_def) - optional_scalar(BaseCtx.P_State, 'Debt_to_GDP_Init', debt_def);
-    l2_pv25  = double(PolCtx.Tele.Asset.PV25_AssetOnly_BCurr);
-    l2_pv_cl = double(PolCtx.Tele.Asset.PV25_ClosedLoop_BCurr);
+    l2_pv25  = double(PolCtx.Tomo.Asset.PV25_AssetOnly_BCurr);
+    l2_pv_cl = double(PolCtx.Tomo.Asset.PV25_ClosedLoop_BCurr);
     l2_srtp  = double(PolCtx.Surr.Lens5_SRTP_BNZD) - double(BaseCtx.Surr.Lens5_SRTP_BNZD);
     l2_ce_n  = double(PolCtx.Surr.Implied_SS_CE_Pct) - double(BaseCtx.Surr.Implied_SS_CE_Pct);
     l2_ce_4  = double(PolCtx.Surr.Implied_Reg_CE_4x1(:)) - double(BaseCtx.Surr.Implied_Reg_CE_4x1(:));
@@ -640,7 +640,7 @@ function Silos = build_silo_comparison_summary(PolCtx, BaseCtx, TierAud, BC)
     austerity_mirage  = enough_m && (l1_ob4 >=  BC.mirage_cash_pos_thresh_bcurr) && (imp_sh <= BC.mirage_improve_share_lo);
     invest_blindspot  = enough_m && (l1_ob4 <= -BC.mirage_cash_pos_thresh_bcurr) && (imp_sh >= BC.mirage_improve_share_hi);
 
-    Mir = PolCtx.Tele.Mirages;
+    Mir = PolCtx.Tomo.Mirages;
     Mir.Austerity_Wellbeing_Mirage    = austerity_mirage;
     Mir.Investment_Cash_BlindSpot     = invest_blindspot;
     Mir.Silo_L1_Vs_Wellbeing_Reversal = austerity_mirage || invest_blindspot;
@@ -742,7 +742,7 @@ function [tf, dials_s, lbl, all_zero] = resolve_any_to_dials(SpecItem, Catalog, 
             return;
         end
     end
-    cpb_min = struct('Attach_SDG_Ledger', false, 'Enable_SDG_Feedback', false, 'Attach_FourRing_Telescope', false);
+    cpb_min = struct('Attach_SDG_Ledger', false, 'Enable_SDG_Feedback', false, 'Attach_FourRing_Tomography', false);
     [~, ~, Meta_tmp] = Compose_Policy_Bundle(struct(), struct(), SpecItem, cpb_min, struct());
     dials_s  = Meta_tmp.Raw_Dials;
     lbl      = Meta_tmp.Bundle_Label;

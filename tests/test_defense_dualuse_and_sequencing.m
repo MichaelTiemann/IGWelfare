@@ -1,7 +1,7 @@
 function test_defense_dualuse_and_sequencing()
 %% STRUCTURAL & SEQUENCING COMMUTATOR TEST: 5-SECTOR S5 <-> RING 4 DUAL-USE LEDGER
 % File: tests/test_defense_dualuse_and_sequencing.m
-% Verifies against unmodified Project_FourRing_Telescope & Compute_5Sector_Exergy_Equilibrium:
+% Verifies against unmodified Project_FourRing_Tomography & Compute_5Sector_Exergy_Equilibrium:
 %   1. Exact S5 outlay conservation (Offshore_FX_Leak + Onshore_Ops + DualUse_RD == S5_Tot).
 %   2. Cohen-Levinthal bench gate: Coupled Bench + Dual-Use (P6) retains strictly higher
 %      onshore share, lower FX leakage, higher GERD, and higher PV25 than Unbacked Dual-Use (P5)

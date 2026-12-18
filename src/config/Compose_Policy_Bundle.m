@@ -911,27 +911,27 @@ if attach_sdg || enable_sdg_fb
     end
 end
 
-% Opt-In 4-Ring Bordered Telescope ([Asset, Time, Nature, Innovation]) Shadow & Tier-2 Feedback:
-fb_tele_all = logical(get_opt(Opts, 'Enable_Telescope_Feedback',  get_def(P, 'Enable_Telescope_Feedback',  false)));
-fb_time     = logical(get_opt(Opts, 'Enable_Time_Feedback',       get_def(P, 'Enable_Time_Feedback',       fb_tele_all)));
-fb_nat      = logical(get_opt(Opts, 'Enable_Nature_Feedback',     get_def(P, 'Enable_Nature_Feedback',     fb_tele_all)));
-fb_inn      = logical(get_opt(Opts, 'Enable_Innovation_Feedback', get_def(P, 'Enable_Innovation_Feedback', fb_tele_all)));
-any_tele_fb = fb_time || fb_nat || fb_inn;
-attach_tele = logical(get_opt(Opts, 'Attach_FourRing_Telescope', false)) || any_tele_fb;
-Tele_Out    = [];
-if attach_tele
+% Opt-In 4-Ring Bordered Tomography ([Asset, Time, Nature, Innovation]) Shadow & Tier-2 Feedback:
+fb_tomo_all = logical(get_opt(Opts, 'Enable_Tomography_Feedback',  get_def(P, 'Enable_Tomography_Feedback',  false)));
+fb_time     = logical(get_opt(Opts, 'Enable_Time_Feedback',       get_def(P, 'Enable_Time_Feedback',       fb_tomo_all)));
+fb_nat      = logical(get_opt(Opts, 'Enable_Nature_Feedback',     get_def(P, 'Enable_Nature_Feedback',     fb_tomo_all)));
+fb_inn      = logical(get_opt(Opts, 'Enable_Innovation_Feedback', get_def(P, 'Enable_Innovation_Feedback', fb_tomo_all)));
+any_tomo_fb = fb_time || fb_nat || fb_inn;
+attach_tomo = logical(get_opt(Opts, 'Attach_FourRing_Tomography', false)) || any_tomo_fb;
+Tomo_Out    = [];
+if attach_tomo
     en_t_ring = logical(get_opt(Opts, 'Enable_Time',       true)) || fb_time;
     en_n_ring = logical(get_opt(Opts, 'Enable_Nature',     true)) || fb_nat;
     en_i_ring = logical(get_opt(Opts, 'Enable_Innovation', true)) || fb_inn;
     u_raw_tel = cellfun(@(c) double(Meta.Raw_Dials.(c)), Catalog.Commitment_IDs(:));
-    u_tel_col = double(~is_reanchor) * u_raw_tel;
-    tel_opts  = struct('Label', Meta.Bundle_Label, ...
+    u_tomo_col = double(~is_reanchor) * u_raw_tel;
+    tomo_opts  = struct('Label', Meta.Bundle_Label, ...
                        'Enable_Time', en_t_ring, 'Enable_Nature', en_n_ring, 'Enable_Innovation', en_i_ring, ...
                        'Enable_Time_Feedback', fb_time, 'Enable_Nature_Feedback', fb_nat, 'Enable_Innovation_Feedback', fb_inn, ...
                        'Enable_NDC', get_opt(Opts, 'Enable_NDC', get_def(P, 'Enable_NDC', false)));
-    Tele_Out  = Project_FourRing_Telescope(P, u_tel_col, tel_opts);
-    if any_tele_fb && ~is_reanchor
-        ActSh = Tele_Out.Active_VFI_Shift;
+    Tomo_Out  = Project_FourRing_Tomography(P, u_tomo_col, tomo_opts);
+    if any_tomo_fb && ~is_reanchor
+        ActSh = Tomo_Out.Active_VFI_Shift;
         n_reg_sd = numel(Regions);
         tdhc_row = proj_1x4_to_nreg(ActSh.Time_DeltaHC_Mult_4x1(:)', n_reg_sd);
         twh_row  = proj_1x4_to_nreg(ActSh.Time_Whanau_Mult_4x1(:)',  n_reg_sd);
@@ -1037,9 +1037,9 @@ if attach_sdg && ~isempty(SDG_Led)
     Meta.SDG_Potential_Phi          = SDG_Led.Dreze_Stern.Potential_Phi_T(end);
     Meta.SDG_Topkis_Fiscal_Wedge_Yr = SDG_Led.Topkis_Fiscal_Wedge_BCurr_Yr(end);
 end
-if ~isempty(Tele_Out)
-    Meta.FourRing_Telescope         = Tele_Out;
-    Meta.Telescope_Feedback_Enabled = any_tele_fb;
+if ~isempty(Tomo_Out)
+    Meta.FourRing_Tomography         = Tomo_Out;
+    Meta.Tomography_Feedback_Enabled = any_tomo_fb;
 end
 end
 

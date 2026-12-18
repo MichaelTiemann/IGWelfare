@@ -1,5 +1,5 @@
-function Out = Plot_Doc2T_FourRing_Telescope(Params, Opts)
-%% PLOT_DOC2T_FOURRING_TELESCOPE (DOCUMENT 2T SECTION T7)
+function Out = Plot_Doc2T_FourRing_Tomography(Params, Opts)
+%% PLOT_DOC2T_FOURRING_TOMOGRAPHY (DOCUMENT 2T SECTION T7)
 % Cross-platform (MATLAB HG2 & GNU Octave) 4-panel sans-serif publication figure:
 %   Panel A (NW): Progressive 4-Stage PV25 Waterfall ([A] -> [A,T] -> [A,T,N] -> [A,T,N,I])
 %   Panel B (NE): Ring 2 Thick Time Ledger (J_tau Co-Benefits, Paneke Poneke Commute, & Tail Burnout)
@@ -20,9 +20,9 @@ else
 end
 AnchorTag = Params.Calibration_Anchor;
 
-Rep  = Build_FourRing_Telescope_Report(Params, [], Opts);
+Rep  = Build_FourRing_Tomography_Report(Params, [], Opts);
 Dash = Rep.T_FourRing_Native_Dashboard;
-Wf   = Rep.T_Telescope_4Stage_Waterfall;
+Wf   = Rep.T_Tomography_4Stage_Waterfall;
 Mir  = Rep.T_CrossRing_Mirage_Audit;
 Cube = Rep.T_Boolean_8Cube_Audit;
 
@@ -54,7 +54,7 @@ c_amb   = [0.88, 0.56, 0.12]; % Mirage Amber
 
 % Title banner
 ax_hdr = axes('Parent', fig, 'Position', [0.04, 0.945, 0.92, 0.045], 'Visible', 'off');
-text(ax_hdr, 0.50, 0.62, sprintf('Document 2T Section T7 — The 4-Ring [Asset, Time, Nature, Innovation] Bordered Telescope (%s)', Rep.Profile_ID), ...
+text(ax_hdr, 0.50, 0.62, sprintf('Document 2T Section T7 — 4-Ring [Asset, Time, Nature, Innovation] Multi-Modal Tomography (%s)', Rep.Profile_ID), ...
     'HorizontalAlignment', 'center', 'FontName', font_nm, 'FontSize', 13.0, 'FontWeight', 'bold', ...
     'Color', [0.10, 0.15, 0.22], 'Interpreter', 'none');
 text(ax_hdr, 0.50, 0.08, 'Native-Unit Joint Production (J_tau), Within-Nature Cascades (H_NN), NIWA Sensor Darkening (C31), & Paneke Poneke Active Mobility (C32)', ...
@@ -122,7 +122,7 @@ hold(ax2, 'on'); box(ax2, 'on');
 
 T0_Base = Rep.Bundles.Paneke_Poneke_C32p.Stage3_ATNI.State_SS0.Time;
 P_GUI   = Configure_Model_Params(struct('Profile_ID', 'NZ_GUiNZ2009', 'dt', Params.dt));
-T0_GUI  = Project_FourRing_Telescope(P_GUI, 'baseline_2023');
+T0_GUI  = Project_FourRing_Tomography(P_GUI, 'baseline_2023');
 
 tm_lbls = {'SS0 Baseline', 'GUiNZ Metro Squeeze', 'Super-70 Trap', 'Cycleway Cut (-C32)', 'Paneke Poneke (+C32)', 'SS2+Stewardship'};
 w_pop   = Params.Pop_Weights_4(:) / sum(Params.Pop_Weights_4);
@@ -263,7 +263,7 @@ text(ax4, 2.55, yl4(2) * 0.88, ...
     'HorizontalAlignment', 'center', 'FontName', font_nm, 'FontSize', 7.6, 'FontWeight', 'bold', ...
     'Color', [0.24, 0.12, 0.42], 'BackgroundColor', [0.97, 0.95, 1.00], 'EdgeColor', c_s3, 'Interpreter', 'none');
 
-fig_path = fullfile(OutputDir, sprintf('Fig_Doc2T_FourRing_Telescope_%s.png', AnchorTag));
+fig_path = fullfile(OutputDir, sprintf('Fig_Doc2T_FourRing_Tomography_%s.png', AnchorTag));
 IGW_UI_Style('export_png', fig, fig_path, 300);
 close(fig);
 

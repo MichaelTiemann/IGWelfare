@@ -1,6 +1,6 @@
 #### Folder 8: `08_Non_Financial_Time_Nature_and_Innovation_Ledgers` (References 65–76)
 
-*(Companion bibliographic and empirical calibration dossier for `Document 2T.md` Section `T7`, `Document 2E.md` Section `12`, `Project_FourRing_Telescope.m`, `Plot_FourRing_System_And_Fiscal_Bridge.m`, and `Plot_FourRing_Complementarity_Matrix.m`)*
+*(Companion bibliographic and empirical calibration dossier for `Document 2T.md` Section `T7`, `Document 2E.md` Section `12`, `Project_FourRing_Tomography.m`, `Plot_FourRing_System_And_Fiscal_Bridge.m`, and `Plot_FourRing_Complementarity_Matrix.m`)*
 
 ---
 

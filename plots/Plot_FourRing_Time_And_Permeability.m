@@ -28,13 +28,13 @@ end
 AnchorTag = Params.Calibration_Anchor;
 en_NDC    = isfield(Opts, 'Enable_NDC') && logical(Opts.Enable_NDC);
 t_opt     = struct('Enable_Time', true, 'Enable_Nature', true, 'Enable_Innovation', true, ...
-                   'Enable_NDC', en_NDC, 'Enable_Telescope_Feedback', false);
+                   'Enable_NDC', en_NDC, 'Enable_Tomography_Feedback', false);
 
 w_pop = Params.Pop_Weights_4(:) / sum(Params.Pop_Weights_4);
 is_fi = strncmpi(Params.Profile_ID, 'FI', 2);
 
 %% 1. Evaluate Exact Baseline & Policy States on Ring 2 [Time]
-T_SS0 = Project_FourRing_Telescope(Params, 'baseline_2023', t_opt);
+T_SS0 = Project_FourRing_Tomography(Params, 'baseline_2023', t_opt);
 if is_fi
     P_Sq  = Configure_Model_Params(struct('Profile_ID', 'FI_Peruskoulu1967', 'dt', Params.dt));
     sq_lb = sprintf('Historical Base\n(Peruskoulu 1967)');
@@ -42,7 +42,7 @@ else
     P_Sq  = Configure_Model_Params(struct('Profile_ID', 'NZ_GUiNZ2009', 'dt', Params.dt));
     sq_lb = sprintf('Metro Squeeze\n(GUiNZ 2009)');
 end
-T_Sq = Project_FourRing_Telescope(P_Sq, 'baseline_2023', t_opt);
+T_Sq = Project_FourRing_Tomography(P_Sq, 'baseline_2023', t_opt);
 
 Pol_Specs = { ...
     'Super70_Care_Squeeze', 'solve_debt_first_super70', ...
@@ -57,13 +57,13 @@ Pol_Specs = { ...
         sprintf('SS2 + Stewardship\n(Full Compact)')};
 
 nPol   = size(Pol_Specs, 1);
-Tele_P = cell(nPol, 1);
+Tomo_P = cell(nPol, 1);
 Decomp = repmat(empty_time_decomp(), nPol, 1);
 for i = 1:nPol
-    Tele_P{i} = Project_FourRing_Telescope(Params, Pol_Specs{i, 2}, t_opt);
-    Decomp(i) = decompose_168hr_channels(Tele_P{i}, w_pop);
+    Tomo_P{i} = Project_FourRing_Tomography(Params, Pol_Specs{i, 2}, t_opt);
+    Decomp(i) = decompose_168hr_channels(Tomo_P{i}, w_pop);
 end
-T_C32_Cut  = Project_FourRing_Telescope(Params, 'cycleway_cuts', t_opt);
+T_C32_Cut  = Project_FourRing_Tomography(Params, 'cycleway_cuts', t_opt);
 Dec_C32Cut = decompose_168hr_channels(T_C32_Cut, w_pop);
 
 % Panel A 6-regime arrays (SS0, Metro/Hist Comparison, Super-70, Cycleways Mirror, Cycle+Clubs, Full Compact)
@@ -73,18 +73,18 @@ Lbls_B1 = {ss0_lbl; sq_lb; Pol_Specs{1, 3}; Pol_Specs{2, 3}; Pol_Specs{3, 3}; Po
 Thin_B1 = [ ...
     T_SS0.Time.Burnout_Thin_Nat_Pct; ...
     T_Sq.Time.Burnout_Thin_Nat_Pct; ...
-    Tele_P{1}.Time.Burnout_Thin_Nat_Pct; ...
-    Tele_P{2}.Time.Burnout_Thin_Nat_Pct; ...
-    Tele_P{3}.Time.Burnout_Thin_Nat_Pct; ...
-    Tele_P{5}.Time.Burnout_Thin_Nat_Pct];
+    Tomo_P{1}.Time.Burnout_Thin_Nat_Pct; ...
+    Tomo_P{2}.Time.Burnout_Thin_Nat_Pct; ...
+    Tomo_P{3}.Time.Burnout_Thin_Nat_Pct; ...
+    Tomo_P{5}.Time.Burnout_Thin_Nat_Pct];
 
 Thick_B1 = [ ...
     T_SS0.Time.Burnout_Thick_Nat_Pct; ...
     T_Sq.Time.Burnout_Thick_Nat_Pct; ...
-    Tele_P{1}.Time.Burnout_Thick_Nat_Pct; ...
-    Tele_P{2}.Time.Burnout_Thick_Nat_Pct; ...
-    Tele_P{3}.Time.Burnout_Thick_Nat_Pct; ...
-    Tele_P{5}.Time.Burnout_Thick_Nat_Pct];
+    Tomo_P{1}.Time.Burnout_Thick_Nat_Pct; ...
+    Tomo_P{2}.Time.Burnout_Thick_Nat_Pct; ...
+    Tomo_P{3}.Time.Burnout_Thick_Nat_Pct; ...
+    Tomo_P{5}.Time.Burnout_Thick_Nat_Pct];
 
 mir_thin_c32  = T_C32_Cut.Time.Burnout_Thin_Nat_Pct;
 mir_thick_c32 = T_C32_Cut.Time.Burnout_Thick_Nat_Pct;
@@ -214,7 +214,7 @@ plot(ax1, [1.35, 1 + 0.5*bw1], [bA1.y0, ss0_tk + 0.4], '-', 'Color', c_thick, 'L
 
 bA2 = auto_callout_box(ax1, 5.05, yl1(2) * 0.76, ...
     sprintf('Super-70 Time-Strip-Mine:\n%+.2fB 4-yr cash saving\ndrives %.1f%% Thick / %.1f%% Thin\ninto burnout (%+.1f pp jump)', ...
-    Tele_P{1}.Asset.OBEGAL_4Yr_BCurr, Thick_B1(3), Thin_B1(3), Tele_P{1}.Time.Delta_Burnout_Thick_Pct), ...
+    Tomo_P{1}.Asset.OBEGAL_4Yr_BCurr, Thick_B1(3), Thin_B1(3), Tomo_P{1}.Time.Delta_Burnout_Thick_Pct), ...
     [1.00, 0.97, 0.97], c_thick, [0.42, 0.08, 0.10], font_nm, 7.0);
 plot(ax1, [bA2.x0, 3 + 0.5*bw1 + 0.04], [bA2.yc, Thick_B1(3) * 0.96], '-', 'Color', c_thick, 'LineWidth', 0.95);
 
@@ -312,9 +312,9 @@ end
 %% ========================================================================
 %  EXACT 168.0-HR & J_TAU PERMEABILITY IDENTITY DECOMPOSER
 %  ========================================================================
-function D = decompose_168hr_channels(Tele, w_pop)
-St0 = Tele.State_SS0;
-St1 = Tele.State_Policy;
+function D = decompose_168hr_channels(Tomo, w_pop)
+St0 = Tomo.State_SS0;
+St1 = Tomo.State_Policy;
 W0  = St0.W_Rx28;
 W1  = St1.W_Rx28;
 
@@ -326,12 +326,12 @@ paid1 = sum(sum(St1.Time.Paid_Rx28     .* W1, 2) .* w_pop);
 comm0 = sum(sum(St0.Time.Tot_Comm_Rx28 .* W0, 2) .* w_pop);
 comm1 = sum(sum(St1.Time.Tot_Comm_Rx28 .* W1, 2) .* w_pop);
 
-raw0_tot = sum(Tele.Time.Eff_Nat_Base_1x4_HrWk) - (Tele.Time.Eff_Total_Nat_Base_HrWk - sum_raw_4(St0, W0, w_pop)); %#ok<NASGU>
+raw0_tot = sum(Tomo.Time.Eff_Nat_Base_1x4_HrWk) - (Tomo.Time.Eff_Total_Nat_Base_HrWk - sum_raw_4(St0, W0, w_pop)); %#ok<NASGU>
 s_raw0   = sum_raw_4(St0, W0, w_pop);
 s_raw1   = sum_raw_4(St1, W1, w_pop);
 
-jp0 = Tele.Time.Eff_Total_Nat_Base_HrWk - s_raw0;
-jp1 = Tele.Time.Eff_Total_Nat_HrWk      - s_raw1;
+jp0 = Tomo.Time.Eff_Total_Nat_Base_HrWk - s_raw0;
+jp1 = Tomo.Time.Eff_Total_Nat_HrWk      - s_raw1;
 
 % Channel 1: Freed total commute drag (including school-run chauffeur relief)
 ch1_comm  = -(comm1 - comm0);
@@ -358,10 +358,10 @@ D = struct( ...
     'Ch2_PaidBound_HrWk',       ch2_bound, ...
     'Ch3A_Restorative_JTau_HrWk', ch3a, ...
     'Ch3B_Stress_PermLoss_HrWk',  ch3b, ...
-    'Delta_Eff_Total_HrWk',     Tele.Time.Delta_Eff_Total_Nat_HrWk, ...
-    'Burnout_Thin_Pct',         Tele.Time.Burnout_Thin_Nat_Pct, ...
-    'Burnout_Thick_Pct',        Tele.Time.Burnout_Thick_Nat_Pct, ...
-    'Delta_Burnout_Thick_pp',   Tele.Time.Delta_Burnout_Thick_Pct);
+    'Delta_Eff_Total_HrWk',     Tomo.Time.Delta_Eff_Total_Nat_HrWk, ...
+    'Burnout_Thin_Pct',         Tomo.Time.Burnout_Thin_Nat_Pct, ...
+    'Burnout_Thick_Pct',        Tomo.Time.Burnout_Thick_Nat_Pct, ...
+    'Delta_Burnout_Thick_pp',   Tomo.Time.Delta_Burnout_Thick_Pct);
 end
 
 function s = sum_raw_4(St, W_Rx28, w_pop)

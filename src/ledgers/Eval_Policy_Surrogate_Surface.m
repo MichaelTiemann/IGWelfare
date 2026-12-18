@@ -405,9 +405,9 @@ if ~isReanchor
     zhRegMult  = zhRegMult .* vec_acc(9, :)';
     vAbrRegAdd = vAbrRegAdd + vec_acc(10, :)';
 
-    % Optional Tier-2 Closed-Loop 4-Ring Telescope Residual Coupling (zero effect unless Opts.Telescope_ResVFI supplied)
-    if isfield(Opts, 'Telescope_ResVFI') && isstruct(Opts.Telescope_ResVFI)
-        TR = Opts.Telescope_ResVFI;
+    % Optional Tier-2 Closed-Loop 4-Ring Tomography Residual Coupling (zero effect unless Opts.Tomography_ResVFI supplied)
+    if isfield(Opts, 'Tomography_ResVFI') && isstruct(Opts.Tomography_ResVFI)
+        TR = Opts.Tomography_ResVFI;
         dhcMult      = dhcMult * mean(TR.Time_DeltaHC_Mult_4x1(:));
         G1Mult       = G1Mult   * mean(TR.Time_Whanau_Mult_4x1(:));
         adolMult     = adolMult * mean(TR.Time_Adol_Mult_4x1(:));
