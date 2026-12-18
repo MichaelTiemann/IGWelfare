@@ -1,12 +1,43 @@
-function nFailed = run_all_tests(forceExit)
-%RUN_ALL_TESTS Discover and run every tests/test_*.m across MATLAB CUDA, MATLAB CPU, and GNU Octave.
+function [nFailed, selectedNames] = run_all_tests(forceExit, tierArg)
+%RUN_ALL_TESTS Discover and run tests/test_*.m across MATLAB CUDA, MATLAB CPU, and GNU Octave.
+%   run_all_tests()                -> runs 'full' (or getenv('IGW_TEST_TIER') if set)
+%   run_all_tests('pr')            -> runs fast PR gate tier interactively
+%   run_all_tests('docs')          -> runs Markdown/monograph parity tier interactively
+%   run_all_tests('exit')          -> runs getenv('IGW_TEST_TIER') (default 'full') and exits
+%   run_all_tests('exit', 'pr')    -> runs 'pr' tier and exits with status 0/1
+%   [~, names] = run_all_tests('list', 'pr') -> returns resolved tier test list without executing
 if nargin < 1, forceExit = ''; end
+if nargin < 2, tierArg = ''; end
+
+% Allow single-argument tier shorthand: run_all_tests('pr') / run_all_tests('docs') / run_all_tests('full')
+if isempty(tierArg) && ismember(lower(strtrim(char(forceExit))), {'full', 'pr', 'docs'})
+    tierArg   = forceExit;
+    forceExit = '';
+end
+
+tier = lower(strtrim(char(tierArg)));
+if isempty(tier)
+    tier = lower(strtrim(getenv('IGW_TEST_TIER')));
+end
+if isempty(tier)
+    tier = 'full';
+end
 
 suiteTic = tic();
 here     = fileparts(mfilename('fullpath'));
 repoRoot = fileparts(here);
 addpath(here);
 addpath(repoRoot);
+
+listing  = dir(fullfile(here, 'test_*.m'));
+allNames = sort(cellfun(@(nm) nm(1:end-2), {listing.name}, 'UniformOutput', false));
+names    = resolve_test_tier(allNames, tier);
+
+if strcmpi(strtrim(char(forceExit)), 'list')
+    nFailed       = 0;
+    selectedNames = names;
+    return;
+end
 
 % Single-source environment, toolkit, and backend initialization:
 setup_igw_paths(true);
@@ -28,16 +59,17 @@ end
 
 testMode = strtrim(getenv('IGWELFARE_TEST_MODE'));
 if ~isempty(testMode)
-    verify_platform_mode(testMode, Backend);
+    verify_platform_mode(testMode, Backend, tier, numel(names), numel(allNames));
+else
+    fprintf('=== IGWelfare Test Runner [tier=%s (%d/%d) | backend=%s | gpu=%d] ===\n', ...
+        tier, numel(names), numel(allNames), Backend.Mode, Backend.UseGPU);
+    Backend.FlushConsole();
 end
 
 slowWarnSec = str2double(getenv('IGWELFARE_SLOW_WARN_S'));
 if isnan(slowWarnSec) || slowWarnSec <= 0
     slowWarnSec = 5.0;
 end
-
-listing = dir(fullfile(here, 'test_*.m'));
-names   = sort(cellfun(@(nm) nm(1:end-2), {listing.name}, 'UniformOutput', false));
 
 nPass = 0; nFail = 0; nSkip = 0;
 for k = 1:numel(names)
@@ -68,11 +100,12 @@ end
 
 totalSec = toc(suiteTic);
 if nSkip > 0
-    fprintf('%d passed, %d failed (%d skipped) in %.2fs\n', nPass, nFail, nSkip, totalSec);
+    fprintf('[tier=%s] %d passed, %d failed (%d skipped) in %.2fs\n', tier, nPass, nFail, nSkip, totalSec);
 else
-    fprintf('%d passed, %d failed in %.2fs\n', nPass, nFail, totalSec);
+    fprintf('[tier=%s] %d passed, %d failed in %.2fs\n', tier, nPass, nFail, totalSec);
 end
 if nargout > 0, nFailed = nFail; end
+if nargout > 1, selectedNames = names; end
 
 if Backend.IsOctave && (strcmp(forceExit, 'exit') || is_noninteractive())
     Resolve_Compute_Backend(struct('StopWorkerPool', true));
@@ -86,9 +119,53 @@ elseif strcmp(forceExit, 'exit')
 end
 end
 
-function verify_platform_mode(mode, Backend)
-fprintf('=== IGWelfare Test Runner [mode=%s | backend=%s | gpu=%d] ===', ...
-    mode, Backend.Mode, Backend.UseGPU);
+function names = resolve_test_tier(allNames, tier)
+docsTierNames = { ...
+    'test_ns5_monograph_parity', ...
+    'test_sdg_doc2c_parity'};
+
+% Heavy multi-solve / multi-export soak tests deferred from cloud PR VMs to local pre-PR,
+% push-to-main, workflow_dispatch, and self-hosted CUDA runs:
+fullOnlySoakNames = { ...
+    'test_8d_fertility_dag_parity', ...
+    'test_cohort_incidence_and_taxbase', ...
+    'test_cr4_monograph_parity', ...
+    'test_doc2t_four_ring_parity', ...
+    'test_dynamic_surplus_portfolio_ge', ...
+    'test_ns3_5region_ge_parity', ...
+    'test_referee_macro_stresstests', ...
+    'test_resilience_suite_and_plots', ...
+    'test_spatial_suite_reentrancy', ...
+    'test_spec_doc_parity', ...
+    'test_speedup_ablation_parity', ...
+    'test_sustaining_persistence'};
+
+missingDocs = setdiff(docsTierNames, allNames);
+assert(isempty(missingDocs), sprintf('Unknown docs-tier test(s) in run_all_tests.m: %s', strjoin(missingDocs, ', ')));
+
+missingSoak = setdiff(fullOnlySoakNames, allNames);
+assert(isempty(missingSoak), sprintf('Unknown full-only soak test(s) in run_all_tests.m: %s', strjoin(missingSoak, ', ')));
+
+assert(isempty(intersect(docsTierNames, fullOnlySoakNames)), ...
+    'docsTierNames and fullOnlySoakNames must be disjoint.');
+
+switch tier
+    case 'full'
+        names = allNames;
+    case 'pr'
+        names = allNames(~ismember(allNames, fullOnlySoakNames));
+    case 'docs'
+        names = allNames(ismember(allNames, docsTierNames));
+    otherwise
+        error('IGWelfare:UnknownTestTier', ...
+            'Unknown IGW_TEST_TIER "%s" (expected "full", "pr", or "docs").', tier);
+end
+end
+
+function verify_platform_mode(mode, Backend, tier, nSelected, nTotal)
+fprintf('=== IGWelfare Test Runner [mode=%s | tier=%s (%d/%d) | backend=%s | gpu=%d] ===\n', ...
+    mode, tier, nSelected, nTotal, Backend.Mode, Backend.UseGPU);
+Backend.FlushConsole();
 assert(exist('ValueFnIter_Case1_FHorz', 'file') ~= 0, 'ValueFnIter_Case1_FHorz missing.');
 switch mode
     case 'matlab_gpu'
