@@ -7,6 +7,7 @@ function test_wave4_platform_contracts()
 %   3. IGW_MD5_Hex RFC 1321 test vectors & struct determinism.
 %   4. IGW_Restore_Tables multi-output passthrough.
 %   5. IGW_UI_Style & unified vfi_active_ax dual-axis (yyaxis) peer resolution.
+%   6. run_all_tests tier partition contract ('full', 'pr', 'docs') & zero stale names.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -103,6 +104,20 @@ yyaxis(ax, 'left');
 c_left_after = get(vfi_active_ax(ax), 'YColor');
 check(max(abs(c_left - c_left_after)) < 1e-6 && max(abs(c_left - c_right)) > 0.2, ...
     'vfi_active_ax overwrote left YColor when styling right yyaxis');
+
+%% 6. RUN_ALL_TESTS TIER PARTITION CONTRACT ('full' / 'pr' / 'docs')
+tests_dir = fullfile(repo_root, 'tests');
+addpath(tests_dir);
+[~, names_full] = run_all_tests('list', 'full');
+[~, names_pr]   = run_all_tests('list', 'pr');
+[~, names_docs] = run_all_tests('list', 'docs');
+check(numel(names_full) >= 87, 'Expected full tier to discover all >= 87 tests');
+check(numel(names_docs) == 2 && all(ismember(names_docs, names_pr)), ...
+    'docs tier must be a 2-test subset of pr tier');
+check(numel(names_pr) == numel(names_full) - 12 && all(ismember(names_pr, names_full)), ...
+    'pr tier must exclude exactly the 12 heavy multi-solve/soak tests');
+check(ismember('test_iso_paper_graphics', names_pr) && ismember('test_endogenous_spatial_ge', names_pr), ...
+    'pr tier must retain core GE and ISO 300-DPI graphics contract tests');
 
 end
 

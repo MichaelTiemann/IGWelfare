@@ -98,8 +98,11 @@ Measured cold-cache end-to-end wall-clock benchmarks (`beta_hh = 0.980^dt`, `bet
 
 Fast, hermetic unit and wave-integration gates (`87` tests—covering 5-to-4 region schema & IIA Gumbel rollup parity to `1e-12`, iso-Bellman `Local_Government_Overlay` Council Rates & `UAGC` decomposition, 64-year `Sector 4B` preventive vs. reactive break-fix dividend & Consolidated Fiscal Sankey parity, National Equalization `phi = 0` vs. Regional Nest-Feathering `phi = 1` & Visitor-Levy counterfactuals, 2-node HVDC & `phi_DC` exergy clearing, spatial suite reentrancy, code-to-Markdown spec parity, cross-national Finland out-of-sample validation, dynamic surplus portfolio Kuhn-Tucker FOCs, referee stress ledgers, 8D fertility DAG parity, 4-Ring/SDG satellite ledgers, Wave 4 platform isolation, thick-vs-thin clearinghouse auctions, and 76-indicator *Ngā Tūtohu Aotearoa* & out-of-sample Finnish twin (`FI_FBC1987` / `FI_Peruskoulu1967`, frozen `[76 x 28]` `P_Loadings`, `70/76` Tilastokeskus/THL/SYKE register sensors, `Helsinki` 5-region rollup) `1 + 3 + 1` 5-plane wellbeing projection, `C01..C90` policy-to-wellbeing bridge, Silo `L1`/`L2` rank-reversal audit, & 5-to-8 regional conservation rollups) live in `tests/` and pass `87/87` across Windows MATLAB (CUDA), macOS, and WSL2 GNU Octave:
 
-* **GNU Octave:** `octave --no-gui --eval "run('tests/run_all_tests.m');"`
-* **MATLAB:** `matlab -batch "run('tests/run_all_tests.m');"`
+* **Full Pre-PR & `main` Gate (`full`, default — all `87/87` tests + pan-document link/anchor audit):**
+  * **Doc Audit:** `python3 scripts/audit_doc_references.py`
+  * **GNU Octave:** `octave --no-gui --eval "run('tests/run_all_tests.m');"`
+  * **MATLAB:** `matlab -batch "run('tests/run_all_tests.m');"`
+* **Cloud PR & Markdown Tiers (`IGW_TEST_TIER=pr` runs `75/87` fast contract tests on 4-vCPU cloud VMs with `IGW_CI_EXPORT_DPI=96`, while `IGW_TEST_TIER=docs` runs `2/87` monograph/manifest parity gates on Markdown-only PRs; `push` to `main`, `workflow_dispatch`, and self-hosted `matlab-cuda` / `macos-local` execute `full` `87/87`).**
 
 ---
 

@@ -12,6 +12,7 @@ function varargout = IGW_UI_Style(action, varargin)
 %   fig  = IGW_UI_Style('figure_iso', preset, ..) -> creates physical-cm ISO figure ('A4_landscape', 'A3_landscape', 'A3_portrait', 'A1_portrait')
 %   IGW_UI_Style('export_png', fig, path, dpi)    -> exports figure framed deterministically to exact ISO [H_px x W_px]
 %   IGW_UI_Style('export_ax_png', ax, path, dpi, preset) -> clones single axes onto clean ISO figure (default 'A4_landscape') and exports
+%   Env override: IGW_CI_EXPORT_DPI (integer >= 36, e.g. 96) overrides raster export DPI in headless CI.
 
 is_oct = (exist('OCTAVE_VERSION', 'builtin') ~= 0);
 
@@ -187,6 +188,7 @@ switch lower(strtrim(char(action)))
         else
             dpi_val = 300;
         end
+        dpi_val = apply_ci_export_dpi_override(dpi_val);
         if has_iso
             spec = resolve_iso_paper_spec(getappdata(fig, 'IGW_ISO_PRESET'), dpi_val);
             set(fig, 'PaperUnits', 'centimeters', 'PaperPositionMode', 'manual', ...
@@ -221,6 +223,7 @@ switch lower(strtrim(char(action)))
         if numel(varargin) >= 3 && ~isempty(varargin{3})
             dpi_val = double(varargin{3});
         end
+        dpi_val = apply_ci_export_dpi_override(dpi_val);
         preset = 'A4_landscape';
         if numel(varargin) >= 4 && ~isempty(varargin{4})
             preset = char(varargin{4});
@@ -300,6 +303,7 @@ switch lower(strtrim(char(action)))
         if numel(varargin) >= 3 && ~isempty(varargin{3})
             dpi_q = double(varargin{3});
         end
+        dpi_q = apply_ci_export_dpi_override(dpi_q);
         spec = resolve_iso_paper_spec(preset, dpi_q);
         if isfile(out_png)
             enforce_exact_iso_png_frame(out_png, spec.Width_px, spec.Height_px);
@@ -310,6 +314,17 @@ switch lower(strtrim(char(action)))
         error('IGWelfare:UnknownUIStyleAction', 'Unknown IGW_UI_Style action "%s".', char(action));
 end
 
+end
+
+function dpi_out = apply_ci_export_dpi_override(dpi_in)
+dpi_out = dpi_in;
+ci_raw = strtrim(getenv('IGW_CI_EXPORT_DPI'));
+if ~isempty(ci_raw)
+    ci_num = str2double(ci_raw);
+    if isfinite(ci_num) && ci_num >= 36
+        dpi_out = round(ci_num);
+    end
+end
 end
 
 function spec = resolve_iso_paper_spec(preset_in, dpi_override)
