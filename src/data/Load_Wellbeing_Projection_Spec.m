@@ -25,6 +25,10 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     ch_keys    = {};
     ch_planes  = {};
     ch_ss2_dir = [];
+    ch_units   = {};
+    ch_scales  = [];
+    ch_ss1_dx  = [];
+    ch_ss2_dx  = [];
     ind_cells  = {};
     reg_ids    = {};
     reg_groups = {};
@@ -32,6 +36,14 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     sp_keys    = {};
     raw_x0     = [];
     raw_gain   = [];
+    bridge_cfg    = struct();
+    bridge_src    = struct();
+    alias_keys    = {};
+    alias_targets = {};
+    suite_specs   = {};
+    suite_tags    = {};
+    suite_groups  = {};
+    suite_syn     = false(0, 1);
     section    = '';
     cur_ind    = struct();
     in_ind     = false;
@@ -64,6 +76,12 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
                 section = 'spatial_regions';
             elseif strcmp(k, 'Channel_Spatial_28')
                 section = 'channel_spatial';
+            elseif strcmp(k, 'Policy_Bridge_Config')
+                section = 'bridge_config';
+            elseif strcmp(k, 'Policy_Shorthand_Aliases')
+                section = 'shorthand_aliases';
+            elseif strcmp(k, 'Comparison_Benchmark_Suite')
+                section = 'comparison_suite';
             else
                 error('IGWelfare:InvalidWellbeingSpec', ...
                     'Unknown top-level YAML key "%s" in %s.', k, yaml_path);
@@ -77,9 +95,21 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
                     'Expected list entry under Source_Channels_28 at line %d.', i);
             end
             m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            req_ch_fields = {'key', 'plane', 'ss2_dir', 'unit', 'scale', 'ss1_dx', 'ss2_dx'};
+            for qf = 1:numel(req_ch_fields)
+                if ~isfield(m, req_ch_fields{qf})
+                    error('IGWelfare:InvalidWellbeingSpec', ...
+                        'Source_Channels_28 entry at line %d of %s missing required key "%s".', ...
+                        i, yaml_path, req_ch_fields{qf});
+                end
+            end
             ch_keys{end + 1, 1}    = m.key; %#ok<AGROW>
             ch_planes{end + 1, 1}  = m.plane; %#ok<AGROW>
             ch_ss2_dir(end + 1, 1) = double(m.ss2_dir); %#ok<AGROW>
+            ch_units{end + 1, 1}   = m.unit; %#ok<AGROW>
+            ch_scales(end + 1, 1)  = double(m.scale); %#ok<AGROW>
+            ch_ss1_dx(end + 1, 1)  = double(m.ss1_dx); %#ok<AGROW>
+            ch_ss2_dx(end + 1, 1)  = double(m.ss2_dx); %#ok<AGROW>
         elseif strcmp(section, 'indicators')
             if strncmp(trim_line, '- ', 2)
                 if in_ind
@@ -115,6 +145,49 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
             sp_keys{end + 1, 1}     = m.key; %#ok<AGROW>
             raw_x0(end + 1, 1:5)    = double([m.rn0, m.rs0, m.sm0, m.lg0, m.ak0]); %#ok<AGROW>
             raw_gain(end + 1, 1:5)  = double([m.rng, m.rsg, m.smg, m.lgg, m.akg]); %#ok<AGROW>
+        elseif strcmp(section, 'bridge_config')
+            if ~strncmp(trim_line, '-', 1)
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Expected list entry under Policy_Bridge_Config at line %d.', i);
+            end
+            m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            if ~isfield(m, 'key') || ~isfield(m, 'val') || ~isfield(m, 'source')
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Policy_Bridge_Config entry at line %d of %s requires key, val, and source.', i, yaml_path);
+            end
+            bval = double(m.val);
+            if ~isfinite(bval)
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Policy_Bridge_Config "%s" must be finite in %s.', m.key, yaml_path);
+            end
+            bridge_cfg.(m.key) = bval;
+            bridge_src.(m.key) = m.source;
+        elseif strcmp(section, 'shorthand_aliases')
+            if ~strncmp(trim_line, '-', 1)
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Expected list entry under Policy_Shorthand_Aliases at line %d.', i);
+            end
+            m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            if ~isfield(m, 'alias') || ~isfield(m, 'target')
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Policy_Shorthand_Aliases entry at line %d of %s requires alias and target.', i, yaml_path);
+            end
+            alias_keys{end + 1, 1}    = char(m.alias); %#ok<AGROW>
+            alias_targets{end + 1, 1} = char(m.target); %#ok<AGROW>
+        elseif strcmp(section, 'comparison_suite')
+            if ~strncmp(trim_line, '-', 1)
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Expected list entry under Comparison_Benchmark_Suite at line %d.', i);
+            end
+            m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            if ~isfield(m, 'spec') || ~isfield(m, 'tag') || ~isfield(m, 'group') || ~isfield(m, 'pair_synergy')
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Comparison_Benchmark_Suite entry at line %d of %s requires spec, tag, group, and pair_synergy.', i, yaml_path);
+            end
+            suite_specs{end + 1, 1}  = char(m.spec); %#ok<AGROW>
+            suite_tags{end + 1, 1}   = char(m.tag); %#ok<AGROW>
+            suite_groups{end + 1, 1} = char(m.group); %#ok<AGROW>
+            suite_syn(end + 1, 1)    = logical(m.pair_synergy); %#ok<AGROW>
         end
     end
     if in_ind
@@ -126,6 +199,19 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     if M ~= 28 || numel(unique(ch_keys)) ~= 28
         error('IGWelfare:InvalidWellbeingSpec', ...
             'Expected 28 unique Source_Channels_28, found %d.', M);
+    end
+    if any(~isfinite(ch_scales) | (ch_scales <= 0.0))
+        error('IGWelfare:InvalidWellbeingSpec', ...
+            'All Source_Channels_28 scale values in %s must be finite and strictly positive.', yaml_path);
+    end
+    if any(~ismember(ch_ss2_dir, [-1, 1]))
+        error('IGWelfare:InvalidWellbeingSpec', ...
+            'All Source_Channels_28 ss2_dir values in %s must be -1 or +1.', yaml_path);
+    end
+    if any(~isfinite(ch_ss1_dx)) || any(~isfinite(ch_ss2_dx)) || ...
+       any(sign(ch_ss1_dx) ~= ch_ss2_dir) || any(sign(ch_ss2_dx) ~= ch_ss2_dir)
+        error('IGWelfare:InvalidWellbeingSpec', ...
+            'All Source_Channels_28 ss1_dx and ss2_dx benchmarks must match ss2_dir polarity in %s.', yaml_path);
     end
     if N ~= 76
         error('IGWelfare:InvalidWellbeingSpec', ...
@@ -346,6 +432,10 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Spec.Source_Channels_28   = ch_keys;
     Spec.Channel_Plane_28     = ch_planes;
     Spec.Channel_SS2_Dir_28   = ch_ss2_dir;
+    Spec.Channel_Unit_28      = ch_units;
+    Spec.Channel_Scale_28     = ch_scales;
+    Spec.SS1_Canonical_DX_28  = ch_ss1_dx;
+    Spec.SS2_Canonical_DX_28  = ch_ss2_dx;
     Spec.ID                   = ID;
     Spec.Domain               = Domain;
     Spec.Name                 = Name;
@@ -363,6 +453,14 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Spec.P_Loadings           = P_Loadings;
     Spec.Source_Anchor        = Source_Anchor;
     Spec.Spatial              = Spatial;
+    Spec.Bridge_Config           = bridge_cfg;
+    Spec.Bridge_Sources          = bridge_src;
+    Spec.Shorthand_Alias_Keys    = alias_keys;
+    Spec.Shorthand_Alias_Targets = alias_targets;
+    Spec.Comparison_Suite_Specs  = suite_specs;
+    Spec.Comparison_Suite_Tags   = suite_tags;
+    Spec.Comparison_Suite_Groups = suite_groups;
+    Spec.Comparison_Suite_PairSyn= suite_syn;
 end
 
 function [yaml_path, cur_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
@@ -417,11 +515,36 @@ function m = parse_flow_map(v, yaml_path, line_no)
     if isempty(inner)
         return;
     end
-    pairs = regexp(inner, ',', 'split');
+    pairs = split_flow_pairs(inner);
     for p = 1:numel(pairs)
         [pk, pv] = split_key_val(strtrim(pairs{p}));
         m.(pk) = parse_scalar_token(pv);
     end
+end
+
+function pairs = split_flow_pairs(s)
+    pairs = {};
+    in_q  = false;
+    q_ch  = '';
+    tok_s = 1;
+    n_ch  = numel(s);
+    for idx = 1:n_ch
+        c = s(idx);
+        if in_q
+            if c == q_ch
+                in_q = false;
+            end
+        else
+            if c == '"' || c == ''''
+                in_q = true;
+                q_ch = c;
+            elseif c == ','
+                pairs{end + 1} = s(tok_s:(idx - 1)); %#ok<AGROW>
+                tok_s = idx + 1;
+            end
+        end
+    end
+    pairs{end + 1} = s(tok_s:n_ch);
 end
 
 function val = parse_scalar_token(v)

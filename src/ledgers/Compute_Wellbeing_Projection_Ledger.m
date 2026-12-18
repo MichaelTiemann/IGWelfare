@@ -173,7 +173,7 @@ end
 
 function [dx_tilde, regime_lbl] = resolve_dx_tilde(Spec, State_SS0, State_Target, raw_levels)
     M = Spec.N_Channels;
-    scales_28 = canonical_channel_scales_28();
+    scales_28 = Spec.Channel_Scale_28;
 
     if ischar(State_Target)
         regime_lbl = State_Target;
@@ -260,86 +260,18 @@ function [dx_tilde, regime_lbl] = resolve_dx_tilde(Spec, State_SS0, State_Target
 end
 
 function dx = build_canonical_regime_dx(Spec, tag)
-    % Solved steady-state normalized perturbations anchored to GLOSSARY.md SS1 & SS2 ledgers:
-    % (+20.19% CE, DEP-17 9.5%->2.0%, Q_Akl -10.5%, UAGC 4.88%->0.13%, +319.7 kFTE jobs,
-    % Sector 4B backlog 60%->15.6%, expected weather/cascade shock cost 2.34%->0.76% GDP/yr).
-    ss2_vec = [ ...
-         1.01;   %  1. ce_welfare_pct        (+20.19% CE / 20% scale)
-         0.95;   %  2. y_hh_median_real      (real disposable income lift)
-        -0.80;   %  3. gini_disp             (post-LVT / PAYE-cut compression)
-         0.90;   %  4. net_worth_median      (Youth Capital Grant + homeownership)
-        -1.35;   %  5. dep17_hardship_share  (Gate 1 Node 1 severe hardship compression)
-        -1.15;   %  6. ahc_squeeze_share     (Gate 1 Node 2 AHC rent/rates relief)
-        -0.85;   %  7. q_housing_to_inc      (urban house-price-to-income cooling)
-        -1.20;   %  8. uagc_q1_ahc_share     (4.88% -> 0.13% Q1/retiree UAGC retirement)
-         0.95;   %  9. waring_unpaid_fte     (Atkinson-Waring volunteer & care expansion)
-         1.00;   % 10. kuia_care_dividend    (Age-64 NZ Super +8.1% caregiving release)
-         0.75;   % 11. leisure_hrs_wk        (net time-budget relief)
-        -0.85;   % 12. work_life_strain      (dual-earner & Sector 4A burnout reduction)
-         0.90;   % 13. parent_enrichment_hrs (First-2,000-Days parental time headroom)
-         1.05;   % 14. exergy_clean_share    (32% -> 78%+ clean end-use exergy, e_N=0.88)
-        -1.00;   % 15. fossil_import_mult    (NZD 19.5B -> 5.5B/yr oil import compression)
-         0.85;   % 16. s2_basin_slack        (S_2 catchment & freshwater absorptive slack)
-        -0.95;   % 17. h7_eco_deferral       (scheduled Taiao / Treaty transition closure)
-        -1.30;   % 18. h_struggling_share    (h1-h2 launch 22.0% -> 1.5%)
-         1.20;   % 19. h_thriving_share      (h6-h7 capability 23.5% -> 65.0%)
-         1.10;   % 20. ece_gate1_yield       (G_ece,1 0.045 -> 0.130 universal wraparound)
-         1.10;   % 21. mentoring_gate2_yield (G_ece,2 >98.5% Tuakana-Teina fidelity)
-         1.15;   % 22. zh_builder_share      (z_h builders 6.9% -> 52.9%, +319.7 kFTE)
-         1.00;   % 23. joiner_civic_index    (NZD 500 Joiner Passport, 6 Civic Pillars)
-         1.05;   % 24. s1_trunk_integrity    (Sector 4B backlog 60.0% -> 15.6%)
-         0.95;   % 25. s3_clinical_slack     (~65k Sector 4A crisis-to-prevention release)
-         1.00;   % 26. s5_balance_headroom   (Core Crown Debt 42% -> 21-22% GDP)
-        -1.20;   % 27. exit12_child_distress (Exit 1 OT & Exit 2 CAMHS >75% compression)
-        -1.05];  % 28. exit4_acc_ocl_rate    (Exit 4 & ACC OCL release)
-
-    if numel(ss2_vec) ~= Spec.N_Channels
-        error('IGWelfare:CanonicalSizeMismatch', 'Canonical SS2 vector must have 28 elements.');
-    end
-
+    % Solved steady-state normalized perturbations loaded declaratively from
+    % Source_Channels_28 (ss1_dx, ss2_dx) in nz_wellbeing_projection.yaml (zero magic numbers).
     if strcmp(tag, 'SS0_Baseline')
         dx = zeros(Spec.N_Channels, 1);
     elseif strcmp(tag, 'SS1_Canonical')
-        dx = 0.55 * ss2_vec;
+        dx = Spec.SS1_Canonical_DX_28;
     elseif strcmp(tag, 'SS2_Canonical')
-        dx = ss2_vec;
+        dx = Spec.SS2_Canonical_DX_28;
     else
         error('IGWelfare:UnknownRegimeTag', ...
             'Unrecognized canonical regime tag "%s" (expected SS0_Baseline, SS1_Canonical, or SS2_Canonical).', tag);
     end
-end
-
-function s = canonical_channel_scales_28()
-    % Reference natural-unit denominators mapping raw deltas (x_1 - x_0) into dx_tilde
-    s = [ ...
-        20.0;   %  1. ce_welfare_pct (pp CE)
-        25.0;   %  2. y_hh_median_real (kNZD)
-        0.05;   %  3. gini_disp (Gini pts)
-        100.0;  %  4. net_worth_median (kNZD)
-        0.06;   %  5. dep17_hardship_share (share)
-        0.10;   %  6. ahc_squeeze_share (share)
-        1.50;   %  7. q_housing_to_inc (multiple)
-        0.04;   %  8. uagc_q1_ahc_share (share AHC)
-        25.0;   %  9. waring_unpaid_fte (kFTE)
-        0.08;   % 10. kuia_care_dividend (share)
-        4.00;   % 11. leisure_hrs_wk (hrs/wk)
-        0.10;   % 12. work_life_strain (share)
-        3.00;   % 13. parent_enrichment_hrs (hrs/wk)
-        0.45;   % 14. exergy_clean_share (share)
-        0.70;   % 15. fossil_import_mult (multiplier)
-        0.40;   % 16. s2_basin_slack (normalized slack)
-        0.40;   % 17. h7_eco_deferral (deferral index)
-        0.16;   % 18. h_struggling_share (share)
-        0.35;   % 19. h_thriving_share (share)
-        0.08;   % 20. ece_gate1_yield (G_ece,1 units)
-        0.08;   % 21. mentoring_gate2_yield (G_ece,2 units)
-        0.40;   % 22. zh_builder_share (share)
-        1.00;   % 23. joiner_civic_index (index)
-        0.42;   % 24. s1_trunk_integrity (backlog share reduction)
-        0.35;   % 25. s3_clinical_slack (normalized slack)
-        0.20;   % 26. s5_balance_headroom (Debt/GDP share)
-        0.55;   % 27. exit12_child_distress (hazard share)
-        0.50];  % 28. exit4_acc_ocl_rate (hazard share)
 end
 
 function write_wellbeing_csv(csv_path, W_Tbl, Delta_Eta_Plane)

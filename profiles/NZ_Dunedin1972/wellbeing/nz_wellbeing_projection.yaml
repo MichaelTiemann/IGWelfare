@@ -10,38 +10,38 @@ Framework: "Nga_Tutohu_Aotearoa_76"
 
 Source_Channels_28:
   # Asset Plane (8)
-  - {key: "ce_welfare_pct", plane: "Asset", ss2_dir: 1}
-  - {key: "y_hh_median_real", plane: "Asset", ss2_dir: 1}
-  - {key: "gini_disp", plane: "Asset", ss2_dir: -1}
-  - {key: "net_worth_median", plane: "Asset", ss2_dir: 1}
-  - {key: "dep17_hardship_share", plane: "Asset", ss2_dir: -1}
-  - {key: "ahc_squeeze_share", plane: "Asset", ss2_dir: -1}
-  - {key: "q_housing_to_inc", plane: "Asset", ss2_dir: -1}
-  - {key: "uagc_q1_ahc_share", plane: "Asset", ss2_dir: -1}
+  - {key: "ce_welfare_pct", plane: "Asset", ss2_dir: 1, unit: "pp_CE", scale: 20.0, ss1_dx: 0.5555, ss2_dx: 1.01}
+  - {key: "y_hh_median_real", plane: "Asset", ss2_dir: 1, unit: "kCurr", scale: 25.0, ss1_dx: 0.5225, ss2_dx: 0.95}
+  - {key: "gini_disp", plane: "Asset", ss2_dir: -1, unit: "gini_pts", scale: 0.05, ss1_dx: -0.44, ss2_dx: -0.80}
+  - {key: "net_worth_median", plane: "Asset", ss2_dir: 1, unit: "kCurr", scale: 100.0, ss1_dx: 0.495, ss2_dx: 0.90}
+  - {key: "dep17_hardship_share", plane: "Asset", ss2_dir: -1, unit: "share", scale: 0.06, ss1_dx: -0.7425, ss2_dx: -1.35}
+  - {key: "ahc_squeeze_share", plane: "Asset", ss2_dir: -1, unit: "share", scale: 0.10, ss1_dx: -0.6325, ss2_dx: -1.15}
+  - {key: "q_housing_to_inc", plane: "Asset", ss2_dir: -1, unit: "multiple", scale: 1.50, ss1_dx: -0.4675, ss2_dx: -0.85}
+  - {key: "uagc_q1_ahc_share", plane: "Asset", ss2_dir: -1, unit: "share_ahc", scale: 0.04, ss1_dx: -0.66, ss2_dx: -1.20}
   # Time Plane (5)
-  - {key: "waring_unpaid_fte", plane: "Time", ss2_dir: 1}
-  - {key: "kuia_care_dividend", plane: "Time", ss2_dir: 1}
-  - {key: "leisure_hrs_wk", plane: "Time", ss2_dir: 1}
-  - {key: "work_life_strain", plane: "Time", ss2_dir: -1}
-  - {key: "parent_enrichment_hrs", plane: "Time", ss2_dir: 1}
+  - {key: "waring_unpaid_fte", plane: "Time", ss2_dir: 1, unit: "kFTE", scale: 25.0, ss1_dx: 0.5225, ss2_dx: 0.95}
+  - {key: "kuia_care_dividend", plane: "Time", ss2_dir: 1, unit: "share", scale: 0.08, ss1_dx: 0.55, ss2_dx: 1.00}
+  - {key: "leisure_hrs_wk", plane: "Time", ss2_dir: 1, unit: "hrs_wk", scale: 4.00, ss1_dx: 0.4125, ss2_dx: 0.75}
+  - {key: "work_life_strain", plane: "Time", ss2_dir: -1, unit: "share", scale: 0.10, ss1_dx: -0.4675, ss2_dx: -0.85}
+  - {key: "parent_enrichment_hrs", plane: "Time", ss2_dir: 1, unit: "hrs_wk", scale: 3.00, ss1_dx: 0.495, ss2_dx: 0.90}
   # Nature Plane (4)
-  - {key: "exergy_clean_share", plane: "Nature", ss2_dir: 1}
-  - {key: "fossil_import_mult", plane: "Nature", ss2_dir: -1}
-  - {key: "s2_basin_slack", plane: "Nature", ss2_dir: 1}
-  - {key: "h7_eco_deferral", plane: "Nature", ss2_dir: -1}
+  - {key: "exergy_clean_share", plane: "Nature", ss2_dir: 1, unit: "share", scale: 0.45, ss1_dx: 0.5775, ss2_dx: 1.05}
+  - {key: "fossil_import_mult", plane: "Nature", ss2_dir: -1, unit: "multiplier", scale: 0.70, ss1_dx: -0.55, ss2_dx: -1.00}
+  - {key: "s2_basin_slack", plane: "Nature", ss2_dir: 1, unit: "norm_slack", scale: 0.40, ss1_dx: 0.4675, ss2_dx: 0.85}
+  - {key: "h7_eco_deferral", plane: "Nature", ss2_dir: -1, unit: "deferral_idx", scale: 0.40, ss1_dx: -0.5225, ss2_dx: -0.95}
   # Innovation & Capability Plane (6)
-  - {key: "h_struggling_share", plane: "Innovation", ss2_dir: -1}
-  - {key: "h_thriving_share", plane: "Innovation", ss2_dir: 1}
-  - {key: "ece_gate1_yield", plane: "Innovation", ss2_dir: 1}
-  - {key: "mentoring_gate2_yield", plane: "Innovation", ss2_dir: 1}
-  - {key: "zh_builder_share", plane: "Innovation", ss2_dir: 1}
-  - {key: "joiner_civic_index", plane: "Innovation", ss2_dir: 1}
+  - {key: "h_struggling_share", plane: "Innovation", ss2_dir: -1, unit: "share", scale: 0.16, ss1_dx: -0.715, ss2_dx: -1.30}
+  - {key: "h_thriving_share", plane: "Innovation", ss2_dir: 1, unit: "share", scale: 0.35, ss1_dx: 0.66, ss2_dx: 1.20}
+  - {key: "ece_gate1_yield", plane: "Innovation", ss2_dir: 1, unit: "G_ece1_unit", scale: 0.08, ss1_dx: 0.605, ss2_dx: 1.10}
+  - {key: "mentoring_gate2_yield", plane: "Innovation", ss2_dir: 1, unit: "G_ece2_unit", scale: 0.08, ss1_dx: 0.605, ss2_dx: 1.10}
+  - {key: "zh_builder_share", plane: "Innovation", ss2_dir: 1, unit: "share", scale: 0.40, ss1_dx: 0.6325, ss2_dx: 1.15}
+  - {key: "joiner_civic_index", plane: "Innovation", ss2_dir: 1, unit: "index", scale: 1.00, ss1_dx: 0.55, ss2_dx: 1.00}
   # Resilience & Remediation Plane (5)
-  - {key: "s1_trunk_integrity", plane: "Resilience", ss2_dir: 1}
-  - {key: "s3_clinical_slack", plane: "Resilience", ss2_dir: 1}
-  - {key: "s5_balance_headroom", plane: "Resilience", ss2_dir: 1}
-  - {key: "exit12_child_distress", plane: "Resilience", ss2_dir: -1}
-  - {key: "exit4_acc_ocl_rate", plane: "Resilience", ss2_dir: -1}
+  - {key: "s1_trunk_integrity", plane: "Resilience", ss2_dir: 1, unit: "backlog_share", scale: 0.42, ss1_dx: 0.5775, ss2_dx: 1.05}
+  - {key: "s3_clinical_slack", plane: "Resilience", ss2_dir: 1, unit: "norm_slack", scale: 0.35, ss1_dx: 0.5225, ss2_dx: 0.95}
+  - {key: "s5_balance_headroom", plane: "Resilience", ss2_dir: 1, unit: "debt_gdp_share", scale: 0.20, ss1_dx: 0.55, ss2_dx: 1.00}
+  - {key: "exit12_child_distress", plane: "Resilience", ss2_dir: -1, unit: "hazard_share", scale: 0.55, ss1_dx: -0.66, ss2_dx: -1.20}
+  - {key: "exit4_acc_ocl_rate", plane: "Resilience", ss2_dir: -1, unit: "hazard_share", scale: 0.50, ss1_dx: -0.5775, ss2_dx: -1.05}
 
 Indicators:
   # 1. Subjective wellbeing (7)
@@ -574,3 +574,105 @@ Channel_Spatial_28:
   - {key: "s5_balance_headroom", rn0: -0.26, rs0: 0.12, sm0: -0.06, lg0: 0.08, ak0: -0.08, rng: 1.14, rsg: 0.92, smg: 1.02, lgg: 0.96, akg: 1.00}
   - {key: "exit12_child_distress", rn0: 0.34, rs0: -0.20, sm0: 0.14, lg0: -0.10, ak0: -0.04, rng: 1.20, rsg: 0.88, smg: 1.08, lgg: 0.94, akg: 0.96}
   - {key: "exit4_acc_ocl_rate", rn0: 0.32, rs0: 0.14, sm0: 0.12, lg0: -0.10, ak0: -0.16, rng: 1.18, rsg: 1.04, smg: 1.08, lgg: 0.95, akg: 0.92}
+
+Policy_Bridge_Config:
+  - {key: "model_unit_kcurr", val: 115.0, source: "Stats NZ HES median HH disposable income anchor (0.80 net model wage -> 92 kNZD)"}
+  - {key: "qw_to_price_inc_mult", val: 3.65, source: "Demographia / Stats NZ SS0 regional house-price-to-income ratio per Q/w"}
+  - {key: "q1_retiree_inc_model_units", val: 0.42, source: "Stats NZ HES Q1 / NZ Super household AHC income denominator in model units"}
+  - {key: "uagc_lvt_relief_coeff", val: 0.32, source: "Sector 4B / C73 LVT & rates rebalance relief on Q1 UAGC burden"}
+  - {key: "ahc_density_at_threshold", val: 1.85, source: "Stats NZ HES household density near 30-40% AHC housing+energy burden"}
+  - {key: "gini_wealth_q1_ratio", val: 0.02, source: "Stats NZ HES net-worth quartile 1 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_q2_ratio", val: 0.28, source: "Stats NZ HES net-worth quartile 2 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_mid_ratio", val: 0.95, source: "Stats NZ HES net-worth quartile 3 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_top_ratio", val: 3.35, source: "Stats NZ HES net-worth quartile 4 normalized asset-to-mean multiple"}
+  - {key: "gini_z_step_log", val: 0.285, source: "7-state Rouwenhorst log-productivity step across 28 Telescope strata"}
+  - {key: "base_asset_inc_ratio", val: 3.20, source: "SS0 household net-worth to annual net labor-income stock-flow ratio"}
+  - {key: "youth_grant_flow_share", val: 0.35, source: "Annualized cohort flow weight of Age-20 YouthGrant in stratum income"}
+  - {key: "youth_grant_cap_mult", val: 14.0, source: "Lifecycle accumulation multiple on Age-20 YouthGrant for median net worth"}
+  - {key: "disp_inc_wealth_mult", val: 1.50, source: "Steady-state median net-worth savings multiple per kCurr disposable income lift"}
+  - {key: "home_equity_entry_kcurr", val: 65.0, source: "Median homeownership net-worth lift per unit reduction in struggling renter share"}
+  - {key: "strug_to_dep17_share", val: 0.35, source: "Child Poverty Monitor DEP-17 pass-through from low-capability struggling HH share"}
+  - {key: "gbar_to_dep17_elast", val: 0.095, source: "Ka Ora Ka Ako / HES child food-hardship share elasticity wrt gbar_ece"}
+  - {key: "ahc_to_dep17_weight", val: 0.18, source: "AHC housing-and-energy squeeze spill-over into child DEP-17 material hardship"}
+  - {key: "active_civic_participants_k", val: 825.0, source: "Stats NZ GSS / NPI Satellite Account active civic & volunteering adult base (k)"}
+  - {key: "std_fte_hr_wk", val: 37.5, source: "UN ICATUS / Stats NZ standard full-time equivalent weekly hours"}
+  - {key: "kuia_hrs_wk_equiv", val: 0.65, source: "Atkinson-Waring informal elder/whanau weekly caregiving hours per kuia dividend share"}
+  - {key: "kuia_baseline_share", val: 0.42, source: "GUiNZ / Stats NZ baseline whanau/grandparental caregiving participation share"}
+  - {key: "ebar_clean_elast", val: 0.38, source: "MBIE Energy in NZ household clean-electrification share gain per relative ebar drop"}
+  - {key: "act_comm_exergy_weight", val: 0.45, source: "Transport mode-shift clean end-use exergy share lift per active-commute share gain"}
+  - {key: "eps_energy_clean_weight", val: 0.40, source: "Residential thermal-envelope & appliance efficiency contribution to clean exergy"}
+  - {key: "nature_canopy_exergy_weight", val: 0.35, source: "Urban canopy/water microclimate & distributed clean-exergy co-benefit"}
+  - {key: "fossil_from_clean_share", val: 1.35, source: "MBIE imported oil/fossil multiplier compression per unit clean end-use exergy share"}
+  - {key: "ndc_drain_fossil_coeff", val: 0.12, source: "Offshore NDC carbon-liability drain mapping onto fossil import exposure"}
+  - {key: "dead_comm_fossil_coeff", val: 0.06, source: "Congested fossil-commute hours drag onto imported liquid-fuel exposure"}
+  - {key: "seea_wt_biodiv", val: 0.30, source: "UN SEEA-EA composite weight: indigenous biodiversity condition"}
+  - {key: "seea_wt_water", val: 0.30, source: "UN SEEA-EA composite weight: freshwater & catchment sponge condition"}
+  - {key: "seea_wt_canopy", val: 0.22, source: "UN SEEA-EA composite weight: native/urban canopy condition"}
+  - {key: "seea_wt_soil", val: 0.18, source: "UN SEEA-EA composite weight: soil carbon & regenerative stability"}
+  - {key: "seea_to_s2_slack_gain", val: 2.20, source: "Mapping SEEA condition delta onto resilience_and_shocks.yaml S2_Natural_Basin span"}
+  - {key: "s2_to_h7_deferral_gain", val: 0.85, source: "Reduction in H7 ecological transition deferral per unit S2 natural basin lift"}
+  - {key: "sensor_blindness_h7_gain", val: 2.50, source: "NIWA / PRO sensor-darkening blindness gap amplification of H7 transition risk"}
+  - {key: "sigma_obs_h7_gain", val: 0.35, source: "Telemetry observation-noise inflation mapping onto H7 ecological deferral"}
+  - {key: "ndc_drain_h7_gain", val: 0.08, source: "Unclosed offshore NDC liability contribution to H7 transition deferral"}
+  - {key: "gate2_strug_shield", val: 0.45, source: "Stage-2 school/adolescent G_ECE_2 capability compression of h1-h2 struggling tail"}
+  - {key: "gbar_strug_elast", val: 0.035, source: "Child nutrition/material floor gbar_ece compression of struggling launch tail"}
+  - {key: "adol_strug_weight", val: 0.15, source: "Adolescent unemployment scar psi_unemp_adol push into h1-h2 struggling share"}
+  - {key: "gate1_thriving_gain", val: 1.85, source: "First-2000-Days G_ECE_1 capability yield into h6-h7 thriving cohort share"}
+  - {key: "gate2_thriving_gain", val: 1.85, source: "Adolescent/school G_ECE_2 capability yield into h6-h7 thriving cohort share"}
+  - {key: "mentor_thriving_gain", val: 0.40, source: "Tuakana mentoring M_mentor lift into h6-h7 thriving cohort share"}
+  - {key: "alpha_I_thriving_gain", val: 0.80, source: "Tertiary/adult upskilling elasticity alpha_I lift into h6-h7 thriving share"}
+  - {key: "emig_thriving_drain", val: 0.85, source: "Skilled out-migration rate drain on domestic h6-h7 thriving share"}
+  - {key: "mentor_to_g2_equiv", val: 0.12, source: "Tuakana M_mentor equivalence in Stage-2 G_ECE_2 capability units"}
+  - {key: "zh_firm_to_builder_gain", val: 0.75, source: "Regional high-productivity z_h firm lift mapping onto z_h builder share"}
+  - {key: "idea_flow_to_builder_gain", val: 0.55, source: "Telescope recombinant Idea_Flow relative lift mapping onto z_h builder share"}
+  - {key: "club_to_joiner_gain", val: 3.20, source: "Doc 1E psi_club_buffer regional club density mapping onto Joiner Civic Index"}
+  - {key: "cohesion_pts_to_joiner_gain", val: 0.045, source: "Putnam/GSS social cohesion index points mapping onto Joiner Civic Index"}
+  - {key: "civic_hrs_to_joiner_gain", val: 0.22, source: "Telescope effective civic participation hours/wk mapping onto Joiner Civic Index"}
+  - {key: "rates_wedge_to_s1_drag", val: 8.50, source: "Municipal rates/maintenance deferral wedge drag on S1_Hard_Trunk integrity"}
+  - {key: "water_sponge_to_s1_gain", val: 1.65, source: "Three-waters & urban stormwater sponge condition gain on S1_Hard_Trunk integrity"}
+  - {key: "commute_drag_to_s1_loss", val: 0.075, source: "Corridor/ferry/transport dead-commute drag loss on S1_Hard_Trunk integrity"}
+  - {key: "infra_pv_to_s1_gain", val: 0.0022, source: "25-yr productive infrastructure & asset PV lift on S1_Hard_Trunk integrity"}
+  - {key: "hosp_mult_to_s3_drag", val: 1.15, source: "Exit-2 avoidable hospitalization multiplier drag on S3_Care_And_Civic clinical slack"}
+  - {key: "morbid_to_s3_drag", val: 4.50, source: "IDI senescence/chronic morbidity addition drag on S3 clinical slack"}
+  - {key: "bode3_le20_to_s3_gain", val: 0.14, source: "BODE3 preventive adult life-expectancy gain release onto S3 clinical slack"}
+  - {key: "psy_to_s3_triage_drag", val: 0.45, source: "CAMHS / acute psychosocial hazard overload drag on S3 clinical slack"}
+  - {key: "sov_spread_to_s5_drag", val: 4.00, source: "Sovereign risk-premium spread drag on S5_Balance_Sheet_Headroom"}
+  - {key: "rates_to_s5_local_drag", val: 3.50, source: "Local government balance-sheet rates wedge drag on regional S5 headroom"}
+  - {key: "psy_to_exit12_weight", val: 0.85, source: "Psychosocial distress hazard lambda_psy pass-through into Exit 1/2 youth distress"}
+  - {key: "gbar_to_exit12_weight", val: 0.90, source: "Child food/material hardship gbar_ece pass-through into Exit 1/2 child distress"}
+  - {key: "hosp_to_exit12_weight", val: 0.75, source: "Pediatric avoidable hospitalization Exit2_Hosp_Mult pass-through into Exit 1/2"}
+  - {key: "burnout_to_exit12_weight", val: 1.20, source: "Household thick-tail time burnout spill-over into Exit 1/2 family distress"}
+  - {key: "dual_gate_exit12_shield", val: 2.10, source: "Dual-gate G_ECE_1 + G_ECE_2 early-prevention compression of Exit 1/2 distress"}
+  - {key: "adol_to_exit4_weight", val: 0.95, source: "Adolescent NEET/unemployment scar psi_unemp_adol pass-through into Exit 4 / ACC"}
+  - {key: "hosp_morbid_to_exit4_weight", val: 0.80, source: "Untreated morbidity & hospitalization spill-over into ACC OCL hazard"}
+  - {key: "act_comm_safety_shield", val: 0.14, source: "Protected active-transport corridor reduction in road-trauma & inactivity ACC claims"}
+  - {key: "psy_club_to_exit4_weight", val: 0.35, source: "Psychosocial hazard net of civic-club buffer spill-over into youth Exit 4 / ACC"}
+  - {key: "gate2_to_exit4_shield", val: 1.85, source: "Stage-2 schooling/mentoring G_ECE_2 compression of youth Exit 4 / ACC OCL rate"}
+  - {key: "psi_unemp_adol_ss0", val: 0.220, source: "SS0 baseline adolescent NEET/unemployment scar anchor (Compose_Policy_Bundle)"}
+  - {key: "eps_h_energy_ss0", val: 0.350, source: "SS0 baseline household energy expenditure elasticity anchor (Compose_Policy_Bundle)"}
+  - {key: "mirage_cash_pos_thresh_bcurr", val: 0.02, source: "Minimum positive 4-yr OBEGAL cash saving (BCurr) to flag a Silo L1 cash win"}
+  - {key: "mirage_min_active_moved", val: 5.0, source: "Minimum moved Tier A/B indicators required to evaluate Silo-vs-Wellbeing reversal"}
+  - {key: "mirage_improve_share_hi", val: 0.65, source: "Share of moved indicators improving under negative L1 cash to flag investment blind-spot"}
+  - {key: "mirage_improve_share_lo", val: 0.40, source: "Maximum share of moved indicators improving under positive L1 cash to flag austerity mirage"}
+
+Policy_Shorthand_Aliases:
+  - {alias: "1D", target: "school_lunch_outsource_alone", note: "Doc 1D Track 1D Ka Ora Ka Ako $3 school lunch outsourcing (-C26)"}
+  - {alias: "1H", target: "wellington_cycleway_active_cuts", note: "Doc 1D Track 1H NLTP walking/cycling freeze & Paneke Poneke cuts (-C32)"}
+  - {alias: "1I", target: "paneke_poneke_active_mobility_build", note: "Doc 1D Track 1I Paneke Poneke protected cycleways & safe school routes (+C32)"}
+  - {alias: "5A", target: "civic_commons_contraction", note: "Doc 1E Track 5A grassroots arts, sport & municipal civic cuts (-C29)"}
+  - {alias: "5B", target: "civic_commons_expansion_doc1e", note: "Doc 1E Track 5B Joiner Passport, creative hubs & youth sport commons (+C29)"}
+
+Comparison_Benchmark_Suite:
+  - {spec: "1D", tag: "1D_Lunch_Outsource", group: "Atomic_Cut", pair_synergy: false}
+  - {spec: "+C26", tag: "1D_Plus_Local_Hot_Kai", group: "Atomic_Invest", pair_synergy: false}
+  - {spec: "5A", tag: "5A_Civic_Arts_Cuts", group: "Atomic_Cut", pair_synergy: false}
+  - {spec: "5B", tag: "5B_Doc1E_Joiner_Passport", group: "Atomic_Invest", pair_synergy: false}
+  - {spec: "1H", tag: "1H_Cycleway_Active_Cuts", group: "Atomic_Cut", pair_synergy: false}
+  - {spec: "1I", tag: "1I_Paneke_Poneke_Build", group: "Atomic_Invest", pair_synergy: false}
+  - {spec: "+C32 +C29", tag: "Syn_Active_x_Joiner", group: "Supermodular_Pair", pair_synergy: true}
+  - {spec: "science_triple_kill", tag: "Sci_Triple_Kill_Darken", group: "Telemetry_Cut", pair_synergy: false}
+  - {spec: "public_science_telemetry_restore", tag: "NIWA_Telemetry_Restore", group: "Telemetry_Invest", pair_synergy: false}
+  - {spec: "domestic_15_bundle", tag: "Domestic_15_Coalition", group: "Macro_Bundle", pair_synergy: false}
+  - {spec: "inverted_2026_road_not_taken", tag: "Inverted_2026_RoadNotTaken", group: "Macro_Bundle", pair_synergy: false}
+  - {spec: "ss1_clean_base", tag: "SS1_Phase1_Foundation", group: "Compact_Target", pair_synergy: false}
+  - {spec: "ss2_clean_base", tag: "SS2_Full_Compact", group: "Compact_Target", pair_synergy: false}

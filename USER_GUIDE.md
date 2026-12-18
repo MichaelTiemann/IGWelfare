@@ -61,7 +61,7 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 * `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m`, `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
 * `pipelines/` — Reentrant top-level function drivers (`Run_IGW_Spatial_Suite.m`, `Run_MATLAB_Test_And_Regen.m`), modular step orchestrators (`Solve_IGW_Baseline_SteadyState.m`, `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`), and post-simulation sensitivity engines (`Audit_GUiNZ_vs_Dunedin_4Region.m`, `Run_WealthTax_Exemption_Sensitivity.m`)
 * `plots/` — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), set-algebraic policy mirage (`Plot_LTFM_Coalition_Shock_Mirage.m`), local council rates & `Sector 4B` dividend (`Plot_LocalRates_And_InfraDividend.m`), and referee-defense dashboard modules (`Plot_JobCreation_And_SkillAbsorption.m`, `Plot_Referee_Macro_StressTests.m`, `Plot_TransitionCohort_Welfare_ByAge.m`, `Plot_Finland_OutOfSample_Validation.m`, `Plot_Structural_Vs_Surrogate_Fidelity.m`, `Plot_Dynamic_Surplus_Portfolio_GE.m`, `Plot_Doc1G_Resilience_Slack_And_Frontiers.m`, `Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`)
-* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + `83` contract tests, including `test_cr1_local_rates_schema_and_parity.m`, `test_cr2_infra_backlog_and_rates_dividend.m`, `test_cr3_sankey_and_taxbase_rates.m`, `test_cr4_monograph_parity.m`, `test_cr5_regional_retention_counterfactual.m`, `test_ns1_profile_schema_and_rollup.m`, `test_ns2_hvdc_exergy_parity.m`, `test_ns3_5region_ge_parity.m`, `test_ns4_ledgers_surrogate_explorers.m`, `test_spatial_suite_reentrancy.m`, `test_spec_doc_parity.m`, `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_thirlwall_bop_ledger.m`, `test_resilience_shock_spec.m`, `test_resilience_ledgers.m`, `test_resilience_suite_and_plots.m`, `test_wellbeing_projection_spec.m`, `test_wellbeing_projection_ledger.m`, and `test_wellbeing_spatial_rollup.m`)
+* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + `86` contract tests, including `test_cr1_local_rates_schema_and_parity.m`, `test_cr2_infra_backlog_and_rates_dividend.m`, `test_cr3_sankey_and_taxbase_rates.m`, `test_cr4_monograph_parity.m`, `test_cr5_regional_retention_counterfactual.m`, `test_ns1_profile_schema_and_rollup.m`, `test_ns2_hvdc_exergy_parity.m`, `test_ns3_5region_ge_parity.m`, `test_ns4_ledgers_surrogate_explorers.m`, `test_spatial_suite_reentrancy.m`, `test_spec_doc_parity.m`, `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_thirlwall_bop_ledger.m`, `test_resilience_shock_spec.m`, `test_resilience_ledgers.m`, `test_resilience_suite_and_plots.m`, `test_wellbeing_projection_spec.m`, `test_wellbeing_projection_ledger.m`, `test_wellbeing_spatial_rollup.m`, `test_policy_wellbeing_bridge.m`, `test_policy_wellbeing_comparison_ledger.m`, and `test_plot_policy_wellbeing_vs_silos.m`)
 
 ---
 
@@ -136,9 +136,14 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
         'Enable_Bellman_Tail_Feedback', false, ... % Set true to export Table 41 1.0x VFI precautionary tail check
         'Headless_Batch',               true));
 
-    % Canonical two-stage verification (83/83 tests) + multi-profile referee ledger regeneration:
+    % Canonical two-stage verification (86/86 tests) + multi-profile referee ledger regeneration:
     Summary = Run_MATLAB_Test_And_Regen();
     Summary = Run_MATLAB_Test_And_Regen(struct('SkipSpatialSuite', true)); % Fast tests + Tables 27-36 plots
+
+    % Read-only 1+3+1 Five-Ring Policy-to-Wellbeing Bridge & A3 Tomography Slides (Tables 44-44C):
+    WB_Pair = Project_Policy_To_Wellbeing('NZ_Dunedin1972', '+C32 +C29', struct('Evaluate_Pair_Synergy', true));
+    Plot_NZ_Wellbeing_Tomography_Summary('NZ_Dunedin1972', struct('Write_CSV', true));
+    Plot_Policy_Wellbeing_Vs_Silos('NZ_Dunedin1972', struct('Write_CSV', true));
 
 ---
 
