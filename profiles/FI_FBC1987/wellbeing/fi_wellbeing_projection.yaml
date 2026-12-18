@@ -590,7 +590,7 @@ Policy_Bridge_Config:
   - {key: "gini_wealth_q2_ratio", val: 0.34, source: "Tilastokeskus Varallisuustutkimus net-worth Q2 normalized asset-to-mean multiple"}
   - {key: "gini_wealth_mid_ratio", val: 1.02, source: "Tilastokeskus Varallisuustutkimus net-worth Q3 normalized asset-to-mean multiple"}
   - {key: "gini_wealth_top_ratio", val: 2.95, source: "Tilastokeskus Varallisuustutkimus net-worth Q4 normalized asset-to-mean multiple"}
-  - {key: "gini_z_step_log", val: 0.255, source: "7-state Rouwenhorst log-productivity step across 28 Finnish Telescope strata"}
+  - {key: "gini_z_step_log", val: 0.255, source: "7-state Rouwenhorst log-productivity step across 28 Finnish Tomographic strata"}
   - {key: "base_asset_inc_ratio", val: 2.45, source: "SS0 household private net-worth to annual net labor-income stock-flow ratio (ex-TyEL)"}
   - {key: "youth_grant_flow_share", val: 0.35, source: "Annualized cohort flow weight of Age-20 ASP/YouthGrant endowment in stratum income"}
   - {key: "youth_grant_cap_mult", val: 13.5, source: "Lifecycle accumulation multiple on Age-20 YouthGrant for median net worth"}

@@ -71,12 +71,12 @@ C1_Specs = { ...
 nC1    = size(C1_Specs, 1);
 C1_Row = repmat(empty_c1_row(), nC1, 1);
 for i = 1:nC1
-    TC = Project_FourRing_Telescope(Params, C1_Specs{i, 2}, b_opt);
+    TC = Project_FourRing_Tomography(Params, C1_Specs{i, 2}, b_opt);
     C1_Row(i) = extract_c1_nature_metrics(TC{1}, w_pop, swim_flr);
 end
 
-TC_Cut31 = Project_FourRing_Telescope(Params, 'niwa_restructuring', b_opt);
-TC_Cut32 = Project_FourRing_Telescope(Params, 'cycleway_cuts', b_opt);
+TC_Cut31 = Project_FourRing_Tomography(Params, 'niwa_restructuring', b_opt);
+TC_Cut32 = Project_FourRing_Tomography(Params, 'cycleway_cuts', b_opt);
 Mir_C31  = extract_c1_nature_metrics(TC_Cut31{1}, w_pop, swim_flr);
 Mir_C32  = extract_c1_nature_metrics(TC_Cut32{1}, w_pop, swim_flr);
 
@@ -85,7 +85,7 @@ atom_bills = {'+c29','+c31','+c32','+c51','+c71','+c72','+c73','+c74','+c75','+c
 Atom_Map   = struct();
 for k = 1:numel(atom_bills)
     bk   = atom_bills{k};
-    TC_k = Project_FourRing_Telescope(Params, bk, b_opt);
+    TC_k = Project_FourRing_Tomography(Params, bk, b_opt);
     Atom_Map.(sprintf('b_%s', strrep(bk, '+', ''))) = extract_4d_pp(TC_k{2}, w_pop);
 end
 
@@ -118,7 +118,7 @@ Comp_pp(1)   = pce_4d * wt_seea;
 
 for i = 1:nPol2
     blist = C2_Specs{i, 2};
-    TC_i  = Project_FourRing_Telescope(Params, blist, b_opt);
+    TC_i  = Project_FourRing_Tomography(Params, blist, b_opt);
     d_tot = extract_4d_pp(TC_i{1}, w_pop);
     d_lin = zeros(1, 4);
     for b = 1:numel(blist)
@@ -356,11 +356,11 @@ end
 %% ========================================================================
 %  EXACT BORDERED NATURE & SENSOR-DARKENING METRIC EXTRACTORS
 %  ========================================================================
-function R = extract_c1_nature_metrics(Tele, w_pop, swim_flr)
-E0_Rx4  = Tele.State_SS0.Nature.E_True_Rx4;
-E1_Rx4  = Tele.State_Policy.Nature.E_True_Rx4;
+function R = extract_c1_nature_metrics(Tomo, w_pop, swim_flr)
+E0_Rx4  = Tomo.State_SS0.Nature.E_True_Rx4;
+E1_Rx4  = Tomo.State_Policy.Nature.E_True_Rx4;
 dE_Rx4  = E1_Rx4 - E0_Rx4;
-sig_pct = Tele.Nature.Sigma_Obs_Rel_Pct;
+sig_pct = Tomo.Nature.Sigma_Obs_Rel_Pct;
 
 ell = log(max(1e-6, 1.0 + sig_pct / 100.0));
 if ell <= 1e-9
@@ -387,12 +387,12 @@ R = struct( ...
     'Rep_Comp_pp',     rep_pp, ...
     'Blind_Gap_pp',    rep_pp - true_pp, ...
     'Sigma_Obs_Pct',   sig_pct, ...
-    'Breach_True_Cnt', sum(double(Tele.Nature.Water_Below_Swimmable_Reg(:))), ...
+    'Breach_True_Cnt', sum(double(Tomo.Nature.Water_Below_Swimmable_Reg(:))), ...
     'Breach_Rep_Cnt',  sum(double(E1_Rep_Rx4(:, 2) < swim_flr)));
 end
 
-function d4_1x4 = extract_4d_pp(Tele, w_pop)
-dE_Rx4 = Tele.State_Policy.Nature.E_True_Rx4 - Tele.State_SS0.Nature.E_True_Rx4;
+function d4_1x4 = extract_4d_pp(Tomo, w_pop)
+dE_Rx4 = Tomo.State_Policy.Nature.E_True_Rx4 - Tomo.State_SS0.Nature.E_True_Rx4;
 d4_1x4 = 100.0 * (w_pop(:)' * dE_Rx4);
 end
 

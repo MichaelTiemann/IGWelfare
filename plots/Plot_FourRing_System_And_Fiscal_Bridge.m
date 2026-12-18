@@ -73,7 +73,7 @@ Mirror_Specs = { ...
 nP = size(Primary_Specs, 1);
 PrimMetrics = repmat(empty_bridge_row(), nP, 1);
 for i = 1:nP
-    TC = Project_FourRing_Telescope(Params, Primary_Specs{i, 2}, batch_opt);
+    TC = Project_FourRing_Tomography(Params, Primary_Specs{i, 2}, batch_opt);
     PrimMetrics(i) = extract_clean_saturated_metrics(TC, Params.Profile_ID, en_NDC, gdp_sc);
 end
 
@@ -81,7 +81,7 @@ MirMetrics = repmat(empty_bridge_row(), nP, 1);
 has_mirror = false(nP, 1);
 for k = 1:size(Mirror_Specs, 1)
     idx_m = Mirror_Specs{k, 1};
-    TC_m  = Project_FourRing_Telescope(Params, Mirror_Specs{k, 2}, batch_opt);
+    TC_m  = Project_FourRing_Tomography(Params, Mirror_Specs{k, 2}, batch_opt);
     MirMetrics(idx_m) = extract_clean_saturated_metrics(TC_m, Params.Profile_ID, en_NDC, gdp_sc);
     has_mirror(idx_m) = true;
 end
@@ -594,7 +594,7 @@ Elem_Specs = { ...
     {'+c31'}; ...
     {'+c51'}};
 
-eval_sp = @(sp) total_sat_spillover(Project_FourRing_Telescope(Params, sp, batch_opt), Params.Profile_ID, en_NDC, gdp_sc);
+eval_sp = @(sp) total_sat_spillover(Project_FourRing_Tomography(Params, sp, batch_opt), Params.Profile_ID, en_NDC, gdp_sc);
 
 base_6 = zeros(6, 1);
 for i = 1:6
@@ -698,9 +698,9 @@ TAI = TC{5};
 u_zero = zeros(numel(Load_Commitment_Catalog(prof_id).Commitment_IDs), 1);
 s_opt  = struct('Profile_Tag', prof_id, 'Enable_NDC', en_NDC, 'Skip_Actuarial', true);
 
-o1 = s_opt; o1.Telescope_ResVFI = T1.Active_VFI_Shift;
-o2 = s_opt; o2.Telescope_ResVFI = T2.Active_VFI_Shift;
-o3 = s_opt; o3.Telescope_ResVFI = T3.Active_VFI_Shift;
+o1 = s_opt; o1.Tomography_ResVFI = T1.Active_VFI_Shift;
+o2 = s_opt; o2.Tomography_ResVFI = T2.Active_VFI_Shift;
+o3 = s_opt; o3.Tomography_ResVFI = T3.Active_VFI_Shift;
 
 S1_clean = Eval_Policy_Surrogate_Surface(u_zero, o1);
 S2_clean = Eval_Policy_Surrogate_Surface(u_zero, o2);
@@ -902,7 +902,7 @@ end
 end
 
 function s = fmt_ob4(Params, spec_str, en_NDC)
-T = Project_FourRing_Telescope(Params, spec_str, struct('Enable_NDC', en_NDC, ...
+T = Project_FourRing_Tomography(Params, spec_str, struct('Enable_NDC', en_NDC, ...
     'Enable_Time', false, 'Enable_Nature', false, 'Enable_Innovation', false));
 s = sprintf('%+.1fB', T.Asset.OBEGAL_4Yr_BCurr);
 end

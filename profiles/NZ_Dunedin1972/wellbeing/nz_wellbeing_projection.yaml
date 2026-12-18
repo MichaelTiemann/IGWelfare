@@ -585,7 +585,7 @@ Policy_Bridge_Config:
   - {key: "gini_wealth_q2_ratio", val: 0.28, source: "Stats NZ HES net-worth quartile 2 normalized asset-to-mean multiple"}
   - {key: "gini_wealth_mid_ratio", val: 0.95, source: "Stats NZ HES net-worth quartile 3 normalized asset-to-mean multiple"}
   - {key: "gini_wealth_top_ratio", val: 3.35, source: "Stats NZ HES net-worth quartile 4 normalized asset-to-mean multiple"}
-  - {key: "gini_z_step_log", val: 0.285, source: "7-state Rouwenhorst log-productivity step across 28 Telescope strata"}
+  - {key: "gini_z_step_log", val: 0.285, source: "7-state Rouwenhorst log-productivity step across 28 Tomographic strata"}
   - {key: "base_asset_inc_ratio", val: 3.20, source: "SS0 household net-worth to annual net labor-income stock-flow ratio"}
   - {key: "youth_grant_flow_share", val: 0.35, source: "Annualized cohort flow weight of Age-20 YouthGrant in stratum income"}
   - {key: "youth_grant_cap_mult", val: 14.0, source: "Lifecycle accumulation multiple on Age-20 YouthGrant for median net worth"}
@@ -624,10 +624,10 @@ Policy_Bridge_Config:
   - {key: "emig_thriving_drain", val: 0.85, source: "Skilled out-migration rate drain on domestic h6-h7 thriving share"}
   - {key: "mentor_to_g2_equiv", val: 0.12, source: "Tuakana M_mentor equivalence in Stage-2 G_ECE_2 capability units"}
   - {key: "zh_firm_to_builder_gain", val: 0.75, source: "Regional high-productivity z_h firm lift mapping onto z_h builder share"}
-  - {key: "idea_flow_to_builder_gain", val: 0.55, source: "Telescope recombinant Idea_Flow relative lift mapping onto z_h builder share"}
+  - {key: "idea_flow_to_builder_gain", val: 0.55, source: "Tomographic recombinant Idea_Flow relative lift mapping onto z_h builder share"}
   - {key: "club_to_joiner_gain", val: 3.20, source: "Doc 1E psi_club_buffer regional club density mapping onto Joiner Civic Index"}
   - {key: "cohesion_pts_to_joiner_gain", val: 0.045, source: "Putnam/GSS social cohesion index points mapping onto Joiner Civic Index"}
-  - {key: "civic_hrs_to_joiner_gain", val: 0.22, source: "Telescope effective civic participation hours/wk mapping onto Joiner Civic Index"}
+  - {key: "civic_hrs_to_joiner_gain", val: 0.22, source: "Tomographic effective civic participation hours/wk mapping onto Joiner Civic Index"}
   - {key: "rates_wedge_to_s1_drag", val: 8.50, source: "Municipal rates/maintenance deferral wedge drag on S1_Hard_Trunk integrity"}
   - {key: "water_sponge_to_s1_gain", val: 1.65, source: "Three-waters & urban stormwater sponge condition gain on S1_Hard_Trunk integrity"}
   - {key: "commute_drag_to_s1_loss", val: 0.075, source: "Corridor/ferry/transport dead-commute drag loss on S1_Hard_Trunk integrity"}

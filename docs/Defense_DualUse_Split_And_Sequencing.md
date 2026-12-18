@@ -1,12 +1,12 @@
 # Domestic Dual-Use Retention vs. Offshore BoP Leakage & Non-Commutative Sequencing (`5-Sector` $\leftrightarrow$ `Ring 4` on `C33`)
 
-*(Companion `Row-34 / C33` extension of the counter-clockwise `NW -> SW -> SE -> NE` system-to-fiscal architecture established in `Document 2T.md` Section `T7.4B` [`Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png`], implemented via `src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m` and `plots/Plot_Defense_DualUse_And_Sequencing.m` strictly read-only against the unmodified `M = 34` `Project_FourRing_Telescope.m` and `Compute_5Sector_Exergy_Equilibrium.m` engines)*
+*(Companion `Row-34 / C33` extension of the counter-clockwise `NW -> SW -> SE -> NE` system-to-fiscal architecture established in `Document 2T.md` Section `T7.4B` [`Fig_Doc2T_System_And_Fiscal_Bridge_Dunedin_22.png`], implemented via `src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m` and `plots/Plot_Defense_DualUse_And_Sequencing.m` strictly read-only against the unmodified `M = 34` `Project_FourRing_Tomography.m` and `Compute_5Sector_Exergy_Equilibrium.m` engines)*
 
 ---
 
 ## 1. Fitting the Structural Pieces Together (`Sector 5` $\leftrightarrow$ `Sector 2` $\leftrightarrow$ `Ring 4`)
 
-Rather than treating sovereign security (`C33`, `Sector_5_Defence`) and public discovery/telemetry (`C21` Callaghan / Business Finland, `C22` Marsden / Research Council, `C31` NIWA / SYKE Earth-marine-space telemetry) as competing line items in a single-year cash budget, `Compute_Defense_DualUse_And_Sequencing_Ledger.m` traces how they couple physically across the **5-Sector Small Open Economy (`SOE`)** and the **4-Ring Telescope**:
+Rather than treating sovereign security (`C33`, `Sector_5_Defence`) and public discovery/telemetry (`C21` Callaghan / Business Finland, `C22` Marsden / Research Council, `C31` NIWA / SYKE Earth-marine-space telemetry) as competing line items in a single-year cash budget, `Compute_Defense_DualUse_And_Sequencing_Ledger.m` traces how they couple physically across the **5-Sector Small Open Economy (`SOE`)** and **4-Ring Multi-Modal Tomography**:
 
 1. **The Balance-of-Payments Split ($`\sigma_{\mathrm{imp}}`$ vs. $`\theta_{\mathrm{dom}} = 1 - \sigma_{\mathrm{imp}}`$):**
    * In `Compute_5Sector_Exergy_Equilibrium.m` (`eq. 182`), every dollar of `S5` spending that leaves onshore ($`\sigma_{\mathrm{imp}} Y_{S5}`$) enters the current account directly as an unrequited foreign-exchange outflow, eroding `NFA/GDP` and lifting the economy-wide Schmitt–Grohé/Uribe sovereign risk spread $`r_{\mathrm{dom},t}`$.

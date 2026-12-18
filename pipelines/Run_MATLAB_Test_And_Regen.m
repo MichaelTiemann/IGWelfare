@@ -115,7 +115,7 @@ Plot_Coalition2024_vs_LTFM_Divergence(P);
 Plot_Contingency_And_Assembly_Dashboard(P);
 Plot_SOE_Shock_Sensitivity_Dashboard(P);
 Plot_Doc1F_Sortition_Resilience(P, POpts);
-Plot_Doc2T_FourRing_Telescope(P, POpts);
+Plot_Doc2T_FourRing_Tomography(P, POpts);
 Plot_FourRing_Time_And_Permeability(P, POpts);
 Plot_FourRing_Nature_And_Telemetry(P, POpts);
 Plot_FourRing_Innovation_And_Nameplate(P, POpts);

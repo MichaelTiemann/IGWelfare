@@ -1,10 +1,10 @@
-function Rep = Build_FourRing_Telescope_Report(Params, BundleSpecs, Opts)
-%% MULTI-BUNDLE 4-RING TELESCOPE DASHBOARD, 4-STAGE WATERFALL & MIRAGE REPORTER
-% File: src/ledgers/Build_FourRing_Telescope_Report.m
+function Rep = Build_FourRing_Tomography_Report(Params, BundleSpecs, Opts)
+%% MULTI-BUNDLE 4-RING TOMOGRAPHY DASHBOARD, 4-STAGE WATERFALL & MIRAGE REPORTER
+% File: src/ledgers/Build_FourRing_Tomography_Report.m
 % Synthesizes native-unit Asset, Time, Nature, and Innovation ledgers across a
 % portfolio of statutory and counterfactual policy bundles, generating:
 %   1. T_FourRing_Native_Dashboard : Native-unit outcomes across all 4 rings
-%   2. T_Telescope_4Stage_Waterfall: Closed-loop [A] -> [A,T] -> [A,T,N] -> [A,T,N,I]
+%   2. T_Tomography_4Stage_Waterfall: Closed-loop [A] -> [A,T] -> [A,T,N] -> [A,T,N,I]
 %   3. T_CrossRing_Mirage_Audit    : Time-strip-mining, ecological, sensor-darkening,
 %                                    and zero-cash seed-bank-raid mirage flags
 %   4. T_Boolean_8Cube_Audit       : Exact modularity check across all 2^3 = 8 ring masks
@@ -22,7 +22,7 @@ end
 
 SDGCat = Load_SDG_Capability_Catalog(Params);
 if nargin < 2 || isempty(BundleSpecs)
-    BundleSpecs = default_telescope_bundles(SDGCat);
+    BundleSpecs = default_tomography_bundles(SDGCat);
 end
 
 en_NDC = logical(get_opt(Opts, 'Enable_NDC', get_def(Params, 'Enable_NDC', false)));
@@ -67,7 +67,7 @@ for b = 1:nB
     bsp  = BundleSpecs{b, 2};
 
     % Stage 0 [A], Stage 1 [A,T], Stage 2 [A,T,N], Stage 3 [A,T,N,I] in single-pass batch:
-    TWF = Project_FourRing_Telescope(Params, bsp, struct('Label', bc, 'Enable_NDC', en_NDC, ...
+    TWF = Project_FourRing_Tomography(Params, bsp, struct('Label', bc, 'Enable_NDC', en_NDC, ...
         'RingMasks_Kx3', masks_wf, 'FeedbackFlags_Kx1', fb_wf));
     T0 = TWF{1}; T1 = TWF{2}; T2 = TWF{3}; T3 = TWF{4};
 
@@ -107,7 +107,7 @@ T_FourRing_Native_Dashboard = table( ...
     'Delta_ActCommute_HrWk', 'Delta_ThickBurnout_Pct', 'Delta_SEEA_Nature_Idx', ...
     'Sensor_Noise_Shift_Pct', 'Delta_Innov_Flow_Pct', 'Implied_GERD_PctGDP'});
 
-T_Telescope_4Stage_Waterfall = table( ...
+T_Tomography_4Stage_Waterfall = table( ...
     labels, wf_s0, wf_s1, wf_s1 - wf_s0, wf_s2, wf_s2 - wf_s1, wf_s3, wf_s3 - wf_s2, wf_s3 - wf_s0, ...
     'RowNames', codes, ...
     'VariableNames', {'Bundle_Description', 'Stage0_A_PV25', 'Stage1_AT_PV25', 'Inc_Time_BCurr', ...
@@ -130,14 +130,14 @@ Rep = struct();
 Rep.Profile_ID                   = get_def(Params, 'Profile_ID', 'NZ_Dunedin1972');
 Rep.Jurisdiction                 = SDGCat.Jurisdiction;
 Rep.T_FourRing_Native_Dashboard  = T_FourRing_Native_Dashboard;
-Rep.T_Telescope_4Stage_Waterfall = T_Telescope_4Stage_Waterfall;
+Rep.T_Tomography_4Stage_Waterfall = T_Tomography_4Stage_Waterfall;
 Rep.T_CrossRing_Mirage_Audit     = T_CrossRing_Mirage_Audit;
 Rep.T_Boolean_8Cube_Audit        = T_Boolean_8Cube_Audit;
 Rep.Additionality_Synergies      = Synergies;
 Rep.Bundles                      = Bundles;
 end
 
-function Specs = default_telescope_bundles(SDGCat)
+function Specs = default_tomography_bundles(SDGCat)
 % Construct exact 4-year OBEGAL cash-neutral mandate swap: -C31 (NIWA cut) + alpha * C08 (20% expensing)
 c2p      = SDGCat.Code_To_Pos;
 i31      = c2p(31);
@@ -181,7 +181,7 @@ dt_v = zeros(nM, 1);
 dn_v = zeros(nM, 1);
 di_v = zeros(nM, 1);
 
-TCube = Project_FourRing_Telescope(Params, foc_spec, struct('Enable_NDC', en_NDC, ...
+TCube = Project_FourRing_Tomography(Params, foc_spec, struct('Enable_NDC', en_NDC, ...
     'RingMasks_Kx3', logical(masks), 'FeedbackFlags_Kx1', true(nM, 1)));
 for m = 1:nM
     Tm      = TCube{m};
@@ -199,17 +199,17 @@ end
 
 function Syn = eval_key_synergies(Params, en_NDC)
 o_all = struct('Enable_Time', true, 'Enable_Nature', true, 'Enable_Innovation', true, ...
-               'Enable_NDC', en_NDC, 'Enable_Telescope_Feedback', true);
+               'Enable_NDC', en_NDC, 'Enable_Tomography_Feedback', true);
 
 % 1. Paneke Poneke (+C32) x Joiner Passport Clubs (+C29) Time & PV25 Synergy
-T_c32  = Project_FourRing_Telescope(Params, '+c32', o_all);
-T_c29  = Project_FourRing_Telescope(Params, '+c29', o_all);
-T_pair = Project_FourRing_Telescope(Params, {'+c32', '+c29'}, o_all);
+T_c32  = Project_FourRing_Tomography(Params, '+c32', o_all);
+T_c29  = Project_FourRing_Tomography(Params, '+c29', o_all);
+T_pair = Project_FourRing_Tomography(Params, {'+c32', '+c29'}, o_all);
 
 % 2. NIWA Telemetry (+C31) x CERF/Native Sinks (+C51) Within-Nature Percolation Synergy
-T_c31  = Project_FourRing_Telescope(Params, '+c31', o_all);
-T_c51  = Project_FourRing_Telescope(Params, '+c51', o_all);
-T_natp = Project_FourRing_Telescope(Params, {'+c31', '+c51'}, o_all);
+T_c31  = Project_FourRing_Tomography(Params, '+c31', o_all);
+T_c51  = Project_FourRing_Tomography(Params, '+c51', o_all);
+T_natp = Project_FourRing_Tomography(Params, {'+c31', '+c51'}, o_all);
 
 % 3. 3-Ring Supermodularity on Full Stewardship: [A,T,N,I] vs [A,T,I] + [A,N,I] - [A,I]
 full_sp  = {'ss2_clean_base', '+c29', '+c31', '+c32', '+c51'};
@@ -217,7 +217,7 @@ masks_3r = [false, false, true; ...
             true,  false, true; ...
             false, true,  true; ...
             true,  true,  true];
-T3R      = Project_FourRing_Telescope(Params, full_sp, struct('Enable_NDC', en_NDC, ...
+T3R      = Project_FourRing_Tomography(Params, full_sp, struct('Enable_NDC', en_NDC, ...
                'RingMasks_Kx3', masks_3r, 'FeedbackFlags_Kx1', false(4, 1)));
 T_AI = T3R{1}; T_ATI = T3R{2}; T_ANI = T3R{3}; T_ATNI = T3R{4};
 

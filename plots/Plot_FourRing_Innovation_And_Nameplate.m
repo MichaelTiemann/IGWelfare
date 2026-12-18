@@ -78,10 +78,10 @@ D1_Specs = { ...
 nD1    = size(D1_Specs, 1);
 Met_D1 = repmat(empty_r4_row(), nD1, 1);
 for i = 1:nD1
-    TC_i      = Project_FourRing_Telescope(Params, D1_Specs{i, 2}, batch_opt);
+    TC_i      = Project_FourRing_Tomography(Params, D1_Specs{i, 2}, batch_opt);
     Met_D1(i) = extract_ring4_metrics(TC_i, Params.Profile_ID, en_NDC, gdp_sc);
 end
-TC_C31m  = Project_FourRing_Telescope(Params, 'niwa_restructuring', batch_opt);
+TC_C31m  = Project_FourRing_Tomography(Params, 'niwa_restructuring', batch_opt);
 Met_C31m = extract_ring4_metrics(TC_C31m, Params.Profile_ID, en_NDC, gdp_sc);
 
 %% 2. Evaluate View D2 Cross-Jurisdiction GERD (% GDP) Ladder (NZ vs. Finland Twin)
@@ -105,8 +105,8 @@ nD2    = size(D2_Specs, 1);
 Met_NZ = repmat(empty_r4_row(), nD2, 1);
 Met_FI = repmat(empty_r4_row(), nD2, 1);
 for j = 1:nD2
-    TC_nz     = Project_FourRing_Telescope(P_NZ, D2_Specs{j, 2}, batch_opt);
-    TC_fi     = Project_FourRing_Telescope(P_FI, D2_Specs{j, 2}, batch_opt);
+    TC_nz     = Project_FourRing_Tomography(P_NZ, D2_Specs{j, 2}, batch_opt);
+    TC_fi     = Project_FourRing_Tomography(P_FI, D2_Specs{j, 2}, batch_opt);
     Met_NZ(j) = extract_ring4_metrics(TC_nz, P_NZ.Profile_ID, en_NDC, gdp_sc_NZ);
     Met_FI(j) = extract_ring4_metrics(TC_fi, P_FI.Profile_ID, en_NDC, gdp_sc_FI);
 end
@@ -124,8 +124,8 @@ for r = 1:numel(All_D1)
         NZ_GERD_Match(r) = Met_NZ(idx).GERD_Sat_PctGDP;
         FI_GERD_Match(r) = Met_FI(idx).GERD_Sat_PctGDP;
     else
-        TC_nz_x = Project_FourRing_Telescope(P_NZ, D1_Specs{min(r, nD1), 2}, batch_opt);
-        TC_fi_x = Project_FourRing_Telescope(P_FI, D1_Specs{min(r, nD1), 2}, batch_opt);
+        TC_nz_x = Project_FourRing_Tomography(P_NZ, D1_Specs{min(r, nD1), 2}, batch_opt);
+        TC_fi_x = Project_FourRing_Tomography(P_FI, D1_Specs{min(r, nD1), 2}, batch_opt);
         m_nz_x  = extract_ring4_metrics(TC_nz_x, P_NZ.Profile_ID, en_NDC, gdp_sc_NZ);
         m_fi_x  = extract_ring4_metrics(TC_fi_x, P_FI.Profile_ID, en_NDC, gdp_sc_FI);
         NZ_GERD_Match(r) = m_nz_x.GERD_Sat_PctGDP;
@@ -445,8 +445,8 @@ TAI = TC{5};
 u_zero = zeros(numel(Load_Commitment_Catalog(prof_id).Commitment_IDs), 1);
 s_opt  = struct('Profile_Tag', prof_id, 'Enable_NDC', en_NDC, 'Skip_Actuarial', true);
 
-o2 = s_opt; o2.Telescope_ResVFI = T2.Active_VFI_Shift;
-o3 = s_opt; o3.Telescope_ResVFI = T3.Active_VFI_Shift;
+o2 = s_opt; o2.Tomography_ResVFI = T2.Active_VFI_Shift;
+o3 = s_opt; o3.Tomography_ResVFI = T3.Active_VFI_Shift;
 
 S2_clean  = Eval_Policy_Surrogate_Surface(u_zero, o2);
 S3_clean  = Eval_Policy_Surrogate_Surface(u_zero, o3);

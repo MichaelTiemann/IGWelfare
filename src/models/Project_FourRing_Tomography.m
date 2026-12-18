@@ -1,6 +1,6 @@
-function Tele = Project_FourRing_Telescope(Params, SpecOrBundle, Opts)
-%% BORDERED 4-RING TELESCOPE ENGINE: [ASSET, TIME, NATURE, INNOVATION]
-% File: src/models/Project_FourRing_Telescope.m
+function Tomo = Project_FourRing_Tomography(Params, SpecOrBundle, Opts)
+%% BORDERED 4-RING TOMOGRAPHY ENGINE: [ASSET, TIME, NATURE, INNOVATION]
+% File: src/models/Project_FourRing_Tomography.m
 % Evaluates any policy commitment bundle across the 4-Ring Partitioned Matrix:
 %   - Ring 1 [A]: Asset, Fiscal & BODE3 Lifetable Core (NZD/EUR, CE%, dLE20)
 %   - Ring 2 [T]: Marilyn Waring Thick Time Ledger (168 hr/wk closure, J_tau joint
@@ -43,7 +43,7 @@ M       = SDGCat.M;
 Regions = Params.Regions;
 R       = numel(Regions);
 
-% WAVE_T3C_TELESCOPE_ANCHOR_AND_BATCH: Persistent SS0 anchor + multi-mask [K x 3] batch evaluation
+% WAVE_T3C_TOMOGRAPHY_ANCHOR_AND_BATCH: Persistent SS0 anchor + multi-mask [K x 3] batch evaluation
 persistent AnchorCache;
 if isempty(AnchorCache)
     AnchorCache = struct();
@@ -64,7 +64,7 @@ nMasks = size(masks_Kx3, 1);
 
 % 1. Clean SS0 Anchor & Reference State (cached per profile/params/NDC signature)
 clean_opts = struct('Attach_SDG_Ledger', true, 'Enable_SDG_Feedback', false, ...
-                    'Attach_FourRing_Telescope', false, 'Enable_Telescope_Feedback', false, ...
+                    'Attach_FourRing_Tomography', false, 'Enable_Tomography_Feedback', false, ...
                     'Enable_Time_Feedback', false, 'Enable_Nature_Feedback', false, ...
                     'Enable_Innovation_Feedback', false, 'Enable_NDC', en_NDC);
 
@@ -154,9 +154,9 @@ has_fb_vec = isfield(Opts, 'FeedbackFlags_Kx1') && numel(Opts.FeedbackFlags_Kx1)
 def_fb_T   = logical(get_opt(Opts, 'Enable_Time_Feedback',       false));
 def_fb_N   = logical(get_opt(Opts, 'Enable_Nature_Feedback',     false));
 def_fb_I   = logical(get_opt(Opts, 'Enable_Innovation_Feedback', false));
-def_fb_all = logical(get_opt(Opts, 'Enable_Telescope_Feedback',  false));
+def_fb_all = logical(get_opt(Opts, 'Enable_Tomography_Feedback',  false));
 
-Tele_Cell = cell(nMasks, 1);
+Tomo_Cell = cell(nMasks, 1);
 
 for m_idx = 1:nMasks
     en_T = masks_Kx3(m_idx, 1);
@@ -172,7 +172,7 @@ for m_idx = 1:nMasks
     end
 
     % 4. Residual-Orthogonal VFI / GE Feedback Shifters & Short-Circuited Surrogate Lift
-    ResVFI = compute_telescope_vfi_residuals(State_1, State_0, en_T, en_N, en_I, u_eff_col, SDGCat);
+    ResVFI = compute_tomography_vfi_residuals(State_1, State_0, en_T, en_N, en_I, u_eff_col, SDGCat);
 
     if has_fb_vec
         if logical(Opts.FeedbackFlags_Kx1(m_idx))
@@ -194,7 +194,7 @@ for m_idx = 1:nMasks
         Surr_Active = Surr_Base;
     else
         surr_fb_opts = surr_opts;
-        surr_fb_opts.Telescope_ResVFI = ResActive;
+        surr_fb_opts.Tomography_ResVFI = ResActive;
         Surr_Active = Eval_Policy_Surrogate_Surface(dials_s, surr_fb_opts);
     end
 
@@ -251,13 +251,13 @@ for m_idx = 1:nMasks
     Tele_k.State_SS0          = State_0;
     Tele_k.State_Policy       = State_1;
     Tele_k.T_Ring_Summary     = T_Ring_Summary;
-    Tele_Cell{m_idx}          = Tele_k;
+    Tomo_Cell{m_idx}          = Tele_k;
 end
 
 if is_batch_masks
-    Tele = Tele_Cell;
+    Tomo = Tomo_Cell;
 else
-    Tele = Tele_Cell{1};
+    Tomo = Tomo_Cell{1};
 end
 end
 
@@ -773,7 +773,7 @@ end
 %% ========================================================================
 %  TIER-2 CLOSED-LOOP VFI RESIDUAL SHIFTERS & MIRAGE / COUPLING PACKERS
 %  ========================================================================
-function Res = compute_telescope_vfi_residuals(St1, St0, en_T, en_N, en_I, u_eff, SDGCat)
+function Res = compute_tomography_vfi_residuals(St1, St0, en_T, en_N, en_I, u_eff, SDGCat)
 R = size(St0.W_Rx28, 1);
 
 % Ring 2 [Time -> Asset]: Burnout reduction & active-commute restoration lower working-age delta_hc

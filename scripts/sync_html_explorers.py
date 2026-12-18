@@ -3131,7 +3131,7 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
         "theme_badge": "Citizens' Assembly Charter, K01–K15 & BODE3",
         "keywords": [
             "assembly", "assemblies", "charter", "k01", "k15", "two-key",
-            "plenary", "sdg", "bode", "vickrey", "core", "telescope", "contribution",
+            "plenary", "sdg", "bode", "vickrey", "core", "tomography", "contribution",
         ],
         "fallback_sections": [
             {
@@ -3143,7 +3143,7 @@ DOC_READER_SPECS: List[Dict[str, Any]] = [
                 ),
             },
             {
-                "heading": "4-Ring Capability Telescope, UN SDG / BODE3 Lifetables & Vickrey-Core Synthesis",
+                "heading": "4-Ring Capability Tomography, UN SDG / BODE3 Lifetables & Vickrey-Core Synthesis",
                 "body_md": (
                     "Unifies household OLG general equilibrium, BODE3 cohort lifetable epidemiology (`+0.69y` adult `LE20` in NZ), Lancaster-Topkis SDG mapping, and combinatorial Vickrey-Nearest-Core clearing."
                 ),

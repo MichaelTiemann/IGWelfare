@@ -341,7 +341,7 @@ $$
 
 ---
 
-## T7. Multi-Modal Economic Tomography Beyond Dollars: The 4-Plane `[Asset, Time, Nature, Innovation]` Bordered Stack (`Project_FourRing_Telescope.m` & `Build_FourRing_Telescope_Report.m`)
+## T7. Multi-Modal Economic Tomography Beyond Dollars: The 4-Plane `[Asset, Time, Nature, Innovation]` Bordered Stack (`Project_FourRing_Tomography.m` & `Build_FourRing_Tomography_Report.m`)
 
 ### T7.1 Why Monetizing Unpaid Time and Ecosystems Recreates the "Thin-Number" Trap (Multi-Ledger Precedents)
 
@@ -357,7 +357,7 @@ Where existing multi-column satellite matrices (`NAMEA`, `EXIOBASE`, `SHDB`) rel
 
 ### T7.2 Multi-Modal 4-Plane Matrix Tomography and Normalized Multiplicative Gate Modularity
 
-To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Telescope.m` organizes the coupled system as a **Multi-Modal Bordered Block-Matrix Stack**—co-registering four incommensurable native-unit modalities onto the shared household manifold, just as multi-messenger astrophysics pairs electromagnetic and gravitational waves on a single event without converting one carrier into the other's units *(legacy `4-Ring` / `Telescope` identifiers are retained in MATLAB script and figure filenames for code stability)*:
+To ensure researchers and Citizens' Assemblies can evaluate a **Waring-only Time Ledger** (`[A, T]`), enhance it with a **Biophysical Nature Ledger** (`[A, T, N]`), and crown all three with an **Endogenous Innovation & Telemetry Ledger** (`[A, T, N, I]`) without baseline drift or `NaN` fragility, `Project_FourRing_Tomography.m` organizes the coupled system as a **Multi-Modal Bordered Block-Matrix Stack**—co-registering four incommensurable native-unit modalities onto the shared household manifold, just as multi-messenger astrophysics pairs electromagnetic and gravitational waves on a single event without converting one carrier into the other's units:
 
 $$
 \mathbf{H}_{\mathrm{4-Ring}} = \begin{bmatrix}
@@ -430,7 +430,7 @@ $$
 
 ### T7.4 Multi-Ring Stress Tests & Progressive 4-Stage Schur-Complement Waterfall
 
-Evaluating 11 diagnostic and coalition bundles in `Build_FourRing_Telescope_Report.m` demonstrates how each spectral ring exposes mirages invisible to narrower accounting—including a **pure `0.00 BNZD` Cash-Neutral Mandate Swap (`NIWA_ZeroCash_Swap`)** that funds accelerated corporate depreciation (`+C08`) by cutting open public-good telemetry (`-C31`):
+Evaluating 11 diagnostic and coalition bundles in `Build_FourRing_Tomography_Report.m` demonstrates how each spectral ring exposes mirages invisible to narrower accounting—including a **pure `0.00 BNZD` Cash-Neutral Mandate Swap (`NIWA_ZeroCash_Swap`)** that funds accelerated corporate depreciation (`+C08`) by cutting open public-good telemetry (`-C31`):
 
 #### Table T7.1: Native-Unit 4-Ring Dashboard & Cross-Ledger Mirage Audit (`NZ_Dunedin1972`)
 
@@ -448,7 +448,7 @@ Evaluating 11 diagnostic and coalition bundles in `Build_FourRing_Telescope_Repo
 | **`9B. SS2_Compact`** (`+C71..C78`) | `-11.05` | `+591.06` | **`+603.84`** | `+1.53` | `-0.05` | `-6.09` | `+0.0438` | `+0.0%` | `+30.60%` | `NONE` |
 | **`10. SS2_Full_Stewardship`** (`SS2+C29+C31+C32+C51`) | `-14.34` | `+668.60` | **`+731.30`** | **`+7.31`** | **`+0.66`** | **`-8.14`** | **`+0.3162`** | **`-42.3%`** | **`+160.56%`** | `NONE` |
 
-#### Table T7.2: Progressive 4-Stage Telescope Waterfall (`[A] -> [A,T] -> [A,T,N] -> [A,T,N,I]`, 25-Yr `PV25` in `BNZD` / `BEUR`)
+#### Table T7.2: Progressive 4-Stage Multi-Modal Tomography Waterfall (`[A] -> [A,T] -> [A,T,N] -> [A,T,N,I]`, 25-Yr `PV25` in `BNZD` / `BEUR`)
 
 | Portfolio Regime | `Stage 0 [A]` Asset Core | `Stage 1 [A,T]` +Waring Time | `Stage 2 [A,T,N]` +`SEEA` Nature | `Stage 3 [A,T,N,I]` +Recombinant Innov. | Total Cross-Ring Schur Lift | Implied `GERD` (`% GDP`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -497,14 +497,14 @@ Reading counter-clockwise from upper left (`NW`) to upper right (`NE`) enforces 
 
 ### T7.4C Bordered Row-34 (`C33`) Application: 5-Sector Dual-Use Retention & Non-Commutative Sequencing (`Compute_Defense_DualUse_And_Sequencing_Ledger.m` & `Plot_Defense_DualUse_And_Sequencing.m`)
 
-Applying the exact same counter-clockwise (`NW -> SW -> SE -> NE`) architecture to the **bordered 34th commitment (`C33` Sovereign 3.0% GDP Security Posture)**—strictly read-only against the unmodified `M = 34` `Project_FourRing_Telescope.m` and `Compute_5Sector_Exergy_Equilibrium.m` engines—explains how security outlays (`Sector_5_Defence`), public science/telemetry (`C21`, `C22`, `C31`), and the external Balance of Payments fit together across `NZ_Dunedin1972` and `FI_FBC1987` (companion brief: [`docs/Defense_DualUse_Split_And_Sequencing.md`](docs/Defense_DualUse_Split_And_Sequencing.md)):
+Applying the exact same counter-clockwise (`NW -> SW -> SE -> NE`) architecture to the **bordered 34th commitment (`C33` Sovereign 3.0% GDP Security Posture)**—strictly read-only against the unmodified `M = 34` `Project_FourRing_Tomography.m` and `Compute_5Sector_Exergy_Equilibrium.m` engines—explains how security outlays (`Sector_5_Defence`), public science/telemetry (`C21`, `C22`, `C31`), and the external Balance of Payments fit together across `NZ_Dunedin1972` and `FI_FBC1987` (companion brief: [`docs/Defense_DualUse_Split_And_Sequencing.md`](docs/Defense_DualUse_Split_And_Sequencing.md)):
 
 ![5-Sector Sovereign Security Split, Absorptive Dual-Use Retention, and Non-Commutative Sequencing](output/NZ_Dunedin1972/Fig_Defense_DualUse_And_Sequencing_Dunedin_22.png)
 
 * **Flow Split & Absorptive Gate (`Panel A` `NW` -> `Panel C` `SW`):** Every dollar of `S5` security spending that leaks offshore ($`\sigma_{\mathrm{imp}} Y_{S5}`$) drains the current account, worsens `NFA/GDP`, and lifts economy-wide sovereign borrowing spreads, whereas onshore dual-use co-production ($`\theta_{\mathrm{dom}} Y_{S5}`$—maritime domain awareness, uncrewed vehicles, SAR microsatellites, hydrometeorology, and cyber) recycles into `Sector 2` STEM export benches ($`0.78\, Y_{S2}`$) and sharpens `Ring 3` sensor fidelity ($`\Sigma_{\mathrm{obs}} \downarrow`$). Because achievable onshore retention $`\theta_{\mathrm{dom}}(\Phi_{\mathrm{bench}})`$ is bounded by Cohen–Levinthal lab capacity, declaring a "dual-use mandate" while cutting science (`Col 3`) still leaks `9.9 BNZD/yr` offshore (`GERD 1.12%`), whereas pairing `+C21 + C22 + C31` bench capacity with onshore dual-use (`Col 6`) lifts onshore retention from `21%` to **`62%`**, cuts FX leakage nearly in half (`5.0 BNZD/yr`), and lifts `GERD` monotonically (`0.93% -> 1.12% -> 1.40% -> 1.91% -> 2.10% GDP` in `NZ`; **`4.18% GDP`** in `FI`).
 * **Strict Non-Commutativity ($`\lbrack \mathcal{D}_{C33}, \mathcal{S}_{C21,22,31} \rbrack \neq 0`$, `Panel D` `SE` -> `Panel B` `NE`):** Even when two transitions converge on the **identical terminal statutory target** (`3.0% GDP` security + full `C21 + C22 + C31` science/telemetry), **Order $`\mathcal{B}`$ (`Telemetry & R&D Bench First [Yr 0] -> Dual-Use Security Ramp [Yr 4]`**, matching Finland's *2022 R&D Act* -> *2029 NATO* sequence) outperforms **Order $`\mathcal{A}`$ (`Hardware First & Science Squeeze [Yr 0] -> Rebuild Science Later [Yr 8]`)** by **`+386.2 BNZD`** (`+89.8%` base GDP in `NZ`; **`+378.1 BEUR`** / `+134.5%` base GDP in `FI`), avoiding `106.8 BNZD` in cumulative FX leakage and `80 bps` of peak sovereign-spread drag caused by 20-year turnkey contract lock-in, `Sector 2` STEM poaching, and `1.28x` scientific lineage hysteresis.
 
-### T7.5 Literature Anchors for the 4-Ring Telescope
+### T7.5 Literature Anchors for 4-Ring Multi-Modal Tomography
 
 * **Unpaid Care & Hybrid Matrix Ledgers:** Waring (1988); Keuning (1994, 1996) [`NAMEA`/`SESAME`]; Fontana (2004) [gendered `SAMs`]; Benoit-Norris, Cavan, & Norris (2012) [`SHDB` worker-hours]; Giampietro & Mayumi (2000) and Giampietro, Mayumi, & Sorman (2011) [`MuSIASEM`].
 * **Multi-Sector Health & Ecosystem Condition Accounting:** Claxton et al. (2010); Sanders et al. (2016) [*JAMA* Second Panel Impact Inventory]; Verguet, Kim, & Jamison (2016) [`ECEA`]; United Nations et al. (2021) [`SEEA-EA`]; Malik et al. (2021) [`SDG` spillover matrices].
@@ -533,5 +533,5 @@ Readers looking for the visual synthesis of these operators will find two compan
 * **For the Five-Assembly Deliberative Architecture, Contingent Endorsements, & `Green`/`Amber`/`Red` Shock Governance:** See **[Document 1F: Polycentric Democracy, Contingent Endorsements, and the Citizens' Assembly Compact](Document%201F.md)**.
 * **For the Policy & Coalition Implications of "Thick" vs. "Thin" Operators (Perishability, Two-Term "Stop-Go" Pendulums, & The $`4 \times 4`$ Coalition Matrix):** See **[Document 3: Leaving Our Silos, Lifting All Boats](Document%203.md)** (*Part IV* and *Table 4.1*).
 * **For the Strategic Monograph, Line-Item Answer Key, Rollout Sequencing, & Executive Brief:** See **[Document 1A](Document%201A.md)**, **[Document 1B](Document%201B.md)**, **[Document 1C](Document%201C.md)**, **[Document 1D](Document%201D.md)**, and **[Document 1E](Document%201E.md)**.
-* **For the 4-Ring `[Asset, Time, Nature, Innovation]` Bordered Telescope, Counter-Clockwise System-to-Fiscal Master Bridge, Ring 2–4 Deep-Dives, & Bordered `C33` Dual-Use Sequencing:** See `src/models/Project_FourRing_Telescope.m`, `src/ledgers/Build_FourRing_Telescope_Report.m`, `src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m`, `plots/Plot_FourRing_System_And_Fiscal_Bridge.m`, `plots/Plot_FourRing_Complementarity_Matrix.m`, `plots/Plot_FourRing_Time_And_Permeability.m`, `plots/Plot_FourRing_Nature_And_Telemetry.m`, `plots/Plot_FourRing_Innovation_And_Nameplate.m`, `plots/Plot_Defense_DualUse_And_Sequencing.m`, `docs/Doc2C_Folder08_NonFinancial_FourRing_References.md`, `docs/Defense_DualUse_Split_And_Sequencing.md`, `tests/test_wave_t2_four_ring_telescope.m`, `tests/test_doc2t_four_ring_parity.m`, and `tests/test_defense_dualuse_and_sequencing.m`.
+* **For 4-Ring `[Asset, Time, Nature, Innovation]` Multi-Modal Tomography, Counter-Clockwise System-to-Fiscal Master Bridge, Ring 2–4 Deep-Dives, & Bordered `C33` Dual-Use Sequencing:** See `src/models/Project_FourRing_Tomography.m`, `src/ledgers/Build_FourRing_Tomography_Report.m`, `src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m`, `plots/Plot_FourRing_System_And_Fiscal_Bridge.m`, `plots/Plot_FourRing_Complementarity_Matrix.m`, `plots/Plot_FourRing_Time_And_Permeability.m`, `plots/Plot_FourRing_Nature_And_Telemetry.m`, `plots/Plot_FourRing_Innovation_And_Nameplate.m`, `plots/Plot_Defense_DualUse_And_Sequencing.m`, `docs/Doc2C_Folder08_NonFinancial_FourRing_References.md`, `docs/Defense_DualUse_Split_And_Sequencing.md`, `tests/test_wave_t2_four_ring_tomography.m`, `tests/test_doc2t_four_ring_parity.m`, and `tests/test_defense_dualuse_and_sequencing.m`.
 * **For Multi-Hazard Shock Resilience, Queueing-Pole Slack Gates, Sub-Critical Cascade Resolvents, Reverse Stress Frontiers, 75-Year Debt Ratchets, & the `1.0x`-Kronecker Bellman Tail-Risk Check (`Tables 37–41`):** See **[Document 2R](Document%202R.md)** (mathematical & computational specification) and **[Document 1G](Document%201G.md)** (policy narrative & diagnostics), implemented in `src/data/Load_Resilience_And_Shock_Spec.m`, `src/ledgers/Compute_Resilience_Slack_And_SDG_Ledger.m`, `src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m`, `src/ledgers/Eval_Resilience_Bellman_Tail_Check.m`, `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m`, `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`, `tests/test_resilience_shock_spec.m`, and `tests/test_resilience_ledgers.m`.
