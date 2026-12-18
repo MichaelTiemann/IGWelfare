@@ -78,6 +78,19 @@ for p = 1:N_phases
         Phases(p).Diag      = DiagT0;
         Phases(p).Intensity = -1.0;
 
+    elseif strcmp(code, 'T2009')
+        [Dist09, Pol09, V09, jDist09, P09, Diag09, lbl_09] = ...
+            Resolve_T2009_From_Snap(WorkspaceSnap, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions);
+        Phases(p).Code      = 'T2009';
+        Phases(p).Label     = lbl_09;
+        Phases(p).Dist      = Dist09;
+        Phases(p).Pol       = Pol09;
+        Phases(p).V         = V09;
+        Phases(p).jDist     = jDist09;
+        Phases(p).Params    = P09;
+        Phases(p).Diag      = Diag09;
+        Phases(p).Intensity = -0.5;
+
     elseif strcmp(code, 'SS0')
         Phases(p).Code      = 'SS0';
         Phases(p).Label     = sprintf('%c. Status Quo Baseline (SS0)', let);
@@ -270,6 +283,39 @@ else
     DiagT0.Emig_By_SkillTier = [e3(1), e3(1), e3(2), e3(2), e3(2), e3(3), e3(3)];
 end
 lbl_t0 = sprintf('%c. %s', let, SP.T0_Label);
+end
+
+function [Dist09, Pol09, V09, jDist09, P09, Diag09, lbl_09] = Resolve_T2009_From_Snap(S, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions)
+prof_id = getfield_def(P0, 'Profile_ID', 'NZ_Dunedin1972');
+SP      = Resolve_Sankey_Priors(prof_id);
+if has_snap_var(S, 'StatDist_T2009')
+    Dist09  = S.StatDist_T2009;
+    Pol09   = snap_def(S, 'Policy_T2009', Pol0);
+    V09     = snap_def(S, 'V_T2009',      V0);
+    jDist09 = snap_def(S, 'jDist_T2009',  jDist0);
+    P09     = snap_def(S, 'Params_T2009', P0);
+    Diag09  = snap_def(S, 'IG_Diag_T2009',Diag0);
+else
+    Dist09 = Dist0; Pol09 = Pol0; V09 = V0; jDist09 = jDist0; P09 = P0;
+    P09.tau_l = SP.tau_l_T2009;
+    P09.tau_c = SP.tau_c_T2009;
+    P09.tau_k = SP.tau_k_T2009;
+    P09.tau_a = SP.tau_a_T2009;
+    P09.tau_b = SP.tau_b_T2009;
+    P09.G_ece = SP.G_ece_T2009;
+    dom_r = Regions(~strcmpi(Regions, 'Abroad'));
+    for r_i = 1:min(4, numel(dom_r))
+        hk = ['HH_', dom_r{r_i}];
+        P09.Q_reg.(hk) = SP.Q_T2009_Vec(r_i);
+        if isfield(P0, 'K_whanau_base') && isfield(P0.K_whanau_base, hk)
+            P09.K_whanau.(hk) = P0.K_whanau_base.(hk) * SP.K_whanau_T2009_Mult;
+        end
+    end
+    Diag09 = Diag0;
+    e3 = SP.Emig_T2009_3;
+    Diag09.Emig_By_SkillTier = [e3(1), e3(1), e3(2), e3(2), e3(2), e3(3), e3(3)];
+end
+lbl_09 = sprintf('%c. %s', let, SP.T2009_Label);
 end
 
 %% --- BOUNDARY SNAPSHOT & SMALL HELPERS ---

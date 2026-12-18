@@ -52,8 +52,9 @@ gamma_ic  = getfield_def(P_Sim, 'gamma_ic',    0.35);
 G_ece     = getfield_def(P_Sim, 'G_ece',       0.05);
 sig_hc    = getfield_def(P_Sim, 'sigma_hc_ig', 0.18);
 
-% Map boolean or scalar reform_intensity (0.0 = SS0, 1.0 = SS1, >1.0 = SS2+):
-is_t0_panel     = (reform_intensity < -0.5);
+% Map boolean or scalar reform_intensity (-1.0 = T0, -0.5 = T2009, 0.0 = SS0, 1.0 = SS1, >1.0 = SS2+):
+is_t0_panel     = (reform_intensity < -0.75);
+is_t2009_panel  = (reform_intensity >= -0.75) && (reform_intensity < -0.25);
 is_reform_panel = (reform_intensity > 0);
 eta_ref         = min(1.18, max(0.0, double(reform_intensity)));
 
@@ -101,6 +102,9 @@ Tier_Map = [ismember((1:n_h)', 1:2), ismember((1:n_h)', 3:5), ismember((1:n_h)',
 if is_t0_panel
     P_unemp = SP_sk.P_Unemp_T0;
     P_stabl = SP_sk.P_Stabl_T0;
+elseif is_t2009_panel
+    P_unemp = SP_sk.P_Unemp_T2009;
+    P_stabl = SP_sk.P_Stabl_T2009;
 elseif ~is_reform_panel
     P_unemp = SP_sk.P_Unemp_SS0;
     P_stabl = SP_sk.P_Stabl_SS0;
@@ -108,15 +112,21 @@ else
     P_unemp = SP_sk.P_Unemp_Ref;
     P_stabl = SP_sk.P_Stabl_Ref;
 end
-if all(SP_sk.Base_S1_Cushion == 0)
+base_s1_eff = SP_sk.Base_S1_Cushion;
+base_s2_eff = SP_sk.Base_S2_ECE_Lift;
+if is_t2009_panel
+    base_s1_eff = SP_sk.Base_S1_Cushion_T2009;
+    base_s2_eff = SP_sk.Base_S2_ECE_Lift_T2009;
+end
+if all(base_s1_eff == 0)
     lift_s1 = min([0.88, 0.82], SP_sk.Lift_S1_Rates * eta_ref);
 else
-    lift_s1 = min([0.88, 0.82], SP_sk.Base_S1_Cushion + (1.0 - SP_sk.Base_S1_Cushion) .* (SP_sk.Lift_S1_Rates * eta_ref));
+    lift_s1 = min([0.88, 0.82], base_s1_eff + (1.0 - base_s1_eff) .* (SP_sk.Lift_S1_Rates * eta_ref));
 end
-if SP_sk.Base_S2_ECE_Lift == 0
+if base_s2_eff == 0
     lift_s2 = min(0.92, SP_sk.Lift_S2_Rate * eta_ref);
 else
-    lift_s2 = min(0.92, SP_sk.Base_S2_ECE_Lift + (1.0 - SP_sk.Base_S2_ECE_Lift) * (SP_sk.Lift_S2_Rate * eta_ref));
+    lift_s2 = min(0.92, base_s2_eff + (1.0 - base_s2_eff) * (SP_sk.Lift_S2_Rate * eta_ref));
 end
 s3_shifts = reshape([-0.22, 0.00, montessori_bank], [1, 1, 1, 1, 1, 3]);
 
@@ -233,6 +243,9 @@ for r_i = 1:length(reg_list)
     if is_t0_panel
         w_sev_4D = 0.65 .* w_sev_4D;
         w_tot_4D = max(w_sev_4D, 0.70 .* w_tot_4D);
+    elseif is_t2009_panel
+        w_sev_4D = SP_sk.Hardship_Scale_T2009(1) .* w_sev_4D;
+        w_tot_4D = max(w_sev_4D, SP_sk.Hardship_Scale_T2009(2) .* w_tot_4D);
     end
     w_ahc_4D   = max(0.0, w_tot_4D - w_sev_4D);
 
@@ -323,6 +336,9 @@ end
 if is_t0_panel
     lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [T0 Cohort Inception]', S4_Pct(3));
     lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       [T0 Real-Economy Base]',  SP_sk.Country_Short, S5_Pct(5));
+elseif is_t2009_panel
+    lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       [T2009 Pre-Shock Anchor]', S4_Pct(3));
+    lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       [T2009 Checkpoint Base]',  SP_sk.Country_Short, S5_Pct(5));
 elseif reform_intensity <= 0
     lbl_12 = sprintf('12. Thriving Tier h6-h7 (%.1f%%)\n       %s',  S4_Pct(3), zl_tag_12);
     lbl_17 = sprintf('17. Retained %s Adult (%.1f%%)\n       %s',    SP_sk.Country_Short, S5_Pct(5), zl_tag_17);

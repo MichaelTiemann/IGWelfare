@@ -221,8 +221,14 @@ for r_loop = 1:length(Target_Regions)
         T_FatesCSV.(col_cum) = round(Pop_Mat(:, N_phases) - Pop_Mat(:, 1), 2);
     end
 
-    has_t0_ph = any(strcmpi({Phases.Code}, 'T0'));
-    if has_t0_ph
+    has_t0_ph    = any(strcmpi({Phases.Code}, 'T0'));
+    has_t2009_ph = any(strcmpi({Phases.Code}, 'T2009'));
+    ss_idx       = find(~ismember(upper({Phases.Code}), {'T0', 'T2009'}));
+    if has_t2009_ph && has_t0_ph && N_phases == 3 && numel(ss_idx) == 1
+        fates_csv_fname = fullfile(OutputDir, sprintf('Table15_3Epoch_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
+    elseif has_t2009_ph
+        fates_csv_fname = fullfile(OutputDir, sprintf('Table15_%dPhase_ChildFates_5Stage_Decomp_%s.csv', N_phases, Target_Region));
+    elseif has_t0_ph
         fates_csv_fname = fullfile(OutputDir, sprintf('Table15_4Phase_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
     else
         fates_csv_fname = fullfile(OutputDir, sprintf('Table15_ChildFates_5Stage_Decomp_%s.csv', Target_Region));
@@ -232,8 +238,7 @@ for r_loop = 1:length(Target_Regions)
         raw_lf = strrep(fileread(fates_csv_fname), sprintf('\r\n'), sprintf('\n'));
         fid_lf = fopen(fates_csv_fname, 'wb'); fwrite(fid_lf, raw_lf, 'char'); fclose(fid_lf);
     end
-    ss_idx = find(~strcmpi({Phases.Code}, 'T0'));
-    if has_t0_ph && numel(ss_idx) >= 3
+    if (has_t0_ph || has_t2009_ph) && numel(ss_idx) >= 3
         T_Fates3 = table(Fate_Gates, Fate_Node_Names, 'VariableNames', {'Gate', 'Node_Name'});
         for k3 = 1:numel(ss_idx)
             p3 = ss_idx(k3);

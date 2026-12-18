@@ -85,8 +85,9 @@ r_ann     = (1 + scalar_field_sk(P_Sim, 'r',  0.20))^(1/5) - 1;
 p_super   = scalar_field_sk(P_Sim, 'p_super', 0.18);
 c_floor   = scalar_field_sk(P_Sim, 'c_floor', 0.04);
 
-% Define boolean flag for legacy if/else blocks below
-is_t0_panel     = (reform_intensity < -0.5);
+% Define boolean flags (-1.0 = T0, -0.5 = T2009, 0.0 = SS0, 1.0 = SS1, >1.0 = SS2+)
+is_t0_panel     = (reform_intensity < -0.75);
+is_t2009_panel  = (reform_intensity >= -0.75) && (reform_intensity < -0.25);
 is_reform_panel = (reform_intensity > 0);
 % Clamp incoming scalar/boolean reform_intensity (0.0 = SS0, 1.0 = SS1, >1.0 = SS2+)
 eta_ref         = min(1.18, max(0.0, double(reform_intensity)));
@@ -178,6 +179,10 @@ if is_t0_panel
     P_unemp   = SP_sk.P_Unemp_T0;
     P_stabl   = SP_sk.P_Stabl_T0;
     psy_share = SP_sk.Psy_Share_T0;
+elseif is_t2009_panel
+    P_unemp   = SP_sk.P_Unemp_T2009;
+    P_stabl   = SP_sk.P_Stabl_T2009;
+    psy_share = SP_sk.Psy_Share_T2009;
 elseif ~is_reform_panel
     P_unemp   = SP_sk.P_Unemp_SS0;
     P_stabl   = SP_sk.P_Stabl_SS0;
@@ -190,15 +195,21 @@ end
 Split_3to4 = [1.0 - psy_share, psy_share, 0, 0; ...
     0,               0,         1, 0; ...
     0,               0,         0, 1];
-if all(SP_sk.Base_S1_Cushion == 0)
+base_s1_eff = SP_sk.Base_S1_Cushion;
+base_s2_eff = SP_sk.Base_S2_ECE_Lift;
+if is_t2009_panel
+    base_s1_eff = SP_sk.Base_S1_Cushion_T2009;
+    base_s2_eff = SP_sk.Base_S2_ECE_Lift_T2009;
+end
+if all(base_s1_eff == 0)
     lift_s1 = min([0.88, 0.82], SP_sk.Lift_S1_Rates * eta_ref);
 else
-    lift_s1 = min([0.88, 0.82], SP_sk.Base_S1_Cushion + (1.0 - SP_sk.Base_S1_Cushion) .* (SP_sk.Lift_S1_Rates * eta_ref));
+    lift_s1 = min([0.88, 0.82], base_s1_eff + (1.0 - base_s1_eff) .* (SP_sk.Lift_S1_Rates * eta_ref));
 end
-if SP_sk.Base_S2_ECE_Lift == 0
+if base_s2_eff == 0
     lift_s2 = min(0.92, SP_sk.Lift_S2_Rate * eta_ref);
 else
-    lift_s2 = min(0.92, SP_sk.Base_S2_ECE_Lift + (1.0 - SP_sk.Base_S2_ECE_Lift) * (SP_sk.Lift_S2_Rate * eta_ref));
+    lift_s2 = min(0.92, base_s2_eff + (1.0 - base_s2_eff) * (SP_sk.Lift_S2_Rate * eta_ref));
 end
 s3_shifts  = reshape([-0.22, 0.00, montessori_bank], [1, 1, 1, 1, 1, 3]);
 
@@ -324,6 +335,9 @@ for r_i = 1:length(reg_list)
     if is_t0_panel
         w_sev_4D = 0.65 .* w_sev_4D;
         w_tot_4D = max(w_sev_4D, 0.70 .* w_tot_4D);
+    elseif is_t2009_panel
+        w_sev_4D = SP_sk.Hardship_Scale_T2009(1) .* w_sev_4D;
+        w_tot_4D = max(w_sev_4D, SP_sk.Hardship_Scale_T2009(2) .* w_tot_4D);
     end
     w_ahc_4D   = max(0.0, w_tot_4D - w_sev_4D);
 
@@ -418,6 +432,8 @@ for r_i = 1:length(reg_list)
     % Guvenen / Murphy-Shleifer-Vishny Occupational Allocation (z_l Rent-Seekers vs z_h Builders):
     if is_t0_panel
         P_Ret_3x4 = SP_sk.P_Ret_T0;
+    elseif is_t2009_panel
+        P_Ret_3x4 = SP_sk.P_Ret_T2009;
     elseif reform_intensity <= 0
         P_Ret_3x4 = SP_sk.P_Ret_SS0;
     elseif reform_intensity <= 1.0
@@ -655,6 +671,8 @@ adult_m_sk = max(0.5, double(lrs.Adult_Stock_Millions));
 ret_ad_sh  = max(0.25, 1.0 - Pop_S5_Career(5));
 if is_t0_panel
     loc_own_b_ph = 0.78 * double(lrs.Local_OwnRev_2026_BCurr);
+elseif is_t2009_panel
+    loc_own_b_ph = SP_sk.Local_OwnRev_T2009_Mult * double(lrs.Local_OwnRev_2026_BCurr);
 elseif ~is_reform_panel
     loc_own_b_ph = double(lrs.Local_OwnRev_Yr30_SS0_BCurr);
 elseif eta_ref <= 1.01
