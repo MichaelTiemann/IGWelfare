@@ -4,7 +4,7 @@
 **Author:** Michael Tiemann ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-> **Monograph Suite Navigation:** [Document 1A–1G](Document%201A.md) (Strategy, Answer Key, Brief, Rollout, Civic Capital, Citizens' Assembly Compact, & [Resilience/Treaty Stewardship](Document%201G.md)) | [Document 2](Document%202.md), [2A–2G](Document%202A.md), & [2R](Document%202R.md) (Technical & Resilience Specifications) | [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial) | [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) | **Document 4 (Diagnostic Tomography & Field Guide)**
+> **Monograph Suite Navigation:** [Document 1A–1H](Document%201A.md) (Strategy, Answer Key, Brief, Rollout, Civic Capital, Citizens' Assembly Compact, [Resilience/Treaty Stewardship](Document%201G.md), & [Wellbeing Tomography](Document%201H.md)) | [Document 2](Document%202.md), [2A–2G](Document%202A.md), [2R](Document%202R.md), & [2W](Document%202W.md) (Technical, Resilience, & Wellbeing Specifications) | [Document 2T](Document%202T.md) ("Thick" vs. "Thin" Numbers Tutorial) | [Document 3](Document%203.md) (Coalition Architecture & Public Synthesis) | **Document 4 (Diagnostic Tomography & Field Guide)**
 
 *Disclaimer:* No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
@@ -135,7 +135,37 @@ A third governance blind spot arises when small open economies evaluate climate 
 
 ---
 
-## 6. Run Your Own Scan: A Five-Minute Interactive Explorer Workbook
+## 6. Disconnected Dashboards & Shadow Dollars vs. `1 + 3 + 1` Five-Ring Wellbeing Tomography
+
+A fourth diagnostic blind spot appears when governments try to evaluate societal wellbeing either through disconnected post-hoc indicator dashboards or by collapsing non-market domains into synthetic `CBAx` shadow dollars. Projecting `IGWelfare`'s `28` native-unit physical and general-equilibrium channels—**`1` Priced Asset Core** (`Ring 1`), **`+3` Non-Market Co-Production Rings** (`Time`, `Nature`, `Innovation`), and **`+1` Absorptive Resilience Ring** (`Ring 5`, kept mathematically orthogonal to Ring 1 static-`SS0` household welfare)—strictly downstream onto all **76 *Ngā Tūtohu Aotearoa* indicators** across **18 domains** (`Enable_Telescope_Feedback = false`, `0-ULP` core invariance; full policy and mathematical specifications in [Document 1H](Document%201H.md) and [Document 2W](Document%202W.md)) exposes three governance pathologies:
+
+1. **The Top-4 `OBEGAL` Cash Rank-Reversal Mirage (`Table 44C`):** Across the 13-regime benchmark suite, all four positive-cash austerity cuts (`#1` through `#4` in 4-year `Silo L1` cash) collapse to `#9` through `#12` on both hard `Tier A` Wellbeing (`30` direct structural observables) and 25-year `Silo L2` `PV25`. Five-ring link attribution reveals where the short-term saving comes from: under `1D` (`NZD 3` school-lunch outsourcing, `-C26`), **`52.5%`** of the wellbeing loss liquidates **Ring-5 Resilience** (`61.3%` under `Domestic_15_Coalition`), eroding child-distress and hospitalisation shields years before acute remediation bills hit the Crown operating balance.
+2. **The Dual Sensor-Darkening Mirage (`Stats NZ` vs. Finland Registers):** Sixteen of Stats NZ's 76 indicators (`21.1%`) currently read `(No Data)`—yet out-of-sample verification on Finland (`FI_FBC1987`, locking `[76 x 28]` `P_Loadings` and all `26` physical scales `0-ULP`) confirms that `Tilastokeskus`, `THL`, and `SYKE` registers directly measure **`70/76` (`92.1%`), including `10` of Stats NZ's `16` blind spots**, while `IGWelfare` illuminates **`9/16`** structurally and fences off the **`13` `Tier C` (`ker H`)** boundary domains as `NaN` rather than inventing dollar proxies. Cutting research and environmental monitoring (`Sci_Triple_Kill_Darken`) ranks `#1` in 4-year cash (`+NZD 1.02B`) while inflating hazard sensor noise `Sigma_Obs` by **`+73.3%`** (`+43.9%` `SYKE` noise under Finland's `FI_CF3`).
+3. **Zero-Cash Place-Based Supermodularity (`+C32 +C29` & `+C26`):** Pairing safe urban cycleways/school streets (`+C32`) with the grassroots *Joiner Passport* (`+C29`) exhibits **`0.00 BNZD`** 4-year cash interaction, yet unlocks **`+10.88 kFTE`** of non-additive voluntary civic capacity, relieves parental school-run chauffeur hours (resolving standalone `5B`'s `168-hr` solo-leisure trade-off so `63/63` active indicators improve), and delivers a **`5.1x` stronger civic lift in `Large` regional cities**. Meanwhile, local hot school *kai* hubs (`+C26`) flip **`Rural_North`** from hardest-hit under `1D` outsourcing to `#1` leading region, and `SS1 -> SS2` improves **`504/504` (`63 x 8`) regional cells** across both twins.
+
+### Table 4.4: Multi-Modal `1 + 3 + 1` Wellbeing vs. Fiscal Silo Diagnostic Scans (`NZ_Dunedin1972` & `FI_FBC1987`)
+
+*(Modeled downstream readouts from [`Table44C_Policy_Wellbeing_Vs_Silos_NZ_Dunedin1972.csv`](output/NZ_Dunedin1972/Table44C_Policy_Wellbeing_Vs_Silos_NZ_Dunedin1972.csv) and [`Table44C_Policy_Wellbeing_Vs_Silos_FI_FBC1987.csv`](output/FI_FBC1987/Table44C_Policy_Wellbeing_Vs_Silos_FI_FBC1987.csv):)*
+
+| Diagnostic Scan | `Silo L1` 4-Yr Cash (`#Rk`) | `Silo L2` `PV25` | `Tier A` Rank & `Active 63` `+ / -` | Five-Ring & Spatial Tomographic Signal |
+| :--- | :---: | :---: | :---: | :--- |
+| **1. `Sci_Triple_Kill_Darken` (`NZ`)** | **`+NZD 1.02B` (`#1`)** | `-NZD 25.84B` | **`#10`** (`3+ / 60-`) | **Dual Sensor-Darkening Mirage:** Books `#1` cash saving while inflating environmental observation noise **`+73.3%`** as `60/63` indicators degrade. |
+| **2. `1D` vs. `+C26` School *Kai* (`NZ`)** | `+0.45B` (`#2`) vs. `-0.76B` (`#6`) | `-13.94B` vs. **`+13.36B`** | `#9` (`0+/62-`) vs. **`#8` (`62+/0-`)** | **Resilience Liquidation vs. Provincial Hub:** `1D` drains `52.5%` from Ring-5 Resilience (`Rural_North` lag); `+C26` flips **`Rural_North` to `#1` lead**. |
+| **3. `Syn_Active_x_Joiner` (`+C32 +C29`, `NZ`)** | `-NZD 1.94B` (`#10`) | **`+NZD 28.54B`** | **`#4`** (`63+ / 0-`) | **Zero-Cash Supermodularity:** `0.00 BNZD` cash synergy vs. **`+10.88 kFTE`** civic synergy & chauffeur relief peaking in **`Large` regional cities**. |
+| **4. `SS2_Full_Compact` (`NZ`)** | `-NZD 11.05B` (`#13`) | **`+NZD 591.06B`** | **`#1`** (`63+ / 0-`) | **Universal Regional Harvest:** `+12` rank flip over `Silo L1`; improves **`504/504` regional cells** & illuminates **`9/16` blank Stats NZ sensors**. |
+| **5. Nordic Twin Mirror (`FI_FBC1987`)** | `FI_W4` `-9.51B` / `Aspect 2` **`+0.57B` (`#1`)** | `+136.4B` / **`+70.8B` EUR** | `#3` (`63+/0-`) / **`#7` (`63+/0-`)** | **Foundation & Unfinished Bridges:** *Peruskoulu* multiplies 2016 civic defense **`4.50x`** over `FI_CF1`; `Aspect 2` LVT/Youth Grant wins `#1` cash + `63/63` lift. |
+
+![Figure 4.8 — Multi-Modal 76-Indicator Wellbeing Coverage, Dark-Sensor Illumination, and 5-Region Radar Convergence](./output/NZ_Dunedin1972/Fig_NZ_Wellbeing_Tomography_Summary_Dunedin_22.png)
+
+*Figure 4.8: Projecting the 5-ring model onto Stats NZ's 76 wellbeing indicators (`NZ_Dunedin1972`). Nine of Stats NZ's sixteen `(No Data)` blind spots are illuminated structurally (`Panel C`), `13` unmodeled nullspace domains remain protected as `NaN` (`Panels A–B`), and provincial infrastructure catch-up reinforces urban housing relief across `SS0 -> SS1 -> SS2` (`Panel D`).*
+
+![Figure 4.9 — Why Four-Year Cash Silos Invert Wellbeing Rankings and Miss Non-Financial Supermodularity](./output/NZ_Dunedin1972/Fig44C_Policy_Wellbeing_Vs_Silos_NZ_Dunedin1972.png)
+
+*Figure 4.9: Comparing 4-year `OBEGAL` cash (`Silo L1`), 25-year `PV25` (`Silo L2`), and `1 + 3 + 1` wellbeing tomography (`NZ_Dunedin1972`). Every Top-4 cash cut flips negative on `PV25` and `Tier A` Wellbeing (`Panel A`), while safe active corridors paired with the Joiner Passport (`+C32 +C29`) open a shaded urban supermodular surplus ribbon (`Panels B & D`).*
+
+---
+
+## 7. Run Your Own Scan: A Five-Minute Interactive Explorer Workbook
 
 Every finding in Tables 4.1 and 4.2 can be audited directly in your browser—no MATLAB or Octave installation required. Open the [Policy Mirage Explorer](docs/igwelfare_policy_mirage_explorer.html?kaupapa=policy) and [Clearinghouse Explorer](docs/igwelfare_clearinghouse_explorer.html) and try four quick scans:
 
@@ -149,13 +179,16 @@ Every finding in Tables 4.1 and 4.2 can be audited directly in your browser—no
    Compare 1972-style low backlogs (`82.4%` scalar closure) against 2026 backlogs (`0.0%` scalar closure, `96.4%` false-positive cash truces), then apply the **`-30%` `CBAx` attribution haircut** and **`-50%` double haircut** to verify that ranged, state-contingent multi-assembly compacts retain `96.3%` and `60.0%` viable closure respectively—and survive past `1.25σ` correlated external shocks.
 5. **Audit All-Hazards Slack, Reverse Frontiers, & Decadal Debt Ratchet (`Enable_Resilience = true`):**
    Run `SuiteOpts.Enable_Resilience = true` (see [USER_GUIDE.md](USER_GUIDE.md)) to reproduce `Table37_Resilience_Slack_And_SDG_Audit_*.csv` through `Table41_Resilience_Bellman_Precautionary_Check_*.csv` and inspect `Fig_Doc1G_Resilience_Slack_And_Frontiers_*.png` and `Fig_Doc1G_Decadal_Ratchet_And_OptionValue_*.png` across both `NZ_Dunedin1972` and `FI_FBC1987`.
+6. **Audit 76-Indicator `1 + 3 + 1` Wellbeing Tomography & Silo Rank Reversals (`Tables 44–44C`):**
+   Run `Build_Policy_Wellbeing_Comparison_Ledger`, `Plot_Wellbeing_Tomography_Summary`, and `Plot_Policy_Wellbeing_Vs_Silos` across `'NZ_Dunedin1972'` and `'FI_FBC1987'` (see [USER_GUIDE.md](USER_GUIDE.md)) to reproduce `Table44_*.csv`, `Table44B_*.csv`, `Table44C_*.csv`, and the four `A3_landscape` slides.
 
 ---
 
-## 7. Where to Go Next in the Monograph Suite
+## 8. Where to Go Next in the Monograph Suite
 
 * **For the full mathematical derivation of thick vs. thin operators, Jensen's Inequality, and the 4-Plane Matrix Stack:** [Document 2T](Document%202T.md).
 * **For the micro-founded 5D/7D/8D Bellman equations, Finnish twin validation, and 4-Tier contribution registry:** [Document 2A–2G](Document%202A.md).
 * **For the unpriced resilience channel, `NDC`/`SDG` & *Te Tiriti* stewardship, 7-shock stress tomography, and formal specification:** [Document 1G](Document%201G.md) and [Document 2R](Document%202R.md).
+* **For 76-indicator `1 + 3 + 1` wellbeing tomography, `OBEGAL` rank reversals, dark-sensor illumination, and Finnish register parity:** [Document 1H](Document%201H.md) and [Document 2W](Document%202W.md).
 * **For the narrative coalition synthesis and public-facing fiscal architecture:** [Document 3](Document%203.md).
 * **For the Five-Assembly Citizens' Assembly compact, contingent contracts (`K01–K15`), and sortition governance:** [Document 1F](Document%201F.md).

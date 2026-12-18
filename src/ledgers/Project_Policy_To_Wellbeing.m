@@ -323,10 +323,12 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     W_R28 = St1.W_Rx28;
 
     % Ring 1 [Asset, Income, Inequality & Housing]: Channels 1..8
+    % Route Direct_Reg_CE_4x1 (static-SS0 OLG welfare) rather than Implied_Reg_CE_4x1 so
+    % Macro_Debt_Closure_CE_Pct stays orthogonal to Ring 5 Channel 26 (s5_balance_headroom).
     if ~is_ss0_call && isfield(Opts, 'Solved_Reg_CE_4x1') && numel(Opts.Solved_Reg_CE_4x1) == R
         ce_row = reshape(double(Opts.Solved_Reg_CE_4x1), 1, R);
     else
-        ce_row = reshape(double(Surr.Implied_Reg_CE_4x1), 1, R);
+        ce_row = reshape(double(Surr.Direct_Reg_CE_4x1), 1, R);
     end
 
     y_net_row  = w_row  * (1.0 - tau_l)  + tgeo_row  - (gbar - gbar0) - (ebar_row - ebar0_row);

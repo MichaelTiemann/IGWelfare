@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (mdtiemann@gmail.com)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Capacity)](./Document%201E.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Document 4 (Thick Numbers Governance)](./Document%204.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Baselines)](./Document%201B.md) | [Document 1C (Executive Case Statement)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Capacity)](./Document%201E.md) | [Document 1F (Citizens' Assembly Compact)](./Document%201F.md) | [Document 1H (Wellbeing Monograph)](./Document%201H.md) | [Document 2C (Model Architecture)](./Document%202C.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Document 4 (Thick Numbers Governance)](./Document%204.md)
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
