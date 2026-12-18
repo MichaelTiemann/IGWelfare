@@ -1,0 +1,693 @@
+# Finland Out-of-Sample Wellbeing Projection Twin (FI_FBC1987 & FI_Peruskoulu1967 - 76 Indicators)
+# Preserves the frozen [76 x 28] structural loading matrix P_Loadings and 13 Tier C ker(H) = NaN
+# rows from Nga Tutohu Aotearoa for strict out-of-sample cross-national comparability, while anchoring
+# SS0 baselines, 5-region (Rural_North, Rural_South, Small, Large, Helsinki) incidence, real 2025 EUR
+# scales, Policy_Bridge_Config constants, and register-availability flags (70/76 observed vs 60/76 in NZ)
+# to Statistics Finland (Tilastokeskus FOLK/TUS/EU-SILC), THL (Sotkanet/Terve Suomi/Kouluterveyskysely),
+# SYKE/Luke (SEEA-EA/YKR), KARVI, TVK, and ROTI/Vaylavirasto.
+
+Schema_Version: "1.0"
+Framework: "Nga_Tutohu_Aotearoa_76_FI_Twin"
+Country_Code: "FI"
+Official_Agency_Label: "Tilastokeskus / THL / SYKE"
+Agency_Data_Column: "Official_HasData"
+
+Source_Channels_28:
+  # Asset Plane (8) - Frozen physical scales on dimensionless shares/multiples; real 2025 EUR scales on kCurr
+  - {key: "ce_welfare_pct", plane: "Asset", ss2_dir: 1, unit: "pp_CE", scale: 20.0, ss1_dx: 0.42, ss2_dx: 0.80}
+  - {key: "y_hh_median_real", plane: "Asset", ss2_dir: 1, unit: "kCurr", scale: 28.0, ss1_dx: 0.30, ss2_dx: 0.56}
+  - {key: "gini_disp", plane: "Asset", ss2_dir: -1, unit: "gini_pts", scale: 0.05, ss1_dx: -0.28, ss2_dx: -0.54}
+  - {key: "net_worth_median", plane: "Asset", ss2_dir: 1, unit: "kCurr", scale: 95.0, ss1_dx: 0.34, ss2_dx: 0.66}
+  - {key: "dep17_hardship_share", plane: "Asset", ss2_dir: -1, unit: "share", scale: 0.06, ss1_dx: -0.36, ss2_dx: -0.68}
+  - {key: "ahc_squeeze_share", plane: "Asset", ss2_dir: -1, unit: "share", scale: 0.10, ss1_dx: -0.40, ss2_dx: -0.76}
+  - {key: "q_housing_to_inc", plane: "Asset", ss2_dir: -1, unit: "multiple", scale: 1.50, ss1_dx: -0.38, ss2_dx: -0.72}
+  - {key: "uagc_q1_ahc_share", plane: "Asset", ss2_dir: -1, unit: "share_ahc", scale: 0.04, ss1_dx: -0.40, ss2_dx: -0.76}
+  # Time Plane (5) - Frozen physical hr/wk & kFTE scales (Tilastokeskus Ajankaytto 2020-2021)
+  - {key: "waring_unpaid_fte", plane: "Time", ss2_dir: 1, unit: "kFTE", scale: 25.0, ss1_dx: 0.42, ss2_dx: 0.80}
+  - {key: "kuia_care_dividend", plane: "Time", ss2_dir: 1, unit: "share", scale: 0.08, ss1_dx: 0.48, ss2_dx: 0.90}
+  - {key: "leisure_hrs_wk", plane: "Time", ss2_dir: 1, unit: "hrs_wk", scale: 4.00, ss1_dx: 0.34, ss2_dx: 0.64}
+  - {key: "work_life_strain", plane: "Time", ss2_dir: -1, unit: "share", scale: 0.10, ss1_dx: -0.36, ss2_dx: -0.68}
+  - {key: "parent_enrichment_hrs", plane: "Time", ss2_dir: 1, unit: "hrs_wk", scale: 3.00, ss1_dx: 0.42, ss2_dx: 0.80}
+  # Nature Plane (4) - Frozen physical scales (Fingrid clean nuclear/hydro/wind + SYKE/Luke LULUCF & Baltic Sea)
+  - {key: "exergy_clean_share", plane: "Nature", ss2_dir: 1, unit: "share", scale: 0.45, ss1_dx: 0.36, ss2_dx: 0.66}
+  - {key: "fossil_import_mult", plane: "Nature", ss2_dir: -1, unit: "multiplier", scale: 0.70, ss1_dx: -0.36, ss2_dx: -0.64}
+  - {key: "s2_basin_slack", plane: "Nature", ss2_dir: 1, unit: "norm_slack", scale: 0.40, ss1_dx: 0.38, ss2_dx: 0.72}
+  - {key: "h7_eco_deferral", plane: "Nature", ss2_dir: -1, unit: "deferral_idx", scale: 0.40, ss1_dx: -0.40, ss2_dx: -0.74}
+  # Innovation & Capability Plane (6) - Frozen physical scales (Kotihoidontuki repeal & post-Nokia z_h unlock)
+  - {key: "h_struggling_share", plane: "Innovation", ss2_dir: -1, unit: "share", scale: 0.16, ss1_dx: -0.32, ss2_dx: -0.60}
+  - {key: "h_thriving_share", plane: "Innovation", ss2_dir: 1, unit: "share", scale: 0.35, ss1_dx: 0.40, ss2_dx: 0.76}
+  - {key: "ece_gate1_yield", plane: "Innovation", ss2_dir: 1, unit: "G_ece1_unit", scale: 0.08, ss1_dx: 0.36, ss2_dx: 0.66}
+  - {key: "mentoring_gate2_yield", plane: "Innovation", ss2_dir: 1, unit: "G_ece2_unit", scale: 0.08, ss1_dx: 0.32, ss2_dx: 0.60}
+  - {key: "zh_builder_share", plane: "Innovation", ss2_dir: 1, unit: "share", scale: 0.40, ss1_dx: 0.44, ss2_dx: 0.82}
+  - {key: "joiner_civic_index", plane: "Innovation", ss2_dir: 1, unit: "index", scale: 1.00, ss1_dx: 0.42, ss2_dx: 0.80}
+  # Resilience & Remediation Plane (5) - Frozen physical scales (ROTI 32.5% korjausvelka, SOTE & VM S2 debt bend)
+  - {key: "s1_trunk_integrity", plane: "Resilience", ss2_dir: 1, unit: "backlog_share", scale: 0.42, ss1_dx: 0.38, ss2_dx: 0.70}
+  - {key: "s3_clinical_slack", plane: "Resilience", ss2_dir: 1, unit: "norm_slack", scale: 0.35, ss1_dx: 0.40, ss2_dx: 0.74}
+  - {key: "s5_balance_headroom", plane: "Resilience", ss2_dir: 1, unit: "debt_gdp_share", scale: 0.20, ss1_dx: 0.48, ss2_dx: 0.92}
+  - {key: "exit12_child_distress", plane: "Resilience", ss2_dir: -1, unit: "hazard_share", scale: 0.55, ss1_dx: -0.38, ss2_dx: -0.72}
+  - {key: "exit4_acc_ocl_rate", plane: "Resilience", ss2_dir: -1, unit: "hazard_share", scale: 0.50, ss1_dx: -0.36, ss2_dx: -0.68}
+
+Indicators:
+  # 1. Subjective wellbeing (7)
+  - id: "SUBJ_01"
+    domain: "Subjective wellbeing"
+    name: "Ability to be yourself"
+    spec: {tier: "C", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Tilastokeskus EU-SILC / THL Terve Suomi; Citizens Assembly telemetry)"
+  - id: "SUBJ_02"
+    domain: "Subjective wellbeing"
+    name: "Experienced wellbeing"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.75}
+    loadings: {ce_welfare_pct: 0.25, leisure_hrs_wk: 0.20, work_life_strain: -0.25, dep17_hardship_share: -0.30}
+    source_anchor: "Tilastokeskus EU-SILC / UN World Happiness Report Finland anchor"
+  - id: "SUBJ_03"
+    domain: "Subjective wellbeing"
+    name: "Family wellbeing"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 7.85}
+    loadings: {ce_welfare_pct: 0.25, dep17_hardship_share: -0.35, ahc_squeeze_share: -0.25, kuia_care_dividend: 0.20, parent_enrichment_hrs: 0.20}
+    source_anchor: "THL Terve Suomi / Lapsiperhekysely family wellbeing"
+  - id: "SUBJ_04"
+    domain: "Subjective wellbeing"
+    name: "Hope for the future"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.15}
+    loadings: {h_thriving_share: 0.30, q_housing_to_inc: -0.30, s5_balance_headroom: 0.25, zh_builder_share: 0.25}
+    source_anchor: "THL Terve Suomi / Nuorisobarometri future optimism"
+  - id: "SUBJ_05"
+    domain: "Subjective wellbeing"
+    name: "Life satisfaction"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.8}
+    loadings: {ce_welfare_pct: 0.35, dep17_hardship_share: -0.30, joiner_civic_index: 0.20, s5_balance_headroom: 0.20}
+    source_anchor: "Tilastokeskus EU-SILC / Eurostat life satisfaction (7.8/10 Finland)"
+  - id: "SUBJ_06"
+    domain: "Subjective wellbeing"
+    name: "Sense of control"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.55}
+    loadings: {h_thriving_share: 0.25, h_struggling_share: -0.30, s5_balance_headroom: 0.25, ahc_squeeze_share: -0.20}
+    source_anchor: "THL Terve Suomi / EU-SILC perceived autonomy & mastery"
+  - id: "SUBJ_07"
+    domain: "Subjective wellbeing"
+    name: "Sense of purpose"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.75}
+    loadings: {h_thriving_share: 0.25, zh_builder_share: 0.25, joiner_civic_index: 0.30, waring_unpaid_fte: 0.15}
+    source_anchor: "Tilastokeskus EU-SILC / THL Terve Suomi meaning in life"
+
+  # 2. Cities and settlements (7)
+  - id: "CITY_01"
+    domain: "Cities and settlements"
+    name: "Access to natural spaces"
+    spec: {tier: "C", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (observed in SYKE YKR 250m green-access GIS; outside 5-region Bellman state)"
+  - id: "CITY_02"
+    domain: "Cities and settlements"
+    name: "Commuting time to work"
+    spec: {tier: "C", official_has_data: true, link_fn: "identity", unit: "min_per_day", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (observed in Traficom Henkiloliikennetutkimus; travel-time satellite)"
+  - id: "CITY_03"
+    domain: "Cities and settlements"
+    name: "Homelessness"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.0007}
+    loadings: {q_housing_to_inc: 0.55, dep17_hardship_share: 0.45, ahc_squeeze_share: 0.35, exit4_acc_ocl_rate: 0.25}
+    source_anchor: "ARA Asunnottomat 2024 register (~3.8k / 5.6M Housing-First baseline)"
+  - id: "CITY_04"
+    domain: "Cities and settlements"
+    name: "Housing affordability"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_lt30pct_ahc", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.79}
+    loadings: {q_housing_to_inc: -0.65, ahc_squeeze_share: -0.55, uagc_q1_ahc_share: -0.25}
+    source_anchor: "Tilastokeskus Asumismenot / EU-SILC (<30% AHC share; Helsinki rental squeeze)"
+  - id: "CITY_05"
+    domain: "Cities and settlements"
+    name: "Housing quality"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_warm_dry", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.942}
+    loadings: {dep17_hardship_share: -0.45, q_housing_to_inc: -0.30, exergy_clean_share: 0.25, s1_trunk_integrity: 0.20}
+    source_anchor: "Tilastokeskus EU-SILC housing condition & district-heated triple-glazed stock (NZ No Data)"
+  - id: "CITY_06"
+    domain: "Cities and settlements"
+    name: "Overcrowding"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.072}
+    loadings: {q_housing_to_inc: 0.55, ahc_squeeze_share: 0.45, dep17_hardship_share: 0.35}
+    source_anchor: "Tilastokeskus Asunnot ja asuinolot / Eurostat overcrowding rate"
+  - id: "CITY_07"
+    domain: "Cities and settlements"
+    name: "Resilience of infrastructure"
+    spec: {tier: "A", official_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 6.4}
+    loadings: {s1_trunk_integrity: 0.85, exergy_clean_share: 0.25, uagc_q1_ahc_share: -0.15}
+    source_anchor: "IGWelfare Sector 4B S_1 slack & ROTI / Vaylavirasto 32.5% korjausvelka (no unified official series)"
+
+  # 3. Health (8)
+  - id: "HLTH_01"
+    domain: "Health"
+    name: "Amenable mortality"
+    spec: {tier: "B", official_has_data: true, link_fn: "identity", unit: "per_100k", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 68.0}
+    loadings: {s3_clinical_slack: -14.0, dep17_hardship_share: 12.0, exit12_child_distress: 8.0}
+    source_anchor: "THL Sotkanet / Eurostat preventable & treatable mortality per 100k"
+  - id: "HLTH_02"
+    domain: "Health"
+    name: "Health equity"
+    spec: {tier: "C", official_has_data: true, link_fn: "identity", unit: "gap_index", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (observed in THL Sotkanet socioeconomic mortality gap; demographic satellite)"
+  - id: "HLTH_03"
+    domain: "Health"
+    name: "Health expectancy"
+    spec: {tier: "B", official_has_data: true, link_fn: "identity", unit: "years", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 70.4}
+    loadings: {s3_clinical_slack: 1.40, dep17_hardship_share: -1.10, h_thriving_share: 0.90, exit4_acc_ocl_rate: -0.80}
+    source_anchor: "THL / Tilastokeskus / WHO HALE health expectancy at birth"
+  - id: "HLTH_04"
+    domain: "Health"
+    name: "Mental health status (psychological distress)"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_high_k10", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.136}
+    loadings: {mentoring_gate2_yield: -0.45, exit12_child_distress: 0.50, ahc_squeeze_share: 0.30, s3_clinical_slack: -0.25}
+    source_anchor: "THL Terve Suomi MHI-5 & Kouluterveyskysely adolescent HILMO/Nuotti distress"
+  - id: "HLTH_05"
+    domain: "Health"
+    name: "Self-reported health status: adult"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_good_plus", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 0.795}
+    loadings: {s3_clinical_slack: 0.35, dep17_hardship_share: -0.35, work_life_strain: -0.20, h_thriving_share: 0.20}
+    source_anchor: "THL Terve Suomi / EU-SILC adult self-rated good/very-good health"
+  - id: "HLTH_06"
+    domain: "Health"
+    name: "Self-reported health status: child"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_good_plus", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.974}
+    loadings: {ece_gate1_yield: 0.40, dep17_hardship_share: -0.45, exit12_child_distress: -0.35, parent_enrichment_hrs: 0.20}
+    source_anchor: "THL Neuvola / Kouluterveyskysely child & early-adolescent good health"
+  - id: "HLTH_07"
+    domain: "Health"
+    name: "Spiritual health"
+    spec: {tier: "C", official_has_data: false, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (no statutory THL/Tilastokeskus spiritual-health register)"
+  - id: "HLTH_08"
+    domain: "Health"
+    name: "Suicide"
+    spec: {tier: "B", official_has_data: true, link_fn: "identity", unit: "per_100k", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 13.1}
+    loadings: {mentoring_gate2_yield: -2.10, exit12_child_distress: 2.40, joiner_civic_index: -1.20, dep17_hardship_share: 1.10}
+    source_anchor: "Tilastokeskus Kuolemansyyt (Causes of Death) suicide rate per 100k"
+
+  # 4. Air quality (1)
+  - id: "AIR_01"
+    domain: "Air quality"
+    name: "Illness attributable to air quality"
+    spec: {tier: "B", official_has_data: true, link_fn: "identity", unit: "hosp_per_100k", higher_is_better: false, primary_plane: "Nature", ss0_baseline: 28.5}
+    loadings: {fossil_import_mult: 16.0, exergy_clean_share: -10.0}
+    source_anchor: "THL / FMI / EEA PM2.5 & urban street-dust attributable respiratory hospitalisations per 100k"
+
+  # 5. Water and sanitation (2)
+  - id: "WATR_01"
+    domain: "Water and sanitation"
+    name: "Drinking-water quality"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_compliant", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 0.965}
+    loadings: {s1_trunk_integrity: 0.85, s2_basin_slack: 0.25}
+    source_anchor: "THL / Valvira household drinking-water microbiological & chemical compliance"
+  - id: "WATR_02"
+    domain: "Water and sanitation"
+    name: "Safety of water for recreation and food gathering"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_swimmable", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 0.84}
+    loadings: {s2_basin_slack: 0.65, s1_trunk_integrity: 0.35, h7_eco_deferral: -0.35}
+    source_anchor: "SYKE Lake, River & Baltic coastal bathing-water good/excellent share"
+
+  # 6. Land (1)
+  - id: "LAND_01"
+    domain: "Land"
+    name: "Active stewardship of land"
+    spec: {tier: "B", official_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 6.1}
+    loadings: {s2_basin_slack: 0.55, h7_eco_deferral: -0.45, zh_builder_share: 0.25, joiner_civic_index: 0.20}
+    source_anchor: "SYKE / Luke peatland & continuous-cover forest S_2 condition (no unified official stewardship index)"
+
+  # 7. Ecosystems (1)
+  - id: "ECOS_01"
+    domain: "Ecosystems"
+    name: "Biodiversity/native species"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_non_threatened", higher_is_better: true, primary_plane: "Nature", ss0_baseline: 0.881}
+    loadings: {s2_basin_slack: 0.45, h7_eco_deferral: -0.50, joiner_civic_index: 0.20}
+    source_anchor: "SYKE / YM Punainen kirja (Red List of Finnish Species: 88.1% non-threatened)"
+
+  # 8. Climate (1)
+  - id: "CLIM_01"
+    domain: "Climate"
+    name: "Costs of extreme weather events"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "pct_gdp_yr", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 1.65}
+    loadings: {s1_trunk_integrity: -0.65, s2_basin_slack: -0.55, h7_eco_deferral: 0.45}
+    source_anchor: "FMI / Luke / VM LULUCF, boreal storm & hydro-drought annualized GDP cost"
+
+  # 9. Waste (2)
+  - id: "WAST_01"
+    domain: "Waste"
+    name: "Material intensity, including recycling, landfill inflows, second-hand economy"
+    spec: {tier: "C", official_has_data: true, link_fn: "identity", unit: "t_per_capita", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (observed in Tilastokeskus Materiaalitilinpito MFA; requires waste satellite)"
+  - id: "WAST_02"
+    domain: "Waste"
+    name: "Waste flows in waterways and coastal marine environments"
+    spec: {tier: "C", official_has_data: true, link_fn: "identity", unit: "items_per_100m", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (SYKE Baltic marine litter monitoring; requires MFA waste satellite)"
+
+  # 10. Economic standard of living (11)
+  - id: "ECON_01"
+    domain: "Economic standard of living"
+    name: "Child poverty: low income (after housing costs)"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.118}
+    loadings: {dep17_hardship_share: 0.65, ahc_squeeze_share: 0.60, q_housing_to_inc: 0.25}
+    source_anchor: "Tilastokeskus Tulonjakotilasto / THL lapsikoyhyys AHC low-income child share"
+  - id: "ECON_02"
+    domain: "Economic standard of living"
+    name: "Child poverty: low income (before housing costs)"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.094}
+    loadings: {dep17_hardship_share: 0.70, h_struggling_share: 0.45, y_hh_median_real: -0.25}
+    source_anchor: "Tilastokeskus FOLK / EU-SILC BHC child low-income rate"
+  - id: "ECON_03"
+    domain: "Economic standard of living"
+    name: "Child poverty: material hardship"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.038}
+    loadings: {dep17_hardship_share: 1.00, ahc_squeeze_share: 0.25}
+    source_anchor: "Tilastokeskus EU-SILC child material & social deprivation share (3.8% vs NZ 9.5%)"
+  - id: "ECON_04"
+    domain: "Economic standard of living"
+    name: "Child poverty: poverty persistence"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.042}
+    loadings: {dep17_hardship_share: 0.75, h_struggling_share: 0.55, ece_gate1_yield: -0.35}
+    source_anchor: "Tilastokeskus FOLK longitudinal persistent child low-income share"
+  - id: "ECON_05"
+    domain: "Economic standard of living"
+    name: "Income"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "kEUR_hh_disp", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 46.8}
+    loadings: {y_hh_median_real: 28.0, h_thriving_share: 8.0}
+    source_anchor: "Tilastokeskus Tulonjakotilasto median household disposable income (real 2025 kEUR)"
+  - id: "ECON_06"
+    domain: "Economic standard of living"
+    name: "Income adequacy"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_enough_plus", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 0.735}
+    loadings: {y_hh_median_real: 0.45, ahc_squeeze_share: -0.50, uagc_q1_ahc_share: -0.30}
+    source_anchor: "Tilastokeskus EU-SILC households making ends meet fairly/very easily"
+  - id: "ECON_07"
+    domain: "Economic standard of living"
+    name: "Income inequality"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "gini_0_1", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.274}
+    loadings: {gini_disp: 0.45, h_struggling_share: 0.15}
+    source_anchor: "Tilastokeskus Tulonjakotilasto equivalized disposable-income Gini (0.274)"
+  - id: "ECON_08"
+    domain: "Economic standard of living"
+    name: "Low income"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_ahc50", higher_is_better: false, primary_plane: "Asset", ss0_baseline: 0.122}
+    loadings: {dep17_hardship_share: 0.45, ahc_squeeze_share: 0.55, uagc_q1_ahc_share: 0.25}
+    source_anchor: "Tilastokeskus Tulonjakotilasto population AHC at-risk-of-poverty share"
+  - id: "ECON_09"
+    domain: "Economic standard of living"
+    name: "Material wellbeing"
+    spec: {tier: "A", official_has_data: true, link_fn: "scale10", unit: "mwi_scaled_0_10", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 7.85}
+    loadings: {ce_welfare_pct: 0.45, dep17_hardship_share: -0.55, ahc_squeeze_share: -0.35}
+    source_anchor: "Tilastokeskus EU-SILC material wellbeing composite / IGWelfare CE%"
+  - id: "ECON_10"
+    domain: "Economic standard of living"
+    name: "Net worth"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "kEUR_median", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 114.0}
+    loadings: {net_worth_median: 95.0, s5_balance_headroom: 25.0}
+    source_anchor: "Tilastokeskus Kotitalouksien varallisuus median household net worth (real 2025 kEUR; ex-TyEL)"
+  - id: "ECON_11"
+    domain: "Economic standard of living"
+    name: "Value of unpaid work"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "kFTE_vol_care", higher_is_better: true, primary_plane: "Time", ss0_baseline: 92.0}
+    loadings: {waring_unpaid_fte: 24.0, kuia_care_dividend: 8.1, parent_enrichment_hrs: 6.0}
+    source_anchor: "Tilastokeskus Ajankayttotutkimus 2020-2021 & Household Satellite Account (NZ No Data)"
+
+  # 11. Social connections (3)
+  - id: "SOCL_01"
+    domain: "Social connections"
+    name: "Contact with family/whānau and friends"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_weekly", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.81}
+    loadings: {kuia_care_dividend: 0.35, leisure_hrs_wk: 0.25, q_housing_to_inc: -0.25, joiner_civic_index: 0.20}
+    source_anchor: "Tilastokeskus Vapaa-aikatutkimus / EU-SILC weekly family & friend contact"
+  - id: "SOCL_02"
+    domain: "Social connections"
+    name: "Loneliness"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_lonely", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.148}
+    loadings: {joiner_civic_index: -0.45, kuia_care_dividend: -0.25, work_life_strain: 0.25, dep17_hardship_share: 0.20}
+    source_anchor: "THL Terve Suomi / Tilastokeskus Elinolotutkimus loneliness prevalence"
+  - id: "SOCL_03"
+    domain: "Social connections"
+    name: "Social support"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_supported", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.932}
+    loadings: {joiner_civic_index: 0.40, kuia_care_dividend: 0.35, waring_unpaid_fte: 0.25}
+    source_anchor: "THL Terve Suomi perceived practical & emotional support"
+
+  # 12. Knowledge and skills (5)
+  - id: "KNOW_01"
+    domain: "Knowledge and skills"
+    name: "Core competencies (non-cognitive skills)"
+    spec: {tier: "A", official_has_data: true, link_fn: "scale10", unit: "theta_c_index_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 6.85}
+    loadings: {ece_gate1_yield: 0.55, mentoring_gate2_yield: 0.55, h_thriving_share: 0.40}
+    source_anchor: "THL Kouluterveyskysely & KARVI formative social-emotional / core competencies (NZ No Data)"
+  - id: "KNOW_02"
+    domain: "Knowledge and skills"
+    name: "Early childhood education participation"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_enrolled", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.918}
+    loadings: {ece_gate1_yield: 0.95, dep17_hardship_share: -0.25}
+    source_anchor: "Tilastokeskus / OPH Varhaiskasvatus 3-5y participation (damped <3y by 1985 Kotihoidontuki)"
+  - id: "KNOW_03"
+    domain: "Knowledge and skills"
+    name: "Education equity"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "parity_ratio_0_1", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.845}
+    loadings: {h_struggling_share: -0.65, ece_gate1_yield: 0.45, mentoring_gate2_yield: 0.40, dep17_hardship_share: -0.30}
+    source_anchor: "Tilastokeskus FOLK / KARVI Peruskoulu socioeconomic attainment parity (NZ No Data)"
+  - id: "KNOW_04"
+    domain: "Knowledge and skills"
+    name: "Educational attainment"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_l2_plus", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.886}
+    loadings: {h_thriving_share: 0.65, h_struggling_share: -0.65, mentoring_gate2_yield: 0.35}
+    source_anchor: "Tilastokeskus Tutkintorekisteri 25-64 upper-secondary+ attainment (2021 Oppivelvollisuus -> age 18)"
+  - id: "KNOW_05"
+    domain: "Knowledge and skills"
+    name: "Literacy, numeracy, and science skills of 15-year-olds"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "pisa_mean_pts", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 495.0}
+    loadings: {ece_gate1_yield: 16.0, mentoring_gate2_yield: 14.0, h_thriving_share: 15.0, dep17_hardship_share: -10.0}
+    source_anchor: "OECD PISA 2022 Finland 3-domain mean (Math 484, Reading 490, Science 511)"
+
+  # 13. Governance (5)
+  - id: "GOVN_01"
+    domain: "Governance"
+    name: "Corruption"
+    spec: {tier: "C", official_has_data: true, link_fn: "identity", unit: "cpi_0_100", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Transparency International CPI Finland ~87-88/100)"
+  - id: "GOVN_02"
+    domain: "Governance"
+    name: "Democratic participation"
+    spec: {tier: "C", official_has_data: true, link_fn: "logit", unit: "turnout_share", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Tilastokeskus Eduskuntavaalit turnout; Citizens Assembly telemetry)"
+  - id: "GOVN_03"
+    domain: "Governance"
+    name: "Institutional trust: parliament"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 6.1}
+    loadings: {s5_balance_headroom: 0.35, s1_trunk_integrity: 0.30, joiner_civic_index: 0.35, gini_disp: -0.25}
+    source_anchor: "OECD Trust Survey Finland / Tilastokeskus Kansalaispulssi trust in Eduskunta"
+  - id: "GOVN_04"
+    domain: "Governance"
+    name: "Institutional trust: police"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Resilience", ss0_baseline: 8.3}
+    loadings: {exit4_acc_ocl_rate: -0.35, joiner_civic_index: 0.30, h_struggling_share: -0.25}
+    source_anchor: "Poliisibarometri / Tilastokeskus trust in Finnish Police"
+  - id: "GOVN_05"
+    domain: "Governance"
+    name: "Justice equity"
+    spec: {tier: "C", official_has_data: false, link_fn: "identity", unit: "parity_index", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (no ethnic-coded judicial parity register under Finnish Personal Data Act)"
+
+  # 14. Safety (6)
+  - id: "SAFE_01"
+    domain: "Safety"
+    name: "Experience of discrimination"
+    spec: {tier: "C", official_has_data: true, link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (THL Terve Suomi / Yhdenvertaisuusvaltuutettu discrimination telemetry)"
+  - id: "SAFE_02"
+    domain: "Safety"
+    name: "Family violence"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_annual", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.036}
+    loadings: {exit12_child_distress: 0.50, dep17_hardship_share: 0.45, ahc_squeeze_share: 0.25, exit4_acc_ocl_rate: 0.30}
+    source_anchor: "Tilastokeskus Rikos- ja pakkokeinotilasto / THL lähisuhdeväkivalta survey"
+  - id: "SAFE_03"
+    domain: "Safety"
+    name: "Feelings of safety"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_safe_night", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.825}
+    loadings: {exit4_acc_ocl_rate: -0.45, joiner_civic_index: 0.35, h_struggling_share: -0.25}
+    source_anchor: "Tilastokeskus Kansallinen rikosuhritutkimus (KRT) feeling safe walking alone at night"
+  - id: "SAFE_04"
+    domain: "Safety"
+    name: "Harm against children"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_ot_subst", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.0145}
+    loadings: {exit12_child_distress: 0.85, dep17_hardship_share: 0.45, ece_gate1_yield: -0.40}
+    source_anchor: "THL Lastensuojelu statutory child-welfare placement & emergency protection register (NZ No Data)"
+  - id: "SAFE_05"
+    domain: "Safety"
+    name: "Injury prevalence"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "claims_per_1k", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 245.0}
+    loadings: {exit4_acc_ocl_rate: 65.0, work_life_strain: 20.0}
+    source_anchor: "THL Tapaturmat / TVK compensated work, traffic & leisure injury rate per 1k"
+  - id: "SAFE_06"
+    domain: "Safety"
+    name: "Victimisation"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_victim_yr", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 0.195}
+    loadings: {exit4_acc_ocl_rate: 0.45, h_struggling_share: 0.35, joiner_civic_index: -0.25}
+    source_anchor: "Helsinki Univ Kriminologian ja oikeuspolitiikan instituutti (Krimo) KRT annual victimisation"
+
+  # 15. Work (9)
+  - id: "WORK_01"
+    domain: "Work"
+    name: "Employment rate"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_15_64", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.779}
+    loadings: {zh_builder_share: 0.45, h_thriving_share: 0.30, h_struggling_share: -0.45}
+    source_anchor: "Tilastokeskus Tyovoimatutkimus 20-64 / 15-64 employment rate"
+  - id: "WORK_02"
+    domain: "Work"
+    name: "Hourly earnings"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "EUR_median_hr", higher_is_better: true, primary_plane: "Asset", ss0_baseline: 22.4}
+    loadings: {y_hh_median_real: 6.50, h_thriving_share: 4.20, zh_builder_share: 3.10}
+    source_anchor: "Tilastokeskus Palkkarakennetilasto median hourly earnings (real 2025 EUR/hr)"
+  - id: "WORK_03"
+    domain: "Work"
+    name: "Job satisfaction"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 7.6}
+    loadings: {zh_builder_share: 0.30, h_thriving_share: 0.25, work_life_strain: -0.35, s3_clinical_slack: 0.20}
+    source_anchor: "TEM Tyoolobarometri (Working Life Barometer) job satisfaction"
+  - id: "WORK_04"
+    domain: "Work"
+    name: "Job strain"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_high_strain", higher_is_better: false, primary_plane: "Time", ss0_baseline: 0.228}
+    loadings: {work_life_strain: 0.55, s3_clinical_slack: -0.30, h_struggling_share: 0.20}
+    source_anchor: "TEM Tyoolobarometri / TTL Tyoterveyslaitos mental & workload strain share"
+  - id: "WORK_05"
+    domain: "Work"
+    name: "Not in employment, education, or training (NEET)"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_15_24", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.088}
+    loadings: {h_struggling_share: 0.75, mentoring_gate2_yield: -0.45, zh_builder_share: -0.25}
+    source_anchor: "Tilastokeskus Tyovoimatutkimus 15-24 NEET rate (8.8% vs NZ 12.4%)"
+  - id: "WORK_06"
+    domain: "Work"
+    name: "Underutilisation"
+    spec: {tier: "B", official_has_data: true, link_fn: "logit", unit: "share_ext_lf", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.118}
+    loadings: {h_struggling_share: 0.50, zh_builder_share: -0.40, ece_gate1_yield: -0.20}
+    source_anchor: "Tilastokeskus Tyovoimatutkimus underemployment & disguised unemployment share"
+  - id: "WORK_07"
+    domain: "Work"
+    name: "Unemployment"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_lf", higher_is_better: false, primary_plane: "Innovation", ss0_baseline: 0.074}
+    loadings: {h_struggling_share: 0.55, zh_builder_share: -0.45}
+    source_anchor: "Tilastokeskus Tyovoimatutkimus structural + cyclical unemployment rate"
+  - id: "WORK_08"
+    domain: "Work"
+    name: "Work/life balance"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_satisfied", higher_is_better: true, primary_plane: "Time", ss0_baseline: 0.725}
+    loadings: {work_life_strain: -0.55, leisure_hrs_wk: 0.45, kuia_care_dividend: 0.20}
+    source_anchor: "Tilastokeskus Tyovoimatutkimus / Ajankaytto work-family balance satisfaction"
+  - id: "WORK_09"
+    domain: "Work"
+    name: "Workplace accidents"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "claims_per_1k_fte", higher_is_better: false, primary_plane: "Resilience", ss0_baseline: 48.5}
+    loadings: {exit4_acc_ocl_rate: 22.0, work_life_strain: 10.0, zh_builder_share: -6.0}
+    source_anchor: "TVK Tapaturmavakuutuskeskus compensated workplace accidents per 1k FTE"
+
+  # 16. Culture (3)
+  - id: "CULT_01"
+    domain: "Culture"
+    name: "Engagement in cultural activities"
+    spec: {tier: "A", official_has_data: true, link_fn: "logit", unit: "share_engaged", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 0.765}
+    loadings: {joiner_civic_index: 0.65, leisure_hrs_wk: 0.25, ahc_squeeze_share: -0.20}
+    source_anchor: "Tilastokeskus Vapaa-aikatutkimus library, arts & cultural participation"
+  - id: "CULT_02"
+    domain: "Culture"
+    name: "Intergenerational transfer of knowledge"
+    spec: {tier: "B", official_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 6.35}
+    loadings: {kuia_care_dividend: 0.55, mentoring_gate2_yield: 0.45, joiner_civic_index: 0.35}
+    source_anchor: "IGWelfare grandparental & Oppilashuolto channels (no unified official knowledge-transfer index)"
+  - id: "CULT_03"
+    domain: "Culture"
+    name: "Te reo Māori speakers"
+    spec: {tier: "C", official_has_data: true, link_fn: "logit", unit: "share_conversational", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Tilastokeskus Väestörakenne Sámi & national language register; cultural telemetry)"
+
+  # 17. Identity (2)
+  - id: "IDEN_01"
+    domain: "Identity"
+    name: "Language development and retention"
+    spec: {tier: "C", official_has_data: false, link_fn: "scale10", unit: "index_0_10", higher_is_better: true, primary_plane: "Nullspace", ss0_baseline: null}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (Sámediggi language-nest reports; no annual national retention register)"
+  - id: "IDEN_02"
+    domain: "Identity"
+    name: "Sense of belonging"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", ss0_baseline: 8.25}
+    loadings: {joiner_civic_index: 0.45, mentoring_gate2_yield: 0.30, q_housing_to_inc: -0.25, h_struggling_share: -0.20}
+    source_anchor: "THL Terve Suomi / Nuorisobarometri societal belonging & inclusion"
+
+  # 18. Leisure (2)
+  - id: "LEIS_01"
+    domain: "Leisure"
+    name: "Leisure and personal time"
+    spec: {tier: "A", official_has_data: true, link_fn: "identity", unit: "hrs_per_wk", higher_is_better: true, primary_plane: "Time", ss0_baseline: 35.2}
+    loadings: {leisure_hrs_wk: 3.50, work_life_strain: -1.80, kuia_care_dividend: 0.80}
+    source_anchor: "Tilastokeskus Ajankayttotutkimus 2020-2021 free & personal leisure hours/wk (NZ No Data)"
+  - id: "LEIS_02"
+    domain: "Leisure"
+    name: "Satisfaction with leisure time"
+    spec: {tier: "B", official_has_data: true, link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Time", ss0_baseline: 7.15}
+    loadings: {leisure_hrs_wk: 0.45, work_life_strain: -0.40, joiner_civic_index: 0.25}
+    source_anchor: "Tilastokeskus Vapaa-aikatutkimus / EU-SILC leisure time satisfaction"
+
+Spatial_Regions_5:
+  - {id: "Rural_North", pop_share: 0.0969, macro_group: "Rural"}
+  - {id: "Rural_South", pop_share: 0.1581, macro_group: "Rural"}
+  - {id: "Small", pop_share: 0.2130, macro_group: "Urban"}
+  - {id: "Large", pop_share: 0.2450, macro_group: "Urban"}
+  - {id: "Helsinki", pop_share: 0.2870, macro_group: "Urban"}
+
+Channel_Spatial_28:
+  # rn0..he0 = uncentered SS0 regional state offsets (Small mill towns carry peak NEET/struggle;
+  #            Helsinki carries peak Q/w housing-cost squeeze; Large university poles lead active mobility)
+  # rng..heg = relative SS2 regional incidence weights (auto-normalized to pop-mean 1.0 on load)
+  - {key: "ce_welfare_pct", rn0: -0.22, rs0: -0.08, sm0: -0.18, lg0: 0.08, he0: 0.18, rng: 1.14, rsg: 1.02, smg: 1.10, lgg: 0.96, heg: 0.91}
+  - {key: "y_hh_median_real", rn0: -0.24, rs0: -0.10, sm0: -0.16, lg0: 0.04, he0: 0.22, rng: 1.12, rsg: 1.02, smg: 1.08, lgg: 0.98, heg: 0.92}
+  - {key: "gini_disp", rn0: -0.10, rs0: -0.16, sm0: -0.04, lg0: 0.02, he0: 0.18, rng: 0.96, rsg: 0.90, smg: 1.00, lgg: 0.98, heg: 1.08}
+  - {key: "net_worth_median", rn0: -0.20, rs0: 0.02, sm0: -0.18, lg0: 0.02, he0: 0.18, rng: 1.10, rsg: 0.98, smg: 1.10, lgg: 1.00, heg: 0.91}
+  - {key: "dep17_hardship_share", rn0: 0.18, rs0: -0.10, sm0: 0.26, lg0: -0.16, he0: -0.06, rng: 1.14, rsg: 0.92, smg: 1.16, lgg: 0.91, heg: 0.95}
+  - {key: "ahc_squeeze_share", rn0: -0.18, rs0: -0.24, sm0: -0.14, lg0: 0.06, he0: 0.34, rng: 0.88, rsg: 0.82, smg: 0.90, lgg: 1.02, heg: 1.18}
+  - {key: "q_housing_to_inc", rn0: -0.34, rs0: -0.28, sm0: -0.22, lg0: 0.04, he0: 0.42, rng: 0.82, rsg: 0.82, smg: 0.88, lgg: 1.00, heg: 1.22}
+  - {key: "uagc_q1_ahc_share", rn0: 0.30, rs0: 0.18, sm0: 0.22, lg0: -0.06, he0: -0.24, rng: 1.18, rsg: 1.08, smg: 1.10, lgg: 0.96, heg: 0.88}
+  - {key: "waring_unpaid_fte", rn0: 0.22, rs0: 0.16, sm0: 0.08, lg0: -0.02, he0: -0.16, rng: 1.06, rsg: 1.00, smg: 1.02, lgg: 0.98, heg: 0.98}
+  - {key: "kuia_care_dividend", rn0: 0.20, rs0: 0.14, sm0: 0.10, lg0: -0.04, he0: -0.16, rng: 1.14, rsg: 1.04, smg: 1.06, lgg: 0.96, heg: 0.92}
+  - {key: "leisure_hrs_wk", rn0: 0.14, rs0: 0.16, sm0: 0.12, lg0: 0.02, he0: -0.18, rng: 0.94, rsg: 0.92, smg: 0.96, lgg: 1.00, heg: 1.08}
+  - {key: "work_life_strain", rn0: 0.04, rs0: -0.14, sm0: -0.04, lg0: -0.02, he0: 0.20, rng: 0.98, rsg: 0.88, smg: 0.96, lgg: 0.98, heg: 1.10}
+  - {key: "parent_enrichment_hrs", rn0: -0.12, rs0: 0.08, sm0: -0.14, lg0: 0.12, he0: -0.04, rng: 1.12, rsg: 0.96, smg: 1.08, lgg: 0.94, heg: 0.98}
+  - {key: "exergy_clean_share", rn0: 0.24, rs0: 0.06, sm0: 0.02, lg0: 0.04, he0: -0.14, rng: 0.88, rsg: 0.98, smg: 1.02, lgg: 1.00, heg: 1.04}
+  - {key: "fossil_import_mult", rn0: -0.20, rs0: -0.04, sm0: 0.02, lg0: -0.02, he0: 0.12, rng: 0.86, rsg: 0.98, smg: 1.02, lgg: 1.00, heg: 1.06}
+  - {key: "s2_basin_slack", rn0: 0.18, rs0: -0.14, sm0: -0.12, lg0: 0.06, he0: -0.04, rng: 1.08, rsg: 1.12, smg: 1.06, lgg: 0.94, heg: 0.92}
+  - {key: "h7_eco_deferral", rn0: 0.16, rs0: 0.18, sm0: 0.14, lg0: -0.08, he0: -0.18, rng: 1.14, rsg: 1.12, smg: 1.08, lgg: 0.94, heg: 0.88}
+  - {key: "h_struggling_share", rn0: 0.18, rs0: 0.04, sm0: 0.28, lg0: -0.18, he0: -0.08, rng: 1.12, rsg: 0.98, smg: 1.18, lgg: 0.90, heg: 0.93}
+  - {key: "h_thriving_share", rn0: -0.22, rs0: -0.10, sm0: -0.20, lg0: 0.14, he0: 0.18, rng: 1.12, rsg: 1.02, smg: 1.12, lgg: 0.95, heg: 0.91}
+  - {key: "ece_gate1_yield", rn0: -0.16, rs0: -0.04, sm0: -0.14, lg0: 0.10, he0: 0.08, rng: 1.12, rsg: 1.00, smg: 1.10, lgg: 0.95, heg: 0.94}
+  - {key: "mentoring_gate2_yield", rn0: -0.14, rs0: -0.02, sm0: -0.16, lg0: 0.10, he0: 0.08, rng: 1.10, rsg: 0.98, smg: 1.12, lgg: 0.95, heg: 0.94}
+  - {key: "zh_builder_share", rn0: -0.24, rs0: -0.12, sm0: -0.20, lg0: 0.12, he0: 0.22, rng: 1.12, rsg: 1.02, smg: 1.12, lgg: 0.97, heg: 0.90}
+  - {key: "joiner_civic_index", rn0: 0.12, rs0: 0.14, sm0: 0.04, lg0: 0.06, he0: -0.16, rng: 1.04, rsg: 0.96, smg: 1.02, lgg: 0.98, heg: 1.02}
+  - {key: "s1_trunk_integrity", rn0: -0.26, rs0: -0.14, sm0: -0.22, lg0: 0.12, he0: 0.22, rng: 1.18, rsg: 1.06, smg: 1.14, lgg: 0.94, heg: 0.88}
+  - {key: "s3_clinical_slack", rn0: -0.28, rs0: -0.12, sm0: -0.18, lg0: 0.16, he0: 0.14, rng: 1.18, rsg: 1.04, smg: 1.10, lgg: 0.93, heg: 0.92}
+  - {key: "s5_balance_headroom", rn0: -0.20, rs0: -0.06, sm0: -0.22, lg0: 0.10, he0: 0.16, rng: 1.12, rsg: 1.00, smg: 1.12, lgg: 0.95, heg: 0.92}
+  - {key: "exit12_child_distress", rn0: 0.16, rs0: -0.06, sm0: 0.24, lg0: -0.14, he0: -0.06, rng: 1.12, rsg: 0.94, smg: 1.16, lgg: 0.92, heg: 0.95}
+  - {key: "exit4_acc_ocl_rate", rn0: 0.24, rs0: 0.10, sm0: 0.18, lg0: -0.12, he0: -0.16, rng: 1.14, rsg: 1.02, smg: 1.10, lgg: 0.94, heg: 0.93}
+
+Policy_Bridge_Config:
+  - {key: "model_unit_kcurr", val: 68.0, source: "Tilastokeskus Tulonjakotilasto median HH disposable income anchor (0.68 net model wage -> 46.2 kEUR)"}
+  - {key: "qw_to_price_inc_mult", val: 3.15, source: "Tilastokeskus Osakeasuntojen hinnat SS0 regional house-price-to-income ratio per Q/w"}
+  - {key: "q1_retiree_inc_model_units", val: 0.44, source: "Kela Kansanelake / TyEL Q1 retiree household AHC income denominator in model units"}
+  - {key: "uagc_lvt_relief_coeff", val: 0.30, source: "Kiinteistovero / C73 site-value LVT rotation relief on Q1 municipal burden"}
+  - {key: "ahc_density_at_threshold", val: 1.65, source: "Tilastokeskus EU-SILC household density near 30% AHC housing+energy burden"}
+  - {key: "gini_wealth_q1_ratio", val: 0.03, source: "Tilastokeskus Varallisuustutkimus net-worth Q1 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_q2_ratio", val: 0.34, source: "Tilastokeskus Varallisuustutkimus net-worth Q2 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_mid_ratio", val: 1.02, source: "Tilastokeskus Varallisuustutkimus net-worth Q3 normalized asset-to-mean multiple"}
+  - {key: "gini_wealth_top_ratio", val: 2.95, source: "Tilastokeskus Varallisuustutkimus net-worth Q4 normalized asset-to-mean multiple"}
+  - {key: "gini_z_step_log", val: 0.255, source: "7-state Rouwenhorst log-productivity step across 28 Finnish Telescope strata"}
+  - {key: "base_asset_inc_ratio", val: 2.45, source: "SS0 household private net-worth to annual net labor-income stock-flow ratio (ex-TyEL)"}
+  - {key: "youth_grant_flow_share", val: 0.35, source: "Annualized cohort flow weight of Age-20 ASP/YouthGrant endowment in stratum income"}
+  - {key: "youth_grant_cap_mult", val: 13.5, source: "Lifecycle accumulation multiple on Age-20 YouthGrant for median net worth"}
+  - {key: "disp_inc_wealth_mult", val: 1.45, source: "Steady-state median net-worth savings multiple per kEUR disposable income lift"}
+  - {key: "home_equity_entry_kcurr", val: 48.0, source: "Median owner-occupier net-worth lift (kEUR) per unit reduction in struggling renter share"}
+  - {key: "strug_to_dep17_share", val: 0.28, source: "THL / EU-SILC child deprivation pass-through from low-capability struggling HH share"}
+  - {key: "gbar_to_dep17_elast", val: 0.065, source: "1948 Kouluruokailu / Kela child nutrition-hardship elasticity wrt gbar_ece"}
+  - {key: "ahc_to_dep17_weight", val: 0.15, source: "Asumistuki / AHC housing-and-energy squeeze spill-over into child material deprivation"}
+  - {key: "active_civic_participants_k", val: 960.0, source: "Tilastokeskus Ajankaytto / Kansalaisyhteiskunta active civic & volunteering adult base (k)"}
+  - {key: "std_fte_hr_wk", val: 36.25, source: "Tilastokeskus standard Finnish collective-agreement full-time weekly hours"}
+  - {key: "kuia_hrs_wk_equiv", val: 0.62, source: "Atkinson-Waring informal grandparental/kin weekly caregiving hours per care dividend share"}
+  - {key: "kuia_baseline_share", val: 0.40, source: "THL / Väestöliitto Sukupolvien ketju baseline grandparental caregiving participation share"}
+  - {key: "ebar_clean_elast", val: 0.42, source: "Tilastokeskus Energia / Fingrid district-heat & household electrification gain per relative ebar drop"}
+  - {key: "act_comm_exergy_weight", val: 0.48, source: "Oulu/Helsinki Baana winter-maintained active-commute clean end-use exergy lift"}
+  - {key: "eps_energy_clean_weight", val: 0.38, source: "Triple-glazed building-envelope & heat-pump efficiency contribution to clean exergy"}
+  - {key: "nature_canopy_exergy_weight", val: 0.36, source: "Urban boreal canopy & catchment microclimate co-benefit to clean exergy"}
+  - {key: "fossil_from_clean_share", val: 1.30, source: "Imported fossil fuel multiplier compression per unit clean end-use exergy share"}
+  - {key: "ndc_drain_fossil_coeff", val: 0.11, source: "EU LULUCF / Effort-Sharing compliance drain mapping onto fossil import exposure"}
+  - {key: "dead_comm_fossil_coeff", val: 0.055, source: "Congested car-commute hours drag onto imported liquid-fuel exposure"}
+  - {key: "seea_wt_biodiv", val: 0.30, source: "SYKE / UN SEEA-EA composite weight: boreal & Baltic biodiversity condition"}
+  - {key: "seea_wt_water", val: 0.30, source: "SYKE / UN SEEA-EA composite weight: inland lake & Baltic coastal water condition"}
+  - {key: "seea_wt_canopy", val: 0.22, source: "SYKE / Luke UN SEEA-EA composite weight: continuous-cover forest & urban canopy"}
+  - {key: "seea_wt_soil", val: 0.18, source: "SYKE / Luke UN SEEA-EA composite weight: peatland & mineral-soil carbon stability"}
+  - {key: "seea_to_s2_slack_gain", val: 2.15, source: "Mapping SEEA condition delta onto FI resilience_and_shocks.yaml S2_Natural_Basin span"}
+  - {key: "s2_to_h7_deferral_gain", val: 0.88, source: "Reduction in H7 LULUCF/ecological transition deferral per unit S2 natural basin lift"}
+  - {key: "sensor_blindness_h7_gain", val: 2.50, source: "SYKE / FMI / Luke ICOS sensor-darkening blindness gap amplification of H7 transition risk"}
+  - {key: "sigma_obs_h7_gain", val: 0.35, source: "Telemetry observation-noise inflation mapping onto H7 LULUCF ecological deferral"}
+  - {key: "ndc_drain_h7_gain", val: 0.085, source: "Unclosed EU LULUCF sink-gap liability contribution to H7 transition deferral"}
+  - {key: "gate2_strug_shield", val: 0.50, source: "Peruskoulu Erityisopetus & Oppilashuolto G_ECE_2 compression of h1-h2 struggling tail"}
+  - {key: "gbar_strug_elast", val: 0.030, source: "Neuvola / Kouluruokailu child nutrition floor gbar_ece compression of struggling tail"}
+  - {key: "adol_strug_weight", val: 0.14, source: "Adolescent NEET scar psi_unemp_adol push into h1-h2 struggling share"}
+  - {key: "gate1_thriving_gain", val: 1.85, source: "Neuvola + Varhaiskasvatus G_ECE_1 capability yield into h6-h7 thriving cohort share"}
+  - {key: "gate2_thriving_gain", val: 1.90, source: "Peruskoulu + Age-18 Oppivelvollisuus G_ECE_2 yield into h6-h7 thriving share"}
+  - {key: "mentor_thriving_gain", val: 0.42, source: "Oppilashuolto / KiVa mentoring M_mentor lift into h6-h7 thriving cohort share"}
+  - {key: "alpha_I_thriving_gain", val: 0.82, source: "Ammattikoulu / university & Aikuiskoulutustuki alpha_I lift into thriving share"}
+  - {key: "emig_thriving_drain", val: 0.85, source: "Specialist brain-drain out-migration rate drain on domestic h6-h7 thriving share"}
+  - {key: "mentor_to_g2_equiv", val: 0.12, source: "Oppilashuolto M_mentor equivalence in Stage-2 G_ECE_2 capability units"}
+  - {key: "zh_firm_to_builder_gain", val: 0.78, source: "Business Finland / Tekes high-productivity z_h firm lift mapping onto z_h builder share"}
+  - {key: "idea_flow_to_builder_gain", val: 0.56, source: "Academy / VTT / open-telemetry Idea_Flow relative lift mapping onto z_h builder share"}
+  - {key: "club_to_joiner_gain", val: 3.20, source: "Municipal library, cultural & sport-seura psi_club_buffer mapping onto Joiner Civic Index"}
+  - {key: "cohesion_pts_to_joiner_gain", val: 0.045, source: "Social trust & multiliteracy cohesion points mapping onto Joiner Civic Index"}
+  - {key: "civic_hrs_to_joiner_gain", val: 0.22, source: "Ajankaytto effective civic participation hours/wk mapping onto Joiner Civic Index"}
+  - {key: "rates_wedge_to_s1_drag", val: 8.20, source: "Post-SOTE municipal utility/maintenance deferral wedge drag on S1_Hard_Trunk integrity"}
+  - {key: "water_sponge_to_s1_gain", val: 1.60, source: "Municipal district-heating/water network & catchment sponge gain on S1_Hard_Trunk"}
+  - {key: "commute_drag_to_s1_loss", val: 0.070, source: "Rail/port/corridor dead-commute drag loss on S1_Hard_Trunk integrity"}
+  - {key: "infra_pv_to_s1_gain", val: 0.0020, source: "25-yr productive infrastructure PV (B EUR) lift on S1_Hard_Trunk integrity"}
+  - {key: "hosp_mult_to_s3_drag", val: 1.15, source: "SOTE avoidable acute/ER hospitalisation multiplier drag on S3 clinical slack"}
+  - {key: "morbid_to_s3_drag", val: 4.50, source: "THL HILMO chronic morbidity addition drag on S3 clinical slack"}
+  - {key: "bode3_le20_to_s3_gain", val: 0.14, source: "Preventive adult life-expectancy gain release onto S3 clinical slack"}
+  - {key: "psy_to_s3_triage_drag", val: 0.48, source: "Adolescent psychiatric HILMO & Kela Nuotti overload drag on S3 clinical slack"}
+  - {key: "sov_spread_to_s5_drag", val: 4.20, source: "Eurozone / EU EDP sovereign risk-premium spread drag on S5_Balance_Sheet_Headroom"}
+  - {key: "rates_to_s5_local_drag", val: 3.40, source: "Post-SOTE municipal balance-sheet rates wedge drag on regional S5 headroom"}
+  - {key: "psy_to_exit12_weight", val: 0.82, source: "Adolescent psychosocial hazard lambda_psy pass-through into Lastensuojelu Exit 1/2 distress"}
+  - {key: "gbar_to_exit12_weight", val: 0.85, source: "Child nutrition/material floor gbar_ece pass-through into Exit 1/2 child distress"}
+  - {key: "hosp_to_exit12_weight", val: 0.72, source: "Pediatric avoidable HILMO hospitalisation pass-through into Exit 1/2"}
+  - {key: "burnout_to_exit12_weight", val: 1.15, source: "Household thick-tail time burnout spill-over into Exit 1/2 family distress"}
+  - {key: "dual_gate_exit12_shield", val: 2.15, source: "Neuvola + Peruskoulu dual-gate G_ECE_1 + G_ECE_2 compression of Exit 1/2 distress"}
+  - {key: "adol_to_exit4_weight", val: 0.92, source: "Adolescent NEET scar psi_unemp_adol pass-through into Kela Toimeentulotuki / Exit 4"}
+  - {key: "hosp_morbid_to_exit4_weight", val: 0.78, source: "Untreated morbidity & SOTE queue spill-over into disability / TVK Exit 4 hazard"}
+  - {key: "act_comm_safety_shield", val: 0.15, source: "Nollavisio & Baana winter-maintained active-transport reduction in trauma & inactivity claims"}
+  - {key: "psy_club_to_exit4_weight", val: 0.34, source: "Psychosocial hazard net of library/sport-seura buffer spill-over into youth Exit 4"}
+  - {key: "gate2_to_exit4_shield", val: 1.90, source: "Peruskoulu + Oppilashuolto G_ECE_2 compression of youth Kela / Exit 4 rate"}
+  - {key: "psi_unemp_adol_ss0", val: 0.220, source: "Compose_Policy_Bundle SS0 adolescent NEET/unemployment accumulator anchor"}
+  - {key: "eps_h_energy_ss0", val: 0.350, source: "Compose_Policy_Bundle SS0 household energy expenditure elasticity anchor"}
+  - {key: "m_mentor_ss0", val: 0.150, source: "Compose_Policy_Bundle SS0 Oppilashuolto mentoring accumulator anchor"}
+  - {key: "debt_init_cpb_ss0", val: 0.405, source: "Compose_Policy_Bundle debt_0 additive accumulator anchor for L1_Debt_Init_Add_Share"}
+  - {key: "mirage_cash_pos_thresh_bcurr", val: 0.02, source: "Minimum positive 4-yr cash saving (B EUR) to flag a Silo L1 cash win"}
+  - {key: "mirage_min_active_moved", val: 5.0, source: "Minimum moved Tier A/B indicators required to evaluate Silo-vs-Wellbeing reversal"}
+  - {key: "mirage_improve_share_hi", val: 0.65, source: "Share of moved indicators improving under negative L1 cash to flag investment blind-spot"}
+  - {key: "mirage_improve_share_lo", val: 0.40, source: "Maximum share of moved indicators improving under positive L1 cash to flag austerity mirage"}
+
+Policy_Shorthand_Aliases:
+  - {alias: "1D", target: "school_lunch_outsource_alone", note: "1948 Kouluruokailu municipal school-meal ration squeeze (-C26)"}
+  - {alias: "1H", target: "wellington_cycleway_active_cuts", note: "State walking & cycling grant cut & Baana deferral (-C32)"}
+  - {alias: "1I", target: "paneke_poneke_active_mobility_build", note: "Oulu/Helsinki Baana winter cycling & Nollavisio school streets (+C32)"}
+  - {alias: "5A", target: "civic_commons_contraction", note: "2024 culture, municipal library & youth NGO cuts (-C29)"}
+  - {alias: "5B", target: "civic_commons_expansion_doc1e", note: "2016 Multiliteracy, public library & youth civic commons (+C29)"}
+  - {alias: "FI_W1", target: "fi_wave1_peruskoulu_ecec_1970s", note: "1948 Kouluruokailu + 1968-79 Peruskoulu + 1973 Municipal ECEC"}
+  - {alias: "FI_W23", target: "fi_wave1_to_3_with_kotihoidontuki_drag", note: "1972-2013 buildout with 1985 Kotihoidontuki <3y ECEC drag"}
+  - {alias: "FI_W4", target: "fi_wave4_disinfo_and_age18_2014_2023", note: "2023 steady state (+2016 Multiliteracy/Disinfo & 2021 Age-18 schooling)"}
+  - {alias: "FI_CF1", target: "fi_disinfo_without_peruskoulu_test", note: "Epistemic test: 2016 Disinfo curriculum alone WITHOUT Peruskoulu/ECEC"}
+  - {alias: "FI_CF2", target: "fi_remove_kotihoidontuki_unlock", note: "Observed Finland + repeal 1985 Kotihoidontuki cash-for-care trap"}
+  - {alias: "FI_CF3", target: "fi_2024_2026_austerity_plus_nato", note: "2024-2026 Orpo-Purra cuts (+SYKE/Luke squeeze) + NATO lift"}
+  - {alias: "FI_SS2", target: "fi_full_ss2_aspect123_compact", note: "Complete Finnish Aspect 1+2+3 Nordic Lifecycle Compact"}
+  - {alias: "FI25_SS2", target: "fi25_unlock_missing_aspect23_ss2", note: "Incremental 2025 -> SS2 Aspect 2+3 unlock (no Peruskoulu double-count)"}
+
+Comparison_Benchmark_Suite:
+  - {spec: "fi_wave1_peruskoulu_ecec_1970s", tag: "FI_W1_Peruskoulu_ECEC", group: "Historical_Wave", pair_synergy: false}
+  - {spec: "fi_wave1_to_3_with_kotihoidontuki_drag", tag: "FI_W23_Kotihoidontuki_Drag", group: "Macro_Bundle", pair_synergy: false}
+  - {spec: "fi_wave4_disinfo_and_age18_2014_2023", tag: "FI_W4_2023_SteadyState", group: "Historical_Wave", pair_synergy: false}
+  - {spec: "fi_disinfo_without_peruskoulu_test", tag: "FI_CF1_Disinfo_NoPeruskoulu", group: "Counterfactual_Test", pair_synergy: false}
+  - {spec: "1D", tag: "1D_Lunch_Outsource", group: "Atomic_Cut", pair_synergy: false}
+  - {spec: "5A", tag: "5A_Civic_Arts_Cuts", group: "Atomic_Cut", pair_synergy: false}
+  - {spec: "+C32 +C29", tag: "Syn_Active_x_Joiner", group: "Supermodular_Pair", pair_synergy: true}
+  - {spec: "fi_2024_2026_austerity_plus_nato", tag: "FI_CF3_OrpoPurra_NATO", group: "Macro_Bundle", pair_synergy: false}
+  - {spec: "fi25_repeal_kotihoidontuki_only", tag: "FI25_Repeal_Kotihoidontuki", group: "Incremental_2025", pair_synergy: false}
+  - {spec: "fi25_aspect2_land_youth_housing_only", tag: "FI25_Aspect2_LVT_YouthGrant", group: "Incremental_2025", pair_synergy: false}
+  - {spec: "fi_remove_kotihoidontuki_unlock", tag: "FI_CF2_Repeal_Kotihoidontuki", group: "Counterfactual_Unlock", pair_synergy: false}
+  - {spec: "fi25_unlock_missing_aspect23_ss2", tag: "FI25_Unlock_Aspect23_SS2", group: "Compact_Target", pair_synergy: false}
+  - {spec: "fi_full_ss2_aspect123_compact", tag: "FI_SS2_Full_Compact", group: "Compact_Target", pair_synergy: false}
