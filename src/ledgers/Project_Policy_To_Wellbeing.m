@@ -309,7 +309,7 @@ function X_28x4 = extract_channel_levels_28x4(P, P0, Meta, Surr, Tele, WBSpec, O
     gbar      = double(P.gbar_ece);
     gbar0     = double(P0.gbar_ece);
     ygrant    = double(P.YouthGrant);
-    mentor    = double(P.M_mentor);
+    mentor    = optional_scalar(P, 'M_mentor', optional_bc_scalar(BC, 'm_mentor_ss0', 0.0));
     alp_I     = double(P.alpha_I);
     rspr      = double(P.r_sov_spread);
     ndc_dr    = double(P.Offshore_NDC_Drain_BCurr);
@@ -619,7 +619,8 @@ end
 
 function Silos = build_silo_comparison_summary(PolCtx, BaseCtx, TierAud, BC)
     l1_ob4   = double(PolCtx.Tele.Asset.OBEGAL_4Yr_BCurr);
-    l1_ddebt = double(PolCtx.P_State.Debt_to_GDP_Init) - double(BaseCtx.P_State.Debt_to_GDP_Init);
+    debt_def = optional_bc_scalar(BC, 'debt_init_cpb_ss0', 0.0);
+    l1_ddebt = optional_scalar(PolCtx.P_State, 'Debt_to_GDP_Init', debt_def) - optional_scalar(BaseCtx.P_State, 'Debt_to_GDP_Init', debt_def);
     l2_pv25  = double(PolCtx.Tele.Asset.PV25_AssetOnly_BCurr);
     l2_pv_cl = double(PolCtx.Tele.Asset.PV25_ClosedLoop_BCurr);
     l2_srtp  = double(PolCtx.Surr.Lens5_SRTP_BNZD) - double(BaseCtx.Surr.Lens5_SRTP_BNZD);
@@ -817,6 +818,14 @@ end
 function v = optional_scalar(P, fld, def_val)
     if isfield(P, fld) && ~isempty(P.(fld))
         v = double(P.(fld)(1));
+    else
+        v = def_val;
+    end
+end
+
+function v = optional_bc_scalar(BC, fld, def_val)
+    if isstruct(BC) && isfield(BC, fld) && ~isempty(BC.(fld))
+        v = double(BC.(fld)(1));
     else
         v = def_val;
     end

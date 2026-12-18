@@ -44,14 +44,24 @@ function test_wellbeing_projection_spec()
     assert(strcmp(Spec_GUiNZ.Resolved_Profile_ID, 'NZ_Dunedin1972'), 'GUiNZ should inherit NZ_Dunedin1972.');
     assert(isequal(Spec.P_Loadings, Spec_GUiNZ.P_Loadings), '0-ULP P_Loadings parity failed on GUiNZ.');
 
-    % 6. Fail-fast check on non-NZ profile without wellbeing YAML
+    % 6. Out-of-sample FI_FBC1987 / FI_Peruskoulu1967 twin parity & fail-fast check on unknown profile
+    Spec_FI = Load_Wellbeing_Projection_Spec('FI_FBC1987');
+    assert(strcmp(Spec_FI.Country_Code, 'FI'), 'Expected Country_Code == FI for FI_FBC1987.');
+    assert(strcmp(Spec_FI.Spatial.Regions_5{5}, 'Helsinki'), 'Expected Helsinki as 5th Finnish region.');
+    assert(isequal(Spec.P_Loadings, Spec_FI.P_Loadings), '0-ULP frozen P_Loadings parity failed on FI_FBC1987.');
+
+    Spec_FI67 = Load_Wellbeing_Projection_Spec('FI_Peruskoulu1967');
+    assert(strcmp(Spec_FI67.Resolved_Profile_ID, 'FI_FBC1987'), 'FI_Peruskoulu1967 should resolve to FI_FBC1987.');
+    assert(isequal(Spec.P_Loadings, Spec_FI67.P_Loadings), '0-ULP P_Loadings parity failed on FI_Peruskoulu1967.');
+
     threw_missing = false;
     try
-        Load_Wellbeing_Projection_Spec('FI_FBC1987');
+        Load_Wellbeing_Projection_Spec('XX_Unconfigured_Profile_Stub');
     catch ME
-        threw_missing = ~isempty(strfind(ME.identifier, 'MissingWellbeingSpec')); %#ok<STREMP>
+        threw_missing = ~isempty(strfind(ME.identifier, 'MissingProfileYAML')) || ...
+                        ~isempty(strfind(ME.identifier, 'MissingWellbeingSpec')); %#ok<STREMP>
     end
-    assert(threw_missing, 'Expected IGWelfare:MissingWellbeingSpec for FI_FBC1987.');
+    assert(threw_missing, 'Expected fail-fast MissingProfileYAML/MissingWellbeingSpec on unconfigured profile.');
 
     fprintf('[PASS] test_wellbeing_projection_spec: 76x28 schema, 30/33/13 tiers, 16 No-Data flags, and Inherits_From verified.\n');
 end

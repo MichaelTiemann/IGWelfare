@@ -1,12 +1,14 @@
 function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
 % LOAD_WELLBEING_PROJECTION_SPEC Loads and validates the 76-indicator wellbeing projection YAML.
 %
-% Walks the profile's Inherits_From chain (e.g. NZ_GUiNZ2009 -> NZ_Dunedin1972)
-% to locate profiles/<Resolved_ID>/wellbeing/nz_wellbeing_projection.yaml, parses
-% the 28 canonical IGWelfare source channels, 76 Nga Tutohu Aotearoa indicators,
-% and 5-region spatial topology, pre-assembles the [76 x 28] block-sparse CPU
-% double loading matrix P_Loadings, and pre-solves Newton-centered regional SS0
-% baselines so 5-region outcomes roll up to national SS0_Baseline to < 1e-13.
+% Walks the profile's Inherits_From chain (e.g. NZ_GUiNZ2009 -> NZ_Dunedin1972,
+% and FI_FBC1987 <-> FI_Peruskoulu1967 twin resolution) to locate
+% profiles/<Resolved_ID>/wellbeing/<country>_wellbeing_projection.yaml, parses
+% the 28 canonical IGWelfare source channels, 76 wellbeing indicators, and
+% 5-region spatial topology (Rural_North, Rural_South, Small, Large, <Primate>),
+% pre-assembles the [76 x 28] block-sparse CPU double loading matrix P_Loadings,
+% and pre-solves Newton-centered regional SS0 baselines so 5-region outcomes roll
+% up to national SS0_Baseline to < 1e-14.
 
     if nargin < 1 || isempty(Profile_ID)
         error('IGWelfare:MissingProfileID', ...
@@ -16,26 +18,30 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     req_id    = char(Profile_ID);
     repo_root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, req_id);
+    primate_expected         = resolve_profile_primate_region(repo_root, resolved_id);
 
     raw_txt = fileread(yaml_path);
     lines   = regexp(raw_txt, '\r\n|\n|\r', 'split');
 
-    schema_ver = '';
-    framework  = '';
-    ch_keys    = {};
-    ch_planes  = {};
-    ch_ss2_dir = [];
-    ch_units   = {};
-    ch_scales  = [];
-    ch_ss1_dx  = [];
-    ch_ss2_dx  = [];
-    ind_cells  = {};
-    reg_ids    = {};
-    reg_groups = {};
-    reg_pop    = [];
-    sp_keys    = {};
-    raw_x0     = [];
-    raw_gain   = [];
+    schema_ver   = '';
+    framework    = '';
+    country_code = '';
+    agency_label = '';
+    agency_col   = '';
+    ch_keys      = {};
+    ch_planes    = {};
+    ch_ss2_dir   = [];
+    ch_units     = {};
+    ch_scales    = [];
+    ch_ss1_dx    = [];
+    ch_ss2_dx    = [];
+    ind_cells    = {};
+    reg_ids      = {};
+    reg_groups   = {};
+    reg_pop      = [];
+    sp_keys      = {};
+    raw_x0       = [];
+    raw_gain     = [];
     bridge_cfg    = struct();
     bridge_src    = struct();
     alias_keys    = {};
@@ -67,6 +73,15 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
                 section = '';
             elseif strcmp(k, 'Framework')
                 framework = parse_scalar_token(v);
+                section = '';
+            elseif strcmp(k, 'Country_Code')
+                country_code = char(parse_scalar_token(v));
+                section = '';
+            elseif strcmp(k, 'Official_Agency_Label')
+                agency_label = char(parse_scalar_token(v));
+                section = '';
+            elseif strcmp(k, 'Agency_Data_Column')
+                agency_col = char(parse_scalar_token(v));
                 section = '';
             elseif strcmp(k, 'Source_Channels_28')
                 section = 'channels';
@@ -142,9 +157,10 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
                     'Expected list entry under Channel_Spatial_28 at line %d.', i);
             end
             m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            [pr0_val, prg_val] = extract_primate_spatial_pair(m, yaml_path, i);
             sp_keys{end + 1, 1}     = m.key; %#ok<AGROW>
-            raw_x0(end + 1, 1:5)    = double([m.rn0, m.rs0, m.sm0, m.lg0, m.ak0]); %#ok<AGROW>
-            raw_gain(end + 1, 1:5)  = double([m.rng, m.rsg, m.smg, m.lgg, m.akg]); %#ok<AGROW>
+            raw_x0(end + 1, 1:5)    = double([m.rn0, m.rs0, m.sm0, m.lg0, pr0_val]); %#ok<AGROW>
+            raw_gain(end + 1, 1:5)  = double([m.rng, m.rsg, m.smg, m.lgg, prg_val]); %#ok<AGROW>
         elseif strcmp(section, 'bridge_config')
             if ~strncmp(trim_line, '-', 1)
                 error('IGWelfare:InvalidWellbeingSpec', ...
@@ -194,6 +210,26 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
         ind_cells{end + 1, 1} = cur_ind;
     end
 
+    if isempty(country_code)
+        country_code = infer_country_code(resolved_id);
+    end
+    if isempty(agency_label)
+        if strcmpi(country_code, 'NZ')
+            agency_label = 'Stats NZ';
+        elseif strcmpi(country_code, 'FI')
+            agency_label = 'Tilastokeskus / THL / SYKE';
+        else
+            agency_label = sprintf('Official (%s)', country_code);
+        end
+    end
+    if isempty(agency_col)
+        if strcmpi(country_code, 'NZ')
+            agency_col = 'StatsNZ_HasData';
+        else
+            agency_col = 'Official_HasData';
+        end
+    end
+
     M = numel(ch_keys);
     N = numel(ind_cells);
     if M ~= 28 || numel(unique(ch_keys)) ~= 28
@@ -222,7 +258,7 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Domain           = cell(N, 1);
     Name             = cell(N, 1);
     Tier             = cell(N, 1);
-    StatsNZ_HasData  = false(N, 1);
+    Official_HasData = false(N, 1);
     Link_Fn          = cell(N, 1);
     Unit             = cell(N, 1);
     Higher_Is_Better = false(N, 1);
@@ -237,7 +273,7 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
         Domain{r}           = rec.domain;
         Name{r}             = rec.name;
         Tier{r}             = rec.spec.tier;
-        StatsNZ_HasData(r)  = logical(rec.spec.stats_nz_has_data);
+        Official_HasData(r) = extract_agency_has_data(rec.spec, ID{r}, yaml_path);
         Link_Fn{r}          = rec.spec.link_fn;
         Unit{r}             = rec.spec.unit;
         Higher_Is_Better(r) = logical(rec.spec.higher_is_better);
@@ -256,6 +292,7 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
             P_Loadings(r, col_idx) = double(rec.loadings.(fk));
         end
     end
+    StatsNZ_HasData = Official_HasData;
 
     if numel(unique(ID)) ~= N
         error('IGWelfare:InvalidWellbeingSpec', 'Duplicate indicator IDs in %s.', yaml_path);
@@ -301,15 +338,19 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     end
 
     % Validate & pre-assemble 5-region spatial operators (5 <-> 4 <-> 8 conservation)
-    expected_reg5 = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; 'Auckland'};
-    if numel(reg_ids) ~= 5 || ~isequal(reg_ids, expected_reg5) || abs(sum(reg_pop) - 1.0) > 1e-9
+    expected_reg5    = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; primate_expected};
+    expected_groups5 = {'Rural'; 'Rural'; 'Urban'; 'Urban'; 'Urban'};
+    if numel(reg_ids) ~= 5 || ~isequal(reg_ids, expected_reg5) || ...
+       ~isequal(reg_groups, expected_groups5) || abs(sum(reg_pop) - 1.0) > 1e-9
         error('IGWelfare:InvalidSpatialSpec', ...
-            'Spatial_Regions_5 must match canonical 5 regions summing to 1.0.');
+            'Spatial_Regions_5 must match canonical 5 regions [Rural_North, Rural_South, Small, Large, %s] summing to 1.0.', ...
+            primate_expected);
     end
     if numel(sp_keys) ~= M || ~isequal(sp_keys, ch_keys) || any(raw_gain(:) <= 0.0)
         error('IGWelfare:InvalidSpatialSpec', ...
             'Channel_Spatial_28 must align 1-to-1 with Source_Channels_28 with positive SS2 gains.');
     end
+    primate_id = reg_ids{5};
 
     w_5       = reg_pop(:) / sum(reg_pop);
     w_rural   = w_5(1) + w_5(2);
@@ -399,10 +440,11 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     end
 
     Spatial = struct();
+    Spatial.Primate_Region_ID    = primate_id;
     Spatial.Regions_5            = reg_ids;
     Spatial.Macro_Groups_5       = reg_groups;
-    Spatial.Regions_4            = {'Rural'; 'Small'; 'Large'; 'Auckland'};
-    Spatial.Rollup_Labels_8      = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; 'Auckland'; 'Rural'; 'Urban'; 'National'};
+    Spatial.Regions_4            = {'Rural'; 'Small'; 'Large'; primate_id};
+    Spatial.Rollup_Labels_8      = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; primate_id; 'Rural'; 'Urban'; 'National'};
     Spatial.Pop_Weights_5        = w_nat;
     Spatial.Pop_Weights_4        = w_4;
     Spatial.Rural_Share          = w_rural;
@@ -422,53 +464,58 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Spatial.SS0_Rollup_MaxErr    = ss0_spatial_err;
 
     Spec = struct();
-    Spec.Schema_Version       = schema_ver;
-    Spec.Framework            = framework;
-    Spec.Requested_Profile_ID = req_id;
-    Spec.Resolved_Profile_ID  = resolved_id;
-    Spec.YAML_Path            = yaml_path;
-    Spec.N_Channels           = M;
-    Spec.N_Indicators         = N;
-    Spec.Source_Channels_28   = ch_keys;
-    Spec.Channel_Plane_28     = ch_planes;
-    Spec.Channel_SS2_Dir_28   = ch_ss2_dir;
-    Spec.Channel_Unit_28      = ch_units;
-    Spec.Channel_Scale_28     = ch_scales;
-    Spec.SS1_Canonical_DX_28  = ch_ss1_dx;
-    Spec.SS2_Canonical_DX_28  = ch_ss2_dx;
-    Spec.ID                   = ID;
-    Spec.Domain               = Domain;
-    Spec.Name                 = Name;
-    Spec.Tier                 = Tier;
-    Spec.Tier_A_Mask          = Tier_A_Mask;
-    Spec.Tier_B_Mask          = Tier_B_Mask;
-    Spec.Tier_C_Mask          = Tier_C_Mask;
-    Spec.StatsNZ_HasData      = StatsNZ_HasData;
-    Spec.Link_Fn              = Link_Fn;
-    Spec.Link_Code            = Link_Code;
-    Spec.Unit                 = Unit;
-    Spec.Higher_Is_Better     = Higher_Is_Better;
-    Spec.Primary_Plane        = Primary_Plane;
-    Spec.SS0_Baseline         = SS0_Baseline;
-    Spec.P_Loadings           = P_Loadings;
-    Spec.Source_Anchor        = Source_Anchor;
-    Spec.Spatial              = Spatial;
-    Spec.Bridge_Config           = bridge_cfg;
-    Spec.Bridge_Sources          = bridge_src;
-    Spec.Shorthand_Alias_Keys    = alias_keys;
-    Spec.Shorthand_Alias_Targets = alias_targets;
-    Spec.Comparison_Suite_Specs  = suite_specs;
-    Spec.Comparison_Suite_Tags   = suite_tags;
-    Spec.Comparison_Suite_Groups = suite_groups;
-    Spec.Comparison_Suite_PairSyn= suite_syn;
+    Spec.Schema_Version        = schema_ver;
+    Spec.Framework             = framework;
+    Spec.Country_Code          = country_code;
+    Spec.Official_Agency_Label = agency_label;
+    Spec.Agency_Data_Column    = agency_col;
+    Spec.Requested_Profile_ID  = req_id;
+    Spec.Resolved_Profile_ID   = resolved_id;
+    Spec.YAML_Path             = yaml_path;
+    Spec.N_Channels            = M;
+    Spec.N_Indicators          = N;
+    Spec.Source_Channels_28    = ch_keys;
+    Spec.Channel_Plane_28      = ch_planes;
+    Spec.Channel_SS2_Dir_28    = ch_ss2_dir;
+    Spec.Channel_Unit_28       = ch_units;
+    Spec.Channel_Scale_28      = ch_scales;
+    Spec.SS1_Canonical_DX_28   = ch_ss1_dx;
+    Spec.SS2_Canonical_DX_28   = ch_ss2_dx;
+    Spec.ID                    = ID;
+    Spec.Domain                = Domain;
+    Spec.Name                  = Name;
+    Spec.Tier                  = Tier;
+    Spec.Tier_A_Mask           = Tier_A_Mask;
+    Spec.Tier_B_Mask           = Tier_B_Mask;
+    Spec.Tier_C_Mask           = Tier_C_Mask;
+    Spec.Official_HasData      = Official_HasData;
+    Spec.StatsNZ_HasData       = StatsNZ_HasData;
+    Spec.Link_Fn               = Link_Fn;
+    Spec.Link_Code             = Link_Code;
+    Spec.Unit                  = Unit;
+    Spec.Higher_Is_Better      = Higher_Is_Better;
+    Spec.Primary_Plane         = Primary_Plane;
+    Spec.SS0_Baseline          = SS0_Baseline;
+    Spec.P_Loadings            = P_Loadings;
+    Spec.Source_Anchor         = Source_Anchor;
+    Spec.Spatial               = Spatial;
+    Spec.Bridge_Config            = bridge_cfg;
+    Spec.Bridge_Sources           = bridge_src;
+    Spec.Shorthand_Alias_Keys     = alias_keys;
+    Spec.Shorthand_Alias_Targets  = alias_targets;
+    Spec.Comparison_Suite_Specs   = suite_specs;
+    Spec.Comparison_Suite_Tags    = suite_tags;
+    Spec.Comparison_Suite_Groups  = suite_groups;
+    Spec.Comparison_Suite_PairSyn = suite_syn;
 end
 
-function [yaml_path, cur_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
+function [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
     cur_id = start_id;
     for hop = 1:8
-        cand = fullfile(repo_root, 'profiles', cur_id, 'wellbeing', 'nz_wellbeing_projection.yaml');
-        if isfile(cand)
-            yaml_path = cand;
+        cand = find_profile_wellbeing_yaml(repo_root, cur_id);
+        if ~isempty(cand)
+            yaml_path   = cand;
+            resolved_id = cur_id;
             return;
         end
         prof_yaml = fullfile(repo_root, 'profiles', cur_id, 'profile.yaml');
@@ -479,13 +526,130 @@ function [yaml_path, cur_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
         prof_txt = fileread(prof_yaml);
         tok = regexp(prof_txt, '(?m)^\s*Inherits_From\s*:\s*["'']?([A-Za-z0-9_]+)["'']?', 'tokens', 'once');
         if isempty(tok) || ismember(lower(tok{1}), {'none', 'null', '~'})
+            % Root ancestor reached: check direct derived twin profiles (e.g. FI_Peruskoulu1967 -> FI_FBC1987)
+            [twin_yaml, twin_id] = find_derived_twin_wellbeing_yaml(repo_root, cur_id);
+            if ~isempty(twin_yaml)
+                yaml_path   = twin_yaml;
+                resolved_id = twin_id;
+                return;
+            end
             error('IGWelfare:MissingWellbeingSpec', ...
-                'No nz_wellbeing_projection.yaml found in inheritance chain for profile "%s".', start_id);
+                'No wellbeing projection YAML found in inheritance chain for profile "%s".', start_id);
         end
         cur_id = tok{1};
     end
     error('IGWelfare:CircularProfileInheritance', ...
         'Exceeded maximum Inherits_From depth resolving wellbeing spec for "%s".', start_id);
+end
+
+function yaml_path = find_profile_wellbeing_yaml(repo_root, prof_id)
+    yaml_path = '';
+    well_dir  = fullfile(repo_root, 'profiles', prof_id, 'wellbeing');
+    cc_low    = lower(infer_country_code(prof_id));
+    cands     = {
+        fullfile(well_dir, sprintf('%s_wellbeing_projection.yaml', cc_low));
+        fullfile(well_dir, 'wellbeing_projection.yaml')
+    };
+    for k = 1:numel(cands)
+        if isfile(cands{k})
+            yaml_path = cands{k};
+            return;
+        end
+    end
+    d = dir(fullfile(well_dir, '*_wellbeing_projection.yaml'));
+    if numel(d) == 1
+        yaml_path = fullfile(well_dir, d(1).name);
+    end
+end
+
+function [twin_yaml, twin_id] = find_derived_twin_wellbeing_yaml(repo_root, root_id)
+    twin_yaml = '';
+    twin_id   = '';
+    profs_dir = fullfile(repo_root, 'profiles');
+    entries   = dir(profs_dir);
+    names     = sort({entries([entries.isdir]).name});
+    for k = 1:numel(names)
+        nm = names{k};
+        if strcmp(nm, '.') || strcmp(nm, '..') || strcmp(nm, root_id)
+            continue;
+        end
+        py = fullfile(profs_dir, nm, 'profile.yaml');
+        if ~isfile(py)
+            continue;
+        end
+        ptxt = fileread(py);
+        tok  = regexp(ptxt, '(?m)^\s*Inherits_From\s*:\s*["'']?([A-Za-z0-9_]+)["'']?', 'tokens', 'once');
+        if ~isempty(tok) && strcmp(tok{1}, root_id)
+            cand = find_profile_wellbeing_yaml(repo_root, nm);
+            if ~isempty(cand)
+                twin_yaml = cand;
+                twin_id   = nm;
+                return;
+            end
+        end
+    end
+end
+
+function primate_id = resolve_profile_primate_region(repo_root, start_id)
+    primate_id = 'Auckland';
+    cur_id     = start_id;
+    for hop = 1:8
+        prof_yaml = fullfile(repo_root, 'profiles', cur_id, 'profile.yaml');
+        if ~isfile(prof_yaml)
+            return;
+        end
+        prof_txt = fileread(prof_yaml);
+        p_tok = regexp(prof_txt, '(?m)^\s*Primate_Region_ID\s*:\s*["'']?([A-Za-z0-9_]+)["'']?', 'tokens', 'once');
+        if ~isempty(p_tok) && ~isempty(p_tok{1})
+            primate_id = p_tok{1};
+            return;
+        end
+        i_tok = regexp(prof_txt, '(?m)^\s*Inherits_From\s*:\s*["'']?([A-Za-z0-9_]+)["'']?', 'tokens', 'once');
+        if isempty(i_tok) || ismember(lower(i_tok{1}), {'none', 'null', '~'})
+            return;
+        end
+        cur_id = i_tok{1};
+    end
+end
+
+function cc = infer_country_code(prof_id)
+    tok = regexp(char(prof_id), '^([A-Za-z]+)_', 'tokens', 'once');
+    if ~isempty(tok)
+        cc = upper(tok{1});
+    else
+        cc = 'NZ';
+    end
+end
+
+function [pr0_val, prg_val] = extract_primate_spatial_pair(m, yaml_path, line_no)
+    if isfield(m, 'ak0') && isfield(m, 'akg')
+        pr0_val = m.ak0;
+        prg_val = m.akg;
+    elseif isfield(m, 'he0') && isfield(m, 'heg')
+        pr0_val = m.he0;
+        prg_val = m.heg;
+    elseif isfield(m, 'pr0') && isfield(m, 'prg')
+        pr0_val = m.pr0;
+        prg_val = m.prg;
+    else
+        error('IGWelfare:InvalidSpatialSpec', ...
+            'Channel_Spatial_28 entry at line %d of %s requires (ak0,akg), (he0,heg), or (pr0,prg).', ...
+            line_no, yaml_path);
+    end
+end
+
+function tf = extract_agency_has_data(spec_s, ind_id, yaml_path)
+    if isfield(spec_s, 'official_has_data')
+        tf = logical(spec_s.official_has_data);
+    elseif isfield(spec_s, 'stats_fi_has_data')
+        tf = logical(spec_s.stats_fi_has_data);
+    elseif isfield(spec_s, 'stats_nz_has_data')
+        tf = logical(spec_s.stats_nz_has_data);
+    else
+        error('IGWelfare:InvalidWellbeingSpec', ...
+            'Indicator %s in %s requires official_has_data, stats_fi_has_data, or stats_nz_has_data.', ...
+            ind_id, yaml_path);
+    end
 end
 
 function [k, v] = split_key_val(s)

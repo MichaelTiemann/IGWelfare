@@ -118,6 +118,7 @@ function [W_Res, W_Tbl] = Compute_Wellbeing_Projection_Ledger(Profile_ID, State_
     W_Tbl.Domain           = Spec.Domain;
     W_Tbl.Indicator        = Spec.Name;
     W_Tbl.Tier             = Spec.Tier;
+    W_Tbl.Official_HasData = Spec.Official_HasData;
     W_Tbl.StatsNZ_HasData  = Spec.StatsNZ_HasData;
     W_Tbl.Link_Fn          = Spec.Link_Fn;
     W_Tbl.Unit             = Spec.Unit;
@@ -136,8 +137,8 @@ function [W_Res, W_Tbl] = Compute_Wellbeing_Projection_Ledger(Profile_ID, State_
         else
             out_dir = Resolve_IGW_OutputDir('', char(Profile_ID));
         end
-        csv_path = fullfile(out_dir, sprintf('Table44_NZ_Wellbeing_Projection_%s.csv', char(Profile_ID)));
-        write_wellbeing_csv(csv_path, W_Tbl, Delta_Eta_Plane);
+        csv_path = fullfile(out_dir, sprintf('Table44_%s_Wellbeing_Projection_%s.csv', Spec.Country_Code, char(Profile_ID)));
+        write_wellbeing_csv(csv_path, W_Tbl, Delta_Eta_Plane, Spec.Agency_Data_Column);
     end
 
     W_Res = struct();
@@ -274,13 +275,13 @@ function dx = build_canonical_regime_dx(Spec, tag)
     end
 end
 
-function write_wellbeing_csv(csv_path, W_Tbl, Delta_Eta_Plane)
+function write_wellbeing_csv(csv_path, W_Tbl, Delta_Eta_Plane, agency_col)
     fid = fopen(csv_path, 'w');
     if fid == -1
         error('IGWelfare:CSVWriteError', 'Unable to open "%s" for writing.', csv_path);
     end
 
-    fprintf(fid, ['ID,Domain,Indicator,Tier,StatsNZ_HasData,Link_Fn,Unit,', ...
+    fprintf(fid, ['ID,Domain,Indicator,Tier,', agency_col, ',Link_Fn,Unit,', ...
         'SS0_Baseline,Target_Projected,Delta,Higher_Is_Better,Improved_Flag,', ...
         'Primary_Plane,dEta_Asset,dEta_Time,dEta_Nature,dEta_Innovation,dEta_Resilience,', ...
         'Source_Anchor\n']);

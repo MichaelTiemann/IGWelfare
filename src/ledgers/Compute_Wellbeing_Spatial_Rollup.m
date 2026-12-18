@@ -33,7 +33,7 @@ function [S_Res, S_Tbl] = Compute_Wellbeing_Spatial_Rollup(Profile_ID, State_Tar
         regime_lbl = char(Opts.Regime_Label);
     end
 
-    % 4-region rolled-up channel representation [Rural, Small, Large, Auckland]
+    % 4-region rolled-up channel representation [Rural, Small, Large, <Primate>]
     DX_4      = DX_5 * Sp.W_5to4;
     DX_5_reproj = disaggregate_rural_4to5(Sp, DX_4);
 
@@ -92,9 +92,10 @@ function [S_Res, S_Tbl] = Compute_Wellbeing_Spatial_Rollup(Profile_ID, State_Tar
     S_Tbl.ID              = Spec.ID;
     S_Tbl.Domain          = Spec.Domain;
     S_Tbl.Indicator       = Spec.Name;
-    S_Tbl.Tier            = Spec.Tier;
-    S_Tbl.StatsNZ_HasData = Spec.StatsNZ_HasData;
-    S_Tbl.Unit            = Spec.Unit;
+    S_Tbl.Tier             = Spec.Tier;
+    S_Tbl.Official_HasData = Spec.Official_HasData;
+    S_Tbl.StatsNZ_HasData  = Spec.StatsNZ_HasData;
+    S_Tbl.Unit             = Spec.Unit;
     S_Tbl.Rollup_Labels_8 = Sp.Rollup_Labels_8;
     S_Tbl.Y_SS0_8         = Sp.Y_SS0_8;
     S_Tbl.Y_Target_8      = Y_8;
@@ -107,8 +108,8 @@ function [S_Res, S_Tbl] = Compute_Wellbeing_Spatial_Rollup(Profile_ID, State_Tar
         else
             out_dir = Resolve_IGW_OutputDir('', char(Profile_ID));
         end
-        csv_path = fullfile(out_dir, sprintf('Table44B_NZ_Wellbeing_Regional_Rollup_%s.csv', char(Profile_ID)));
-        write_spatial_csv(csv_path, S_Tbl);
+        csv_path = fullfile(out_dir, sprintf('Table44B_%s_Wellbeing_Regional_Rollup_%s.csv', Spec.Country_Code, char(Profile_ID)));
+        write_spatial_csv(csv_path, S_Tbl, Spec.Agency_Data_Column);
     end
 
     S_Res = struct();
@@ -179,14 +180,15 @@ function DX_5 = disaggregate_rural_4to5(Sp, DX_4)
     DX_5      = (DX_4 * Sp.E_4to5) + ((DX_4(:, 1) .* Sp.NS_Rural_Wedge_28) * wedge_row);
 end
 
-function write_spatial_csv(csv_path, S_Tbl)
+function write_spatial_csv(csv_path, S_Tbl, agency_col)
     fid = fopen(csv_path, 'w');
     if fid == -1
         error('IGWelfare:CSVWriteError', 'Unable to open "%s" for writing.', csv_path);
     end
 
-    fprintf(fid, ['ID,Domain,Indicator,Tier,StatsNZ_HasData,Unit,', ...
-        'SS0_National,Target_Rural_North,Target_Rural_South,Target_Small,Target_Large,Target_Auckland,', ...
+    primate_lbl = S_Tbl.Rollup_Labels_8{5};
+    fprintf(fid, ['ID,Domain,Indicator,Tier,', agency_col, ',Unit,', ...
+        'SS0_National,Target_Rural_North,Target_Rural_South,Target_Small,Target_Large,Target_', primate_lbl, ',', ...
         'Target_Rural,Target_Urban,Target_National,Delta_Rural,Delta_Urban,Delta_National\n']);
 
     N = numel(S_Tbl.ID);

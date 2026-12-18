@@ -248,20 +248,25 @@ function Out = Plot_Policy_Wellbeing_Vs_Silos(Params, Opts)
         'Box', 'on', 'XColor', c_ink, 'YColor', c_ink, 'Color', [1, 1, 1]);
     hold(axC, 'on');
 
-    want_specs = {'1D', '+C26', '5A', '5B', '1I', '+C32 +C29', 'science_triple_kill', 'ss2_clean_base'};
-    want_hdrs  = {'1D (-C26)', '+C26 Kai', '5A (-C29)', '5B (+C29)', '1I (+C32)', '+C32+C29', 'SciKill', 'SS2 Full'};
+    want_specs = {'1D', '+C26', '5A', '5B', '1I', '+C32 +C29', 'science_triple_kill', 'ss2_clean_base', ...
+                  'fi_wave1_peruskoulu_ecec_1970s', 'fi_wave1_to_3_with_kotihoidontuki_drag', ...
+                  'fi_wave4_disinfo_and_age18_2014_2023', 'fi_disinfo_without_peruskoulu_test', ...
+                  'fi_remove_kotihoidontuki_unlock', 'fi_2024_2026_austerity_plus_nato', ...
+                  'fi25_unlock_missing_aspect23_ss2', 'fi_full_ss2_aspect123_compact'};
+    want_hdrs  = {'1D (-C26)', '+C26 Kai', '5A (-C29)', '5B (+C29)', '1I (+C32)', '+C32+C29', 'SciKill', 'SS2 Full', ...
+                  'W1 Perusk', 'W2/3+Koti', 'W4 2023', 'CF1 NoPer', 'CF2 -Koti', 'CF3 Orpo', 'FI25-SS2', 'FI-SS2'};
     col_sel    = [];
     col_hdrs   = {};
     for w = 1:numel(want_specs)
         iw = find(strcmp(T.Spec_Expr, want_specs{w}), 1);
-        if ~isempty(iw)
+        if ~isempty(iw) && numel(col_sel) < 8
             col_sel(end + 1)  = iw; %#ok<AGROW>
             col_hdrs{end + 1} = want_hdrs{w}; %#ok<AGROW>
         end
     end
-    if isempty(col_sel)
+    if numel(col_sel) < min(4, B)
         col_sel  = 1:min(8, B);
-        col_hdrs = short_pol(col_sel)';
+        col_hdrs = compact_col_headers(short_pol(col_sel));
     end
     nC = numel(col_sel);
 
@@ -327,9 +332,10 @@ function Out = Plot_Policy_Wellbeing_Vs_Silos(Params, Opts)
         'Box', 'on', 'XColor', c_ink, 'YColor', c_ink, 'Color', [1, 1, 1]);
     hold(axD, 'on');
 
-    x_reg5   = (1:5)';
-    reg_lbl5 = {'Rural North', 'Rural South', 'Small Urban', 'Large Urban', 'Auckland'};
-    Reg_5xB  = Comp_Res.Region_Goal_dEta_5xB;
+    x_reg5      = (1:5)';
+    primate_lbl = strrep(Spec.Spatial.Regions_5{5}, '_', ' ');
+    reg_lbl5    = {'Rural North', 'Rural South', 'Small Urban', 'Large Urban', primate_lbl};
+    Reg_5xB     = Comp_Res.Region_Goal_dEta_5xB;
 
     i_1D  = find(strcmp(T.Spec_Expr, '1D'), 1);
     i_p26 = find(strcmp(T.Spec_Expr, '+C26'), 1);
@@ -337,76 +343,86 @@ function Out = Plot_Policy_Wellbeing_Vs_Silos(Params, Opts)
     i_5B  = find(strcmp(T.Spec_Expr, '5B'), 1);
     i_1I  = find(strcmp(T.Spec_Expr, '1I'), 1);
     i_syn = find(strcmp(T.Spec_Expr, '+C32 +C29'), 1);
+    is_nz_canonical_D = (~isempty(i_5B) && ~isempty(i_1I) && ~isempty(i_syn)) || ...
+                        (~isempty(i_1D) && ~isempty(i_p26) && ~isempty(i_5A));
 
     xlim(axD, [0.7, 5.3]);
     set(axD, 'XTick', 1:5, 'XTickLabel', reg_lbl5);
     ylabel(axD, 'Regional Mean Goal-Signed Link Shift (dEta)', ...
         'FontName', font_sans, 'FontSize', 8.8, 'Color', c_ink);
-    title(axD, 'Panel D (NE): 5-Region Spatial Incidence & +C32+C29 Supermodular Surplus', ...
-        'FontName', font_sans, 'FontSize', 10.2, 'FontWeight', 'bold', 'Color', c_ink, 'Interpreter', 'none');
 
-    y_all_D = [];
-    if ~isempty(i_5B) && ~isempty(i_1I) && ~isempty(i_syn)
-        y_add_5 = Reg_5xB(:, i_5B) + Reg_5xB(:, i_1I);
-        y_jnt_5 = Reg_5xB(:, i_syn);
-        y_all_D = [y_all_D; y_add_5; y_jnt_5];
-    end
-    for idx_chk = [i_1D, i_p26, i_5A]
-        if ~isempty(idx_chk)
-            y_all_D = [y_all_D; Reg_5xB(:, idx_chk)]; %#ok<AGROW>
+    if is_nz_canonical_D
+        title(axD, 'Panel D (NE): 5-Region Spatial Incidence & +C32+C29 Supermodular Surplus', ...
+            'FontName', font_sans, 'FontSize', 10.2, 'FontWeight', 'bold', 'Color', c_ink, 'Interpreter', 'none');
+
+        y_all_D = [];
+        if ~isempty(i_5B) && ~isempty(i_1I) && ~isempty(i_syn)
+            y_add_5 = Reg_5xB(:, i_5B) + Reg_5xB(:, i_1I);
+            y_jnt_5 = Reg_5xB(:, i_syn);
+            y_all_D = [y_all_D; y_add_5; y_jnt_5];
         end
-    end
-    if isempty(y_all_D)
-        y_all_D = Reg_5xB(:);
-    end
-    y_lo_D = min(-1.45, min(y_all_D) - 0.30);
-    y_hi_D = max(3.85,  max(y_all_D) + 0.75);
-    ylim(axD, [y_lo_D, y_hi_D]);
+        for idx_chk = [i_1D, i_p26, i_5A]
+            if ~isempty(idx_chk)
+                y_all_D = [y_all_D; Reg_5xB(:, idx_chk)]; %#ok<AGROW>
+            end
+        end
+        if isempty(y_all_D)
+            y_all_D = Reg_5xB(:);
+        end
+        y_lo_D = min(-1.45, min(y_all_D) - 0.30);
+        y_hi_D = max(3.85,  max(y_all_D) + 0.75);
+        ylim(axD, [y_lo_D, y_hi_D]);
 
-    xg_D = [1:5; 1:5];
-    yg_D = repmat([y_lo_D; y_hi_D], 1, 5);
-    plot(axD, xg_D, yg_D, '-', 'Color', c_grid, 'LineWidth', 0.6);
-    plot(axD, [0.7; 5.3], [0; 0], '-', 'Color', c_ink, 'LineWidth', 0.9);
+        xg_D = [1:5; 1:5];
+        yg_D = repmat([y_lo_D; y_hi_D], 1, 5);
+        plot(axD, xg_D, yg_D, '-', 'Color', c_grid, 'LineWidth', 0.6);
+        plot(axD, [0.7; 5.3], [0; 0], '-', 'Color', c_ink, 'LineWidth', 0.9);
 
-    % Shaded supermodular surplus ribbon between Additive (+C32)+(+C29) and Joint (+C32 +C29)
-    if ~isempty(i_5B) && ~isempty(i_1I) && ~isempty(i_syn)
-        x_poly = [x_reg5; flipud(x_reg5)];
-        y_poly = [y_add_5; flipud(y_jnt_5)];
-        patch(x_poly, y_poly, [0.85, 0.94, 0.89], ...
-            'Parent', axD, 'EdgeColor', 'none');
-        plot(axD, x_reg5, y_jnt_5, '-o', 'Color', c_invest, 'LineWidth', 2.2, ...
-            'MarkerSize', 5.5, 'MarkerFaceColor', c_invest);
-        plot(axD, x_reg5, y_add_5, '--s', 'Color', [0.22, 0.62, 0.45], 'LineWidth', 1.5, ...
-            'MarkerSize', 4.8, 'MarkerFaceColor', [1, 1, 1]);
+        % Shaded supermodular surplus ribbon between Additive (+C32)+(+C29) and Joint (+C32 +C29)
+        if ~isempty(i_5B) && ~isempty(i_1I) && ~isempty(i_syn)
+            x_poly = [x_reg5; flipud(x_reg5)];
+            y_poly = [y_add_5; flipud(y_jnt_5)];
+            patch(x_poly, y_poly, [0.85, 0.94, 0.89], ...
+                'Parent', axD, 'EdgeColor', 'none');
+            plot(axD, x_reg5, y_jnt_5, '-o', 'Color', c_invest, 'LineWidth', 2.2, ...
+                'MarkerSize', 5.5, 'MarkerFaceColor', c_invest);
+            plot(axD, x_reg5, y_add_5, '--s', 'Color', [0.22, 0.62, 0.45], 'LineWidth', 1.5, ...
+                'MarkerSize', 4.8, 'MarkerFaceColor', [1, 1, 1]);
 
-        [pk_syn, i_pk] = max(y_jnt_5 - y_add_5);
-        text(x_reg5(i_pk), y_jnt_5(i_pk) + 0.16, ...
-            sprintf('Supermodular wedge: +%0.2f dEta in %s', pk_syn, reg_lbl5{i_pk}), ...
-            'Parent', axD, 'FontName', font_sans, 'FontSize', 7.8, 'FontWeight', 'bold', ...
-            'Color', c_invest, 'HorizontalAlignment', 'center', 'Interpreter', 'none');
-    end
+            [pk_syn, i_pk] = max(y_jnt_5 - y_add_5);
+            text(x_reg5(i_pk), y_jnt_5(i_pk) + 0.16, ...
+                sprintf('Supermodular wedge: +%0.2f dEta in %s', pk_syn, reg_lbl5{i_pk}), ...
+                'Parent', axD, 'FontName', font_sans, 'FontSize', 7.8, 'FontWeight', 'bold', ...
+                'Color', c_invest, 'HorizontalAlignment', 'center', 'Interpreter', 'none');
+        end
 
-    if ~isempty(i_p26)
-        plot(axD, x_reg5, Reg_5xB(:, i_p26), '-^', 'Color', c_wbA, 'LineWidth', 1.8, ...
-            'MarkerSize', 5.0, 'MarkerFaceColor', c_wbA);
-    end
-    if ~isempty(i_1D)
-        plot(axD, x_reg5, Reg_5xB(:, i_1D), ':v', 'Color', c_l1, 'LineWidth', 1.6, ...
-            'MarkerSize', 4.8, 'MarkerFaceColor', c_l1);
-    end
-    if ~isempty(i_5A)
-        plot(axD, x_reg5, Reg_5xB(:, i_5A), '-.d', 'Color', c_mirage, 'LineWidth', 1.7, ...
-            'MarkerSize', 5.0, 'MarkerFaceColor', c_mirage);
-    end
+        if ~isempty(i_p26)
+            plot(axD, x_reg5, Reg_5xB(:, i_p26), '-^', 'Color', c_wbA, 'LineWidth', 1.8, ...
+                'MarkerSize', 5.0, 'MarkerFaceColor', c_wbA);
+        end
+        if ~isempty(i_1D)
+            plot(axD, x_reg5, Reg_5xB(:, i_1D), ':v', 'Color', c_l1, 'LineWidth', 1.6, ...
+                'MarkerSize', 4.8, 'MarkerFaceColor', c_l1);
+        end
+        if ~isempty(i_5A)
+            plot(axD, x_reg5, Reg_5xB(:, i_5A), '-.d', 'Color', c_mirage, 'LineWidth', 1.7, ...
+                'MarkerSize', 5.0, 'MarkerFaceColor', c_mirage);
+        end
 
-    draw_inline_legend(axD, [0.80, 2.38, 3.92], y_hi_D - 0.22, 0.16, 0.16, ...
-        [c_invest; 0.22, 0.62, 0.45; c_wbA], ...
-        {'Joint +C32+C29', 'Additive (+C32)+(+C29)', '+C26 Local Hot Kai'}, ...
-        font_sans, 7.5, c_ink);
-    draw_inline_legend(axD, [0.80, 2.38], y_hi_D - 0.50, 0.16, 0.16, ...
-        [c_l1; c_mirage], ...
-        {'1D (-C26) Lunch Cut', '5A (-C29) Civic/Arts Cut'}, ...
-        font_sans, 7.5, c_ink);
+        draw_inline_legend(axD, [0.80, 2.38, 3.92], y_hi_D - 0.22, 0.16, 0.16, ...
+            [c_invest; 0.22, 0.62, 0.45; c_wbA], ...
+            {'Joint +C32+C29', 'Additive (+C32)+(+C29)', '+C26 Local Hot Kai'}, ...
+            font_sans, 7.5, c_ink);
+        draw_inline_legend(axD, [0.80, 2.38], y_hi_D - 0.50, 0.16, 0.16, ...
+            [c_l1; c_mirage], ...
+            {'1D (-C26) Lunch Cut', '5A (-C29) Civic/Arts Cut'}, ...
+            font_sans, 7.5, c_ink);
+    else
+        title(axD, sprintf('Panel D (NE): 5-Region Spatial Incidence & Foundation Wedge (%s)', Spec.Country_Code), ...
+            'FontName', font_sans, 'FontSize', 10.2, 'FontWeight', 'bold', 'Color', c_ink, 'Interpreter', 'none');
+        render_general_spatial_panel(axD, x_reg5, reg_lbl5, Reg_5xB, T, short_pol, ...
+            font_sans, c_ink, c_grid, c_invest, c_wbA, c_l2, c_l1, c_mirage);
+    end
 
     % =========================================================================
     % EXPORT HIGH-RESOLUTION A3 LANDSCAPE PNG
@@ -492,8 +508,18 @@ function out = format_policy_labels(tags)
         'NIWA_Telemetry_Restore',     'NIWA Telemetry Restore'; ...
         'Domestic_15_Coalition',      'Domestic 15 Coalition'; ...
         'Inverted_2026_RoadNotTaken', 'Inverted 2026 Road'; ...
-        'SS1_Phase1_Foundation',      'SS1 Phase-1 Compact'; ...
-        'SS2_Full_Compact',           'SS2 Full Compact'};
+        'SS1_Phase1_Foundation',         'SS1 Phase-1 Compact'; ...
+        'SS2_Full_Compact',              'SS2 Full Compact'; ...
+        'FI_W1_Peruskoulu_ECEC',         'FI-W1 Peruskoulu + School Kai'; ...
+        'FI_W23_Kotihoidontuki_Drag',    'FI-W2/3 Buildout (+Koti Drag)'; ...
+        'FI_W4_2023_SteadyState',        'FI-W4 2023 (+Disinfo & Age18)'; ...
+        'FI_CF1_Disinfo_NoPeruskoulu',   'FI-CF1 Disinfo w/o Peruskoulu'; ...
+        'FI_CF2_Repeal_Kotihoidontuki',  'FI-CF2 Repeal Kotihoidontuki'; ...
+        'FI_CF3_OrpoPurra_NATO',         'FI-CF3 2024-26 Austerity+NATO'; ...
+        'FI25_Repeal_Kotihoidontuki',    'FI25 Repeal Kotihoidontuki'; ...
+        'FI25_Aspect2_LVT_YouthGrant',   'FI25 Aspect-2 LVT+YouthGrant'; ...
+        'FI25_Unlock_Aspect23_SS2',      'FI25 Unlock Aspect 2+3 SS2'; ...
+        'FI_SS2_Full_Compact',           'FI-SS2 Full Aspect 1+2+3'};
     out = tags;
     for i = 1:numel(tags)
         m = find(strcmp(tags{i}, map_from(:, 1)), 1);
@@ -522,5 +548,89 @@ function out = shorten_domain_names_local(dom_in)
             s = [s(1:22), '..'];
         end
         out{i} = s;
+    end
+end
+
+function hdrs = compact_col_headers(lbls)
+    hdrs = cell(1, numel(lbls));
+    for k = 1:numel(lbls)
+        s = char(lbls{k});
+        if numel(s) > 10
+            s = s(1:10);
+        end
+        hdrs{k} = s;
+    end
+end
+
+function render_general_spatial_panel(axD, x_reg5, reg_lbl5, Reg_5xB, T, short_pol, ...
+    font_sans, c_ink, c_grid, c_invest, c_wbA, c_l2, c_l1, c_mirage)
+
+    B = size(Reg_5xB, 2);
+    i_w4  = find(strcmp(T.Spec_Expr, 'fi_wave4_disinfo_and_age18_2014_2023'), 1);
+    i_cf1 = find(strcmp(T.Spec_Expr, 'fi_disinfo_without_peruskoulu_test'), 1);
+
+    pref = {'fi_full_ss2_aspect123_compact', 'fi25_unlock_missing_aspect23_ss2', ...
+            'fi_remove_kotihoidontuki_unlock', 'fi_wave4_disinfo_and_age18_2014_2023', ...
+            'fi_wave1_peruskoulu_ecec_1970s', 'fi_disinfo_without_peruskoulu_test', ...
+            'fi_2024_2026_austerity_plus_nato'};
+    sel = [];
+    for k = 1:numel(pref)
+        ik = find(strcmp(T.Spec_Expr, pref{k}), 1);
+        if ~isempty(ik) && ~ismember(ik, sel) && numel(sel) < 5
+            sel(end + 1) = ik; %#ok<AGROW>
+        end
+    end
+    if isempty(sel)
+        [~, ord_m] = sort(T.Active63_Mean_dEta, 'descend');
+        sel = unique([ord_m(1:min(3, B)); ord_m(max(1, B - 1):B)], 'stable')';
+    end
+
+    y_vals = Reg_5xB(:, sel);
+    y_span = max(1.0, max(y_vals(:)) - min(y_vals(:)));
+    y_lo_D = min(-0.80, min(y_vals(:)) - 0.16 * y_span);
+    y_hi_D = max(1.60,  max(y_vals(:)) + 0.34 * y_span);
+    ylim(axD, [y_lo_D, y_hi_D]);
+
+    xg_D = [1:5; 1:5];
+    yg_D = repmat([y_lo_D; y_hi_D], 1, 5);
+    plot(axD, xg_D, yg_D, '-', 'Color', c_grid, 'LineWidth', 0.6);
+    plot(axD, [0.7; 5.3], [0; 0], '-', 'Color', c_ink, 'LineWidth', 0.9);
+
+    if ~isempty(i_w4) && ~isempty(i_cf1)
+        y_hi_rib = Reg_5xB(:, i_w4);
+        y_lo_rib = Reg_5xB(:, i_cf1);
+        patch([x_reg5; flipud(x_reg5)], [y_lo_rib; flipud(y_hi_rib)], [0.86, 0.94, 0.90], ...
+            'Parent', axD, 'EdgeColor', 'none');
+        [pk_w, i_pk] = max(y_hi_rib - y_lo_rib);
+        text(x_reg5(i_pk), y_hi_rib(i_pk) + 0.05 * y_span, ...
+            sprintf('Peruskoulu foundation buffer: +%0.2f dEta in %s', pk_w, reg_lbl5{i_pk}), ...
+            'Parent', axD, 'FontName', font_sans, 'FontSize', 7.6, 'FontWeight', 'bold', ...
+            'Color', c_invest, 'HorizontalAlignment', 'center', 'Interpreter', 'none');
+    end
+
+    styles  = {'-o', '-^', '--s', ':v', '-.d'};
+    palette = [c_invest; c_wbA; c_l2; c_l1; c_mirage];
+    nS      = numel(sel);
+    leg_lbl = cell(1, nS);
+    for s_i = 1:nS
+        bi = sel(s_i);
+        plot(axD, x_reg5, Reg_5xB(:, bi), styles{s_i}, 'Color', palette(s_i, :), ...
+            'LineWidth', 1.85, 'MarkerSize', 5.0, 'MarkerFaceColor', palette(s_i, :));
+        lb = char(short_pol{bi});
+        if numel(lb) > 22
+            lb = [lb(1:20), '..'];
+        end
+        leg_lbl{s_i} = lb;
+    end
+
+    n_row1 = min(3, nS);
+    xs1    = [0.80, 2.32, 3.84];
+    bh_leg = 0.045 * (y_hi_D - y_lo_D);
+    draw_inline_legend(axD, xs1(1:n_row1), y_hi_D - 0.065 * (y_hi_D - y_lo_D), 0.15, bh_leg, ...
+        palette(1:n_row1, :), leg_lbl(1:n_row1), font_sans, 7.3, c_ink);
+    if nS > 3
+        n_row2 = nS - 3;
+        draw_inline_legend(axD, xs1(1:n_row2), y_hi_D - 0.145 * (y_hi_D - y_lo_D), 0.15, bh_leg, ...
+            palette(4:nS, :), leg_lbl(4:nS), font_sans, 7.3, c_ink);
     end
 end
