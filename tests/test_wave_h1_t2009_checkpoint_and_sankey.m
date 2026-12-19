@@ -149,17 +149,24 @@ cum_col = sprintf('Cumul_SS0_vs_T0_%s', k_tag);
 resid_14 = max(abs((T14.(d1_col) + T14.(d2_col)) - T14.(cum_col)));
 check(resid_14 <= 0.021, sprintf('%s Table14 3-epoch drift additivity residual %.4f > 0.02', Profile_Name, resid_14));
 
-% Two-era substantive directional checks:
+% Two-era substantive directional checks (use tracked 5Phase CSV when .mat is absent on CI):
+if exist(disk_mat, 'file') == 2
+    T14_emp = T14;
+else
+    csv14_tracked = fullfile(repo_root, 'output', Profile_Name, 'Table14_5Phase_FiscalLedger_6Gate_Decomp_National.csv');
+    check(exist(csv14_tracked, 'file') == 2, sprintf('%s missing tracked 5Phase Table14 CSV', Profile_Name));
+    T14_emp = Read_IGW_CSV(csv14_tracked);
+end
 if is_nz
     % NZ: Gate-5 z_l Rent-Seekers (Node 19) rose in 1972->2009 AND rose further in 2009->2026
-    check(T14.T0_Pop_Pct(19) < T14.T2009_Pop_Pct(19) && T14.T2009_Pop_Pct(19) < T14.SS0_Pop_Pct(19), ...
+    check(T14_emp.T0_Pop_Pct(19) < T14_emp.T2009_Pop_Pct(19) && T14_emp.T2009_Pop_Pct(19) < T14_emp.SS0_Pop_Pct(19), ...
         'NZ Gate-5 z_l Rent-Seeker share should increase monotonically T0 -> T2009 -> SS0');
-    check(T14.T0_Pop_Pct(20) > T14.T2009_Pop_Pct(20) && T14.T2009_Pop_Pct(20) > T14.SS0_Pop_Pct(20), ...
+    check(T14_emp.T0_Pop_Pct(20) > T14_emp.T2009_Pop_Pct(20) && T14_emp.T2009_Pop_Pct(20) > T14_emp.SS0_Pop_Pct(20), ...
         'NZ Gate-5 z_h Builder share should compress monotonically T0 -> T2009 -> SS0');
 else
     % Finland: Post-2009 HILMO/Nuotti psychosocial surge (SS0 - T2009) exceeds pre-2009 shift (T2009 - T0)
-    d_psy_pre09  = T14.T2009_Pop_Pct(10) - T14.T0_Pop_Pct(10);
-    d_psy_post09 = T14.SS0_Pop_Pct(10)   - T14.T2009_Pop_Pct(10);
+    d_psy_pre09  = T14_emp.T2009_Pop_Pct(10) - T14_emp.T0_Pop_Pct(10);
+    d_psy_post09 = T14_emp.SS0_Pop_Pct(10)   - T14_emp.T2009_Pop_Pct(10);
     check(d_psy_post09 > d_psy_pre09 && d_psy_post09 > 0, ...
         'FI Gate-3 HILMO/Nuotti psychiatric surge should concentrate in post-2009 (T2009 -> SS0)');
 end
