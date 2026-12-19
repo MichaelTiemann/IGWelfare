@@ -16,6 +16,9 @@ Exergy_And_Grid:
   M_olig_grid_schedule: [1.140, 1.050, 1.020]
   DryYear_Thermal_Share_SS0: 0.290
   DryYear_Thermal_Share_SS2: 0.008
+  Net_Elec_CapEx_PassThrough_Share: 0.760  # Net fuel-bill & BoP savings share after annualized electric-machine/solar CapEx
+  Inv4_CERF_Outlay_Share: 0.650            # 9-wave CERF electrification share of Inv 4 envelope (complement = T_k bridge)
+  DebtSpread_ExergyBoP_Assist_Share: 0.350 # Fossil-NFA BoP share of L09 sovereign spread relief (anti-double-counting guard)
   gamma_h_reg: [0.680, 0.520, 0.320, 0.200]
   omega_y_reg: [0.105, 0.085, 0.048, 0.022]
   ebar_subsistence_reg: [0.056, 0.042, 0.026, 0.018]
