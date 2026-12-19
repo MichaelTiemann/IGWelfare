@@ -88,7 +88,7 @@ specs = { ...
     [7, 11, 12, 13], [], [8, 18], [5], [7], 6};
 
 n_heroes  = size(specs, 1);
-Heroes    = repmat(struct(), n_heroes, 1);
+Heroes    = [];
 Yr_Mir    = L.Yr_Mir;
 [~, i_14] = min(abs(Yr_Mir - 14));
 i_60      = numel(Yr_Mir);
@@ -192,7 +192,11 @@ for h = 1:n_heroes
     vh.Solo_Yr14_CE       = solo_net_ltfm(i_14);
     vh.Solo_Yr60_CE       = solo_net_ltfm(i_60);
     vh.BoxScore_Reordered = T_box_hero;
-    Heroes(h)             = vh;
+    if h == 1
+        Heroes = repmat(vh, n_heroes, 1);
+    else
+        Heroes(h) = vh;
+    end
 
     Sum_Slot{h}      = ttl_str;
     Sum_Dir14_B(h)   = vh.Direct_Yr14_CE * L.Curr_Per_CE;
