@@ -20,6 +20,19 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, req_id);
     primate_expected         = resolve_profile_primate_region(repo_root, resolved_id);
 
+    persistent wb_spec_keys wb_spec_vals
+    if isempty(wb_spec_keys)
+        wb_spec_keys = {};
+        wb_spec_vals = {};
+    end
+    d_yaml    = dir(yaml_path);
+    cache_key = sprintf('%s|%s|%s|%.12f|%d', req_id, yaml_path, primate_expected, d_yaml(1).datenum, d_yaml(1).bytes);
+    hit_idx   = find(strcmp(wb_spec_keys, cache_key), 1);
+    if ~isempty(hit_idx)
+        Spec = wb_spec_vals{hit_idx};
+        return;
+    end
+
     raw_txt = fileread(yaml_path);
     lines   = regexp(raw_txt, '\r\n|\n|\r', 'split');
 
@@ -507,6 +520,8 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Spec.Comparison_Suite_Tags    = suite_tags;
     Spec.Comparison_Suite_Groups  = suite_groups;
     Spec.Comparison_Suite_PairSyn = suite_syn;
+    wb_spec_keys{end + 1} = cache_key;
+    wb_spec_vals{end + 1} = Spec;
 end
 
 function [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
