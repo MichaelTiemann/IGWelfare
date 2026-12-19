@@ -21,11 +21,9 @@ if nargin < 1 || isempty(Requested_Codes)
     if has_snap_var(WorkspaceSnap, 'StatDist_SS1') || has_snap_var(WorkspaceSnap, 'StatDist_GE_Endo')
         Requested_Codes{end+1} = 'SS1';
     end
-    for k = 2:9
-        if has_snap_var(WorkspaceSnap, sprintf('StatDist_SS%d', k))
-            Requested_Codes{end+1} = sprintf('SS%d', k); %#ok<AGROW>
-        end
-    end
+    ss_cand = arrayfun(@(k) sprintf('SS%d', k), 2:9, 'UniformOutput', false);
+    has_ssk = cellfun(@(c) has_snap_var(WorkspaceSnap, ['StatDist_', c]), ss_cand);
+    Requested_Codes = [Requested_Codes, ss_cand(has_ssk)];
     % Default to {'SS0', 'SS1'} if user is running standard 2-panel comparison
     if numel(Requested_Codes) == 1
         Requested_Codes = {'SS0', 'SS1'};
@@ -77,6 +75,19 @@ for p = 1:N_phases
         Phases(p).Params    = PT0;
         Phases(p).Diag      = DiagT0;
         Phases(p).Intensity = -1.0;
+
+    elseif strcmp(code, 'T2009')
+        [Dist09, Pol09, V09, jDist09, P09, Diag09, lbl_09] = ...
+            Resolve_T2009_From_Snap(WorkspaceSnap, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions);
+        Phases(p).Code      = 'T2009';
+        Phases(p).Label     = lbl_09;
+        Phases(p).Dist      = Dist09;
+        Phases(p).Pol       = Pol09;
+        Phases(p).V         = V09;
+        Phases(p).jDist     = jDist09;
+        Phases(p).Params    = P09;
+        Phases(p).Diag      = Diag09;
+        Phases(p).Intensity = -0.5;
 
     elseif strcmp(code, 'SS0')
         Phases(p).Code      = 'SS0';
@@ -175,20 +186,27 @@ else
     [P1.G_ece, G0_sc, G1_sc] = add_scalar_or_ptype(getfield_def(P0, 'G_ece', 0.05), 0.14);
     IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase SS1: stand-in G_ece = %.4f (SS0 G_ece %.4f%s + 0.14)', G1_sc, G0_sc, absent_note(P0, 'G_ece', '0.05 assumed'));
     Q_mult_pos = [0.990, 0.975, 0.950, 0.925];
-    for r_i = 1:length(Regions)
-        reg = Regions{r_i}; hk = ['HH_', reg];
-        if isfield(P0, 'Q_mult_SS1') && numel(P0.Q_mult_SS1) >= r_i
-            qm_val = P0.Q_mult_SS1(r_i);
-        elseif strcmpi(reg, 'Urban')
-            qm_val = 0.960;
-        elseif r_i <= numel(Q_mult_pos)
-            qm_val = Q_mult_pos(r_i);
-        else
-            qm_val = 0.960;
+    n_reg      = numel(Regions);
+    if n_reg > 0 && isfield(P0, 'Q_reg') && isstruct(P0.Q_reg)
+        reg_row = reshape(Regions, 1, n_reg);
+        qm_vec  = repmat(0.960, 1, n_reg);
+        n_pos   = min(n_reg, numel(Q_mult_pos));
+        qm_vec(1:n_pos) = Q_mult_pos(1:n_pos);
+        qm_vec(strcmpi(reg_row, 'Urban')) = 0.960;
+        if isfield(P0, 'Q_mult_SS1') && ~isempty(P0.Q_mult_SS1)
+            n_qm = min(n_reg, numel(P0.Q_mult_SS1));
+            qm_vec(1:n_qm) = reshape(double(P0.Q_mult_SS1(1:n_qm)), 1, n_qm);
         end
-        if isfield(P0, 'Q_reg') && isfield(P0.Q_reg, hk)
-            P1.Q_reg.(hk) = P0.Q_reg.(hk) * qm_val;
-            IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase SS1: stand-in Q_reg.%s = SS0 x %.3f = %.4f', hk, qm_val, P1.Q_reg.(hk));
+        hk_all = strcat('HH_', reg_row(:));
+        has_q  = ismember(hk_all, fieldnames(P0.Q_reg));
+        if any(has_q)
+            hk_hit   = hk_all(has_q);
+            qm_hit   = reshape(qm_vec(has_q), [], 1);
+            q1_hit   = cellfun(@(h) P0.Q_reg.(h), hk_hit) .* qm_hit;
+            P1.Q_reg = upsert_struct_fields_vec(P1.Q_reg, hk_hit, num2cell(q1_hit));
+            cellfun(@(h, m, v) IGW_Log('IGW:PhaseStandIn', ...
+                'Build_Phase_Registry phase SS1: stand-in Q_reg.%s = SS0 x %.3f = %.4f', h, m, v), ...
+                hk_hit, num2cell(qm_hit), num2cell(q1_hit));
         end
     end
     Diag1 = Diag0;
@@ -222,11 +240,16 @@ else
     PK.tau_l = max(0.10, t0 - 0.025); % 2050 Debt-Sinking tax relief
     IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase %s: stand-in G_ece = %.4f (previous phase G_ece %.4f%s + 0.03)', code, GK_sc, G0_sc, absent_note(PrevPhase.Params, 'G_ece', '0.19 assumed'));
     IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase %s: stand-in tau_l = %.4f (previous phase tau_l %.4f%s - 0.025, floor 0.10)', code, PK.tau_l, t0, absent_note(PrevPhase.Params, 'tau_l', '0.22 assumed'));
-    for r_i = 1:length(Regions)
-        reg = Regions{r_i}; hk = ['HH_', reg];
-        if isfield(PK, 'w_reg') && isfield(PK.w_reg, hk)
-            PK.w_reg.(hk) = PK.w_reg.(hk) * 1.035; % Public infrastructure yield dividend
-            IGW_Log('IGW:PhaseStandIn', 'Build_Phase_Registry phase %s: stand-in w_reg.%s = previous phase x 1.035 = %.4f', code, hk, PK.w_reg.(hk));
+    if ~isempty(Regions) && isfield(PK, 'w_reg') && isstruct(PK.w_reg)
+        hk_all = strcat('HH_', reshape(Regions, [], 1));
+        has_w  = ismember(hk_all, fieldnames(PK.w_reg));
+        if any(has_w)
+            hk_hit   = hk_all(has_w);
+            w_new    = cellfun(@(h) PK.w_reg.(h) * 1.035, hk_hit); % Public infrastructure yield dividend
+            PK.w_reg = upsert_struct_fields_vec(PK.w_reg, hk_hit, num2cell(w_new));
+            cellfun(@(h, v) IGW_Log('IGW:PhaseStandIn', ...
+                'Build_Phase_Registry phase %s: stand-in w_reg.%s = previous phase x 1.035 = %.4f', code, h, v), ...
+                hk_hit, num2cell(w_new));
         end
     end
     DiagK = PrevPhase.Diag;
@@ -257,19 +280,38 @@ else
     PT0.tau_a = 0.000;
     PT0.tau_b = SP.tau_b_T0;
     PT0.G_ece = SP.G_ece_T0;
-    dom_r = Regions(~strcmpi(Regions, 'Abroad'));
-    for r_i = 1:min(4, numel(dom_r))
-        hk = ['HH_', dom_r{r_i}];
-        PT0.Q_reg.(hk) = SP.Q_T0_Vec(r_i);
-        if isfield(P0, 'K_whanau_base') && isfield(P0.K_whanau_base, hk)
-            PT0.K_whanau.(hk) = P0.K_whanau_base.(hk) * SP.K_whanau_T0_Mult;
-        end
-    end
+    PT0 = apply_historical_region_priors_vec(PT0, P0, Regions, SP.Q_T0_Vec, SP.K_whanau_T0_Mult);
     DiagT0 = Diag0;
     e3 = SP.Emig_T0_3;
     DiagT0.Emig_By_SkillTier = [e3(1), e3(1), e3(2), e3(2), e3(2), e3(3), e3(3)];
 end
 lbl_t0 = sprintf('%c. %s', let, SP.T0_Label);
+end
+
+function [Dist09, Pol09, V09, jDist09, P09, Diag09, lbl_09] = Resolve_T2009_From_Snap(S, let, Dist0, Pol0, V0, jDist0, P0, Diag0, Regions)
+prof_id = getfield_def(P0, 'Profile_ID', 'NZ_Dunedin1972');
+SP      = Resolve_Sankey_Priors(prof_id);
+if has_snap_var(S, 'StatDist_T2009')
+    Dist09  = S.StatDist_T2009;
+    Pol09   = snap_def(S, 'Policy_T2009', Pol0);
+    V09     = snap_def(S, 'V_T2009',      V0);
+    jDist09 = snap_def(S, 'jDist_T2009',  jDist0);
+    P09     = snap_def(S, 'Params_T2009', P0);
+    Diag09  = snap_def(S, 'IG_Diag_T2009',Diag0);
+else
+    Dist09 = Dist0; Pol09 = Pol0; V09 = V0; jDist09 = jDist0; P09 = P0;
+    P09.tau_l = SP.tau_l_T2009;
+    P09.tau_c = SP.tau_c_T2009;
+    P09.tau_k = SP.tau_k_T2009;
+    P09.tau_a = SP.tau_a_T2009;
+    P09.tau_b = SP.tau_b_T2009;
+    P09.G_ece = SP.G_ece_T2009;
+    P09 = apply_historical_region_priors_vec(P09, P0, Regions, SP.Q_T2009_Vec, SP.K_whanau_T2009_Mult);
+    Diag09 = Diag0;
+    e3 = SP.Emig_T2009_3;
+    Diag09.Emig_By_SkillTier = [e3(1), e3(1), e3(2), e3(2), e3(2), e3(3), e3(3)];
+end
+lbl_09 = sprintf('%c. %s', let, SP.T2009_Label);
 end
 
 %% --- BOUNDARY SNAPSHOT & SMALL HELPERS ---
@@ -279,19 +321,13 @@ Snap = struct();
 ws_names = evalin('base', 'who');
 prefixes = {'StatDist_', 'StationaryDist_', 'Policy_', 'V_', 'jDist_', 'Params_', 'IG_Diag_', 'jequalone_', 'jequaloneDist_'};
 exact    = {'Regions', 'StationaryDist', 'Policy', 'V', 'jequaloneDist', 'Params', 'IG_Diagnostics'};
-for i = 1:numel(ws_names)
-    nm = ws_names{i};
-    keep = any(strcmp(nm, exact));
-    if ~keep
-        for p = 1:numel(prefixes)
-            if strncmp(nm, prefixes{p}, length(prefixes{p}))
-                keep = true;
-                break;
-            end
-        end
-    end
-    if keep
-        Snap.(nm) = evalin('base', nm);
+if ~isempty(ws_names)
+    pref_pat   = ['^(', strjoin(prefixes, '|'), ')'];
+    keep_mask  = ismember(ws_names, exact) | ~cellfun('isempty', regexp(ws_names, pref_pat, 'once'));
+    keep_names = reshape(ws_names(keep_mask), [], 1);
+    if ~isempty(keep_names)
+        keep_vals = cellfun(@(nm) evalin('base', nm), keep_names, 'UniformOutput', false);
+        Snap      = cell2struct(keep_vals, keep_names, 1);
     end
 end
 end
@@ -320,15 +356,58 @@ end
 function [out_val, base_sc, new_sc] = add_scalar_or_ptype(in_val, delta)
 if isstruct(in_val)
     fn = fieldnames(in_val);
-    out_val = in_val;
-    for k = 1:numel(fn)
-        out_val.(fn{k}) = in_val.(fn{k}) + delta;
+    if isempty(fn)
+        out_val = in_val;
+        base_sc = 0.0;
+        new_sc  = delta;
+    else
+        vals_in  = struct2cell(in_val);
+        vals_out = cellfun(@(v) v + delta, vals_in, 'UniformOutput', false);
+        out_val  = cell2struct(vals_out, fn, 1);
+        base_sc  = vals_in{1};
+        new_sc   = vals_out{1};
     end
-    base_sc = in_val.(fn{1});
-    new_sc  = out_val.(fn{1});
 else
     base_sc = in_val;
     out_val = in_val + delta;
     new_sc  = out_val;
 end
+end
+
+function P_out = apply_historical_region_priors_vec(P_in, P0, Regions, Q_vec_4, kw_mult)
+P_out = P_in;
+if isempty(Regions)
+    return;
+end
+dom_r = reshape(Regions(~strcmpi(Regions, 'Abroad')), 1, []);
+n_dom = min(4, numel(dom_r));
+if n_dom == 0
+    return;
+end
+hk_dom      = strcat('HH_', reshape(dom_r(1:n_dom), n_dom, 1));
+q_vals      = num2cell(reshape(double(Q_vec_4(1:n_dom)), n_dom, 1));
+P_out.Q_reg = upsert_struct_fields_vec(getfield_def(P_in, 'Q_reg', struct()), hk_dom, q_vals);
+if isfield(P0, 'K_whanau_base') && isstruct(P0.K_whanau_base)
+    has_kw = ismember(hk_dom, fieldnames(P0.K_whanau_base));
+    if any(has_kw)
+        hk_kw          = hk_dom(has_kw);
+        kw_new         = num2cell(cellfun(@(h) P0.K_whanau_base.(h) * kw_mult, hk_kw));
+        P_out.K_whanau = upsert_struct_fields_vec(getfield_def(P_in, 'K_whanau', struct()), hk_kw, kw_new);
+    end
+end
+end
+
+function S_out = upsert_struct_fields_vec(S_in, names_col, vals_col)
+names_col = reshape(names_col, [], 1);
+vals_col  = reshape(vals_col,  [], 1);
+if ~isstruct(S_in) || isempty(fieldnames(S_in))
+    S_out = cell2struct(vals_col, names_col, 1);
+    return;
+end
+fn_old   = fieldnames(S_in);
+vals_old = struct2cell(S_in);
+[tf_upd, loc_upd] = ismember(fn_old, names_col);
+vals_old(tf_upd)  = vals_col(loc_upd(tf_upd));
+is_new            = ~ismember(names_col, fn_old);
+S_out             = cell2struct([vals_old; vals_col(is_new)], [fn_old; names_col(is_new)], 1);
 end

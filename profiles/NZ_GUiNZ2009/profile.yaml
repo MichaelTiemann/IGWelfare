@@ -52,3 +52,20 @@ Local_Government_Overlay:
   Backlog_SteadyState_Target_Pct: 15.0
   Crown_Local_RevShare_Sched: [0.000, 0.350, 0.500]
   Regional_Rates_Intensity_5x1: [1.240, 1.200, 1.130, 0.990, 0.825]
+
+# --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+Historical_T2009:
+  # Inherits 2009 NZ macro/tax/housing environment from NZ_Dunedin1972 (T2009 == GUiNZ Birth Inception);
+  # overrides cohort birth clock (born 2009 -> Age 17 at Gate 3/4 in 2026) and Wave-1 antenatal/9m hardship.
+  T0_Reference_Year: 2009
+  Cohort_Birth_Year: 2009
+  Cohort_Age_In_2009: 0.0
+  Cohort_Age_In_2026: 17.0
+  Source_Anchor: "Growing Up in New Zealand (Morton et al. 2010, n=6,846 2009-2010 births) & NZ Treasury FSGNZ 2009"
+  T2009_Label: "T2009 (2009 GUiNZ Birth-Wave & Pre-Quake Anchor)"
+  T2009_Button_Label: "T2009: 2009 GUiNZ Birth Wave"
+  NetDebt_T0_PctGDP: 9.5
+  TFR_T0_Nat: 2.12
+  Reg_Struggle_Pct_T0_4: [20.2, 21.8, 25.4, 27.6]
+  Reg_Struggle_Pct_T2009_4: [20.2, 21.8, 25.4, 27.6]
+  Hardship_Scale_T2009: [0.76, 0.80]

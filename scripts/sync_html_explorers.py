@@ -269,6 +269,10 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "anchor": "Dunedin_22",
         "t0_btn_label": "T0: 1972 Dunedin",
         "t0_full_title": "T0 (1972 Dunedin Cohort Inception — Low Q, Pre-GST, Full Emp.)",
+        "t2009_btn_label": "T2009: 2009 Pre-Quake NZ",
+        "t2009_full_title": "T2009 (2009 Pre-Quake / GFC & GUiNZ Recruitment — 9.5% Debt, 12.5% GST, 0% Estate Duty)",
+        "t2009_btn_label": "T2009: 2009 Pre-Quake NZ",
+        "t2009_full_title": "T2009 (2009 Pre-Quake / GFC & GUiNZ Recruitment — 9.5% Debt, 12.5% GST, 0% Estate Duty)",
         "btn_label": "NZ: Dunedin_22",
         "full_title": "NZ_Dunedin1972 (Dunedin_22 Conservative Baseline)",
         "country_short": "NZ",
@@ -313,6 +317,10 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "anchor": "MetroSqueeze_GUiNZ",
         "t0_btn_label": "T0: 2009 GUiNZ",
         "t0_full_title": "T0 (2009 GUiNZ Cohort Inception — Post-GFC, 12.5% GST, Pre-Spike)",
+        "t2009_btn_label": "T2009: 2009 GUiNZ Wave-1",
+        "t2009_full_title": "T2009 (2009 GUiNZ Birth-Wave & Pre-Quake Anchor — n=6,846 Live Births, Pre-LVR Cliff)",
+        "t2009_btn_label": "T2009: 2009 GUiNZ Wave-1",
+        "t2009_full_title": "T2009 (2009 GUiNZ Birth-Wave & Pre-Quake Anchor — n=6,846 Live Births, Pre-LVR Cliff)",
         "btn_label": "NZ: MetroSqueeze",
         "full_title": "NZ_GUiNZ2009 (MetroSqueeze_GUiNZ After-Housing-Cost Squeeze)",
         "country_short": "NZ",
@@ -357,6 +365,10 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "anchor": "Finland_2025",
         "t0_btn_label": "T0: 1987 Finland",
         "t0_full_title": "T0 (1987 THL Birth Cohort Inception — 16% Debt, Mature Peruskoulu)",
+        "t2009_btn_label": "T2009: 2009 Finland Peak",
+        "t2009_full_title": "T2009 (2009 Post-Peruskoulu & TFR-1.86 Peak — 41.7% EDP Debt, Pre-HILMO Surge)",
+        "t2009_btn_label": "T2009: 2009 Finland Peak",
+        "t2009_full_title": "T2009 (2009 Post-Peruskoulu & TFR-1.86 Peak — 41.7% EDP Debt, Pre-HILMO Surge)",
         "btn_label": "FI: Finland_2025",
         "full_title": "FI_FBC1987 (THL 1987 Birth Cohort Out-of-Sample Twin)",
         "country_short": "FI",
@@ -645,8 +657,8 @@ def build_sankey_from_disk_or_seed(
     dom_regs = meta["regions"]
     reg_keys = ["National", dom_regs[3], dom_regs[2], dom_regs[1], dom_regs[0], "Urban"]
 
-    disk_t14 = {rk: (find_csv(prof_out, f"Table14_4Phase_FiscalLedger_6Gate_Decomp_{rk}") or find_csv(prof_out, f"Table14_FiscalLedger_6Gate_Decomp_{rk}")) for rk in reg_keys}
-    disk_t15 = {rk: (find_csv(prof_out, f"Table15_4Phase_ChildFates_5Stage_Decomp_{rk}") or find_csv(prof_out, f"Table15_ChildFates_5Stage_Decomp_{rk}")) for rk in reg_keys}
+    disk_t14 = {rk: (find_csv(prof_out, f"Table14_5Phase_FiscalLedger_6Gate_Decomp_{rk}") or find_csv(prof_out, f"Table14_4Phase_FiscalLedger_6Gate_Decomp_{rk}") or find_csv(prof_out, f"Table14_FiscalLedger_6Gate_Decomp_{rk}")) for rk in reg_keys}
+    disk_t15 = {rk: (find_csv(prof_out, f"Table15_5Phase_ChildFates_5Stage_Decomp_{rk}") or find_csv(prof_out, f"Table15_4Phase_ChildFates_5Stage_Decomp_{rk}") or find_csv(prof_out, f"Table15_ChildFates_5Stage_Decomp_{rk}")) for rk in reg_keys}
 
     if all(disk_t14.values()) and all(disk_t15.values()):
         fates_d, fisc_d, t14_raw, t15_raw = {}, {}, {}, {}
@@ -730,22 +742,30 @@ def reconstruct_matrices_py(
     pid_anch = meta.get("anchor", "Dunedin_22")
     q_ss0_4 = [0.95, 1.20, 1.65, 2.45] if pid_anch == "Finland_2025" else ([1.05, 1.40, 2.20, 3.35] if pid_anch == "MetroSqueeze_GUiNZ" else [1.05, 1.40, 2.05, 3.10])
     q_t0_4  = [0.95, 1.10, 1.28, 1.48] if pid_anch == "Finland_2025" else ([1.02, 1.28, 1.72, 2.32] if pid_anch == "MetroSqueeze_GUiNZ" else [0.92, 1.02, 1.15, 1.28])
+    q_09_4  = [0.94, 1.16, 1.54, 2.12] if pid_anch == "Finland_2025" else [1.02, 1.28, 1.72, 2.32]
     if rk == "National":
-        q_ss0 = sum(w * q for w, q in zip(pw, q_ss0_4))
-        q_t0  = sum(w * q for w, q in zip(pw, q_t0_4))
+        q_ss0   = sum(w * q for w, q in zip(pw, q_ss0_4))
+        q_t0    = sum(w * q for w, q in zip(pw, q_t0_4))
+        q_t2009 = sum(w * q for w, q in zip(pw, q_09_4))
     elif rk == "Urban":
         uw = sum(pw[1:])
-        q_ss0 = sum(w * q for w, q in zip(pw[1:], q_ss0_4[1:])) / max(1e-9, uw)
-        q_t0  = sum(w * q for w, q in zip(pw[1:], q_t0_4[1:])) / max(1e-9, uw)
+        q_ss0   = sum(w * q for w, q in zip(pw[1:], q_ss0_4[1:])) / max(1e-9, uw)
+        q_t0    = sum(w * q for w, q in zip(pw[1:], q_t0_4[1:])) / max(1e-9, uw)
+        q_t2009 = sum(w * q for w, q in zip(pw[1:], q_09_4[1:])) / max(1e-9, uw)
     else:
         ri = dom_regs.index(rk)
-        q_ss0, q_t0 = q_ss0_4[ri], q_t0_4[ri]
+        q_ss0, q_t0, q_t2009 = q_ss0_4[ri], q_t0_4[ri], q_09_4[ri]
 
     fates_r, fisc_r = {}, {}
-    avail_ph = (["T0"] if "T0_Pop_Pct" in r15[0] else []) + ["SS0", "SS1", "SS2"]
+    avail_ph = (
+        (["T0"] if "T0_Pop_Pct" in r15[0] else [])
+        + (["T2009"] if "T2009_Pop_Pct" in r15[0] else [])
+        + ["SS0", "SS1", "SS2"]
+    )
     for p_idx, ph in enumerate(avail_ph):
-        is_t0  = (ph == "T0")
-        is_ref = ph in ("SS1", "SS2")
+        is_t0    = (ph == "T0")
+        is_t2009 = (ph == "T2009")
+        is_ref   = ph in ("SS1", "SS2")
         p18 = [float(row[f"{ph}_Pop_Pct"]) for row in r15]
         p29 = [float(row[f"{ph}_Pop_Pct"]) for row in r14]
         fl29 = [resolve_flow_col(row, ph, kcurr) for row in r14]
@@ -753,6 +773,8 @@ def reconstruct_matrices_py(
         k12 = [[0.40, 0.58, 0.02], [0.22, 0.62, 0.16], [0.02, 0.54, 0.44]] if is_ref else [[0.85, 0.15, 0.0], [0.55, 0.35, 0.10], [0.05, 0.60, 0.35]]
         if is_t0:
             k23 = [[0.27, 0.61, 0.12], [0.10, 0.68, 0.22], [0.05, 0.57, 0.38]]
+        elif is_t2009:
+            k23 = [[0.37, 0.55, 0.08], [0.17, 0.64, 0.19], [0.08, 0.56, 0.36]]
         elif is_ref:
             k23 = [[0.20, 0.43, 0.37], [0.07, 0.37, 0.56], [0.03, 0.27, 0.70]]
         else:
@@ -769,7 +791,7 @@ def reconstruct_matrices_py(
             p5v[0] = 0.50
         sc45 = sum(p5v) / max(1e-6, sum(p18[9:12]))
         f45 = ipf_2d(k45, [x * sc45 for x in p18[9:12]], p5v)
-        q_ph = q_t0 if is_t0 else (q_ss0 * (0.955 if ph == "SS1" else (0.930 if ph == "SS2" else 1.0)))
+        q_ph = q_t0 if is_t0 else (q_t2009 if is_t2009 else (q_ss0 * (0.955 if ph == "SS1" else (0.930 if ph == "SS2" else 1.0))))
         fates_r[ph] = {"pop18": p18, "F12": f12, "F23": f23, "F34": f34, "F45": f45, "meanQ": round(q_ph, 2), "exit1Floored": ex_fl}
 
         # Backward-conserving 6-Gate chain:
@@ -858,6 +880,50 @@ def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
                         "badAdult": bad_ad, "goodAdult": good_ad, "netFisc": round(good_ad - bad_ad, 2),
                         "M12": blend_m(s0["M12"], s1["M12"]), "M23": blend_m(s0["M23"], s1["M23"]), "M34": blend_m(s0["M34"], s1["M34"]),
                         "M45": blend_m(s0["M45"], s1["M45"]), "M56": blend_m(s0["M56"], s1["M56"])}
+    w_09 = 0.50
+    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48}
+    for rk, fd in pm["sankey_fates"].items():
+        if "T2009" not in fd:
+            t0, s0 = fd["T0"], fd["SS0"]
+            p18 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["pop18"], s0["pop18"])]
+            b09 = lambda m0, m1: [[round((1 - w_09) * m0[i][j] + w_09 * m1[i][j], 4) for j in range(len(m0[0]))] for i in range(len(m0))]
+            fd["T2009"] = {"pop18": p18, "F12": b09(t0["F12"], s0["F12"]), "F23": b09(t0["F23"], s0["F23"]),
+                           "F34": b09(t0["F34"], s0["F34"]), "F45": b09(t0["F45"], s0["F45"]),
+                           "meanQ": q_09_map.get(pid, 1.60), "exit1Floored": p18[12] < 0.50}
+    for rk, md in pm["sankey_fiscal"].items():
+        if "T2009" not in md:
+            t0, s0 = md["T0"], md["SS0"]
+            p29 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["pop29"], s0["pop29"])]
+            fl29 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["flow29"], s0["flow29"])]
+            b09 = lambda m0, m1: [[round((1 - w_09) * m0[i][j] + w_09 * m1[i][j], 4) for j in range(len(m0[0]))] for i in range(len(m0))]
+            bad_ad = round(fl29[21] + fl29[22] + fl29[24] + fl29[25], 2)
+            good_ad = round(fl29[26] + fl29[27], 2)
+            md["T2009"] = {"pop29": p29, "flow29": fl29, "exitPop4": s0["exitPop4"], "regShare": s0["regShare"], "regTag": s0["regTag"],
+                           "badAdult": bad_ad, "goodAdult": good_ad, "netFisc": round(good_ad - bad_ad, 2),
+                           "M12": b09(t0["M12"], s0["M12"]), "M23": b09(t0["M23"], s0["M23"]), "M34": b09(t0["M34"], s0["M34"]),
+                           "M45": b09(t0["M45"], s0["M45"]), "M56": b09(t0["M56"], s0["M56"])}
+    w_09 = 0.50
+    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48}
+    for rk, fd in pm["sankey_fates"].items():
+        if "T2009" not in fd:
+            t0, s0 = fd["T0"], fd["SS0"]
+            p18 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["pop18"], s0["pop18"])]
+            b09 = lambda m0, m1: [[round((1 - w_09) * m0[i][j] + w_09 * m1[i][j], 4) for j in range(len(m0[0]))] for i in range(len(m0))]
+            fd["T2009"] = {"pop18": p18, "F12": b09(t0["F12"], s0["F12"]), "F23": b09(t0["F23"], s0["F23"]),
+                           "F34": b09(t0["F34"], s0["F34"]), "F45": b09(t0["F45"], s0["F45"]),
+                           "meanQ": q_09_map.get(pid, 1.60), "exit1Floored": p18[12] < 0.50}
+    for rk, md in pm["sankey_fiscal"].items():
+        if "T2009" not in md:
+            t0, s0 = md["T0"], md["SS0"]
+            p29 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["pop29"], s0["pop29"])]
+            fl29 = [round((1 - w_09) * a + w_09 * b, 2) for a, b in zip(t0["flow29"], s0["flow29"])]
+            b09 = lambda m0, m1: [[round((1 - w_09) * m0[i][j] + w_09 * m1[i][j], 4) for j in range(len(m0[0]))] for i in range(len(m0))]
+            bad_ad = round(fl29[21] + fl29[22] + fl29[24] + fl29[25], 2)
+            good_ad = round(fl29[26] + fl29[27], 2)
+            md["T2009"] = {"pop29": p29, "flow29": fl29, "exitPop4": s0["exitPop4"], "regShare": s0["regShare"], "regTag": s0["regTag"],
+                           "badAdult": bad_ad, "goodAdult": good_ad, "netFisc": round(good_ad - bad_ad, 2),
+                           "M12": b09(t0["M12"], s0["M12"]), "M23": b09(t0["M23"], s0["M23"]), "M34": b09(t0["M34"], s0["M34"]),
+                           "M45": b09(t0["M45"], s0["M45"]), "M56": b09(t0["M56"], s0["M56"])}
 
 def build_sdg_sankey_profile(
     base_prof_entry: Dict[str, Any], pm: Dict[str, Any], pid: str, output_dir: Path
@@ -867,14 +933,16 @@ def build_sdg_sankey_profile(
     reg_keys = ["National", dom_regs[3], dom_regs[2], dom_regs[1], dom_regs[0], "Urban"]
     disk_t14 = {
         rk: (
-            find_csv(sdg_prof_out, f"Table14_4Phase_FiscalLedger_6Gate_Decomp_{rk}")
+            find_csv(sdg_prof_out, f"Table14_5Phase_FiscalLedger_6Gate_Decomp_{rk}")
+            or find_csv(sdg_prof_out, f"Table14_4Phase_FiscalLedger_6Gate_Decomp_{rk}")
             or find_csv(sdg_prof_out, f"Table14_FiscalLedger_6Gate_Decomp_{rk}")
         )
         for rk in reg_keys
     }
     disk_t15 = {
         rk: (
-            find_csv(sdg_prof_out, f"Table15_4Phase_ChildFates_5Stage_Decomp_{rk}")
+            find_csv(sdg_prof_out, f"Table15_5Phase_ChildFates_5Stage_Decomp_{rk}")
+            or find_csv(sdg_prof_out, f"Table15_4Phase_ChildFates_5Stage_Decomp_{rk}")
             or find_csv(sdg_prof_out, f"Table15_ChildFates_5Stage_Decomp_{rk}")
         )
         for rk in reg_keys
@@ -1079,10 +1147,11 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
     db["fatesNarratives"] = json.loads(raw_fates_n)
     db["fiscalNarratives"] = json.loads(raw_fisc_n)
 
-    if "T0" not in db["fatesNarratives"]:
-        db["fatesNarratives"]["T0"] = db["fatesNarratives"]["SS0"]
-    if "T0" not in db["fiscalNarratives"]:
-        db["fiscalNarratives"]["T0"] = db["fiscalNarratives"]["SS0"]
+    for hist_ph in ("T0", "T2009"):
+        if hist_ph not in db["fatesNarratives"]:
+            db["fatesNarratives"][hist_ph] = db["fatesNarratives"]["SS0"]
+        if hist_ph not in db["fiscalNarratives"]:
+            db["fiscalNarratives"][hist_ph] = db["fiscalNarratives"]["SS0"]
 
     # Wave CR3: Align Gate-6 NODE_24..28 narratives with Crown + Local Council Rates & Sector 4B Dividend
     nz_lr = profs["NZ_Dunedin1972"]["local_rates"]
@@ -1129,6 +1198,8 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
             "anchor": pm["anchor"],
             "t0Btn": pm["t0_btn_label"],
             "t0Title": pm["t0_full_title"],
+            "t2009Btn": pm["t2009_btn_label"],
+            "t2009Title": pm["t2009_full_title"],
             "title": pm["full_title"],
             "countryShort": pm["country_short"],
             "kcurr": pm["kcurr"],
@@ -6594,7 +6665,10 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
     assert 'getElementById("btnAuctionGuide")' in ch_vtxt and 'id="auctionGuideDrawer"' in ch_vtxt, "Clearinghouse Auction Process explainer drawer/listener missing"
 
     sk_txt = (docs_dir / "igwelfare_sankey_explorer.html").read_text(encoding="utf-8")
-    assert "T0_Pop_Pct" in sk_txt and "Delta_SS0_vs_T0" in sk_txt, "Sankey explorer missing first-class T0_Pop_Pct / Delta_SS0_vs_T0 CSV columns"
+    assert "T0_Pop_Pct" in sk_txt and "T2009_Pop_Pct" in sk_txt and "Delta_SS0_vs_T2009" in sk_txt, (
+        "Sankey explorer missing first-class T0_Pop_Pct / T2009_Pop_Pct / Delta_SS0_vs_T2009 CSV columns"
+    )
+    assert 'id="btnPhaseT2009"' in sk_txt, "Sankey explorer missing T2009 phase button"
     assert "getOrBuildPanelEntry(" in sk_txt and "invalidateSankeyCache(" in sk_txt, "Sankey explorer 1-panel cache hook missing"
     for kp_req in ("phiRetainSlider", "kaupapaDrawer", "btnKaupapaGuide", "topGateHdrs", "regionalRetention", "col3-bento-stack", "bento-mini-grid", "phiModeBadge", "isoSheetBentoStrip", "phiExtremesLegend"):
         assert kp_req in sk_txt, f"Sankey Wave 6A hook {kp_req!r} missing"

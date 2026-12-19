@@ -134,6 +134,81 @@ SP.P_Ret_T0 = [ ...
     0.70, 0.30, 0.00, 0.00; ...
     sp_row(raw, 'Core_Career_T0',     def_core_t0, 4); ...
     sp_row(raw, 'Thriving_Career_T0', def_thrv_t0, 4)];
+
+% --- T2009: Synchronized 2009 Intermediate Historical Checkpoint (NZ & FI) ---
+h09 = struct();
+if isfield(DS, 'Historical_T2009') && isstruct(DS.Historical_T2009)
+    h09 = DS.Historical_T2009;
+end
+if strcmpi(DS.Profile_ID, 'FI_FBC1987') || strcmpi(SP.Country_Short, 'FI')
+    def_09_lbl   = 'T2009 (2009 Post-Peruskoulu & TFR-1.86 Peak)';
+    def_09_btn   = 'T2009: 2009 Finland Peak';
+    def_09_src   = 'Statistics Finland 2009 TFR (1.86) & EDP Debt (41.7% GDP); THL FBC1987 Age-22';
+    def_q_09     = [0.94, 1.16, 1.54, 2.12];
+    def_w_09     = [0.86, 0.92, 0.97, 1.10];
+    def_tl_09    = 0.310; def_tc_09 = 0.205; def_tk_09 = 0.260; def_ta_09 = 0.0028; def_tb_09 = 0.130;
+    def_tb_ss0   = 0.130;
+    def_gece_09  = 0.096; def_kwh_09 = 1.10; def_psy_09 = 0.280;
+    def_s1c_09   = [0.600, 0.460]; def_s2l_09 = 0.650;
+    def_hsc_09   = [0.84, 0.86];   def_loc_09 = 0.90;
+    def_debt_09  = 41.7;           def_tfr_09 = 1.86;
+    def_emig_09  = [0.015, 0.038, 0.072];
+    def_pu09_r1  = [0.48, 0.38, 0.14]; def_pu09_r2 = [0.28, 0.50, 0.22]; def_pu09_r3 = [0.14, 0.52, 0.34];
+    def_ps09_r1  = [0.18, 0.58, 0.24]; def_ps09_r2 = [0.06, 0.58, 0.36]; def_ps09_r3 = [0.03, 0.44, 0.53];
+    def_core_09  = [0.04, 0.80, 0.05, 0.11];
+    def_thrv_09  = [0.00, 0.15, 0.20, 0.65];
+else
+    def_09_lbl   = 'T2009 (2009 Pre-Quake / GFC & GUiNZ Anchor)';
+    def_09_btn   = 'T2009: 2009 Pre-Quake NZ';
+    def_09_src   = 'NZ Treasury FSGNZ 30 June 2009 (9.5% GDP net debt); pre-2010 12.5% GST; Estate Duty Abolition Act 1993';
+    def_q_09     = [1.02, 1.28, 1.72, 2.32];
+    def_w_09     = [0.83, 0.90, 1.01, 1.13];
+    def_tl_09    = 0.210; def_tc_09 = 0.125; def_tk_09 = 0.300; def_ta_09 = 0.0038; def_tb_09 = 0.000;
+    def_tb_ss0   = 0.000;
+    def_gece_09  = 0.042; def_kwh_09 = 1.12; def_psy_09 = 0.260;
+    def_s1c_09   = [0.000, 0.000]; def_s2l_09 = 0.045;
+    def_hsc_09   = [0.82, 0.85];   def_loc_09 = 0.86;
+    def_debt_09  = 9.5;            def_tfr_09 = 2.12;
+    def_emig_09  = [0.024, 0.075, 0.155];
+    def_pu09_r1  = [0.70, 0.25, 0.05]; def_pu09_r2 = [0.43, 0.45, 0.12]; def_pu09_r3 = [0.21, 0.56, 0.23];
+    def_ps09_r1  = [0.29, 0.62, 0.09]; def_ps09_r2 = [0.10, 0.69, 0.21]; def_ps09_r3 = [0.04, 0.56, 0.40];
+    def_core_09  = [0.07, 0.77, 0.09, 0.07];
+    def_thrv_09  = [0.01, 0.12, 0.48, 0.39];
+end
+SP.T2009_Anchor_Year       = sp_num(h09, 'Anchor_Year',             2009);
+SP.T2009_Label             = sp_str(h09, 'T2009_Label',             def_09_lbl);
+SP.T2009_Button_Label      = sp_str(h09, 'T2009_Button_Label',      def_09_btn);
+SP.T2009_Source_Anchor     = sp_str(h09, 'Source_Anchor',           def_09_src);
+SP.Q_T2009_Vec             = sp_row(h09, 'Q_T2009_Vec',             def_q_09, 4);
+SP.w_T2009_Vec             = sp_row(h09, 'w_T2009_Vec',             def_w_09, 4);
+SP.tau_l_T2009             = sp_num(h09, 'tau_l_T2009',             def_tl_09);
+SP.tau_c_T2009             = sp_num(h09, 'tau_c_T2009',             def_tc_09);
+SP.tau_k_T2009             = sp_num(h09, 'tau_k_T2009',             def_tk_09);
+SP.tau_a_T2009             = sp_num(h09, 'tau_a_T2009',             def_ta_09);
+SP.tau_b_T2009             = sp_num(h09, 'tau_b_T2009',             def_tb_09);
+SP.tau_b_Statutory_SS0     = sp_num(h09, 'tau_b_Statutory_SS0',     def_tb_ss0);
+SP.G_ece_T2009             = sp_num(h09, 'G_ece_T2009',             def_gece_09);
+SP.K_whanau_T2009_Mult     = sp_num(h09, 'K_whanau_T2009_Mult',     def_kwh_09);
+SP.Base_S1_Cushion_T2009   = sp_row(h09, 'Base_S1_Cushion_T2009',   def_s1c_09, 2);
+SP.Base_S2_ECE_Lift_T2009  = sp_num(h09, 'Base_S2_ECE_Lift_T2009',  def_s2l_09);
+SP.Hardship_Scale_T2009    = sp_row(h09, 'Hardship_Scale_T2009',    def_hsc_09, 2);
+SP.Psy_Share_T2009         = sp_num(h09, 'Psy_Share_T2009',         def_psy_09);
+SP.Local_OwnRev_T2009_Mult = sp_num(h09, 'Local_OwnRev_T2009_Mult', def_loc_09);
+SP.NetDebt_PctGDP_T2009    = sp_num(h09, 'NetDebt_PctGDP',          def_debt_09);
+SP.TFR_T2009_Nat           = sp_num(h09, 'TFR_T2009_Nat',           def_tfr_09);
+SP.Emig_T2009_3            = sp_row(h09, 'Emig_T2009_3',            def_emig_09, 3);
+SP.P_Unemp_T2009 = [ ...
+    sp_row(h09, 'P_Unemp_T2009_Row1', def_pu09_r1, 3); ...
+    sp_row(h09, 'P_Unemp_T2009_Row2', def_pu09_r2, 3); ...
+    sp_row(h09, 'P_Unemp_T2009_Row3', def_pu09_r3, 3)];
+SP.P_Stabl_T2009 = [ ...
+    sp_row(h09, 'P_Stabl_T2009_Row1', def_ps09_r1, 3); ...
+    sp_row(h09, 'P_Stabl_T2009_Row2', def_ps09_r2, 3); ...
+    sp_row(h09, 'P_Stabl_T2009_Row3', def_ps09_r3, 3)];
+SP.P_Ret_T2009 = [ ...
+    0.74, 0.26, 0.00, 0.00; ...
+    sp_row(h09, 'Core_Career_T2009',     def_core_09, 4); ...
+    sp_row(h09, 'Thriving_Career_T2009', def_thrv_09, 4)];
 end
 
 function v = sp_str(S, fn, def_v)

@@ -135,7 +135,11 @@ idx_launch = find(Years == launch_yr, 1, 'first');
 if isempty(idx_launch), idx_launch = idx_2026; end
 
 % Household stock anchored at Year 2026 == Sankey_Priors.Adult_Stock_Millions / 2.05:
-adult_stock_26_M = double(DS.Sankey_Priors.Adult_Stock_Millions);
+if isfield(DS, 'Sankey_Priors') && isstruct(DS.Sankey_Priors) && isfield(DS.Sankey_Priors, 'Adult_Stock_Millions')
+    adult_stock_26_M = double(DS.Sankey_Priors.Adult_Stock_Millions);
+else
+    adult_stock_26_M = double(Resolve_Sankey_Priors(DS).Adult_Stock_Millions);
+end
 HH_Count_2026_M  = adult_stock_26_M / 2.05;
 HH_Count_M_t     = HH_Count_2026_M * (1.0 + 0.16 * ((Years - 2026.0) / 60.0));
 
