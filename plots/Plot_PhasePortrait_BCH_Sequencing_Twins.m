@@ -47,6 +47,9 @@ RC  = Led.Retention_Curve;
 TP_NZ = CNZ.Table_Path;
 TP_FI = CFI.Table_Path;
 
+T09_NZ = resolve_bch_t2009_anchor('NZ_Dunedin1972', TP_NZ, SNZ);
+T09_FI = resolve_bch_t2009_anchor('FI_FBC1987',     TP_FI, SFI);
+
 % Terminal state-space closure gaps (Order A minus Order B at horizon T):
 gap_NZ_XY = [TP_NZ.NFA_OrderA_PctGDP(end)      - TP_NZ.NFA_OrderB_PctGDP(end), ...
              TP_NZ.OnshoreShare_OrderA_Pct(end) - TP_NZ.OnshoreShare_OrderB_Pct(end)];
@@ -75,6 +78,8 @@ Out.Loop_Area_NZ        = area_NZ;
 Out.Loop_Area_FI        = area_FI;
 Out.Commutator_PV42_NZ  = CNZ.Commutator_PV42_BCurr;
 Out.Commutator_PV42_FI  = CFI.Commutator_PV42_BCurr;
+Out.T2009_NZ            = T09_NZ;
+Out.T2009_FI            = T09_FI;
 Out.CSVPath             = csv_path;
 Out.FigurePath          = '';
 
@@ -97,7 +102,7 @@ text(ax_hdr, 0.50, 0.66, ...
     'HorizontalAlignment', 'center', 'FontName', def_font, 'FontSize', 12.4, 'FontWeight', 'bold', ...
     'Color', [0.10, 0.15, 0.22], 'Interpreter', 'none');
 text(ax_hdr, 0.50, 0.10, ...
-    'Why Building Absorptive Ring-4 Capability Before Dual-Use Procurement Closes External Spread Drag & Retains Domestic Value Across Both Jurisdictions', ...
+    '2009->2026 Bench Erosion (T2009 Lead-In) & Why Rebuilding Ring-4 Capability Before 3% Dual-Use Procurement Closes External Spread Drag', ...
     'HorizontalAlignment', 'center', 'FontName', def_font, 'FontSize', 9.2, ...
     'Color', [0.30, 0.36, 0.44], 'Interpreter', 'none');
 
@@ -107,19 +112,19 @@ posB     = [0.548, 0.240, 0.415, 0.655];
 posB_key = [0.548, 0.045, 0.415, 0.135];
 
 axA = axes('Parent', fig, 'Position', posA, 'FontName', def_font);
-metaA = render_single_bch_panel(axA, TP_NZ, CNZ, SNZ, 'BNZD', ...
-    'A. Aotearoa New Zealand (NZ_Dunedin1972): BCH Sequencing Gap', def_font);
+metaA = render_single_bch_panel(axA, TP_NZ, CNZ, SNZ, T09_NZ, 'BNZD', ...
+    'A. Aotearoa New Zealand (NZ_Dunedin1972): T2009 Drift & BCH Sequencing Gap', def_font);
 
 axA_key = axes('Parent', fig, 'Position', posA_key, 'Visible', 'off');
-render_bch_telemetry_strip(axA_key, TP_NZ, CNZ, SNZ, RC.Theta_Onshore_NZ_Pct, ...
+render_bch_telemetry_strip(axA_key, TP_NZ, CNZ, SNZ, T09_NZ, RC.Theta_Onshore_NZ_Pct, ...
     'NZ_Dunedin1972', 'BNZD', area_NZ, def_font);
 
 axB = axes('Parent', fig, 'Position', posB, 'FontName', def_font);
-metaB = render_single_bch_panel(axB, TP_FI, CFI, SFI, 'BEUR', ...
-    'B. Out-of-Sample Finnish Twin (FI_FBC1987): Structural Invariance', def_font);
+metaB = render_single_bch_panel(axB, TP_FI, CFI, SFI, T09_FI, 'BEUR', ...
+    'B. Out-of-Sample Finnish Twin (FI_FBC1987): T2009 Peak & BCH Invariance', def_font);
 
 axB_key = axes('Parent', fig, 'Position', posB_key, 'Visible', 'off');
-render_bch_telemetry_strip(axB_key, TP_FI, CFI, SFI, RC.Theta_Onshore_FI_Pct, ...
+render_bch_telemetry_strip(axB_key, TP_FI, CFI, SFI, T09_FI, RC.Theta_Onshore_FI_Pct, ...
     'FI_FBC1987', 'BEUR', area_FI, def_font);
 
 png_path = fullfile(OutputDir, sprintf('Fig_PhasePortrait_BCH_Sequencing_Twins_%s.png', AnchorTag));
@@ -134,7 +139,7 @@ Out.FigurePath = png_path;
 Out.LegendMeta = [metaA, metaB];
 end
 
-function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, def_font)
+function meta = render_single_bch_panel(ax, TP, CM, SP, T09, curr_lbl, panel_title, def_font)
     hold(ax, 'on'); grid(ax, 'on'); box(ax, 'on');
 
     c_teal    = [0.00, 0.52, 0.42];
@@ -142,6 +147,7 @@ function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, d
     c_navy    = [0.10, 0.28, 0.58];
     c_crimson = [0.78, 0.12, 0.16];
     c_purple  = [0.48, 0.18, 0.64];
+    c_amber   = [0.85, 0.46, 0.02];
     c_slate   = [0.28, 0.34, 0.42];
 
     cmap_ordA = [ ...
@@ -164,8 +170,8 @@ function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, d
     pvA_end = TP.CumNetPV_OrderA_BCurr(end);
     pvB_end = TP.CumNetPV_OrderB_BCurr(end);
 
-    x_all = [xA; xB];
-    y_all = [yA; yB];
+    x_all = [xA; xB; T09.NFA_T2009_PctGDP];
+    y_all = [yA; yB; T09.Onshore_T2009_Pct];
     x_sp  = max(4.0, max(x_all) - min(x_all));
     y_sp  = max(4.0, max(y_all) - min(y_all));
 
@@ -239,6 +245,36 @@ function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, d
             struct('LengthFrac', 0.030, 'HalfWidthFrac', 0.014));
     end
 
+    % Historical Era-2 Lead-In Vector: T2009 (2009) -> Yr 0 Origin (2026):
+    x09 = T09.NFA_T2009_PctGDP;
+    y09 = T09.Onshore_T2009_Pct;
+    plot(ax, [x09, x0], [y09, y0], '-.', 'Color', c_amber, 'LineWidth', 2.2);
+    xm_09 = [x09; 0.5 * (x09 + x0); x0];
+    ym_09 = [y09; 0.5 * (y09 + y0); y0];
+    if hypot((x0 - x09) / diff(xl), (y0 - y09) / diff(yl)) > 0.015
+        igw_plot_phase_portrait('chevrons_2d', ax, xm_09, ym_09, 2, c_amber, ...
+            struct('LengthFrac', 0.026, 'HalfWidthFrac', 0.012));
+    end
+    plot(ax, x09, y09, 'd', 'MarkerSize', 7.6, 'MarkerFaceColor', [1.00, 0.90, 0.55], ...
+        'MarkerEdgeColor', c_amber, 'LineWidth', 1.4, 'HandleVisibility', 'off');
+
+    ha_09 = 'left'; dx_09 = 0.024 * diff(xl);
+    if x09 > xl(1) + 0.68 * diff(xl)
+        ha_09 = 'right'; dx_09 = -0.024 * diff(xl);
+    end
+    dy_09 = 0.032 * diff(yl);
+    if y09 > yl(1) + 0.78 * diff(yl)
+        dy_09 = -0.038 * diff(yl);
+    end
+    plot(ax, [x09, x09 + 0.80 * dx_09], [y09, y09 + 0.80 * dy_09], '-', ...
+        'Color', c_amber, 'LineWidth', 0.85, 'HandleVisibility', 'off');
+    text(ax, x09 + dx_09, y09 + dy_09, ...
+        sprintf('T2009 (%d Anchor)
+NFA %.1f%% | Onshore %.1f%%', T09.Anchor_Year, x09, y09), ...
+        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.6, 'FontWeight', 'bold', ...
+        'HorizontalAlignment', ha_09, 'Color', [0.48, 0.26, 0.00], ...
+        'BackgroundColor', [1.00, 0.99, 0.94], 'EdgeColor', c_amber, 'Margin', 1.3, 'Clipping', 'on');
+
     % Origin & Terminal Beacons:
     plot(ax, x0, y0, 'kp', 'MarkerSize', 9.0, 'MarkerFaceColor', 'w', ...
         'LineWidth', 1.4, 'HandleVisibility', 'off');
@@ -293,6 +329,7 @@ function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, d
         'BackgroundColor', 'w', 'EdgeColor', c_purple, 'Margin', 1.6, 'Clipping', 'on');
 
     items = { ...
+        '-.', c_amber, 2.2, 'd', sprintf('T2009 -> 2026 Bench/NFA Erosion (%+.1f pp)', y0 - y09); ...
         lsA, colA,     2.8, 'p', sprintf('Order A (Cap -> Dual-Use: PV %+.1f %s)', pvA_end, curr_lbl); ...
         lsB, colB,     2.6, 's', sprintf('Order B (Inverted Order: PV %+.1f %s)', pvB_end, curr_lbl); ...
         '-', c_purple, 2.8, 'none', sprintf('BCH Commutator Gap (%+.1f %s)', CM.Commutator_PV42_BCurr, curr_lbl)};
@@ -307,7 +344,7 @@ function meta = render_single_bch_panel(ax, TP, CM, SP, curr_lbl, panel_title, d
         'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.1, 'FontWeight', 'bold');
 end
 
-function render_bch_telemetry_strip(ax_k, TP, CM, SP, theta_curve, prof_tag, curr_lbl, loop_area, def_font)
+function render_bch_telemetry_strip(ax_k, TP, CM, SP, T09, theta_curve, prof_tag, curr_lbl, loop_area, def_font)
     hold(ax_k, 'on'); xlim(ax_k, [0, 1]); ylim(ax_k, [0, 1]);
     patch(ax_k, [0, 1, 1, 0], [0, 0, 1, 1], [0.988, 0.984, 0.996], ...
         'EdgeColor', [0.78, 0.72, 0.88], 'LineWidth', 0.9);
@@ -330,9 +367,46 @@ function render_bch_telemetry_strip(ax_k, TP, CM, SP, theta_curve, prof_tag, cur
     phi0_ss0 = SP.Table.Ring4_Bench_Phi(1);
     gerd_ss0 = SP.Table.GERD_Sat_PctGDP(1);
     text(ax_k, 0.022, 0.16, ...
-        sprintf('Ring-4 Absorptive Bench Anchor (SS0 -> Top):  Phi = %.2f -> %.2f   |   GERD Sat = %.2f%% -> %.2f%% GDP   |   Retention [%.0f%% -> %.0f%%]', ...
-        phi0_ss0, max(SP.Table.Ring4_Bench_Phi), gerd_ss0, max(SP.Table.GERD_Sat_PctGDP), min(theta_curve), max(theta_curve)), ...
-        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.55, 'FontWeight', 'bold', 'Color', c_teal_dk);
+        sprintf('T2009->SS0->Top Bench:  Phi %.2f (2009) -> %.2f (2026) -> %.2f  |  Debt %.1f%%->%.1f%%  |  GERD %.2f%%->%.2f%%  |  Ret [%.0f%%->%.0f%%]', ...
+        T09.Phi_T2009, phi0_ss0, max(SP.Table.Ring4_Bench_Phi), T09.Debt_T2009_PctGDP, T09.Debt_SS0_PctGDP, ...
+        gerd_ss0, max(SP.Table.GERD_Sat_PctGDP), min(theta_curve), max(theta_curve)), ...
+        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.40, 'FontWeight', 'bold', 'Color', c_teal_dk);
+end
+
+function T09 = resolve_bch_t2009_anchor(prof_id, TP, SplitS)
+    DS  = Load_Empirical_Profile(prof_id);
+    SP  = Resolve_Sankey_Priors(DS);
+    H09 = DS.Historical_T2009;
+    zh_09  = SP.P_Ret_T2009(3, 4);
+    zh_ss0 = max(1e-6, SP.P_Ret_SS0(3, 4));
+    phi_09 = SplitS.Table.Ring4_Bench_Phi(1) * (zh_09 / zh_ss0);
+
+    sig_0    = SplitS.Sigma_Imp_SS0;
+    th_0     = max(0.12, 1.0 - sig_0);
+    th_min   = max(0.10, 0.55 * th_0);
+    th_max   = min(0.74, th_0 + 0.36);
+    frac_0   = min(0.92, max(0.08, (th_0 - th_min) / max(1e-6, th_max - th_min)));
+    x0_sh    = 1.0 + (1.0 / 4.2) * log((1.0 - frac_0) / frac_0);
+    onsh_09  = 100.0 * (th_min + (th_max - th_min) / (1.0 + exp(-4.2 * (phi_09 - x0_sh))));
+
+    d_09     = SP.NetDebt_PctGDP_T2009;
+    d_ss0    = DS.Fiscal_Baseline.Debt0_PctGDP;
+    if d_ss0 <= 2.0, d_ss0 = 100.0 * d_ss0; end
+    nfa_ss0  = TP.NFA_OrderA_PctGDP(1);
+    % Upstream Compute_Defense_DualUse_And_Sequencing_Ledger NFA pass-through (0.38 * sovereign/BoP shift):
+    nfa_09   = max(-145.0, min(45.0, nfa_ss0 + 0.38 * (d_ss0 - d_09)));
+
+    T09 = struct( ...
+        'Anchor_Year',       double(H09.Anchor_Year), ...
+        'Phi_T2009',         phi_09, ...
+        'zh_T2009',          zh_09, ...
+        'zh_SS0',            zh_ss0, ...
+        'Debt_T2009_PctGDP', d_09, ...
+        'Debt_SS0_PctGDP',   d_ss0, ...
+        'NFA_T2009_PctGDP',  nfa_09, ...
+        'NFA_SS0_PctGDP',    nfa_ss0, ...
+        'Onshore_T2009_Pct', onsh_09, ...
+        'Onshore_SS0_Pct',   TP.OnshoreShare_OrderA_Pct(1));
 end
 
 function A = poly_loop_area(xA, yA, xB, yB)

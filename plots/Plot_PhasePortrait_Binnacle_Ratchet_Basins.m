@@ -67,6 +67,18 @@ amp_ss0       = 1.0 / max(1e-6, 1.0 - rho_ss0);
 amp_ss2       = 1.0 / max(1e-6, 1.0 - rho_ss2);
 red_exp_mean  = mean(MB.Lambda_RED_SS2(:) ./ max(1e-9, MB.Lambda_RED_SS0(:)));
 
+DS_Act   = Load_Empirical_Profile(Params.Profile_ID);
+SP_Act   = Resolve_Sankey_Priors(DS_Act);
+H09_Act  = DS_Act.Historical_T2009;
+debt_t2009_pct  = SP_Act.NetDebt_PctGDP_T2009;
+slk_vec_t2009   = double(H09_Act.Slack_5_T2009(:));
+if max(slk_vec_t2009) <= 1.5
+    slack_t2009_pct = 100.0 * mean(slk_vec_t2009);
+else
+    slack_t2009_pct = mean(slk_vec_t2009);
+end
+yr_t2009 = double(H09_Act.Anchor_Year);
+
 is_nz_hist = strncmp(Params.Profile_ID, 'NZ_', 3);
 L43 = struct();
 if is_nz_hist
@@ -143,6 +155,9 @@ Out.Hist_Slack_Pre_Pct  = s_pre_ss0;
 Out.Hist_Slack_Post_Pct = s_post_ss0;
 Out.Hist_Slack_SS2_Pre  = s_base_ss2;
 Out.Hist_Slack_SS2_Post = s_post_ss2;
+Out.T2009_Year          = yr_t2009;
+Out.T2009_Debt_PctGDP   = debt_t2009_pct;
+Out.T2009_Slack_Pct     = slack_t2009_pct;
 Out.CSVPath             = csv_path;
 Out.FigurePath          = '';
 
@@ -201,8 +216,8 @@ if is_nz_hist
     nE = numel(d_pre_ss0);
     n_hist = min(5, nE);
 
-    xA_vec = [d_pre_ss0; d_end_ss0; d_pre_ss2; d_end_ss2];
-    yA_vec = [s_pre_ss0; s_post_ss0; s_base_ss2; s_post_ss2];
+    xA_vec = [d_pre_ss0; d_end_ss0; d_pre_ss2; d_end_ss2; debt_t2009_pct; d0_ss0_panelA(MC)];
+    yA_vec = [s_pre_ss0; s_post_ss0; s_base_ss2; s_post_ss2; slack_t2009_pct];
     x_spA  = max(10.0, max(xA_vec) - min(xA_vec));
     y_spA  = max(15.0, max(yA_vec) - min(yA_vec));
 
@@ -300,7 +315,21 @@ if is_nz_hist
             'BackgroundColor', 'w', 'EdgeColor', c_teal, 'Margin', 1.0, 'Clipping', 'on');
     end
 
+    % Synchronized T2009 (2009) Pre-Quake Anchor & Net 2009 -> 2026 SS0 Drift Vector:
+    d_2026_ss0 = d0_ss0_panelA(MC);
+    plot(axA, [debt_t2009_pct, d_2026_ss0], [slack_t2009_pct, y_cliff_top], '-.', ...
+        'Color', [0.55, 0.30, 0.02], 'LineWidth', 1.9);
+    plot(axA, debt_t2009_pct, slack_t2009_pct, 'd', 'MarkerSize', 8.2, ...
+        'MarkerFaceColor', [1.00, 0.90, 0.50], 'MarkerEdgeColor', [0.55, 0.30, 0.02], ...
+        'LineWidth', 1.4, 'HandleVisibility', 'off');
+    text(axA, debt_t2009_pct + 0.016 * diff(xlA), min(ylA(2) - 0.07 * diff(ylA), slack_t2009_pct + 0.045 * diff(ylA)), ...
+        sprintf('T2009 (%d): %.1f%% Debt | %.1f%% Slack', round(yr_t2009), debt_t2009_pct, slack_t2009_pct), ...
+        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.6, 'FontWeight', 'bold', ...
+        'Color', [0.46, 0.24, 0.00], 'BackgroundColor', [1.00, 0.99, 0.93], ...
+        'EdgeColor', c_amber, 'Margin', 1.2, 'Clipping', 'on');
+
     itemsA = { ...
+        '-.', [0.55, 0.30, 0.02], 1.9, 'd', sprintf('T2009 (%d) -> 2026 Net Drift (%.1f%%->%.1f%% Debt)', round(yr_t2009), debt_t2009_pct, d_2026_ss0); ...
         '-',  c_crimson, 2.8, 's',    'Empirical SS0 Shock Plunge [1]-[5]'; ...
         ':',  c_amber,   2.0, 'o',    'Incomplete Inter-Shock Rebuild (Ratchet)'; ...
         '--', c_purple,  2.8, 's',    'Forward Chokepoint Stress Test [6]'; ...
@@ -362,10 +391,15 @@ if is_nz_hist
         'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.5, 'FontWeight', 'bold', ...
         'Color', c_teal_dk, 'VerticalAlignment', 'middle');
 else
-    text(axA_key, 0.025, 0.55, ...
+    text(axA_key, 0.025, 0.70, ...
         sprintf('Twin Spectral Compression (%s): rho(SS0) = %.3f (%.2fx) -> rho(SS2) = %.3f (%.2fx)  |  RED Frontier Expansion = %.2fx', ...
         Params.Profile_ID, rho_ss0, amp_ss0, rho_ss2, amp_ss2, red_exp_mean), ...
-        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.8, 'FontWeight', 'bold', 'Color', c_teal_dk);
+        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.7, 'FontWeight', 'bold', 'Color', c_teal_dk);
+    text(axA_key, 0.025, 0.28, ...
+        sprintf('T2009 (%d) -> 2026 Era-2 Pre-Ratchet Drift:  Debt %.1f%% -> %.1f%% GDP (%+.1f pp)  |  Composite Slack %.1f%% -> %.1f%%', ...
+        round(yr_t2009), debt_t2009_pct, MC.Debt_SS0_Unshocked_T(1), MC.Debt_SS0_Unshocked_T(1) - debt_t2009_pct, ...
+        slack_t2009_pct, slack_reg_pct(i_ss0)), ...
+        'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.6, 'FontWeight', 'bold', 'Color', [0.48, 0.26, 0.00]);
 end
 
 % =========================================================================
@@ -384,7 +418,7 @@ c_ss2_u = MC.CE_SS2_Unshocked_T(:);
 d_ss2_s = MC.Debt_SS2_Shocked_T(:);
 c_ss2_s = MC.CE_SS2_Shocked_T(:);
 
-xB_all = [d_ss0_u; d_ss0_s; d_ss2_u; d_ss2_s];
+xB_all = [d_ss0_u; d_ss0_s; d_ss2_u; d_ss2_s; debt_t2009_pct];
 yB_all = [c_ss0_u; c_ss0_s; c_ss2_u; c_ss2_s];
 x_spB  = max(10.0, max(xB_all) - min(xB_all));
 y_spB  = max(5.0,  max(yB_all) - min(yB_all));
@@ -444,6 +478,27 @@ if any(m_shk_C)
         'LineWidth', 1.1, 'HandleVisibility', 'off');
 end
 
+% Historical T2009 (2009) Pre-Ratchet Anchor -> Yr-0 (2026) Lead-In Trajectory on Nullcline:
+plot(axB, [debt_t2009_pct, d_ss0_s(1)], [0.0, c_ss0_s(1)], '-.', ...
+    'Color', c_amber, 'LineWidth', 2.2);
+xm_b09 = [debt_t2009_pct; 0.5 * (debt_t2009_pct + d_ss0_s(1)); d_ss0_s(1)];
+ym_b09 = [0.0; 0.5 * c_ss0_s(1); c_ss0_s(1)];
+if abs(d_ss0_s(1) - debt_t2009_pct) / diff(xlB) > 0.02
+    igw_plot_phase_portrait('chevrons_2d', axB, xm_b09, ym_b09, 2, c_amber, ...
+        struct('LengthFrac', 0.025, 'HalfWidthFrac', 0.011));
+end
+plot(axB, debt_t2009_pct, 0.0, 'd', 'MarkerSize', 7.8, ...
+    'MarkerFaceColor', [1.00, 0.90, 0.50], 'MarkerEdgeColor', c_amber, ...
+    'LineWidth', 1.4, 'HandleVisibility', 'off');
+plot(axB, [debt_t2009_pct, debt_t2009_pct], [0.0, -0.055 * diff(ylB)], '-', ...
+    'Color', c_amber, 'LineWidth', 0.85, 'HandleVisibility', 'off');
+text(axB, debt_t2009_pct, -0.062 * diff(ylB), ...
+    sprintf('T2009 (%d)
+%.1f%% Debt', round(yr_t2009), debt_t2009_pct), ...
+    'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.6, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Color', [0.46, 0.24, 0.00], ...
+    'BackgroundColor', [1.00, 0.99, 0.93], 'EdgeColor', c_amber, 'Margin', 1.2, 'Clipping', 'on');
+
 % Year-0 Origin & Terminal Horizon Beacons:
 plot(axB, d_ss0_s(1), c_ss0_s(1), 'kp', 'MarkerSize', 8.8, ...
     'MarkerFaceColor', 'w', 'LineWidth', 1.3, 'HandleVisibility', 'off');
@@ -485,6 +540,7 @@ text(axB, d_ss0_s(end) + 0.020 * diff(xlB), c_ss0_s(end) + 0.085 * diff(ylB), ..
 
 % Legend locked into algebraically empty North-East quadrant (High Debt + Positive Welfare):
 itemsB = { ...
+    '-.', c_amber,             2.2, 'd',    sprintf('T2009->2026 Pre-Yr0 Ratchet (%.1f%%->%.1f%%)', debt_t2009_pct, d_ss0_s(1)); ...
     '-',  c_teal,              2.8, 'd',    'SS2 Shocked (Elastic Binnacle Orbit)'; ...
     '--', c_navy,              2.0, 'none', 'SS2 Unshocked Reference'; ...
     '-',  c_crimson,           2.7, 'd',    'SS0 Shocked (Decadal Debt Ratchet)'; ...
@@ -531,6 +587,10 @@ end
 
 Out.FigurePath = png_path;
 Out.LegendMeta = [metaA, metaB];
+end
+
+function d0 = d0_ss0_panelA(MC)
+    d0 = MC.Debt_SS0_Unshocked_T(1);
 end
 
 function lbls = extract_episode_labels(T43)

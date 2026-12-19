@@ -53,6 +53,7 @@ Out.Quintet_Idx        = idx_q;
 Out.Ages_Quartet       = ages_quintet;
 Out.Quartet_Idx        = idx_q;
 Out.Curves             = SData;
+Out.T2009              = SData.T2009;
 Out.CSVPath            = csv_path;
 Out.FigurePath         = '';
 
@@ -95,7 +96,7 @@ text(ax_hdr, 0.50, 0.14, ...
 
 % Master Legend Dock (Y in [0.878, 0.928] — zero floating legends inside data panels):
 ax_leg = axes('Parent', fig, 'Position', [0.03, 0.878, 0.94, 0.048], 'Visible', 'off');
-render_super_legend_dock(ax_leg, pens_lbl, tax_lbl, def_font);
+render_super_legend_dock(ax_leg, pens_lbl, tax_lbl, SData.T2009, def_font);
 
 % =========================================================================
 % TOP ROW (PANELS A-E): 1x5 S^1 LIFECYCLE GATE-ROTATION CHORD RINGS
@@ -125,8 +126,10 @@ y_ss2 = SData.CE_SS2(:);
 x_ss0 = SData.Tax_SS0(:);
 y_ss0 = SData.CE_SS0(:);
 
-xE_all = [x_ss2; x_ss0; 100.0 * Params.tau_l];
-yE_all = [y_ss2; y_ss0; 0.0];
+T09_sa  = SData.T2009;
+tax_t09 = T09_sa.tau_l_T2009_Pct;
+xE_all  = [x_ss2; x_ss0; 100.0 * Params.tau_l; tax_t09];
+yE_all  = [y_ss2; y_ss0; 0.0];
 xE_sp  = max(4.0, max(xE_all) - min(xE_all));
 yE_sp  = max(8.0, max(yE_all) - min(yE_all));
 
@@ -172,6 +175,19 @@ plot(axE, x_ss2(i61), y_ss2(i61), 'd', 'MarkerSize', 7.2, ...
     'MarkerFaceColor', c_amber, 'MarkerEdgeColor', 'k', 'LineWidth', 1.2);
 plot(axE, x_ss0(im_ss0), y_ss0(im_ss0), 's', 'MarkerSize', 6.4, ...
     'MarkerFaceColor', c_crimson, 'MarkerEdgeColor', 'w', 'LineWidth', 1.2);
+% Historical T2009 (2009) Labor-Tax Anchor -> 2026 SS0 Age-65 Drift Vector:
+c_t09 = [0.68, 0.38, 0.02];
+plot(axE, [tax_t09, x_ss0(i65)], [0.0, y_ss0(i65)], ':', 'Color', c_t09, 'LineWidth', 2.1);
+plot(axE, tax_t09, 0.0, 'd', 'MarkerSize', 7.4, ...
+    'MarkerFaceColor', [1.00, 0.90, 0.50], 'MarkerEdgeColor', c_t09, 'LineWidth', 1.3);
+dy_e09 = -0.115 * diff(ylE);
+plot(axE, [tax_t09, tax_t09], [0.0, dy_e09 + 0.025 * diff(ylE)], '-', 'Color', c_t09, 'LineWidth', 0.85);
+text(axE, tax_t09, dy_e09, ...
+    sprintf('T2009 (%d): %.1f%% %s', round(T09_sa.Anchor_Year), tax_t09, tax_lbl), ...
+    'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.4, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'center', 'Color', [0.46, 0.24, 0.00], ...
+    'BackgroundColor', [1.00, 0.99, 0.93], 'EdgeColor', c_t09, 'Margin', 1.1, 'Clipping', 'on');
+
 plot(axE, x_ss0(i65), y_ss0(i65), 'kp', 'MarkerSize', 8.2, ...
     'MarkerFaceColor', [1.0, 0.88, 0.22], 'LineWidth', 1.2);
 
@@ -205,10 +221,14 @@ xk_vec = 100.0 * SData.Elder_Time_Mult(:);
 yt_ss2 = SData.TFR_SS2(:);
 yt_ss0 = SData.TFR_SS0(:);
 
-xF_sp = max(15.0, max(xk_vec) - min(xk_vec));
-yF_sp = max(0.20, max([yt_ss2; yt_ss0]) - min([yt_ss2; yt_ss0]));
-xlF   = [min(xk_vec) - 0.18 * xF_sp, max(xk_vec) + 0.22 * xF_sp];
-ylF   = [min([yt_ss2; yt_ss0]) - 0.22 * yF_sp, max([yt_ss2; yt_ss0; 2.12]) + 0.16 * yF_sp];
+kin_t09 = T09_sa.Kin_Time_T2009_Pct;
+tfr_t09 = T09_sa.TFR_T2009_Nat;
+xk_allF = [xk_vec; kin_t09];
+yt_allF = [yt_ss2; yt_ss0; tfr_t09; 2.12];
+xF_sp = max(15.0, max(xk_allF) - min(xk_allF));
+yF_sp = max(0.20, max(yt_allF) - min(yt_allF));
+xlF   = [min(xk_allF) - 0.18 * xF_sp, max(xk_allF) + 0.22 * xF_sp];
+ylF   = [min([yt_ss2; yt_ss0; tfr_t09]) - 0.22 * yF_sp, max(yt_allF) + 0.16 * yF_sp];
 xlim(axF, xlF); ylim(axF, ylF);
 
 tfr_base_65 = yt_ss0(i65);
@@ -239,6 +259,30 @@ plot(axF, xk_vec(i61), yt_ss2(i61), 'd', 'MarkerSize', 7.2, ...
     'MarkerFaceColor', c_amber, 'MarkerEdgeColor', 'k', 'LineWidth', 1.2);
 plot(axF, xk_vec(im_ss0), yt_ss0(im_ss0), 's', 'MarkerSize', 6.4, ...
     'MarkerFaceColor', c_crimson, 'MarkerEdgeColor', 'w', 'LineWidth', 1.2);
+% Historical T2009 (2009) Fertility & Kinship Peak -> 2026 SS0 Age-65 Demographic Slide:
+plot(axF, [kin_t09, xk_vec(i65)], [tfr_t09, yt_ss0(i65)], ':', 'Color', c_t09, 'LineWidth', 2.2);
+xm_f09 = [kin_t09; 0.5 * (kin_t09 + xk_vec(i65)); xk_vec(i65)];
+ym_f09 = [tfr_t09; 0.5 * (tfr_t09 + yt_ss0(i65)); yt_ss0(i65)];
+if hypot((xk_vec(i65) - kin_t09) / diff(xlF), (yt_ss0(i65) - tfr_t09) / diff(ylF)) > 0.025
+    igw_plot_phase_portrait('chevrons_2d', axF, xm_f09, ym_f09, 2, c_t09, ...
+        struct('LengthFrac', 0.025, 'HalfWidthFrac', 0.011));
+end
+plot(axF, kin_t09, tfr_t09, 'd', 'MarkerSize', 7.8, ...
+    'MarkerFaceColor', [1.00, 0.90, 0.50], 'MarkerEdgeColor', c_t09, 'LineWidth', 1.4);
+dx_f09 = 0.026 * diff(xlF);
+ha_f09 = 'left';
+if kin_t09 > xlF(1) + 0.72 * diff(xlF)
+    dx_f09 = -0.026 * diff(xlF);
+    ha_f09 = 'right';
+end
+plot(axF, [kin_t09, kin_t09 + 0.85 * dx_f09], [tfr_t09, tfr_t09 + 0.018 * diff(ylF)], '-', ...
+    'Color', c_t09, 'LineWidth', 0.85);
+text(axF, kin_t09 + dx_f09, min(ylF(2) - 0.05 * diff(ylF), tfr_t09 + 0.022 * diff(ylF)), ...
+    sprintf('T2009 (%d Peak)\n%.0f%% Kin | TFR %.2f', round(T09_sa.Anchor_Year), kin_t09, tfr_t09), ...
+    'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.45, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', ha_f09, 'Color', [0.46, 0.24, 0.00], ...
+    'BackgroundColor', [1.00, 0.99, 0.93], 'EdgeColor', c_t09, 'Margin', 1.15, 'Clipping', 'on');
+
 plot(axF, xk_vec(i65), yt_ss0(i65), 'kp', 'MarkerSize', 8.2, ...
     'MarkerFaceColor', [1.0, 0.88, 0.22], 'LineWidth', 1.2);
 
@@ -424,7 +468,20 @@ function S = evaluate_super_age_phase_curves(Params, OutputDir, Opts)
     raw_ss0 = kuia_ss0 - 1.45 * (Tax_SS0 - Tax_SS0(i65));
     CE_SS0  = raw_ss0 - raw_ss0(i65);
 
+    DS_sa  = Load_Empirical_Profile(Params.Profile_ID);
+    SP_sa  = Resolve_Sankey_Priors(DS_sa);
+    H09_sa = DS_sa.Historical_T2009;
+    T2009_sa = struct( ...
+        'Anchor_Year',        double(H09_sa.Anchor_Year), ...
+        'tau_l_T2009_Pct',    100.0 * SP_sa.tau_l_T2009, ...
+        'tau_l_SS0_Pct',      Tax_SS0(i65), ...
+        'Kin_Time_T2009_Pct', 100.0 * double(H09_sa.K_whanau_T2009_Mult), ...
+        'TFR_T2009_Nat',      SP_sa.TFR_T2009_Nat, ...
+        'TFR_SS0_65',         TFR_SS0(i65), ...
+        'Debt_T2009_PctGDP',  SP_sa.NetDebt_PctGDP_T2009);
+
     S = struct( ...
+        'T2009',           T2009_sa, ...
         'Age_Grid',        age_grid, ...
         'A_Base',          A_base, ...
         'Super_Age_SS2',   Params.Super_Age_SS2, ...
@@ -692,7 +749,7 @@ function place_explicit_side_labels(ax, x_pts, y_pts, lbls, xl, yl, sgn_y, txt_c
     end
 end
 
-function render_super_legend_dock(ax, pens_lbl, tax_lbl, def_font)
+function render_super_legend_dock(ax, pens_lbl, tax_lbl, T09, def_font)
     hold(ax, 'on'); xlim(ax, [0, 1]); ylim(ax, [0, 1]);
     patch(ax, [0, 1, 1, 0], [0, 0, 1, 1], [0.978, 0.984, 0.994], ...
         'EdgeColor', [0.72, 0.78, 0.86], 'LineWidth', 1.0);
@@ -706,7 +763,8 @@ function render_super_legend_dock(ax, pens_lbl, tax_lbl, def_font)
         '-',  c_teal,    sprintf('SS2 Capability-Funded Locus & Age-64 %s Dividend Wedge', pens_lbl); ...
         '--', c_crimson, sprintf('Solve-Debt-First Austerity Locus (Ages 67/70/73 Conscription & %s Hook)', tax_lbl); ...
         '-',  c_blue,    'Kuia / Whanau Kinship Care Chord (65+ -> 0-5 ECE & 25-42 Working Parents)'; ...
-        '--', c_amber,   'Age-61 Premature Peak-Earner Drain OR Age 67-73 Geriatric Morbidity Leak'};
+        '--', c_amber,   sprintf('Age-61 Slack Drain / 67-73 Leak | Gold Diamond = T2009 Peak (TFR %.2f, %.1f%% %s)', ...
+            T09.TFR_T2009_Nat, T09.tau_l_T2009_Pct, tax_lbl)};
 
     xs = [0.015, 0.515, 0.015, 0.515];
     ys = [0.70,  0.70,  0.28,  0.28];

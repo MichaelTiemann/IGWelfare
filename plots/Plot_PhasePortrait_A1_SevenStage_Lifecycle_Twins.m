@@ -152,7 +152,8 @@ end
 %  UPSTREAM 7-STAGE STATE BUILDER (INVARIANT YARDSTICK + AUTHENTIC LABELS)
 %% =========================================================================
 function T = build_seven_stage_twin_state(P0, P_Hist_T0)
-    SP    = Resolve_Sankey_Priors(P0.Profile_ID);
+    DS_0  = Load_Empirical_Profile(P0.Profile_ID);
+    SP    = Resolve_Sankey_Priors(DS_0);
     RPS   = Default_Reform_Phase_Specs(P0, true);
     Coh   = Compute_Cohort_Incidence_And_TaxBase_Ledger(P0, [], struct('Write_CSV', false));
     is_fi = strcmpi(SP.Country_Short, 'FI') || strncmpi(P0.Profile_ID, 'FI_', 3);
@@ -289,8 +290,8 @@ function T = build_seven_stage_twin_state(P0, P_Hist_T0)
     % Note: NZ_Dunedin1972 stores the SS1/SS2 target tau_b (0.150) in Institutions.tau_b without an explicit
     % YAML tau_b_sched override, whereas statutory NZ abolished Estate Duty in 1992 (0% in 2026 SS0 vs 18% in 1972 T0),
     % while FI_FBC1987 explicitly defines tau_b_sched = [0.130, 0.120, 0.120] (active Perintovero) in profile.yaml.
-    has_explicit_taub_sched = isfield(P0, 'DataSpec') && isstruct(P0.DataSpec) && ...
-        isfield(P0.DataSpec, 'Regime_Schedules') && isfield(P0.DataSpec.Regime_Schedules, 'tau_b_sched');
+    has_explicit_taub_sched = isfield(DS_0, 'Regime_Schedules') && ...
+        isfield(DS_0.Regime_Schedules, 'tau_b_sched') && ~isempty(DS_0.Regime_Schedules.tau_b_sched);
     if has_explicit_taub_sched
         taub_ss0_stat = P0.tau_b_sched(1);
     else
@@ -463,7 +464,7 @@ function S = make_static_stage(code, lbl, tau_l, sup_age, g_ece1, g_ece2, y_gr, 
         min(1.0, max(0.14, 1.12 - 0.22 * q_max - 1.15 * max(0.0, tau_l - 0.20)));    ... % G4: 25-44 Rent + Tax Net
         min(1.0, max(0.18, 0.34 + 0.65 * thrv_sh - 0.85 * max(0.0, tau_k - 0.16)));  ... % G5: 45-64 z_h Scale-Up
         min(1.0, max(0.20, 0.52 + 0.44 * w_kin_care - 0.22 * (debt_pct / 100.0)));   ... % G6: Pension Solvency
-        min(1.0, max(0.20, 0.28 + 0.72 * w_predist))];                                   % G7: 80+ Pre-Dist Recycle
+        min(1.0, max(0.20, 0.56 + 0.30 * w_kin_care + 0.06 * min(2.5, q_mean) - 0.34 * (debt_pct / 100.0)))]; % G7: 80+ Elder Buffer
 
     S = struct( ...
         'Code',          code, ...

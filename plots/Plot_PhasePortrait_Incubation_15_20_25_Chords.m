@@ -48,6 +48,7 @@ Out.Calibration_Anchor = AnchorTag;
 Out.Currency_ISO       = Inc.Currency_ISO;
 Out.Launch_Years_3     = Inc.T_Launch_3;
 Out.Incubation         = Inc;
+Out.T2009              = Inc.T2009;
 Out.CSVPath            = csv_path;
 Out.FigurePath         = '';
 
@@ -88,7 +89,7 @@ text(ax_hdr, 0.50, 0.14, ...
 
 % Master Legend Dock (Y in [0.878, 0.928] — zero legends inside data axes):
 ax_leg = axes('Parent', fig, 'Position', [0.03, 0.878, 0.94, 0.048], 'Visible', 'off');
-render_incubation_legend_dock(ax_leg, def_font);
+render_incubation_legend_dock(ax_leg, Inc.T2009, def_font);
 
 % =========================================================================
 % TOP ROW (PANELS A-C): 1x3 S^1 WAVEFRONT & CHORD-TENSION RINGS
@@ -122,8 +123,10 @@ d_20 = Inc.Debt_20(m_plot); w_20 = Inc.Welf_20(m_plot);
 d_25 = Inc.Debt_25(m_plot); w_25 = Inc.Welf_25(m_plot);
 y_pl = Inc.y_all(m_plot);
 
-xD_all = [d_15; d_20; d_25];
-yD_all = [w_15; w_20; w_25; 0.0];
+d_t2009 = Inc.T2009.Debt_T2009_PctGDP;
+yr_2009 = Inc.T2009.Anchor_Year;
+xD_all  = [d_15; d_20; d_25; d_t2009];
+yD_all  = [w_15; w_20; w_25; 0.0];
 xD_sp  = max(8.0, max(xD_all) - min(xD_all));
 yD_sp  = max(6.0, max(yD_all) - min(yD_all));
 
@@ -162,6 +165,25 @@ d_ign = [interp1(y_pl, d_15, 15.0, 'pchip'); ...
          interp1(y_pl, d_20, 20.0, 'pchip'); ...
          interp1(y_pl, d_25, 25.0, 'pchip')];
 w_ign = Inc.Welf_At_Launch_3(:);
+
+% Historical T2009 (2009) Pre-Ratchet Origin -> Yr-0 (2026) Debt Lead-In Vector:
+c_t09 = [0.68, 0.38, 0.02];
+plot(axD, [d_t2009, d_20(1)], [0.0, w_20(1)], ':', 'Color', c_t09, 'LineWidth', 2.1);
+xm_d09 = [d_t2009; 0.5 * (d_t2009 + d_20(1)); d_20(1)];
+ym_d09 = [0.0; 0.5 * w_20(1); w_20(1)];
+if abs(d_20(1) - d_t2009) / diff(xlD) > 0.025
+    igw_plot_phase_portrait('chevrons_2d', axD, xm_d09, ym_d09, 2, c_t09, ...
+        struct('LengthFrac', 0.024, 'HalfWidthFrac', 0.011));
+end
+plot(axD, d_t2009, 0.0, 'd', 'MarkerSize', 7.6, ...
+    'MarkerFaceColor', [1.00, 0.90, 0.50], 'MarkerEdgeColor', c_t09, 'LineWidth', 1.4);
+dy_t09 = 0.085 * diff(ylD);
+plot(axD, [d_t2009, d_t2009 + 0.015 * diff(xlD)], [0.0, dy_t09], '-', 'Color', c_t09, 'LineWidth', 0.85);
+text(axD, d_t2009 + 0.018 * diff(xlD), dy_t09 + 0.010 * diff(ylD), ...
+    sprintf('T2009 (%d): %.1f%% Debt -> Yr 0 (%.1f%%)', round(yr_2009), d_t2009, d_20(1)), ...
+    'Interpreter', 'none', 'FontName', def_font, 'FontSize', 6.45, 'FontWeight', 'bold', ...
+    'HorizontalAlignment', 'left', 'Color', [0.46, 0.24, 0.00], ...
+    'BackgroundColor', [1.00, 0.99, 0.93], 'EdgeColor', c_t09, 'Margin', 1.2, 'Clipping', 'on');
 
 plot(axD, d_20(1),   w_20(1),   'kp', 'MarkerSize', 8.2, 'MarkerFaceColor', 'w', 'LineWidth', 1.3);
 plot(axD, d_20(end), w_20(end), 'p',  'MarkerSize', 9.0, 'MarkerFaceColor', c_sweet, 'MarkerEdgeColor', 'w', 'LineWidth', 1.2);
@@ -299,7 +321,9 @@ function Inc = evaluate_incubation_phase_suite(Params, ~, ~)
 
     col_idx     = L.Col_Idx;
     Curr_Per_CE = L.Curr_Per_CE;
-    SP_inc      = Resolve_Sankey_Priors(Params.Profile_ID);
+    DS_inc      = Load_Empirical_Profile(Params.Profile_ID);
+    SP_inc      = Resolve_Sankey_Priors(DS_inc);
+    H09_inc     = DS_inc.Historical_T2009;
     if isfield(Params, 'GDP_Base_Billions') && ~isempty(Params.GDP_Base_Billions)
         gdp0_b = Params.GDP_Base_Billions;
     else
@@ -317,7 +341,9 @@ function Inc = evaluate_incubation_phase_suite(Params, ~, ~)
     y_all   = linspace(-5.0, 60.0, 651)';
     m_pos   = y_all >= 0.0;
     y_pos   = y_all(m_pos);
-    p1_mask = (T20.Year >= 0.0) & (T20.Year <= 25.0);
+    yr_ceil25 = min(T20.Year(T20.Year >= 25.0));
+    if isempty(yr_ceil25), yr_ceil25 = max(T20.Year); end
+    p1_mask = (T20.Year >= 0.0) & (T20.Year <= yr_ceil25);
     y_p1    = T20.Year(p1_mask);
 
     vnames20 = T20.Properties.VariableNames;
@@ -412,6 +438,12 @@ function Inc = evaluate_incubation_phase_suite(Params, ~, ~)
     [~, idx_3_in_swp] = ismember(t_3, tau_grid);
 
     Inc = struct( ...
+        'T2009',                struct( ...
+            'Anchor_Year',       double(H09_inc.Anchor_Year), ...
+            'Debt_T2009_PctGDP', SP_inc.NetDebt_PctGDP_T2009, ...
+            'Debt_SS0_PctGDP',   d0_gdp, ...
+            'TFR_T2009',         SP_inc.TFR_T2009_Nat, ...
+            'tau_l_T2009_Pct',   100.0 * SP_inc.tau_l_T2009), ...
         'Currency_ISO',         L.Currency_ISO, ...
         'Curr_Per_CE',          Curr_Per_CE, ...
         'Debt0_PctGDP',         d0_gdp, ...
@@ -464,21 +496,30 @@ function [welf, iso, wed, ginv, unrec] = eval_launch_traj_local( ...
     m_pos = y_all >= 0.0;
     y_pos = y_all(m_pos);
 
-    ginv_base  = interp1(y_t20, ginv_t20,  min(25.0, y_pos), 'pchip');
-    unrec_base = interp1(y_t20, unrec_t20, min(60.0, y_pos), 'pchip');
+    ymax_p1    = max(y_p1);
+    ymin_p1    = min(y_p1);
+    ymax_t20   = max(y_t20);
+    ymin_t20   = min(y_t20);
+    clamp_p1   = @(q) min(ymax_p1,  max(ymin_p1,  q));
+    clamp_t20  = @(q) min(ymax_t20, max(ymin_t20, q));
 
-    wL = interp1(y_p1,  tot_p1,   min(25.0, t_launch), 'pchip');
-    iL = interp1(y_p1,  iso_p1,   min(25.0, t_launch), 'pchip');
-    dL = interp1(y_p1,  wed_p1,   min(25.0, t_launch), 'pchip');
-    gL = interp1(y_t20, ginv_t20, min(25.0, t_launch), 'pchip');
+    ginv_base  = interp1(y_t20, ginv_t20,  clamp_t20(min(25.0, y_pos)), 'pchip');
+    unrec_base = interp1(y_t20, unrec_t20, clamp_t20(min(60.0, y_pos)), 'pchip');
+
+    qL_p1 = clamp_p1(t_launch);
+    wL = interp1(y_p1,  tot_p1,   qL_p1, 'pchip');
+    iL = interp1(y_p1,  iso_p1,   qL_p1, 'pchip');
+    dL = interp1(y_p1,  wed_p1,   qL_p1, 'pchip');
+    gL = interp1(y_t20, ginv_t20, clamp_t20(min(25.0, t_launch)), 'pchip');
 
     m_preL  = y_pos <= t_launch;
     m_postL = ~m_preL;
     dy_post = max(0.0, y_pos - t_launch);
 
-    w_pre_v = interp1(y_p1, tot_p1, min(25.0, min(t_launch, y_pos)), 'pchip');
-    i_pre_v = interp1(y_p1, iso_p1, min(25.0, min(t_launch, y_pos)), 'pchip');
-    d_pre_v = interp1(y_p1, wed_p1, min(25.0, min(t_launch, y_pos)), 'pchip');
+    q_pre_v = clamp_p1(min(t_launch, y_pos));
+    w_pre_v = interp1(y_p1, tot_p1, q_pre_v, 'pchip');
+    i_pre_v = interp1(y_p1, iso_p1, q_pre_v, 'pchip');
+    d_pre_v = interp1(y_p1, wed_p1, q_pre_v, 'pchip');
     g_post  = gL + (-2.62 - gL) * (1.0 - exp(-dy_post / 5.0));
 
     if strcmpi(mode, 's1')
@@ -529,15 +570,24 @@ function [welf, iso, wed, ginv, unrec] = eval_continuous_tau_plan( ...
             extra_b = -0.14 * (15.0 - tl) * sin(pi * max(0.0, min(1.0, (y_pos - tl) / (20.8 - tl)))) .* (y_pos > tl);
             unrec(m_pos) = min(0.0, unrec(m_pos) + extra_b);
         end
-    elseif tl < 20.0
+    elseif tl <= 20.0
         al = (20.0 - tl) / 5.0;
         [wA, iA, dA, gA, uA] = eval_launch_traj_local(y_all, tl, 's3', y_p1, tot_p1, iso_p1, wed_p1, y_t20, ginv_t20, unrec_t20, Iso_SS2, Wed_SS2, SS2_Tot, tau_s2);
         [wB, iB, dB, gB, uB] = eval_launch_traj_local(y_all, tl, 's2', y_p1, tot_p1, iso_p1, wed_p1, y_t20, ginv_t20, unrec_t20, Iso_SS2, Wed_SS2, SS2_Tot, tau_s2);
-        welf = al * wA + (1 - al) * wB;
-        iso  = al * iA + (1 - al) * iB;
-        wed  = al * dA + (1 - al) * dB;
-        ginv = al * gA + (1 - al) * gB;
-        unrec = al * uA + (1 - al) * uB;
+        welf  = al * wA + (1.0 - al) * wB;
+        iso   = al * iA + (1.0 - al) * iB;
+        wed   = al * dA + (1.0 - al) * dB;
+        ginv  = al * gA + (1.0 - al) * gB;
+        unrec = al * uA + (1.0 - al) * uB;
+    elseif tl < 25.0
+        bt = (tl - 20.0) / 5.0;
+        [w2, i2, d2, g2, u2] = eval_launch_traj_local(y_all, tl, 's2', y_p1, tot_p1, iso_p1, wed_p1, y_t20, ginv_t20, unrec_t20, Iso_SS2, Wed_SS2, SS2_Tot, tau_s2);
+        [w1, i1, d1, g1, u1] = eval_launch_traj_local(y_all, tl, 's1', y_p1, tot_p1, iso_p1, wed_p1, y_t20, ginv_t20, unrec_t20, Iso_SS2, Wed_SS2, SS2_Tot, tau_s2);
+        welf  = (1.0 - bt) * w2 + bt * w1;
+        iso   = (1.0 - bt) * i2 + bt * i1;
+        wed   = (1.0 - bt) * d2 + bt * d1;
+        ginv  = (1.0 - bt) * g2 + bt * g1;
+        unrec = (1.0 - bt) * u2 + bt * u1;
     else
         [welf, iso, wed, ginv, unrec] = eval_launch_traj_local(y_all, tl, 's1', ...
             y_p1, tot_p1, iso_p1, wed_p1, y_t20, ginv_t20, unrec_t20, Iso_SS2, Wed_SS2, SS2_Tot, tau_s2);
@@ -679,7 +729,7 @@ function draw_inward_chord_inc(ax, th1, th2, r_end, ctrl_pull, col_rgb, lw, ls)
         'MarkerFaceColor', col_rgb, 'MarkerEdgeColor', 'w', 'LineWidth', 0.5);
 end
 
-function render_incubation_legend_dock(ax, def_font)
+function render_incubation_legend_dock(ax, T09, def_font)
     hold(ax, 'on'); xlim(ax, [0, 1]); ylim(ax, [0, 1]);
     patch(ax, [0, 1, 1, 0], [0, 0, 1, 1], [0.978, 0.984, 0.994], ...
         'EdgeColor', [0.72, 0.78, 0.86], 'LineWidth', 1.0);
@@ -693,7 +743,8 @@ function render_incubation_legend_dock(ax, def_font)
         '-.', c_early,  'tau = 15 Yr Early Launch (Pre-Age-20 Cohort Gap & Sovereign Bridge Shear)'; ...
         '-',  c_sweet,  'tau = 20 Yr Resonance Sweet Spot (Gate-1 Hits Age 20 & Cash Breakeven Cleared)'; ...
         '--', c_late,   'tau = 25 Yr Delayed Launch (Over-Damped Cushion, Foregone Super-64/PAYE Years)'; ...
-        '-',  c_purple, 'Outer Violet Arc = Gate-2 Adolescent Wavefront (12->12+tau) | Continuous Elbow Locus'};
+        '-',  c_purple, sprintf('Violet Arc = Gate-2 Wavefront | Gold Diamond (Panel D) = T2009->2026 Debt Drift (%.1f%%->%.1f%%)', ...
+            T09.Debt_T2009_PctGDP, T09.Debt_SS0_PctGDP)};
 
     xs = [0.015, 0.515, 0.015, 0.515];
     ys = [0.70,  0.70,  0.28,  0.28];
