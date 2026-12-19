@@ -169,3 +169,15 @@ PAYE_Schedule_Overlay:
   Earner_Levy_Rate: 0.0795
   Earner_Levy_Cap_Curr: 190000.0
   Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]
+
+# --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+Historical_T2009:
+  # Inherits synchronized 2009 Finnish institutional/macro checkpoint from FI_Peruskoulu1967;
+  # FBC1987 birth cohort turned Age 22 (Gate 4 Adult Launch) in 2009 at the post-Peruskoulu peak.
+  T0_Reference_Year: 1987
+  Cohort_Birth_Year: 1987
+  Cohort_Age_In_2009: 22.0
+  Cohort_Age_In_2026: 39.0
+  NetDebt_T0_PctGDP: 16.2
+  TFR_T0_Nat: 1.59
+  Reg_Struggle_Pct_T0_4: [10.4, 11.2, 8.0, 7.6]

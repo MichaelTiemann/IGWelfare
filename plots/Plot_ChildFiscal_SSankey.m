@@ -103,8 +103,14 @@ FiscalLedger.LocalRates_Ledger = LR_Sankey;
 
 for r_loop = 1:length(Target_Regions)
     Target_Region = Target_Regions{r_loop};
-    Out_PNG_Name  = sprintf('Fig_ChildFiscal_6Gate_%dPanel_%s_%s.png', ...
-        N_phases, Target_Region, Calibration_Anchor);
+    sk_codes_u = upper({Phases.Code});
+    if N_phases == 3 && any(strcmp(sk_codes_u, 'T0')) && any(strcmp(sk_codes_u, 'T2009')) && any(strcmp(sk_codes_u, 'SS0'))
+        sk_panel_tag = '3Epoch';
+    else
+        sk_panel_tag = sprintf('%dPanel', N_phases);
+    end
+    Out_PNG_Name  = sprintf('Fig_ChildFiscal_6Gate_%s_%s_%s.png', ...
+        sk_panel_tag, Target_Region, Calibration_Anchor);
 
     Panel_Imgs    = cell(1, N_phases);
     Phase_Ledgers = cell(1, N_phases);
@@ -208,7 +214,7 @@ for r_loop = 1:length(Target_Regions)
     end
 
     %% 3.2 MULTIPHASE 2050 DEBT-SINKING FUND & PUBLIC REINVESTMENT PROTOCOL SUMMARY
-    ss_mask = ~strcmpi({Phases.Code}, 'T0');
+    ss_mask = ~ismember(upper({Phases.Code}), {'T0', 'T2009'});
     if sum(ss_mask) >= 2
         ph_codes_all = {Phases.Code};
         FiscalLedger.(Target_Region).Protocol_2050_Summary = ...
@@ -216,12 +222,18 @@ for r_loop = 1:length(Target_Regions)
         FiscalLedger.Protocol_2050_Summary = FiscalLedger.(Target_Region).Protocol_2050_Summary;
     end
 
-    %% 3.3 EXPORT CUSTOM 6-GATE (28-NODE) FISCAL LEDGER CSV (Table14_FiscalLedger_6Gate_Decomp_<Region>.csv)
+    %% 3.3 EXPORT CUSTOM 6-GATE (29-NODE) FISCAL LEDGER CSV (Table14_FiscalLedger_6Gate_Decomp_<Region>.csv)
     T_FiscalCSV = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers, {Phases.Code}, DS_sk);
     FiscalLedger.(Target_Region).Table14_Decomp = T_FiscalCSV;
 
-    has_t0_fisc = any(strcmpi({Phases.Code}, 'T0'));
-    if has_t0_fisc
+    has_t0_fisc    = any(strcmpi({Phases.Code}, 'T0'));
+    has_t2009_fisc = any(strcmpi({Phases.Code}, 'T2009'));
+    ss_fidx        = find(ss_mask);
+    if has_t2009_fisc && has_t0_fisc && N_phases == 3 && numel(ss_fidx) == 1
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_3Epoch_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
+    elseif has_t2009_fisc
+        fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_%dPhase_FiscalLedger_6Gate_Decomp_%s.csv', N_phases, Target_Region));
+    elseif has_t0_fisc
         fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
     else
         fiscal_csv_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));
@@ -231,8 +243,7 @@ for r_loop = 1:length(Target_Regions)
         raw_lf = strrep(fileread(fiscal_csv_fname), sprintf('\r\n'), sprintf('\n'));
         fid_lf = fopen(fiscal_csv_fname, 'wb'); fwrite(fid_lf, raw_lf, 'char'); fclose(fid_lf);
     end
-    ss_fidx = find(~strcmpi({Phases.Code}, 'T0'));
-    if has_t0_fisc && numel(ss_fidx) >= 3
+    if (has_t0_fisc || has_t2009_fisc) && numel(ss_fidx) >= 3
         ph_codes_all_f = {Phases.Code};
         T_Fiscal3 = Build_Custom_Table14_Fiscal_CSV(Phase_Ledgers(ss_fidx), ph_codes_all_f(ss_fidx), DS_sk);
         fiscal3_fname = fullfile(OutputDir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s.csv', Target_Region));

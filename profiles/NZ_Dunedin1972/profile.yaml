@@ -212,3 +212,53 @@ PAYE_Schedule_Overlay:
   Earner_Levy_Rate: 0.0160
   Earner_Levy_Cap_Curr: 142283.0
   Benchmark_Incomes_Curr: [25000.0, 45000.0, 65000.0, 95000.0, 140000.0, 220000.0]
+
+# --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+Historical_T2009:
+  # Pre-Canterbury-Quake / GFC Onset / GUiNZ Recruitment Checkpoint (FY2008/09 - 2009):
+  # Separates 1972->2009 structural/tax deregulation (1986/1989 GST 12.5%, 1992 Estate Duty repeal,
+  # low 9.5% net Crown debt, 2007 20-Hours ECE, first 2002-2007 metro house-price step) from
+  # 2009->2026 post-GFC/quake/COVID shock ratchet, metro LVR cliff (2.32x -> 3.10x), and CAMHS surge.
+  Anchor_Year: 2009
+  T0_Reference_Year: 1972
+  Cohort_Birth_Year: 1972
+  Cohort_Age_In_2009: 37.0
+  Cohort_Age_In_2026: 54.0
+  Source_Anchor: "NZ Treasury FSGNZ 30 June 2009 (9.5% GDP net debt); Budget 2010 pre-switch 12.5% GST & 30% company rate; Estate Duty Abolition Act 1993; GUiNZ 2009 Wave-1 baseline"
+  T2009_Label: "T2009 (2009 Pre-Quake / GFC & GUiNZ Anchor)"
+  T2009_Button_Label: "T2009: 2009 Pre-Quake NZ"
+  NetDebt_T0_PctGDP: 6.5
+  NetDebt_PctGDP: 9.5
+  TFR_T0_Nat: 2.78
+  TFR_T2009_Nat: 2.12
+  TFR_SS0_Observed_Nat: 1.56
+  Cohort_Births_Thousands_T2009: 62.5
+  Q_T2009_Vec: [1.02, 1.28, 1.72, 2.32]
+  w_T2009_Vec: [0.83, 0.90, 1.01, 1.13]
+  Reg_Pop_Share_T2009_4: [0.165, 0.245, 0.258, 0.332]
+  Reg_Struggle_Pct_T0_4: [14.2, 13.0, 11.2, 10.4]
+  Reg_Struggle_Pct_T2009_4: [17.4, 16.0, 13.8, 12.8]
+  tau_l_T2009: 0.210
+  tau_c_T2009: 0.125
+  tau_k_T2009: 0.300
+  tau_a_T2009: 0.0038
+  tau_b_T2009: 0.000
+  tau_b_Statutory_SS0: 0.000
+  G_ece_T2009: 0.042
+  K_whanau_T2009_Mult: 1.12
+  Base_S1_Cushion_T2009: [0.000, 0.000]
+  Base_S2_ECE_Lift_T2009: 0.045
+  Hardship_Scale_T2009: [0.82, 0.85]
+  Psy_Share_T2009: 0.260
+  Local_OwnRev_T2009_Mult: 0.86
+  Renewal_Backlog_Pct_T2009: 34.0
+  Slack_5_T2009: [0.600, 0.610, 0.620, 0.610, 0.740]
+  Emig_T2009_3: [0.024, 0.075, 0.155]
+  P_Unemp_T2009_Row1: [0.70, 0.25, 0.05]
+  P_Unemp_T2009_Row2: [0.43, 0.45, 0.12]
+  P_Unemp_T2009_Row3: [0.21, 0.56, 0.23]
+  P_Stabl_T2009_Row1: [0.29, 0.62, 0.09]
+  P_Stabl_T2009_Row2: [0.10, 0.69, 0.21]
+  P_Stabl_T2009_Row3: [0.04, 0.56, 0.40]
+  Core_Career_T2009: [0.07, 0.77, 0.09, 0.07]
+  Thriving_Career_T2009: [0.01, 0.12, 0.48, 0.39]

@@ -213,3 +213,54 @@ PAYE_Schedule_Overlay:
   Earner_Levy_Rate: 0.0320
   Earner_Levy_Cap_Curr: 150000.0
   Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]
+
+# --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+Historical_T2009:
+  # 2009 Post-Peruskoulu / Municipal Varhaiskasvatus / Nokia Peak Checkpoint:
+  # By 2009, Finland had already banked Peruskoulu + 1973/1996 subjective ECEC human-capital compression
+  # (PISA peak, TFR 1.86 modern peak, 60,430 births, moderate 41.7% EDP debt, pre-surge 0.280 HILMO share);
+  # post-2009 drift (2009->2026) is driven by Nokia/forestry/border shocks, TFR 1.86->1.30, HILMO/Nuotti
+  # adolescent psychiatric surge (0.280->0.580), and VM S2 aging debt ratchet (41.7%->84.5% GDP).
+  Anchor_Year: 2009
+  T0_Reference_Year: 1967
+  Cohort_Birth_Year: 1967
+  Cohort_Age_In_2009: 42.0
+  Cohort_Age_In_2026: 59.0
+  Source_Anchor: "Statistics Finland 2009 TFR (1.86, 60,430 births) & Consolidated EDP Debt (41.7% GDP); THL FBC1987 Age-22 Follow-Up (Paananen et al. 2012)"
+  T2009_Label: "T2009 (2009 Post-Peruskoulu & TFR-1.86 Peak)"
+  T2009_Button_Label: "T2009: 2009 Finland Peak"
+  NetDebt_T0_PctGDP: 14.5
+  NetDebt_PctGDP: 41.7
+  TFR_T0_Nat: 2.24
+  TFR_T2009_Nat: 1.86
+  TFR_SS0_Observed_Nat: 1.30
+  Cohort_Births_Thousands_T2009: 60.4
+  Q_T2009_Vec: [0.94, 1.16, 1.54, 2.12]
+  w_T2009_Vec: [0.86, 0.92, 0.97, 1.10]
+  Reg_Pop_Share_T2009_4: [0.288, 0.228, 0.232, 0.252]
+  Reg_Struggle_Pct_T0_4: [29.5, 22.4, 17.8, 13.6]
+  Reg_Struggle_Pct_T2009_4: [7.8, 8.6, 5.8, 6.0]
+  tau_l_T2009: 0.310
+  tau_c_T2009: 0.205
+  tau_k_T2009: 0.260
+  tau_a_T2009: 0.0028
+  tau_b_T2009: 0.130
+  tau_b_Statutory_SS0: 0.130
+  G_ece_T2009: 0.096
+  K_whanau_T2009_Mult: 1.10
+  Base_S1_Cushion_T2009: [0.600, 0.460]
+  Base_S2_ECE_Lift_T2009: 0.650
+  Hardship_Scale_T2009: [0.84, 0.86]
+  Psy_Share_T2009: 0.280
+  Local_OwnRev_T2009_Mult: 0.90
+  Renewal_Backlog_Pct_T2009: 22.5
+  Slack_5_T2009: [0.720, 0.700, 0.740, 0.640, 0.680]
+  Emig_T2009_3: [0.015, 0.038, 0.072]
+  P_Unemp_T2009_Row1: [0.48, 0.38, 0.14]
+  P_Unemp_T2009_Row2: [0.28, 0.50, 0.22]
+  P_Unemp_T2009_Row3: [0.14, 0.52, 0.34]
+  P_Stabl_T2009_Row1: [0.18, 0.58, 0.24]
+  P_Stabl_T2009_Row2: [0.06, 0.58, 0.36]
+  P_Stabl_T2009_Row3: [0.03, 0.44, 0.53]
+  Core_Career_T2009: [0.04, 0.80, 0.05, 0.11]
+  Thriving_Career_T2009: [0.00, 0.15, 0.20, 0.65]
