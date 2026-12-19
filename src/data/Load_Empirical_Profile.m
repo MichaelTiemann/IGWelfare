@@ -485,20 +485,24 @@ if numel(sl) ~= 5 || any(sl <= 0.0) || any(sl > 1.0) || ...
 end
 rows_3 = {h09.P_Unemp_T2009_Row1, h09.P_Unemp_T2009_Row2, h09.P_Unemp_T2009_Row3, ...
           h09.P_Stabl_T2009_Row1, h09.P_Stabl_T2009_Row2, h09.P_Stabl_T2009_Row3};
-for r_i = 1:numel(rows_3)
-    rv = double(rows_3{r_i}(:)');
-    if numel(rv) ~= 3 || any(rv < 0.0) || abs(sum(rv) - 1.0) > 1e-6
-        error('IGWelfare:InvalidHistoricalT2009', ...
-            'Profile "%s" Historical_T2009 3-state transition row %d must sum to 1.0.', DS.Profile_ID, r_i);
-    end
+if any(cellfun(@numel, rows_3) ~= 3)
+    error('IGWelfare:InvalidHistoricalT2009', ...
+        'Profile "%s" Historical_T2009 3-state transition rows must each have 3 elements.', DS.Profile_ID);
+end
+R_6x3 = cell2mat(cellfun(@(x) reshape(double(x), 1, 3), rows_3(:), 'UniformOutput', false));
+if any(R_6x3(:) < 0.0) || max(abs(sum(R_6x3, 2) - 1.0)) > 1e-6
+    error('IGWelfare:InvalidHistoricalT2009', ...
+        'Profile "%s" Historical_T2009 3-state transition matrix rows must be non-negative and sum to 1.0.', DS.Profile_ID);
 end
 rows_4 = {h09.Core_Career_T2009, h09.Thriving_Career_T2009};
-for r_i = 1:numel(rows_4)
-    rv = double(rows_4{r_i}(:)');
-    if numel(rv) ~= 4 || any(rv < 0.0) || abs(sum(rv) - 1.0) > 1e-6
-        error('IGWelfare:InvalidHistoricalT2009', ...
-            'Profile "%s" Historical_T2009 4-state career row %d must sum to 1.0.', DS.Profile_ID, r_i);
-    end
+if any(cellfun(@numel, rows_4) ~= 4)
+    error('IGWelfare:InvalidHistoricalT2009', ...
+        'Profile "%s" Historical_T2009 4-state career rows must each have 4 elements.', DS.Profile_ID);
+end
+R_2x4 = cell2mat(cellfun(@(x) reshape(double(x), 1, 4), rows_4(:), 'UniformOutput', false));
+if any(R_2x4(:) < 0.0) || max(abs(sum(R_2x4, 2) - 1.0)) > 1e-6
+    error('IGWelfare:InvalidHistoricalT2009', ...
+        'Profile "%s" Historical_T2009 4-state career rows must be non-negative and sum to 1.0.', DS.Profile_ID);
 end
 end
 

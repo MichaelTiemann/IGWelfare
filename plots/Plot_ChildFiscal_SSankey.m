@@ -103,8 +103,14 @@ FiscalLedger.LocalRates_Ledger = LR_Sankey;
 
 for r_loop = 1:length(Target_Regions)
     Target_Region = Target_Regions{r_loop};
-    Out_PNG_Name  = sprintf('Fig_ChildFiscal_6Gate_%dPanel_%s_%s.png', ...
-        N_phases, Target_Region, Calibration_Anchor);
+    sk_codes_u = upper({Phases.Code});
+    if N_phases == 3 && any(strcmp(sk_codes_u, 'T0')) && any(strcmp(sk_codes_u, 'T2009')) && any(strcmp(sk_codes_u, 'SS0'))
+        sk_panel_tag = '3Epoch';
+    else
+        sk_panel_tag = sprintf('%dPanel', N_phases);
+    end
+    Out_PNG_Name  = sprintf('Fig_ChildFiscal_6Gate_%s_%s_%s.png', ...
+        sk_panel_tag, Target_Region, Calibration_Anchor);
 
     Panel_Imgs    = cell(1, N_phases);
     Phase_Ledgers = cell(1, N_phases);

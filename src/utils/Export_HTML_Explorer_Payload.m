@@ -176,9 +176,11 @@ target_reg = [{'National'}, fliplr(dom_regs), {'Urban'}];
 ok = true;
 for r_i = 1:numel(target_reg)
     rg = target_reg{r_i};
-    has14 = ~isempty(dir(fullfile(out_dir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s*.csv', rg)))) || ...
+    has14 = ~isempty(dir(fullfile(out_dir, sprintf('Table14_5Phase_FiscalLedger_6Gate_Decomp_%s*.csv', rg)))) || ...
+            ~isempty(dir(fullfile(out_dir, sprintf('Table14_4Phase_FiscalLedger_6Gate_Decomp_%s*.csv', rg)))) || ...
             ~isempty(dir(fullfile(out_dir, sprintf('Table14_FiscalLedger_6Gate_Decomp_%s*.csv', rg))));
-    has15 = ~isempty(dir(fullfile(out_dir, sprintf('Table15_4Phase_ChildFates_5Stage_Decomp_%s*.csv', rg)))) || ...
+    has15 = ~isempty(dir(fullfile(out_dir, sprintf('Table15_5Phase_ChildFates_5Stage_Decomp_%s*.csv', rg)))) || ...
+            ~isempty(dir(fullfile(out_dir, sprintf('Table15_4Phase_ChildFates_5Stage_Decomp_%s*.csv', rg)))) || ...
             ~isempty(dir(fullfile(out_dir, sprintf('Table15_ChildFates_5Stage_Decomp_%s*.csv', rg))));
     if ~has14 || ~has15
         ok = false;
@@ -216,24 +218,37 @@ S15 = Read_IGW_CSV(f15);
 dom_regs = reshape(DS.Regions(~strcmpi(DS.Regions, 'Abroad')), 1, []);
 all_w    = P_mod.Pop_Weights_4(:) / sum(P_mod.Pop_Weights_4);
 q_t0_vec = SP.Q_T0_Vec(:)';
+q_09_vec = SP.Q_T2009_Vec(:)';
 if strcmpi(rg, 'National')
-    reg_sh = 1.0; reg_tag = SP.Country_Short;
-    q_ss0  = sum(all_w' .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs));
-    q_t0   = sum(all_w' .* q_t0_vec(1:numel(dom_regs)));
+    reg_sh  = 1.0; reg_tag = SP.Country_Short;
+    q_ss0   = sum(all_w' .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs));
+    q_t0    = sum(all_w' .* q_t0_vec(1:numel(dom_regs)));
+    q_t2009 = sum(all_w' .* q_09_vec(1:numel(dom_regs)));
 elseif strcmpi(rg, 'Urban')
-    reg_sh = sum(all_w(2:end)); reg_tag = 'Urban';
-    q_ss0  = sum((all_w(2:end)' / reg_sh) .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs(2:end)));
-    q_t0   = sum((all_w(2:end)' / reg_sh) .* q_t0_vec(2:numel(dom_regs)));
+    reg_sh  = sum(all_w(2:end)); reg_tag = 'Urban';
+    q_ss0   = sum((all_w(2:end)' / reg_sh) .* cellfun(@(r) P_mod.Q_reg_base.(['HH_', r]), dom_regs(2:end)));
+    q_t0    = sum((all_w(2:end)' / reg_sh) .* q_t0_vec(2:numel(dom_regs)));
+    q_t2009 = sum((all_w(2:end)' / reg_sh) .* q_09_vec(2:numel(dom_regs)));
 else
-    idx_r  = find(strcmpi(dom_regs, rg), 1);
-    reg_sh = all_w(idx_r); reg_tag = rg;
-    q_ss0  = P_mod.Q_reg_base.(['HH_', dom_regs{idx_r}]);
-    q_t0   = q_t0_vec(idx_r);
+    idx_r   = find(strcmpi(dom_regs, rg), 1);
+    reg_sh  = all_w(idx_r); reg_tag = rg;
+    q_ss0   = P_mod.Q_reg_base.(['HH_', dom_regs{idx_r}]);
+    q_t0    = q_t0_vec(idx_r);
+    q_t2009 = q_09_vec(idx_r);
 end
 
-has_t0_col = isfield(S15, 'T0_Pop_Pct');
-if has_t0_col, phases = {'T0', 'SS0', 'SS1', 'SS2'}; q_vals = [q_t0, q_ss0, q_ss0 * 0.955, q_ss0 * 0.930];
-else, phases = {'SS0', 'SS1', 'SS2'}; q_vals = [q_ss0, q_ss0 * 0.955, q_ss0 * 0.930]; end
+has_t0_col    = isfield(S15, 'T0_Pop_Pct');
+has_t2009_col = isfield(S15, 'T2009_Pop_Pct');
+if has_t0_col && has_t2009_col
+    phases = {'T0', 'T2009', 'SS0', 'SS1', 'SS2'};
+    q_vals = [q_t0, q_t2009, q_ss0, q_ss0 * 0.955, q_ss0 * 0.930];
+elseif has_t0_col
+    phases = {'T0', 'SS0', 'SS1', 'SS2'};
+    q_vals = [q_t0, q_ss0, q_ss0 * 0.955, q_ss0 * 0.930];
+else
+    phases = {'SS0', 'SS1', 'SS2'};
+    q_vals = [q_ss0, q_ss0 * 0.955, q_ss0 * 0.930];
+end
 F_Reg  = struct();
 M_Reg  = struct();
 
@@ -248,12 +263,15 @@ for p = 1:numel(phases)
     end
     fl29 = double(S14.(fl_col)(:));
 
-    is_t0  = strcmp(ph, 'T0');
-    is_ref = strcmp(ph, 'SS1') || strcmp(ph, 'SS2');
+    is_t0    = strcmp(ph, 'T0');
+    is_t2009 = strcmp(ph, 'T2009');
+    is_ref   = strcmp(ph, 'SS1') || strcmp(ph, 'SS2');
     K12 = [0.85, 0.15, 0.00; 0.55, 0.35, 0.10; 0.05, 0.60, 0.35];
     if is_ref, K12 = [0.40, 0.58, 0.02; 0.22, 0.62, 0.16; 0.02, 0.54, 0.44]; end
     if is_t0
         K23 = 0.15 * SP.P_Unemp_T0 + 0.85 * SP.P_Stabl_T0;
+    elseif is_t2009
+        K23 = 0.20 * SP.P_Unemp_T2009 + 0.80 * SP.P_Stabl_T2009;
     else
         K23 = 0.25 * (is_ref * SP.P_Unemp_Ref + (~is_ref) * SP.P_Unemp_SS0) ...
             + 0.75 * (is_ref * SP.P_Stabl_Ref + (~is_ref) * SP.P_Stabl_SS0);
@@ -350,8 +368,12 @@ end
 end
 
 function fpath = find_prefer_4phase_csv(out_dir, stem4, stem3, rg)
+stem5 = strrep(stem4, '_4Phase_', '_5Phase_');
+cand5 = fullfile(out_dir, sprintf('%s%s.csv', stem5, rg));
 cand4 = fullfile(out_dir, sprintf('%s%s.csv', stem4, rg));
-if exist(cand4, 'file') == 2
+if exist(cand5, 'file') == 2
+    fpath = cand5;
+elseif exist(cand4, 'file') == 2
     fpath = cand4;
 else
     fpath = find_profile_csv(out_dir, sprintf('%s%s', stem3, rg));

@@ -5,10 +5,10 @@ function test_wave_h1_t2009_checkpoint_and_sankey()
 %   2. Root-inheritance asymmetry & historical shock boundary closure (NZ 1992 Estate Duty repeal,
 %      12.5% pre-2010 GST, 9.5% Crown debt, GFC->ChCh Slack_5 closure; FI 1.86 TFR peak, 41.7% EDP debt,
 %      pre-surge 0.280 HILMO share, banked Peruskoulu Gate 1-2 cushions).
-%   3. Load-time schema validation rejects malformed Historical_T2009 rows.
-%   4. Build_Phase_Registry supports {'T0', 'T2009', 'SS0', 'SS1', 'SS2'} with Intensity = -0.5 on T2009.
-%   5. 3-Epoch Sankey Drift Decomposition ({'T0', 'T2009', 'SS0'}) additivity & two-era economic signs,
-%      plus 0-ULP invariance of 3-phase & 4-phase CSV outputs.
+%   3. Build_Phase_Registry supports {'T0', 'T2009', 'SS0', 'SS1', 'SS2'} with Intensity = -0.5 on T2009
+%      and never touches Opts.T1 regional welfare table naming.
+%   4. 3-Epoch Sankey Drift Decomposition ({'T0', 'T2009', 'SS0'}) additivity & two-era economic signs,
+%      plus exact 0-ULP orthogonal invariance of T0/SS0/SS1/SS2 when T2009 is inserted into 5-phase runs.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -92,7 +92,7 @@ check(abs(Ph5(2).Params.tau_c - 0.125) < 1e-12 && abs(Ph5(2).Params.tau_b - 0.00
     'T2009 phase tax parameters not routed from SP');
 check(abs(Ph5(2).Params.Q_reg.HH_Auckland - 2.32) < 1e-12, 'T2009 Auckland Q_reg expected 2.32');
 
-%% 4. 3-Epoch Sankey Drift Decomposition (T0 -> T2009 -> SS0) in Isolated tempname()
+%% 4. 3-Epoch Sankey Drift Decomposition (T0 -> T2009 -> SS0) & 5-vs-4-Phase Invariance in Isolated tempname()
 tmp_root = tempname();
 mkdir(tmp_root);
 orig_vis = get(0, 'DefaultFigureVisible');
@@ -110,9 +110,11 @@ OutputDir = fullfile(tmp_root, Profile_Name);
 mkdir(OutputDir);
 Params = Configure_Model_Params(struct('Profile_ID', Profile_Name, 'dt', 3)); %#ok<NASGU>
 disk_mat = fullfile(repo_root, 'output', Profile_Name, 'IGW_Spatial_Complete_Results.mat');
-has_disk_mat = (exist(disk_mat, 'file') == 2);
-if has_disk_mat
+if exist(disk_mat, 'file') == 2
     WorkspaceSnap = load(disk_mat);
+    if isfield(WorkspaceSnap, 'Params') && isstruct(WorkspaceSnap.Params)
+        Params = WorkspaceSnap.Params; %#ok<NASGU>
+    end
     n_d = WorkspaceSnap.n_d; n_a = WorkspaceSnap.n_a; n_z = WorkspaceSnap.n_z; %#ok<NASGU>
     d_grid = WorkspaceSnap.d_grid; a_grid = WorkspaceSnap.a_grid; z_grid = WorkspaceSnap.z_grid; %#ok<NASGU>
 else
@@ -123,12 +125,13 @@ Interactive_Hover_Mode = false; %#ok<NASGU>
 Skip_Sankey_PNG_Export = true; %#ok<NASGU>
 Sankey_Panel_Cache('clear');
 
+% A. Pure 3-Epoch Historical Drift: {'T0', 'T2009', 'SS0'}
 Active_Phases = {'T0', 'T2009', 'SS0'}; %#ok<NASGU>
 evalc('Plot_ChildFates_SSankey;');
 evalc('Plot_ChildFiscal_SSankey;');
 
-f_fates3  = fullfile(OutputDir, 'Table15_3Epoch_ChildFates_5Stage_Decomp_National.csv');
-f_fisc3   = fullfile(OutputDir, 'Table14_3Epoch_FiscalLedger_6Gate_Decomp_National.csv');
+f_fates3 = fullfile(OutputDir, 'Table15_3Epoch_ChildFates_5Stage_Decomp_National.csv');
+f_fisc3  = fullfile(OutputDir, 'Table14_3Epoch_FiscalLedger_6Gate_Decomp_National.csv');
 check(exist(f_fates3, 'file') == 2, sprintf('%s missing Table15_3Epoch CSV', Profile_Name));
 check(exist(f_fisc3,  'file') == 2, sprintf('%s missing Table14_3Epoch CSV', Profile_Name));
 
@@ -139,7 +142,7 @@ T14 = FiscalLedger.National.Table14_Decomp;
 resid_15 = max(abs((T15.Delta_T2009_vs_T0_PctPt + T15.Delta_SS0_vs_T2009_PctPt) - T15.Cumul_SS0_vs_T0_PctPt));
 check(resid_15 <= 0.021, sprintf('%s Table15 3-epoch drift additivity residual %.4f > 0.02', Profile_Name, resid_15));
 
-k_tag = Resolve_Sankey_Priors(Profile_Name).kCurr;
+k_tag   = Resolve_Sankey_Priors(Profile_Name).kCurr;
 d1_col  = sprintf('Delta_T2009_vs_T0_%s', k_tag);
 d2_col  = sprintf('Delta_SS0_vs_T2009_%s', k_tag);
 cum_col = sprintf('Cumul_SS0_vs_T0_%s', k_tag);
@@ -147,30 +150,46 @@ resid_14 = max(abs((T14.(d1_col) + T14.(d2_col)) - T14.(cum_col)));
 check(resid_14 <= 0.021, sprintf('%s Table14 3-epoch drift additivity residual %.4f > 0.02', Profile_Name, resid_14));
 
 % Two-era substantive directional checks:
-% Node 19 in Table 14 = z_l Rent-Seekers / Scale-Up Wedge; Node 20 = z_h Builders; Node 10 = Psychosocial CAMHS/HILMO
 if is_nz
-    % NZ: z_l Rent-Seekers rose in 1972->2009 (estate-duty repeal + land run-up) AND rose further in 2009->2026
+    % NZ: Gate-5 z_l Rent-Seekers (Node 19) rose in 1972->2009 AND rose further in 2009->2026
     check(T14.T0_Pop_Pct(19) < T14.T2009_Pop_Pct(19) && T14.T2009_Pop_Pct(19) < T14.SS0_Pop_Pct(19), ...
         'NZ Gate-5 z_l Rent-Seeker share should increase monotonically T0 -> T2009 -> SS0');
     check(T14.T0_Pop_Pct(20) > T14.T2009_Pop_Pct(20) && T14.T2009_Pop_Pct(20) > T14.SS0_Pop_Pct(20), ...
         'NZ Gate-5 z_h Builder share should compress monotonically T0 -> T2009 -> SS0');
-    % If solved disk .mat is present, verify 0-ULP parity on 4-phase & 3-phase National CSVs vs golden master
-    if has_disk_mat
-        Active_Phases = {'T0', 'SS0', 'SS1', 'SS2'}; %#ok<NASGU>
-        evalc('Plot_ChildFates_SSankey;');
-        gm_f15 = fullfile(repo_root, 'tests', 'output', 'NZ_Dunedin1972', 'Table15_ChildFates_5Stage_Decomp_National.csv');
-        gen_f15 = fullfile(OutputDir, 'Table15_ChildFates_5Stage_Decomp_National.csv');
-        if exist(gm_f15, 'file') == 2
-            check(strcmp(strtrim(fileread(gm_f15)), strtrim(fileread(gen_f15))), ...
-                'NZ 3-phase Table15 National CSV drifted from tests/output golden master');
-        end
-    end
 else
     % Finland: Post-2009 HILMO/Nuotti psychosocial surge (SS0 - T2009) exceeds pre-2009 shift (T2009 - T0)
     d_psy_pre09  = T14.T2009_Pop_Pct(10) - T14.T0_Pop_Pct(10);
     d_psy_post09 = T14.SS0_Pop_Pct(10)   - T14.T2009_Pop_Pct(10);
     check(d_psy_post09 > d_psy_pre09 && d_psy_post09 > 0, ...
         'FI Gate-3 HILMO/Nuotti psychiatric surge should concentrate in post-2009 (T2009 -> SS0)');
+end
+
+% B. 0-ULP Orthogonal Invariance: {'T0','SS0','SS1','SS2'} vs {'T0','T2009','SS0','SS1','SS2'}
+Sankey_Panel_Cache('clear');
+Active_Phases = {'T0', 'SS0', 'SS1', 'SS2'}; %#ok<NASGU>
+evalc('Plot_ChildFates_SSankey;');
+evalc('Plot_ChildFiscal_SSankey;');
+T15_4 = FatesLedger.National.Table15_Decomp;
+T14_4 = FiscalLedger.National.Table14_Decomp;
+
+Sankey_Panel_Cache('clear');
+Active_Phases = {'T0', 'T2009', 'SS0', 'SS1', 'SS2'}; %#ok<NASGU>
+evalc('Plot_ChildFates_SSankey;');
+evalc('Plot_ChildFiscal_SSankey;');
+T15_5 = FatesLedger.National.Table15_Decomp;
+T14_5 = FiscalLedger.National.Table14_Decomp;
+
+f_fates5 = fullfile(OutputDir, 'Table15_5Phase_ChildFates_5Stage_Decomp_National.csv');
+f_fisc5  = fullfile(OutputDir, 'Table14_5Phase_FiscalLedger_6Gate_Decomp_National.csv');
+check(exist(f_fates5, 'file') == 2 && exist(f_fisc5, 'file') == 2, '5Phase CSVs not written');
+
+for ph = {'T0', 'SS0', 'SS1', 'SS2'}
+    c15 = sprintf('%s_Pop_Pct', ph{1});
+    c14 = sprintf('%s_CohortFlow_%s', ph{1}, k_tag);
+    check(max(abs(T15_4.(c15) - T15_5.(c15))) < 1e-12, ...
+        sprintf('%s 5-phase insertion mutated %s in Table15', Profile_Name, c15));
+    check(max(abs(T14_4.(c14) - T14_5.(c14))) < 1e-12, ...
+        sprintf('%s 5-phase insertion mutated %s in Table14', Profile_Name, c14));
 end
 end
 

@@ -51,4 +51,8 @@ Plot_ChildFiscal_SSankey;
 Active_Phases = {'T0', 'SS0', 'SS1', 'SS2'}; %#ok<NASGU>
 Plot_ChildFates_SSankey;
 Plot_ChildFiscal_SSankey;
+% 3) 5-phase CSVs (T0, T2009, SS0, SS1, SS2) with Synchronized 2009 Checkpoint
+Active_Phases = {'T0', 'T2009', 'SS0', 'SS1', 'SS2'}; %#ok<NASGU>
+Plot_ChildFates_SSankey;
+Plot_ChildFiscal_SSankey;
 end
