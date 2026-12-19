@@ -11,6 +11,19 @@ if exist(filepath, 'file') ~= 2
     error('IGWelfare:MissingCSV', 'CSV file not found: %s', filepath);
 end
 
+persistent igw_csv_keys igw_csv_vals
+if isempty(igw_csv_keys)
+    igw_csv_keys = {};
+    igw_csv_vals = {};
+end
+d_info    = dir(filepath);
+cache_key = sprintf('%s|%.12f|%d', filepath, d_info(1).datenum, d_info(1).bytes);
+hit_idx   = find(strcmp(igw_csv_keys, cache_key), 1);
+if ~isempty(hit_idx)
+    T = igw_csv_vals{hit_idx};
+    return;
+end
+
 raw_text = fileread(filepath);
 lines    = regexp(raw_text, '\r\n|\n|\r', 'split');
 
@@ -77,6 +90,8 @@ for c = 1:N_cols
         T.(headers{c}) = col_cells;
     end
 end
+igw_csv_keys{end + 1} = cache_key;
+igw_csv_vals{end + 1} = T;
 end
 
 function cells = parse_csv_line(line_str)
