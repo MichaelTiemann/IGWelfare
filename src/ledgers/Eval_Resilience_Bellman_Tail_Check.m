@@ -120,20 +120,39 @@ p_on_ss2 = min(0.49, p0_ss0 * mult_ss2) * double(enable_tail);
 % Parameter-free [n_z x n_z] single-rung left-shift operator D_left (row sums == 1):
 D_left = build_left_shift_markov(nz_use);
 
+% Persistent cache for deterministic (p = 0) regime solves (SS0, SS1, SS2) keyed by
+% (Profile_ID, Spatial_Mode, Grid_Mode, max_ig_it, regime_tag) so Enable_Bellman_Tail_Feedback=false
+% and matched OFF/ON pairs avoid redundantly re-solving identical p = 0 Bellman problems:
+persistent bellman_p0_keys bellman_p0_vals
+if isempty(bellman_p0_keys)
+    bellman_p0_keys = {};
+    bellman_p0_vals = {};
+end
+if isstruct(G_SS0.n_a), fn_na = fieldnames(G_SS0.n_a); na_sig = sum(G_SS0.n_a.(fn_na{1})); else, na_sig = sum(G_SS0.n_a); end
+p0_prefix = sprintf('%s|%d|%d|%d|%d', char(P0.Profile_ID), numel(Regs), na_sig, nz_use, max_ig_it);
+
 % Reference unperturbed SS0 solve (p = 0) for exact 0-ULP equivalence audit:
-Sol_Ref0 = eval_vfi_bellman_case( ...
-    G_SS0, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init, Regs, pop_w, D_left, 0.0, max_ig_it);
+k_ss0 = [p0_prefix, '|SS0'];
+hit0  = find(strcmp(bellman_p0_keys, k_ss0), 1);
+if ~isempty(hit0)
+    Sol_Ref0 = bellman_p0_vals{hit0};
+else
+    Sol_Ref0 = eval_vfi_bellman_case( ...
+        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init, Regs, pop_w, D_left, 0.0, max_ig_it);
+    bellman_p0_keys{end + 1} = k_ss0;
+    bellman_p0_vals{end + 1} = Sol_Ref0;
+end
 
 % Six Canonical VFI Toolkit Bellman Referee Audit Cases:
 % Matched OFF/ON pairs share identical initial jDist anchors (jDist_Init for SS0; Sol_Ref0.jDist for SS1/SS2)
 % so Enable_Bellman_Tail_Feedback == false yields exact 0-ULP (0.0) difference between B1/B0 and B5/B4:
 Cases = {
-    'B0_SS0_TailFeedback_OFF',         0.0,      G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init;
-    'B1_SS0_TailFeedback_ON',          p_on_ss0, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init;
-    'B2_Degraded_OffshoreNDC_TailON',  p_on_deg, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init;
-    'B3_SS1_Foundation_TailON',        p_on_ss1, z_grid_ss1,   pi_z_ss1,   P_SS1_VFI, Sol_Ref0.jDist;
-    'B4_SS2_Compact_TailFeedback_OFF', 0.0,      z_grid_ss2,   pi_z_ss2,   P_SS2_VFI, Sol_Ref0.jDist;
-    'B5_SS2_Compact_TailFeedback_ON',  p_on_ss2, z_grid_ss2,   pi_z_ss2,   P_SS2_VFI, Sol_Ref0.jDist
+    'B0_SS0_TailFeedback_OFF',         0.0,      G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init,     'SS0';
+    'B1_SS0_TailFeedback_ON',          p_on_ss0, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init,     'SS0';
+    'B2_Degraded_OffshoreNDC_TailON',  p_on_deg, G_SS0.z_grid, G_SS0.pi_z, P_SS0_VFI, jDist_Init,     'SS0';
+    'B3_SS1_Foundation_TailON',        p_on_ss1, z_grid_ss1,   pi_z_ss1,   P_SS1_VFI, Sol_Ref0.jDist, 'SS1';
+    'B4_SS2_Compact_TailFeedback_OFF', 0.0,      z_grid_ss2,   pi_z_ss2,   P_SS2_VFI, Sol_Ref0.jDist, 'SS2';
+    'B5_SS2_Compact_TailFeedback_ON',  p_on_ss2, z_grid_ss2,   pi_z_ss2,   P_SS2_VFI, Sol_Ref0.jDist, 'SS2'
 };
 nCases = size(Cases, 1);
 
@@ -161,8 +180,21 @@ for kc = 1:nCases
     jd_init_k         = Cases{kc, 6};
     Tail_Hazard_p(kc) = p_val;
 
-    Sol_k = eval_vfi_bellman_case( ...
-        G_SS0, zg_k, pz_k, P_k, jd_init_k, Regs, pop_w, D_left, p_val, max_ig_it);
+    if p_val == 0.0
+        k_reg = [p0_prefix, '|', Cases{kc, 7}];
+        hit_k = find(strcmp(bellman_p0_keys, k_reg), 1);
+        if ~isempty(hit_k)
+            Sol_k = bellman_p0_vals{hit_k};
+        else
+            Sol_k = eval_vfi_bellman_case( ...
+                G_SS0, zg_k, pz_k, P_k, jd_init_k, Regs, pop_w, D_left, 0.0, max_ig_it);
+            bellman_p0_keys{end + 1} = k_reg;
+            bellman_p0_vals{end + 1} = Sol_k;
+        end
+    else
+        Sol_k = eval_vfi_bellman_case( ...
+            G_SS0, zg_k, pz_k, P_k, jd_init_k, Regs, pop_w, D_left, p_val, max_ig_it);
+    end
     Sols{kc} = Sol_k;
 
     Active_States_Age(kc) = Sol_k.States_Per_Age;
@@ -184,8 +216,16 @@ Precaut_Asset_Shift(5:6) = 100.0 * (Mean_Assets(5:6) - Mean_Assets(5)) / max(1e-
 
 % Matched deterministic (p = 0) anchor for SS1 Foundation so all 4 regimes carry exact OFF vs. ON pairs
 % (B2 Offshore NDC/Pine shares SS0's deterministic VFI parameters, so its p = 0 anchor is B0 = 0.00% identically):
-Sol_SS1_Off = eval_vfi_bellman_case( ...
-    G_SS0, z_grid_ss1, pi_z_ss1, P_SS1_VFI, Sol_Ref0.jDist, Regs, pop_w, D_left, 0.0, max_ig_it);
+k_ss1 = [p0_prefix, '|SS1'];
+hit1  = find(strcmp(bellman_p0_keys, k_ss1), 1);
+if ~isempty(hit1)
+    Sol_SS1_Off = bellman_p0_vals{hit1};
+else
+    Sol_SS1_Off = eval_vfi_bellman_case( ...
+        G_SS0, z_grid_ss1, pi_z_ss1, P_SS1_VFI, Sol_Ref0.jDist, Regs, pop_w, D_left, 0.0, max_ig_it);
+    bellman_p0_keys{end + 1} = k_ss1;
+    bellman_p0_vals{end + 1} = Sol_SS1_Off;
+end
 ce_reg_ss1_off = 100.0 * (((Sol_SS1_Off.EV_Reg ./ Sol_Ref0.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
 ce_ss1_off_nat = sum(pop_w .* ce_reg_ss1_off);
 

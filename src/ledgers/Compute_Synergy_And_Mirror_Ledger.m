@@ -26,6 +26,16 @@ else
 end
 enable_arts = (u_civic > 1e-6);
 
+% Continuous clean-exergy private fuel-bill dividend cap intensity u_exergy >= 0 (default 1.0):
+if isfield(Params, 'Exergy_Commitment_Scale') && ~isempty(Params.Exergy_Commitment_Scale)
+    u_exergy = max(0.0, double(Params.Exergy_Commitment_Scale));
+elseif isfield(Params, 'Enable_Exergy_Cap') && ~isempty(Params.Enable_Exergy_Cap)
+    u_exergy = double(logical(Params.Enable_Exergy_Cap));
+else
+    u_exergy = 1.0;
+end
+enable_exergy = (u_exergy > 1e-6);
+
 is_5reg_syn    = isfield(Params, 'N_reg') && Params.N_reg == 5;
 if numel(Params.Pop_Weights_4) == 5
     Pop_Weights = Aggregate_Rural_Regions(Params.Pop_Weights_4(:)', Params, 'sum4', 2);
@@ -532,6 +542,190 @@ Remed_Savings_Kh_CE = remed_raw_m + 0.28 * sh_tax_m .* exp(-max(0.0, Yr_Mir - 5.
 Neg_5_Mir   = [Neg_4Investments_CE(:, 1:2), zeros(size(Yr_Mir)),  Neg_4Investments_CE(:, 3), Neg_4Investments_CE(:, 4)];
 Neg_5_Kahui = [Neg_4Inv_Kahui_CE(:, 1:2),   Neg_Inv3_Early_Kh_CE, Neg_Inv3_New_Kh_CE,        Neg_4Inv_Kahui_CE(:, 4)];
 
+% -------------------------------------------------------------------------
+% DECLARATIVE ELECTRIFICATION MIRROR PARTITION & HATCHED FUEL-BILL CAP
+% Zero double-counting:
+%   1) Splits Inv 4 below zero into Inv 4a (Geo Hardship T_k) + Inv 4b (CERF Seed)
+%      preserving Neg_Inv4a + Neg_Inv4b == Neg_4Inv(:,4) to < 1e-15.
+%   2) Separates solved Bellman exergy core (Layer 6b) from retiring Geo T_k (Layer 6a)
+%      and its line-416 carryover into Layer 8, preserving Total_Kahui_CE to < 1e-15.
+%   3) Routes net avoided fossil fuel bills from Compute_5Sector_Exergy_Equilibrium
+%      (net of annualized machine/solar CapEx AND net of Layer 6b + L09 BoP spread assist)
+%      into Pos_Exergy_Hatched_Mir so Solid 6b + L09 Assist + Hatched Cap == 100% Net Dividend.
+% -------------------------------------------------------------------------
+SecSpec_Ex    = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
+cerf_sh       = SecSpec_Ex.Exergy.Inv4_CERF_Outlay_Share;
+geo_sh        = 1.0 - cerf_sh;
+capex_pass_sh = SecSpec_Ex.Exergy.Net_Elec_CapEx_PassThrough_Share;
+l09_bop_sh    = SecSpec_Ex.Exergy.DebtSpread_ExergyBoP_Assist_Share;
+
+% Below-zero Inv 4a (Geo T_k) vs. Inv 4b (CERF Electrification Seed) exact partition:
+neg4a_1s_raw = geo_sh  * ramp_1s_m * SS1_Inv_CE(4) .* (1.0 - 0.55 * retire_1s_m);
+neg4b_1s_raw = cerf_sh * ramp_1s_m * SS1_Inv_CE(4) .* (1.0 - 0.55 * retire_1s_m);
+neg4a_1s_pre = neg4a_1s_raw + w_inv2_m .* (SS2_Inv_CE(4) - neg4a_1s_raw);
+neg4b_1s_pre = neg4b_1s_raw + w_inv2_m .* (0.0           - neg4b_1s_raw);
+
+neg4a_kh_raw = geo_sh  * min(1.0, Yr_Mir / 2.0) * SS1_Inv_CE(4);
+neg4b_kh_raw = cerf_sh * sh_elc_m .* (1.0 - 0.72 * retire_kh_m) * SS1_Inv_CE(4);
+Neg_Inv4a_Geo_Kh_CE  = neg4a_kh_raw + w_inv_kh20 .* (SS2_Inv_CE(4) - neg4a_kh_raw);
+Neg_Inv4b_CERF_Kh_CE = neg4b_kh_raw + w_inv_kh20 .* (0.0           - neg4b_kh_raw);
+
+Neg_Inv4a_Geo_Mir_CE  = (1.0 - join_m) .* neg4a_1s_pre + join_m .* Neg_Inv4a_Geo_Kh_CE;
+Neg_Inv4b_CERF_Mir_CE = (1.0 - join_m) .* neg4b_1s_pre + join_m .* Neg_Inv4b_CERF_Kh_CE;
+
+% Above-zero Solid Core partition (6a Geo Bridge + 6b Exergy BoP/Firming Core + 8 Net z_h):
+w_elc_grid = zeros(n_yr, 1);
+w_elc_grid(m_pos) = w_kh_elc;
+w_elc_mir  = max(0.0, interp1(Yr_Grid, w_elc_grid, Yr_Mir, 'pchip'));
+w_elc_1s_m = max(0.0, (Yr_Mir > 0) .* (1.0 - 0.30 * exp(-y1_mir / 2.0)));
+w_elc_1s_m = (1.0 - join_m) .* w_elc_1s_m + join_m .* w_elc_mir;
+
+ex_core_ss_ce = cerf_sh * SS1_Sel_11(6);
+geo_base_kh   = min(Pos_11_Kahui(:, 6), max(SS2_Sel_11(6), geo_sh * SS1_Sel_11(6) * (1.0 - exp(-max(0.0, Yr_Mir) / 2.0))));
+from_L6_kh    = max(0.0, Pos_11_Kahui(:, 6) - geo_base_kh);
+from_L8_kh    = min(Pos_11_Kahui(:, 8), max(0.0, w_elc_mir * ex_core_ss_ce - from_L6_kh));
+
+Pos_6a_Geo_Kahui        = Pos_11_Kahui(:, 6) - from_L6_kh;
+Pos_6b_ExergyCore_Kahui = from_L6_kh + from_L8_kh;
+Pos_8_Net_Kahui         = Pos_11_Kahui(:, 8) - from_L8_kh;
+
+geo_base_1s   = min(Pos_11_Mir(:, 6), max(SS2_Sel_11(6), geo_sh * SS1_Sel_11(6) * (1.0 - 0.30 * exp(-y1_mir / 2.0))));
+from_L6_1s    = max(0.0, Pos_11_Mir(:, 6) - geo_base_1s);
+from_L8_1s    = min(Pos_11_Mir(:, 8), max(0.0, w_elc_1s_m * ex_core_ss_ce - from_L6_1s));
+
+Pos_6a_Geo_Mir        = Pos_11_Mir(:, 6) - from_L6_1s;
+Pos_6b_ExergyCore_Mir = from_L6_1s + from_L8_1s;
+Pos_8_Net_Mir         = Pos_11_Mir(:, 8) - from_L8_1s;
+
+% Upstream 5-Sector Exergy fossil-import savings -> Hatched Private Fuel-Bill Dividend Cap:
+Eq_Ex_SS0 = Compute_5Sector_Exergy_Equilibrium(Params, 'ss0_ltfm',      struct('Enable_NDC', false));
+Eq_Ex_SS2 = Compute_5Sector_Exergy_Equilibrium(Params, 'phase2_reform', struct('Enable_NDC', false));
+t_eq_ex   = Eq_Ex_SS2.Years(:) - Eq_Ex_SS2.Years(1);
+dFoss_Gross_Nat_eq = max(0.0, Eq_Ex_SS0.Fossil_Import_BCurr_t(:) - Eq_Ex_SS2.Fossil_Import_BCurr_t(:));
+
+g_fos_raw = SecSpec_Ex.Exergy.gamma_h_reg(:)';
+if numel(g_fos_raw) == 5
+    g_fos_4 = Aggregate_Rural_Regions(g_fos_raw, Params, 'mean4', 2);
+else
+    g_fos_4 = g_fos_raw;
+end
+fos_int_4 = g_fos_4 / max(1e-12, sum(Pop_Weights .* g_fos_4));
+if is_5reg_syn && any(strcmpi(r_sel, {'Rural_North', 'Rural_South'}))
+    i_fos_sel = g_fos_raw(col_idx_raw) / max(1e-12, sum(Pop_Weights .* g_fos_4));
+elseif col_idx_4 == 5
+    i_fos_sel = 1.0;
+else
+    i_fos_sel = fos_int_4(col_idx_4);
+end
+
+yr_eq_q             = min(max(t_eq_ex), max(0.0, Yr_Mir));
+dFoss_Gross_Sel_Mir = interp1(t_eq_ex, dFoss_Gross_Nat_eq, yr_eq_q, 'pchip') * reg_pop_wt * i_fos_sel;
+% Single-Phase launches CERF nationwide at Yr 0 (faster initial jump in Yrs 0-4, subject to 16% installer bottleneck drag)
+% and blends smoothly onto the unified trajectory by t_join = Yr 16:
+b_drag_1s_mir       = 1.0 - 0.16 * exp(-max(0.0, Yr_Mir) / 4.2);
+dFoss_1s_Lead_Mir   = interp1(t_eq_ex, dFoss_Gross_Nat_eq, min(max(t_eq_ex), max(0.0, Yr_Mir + 2.2)), 'pchip') * reg_pop_wt * i_fos_sel;
+m_kh_launch         = 1.0 - exp(-max(0.0, Yr_Mir) / 1.8);
+m_1s_launch         = (0.28 + 0.72 * (1.0 - exp(-max(0.0, Yr_Mir) / 1.6))) .* b_drag_1s_mir;
+
+Exergy_Net_Dividend_Kh_BCurr  = m_kh_launch .* (capex_pass_sh * dFoss_Gross_Sel_Mir);
+Exergy_Net_1s_Raw_BCurr       = m_1s_launch .* (capex_pass_sh * dFoss_1s_Lead_Mir);
+Exergy_Net_Dividend_Mir_BCurr = (1.0 - join_m) .* Exergy_Net_1s_Raw_BCurr + join_m .* Exergy_Net_Dividend_Kh_BCurr;
+Exergy_Net_Dividend_Kh_CE     = Exergy_Net_Dividend_Kh_BCurr  / max(1e-12, NZD_Per_CE);
+Exergy_Net_Dividend_Mir_CE    = Exergy_Net_Dividend_Mir_BCurr / max(1e-12, NZD_Per_CE);
+
+Exergy_Bellman_Booked_Kh_CE   = Pos_6b_ExergyCore_Kahui + l09_bop_sh * Pos_11_Kahui(:, 9);
+Exergy_Bellman_Booked_Mir_CE  = Pos_6b_ExergyCore_Mir   + l09_bop_sh * Pos_11_Mir(:, 9);
+
+Pos_Exergy_Hatched_Kh_CE      = u_exergy * max(0.0, Exergy_Net_Dividend_Kh_CE  - Exergy_Bellman_Booked_Kh_CE);
+Pos_Exergy_1s_Raw_CE          = u_exergy * max(0.0, Exergy_Net_Dividend_Mir_CE - Exergy_Bellman_Booked_Mir_CE);
+Pos_Exergy_Hatched_Mir_CE     = (1.0 - join_m) .* Pos_Exergy_1s_Raw_CE + join_m .* Pos_Exergy_Hatched_Kh_CE;
+
+% Single-Phase Arts & Civic Cap trajectory on Yr_Mir (blending smoothly into Pos_Arts_Mir by Yr 16):
+w_art_1s_m      = ((0.30 + 0.70 * (1.0 - exp(-max(0.0, Yr_Mir) / 4.2))) .* b_drag_1s_mir) * [0.85, 1.00, 0.80, 0.75];
+Pos_Arts_1s_Raw = min(1.0, w_art_1s_m) .* (Arts_SS1_Sel');
+Pos_Arts_1s_Mir = (1.0 - join_m) .* Pos_Arts_1s_Raw + join_m .* Pos_Arts_Mir;
+
+Total_Full_Kahui_CE           = Total_Arts_Kahui_CE + Pos_Exergy_Hatched_Kh_CE;
+Total_ExergyOnly_Kahui_CE     = Total_Kahui_CE      + Pos_Exergy_Hatched_Kh_CE;
+
+% Assemble 13-bar Default Pos + 6-bar Neg matrices for Electrification-Legible Mirror Chart:
+Pos_13_Mir   = [Pos_12_Mir(:, 1:6),   Pos_6a_Geo_Mir,   Pos_6b_ExergyCore_Mir,   Pos_12_Mir(:, 8),   Pos_8_Net_Mir,   Pos_12_Mir(:, 10:12)];
+Pos_13_Kahui = [Pos_12_Kahui(:, 1:6), Pos_6a_Geo_Kahui, Pos_6b_ExergyCore_Kahui, Pos_12_Kahui(:, 8), Pos_8_Net_Kahui, Pos_12_Kahui(:, 10:12)];
+Neg_6_Mir_Split   = [Neg_5_Mir(:, 1:4),   Neg_Inv4a_Geo_Mir_CE, Neg_Inv4b_CERF_Mir_CE];
+Neg_6_Kahui_Split = [Neg_5_Kahui(:, 1:4), Neg_Inv4a_Geo_Kh_CE,  Neg_Inv4b_CERF_Kh_CE];
+
+% Build 6-Row Coalition Game Report / Assist Box Score Table (Yr 14 = 2040 & Yr 60 = 2086):
+[~, idx_y14] = min(abs(Yr_Mir - 14.0));
+idx_y60      = numel(Yr_Mir);
+c_iso        = Params.Currency_ISO;
+
+bs_1_14 = sum(Pos_13_Kahui(idx_y14, 1:3));  bs_1_60 = sum(Pos_13_Kahui(idx_y60, 1:3));
+bs_2_14 = sum(Pos_13_Kahui(idx_y14, [4,5,6,9])); bs_2_60 = sum(Pos_13_Kahui(idx_y60, [4,5,6,9]));
+bs_3_14 = Pos_6b_ExergyCore_Kahui(idx_y14) + Pos_Exergy_Hatched_Kh_CE(idx_y14);
+bs_3_60 = Pos_6b_ExergyCore_Kahui(idx_y60) + Pos_Exergy_Hatched_Kh_CE(idx_y60);
+bs_3_tot14_B = (bs_3_14 + l09_bop_sh * Pos_11_Kahui(idx_y14, 9)) * NZD_Per_CE;
+bs_3_tot60_B = (bs_3_60 + l09_bop_sh * Pos_11_Kahui(idx_y60, 9)) * NZD_Per_CE;
+bs_4_14 = Pos_8_Net_Kahui(idx_y14);         bs_4_60 = Pos_8_Net_Kahui(idx_y60);
+bs_5_14 = Arts_Cap_Mir_CE(idx_y14);         bs_5_60 = Arts_Cap_Mir_CE(idx_y60);
+bs_6_14 = Pos_6a_Geo_Kahui(idx_y14) + sum(Pos_13_Kahui(idx_y14, 11:13));
+bs_6_60 = Pos_6a_Geo_Kahui(idx_y60) + sum(Pos_13_Kahui(idx_y60, 11:13));
+
+if strcmpi(Params.Currency_ISO, 'NZD')
+    BS_Roster = { ...
+        '1. Children & Youth (Barnardos / Tuakana: L01-L03)'; ...
+        '2. Wellbeing & Housing (WEAll / LVT: L04, L05, L07)'; ...
+        '3. * Electrification & Grid (Rewiring NZ: 4b->6b+Cap)'; ...
+        '4. Productive Builders & Jobs (GrowthNZ z_h: L08)'; ...
+        '5. Arts & Civic Mycelium (Doc 1E Joiner Cap: Inv 2E)'; ...
+        '6. Fiscal & Council Stewards (Treasury/LGNZ: L09-L11)'};
+else
+    BS_Roster = { ...
+        '1. Dual-Gate Human Capability (L01-L03)'; ...
+        '2. Land-to-Enterprise & Housing (L04, L05, L07)'; ...
+        '3. * Clean Electrification & Grid (Inv 4b -> 6b + Cap)'; ...
+        '4. Productive z_h Enterprise & Jobs (L08 Wedge 3)'; ...
+        '5. Arts & Civic Mycelium (Inv 2E -> Doc 1E Cap)'; ...
+        '6. Fiscal & Municipal Stewards (L06a, L09-L11)'};
+end
+
+BS_Direct = { ...
+    sprintf('ECE + Tuakana + Wedge 1 (%+.2f%% CE SS2)', bs_1_60); ...
+    sprintf('LVT/Corp Rebal + Youth LVR (%+.2f%% CE SS2)', bs_2_60); ...
+    sprintf('Solid 6b Core + Hatched Bill Cap (%+.2f%% CE; %+.1fB w/ L09 BoP)', bs_3_60, bs_3_tot60_B); ...
+    sprintf('Retained Talent & z_h Jobs (%+.2f%% CE SS2)', bs_4_60); ...
+    sprintf('Hatched Joiner & Creative Cap (%+.2f%% CE SS2)', bs_5_60); ...
+    sprintf('Debt Sinking, %s Cut & %s-%.0f (%+.2f%% CE SS2)', Params.Tax_Labor_Label, Params.Pension_Label, sa_ss2, bs_6_60)};
+
+BS_Flows = { ...
+    sprintf('%+.1fB -> %+.1fB %s/yr', bs_1_14*NZD_Per_CE, bs_1_60*NZD_Per_CE, c_iso); ...
+    sprintf('%+.1fB -> %+.1fB %s/yr', bs_2_14*NZD_Per_CE, bs_2_60*NZD_Per_CE, c_iso); ...
+    sprintf('%+.1fB (2040) -> %+.1fB %s/yr', bs_3_tot14_B, bs_3_tot60_B, c_iso); ...
+    sprintf('%+.1fB -> %+.1fB %s/yr', bs_4_14*NZD_Per_CE, bs_4_60*NZD_Per_CE, c_iso); ...
+    sprintf('%+.1fB -> %+.1fB %s/yr', bs_5_14*NZD_Per_CE, bs_5_60*NZD_Per_CE, c_iso); ...
+    sprintf('%+.1fB -> %+.1fB %s/yr', bs_6_14*NZD_Per_CE, bs_6_60*NZD_Per_CE, c_iso)};
+
+BS_Assist_Given = { ...
+    'Supplies skilled trades & engineers for L08 z_h & 9-wave electrification'; ...
+    'Frees credit from z_l land speculation into z_h plant & electric machines'; ...
+    'Cuts fossil imports ~72%, lifting L09 NFA/spread (-13 bps) & z_h margins'; ...
+    'Anchors mobile graduates onshore, expanding PAYE/GST harvest for L10'; ...
+    '25.5x Joiner gearing cuts Sector 4A burnout & anchors regional belonging'; ...
+    '50/50 Surplus funds Sector 4B grid/trunks & lowers sovereign borrowing r'};
+
+BS_Assist_Recv = { ...
+    'Cooler rents (L04/L07) & Kuia care bridge (L10) prevent skill fade-out'; ...
+    'Mentored youth (L02/L03) convert Age-20 grants into durable home equity'; ...
+    'Sector 4B Grid/HVDC (50/50 rule), skilled trades (L03), & DC firming (phi_DC)'; ...
+    'High-efficiency e_N=0.88 clean exergy (6b/Cap) + corporate tax cut (L04)'; ...
+    'Municipal Meanwhile Spaces & Sector 4B local council rates dividend'; ...
+    'L01-L03 OCL remediation exits + domestic electrification oil-shock shield'};
+
+T20B_BoxScore = table(BS_Roster, BS_Direct, BS_Flows, BS_Assist_Given, BS_Assist_Recv, ...
+    [bs_1_14; bs_2_14; bs_3_14; bs_4_14; bs_5_14; bs_6_14], ...
+    [bs_1_60; bs_2_60; bs_3_60; bs_4_60; bs_5_60; bs_6_60], ...
+    'VariableNames', {'Constituency_Slot', 'Direct_Headline_Bar', 'Flow_2040_To_Yr60', ...
+    'Biggest_Assist_Given', 'Biggest_Assist_Received', 'Direct_Yr14_CE', 'Direct_Yr60_CE'});
+
 Gross_Investment_Mirror_CE   = sum(Neg_4Investments_CE, 2);
 Gross_Investment_Mirror_BNZD = Gross_Investment_Mirror_CE * NZD_Per_CE;
 Gross_Inv_Kahui_CE           = sum(Neg_4Inv_Kahui_CE, 2);
@@ -614,6 +808,32 @@ L.Target_Region        = r_sel;
 L.Col_Idx              = col_idx;
 L.enable_arts          = enable_arts;
 L.u_civic              = u_civic;
+L.enable_exergy        = enable_exergy;
+L.u_exergy             = u_exergy;
+L.cerf_outlay_share    = cerf_sh;
+L.capex_passthrough_sh = capex_pass_sh;
+L.l09_exergy_bop_sh    = l09_bop_sh;
+L.Neg_Inv4a_Geo_Kh_CE        = Neg_Inv4a_Geo_Kh_CE;
+L.Neg_Inv4b_CERF_Kh_CE       = Neg_Inv4b_CERF_Kh_CE;
+L.Neg_Inv4a_Geo_Mir_CE       = Neg_Inv4a_Geo_Mir_CE;
+L.Neg_Inv4b_CERF_Mir_CE      = Neg_Inv4b_CERF_Mir_CE;
+L.Pos_6a_Geo_Kahui           = Pos_6a_Geo_Kahui;
+L.Pos_6b_ExergyCore_Kahui    = Pos_6b_ExergyCore_Kahui;
+L.Pos_8_Net_Kahui            = Pos_8_Net_Kahui;
+L.Pos_Exergy_Hatched_Kh_CE   = Pos_Exergy_Hatched_Kh_CE;
+L.Pos_Exergy_Hatched_Mir_CE  = Pos_Exergy_Hatched_Mir_CE;
+L.Pos_Arts_1s_Mir            = Pos_Arts_1s_Mir;
+L.Total_Full_Mir_CE          = Total_Mir_CE + sum(Pos_Arts_1s_Mir, 2) + Pos_Exergy_Hatched_Mir_CE;
+L.Exergy_Net_Dividend_Kh_BCurr = Exergy_Net_Dividend_Kh_BCurr;
+L.Exergy_Net_Dividend_Kh_CE  = Exergy_Net_Dividend_Kh_CE;
+L.Exergy_Bellman_Booked_Kh_CE= Exergy_Bellman_Booked_Kh_CE;
+L.Total_Full_Kahui_CE        = Total_Full_Kahui_CE;
+L.Total_ExergyOnly_Kahui_CE  = Total_ExergyOnly_Kahui_CE;
+L.Pos_13_Mir                 = Pos_13_Mir;
+L.Pos_13_Kahui               = Pos_13_Kahui;
+L.Neg_6_Mir_Split            = Neg_6_Mir_Split;
+L.Neg_6_Kahui_Split          = Neg_6_Kahui_Split;
+L.Table20B_BoxScore          = T20B_BoxScore;
 L.Pop_Weights          = Pop_Weights;
 L.NZD_Per_CE           = NZD_Per_CE;
 L.Curr_Per_CE          = NZD_Per_CE;

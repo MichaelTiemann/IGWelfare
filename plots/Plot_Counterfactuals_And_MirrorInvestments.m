@@ -48,8 +48,13 @@ fprintf('  -> Exported Table 19E (Default + Document 1E Arts-Enabled Attribution
 csv20 = fullfile(OutputDir, sprintf('Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare_%s.csv', Reg_File_Suffix));
 writetable(L.Table20, csv20);
 
+csv20B = fullfile(OutputDir, sprintf('Table20B_Mirror_Assist_BoxScore_%s.csv', Reg_File_Suffix));
+writetable(L.Table20B_BoxScore, csv20B);
+fprintf('  -> Exported Table 20B (Coalition Game Report & Assist Box Score) to: %s\n', csv20B);
+
 % Unpack pure ledger series for clean plotting
 enable_arts          = L.enable_arts;
+enable_exergy        = L.enable_exergy;
 Is_Wedge             = L.Is_Wedge;
 Wed_Idx              = L.Wed_Idx;
 Layer_Legend_Labels  = L.Layer_Legend_Labels;
@@ -295,27 +300,27 @@ if strcmpi(vis_m, 'off') && ishandle(fig_cf), close(fig_cf); end
 fprintf('  -> Saved 2-Panel Constructive Synergy Attribution Figure (%s) to: %s\n', r_sel, f_cf_out);
 
 % =========================================================================
-% 4. RENDER FIGURE B: SPLIT-COLUMN TE KĀHUI WAKA MIRROR LEDGER + ARTS CAP
+% 4. RENDER FIGURE B: SPLIT-COLUMN MIRROR LEDGER + ARTS & ELECTRIFICATION CAPS + ASSIST BOX SCORE
 % =========================================================================
-Yr_Mir      = L.Yr_Mir;
-Pos_12_Mir  = L.Pos_12_Mir;
-Pos_16_Kh   = [L.Pos_12_Kahui, L.Pos_Arts_Mir];
-Neg_5_Mir   = L.Neg_5_Mir;
-Neg_6_Kh    = [L.Neg_5_Kahui, L.Neg_JoinerPassport_CE];
+Yr_Mir       = L.Yr_Mir;
+Pos_18_Mir   = [L.Pos_13_Mir,   L.Pos_Arts_1s_Mir, L.Pos_Exergy_Hatched_Mir_CE];
+Pos_18_Kh    = [L.Pos_13_Kahui, L.Pos_Arts_Mir,    L.Pos_Exergy_Hatched_Kh_CE];
+Neg_7_Mir    = [L.Neg_6_Mir_Split,   L.Neg_JoinerPassport_CE];
+Neg_7_Kh     = [L.Neg_6_Kahui_Split, L.Neg_JoinerPassport_CE];
 
 fig_mir = IGW_UI_Style('figure_iso', 'A3_landscape', ...
     'Name', sprintf('Fig_11Layer_Welfare_And_MirrorInvestments_%s', Reg_File_Suffix), ...
     'Visible', vis_m);
-axM = axes(fig_mir); hold(axM, 'on');
+axM = axes('Parent', fig_mir, 'Position', [0.055, 0.268, 0.885, 0.685]);
+hold(axM, 'on');
 
 % Scale Reference Band drawn first so it sits at bottom of z-order in both MATLAB & Octave
-% (~6.3% to 8.2% CE/yr = ~15B-19.5B NZD/yr annualized 10-yr shock loss, >2x gross SS1 outlay, 0 asset built)
 hc_ce_hi  = -6.30;
 hc_ce_lo  = -8.20;
 hc_ce_mid = 0.5 * (hc_ce_hi + hc_ce_lo);
 h_ov7 = fill(axM, [-2.5, 62.5, 62.5, -2.5], [hc_ce_lo, hc_ce_lo, hc_ce_hi, hc_ce_hi], [0.96 0.89 0.86], ...
     'FaceAlpha', 0.48, 'EdgeColor', [0.68 0.28 0.22], 'LineStyle', '--', 'LineWidth', 1.0, ...
-    'DisplayName', sprintf('Once-per-Decade Crisis Haircut Scale (-6.3%%..-8.2%% CE/yr [%.0f–%.0fB %s/yr] annualized wealth loss; >2x gross SS1 outlay)', ...
+    'DisplayName', sprintf('Decadal Crisis Haircut Scale (-6.3..-8.2%% CE [%.0f-%.0fB %s/yr] wealth loss)', ...
     abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO));
 
 m_split = Yr_Mir <  t_join;
@@ -324,78 +329,107 @@ dx_half = 0.42;
 bw_half = 0.38;
 bw_join = 0.72;
 
-pos12_colors = [layer_colors(1:4, :); c_pale_purple_pos; layer_colors(5:11, :)];
+c_exergy_core = [0.02, 0.66, 0.90];
+c_exergy_cap  = [0.64, 0.90, 0.99];
+c_exergy_inv  = [0.00, 0.56, 0.82];
+
+pos13_colors = [layer_colors(1:4, :); c_pale_purple_pos; layer_colors(5, :); layer_colors(6, :); c_exergy_core; layer_colors(7:11, :)];
 arts4_colors = 0.68 * wedge_colors_4 + 0.32 * ones(4, 3);
-pos16_colors = [pos12_colors; arts4_colors];
-neg5_colors  = [0.78, 0.12, 0.18; 0.92, 0.38, 0.22; c_pale_purple_neg; 0.58, 0.20, 0.62; 0.32, 0.32, 0.48];
-neg6_colors  = [neg5_colors; 0.00, 0.72, 0.36];
+pos18_colors = [pos13_colors; arts4_colors; c_exergy_cap];
 
-% Years 0..14 Left Half-Columns: Single-Phase Launch
-b_pos_1s = bar(axM, Yr_Mir(m_split) - dx_half, Pos_12_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
-    'EdgeColor', [0.35 0.35 0.35], 'LineWidth', 0.35, 'HandleVisibility', 'off');
-for k = 1:12
-    set(b_pos_1s(k), 'FaceColor', pos12_colors(k, :));
+neg6_colors  = [0.78, 0.12, 0.18; 0.92, 0.38, 0.22; c_pale_purple_neg; 0.58, 0.20, 0.62; 0.38, 0.44, 0.46; c_exergy_inv];
+neg7_colors  = [neg6_colors; 0.00, 0.72, 0.36];
+
+% Years 0..14 Left Half-Columns: Single-Phase Launch (Full Stack incl. CERF Inv 4b + Hatched Arts & Clean-Exergy Caps)
+b_pos_1s = bar(axM, Yr_Mir(m_split) - dx_half, Pos_18_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+    'EdgeColor', [0.30 0.30 0.30], 'LineWidth', 0.40, 'HandleVisibility', 'off');
+for k = 1:18
+    set(b_pos_1s(k), 'FaceColor', pos18_colors(k, :));
 end
+set(b_pos_1s(8), 'EdgeColor', [0.00, 0.30, 0.52], 'LineWidth', 0.60);
 
-b_neg_1s = bar(axM, Yr_Mir(m_split) - dx_half, Neg_5_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
-    'EdgeColor', [0.35 0.35 0.35], 'LineWidth', 0.35, 'HandleVisibility', 'off');
-for k = 1:5
-    set(b_neg_1s(k), 'FaceColor', neg5_colors(k, :));
+b_neg_1s = bar(axM, Yr_Mir(m_split) - dx_half, Neg_7_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+    'EdgeColor', [0.30 0.30 0.30], 'LineWidth', 0.40, 'HandleVisibility', 'off');
+for k = 1:7
+    set(b_neg_1s(k), 'FaceColor', neg7_colors(k, :));
 end
+set(b_neg_1s(6), 'EdgeColor', [0.00, 0.26, 0.48], 'LineWidth', 0.60);
+set(b_neg_1s(7), 'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.40);
 
-% Years 0..14 Right Half-Columns: 13-Wave Te Kāhui Waka + Arts Cap
-b_pos_sp = bar(axM, Yr_Mir(m_split) + dx_half, Pos_16_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+% Years 0..14 Right Half-Columns: 13-Wave Te Kāhui Waka + Arts & Exergy Fuel-Bill Caps
+b_pos_sp = bar(axM, Yr_Mir(m_split) + dx_half, Pos_18_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55, 'HandleVisibility', 'off');
-for k = 1:16
-    set(b_pos_sp(k), 'FaceColor', pos16_colors(k, :));
+for k = 1:18
+    set(b_pos_sp(k), 'FaceColor', pos18_colors(k, :));
 end
 
-b_neg_sp = bar(axM, Yr_Mir(m_split) + dx_half, Neg_6_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+b_neg_sp = bar(axM, Yr_Mir(m_split) + dx_half, Neg_7_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55, 'HandleVisibility', 'off');
-for k = 1:6
-    set(b_neg_sp(k), 'FaceColor', neg6_colors(k, :));
+for k = 1:7
+    set(b_neg_sp(k), 'FaceColor', neg7_colors(k, :));
 end
 
 % Years 16..60 Unified Full-Width Columns
-b_pos16 = bar(axM, Yr_Mir(m_join), Pos_16_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
+b_pos18 = bar(axM, Yr_Mir(m_join), Pos_18_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55);
-pos12_labels = [Layer_Legend_Labels(1:4), ...
-    {sprintf('5a. [Early-Adopter Bridge] Youth Grants for %.1f%% %s Tuakana Base (Yrs 1-12 → Folds In by Yr 14!)', 100*sh_ygr_base0, r_sel)}, ...
-    {sprintf('5b. [Universal %s] Youth Grants Across Mentored Waves (100%% Universal Yr 13+!)', brand_lbl)}, ...
-    Layer_Legend_Labels(6:11)];
-for k = 1:12
-    set(b_pos16(k), 'FaceColor', pos16_colors(k, :), 'DisplayName', pos12_labels{k});
+pos13_labels = [ ...
+    {'1. [Isolated] First-2000-Days Universal ECE (G_{ECE,1} Alone)'}, ...
+    {'2. [Isolated] Tuakana-Teina / Montessori Mentoring (G_{ECE,2} Alone)'}, ...
+    {'3. ★ WEDGE 1: Dual-Gate Human Capital Synergy (ECE_1 \times Tuakana_2)'}, ...
+    {'4. [Isolated] Land/Estate -> Enterprise Tax Rotation (\tau_a/\tau_b -> Firm Cap)'}, ...
+    {sprintf('5a. [Early Bridge] Youth Grants for %.1f%% %s Tuakana Base (Yrs 1-12)', 100*sh_ygr_base0, r_sel)}, ...
+    {sprintf('5b. [Universal %s] Youth Grants Across Mentored Waves (Yr 13+)', brand_lbl)}, ...
+    {'6a. [Isolated] Geographic Hardship Bridge (T_k: Retires 82% in SS2)'}, ...
+    {sprintf('6b. [Solid Core] Clean-Exergy BoP & Firming (%+.2f%% CE [%+.1fB/yr] in Core)', L.Pos_6b_ExergyCore_Kahui(end), L.Pos_6b_ExergyCore_Kahui(end)*NZD_Per_CE)}, ...
+    {'7. ★ WEDGE 2: Housing Cooling & LVR Whanau-Anchoring (Q_k \times Grant E)'}, ...
+    {sprintf('8. ★ WEDGE 3: z_h Enterprise & Talent Retention (%+.2f%% CE; <- Assist: 6b+L03)', L.Pos_8_Net_Kahui(end))}, ...
+    {'9. [Isolated] Sovereign Debt-Sinking & Spread Relief (\Deltar = -36 bps)'}, ...
+    Layer_Legend_Labels(10), ...
+    {'11. ★ WEDGE 4: Actuarial Solvency, Replacement TFR & 2nd-Gen Compounding'}];
+for k = 1:13
+    set(b_pos18(k), 'FaceColor', pos18_colors(k, :), 'DisplayName', pos13_labels{k});
 end
-for k = 13:16
-    set(b_pos16(k), 'FaceColor', pos16_colors(k, :), 'HandleVisibility', 'off');
+for k = 14:18
+    set(b_pos18(k), 'FaceColor', pos18_colors(k, :), 'HandleVisibility', 'off');
 end
-set(b_pos_sp(5), 'HandleVisibility', 'on', 'DisplayName', pos12_labels{5});
-set(b_pos16(5),  'HandleVisibility', 'off');
+set(b_pos18(8),  'EdgeColor', [0.00, 0.30, 0.52], 'LineWidth', 0.70);
+set(b_pos_sp(8), 'EdgeColor', [0.00, 0.30, 0.52], 'LineWidth', 0.65);
+set(b_pos_sp(5), 'HandleVisibility', 'on', 'DisplayName', pos13_labels{5});
+set(b_pos18(5),  'HandleVisibility', 'off');
 
-b_neg6 = bar(axM, Yr_Mir(m_join), Neg_6_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
+b_neg7 = bar(axM, Yr_Mir(m_join), Neg_7_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
     'EdgeColor', [0.10 0.10 0.10], 'LineWidth', 0.55);
-inv6_names = { ...
+peak_cerf_ce = min(L.Neg_Inv4b_CERF_Kh_CE);
+inv7_names = { ...
     '-Inv 1: Universal First-2000-Days Wraparound (\DeltaG_{ECE,1})', ...
     '-Inv 2: Tuakana-Teina / Montessori Mentoring (\DeltaG_{ECE,2})', ...
-    sprintf('-Inv 3a: Early-Adopter Bridge Grants (%.1f%% %s Tuakana Base in Yrs 1-6 → Folds In Yr 13)', 100*sh_ygr_base0, r_sel), ...
-    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 \\rightarrow 100%% Universal Yr 13+, Vivid Orchid)', brand_lbl), ...
-    '-Inv 4: Geographic & Electrification Grants (\DeltaT_k: Retires 85% in SS2)', ...
-    sprintf('-\\DeltaInv 2E: Universal %s Joiner Passport & Residencies (%.2fB/yr \\rightarrow 18.7x Marginal)', pass_lbl, -0.10 * NZD_Per_CE)};
-for k = 1:6
-    set(b_neg6(k), 'FaceColor', neg6_colors(k, :), 'DisplayName', inv6_names{k});
+    sprintf('-Inv 3a: Early-Adopter Youth Bridge (%.1f%% %s Base, Yrs 1-6)', 100*sh_ygr_base0, r_sel), ...
+    sprintf('-Inv 3b: Universal %s Youth Grants (Waves 7-13 -> Yr 13+)', brand_lbl), ...
+    '-Inv 4a: Geographic Hardship Bridge (\DeltaT_k: Retires in SS2)', ...
+    sprintf('-Inv 4b: CERF Electrification Seed (9-Wave CapEx, %.2fB/yr Peak -> 0)', peak_cerf_ce*NZD_Per_CE), ...
+    sprintf('-\\DeltaInv 2E: %s Joiner Passport (%.2fB/yr -> 18.7x Marginal)', pass_lbl, -0.10 * NZD_Per_CE)};
+for k = 1:7
+    set(b_neg7(k), 'FaceColor', neg7_colors(k, :), 'DisplayName', inv7_names{k});
 end
-set(b_neg6(6),   'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.40);
-set(b_neg_sp(6), 'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.40);
-set(b_neg_sp(3), 'HandleVisibility', 'on', 'DisplayName', inv6_names{3});
-set(b_neg6(3),   'HandleVisibility', 'off');
+set(b_neg7(6),   'EdgeColor', [0.00, 0.26, 0.48], 'LineWidth', 0.65);
+set(b_neg_sp(6), 'EdgeColor', [0.00, 0.26, 0.48], 'LineWidth', 0.65);
+set(b_neg7(7),   'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.45);
+set(b_neg_sp(7), 'EdgeColor', [0.00, 0.42, 0.20], 'LineWidth', 0.45);
+set(b_neg_sp(3), 'HandleVisibility', 'on', 'DisplayName', inv7_names{3});
+set(b_neg7(3),   'HandleVisibility', 'off');
+set(b_neg_sp(6), 'HandleVisibility', 'on', 'DisplayName', inv7_names{6});
+set(b_neg7(6),   'HandleVisibility', 'off');
 if ~enable_arts
-    set(b_neg6(6), 'HandleVisibility', 'off');
+    set(b_neg7(7), 'HandleVisibility', 'off');
 end
 
+idx_j  = find(m_join);
+idx_sp = find(m_split);
 if enable_arts
-    % Hatch Arts-Enabled caps & draw Default Divider Bar across joined bars:
-    idx_j = find(m_join);
+    % Hatch Arts-Enabled caps (+0.62 slope) on Unified, 13-Wave Right Half-Bars, AND Single-Phase Left Half-Bars:
     local_hatch_stacked_caps(axM, Yr_Mir(idx_j)', bw_join*2.0, L.Total_Kahui_CE(idx_j)', L.Pos_Arts_Mir(idx_j, :)', 1.15, 0.62, [0.15 0.15 0.15]);
+    local_hatch_stacked_caps(axM, (Yr_Mir(idx_sp) + dx_half)', bw_half*2.0, L.Total_Kahui_CE(idx_sp)', L.Pos_Arts_Mir(idx_sp, :)', 0.85, 0.62, [0.15 0.15 0.15]);
+    local_hatch_stacked_caps(axM, (Yr_Mir(idx_sp) - dx_half)', bw_half*2.0, L.Total_Mir_CE(idx_sp)',   L.Pos_Arts_1s_Mir(idx_sp, :)', 0.85, 0.62, [0.22 0.22 0.22]);
     for ii = idx_j'
         xc = Yr_Mir(ii);
         yd = L.Total_Kahui_CE(ii);
@@ -403,15 +437,47 @@ if enable_arts
             'Color', [0.08 0.08 0.08], 'LineWidth', 2.2, 'HandleVisibility', 'off');
     end
     [~, i_call] = min(abs(Yr_Mir - 46.0));
-    y_floor_46  = sum(Neg_6_Kh(i_call, :));
-    plot(axM, [Yr_Mir(i_call), Yr_Mir(i_call)], [y_floor_46, y_floor_46 - 1.05], '-', ...
+    y_floor_46  = sum(Neg_7_Kh(i_call, :));
+    plot(axM, [Yr_Mir(i_call), Yr_Mir(i_call)], [y_floor_46, y_floor_46 - 0.95], '-', ...
         'Color', [0.00, 0.48, 0.22], 'LineWidth', 1.2, 'HandleVisibility', 'off');
-    text(axM, Yr_Mir(i_call), y_floor_46 - 1.15, ...
+    text(axM, Yr_Mir(i_call), y_floor_46 - 1.05, ...
         sprintf('Joiner Passport Floor: %.2f%% CE (%.2fB/yr) -> +%.2f%% CE Arts Cap', ...
         L.Neg_JoinerPassport_CE(i_call), L.Neg_JoinerPassport_CE(i_call)*NZD_Per_CE, sum(L.Pos_Arts_Mir(end, :))), ...
-        'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FontSize', 7.4, 'FontWeight', 'bold', ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FontSize', 7.2, 'FontWeight', 'bold', ...
         'Color', [0.00, 0.36, 0.16], 'BackgroundColor', [0.95, 1.00, 0.97], ...
         'EdgeColor', [0.00, 0.55, 0.26], 'Margin', 2.0);
+end
+
+if enable_exergy
+    % Counter-diagonal hatch (-0.68 slope) on Private Household & Firm Fuel-Bill Dividend Cap (both Single-Phase & 13-Wave):
+    y_base_ex    = L.Total_Arts_Kahui_CE;
+    y_base_ex_1s = L.Total_Mir_CE + sum(L.Pos_Arts_1s_Mir, 2);
+    if ~enable_arts
+        y_base_ex    = L.Total_Kahui_CE;
+        y_base_ex_1s = L.Total_Mir_CE;
+    end
+    local_hatch_single_cap(axM, Yr_Mir(idx_j)', bw_join*2.0, y_base_ex(idx_j)', L.Pos_Exergy_Hatched_Kh_CE(idx_j)', 0.72, -0.68, [0.00 0.32 0.54]);
+    local_hatch_single_cap(axM, (Yr_Mir(idx_sp) + dx_half)', bw_half*2.0, y_base_ex(idx_sp)',    L.Pos_Exergy_Hatched_Kh_CE(idx_sp)',  0.55, -0.68, [0.00 0.32 0.54]);
+    local_hatch_single_cap(axM, (Yr_Mir(idx_sp) - dx_half)', bw_half*2.0, y_base_ex_1s(idx_sp)', L.Pos_Exergy_Hatched_Mir_CE(idx_sp)', 0.55, -0.68, [0.08 0.38 0.58]);
+
+    % 2040 (Year 14) Electrification Milestone Callout placed cleanly in open white corridor [y = -4.65..-5.95, x = 1..25]:
+    [~, i_2040]  = min(abs(Yr_Mir - 14.0));
+    x_2040       = Yr_Mir(i_2040) + dx_half * (Yr_Mir(i_2040) < t_join);
+    y_fl_2040    = sum(Neg_7_Kh(i_2040, :));
+    cerf_14_B    = L.Neg_Inv4b_CERF_Kh_CE(i_2040) * NZD_Per_CE;
+    net_ex_14_B  = L.Exergy_Net_Dividend_Kh_BCurr(i_2040);
+    hat_ex_14_B  = L.Pos_Exergy_Hatched_Kh_CE(i_2040) * NZD_Per_CE;
+    core_ex_14_B = L.Exergy_Bellman_Booked_Kh_CE(i_2040) * NZD_Per_CE;
+    gear_14      = net_ex_14_B / max(0.05, abs(cerf_14_B));
+    plot(axM, [x_2040, 13.0], [y_fl_2040, -4.55], '-', 'Color', [0.00, 0.48, 0.72], 'LineWidth', 1.4, 'HandleVisibility', 'off');
+    call_2040_txt = sprintf([ ...
+        '2040 Electrification Milestone (Yr 14): %.2fB/yr CERF Seed -> +%0.1fB %s/yr Net Dividend (%.1fx)\n' ...
+        '[+%0.1fB Solid 6b/BoP Core + +%0.1fB Hatched Fuel-Bill Cap | Zero Double-Counting]'], ...
+        cerf_14_B, net_ex_14_B, L.Params.Currency_ISO, gear_14, core_ex_14_B, hat_ex_14_B);
+    text(axM, 13.0, -4.60, call_2040_txt, ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FontSize', 6.9, 'FontWeight', 'bold', ...
+        'Color', [0.00, 0.28, 0.48], 'BackgroundColor', [0.93, 0.98, 1.00], ...
+        'EdgeColor', [0.00, 0.52, 0.78], 'Margin', 1.8);
 end
 
 m_sp_inc = Yr_Mir <= t_join;
@@ -419,15 +485,15 @@ x_1s_env = Yr_Mir(m_sp_inc) - dx_half * (Yr_Mir(m_sp_inc) < t_join);
 x_kh_env = Yr_Mir + dx_half * m_split;
 
 h_ov1 = plot(axM, x_1s_env, L.Total_Mir_CE(m_sp_inc), '--', 'Color', [0.18 0.38 0.58], 'LineWidth', 2.2, ...
-    'DisplayName', 'Yrs 0-14 Left Half-Bar: Single-Phase Step (4-Yr System Learning \rightarrow Joins Unified Path at Yr 16!)');
+    'DisplayName', 'Yrs 0-14 Left Bar: Single-Phase Step (Joins Unified Path Yr 16)');
 h_ov2 = plot(axM, x_kh_env, L.Total_Kahui_CE, '-o', 'Color', [0.08 0.08 0.08], 'MarkerFaceColor', [0.24 0.24 0.24], ...
     'LineWidth', 2.5, 'MarkerSize', 4.2, ...
     'DisplayName', sprintf('DEFAULT DIVIDER BAR (%s): %+.2f%% Base SS2', brand_lbl, L.Total_Kahui_CE(end)));
 
 if enable_arts
     h_ov2E = plot(axM, x_kh_env, L.Total_Arts_Kahui_CE, '-^', 'Color', [0.00 0.36 0.14], 'MarkerFaceColor', [0.00 0.64 0.26], ...
-        'LineWidth', 2.6, 'MarkerSize', 4.8, ...
-        'DisplayName', sprintf('ARTS & CIVIC ENABLED (Doc 1E Hatched Cap): %+.2f%% Total SS2', L.Total_Arts_Kahui_CE(end)));
+        'LineWidth', 2.5, 'MarkerSize', 4.6, ...
+        'DisplayName', sprintf('ARTS & CIVIC CAP (Doc 1E Hatched): %+.2f%% Total SS2', L.Total_Arts_Kahui_CE(end)));
     act_kh  = L.Actuarial_CBAx_Arts_Kahui_CE;
     cash_kh = L.Net_Fiscal_Outlay_Arts_Kahui_CE;
 else
@@ -435,10 +501,22 @@ else
     cash_kh = L.Net_Fiscal_Outlay_Kahui_CE;
 end
 
+if enable_exergy
+    y_top_ex = L.Total_Full_Kahui_CE;
+    if ~enable_arts
+        y_top_ex = L.Total_ExergyOnly_Kahui_CE;
+    end
+    i_y14_lbl = min(numel(Yr_Mir), find(Yr_Mir >= 14, 1));
+    h_ov2X = plot(axM, x_kh_env, y_top_ex, '-p', 'Color', [0.00 0.38 0.68], 'MarkerFaceColor', [0.12 0.72 0.96], ...
+        'LineWidth', 2.6, 'MarkerSize', 5.4, ...
+        'DisplayName', sprintf('CLEAN-EXERGY BILL CAP (Hatched): %+.2f%% SS2 (%+.1fB/yr @ 2040)', ...
+        y_top_ex(end), L.Exergy_Net_Dividend_Kh_BCurr(i_y14_lbl)));
+end
+
 cbax_yr5 = interp1(Yr_Mir, act_kh, 5.0, 'linear');
 h_ov3 = plot(axM, x_kh_env, act_kh, '-.s', 'Color', [0.00 0.72 0.78], 'MarkerFaceColor', [0.15 0.92 0.95], ...
     'MarkerEdgeColor', [0.00 0.38 0.44], 'LineWidth', 2.4, 'MarkerSize', 4.8, ...
-    'DisplayName', sprintf('%s %s Valuation (0%% Yr 0 → %+.2f%% CE [%+.1fB/yr] at Yr 5)', brand_lbl, act_lbl, cbax_yr5, cbax_yr5*NZD_Per_CE));
+    'DisplayName', sprintf('%s %s Valuation (%+.2f%% CE [%+.1fB/yr] @ Yr 5)', brand_lbl, act_lbl, cbax_yr5, cbax_yr5*NZD_Per_CE));
 
 trough_1s = min(L.Net_Fiscal_Outlay_Mirror_CE);
 trough_kh = min(cash_kh);
@@ -446,71 +524,115 @@ m_c1s     = Yr_Mir <= 20.0;
 x_1s_cash = Yr_Mir(m_c1s) - dx_half * (Yr_Mir(m_c1s) < t_join);
 h_ov4 = plot(axM, x_1s_cash, L.Net_Fiscal_Outlay_Mirror_CE(m_c1s), ':v', 'Color', [0.85 0.48 0.05], 'MarkerFaceColor', [0.95 0.60 0.10], ...
     'LineWidth', 2.0, 'MarkerSize', 4.0, ...
-    'DisplayName', sprintf('Single-Phase Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough → Breakeven Yr 18.8)', trough_1s, trough_1s*NZD_Per_CE));
+    'DisplayName', sprintf('Single-Phase Net Cost (%.2f%% CE [%.1fB/yr] Trough -> Yr 18.8)', trough_1s, trough_1s*NZD_Per_CE));
 h_ov5 = plot(axM, x_kh_env, cash_kh, '--d', 'Color', [0.95 0.82 0.15], 'MarkerFaceColor', [0.95 0.82 0.15], ...
     'MarkerEdgeColor', [0.25 0.20 0.00], 'LineWidth', 2.4, 'MarkerSize', 4.6, ...
-    'DisplayName', sprintf('%s Annual Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
+    'DisplayName', sprintf('%s Net Unrecovered Cost (%.2f%% CE [%.1fB/yr] Trough)', brand_lbl, trough_kh, trough_kh*NZD_Per_CE));
 
-y_mir_top = max(29.0, ceil(max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); T1E_Sel_Total]) * 1.44));
-y_mir_bot = -9.8;
+max_env_ce = max([L.Total_Mir_CE(:); L.Total_Arts_Kahui_CE(:); L.Total_Full_Kahui_CE(:); T1E_Sel_Total]);
+y_mir_top  = max(36.0, ceil(max_env_ce * 1.54));
+y_mir_bot  = -10.3;
 
-% Scale Reference Band markers & annotation (band patch h_ov7 drawn first at bottom of z-order)
+% Scale Reference Band markers & annotation
 dec_yrs = 10:10:50;
 plot(axM, dec_yrs, hc_ce_mid * ones(size(dec_yrs)), 'v', 'Color', [0.62 0.18 0.16], ...
     'MarkerFaceColor', [0.82 0.32 0.26], 'MarkerSize', 5.4, 'HandleVisibility', 'off');
-text(axM, 31.0, hc_ce_lo - 0.52, ...
-    sprintf('Once-per-Decade Crisis Wealth Haircut Scale (~%.0f–%.0fB %s/yr annualized drawdown @ Yrs 10..50 — >2x gross SS1 outlay, zero return)', ...
+text(axM, 33.0, hc_ce_lo - 0.55, ...
+    sprintf('Once-per-Decade Crisis Wealth Haircut Scale (~%.0f-%.0fB %s/yr annualized drawdown @ Yrs 10..50 — >2x gross SS1 outlay, zero return)', ...
     abs(hc_ce_hi)*NZD_Per_CE, abs(hc_ce_lo)*NZD_Per_CE, L.Params.Currency_ISO), ...
-    'HorizontalAlignment', 'center', 'FontSize', 7.4, 'FontWeight', 'bold', ...
-    'Color', [0.54 0.14 0.12], 'BackgroundColor', [1.0 0.97 0.95], 'EdgeColor', [0.74 0.34 0.28], 'Margin', 1.8);
+    'HorizontalAlignment', 'center', 'FontSize', 7.2, 'FontWeight', 'bold', ...
+    'Color', [0.54 0.14 0.12], 'BackgroundColor', [1.0 0.97 0.95], 'EdgeColor', [0.74 0.34 0.28], 'Margin', 1.6);
 
 m_pos_f   = L.Yr_Fine >= 0;
 def_30_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 30.0, 'linear');
 def_60_ce = interp1(L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), 60.0, 'linear');
 h_ov6 = plot(axM, L.Yr_Fine(m_pos_f), L.LTFM_Ann_Deficit_CE(m_pos_f), '-', 'Color', [0.76 0.04 0.12], 'LineWidth', 3.4, ...
-    'DisplayName', sprintf('Status Quo %s Annual Incremental Debt Sinking (-dDebt/dt: %.2f%% CE [%.1fB/yr] @ Yr 30 → %.2f%% CE [%.1fB/yr] @ Yr 60)', ...
+    'DisplayName', sprintf('Status Quo %s Annual Debt Sinking\n(-dDebt/dt: %.2f%% [%.1fB] Yr30 -> %.2f%% [%.1fB] Yr60)', ...
     fisc_lbl, def_30_ce, def_30_ce*NZD_Per_CE, def_60_ce, def_60_ce*NZD_Per_CE));
 
 yline(axM, 0, 'k-', 'LineWidth', 1.8, 'HandleVisibility', 'off');
 xline(axM, 0,    'k:',  'LineWidth', 1.4, 'HandleVisibility', 'off');
 xline(axM, 5.0,  ':',   'Color', [0.00 0.55 0.62], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 xline(axM, 7.0,  ':',   'Color', [0.58 0.20 0.62], 'LineWidth', 1.5, 'HandleVisibility', 'off');
-xline(axM, 15.0, ':',   'Color', [0.25 0.25 0.25], 'LineWidth', 1.3, 'HandleVisibility', 'off');
+xline(axM, 14.0, '--',  'Color', [0.00 0.54 0.80], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 xline(axM, 16.8, '--',  'Color', [0.00 0.52 0.22], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 xline(axM, 25.0, 'b-.', 'LineWidth', 1.7, 'HandleVisibility', 'off');
 
-ylabel(axM, sprintf('Annual Welfare Flow (+CE %%/yr) Above 0  |  Annual Public Outlay & %s Deficit (-CE %%/yr) Below 0', fisc_lbl), 'FontSize', 10.0, 'FontWeight', 'bold');
+% Explicit Milestone Callout Pills for Every Vertical Reference Line (placed along bottom x-axis margin y = -9.65):
+ms_specs = { ...
+   -0.2, -9.92, 'Yr 0: Launch',            [0.18 0.18 0.18], [0.95 0.95 0.95]; ...
+    4.6, -9.02, 'Yr 5: CBAx Audit',        [0.00 0.44 0.50], [0.92 0.99 0.99]; ...
+    8.1, -9.92, 'Yr 7: Wave-7 Grants',     [0.48 0.14 0.54], [0.98 0.94 1.00]; ...
+   13.6, -9.92, 'Yr 14: 2040 Exergy',      [0.00 0.38 0.66], [0.92 0.97 1.00]; ...
+   19.2, -9.92, 'Yr 16.8: Cash Breakeven', [0.00 0.44 0.18], [0.93 0.99 0.95]; ...
+   25.4, -9.92, 'Yr 25: SS2 Harvest',      [0.08 0.22 0.68], [0.93 0.95 1.00]};
+for km = 1:size(ms_specs, 1)
+    text(axM, ms_specs{km, 1}, ms_specs{km, 2}, ms_specs{km, 3}, ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
+        'FontSize', 5.7, 'FontWeight', 'bold', 'Color', ms_specs{km, 4}, ...
+        'BackgroundColor', ms_specs{km, 5}, 'EdgeColor', ms_specs{km, 4}, 'Margin', 1.0);
+end
+
+% Year-60 Punchline Endpoint Summary Badge (unobstructed above final column):
+y_end_top = L.Total_Full_Kahui_CE(end);
+if ~enable_exergy
+    y_end_top = L.Total_Arts_Kahui_CE(end);
+end
+punch_txt = sprintf([ ...
+    'Yr 60 Harvest:\n' ...
+    '%+.1f%% CE (+%.1fB/yr)\n' ...
+    'Base: %+.1f%% | +Arts/Exergy'], ...
+    y_end_top, y_end_top * NZD_Per_CE, L.Total_Kahui_CE(end));
+text(axM, 57.6, y_end_top + 1.15, punch_txt, ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+    'FontSize', 6.5, 'FontWeight', 'bold', 'Color', [0.00 0.26 0.46], ...
+    'BackgroundColor', [0.94 0.99 1.00], 'EdgeColor', [0.00 0.44 0.72], 'Margin', 2.0);
+
+ylabel(axM, sprintf('Annual Welfare Flow (+CE %%/yr) Above 0  |  Public Outlay & %s Deficit (-CE %%/yr) Below 0', fisc_lbl), 'FontSize', 9.6, 'FontWeight', 'bold');
 ylim(axM, [y_mir_bot, y_mir_top]);
 
 yyaxis(axM, 'right');
 ylim(axM, [y_mir_bot * NZD_Per_CE, y_mir_top * NZD_Per_CE]);
-ylabel(axM, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & %s Deficit (-%s B/yr)', r_sel, L.Params.Currency_ISO, fisc_lbl, L.Params.Currency_ISO), 'FontSize', 10.0, 'FontWeight', 'bold');
+ylabel(axM, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & %s Deficit (-%s B/yr)', r_sel, L.Params.Currency_ISO, fisc_lbl, L.Params.Currency_ISO), 'FontSize', 9.6, 'FontWeight', 'bold');
 set(vfi_active_ax(axM), 'YColor', [0.15 0.15 0.15]);
 yyaxis(axM, 'left');
 
-title(axM, sprintf('Apples-to-Apples Annual Flows (%s): Default 11-Layer + Hatched Arts Cap vs. Mirror Outlays & %s Deficit', r_sel, fisc_lbl), ...
-    'FontSize', 10.6, 'FontWeight', 'bold');
-xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 16+ Unified Trajectory)', brand_lbl), 'FontSize', 10.2, 'FontWeight', 'bold');
+title(axM, sprintf('Apples-to-Apples Annual Flows (%s): Default Stack + Hatched Arts & Clean-Exergy Caps vs. Mirror Outlays & %s Deficit', r_sel, fisc_lbl), ...
+    'FontSize', 10.4, 'FontWeight', 'bold');
+xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 14 = 2040 Electrification Milestone | Yr 16+ Unified)', brand_lbl), 'FontSize', 9.6, 'FontWeight', 'bold');
 xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
 
-bp16_r = b_pos16(:)'; bpsp_r = b_pos_sp(:)'; bn6_r = b_neg6(:)'; bnsp_r = b_neg_sp(:)';
-if enable_arts
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:6), h_ov1, h_ov2, h_ov2E, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
-else
-    leg_handles = [bp16_r(1:4), bpsp_r(5), bp16_r(6:12), bn6_r(1:2), bnsp_r(3), bn6_r(4:5), h_ov1, h_ov2, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
-end
-lgd_mir = legend(axM, leg_handles, 'Location', 'northwest', 'FontSize', 6.4, 'NumColumns', 2);
-IGW_UI_Style('legend_alpha', lgd_mir, 0.76);
+bp18_r = b_pos18(:)'; bpsp_r = b_pos_sp(:)'; bn7_r = b_neg7(:)'; bnsp_r = b_neg_sp(:)';
+
+% Left Legend (Northwest, 1 column = 14 rows: 13 Positive ROI bars + Yrs 0-14 Single-Phase Step):
+leg_roi_handles = [bp18_r(1:4), bpsp_r(5), bp18_r(6:13), h_ov1];
+lgd_roi = legend(axM, leg_roi_handles, 'Location', 'northwest', 'FontSize', 5.85, 'NumColumns', 1);
+IGW_UI_Style('legend_alpha', lgd_roi, 0.82);
+
+% Right Legend (Northeast, 2 columns = 8 rows: Investments + 3 Total Envelope Caps + Fiscal/LTFM Lines):
+neg_src = [bn7_r(1:2), bnsp_r(3), bn7_r(4:5), bnsp_r(6)];
+if enable_arts, neg_src = [neg_src, bn7_r(7)]; end
+cap_ov_list = [h_ov2];
+if enable_arts,   cap_ov_list = [cap_ov_list, h_ov2E]; end
+if enable_exergy, cap_ov_list = [cap_ov_list, h_ov2X]; end
+fisc_src = [cap_ov_list, h_ov3, h_ov4, h_ov5, h_ov6, h_ov7];
+lgd_inv = local_add_secondary_legend(fig_mir, axM, [neg_src, fisc_src], 'north_shifted_left', 5.75, 2);
+IGW_UI_Style('legend_alpha', lgd_inv, 0.82);
+
+% Render Bottom Coalition Game Report / Cross-Stack Assist Box Score Strip:
+axBox = axes('Parent', fig_mir, 'Position', [0.055, 0.012, 0.885, 0.195]);
+local_draw_assist_boxscore(axBox, L.Table20B_BoxScore, r_sel, L.Params.Currency_ISO);
 
 f_mir_out = fullfile(OutputDir, sprintf('Fig_11Layer_Welfare_And_MirrorInvestments_%s.png', Reg_File_Suffix));
 IGW_UI_Style('export_png', fig_mir, f_mir_out, 300);
 if strcmpi(vis_m, 'off') && ishandle(fig_mir), close(fig_mir); end
-fprintf('  -> Saved Split-Column + Hatched Arts Cap Mirror-Image Figure (%s) to: %s\n', r_sel, f_mir_out);
+fprintf('  -> Saved Electrification + Arts Mirror-Image & Assist Box-Score Figure (%s) to: %s\n', r_sel, f_mir_out);
 
 Out = struct();
 Out.Table19_Counterfactuals   = L.Table19;
 Out.Table19E_ArtsEnabled      = L.Table19E;
 Out.Table20_MirrorInvestments = L.Table20;
+Out.Table20B_AssistBoxScore   = L.Table20B_BoxScore;
 Out.Fig_Counterfactuals       = f_cf_out;
 Out.Fig_MirrorInvestments     = f_mir_out;
 end
@@ -581,4 +703,174 @@ function local_set_face_alpha(h, alpha_val)
     else
         set(findobj(h, 'type', 'patch'), 'FaceAlpha', alpha_val);
     end
+end
+
+function local_hatch_single_cap(ax, x_centers, bar_w, y_base_vec, cap_vec, dx_step, slope_yx, line_col)
+    n_b = numel(x_centers);
+    hw  = 0.5 * bar_w;
+    xs  = [];
+    ys  = [];
+    for b = 1:n_b
+        yb = y_base_vec(b);
+        yt = yb + cap_vec(b);
+        if yt - yb < 1e-4, continue; end
+        xl = x_centers(b) - hw;
+        xr = x_centers(b) + hw;
+        xs = [xs, xl, xr, NaN, xr, xr, NaN, xr, xl, NaN, xl, xl, NaN]; %#ok<AGROW>
+        ys = [ys, yb, yb, NaN, yb, yt, NaN, yt, yt, NaN, yt, yb, NaN]; %#ok<AGROW>
+        span_y = (yt - yb) + abs(slope_yx) * (xr - xl);
+        n_diag = max(2, ceil(span_y / max(0.15, abs(slope_yx) * dx_step)));
+        for d = 0:n_diag
+            if slope_yx >= 0
+                c0 = yb - abs(slope_yx) * (xr - xl) + d * abs(slope_yx) * dx_step;
+                x1 = xl; y1 = c0;
+                x2 = xr; y2 = c0 + slope_yx * (xr - xl);
+            else
+                c0 = yb + d * abs(slope_yx) * dx_step;
+                x1 = xl; y1 = c0;
+                x2 = xr; y2 = c0 + slope_yx * (xr - xl);
+            end
+            t0 = 0.0; t1 = 1.0;
+            dy = y2 - y1;
+            if abs(dy) > 1e-12
+                ty_lo = (yb - y1) / dy;
+                ty_hi = (yt - y1) / dy;
+                t_enter = min(ty_lo, ty_hi);
+                t_exit  = max(ty_lo, ty_hi);
+                t0 = max(t0, t_enter);
+                t1 = min(t1, t_exit);
+            elseif y1 < yb || y1 > yt
+                continue;
+            end
+            if t1 > t0 + 1e-6
+                xa = x1 + t0 * (x2 - x1); ya = y1 + t0 * dy;
+                xb = x1 + t1 * (x2 - x1); yb_c = y1 + t1 * dy;
+                xs = [xs, xa, xb, NaN]; %#ok<AGROW>
+                ys = [ys, ya, yb_c, NaN]; %#ok<AGROW>
+            end
+        end
+    end
+    if ~isempty(xs)
+        plot(ax, xs, ys, '-', 'Color', line_col, 'LineWidth', 0.65, 'HandleVisibility', 'off');
+    end
+end
+
+function local_draw_assist_boxscore(ax, T_bs, r_sel, c_iso)
+    hold(ax, 'on');
+    set(ax, 'XLim', [0, 1], 'YLim', [0, 1], 'XTick', [], 'YTick', [], 'Visible', 'off');
+    n_rows    = height(T_bs);
+    y_hdr_top = 1.00;
+    y_hdr_bot = 0.82;
+    row_h     = (y_hdr_bot - 0.01) / n_rows;
+    col_x     = [0.000, 0.215, 0.450, 0.575, 0.788, 1.000];
+    max_chars = [40, 44, 24, 42, 42];
+
+    fill(ax, [0, 1, 1, 0], [y_hdr_bot, y_hdr_bot, y_hdr_top, y_hdr_top], [0.14, 0.22, 0.32], ...
+        'EdgeColor', [0.10, 0.16, 0.24], 'LineWidth', 0.8);
+    hdrs = { ...
+        sprintf('COALITION GAME REPORT (%s): ROSTER', upper(r_sel)), ...
+        'DIRECT HEADLINE BAR (ZERO DOUBLE-COUNTING)', ...
+        sprintf('2040 -> YR 60 (%s)', c_iso), ...
+        'BIGGEST ASSIST GIVEN (CROSS-STACK ENABLER)', ...
+        'BIGGEST ASSIST RECEIVED (TEAM DEPENDENCY)'};
+    for c = 1:5
+        xm = col_x(c) + 0.005;
+        text(ax, xm, 0.5 * (y_hdr_top + y_hdr_bot), hdrs{c}, ...
+            'Color', [1, 1, 1], 'FontSize', 6.3, 'FontWeight', 'bold', ...
+            'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
+    end
+
+    for r = 1:n_rows
+        yt = y_hdr_bot - (r - 1) * row_h;
+        yb = yt - row_h;
+        if r == 3
+            bg = [0.88, 0.96, 1.00];
+            fg = [0.00, 0.24, 0.44];
+            fw = 'bold';
+        elseif mod(r, 2) == 1
+            bg = [0.98, 0.98, 0.99];
+            fg = [0.14, 0.14, 0.16];
+            fw = 'normal';
+        else
+            bg = [0.94, 0.95, 0.97];
+            fg = [0.14, 0.14, 0.16];
+            fw = 'normal';
+        end
+        fill(ax, [0, 1, 1, 0], [yb, yb, yt, yt], bg, 'EdgeColor', [0.76, 0.79, 0.84], 'LineWidth', 0.45);
+        ym = 0.5 * (yt + yb);
+        vals = {T_bs.Constituency_Slot{r}, T_bs.Direct_Headline_Bar{r}, T_bs.Flow_2040_To_Yr60{r}, ...
+                T_bs.Biggest_Assist_Given{r}, T_bs.Biggest_Assist_Received{r}};
+        for c = 1:5
+            cw = fw;
+            if c == 1 || c == 3, cw = 'bold'; end
+            wrapped_str = local_wrap_cell_text(vals{c}, max_chars(c));
+            text(ax, col_x(c) + 0.005, ym, wrapped_str, ...
+                'Color', fg, 'FontSize', 5.85, 'FontWeight', cw, ...
+                'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
+        end
+    end
+    for c = 2:5
+        plot(ax, [col_x(c), col_x(c)], [y_hdr_bot - n_rows * row_h, y_hdr_top], '-', ...
+            'Color', [0.72, 0.76, 0.82], 'LineWidth', 0.55);
+    end
+end
+
+function out_s = local_wrap_cell_text(in_s, max_len)
+    if numel(in_s) <= max_len
+        out_s = in_s;
+        return;
+    end
+    sp = find(in_s == ' ');
+    sp_ok = sp(sp <= max_len);
+    if isempty(sp_ok)
+        cut = sp(1);
+    else
+        cut = sp_ok(end);
+    end
+    out_s = sprintf('%s\n%s', strtrim(in_s(1:cut-1)), strtrim(in_s(cut+1:end)));
+end
+
+function lgd2 = local_add_secondary_legend(fig_h, ref_ax, src_handles, loc_str, font_sz, n_cols)
+    ax2 = axes('Parent', fig_h, 'Position', get(ref_ax, 'Position'), ...
+        'Color', 'none', 'XLim', [0, 1], 'YLim', [0, 1], ...
+        'XTick', [], 'YTick', [], 'Box', 'off', 'HitTest', 'off');
+    hold(ax2, 'on');
+    set(ax2, 'XColor', 'none', 'YColor', 'none');
+    n_h = numel(src_handles);
+    proxy_h = gobjects(1, n_h);
+    for k = 1:n_h
+        sh   = src_handles(k);
+        tp   = get(sh, 'Type');
+        dnam = get(sh, 'DisplayName');
+        if strcmpi(tp, 'line')
+            proxy_h(k) = plot(ax2, NaN, NaN, ...
+                'LineStyle', get(sh, 'LineStyle'), ...
+                'LineWidth', get(sh, 'LineWidth'), ...
+                'Color', get(sh, 'Color'), ...
+                'Marker', get(sh, 'Marker'), ...
+                'MarkerSize', get(sh, 'MarkerSize'), ...
+                'MarkerFaceColor', get(sh, 'MarkerFaceColor'), ...
+                'MarkerEdgeColor', get(sh, 'MarkerEdgeColor'), ...
+                'DisplayName', dnam);
+        else
+            fc = get(sh, 'FaceColor');
+            ec = get(sh, 'EdgeColor');
+            ls = get(sh, 'LineStyle');
+            lw = get(sh, 'LineWidth');
+            proxy_h(k) = patch(ax2, [NaN, NaN, NaN], [NaN, NaN, NaN], fc, ...
+                'EdgeColor', ec, 'LineStyle', ls, 'LineWidth', lw, ...
+                'DisplayName', dnam);
+        end
+    end
+    if strcmpi(loc_str, 'north_shifted_left')
+        % Restrict companion axes width so 'northeast' lands right next to the left ROI box (x ~ Yrs 20..52),
+        % leaving Years 53..60 and the right-hand +NZD B/yr axis completely uncovered!
+        ref_p = get(ref_ax, 'Position');
+        set(ax2, 'Position', [ref_p(1) + 0.332 * ref_p(3), ref_p(2), 0.513 * ref_p(3), ref_p(4)]);
+        lgd2 = legend(ax2, proxy_h, 'Location', 'northeast', 'FontSize', font_sz, 'NumColumns', n_cols);
+    else
+        lgd2 = legend(ax2, proxy_h, 'Location', loc_str, 'FontSize', font_sz, 'NumColumns', n_cols);
+    end
+    set(ax2, 'Visible', 'off');
+    set(lgd2, 'Visible', 'on');
 end
