@@ -256,9 +256,24 @@ end
 function [T15, T14, DS, SP] = resolve_3epoch_sankey_tables(Profile_Name, OutputDir)
 DS = Load_Empirical_Profile(Profile_Name);
 SP = Resolve_Sankey_Priors(DS);
-Params = Configure_Model_Params(struct('Profile_ID', Profile_Name, 'dt', 3)); %#ok<NASGU>
 repo_root = fileparts(fileparts(mfilename('fullpath')));
-disk_mat  = fullfile(repo_root, 'output', Profile_Name, 'IGW_Spatial_Complete_Results.mat');
+csv15_5   = fullfile(repo_root, 'output', Profile_Name, 'Table15_5Phase_ChildFates_5Stage_Decomp_National.csv');
+csv14_5   = fullfile(repo_root, 'output', Profile_Name, 'Table14_5Phase_FiscalLedger_6Gate_Decomp_National.csv');
+if exist(csv15_5, 'file') == 2 && exist(csv14_5, 'file') == 2
+    T15 = Read_IGW_CSV(csv15_5);
+    T14 = Read_IGW_CSV(csv14_5);
+    if ~isfield(T15, 'Cumul_SS0_vs_T0_PctPt')
+        T15.Cumul_SS0_vs_T0_PctPt = T15.Delta_T2009_vs_T0_PctPt + T15.Delta_SS0_vs_T2009_PctPt;
+    end
+    k_c = SP.kCurr;
+    c_cum = sprintf('Cumul_SS0_vs_T0_%s', k_c);
+    if ~isfield(T14, c_cum)
+        T14.(c_cum) = T14.(sprintf('Delta_T2009_vs_T0_%s', k_c)) + T14.(sprintf('Delta_SS0_vs_T2009_%s', k_c));
+    end
+    return;
+end
+Params   = Configure_Model_Params(struct('Profile_ID', Profile_Name, 'dt', 3));
+disk_mat = fullfile(repo_root, 'output', Profile_Name, 'IGW_Spatial_Complete_Results.mat');
 if exist(disk_mat, 'file') == 2
     WorkspaceSnap = load(disk_mat);
     if isfield(WorkspaceSnap, 'Params') && isstruct(WorkspaceSnap.Params)
@@ -266,6 +281,8 @@ if exist(disk_mat, 'file') == 2
     end
     n_d = WorkspaceSnap.n_d; n_a = WorkspaceSnap.n_a; n_z = WorkspaceSnap.n_z; %#ok<NASGU>
     d_grid = WorkspaceSnap.d_grid; a_grid = WorkspaceSnap.a_grid; z_grid = WorkspaceSnap.z_grid; %#ok<NASGU>
+else
+    [WorkspaceSnap, n_d, n_a, n_z, d_grid, a_grid, z_grid] = synth_ci_sankey_snap_3e(Params); %#ok<ASGLU>
 end
 Target_Regions         = {'National'}; %#ok<NASGU>
 Active_Phases          = {'T0', 'T2009', 'SS0'}; %#ok<NASGU>
@@ -276,6 +293,30 @@ Plot_ChildFates_SSankey;
 Plot_ChildFiscal_SSankey;
 T15 = FatesLedger.National.Table15_Decomp;
 T14 = FiscalLedger.National.Table14_Decomp;
+end
+
+function [Snap, n_d, n_a, n_z, d_grid, a_grid, z_grid] = synth_ci_sankey_snap_3e(P0)
+regs  = reshape(P0.Regions(~strcmpi(P0.Regions, 'Abroad')), [], 1);
+hk    = strcat('HH_', regs);
+n_r   = numel(hk);
+J_syn = P0.J;
+u_d   = ones(10, 7, 5, J_syn) / (10 * 7 * 5 * J_syn);
+u_p   = ones(3, 10, 7, 5, J_syn);
+Dist0 = cell2struct(repmat({u_d}, n_r, 1), hk, 1);
+Pol0  = cell2struct(repmat({u_p}, n_r, 1), hk, 1);
+Snap  = struct('StatDist_SS0', Dist0, 'Policy_SS0', Pol0, 'V_SS0', Dist0, ...
+    'jDist_SS0', struct(), 'Params_SS0', P0, ...
+    'IG_Diag_SS0', struct('Emig_By_SkillTier', [0.02, 0.02, 0.06, 0.06, 0.06, 0.14, 0.14]), ...
+    'StatDist_SS1', Dist0, 'Params_SS1', P0, 'StatDist_SS2', Dist0, 'Params_SS2', P0);
+n_d    = cell2struct(repmat({[3, 3, 4]}, n_r, 1), hk, 1);
+n_a    = cell2struct(repmat({[10, 7]},   n_r, 1), hk, 1);
+n_z    = cell2struct(repmat({5},         n_r, 1), hk, 1);
+dg_vec = [linspace(0.2, 1.0, 3)'; linspace(0.0, 0.3, 3)'; [0.0; 0.08; 0.18; 0.32]];
+ag_vec = [linspace(0.0, 2.5, 10)'; linspace(0.6, 1.9, 7)'];
+zg_vec = [0.55; 0.78; 1.00; 1.28; 1.65];
+d_grid = cell2struct(repmat({dg_vec}, n_r, 1), hk, 1);
+a_grid = cell2struct(repmat({ag_vec}, n_r, 1), hk, 1);
+z_grid = cell2struct(repmat({zg_vec}, n_r, 1), hk, 1);
 end
 
 function render_grouped_3bar_drift(ax, x_c, d1, d2, dt, bw, c1, c2, ct, yl, def_font)

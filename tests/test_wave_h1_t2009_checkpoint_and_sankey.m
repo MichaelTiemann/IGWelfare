@@ -195,12 +195,13 @@ end
 
 function Snap = build_synthetic_snap(P0)
 Snap = struct();
-regs = P0.Regions(~strcmpi(P0.Regions, 'Abroad'));
+regs  = P0.Regions(~strcmpi(P0.Regions, 'Abroad'));
+J_syn = P0.J;
 Dist0 = struct(); Pol0 = struct();
 for k = 1:numel(regs)
     hk = ['HH_', regs{k}];
-    Dist0.(hk) = ones(10, 7, 5, 16) / (10 * 7 * 5 * 16);
-    Pol0.(hk)  = ones(3, 10, 7, 5, 16);
+    Dist0.(hk) = ones(10, 7, 5, J_syn) / (10 * 7 * 5 * J_syn);
+    Pol0.(hk)  = ones(3, 10, 7, 5, J_syn);
 end
 Snap.StatDist_SS0 = Dist0;
 Snap.Policy_SS0   = Pol0;
