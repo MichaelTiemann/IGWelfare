@@ -254,6 +254,51 @@ A primary reason climate adaptation and resilience investment stall in democrati
 
 *Companion standalone Panel D (`output/NZ_Dunedin1972/Fig_Doc2R_SS2_DoingMoreWithLess_Dunedin_22.png`; paired with the full 4-panel counter-clockwise validation dashboard in §7.3 and the `FI_FBC1987` Nordic twin comparisons in `Tables 37–42`). Each teal bar replaces the adjacent crimson `SS0` bar for the exact same physical shock, illustrating how pre-emptive buffers and cross-stock commutators shrink both acute fiscal outlays and long-horizon debt.*
 
+### 5.5 Spatially Pinned 5x5 Slack Matrix, Sub-Cell Water-Filling, and Mirage 3 (`Table 43B`)
+
+`src/ledgers/Compute_Spatial_Slack_And_Mirage_Ledger.m` disaggregates national slack trajectories onto the canonical 5-region physical grid (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`, with normalized population weights $`w_r`$, $`\sum_{r=1}^{5} w_r = 1`$) strictly downstream of the Bellman state space (`0-ULP` VFI invariance; exact collapse to `1.0` gates when `Enable_Resilience = false`).
+
+1. **Fungibility-Blended Regional & Two-Zone Sub-Cell Incidence:** Given declarative stock fungibility $`\phi_k \in \lbrack 0, 1 \rbrack`$ (`Spatial_Fungibility_Phi_5`: $`\lbrack 0.00, 0.00, 0.35, 0.70, 1.00 \rbrack`$ NZ; $`\lbrack 0.00, 0.00, 0.45, 0.75, 1.00 \rbrack`$ FI), per-event regional shock shares $`\sigma_{e,r}`$ (`Event_Reg5_Share`, $`\sum_r \sigma_{e,r} = 1`$), and active sub-cell population fractions $`\alpha_{e,r} \in (0, 1\rbrack`$ (`Event_SubCell_Pop_Share_5`), each region splits into an active epicentre sub-cell (weight $`w_r \alpha_{e,r}`$) and an unhit regional complement (weight $`w_r (1 - \alpha_{e,r})`$) with intensity multipliers:
+
+$$
+I_{e,r,k}(\phi_k) = \frac{\sigma_{e,r}}{w_r} (1 - \phi_k) + \phi_k, \qquad I_{e,r,k}^{\mathrm{sub}}(\phi_k) = \frac{\sigma_{e,r}}{w_r \alpha_{e,r}} (1 - \phi_k) + \phi_k, \qquad I_{e,r,k}^{\mathrm{comp}}(\phi_k) = \phi_k
+$$
+
+Because $`\alpha_{e,r} I_{e,r,k}^{\mathrm{sub}}(\phi_k) + (1 - \alpha_{e,r}) I_{e,r,k}^{\mathrm{comp}}(\phi_k) = I_{e,r,k}(\phi_k)`$ and $`\sum_{r=1}^{5} w_r I_{e,r,k}(\phi_k) = 1`$ identically for every $`\phi_k \in \lbrack 0, 1 \rbrack`$, pre-clamp shock draws conserve national aggregate drain without leakage.
+
+2. **Bounded Water-Filling Conservation & Sequential Regional Rebuild:** For each event $`e`$ and stock $`k`$, raw regional draws $`D_{e,r,k} = I_{e,r,k}(\phi_k) \Delta \bar{S}_{e,k}`$ are clamped at local available slack $`S_{e,r,k}^{\mathrm{pre}}`$ (recording local rationing overflow $`\Omega_{e,r,k}^{\mathrm{unabs}} = \max(0, D_{e,r,k} - S_{e,r,k}^{\mathrm{pre}})`$), while any residual national drawdown mass is absorbed proportionally across remaining regional headroom:
+
+$$
+U_{e,r,k} = U_{e,r,k}^{(0)} + \theta_{e,k} \left( S_{e,r,k}^{\mathrm{pre}} - U_{e,r,k}^{(0)} \right), \qquad U_{e,r,k}^{(0)} = \min\left( S_{e,r,k}^{\mathrm{pre}}, D_{e,r,k} \right), \qquad S_{e,r,k}^{\mathrm{trough}} = S_{e,r,k}^{\mathrm{pre}} - U_{e,r,k}
+$$
+
+The same bounded water-filling operator applies to intra-region sub-cell troughs (enforcing $`\alpha_{e,r} S_{e,r,k}^{\mathrm{sub}} + (1 - \alpha_{e,r}) S_{e,r,k}^{\mathrm{comp}} = S_{e,r,k}^{\mathrm{trough}}`$ to `< 1e-14`) and to regional rebuilds weighted by `Event_Reg5_Rebuild_Focus` $`f_{e,r}`$ capped by local drawdown $`U_{e,r,k}`$. Sequential carryover $`S_{e+1,r,k}^{\mathrm{pre}} = S_{e,r,k}^{\mathrm{post}}`$ holds at `0-ULP`, national population-weighted sums match `Hist` to `< 1e-14`, and 2026 `Hormuz_Closure` pre-shock slack closes onto `S_SS0_Init_5` to `< 1e-14`.
+
+3. **Jensen Amplification, Effective Convex Slack, and Emergency Fiscal Federalism (`Phi_5(5)`):** Evaluating the full Tier-3 trough propagator $`M(S)`$ on scalar $`\bar{S}_e^{\mathrm{trough}}`$ versus regional and sub-cell troughs defines the **Spatial Pooling Mirage** metrics:
+
+$$
+J_{e}^{\mathrm{5reg}} = \frac{\sum_{r=1}^{5} w_r M(S_{e,r}^{\mathrm{trough}})}{M(\bar{S}_e^{\mathrm{trough}})} \ge 1, \qquad J_{e}^{\mathrm{sub}} = \frac{\sum_{r=1}^{5} w_r \lbrack \alpha_{e,r} M(S_{e,r}^{\mathrm{sub}}) + (1 - \alpha_{e,r}) M(S_{e,r}^{\mathrm{comp}}) \rbrack}{M(\bar{S}_e^{\mathrm{trough}})} \ge J_{e}^{\mathrm{5reg}}
+$$
+
+$$
+S_{e,k}^{\mathrm{eff}} = M_k^{-1}\left( \sum_{r=1}^{5} w_r M_k(S_{e,r,k}) \right) \le \bar{S}_{e,k}, \qquad H_{e,k}^{\mathrm{hollow}} = \bar{S}_{e,k} - S_{e,k}^{\mathrm{eff}} \ge 0
+$$
+
+Because $`M_k`$ is strictly convex, uniform regional shocks ($`\sigma_{e,r} = w_r`$, $`\alpha_{e,r} = 1`$, $`f_{e,r} = 1`$) collapse identically to $`J_e = 1.000`$, $`H^{\mathrm{hollow}} = 0`$, and zero mirage flags (`< 1e-13`). Varying $`\phi_5`$ across declarative fiscal-federalism anchors (`Phi5_S5_Local_StandAlone = 0.25`, `Phi5_S5_Hybrid_CoFunding_SS0 = 0.80`, `Phi5_S5_National_Grant_SS1 = 1.00`) enforces monotone amplification $`M_{\mathrm{pin}}(\phi_5^{\mathrm{loc}}) \ge M_{\mathrm{pin}}(\phi_5^{\mathrm{hyb}}) \ge M_{\mathrm{pin}}(\phi_5^{\mathrm{nat}})`$.
+
+#### Table 2R.3: Verified Spatial Pooling Mirage & `Phi_5(5)` Fiscal-Federalism Audit (`Table 43B`, `NZ_Dunedin1972`)
+
+| Event (`Year`) | Nat -> Loc Band (`Mirage`) | Epicentre (`S1/S2` Sub Floor) | $`M_{\mathrm{pool}}`$ | $`J^{\mathrm{5reg}}`$ / $`J^{\mathrm{sub}}`$ | $`M_{\mathrm{ep}}^{\mathrm{sub}}`$ | Stand-Alone `Phi_5` Penalty | Max Bellman Drift $`\mathcal{D}_e`$ (`Status`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`GFC_2008`** (`2008`) | `AMBER -> AMBER` (`0`) | `Auckland` (`0.578`) | `0.98` | `1.00x` / `1.00x` | `0.98` | `1.00x` | `0.00` (`WITHIN_ENVELOPE`) |
+| **`ChCh_2011`** (`2011`) | `RED -> RED` (`0`) | `Large` (`0.000`) | `1.34` | `1.24x` / `1.39x` | `5.64` | `1.19x` | `0.00` (`WITHIN_ENVELOPE`) |
+| **`Kaikoura_Wlg_2016`** (`2016`) | `GREEN -> RED` (`1`) | `Rural_South` (`0.000`) | `1.32` | `1.08x` / `1.21x` | `3.78` | `1.03x` | `0.00` (`WITHIN_ENVELOPE`) |
+| **`COVID_2020`** (`2020`) | `RED -> RED` (`0`) | `Large` (`0.295`) | `1.98` | `1.02x` / `1.02x` | `2.47` | `1.02x` | `0.00` (`WITHIN_ENVELOPE`) |
+| **`Gabrielle_2023`** (`2023`) | `GREEN -> RED` (`1`) | `Rural_North` (`0.000`) | `2.53` | `1.44x` / `1.47x` | `17.02` | `1.05x` | `1.01` (`RECALIBRATE_BELLMAN`) |
+| **`Hormuz_Closure`** (`2026`) | `AMBER -> RED` (`1`) | `Rural_North` (`0.089`) | `3.27` | `1.04x` / `1.04x` | `5.51` | `1.06x` | `2.14` (`RECALIBRATE_BELLMAN`) |
+
+---
+
 ## 6. Opt-In Precautionary 5D Bellman Tail-Risk Referee Check (`Table 41`)
 
 ### 6.1 Exact $`O(1)`$-Kronecker Left-Tail Reweighting on the VFI Toolkit Manifold
@@ -282,6 +327,29 @@ $$
 * **Exact `0-ULP` Reduction (`p = 0`) & Matched 4-Regime `OFF`/`ON` Pairs:** When `Enable_Bellman_Tail_Feedback = false` (`p = 0`), $`\mathbf{\Pi}_z(0) = \mathbf{\Pi}_{z,0}`$ identically, producing `0-ULP` drift against the unperturbed baseline value function `V` and stationary distribution `StatDist`. Alongside the six canonical `Table 41` audit rows (`B0`–`B5`), `Eval_Resilience_Bellman_Tail_Check.m` also solves the matched deterministic `SS1` anchor (`SS1_TailFeedback_OFF_CE_Pct`) and exports `Regime_OFF_CE_4` / `Regime_ON_CE_4` across all four regimes (`SS0`, `Offshore NDC/Pine`, `SS1`, `SS2`; note that `Offshore NDC/Pine` shares `SS0`'s deterministic VFI parameters, so its exact `p = 0` anchor is `B0 = 0.00%`).
 * **Exported Audit Table:** `Table41_Resilience_Bellman_Precautionary_Check_<Profile_ID>.csv` reports `Tail_DownJump_Hazard_p`, `Tail_Induced_Asset_Shift_Pct`, `Abroad_Emigration_Pct`, and `Welfare_CE_vs_B0_Pct` across `B0`–`B5`.
 
+### 6.2 Clone-Isolated Spatial Bellman Exception & Demographic Hollowing Harness (`Table 43C`)
+
+When a regional post-rebuild slack hollow drifts persistently below the `SS0` Bellman calibration anchor, the linearized sidecar flags the divergence via a dimensionless envelope-drift monitor:
+
+$$
+\mathcal{D}_{e,r} = \max\left( 0, \frac{\mathbf{p}_{\mathrm{arr}}^{\top} \mathbf{X}_{\mathrm{tot}}(S_{e,r}^{\mathrm{post}}) \, \mathbf{h}_{\mathrm{hard}}}{\mathbf{p}_{\mathrm{arr}}^{\top} \mathbf{X}_{\mathrm{tot}}(\mathbf{S}_{\mathrm{SS0}}) \, \mathbf{h}_{\mathrm{hard}}} - 1 \right), \qquad \mathcal{D}_e = \max_{r \in \lbrace 1, \dots, 5 \rbrace} \mathcal{D}_{e,r}
+$$
+
+classified against declarative YAML gates (`Bellman_Envelope_Warn_RelDrift = 0.25`, `Bellman_Envelope_Recalib_RelDrift = 0.50`). Mainstream ledger runs keep `Bellman_Exception_Mode = 'off'` by default (zero VFI cost; `0-ULP` invariance of `Tables 1–43B` and `Table 41`). When invoked with `Bellman_Exception_Mode = 'on_breach'`, `src/ledgers/Eval_Spatial_Bellman_Exception.m` (sharing the `1.0x`-Kronecker 5D Experience-Asset grid builder `src/ledgers/Build_Resilience_VFI_Grids5D.m`) clones local VFI structures and injects region-specific left-tail hazards $`p_r(S_{e,r}^{\mathrm{post}}) \le p_{\mathrm{cap}}`$ (`Bellman_Tail_Hazard_Cap = 0.49`) into each region's existing `[n_z x n_z]` Rouwenhorst matrix:
+
+$$
+\mathbf{\Pi}_{z,r}(p_r) = (1 - p_r) \, \mathbf{\Pi}_{z,0,r} + p_r \, \mathbf{D}_{\mathrm{left}}, \qquad \mathbf{\Pi}_{z,r}(p_r) \, \mathbf{1} = \mathbf{1}
+$$
+
+Comparing matched 5D Bellman equilibria across **(a) National-Pooled** $`p(\bar{S}_e^{\mathrm{post}})`$, **(b) Spatially Pinned (`Phi_5 = 1.00`)**, and **(c) Pinned + Stand-Alone Local Fiscal (`Phi_5 = 0.25`)** isolates the epicentre welfare wedge and endogenous Gumbel out-migration from `MigrationMatrix_5x6` without mutating mainstream steady-state caches:
+
+#### Table 2R.4: Verified Clone-Isolated Shadow 5D Bellman Exception (`Table 43C`, `Rural_North` Breaches)
+
+| Triggered Event (`Year`) | Drift $`\mathcal{D}_e`$ | $`p_{\mathrm{pool}} \to p_{\mathrm{ep}}`$ (`LocS5`) | `Rural_North` CE vs. `B0` (`Pool -> Pin -> LocS5`) | Pin-minus-Pool Wedge | Gumbel Out-Mig Shift | Implied Pop Share Drift |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Gabrielle_2023`** (`2023`) | `1.01` | `0.065 -> 0.130` (`0.136`) | `-4.50% -> -7.77% -> -8.04%` | `-3.27 pp` | `+0.80 pp` | `-0.38 pp` |
+| **`Hormuz_Closure`** (`2026`) | `2.14` | `0.084 -> 0.202` (`0.219`) | `-5.96% -> -11.47% -> -12.15%` | `-5.51 pp` | `+1.32 pp` | `-0.60 pp` |
+
 ---
 
 ## 7. Schema Validation, Cross-Twin Inheritance, Spatial Commutation, and Plot Contracts
@@ -296,11 +364,11 @@ $$
 
 ### 7.2 Exact 5-Region to 4-Region Spatial Commutation (`< 1e-13`)
 
-In both `Compute_Resilience_Slack_And_SDG_Ledger.m` and `Compute_Shock_Cascade_And_Ratchet_Ledger.m`, 5-region (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`) slack stocks and shock incidences preserve exact population-weighted national means and commute with `Aggregate_Rural_Regions(..., 'mean4', 2)` to within `< 1e-13`, verified by `tests/test_resilience_shock_spec.m` across all four NZ/FI profiles.
+Across `Compute_Resilience_Slack_And_SDG_Ledger.m`, `Compute_Shock_Cascade_And_Ratchet_Ledger.m`, and `Compute_Spatial_Slack_And_Mirage_Ledger.m`, 5-region (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`) slack stocks, trough gates, and shock incidences preserve exact population-weighted national means and commute with `Aggregate_Rural_Regions(..., 'mean4', 2)` to within `< 1e-13`, verified by `tests/test_resilience_shock_spec.m`, `tests/test_spatial_slack_spec.m`, and `tests/test_spatial_pooling_mirage_ledger.m`.
 
 ### 7.3 Publication Figure Contracts (`plots/Plot_Doc1G_*.m`)
 
-Four publication-grade plot modules consume `Tables 37–43B` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, and `igw_smart_incanvas_legend` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
+Five publication-grade plot modules consume `Tables 37–43C` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, and `igw_smart_incanvas_legend` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
 
 * `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
 * `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
@@ -314,6 +382,10 @@ Four publication-grade plot modules consume `Tables 37–43B` via `Resolve_IGW_O
 * `plots/Plot_Doc1G_Historical_Shock_Validation.m` -> `output/<Profile_ID>/Fig_Doc1G_Historical_Shock_Validation_<AnchorTag>.png` + companion standalone `output/<Profile_ID>/Fig_Doc2R_SS2_DoingMoreWithLess_<AnchorTag>.png`
 
 ![Historical and Chokepoint NZ Shock Validation (Counter-Clockwise: A. 5-Slack Double Stack & Net Crown Debt; B. Crown Fiscal Backtest Tier-1+2 Direct + Tier-3 Cascade vs. Actual; C. Human-Capital Landing Stacked Physical + Urban AHC Squeeze vs. GUiNZ; D. Counterfactual SS0 vs. SS2 Replay & S4 Electrification Shield)](output/NZ_Dunedin1972/Fig_Doc1G_Historical_Shock_Validation_Dunedin_22.png)
+
+* `plots/Plot_Doc1G_Spatial_Pooling_Mirage.m` -> `output/<Profile_ID>/Fig_Doc1G_Spatial_Pooling_Mirage_<AnchorTag>.png`
+
+![Spatially Pinned 5x5 Resilience Slack Matrix, The Spatial Pooling Mirage, Phi_5(5) Emergency Fiscal Federalism, and Clone-Isolated Shadow Bellman Exception](output/NZ_Dunedin1972/Fig_Doc1G_Spatial_Pooling_Mirage_Dunedin_22.png)
 
 ---
 

@@ -79,6 +79,7 @@ Raw.Profile_ID           = '';
 Raw.Baseline_Anchor_Year = NaN;
 Raw.Slack_Labels_5       = {};
 Raw.Hazard_Labels_7      = {};
+Raw.Region_Labels_5      = {};
 Raw.Events               = {};
 
 ctx_top  = '';
@@ -112,7 +113,7 @@ for i = 1:numel(lines)
         continue;
     end
 
-    if strcmp(ctx_top, 'Slack_Labels_5') || strcmp(ctx_top, 'Hazard_Labels_7')
+    if strcmp(ctx_top, 'Slack_Labels_5') || strcmp(ctx_top, 'Hazard_Labels_7') || strcmp(ctx_top, 'Region_Labels_5')
         if strncmp(t_str, '- ', 2)
             item_val = parse_yaml_scalar_or_vec(strtrim(t_str(3:end)));
             Raw.(ctx_top){end + 1, 1} = char(item_val);
@@ -235,6 +236,11 @@ if isempty(Raw.Schema_Version) || numel(Raw.Slack_Labels_5) ~= 5 || numel(Raw.Ha
     error('IGWelfare:InvalidHistoricalShockSchema', ...
         'Top-level Schema_Version, Slack_Labels_5 (5), or Hazard_Labels_7 (7) invalid in %s.', yaml_path);
 end
+expected_reg5 = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; 'Auckland'};
+if numel(Raw.Region_Labels_5) ~= 5 || ~isequal(Raw.Region_Labels_5(:), expected_reg5)
+    error('IGWelfare:InvalidHistoricalShockSchema', ...
+        'Top-level Region_Labels_5 must match canonical 5-region order in %s.', yaml_path);
+end
 
 nE = numel(Raw.Events);
 if nE ~= 6
@@ -247,6 +253,7 @@ req_fields = { ...
     'Event_ID', 'Year', 'Event_Label', 'Event_Class', 'Epistemic_Status', ...
     'Nominal_GDP_Anchor_BNZD', 'Shock_Mix_Weights_7', 'Raw_Physical_Scale_Lambda', ...
     'S_Pre_5', 'S_Drawdown_5', 'S_Rebuilt_5', 'S_Unreplaced_5', ...
+    'Event_Reg5_Share', 'Event_SubCell_Pop_Share_5', 'Event_Reg5_Rebuild_Focus', 'Spatial_Source_Anchor', ...
     'Empirical_Direct_Loss_BNZD', 'Empirical_Crown_Fiscal_PctGDP', ...
     'Empirical_Insurance_Reinsurance_BNZD', 'Empirical_NetDebt_Start_PctGDP', ...
     'Empirical_NetDebt_End_PctGDP', 'Empirical_Peak_GDP_Hit_Pct', ...
@@ -272,8 +279,12 @@ Shock_Weights_6x7   = zeros(nE, 7);
 S_Pre_6x5           = zeros(nE, 5);
 S_Drawdown_6x5      = zeros(nE, 5);
 S_Rebuilt_6x5       = zeros(nE, 5);
-S_Unreplaced_6x5    = zeros(nE, 5);
-S_Post_6x5          = zeros(nE, 5);
+S_Unreplaced_6x5        = zeros(nE, 5);
+S_Post_6x5              = zeros(nE, 5);
+Event_Reg5_Share_6x5    = zeros(nE, 5);
+Event_SubCell_Share_6x5 = zeros(nE, 5);
+Event_Rebuild_Focus_6x5 = zeros(nE, 5);
+Spatial_Anchors_Cell    = cell(nE, 1);
 Emp_Loss_BNZD_6     = zeros(nE, 1);
 Emp_Fiscal_PctGDP_6 = zeros(nE, 1);
 Emp_Ins_BNZD_6      = zeros(nE, 1);
@@ -339,6 +350,22 @@ for e = 1:nE
             'Lambda and Nominal_GDP_Anchor_BNZD must be strictly positive on %s.', Ev.Event_ID);
     end
 
+    reg5_sh = double(Ev.Event_Reg5_Share(:)');
+    if numel(reg5_sh) ~= 5 || any(~isfinite(reg5_sh)) || any(reg5_sh < 0.0) || abs(sum(reg5_sh) - 1.0) > 1e-9
+        error('IGWelfare:InvalidHistoricalShockSchema', ...
+            'Event_Reg5_Share on %s must be 5 non-negative weights summing to 1.0.', Ev.Event_ID);
+    end
+    sub5_sh = double(Ev.Event_SubCell_Pop_Share_5(:)');
+    if numel(sub5_sh) ~= 5 || any(~isfinite(sub5_sh)) || any(sub5_sh <= 0.0) || any(sub5_sh > 1.0)
+        error('IGWelfare:InvalidHistoricalShockSchema', ...
+            'Event_SubCell_Pop_Share_5 on %s must lie strictly in (0, 1].', Ev.Event_ID);
+    end
+    reb5_fc = double(Ev.Event_Reg5_Rebuild_Focus(:)');
+    if numel(reb5_fc) ~= 5 || any(~isfinite(reb5_fc)) || any(reb5_fc <= 0.0)
+        error('IGWelfare:InvalidHistoricalShockSchema', ...
+            'Event_Reg5_Rebuild_Focus on %s must be 5 strictly positive weights.', Ev.Event_ID);
+    end
+
     Event_IDs{e}          = char(Ev.Event_ID);
     Event_Labels{e}       = char(Ev.Event_Label);
     Event_Classes{e}      = char(Ev.Event_Class);
@@ -357,8 +384,12 @@ for e = 1:nE
     S_Pre_6x5(e,:)         = s_pre;
     S_Drawdown_6x5(e,:)    = s_used;
     S_Rebuilt_6x5(e,:)     = s_reb;
-    S_Unreplaced_6x5(e,:)  = s_unr;
-    S_Post_6x5(e,:)        = s_post;
+    S_Unreplaced_6x5(e,:)        = s_unr;
+    S_Post_6x5(e,:)              = s_post;
+    Event_Reg5_Share_6x5(e,:)    = reg5_sh;
+    Event_SubCell_Share_6x5(e,:) = sub5_sh;
+    Event_Rebuild_Focus_6x5(e,:) = reb5_fc;
+    Spatial_Anchors_Cell{e}      = char(Ev.Spatial_Source_Anchor);
     Emp_Loss_BNZD_6(e)     = double(Ev.Empirical_Direct_Loss_BNZD);
     Emp_Fiscal_PctGDP_6(e) = double(Ev.Empirical_Crown_Fiscal_PctGDP);
     Emp_Ins_BNZD_6(e)      = double(Ev.Empirical_Insurance_Reinsurance_BNZD);
@@ -390,6 +421,7 @@ S.Baseline_Anchor_Year               = double(Raw.Baseline_Anchor_Year);
 S.N_Events                           = nE;
 S.Slack_Labels_5                     = Raw.Slack_Labels_5(:);
 S.Hazard_Labels_7                    = Raw.Hazard_Labels_7(:);
+S.Region_Labels_5                    = Raw.Region_Labels_5(:);
 S.Event_IDs                          = Event_IDs;
 S.Event_Labels                       = Event_Labels;
 S.Event_Classes                      = Event_Classes;
@@ -404,6 +436,11 @@ S.S_Drawdown_6x5                     = S_Drawdown_6x5;
 S.S_Rebuilt_6x5                      = S_Rebuilt_6x5;
 S.S_Unreplaced_6x5                   = S_Unreplaced_6x5;
 S.S_Post_6x5                         = S_Post_6x5;
+S.Event_Reg5_Share_6x5               = Event_Reg5_Share_6x5;
+S.Event_Reg4_Share_6x4               = [Event_Reg5_Share_6x5(:, 1) + Event_Reg5_Share_6x5(:, 2), Event_Reg5_Share_6x5(:, 3:5)];
+S.Event_SubCell_Pop_Share_6x5        = Event_SubCell_Share_6x5;
+S.Event_Reg5_Rebuild_Focus_6x5       = Event_Rebuild_Focus_6x5;
+S.Spatial_Source_Anchors             = Spatial_Anchors_Cell;
 S.Empirical_Direct_Loss_BNZD         = Emp_Loss_BNZD_6;
 S.Empirical_Crown_Fiscal_PctGDP      = Emp_Fiscal_PctGDP_6;
 S.Empirical_Insurance_Reinsurance_BNZD = Emp_Ins_BNZD_6;
