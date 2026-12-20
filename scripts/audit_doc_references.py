@@ -179,6 +179,59 @@ def expand_ref_numbers(spec: str) -> list[int]:
     return nums
 
 
+def check_and_sync_test_counts(repo_root: Path, sync: bool = False) -> list[str]:
+    """Enforce 1-to-1 live tests/test_*.m count parity matching tests/test_ns5_monograph_parity.m."""
+    n_tests = len(list((repo_root / "tests").glob("test_*.m")))
+    tok_n = f"`{n_tests}`"
+    tok_nn = f"`{n_tests}/{n_tests}`"
+    tok_ntest = f"`{n_tests}`-test"
+
+    targets = [
+        ("README.md", [tok_n, tok_nn]),
+        ("USER_GUIDE.md", [tok_n]),
+        ("Document 2.md", [tok_ntest]),
+        ("Document 2G.md", [tok_n, tok_nn]),
+    ]
+
+    if sync:
+        pat_nn = re.compile(r"`(\d{2,3})/\1`")
+        pat_ntest = re.compile(r"`(\d{2,3})`-test")
+        pat_ctx = re.compile(
+            r"(`)(\d{2,3})(`(?=(?:\s+(?:automated|contract|unit|passing|live|regression|parity|core|MATLAB|Octave|test))|-test))"
+        )
+        for rel, _ in targets:
+            fp = repo_root / rel
+            if not fp.exists():
+                continue
+            orig = fp.read_text(encoding="utf-8")
+            updated = pat_nn.sub(
+                lambda m: tok_nn if int(m.group(1)) >= 68 else m.group(0), orig
+            )
+            updated = pat_ntest.sub(
+                lambda m: tok_ntest if int(m.group(1)) >= 68 else m.group(0), updated
+            )
+            updated = pat_ctx.sub(
+                lambda m: f"`{n_tests}`" if int(m.group(2)) >= 68 else m.group(0), updated
+            )
+            if updated != orig:
+                fp.write_text(updated, encoding="utf-8")
+                print(f"  [SYNC] Updated test count to {n_tests} in {rel}")
+
+    issues: list[str] = []
+    for rel, req_tokens in targets:
+        fp = repo_root / rel
+        if not fp.exists():
+            issues.append(f"{rel} -> Missing file for test-count parity check (live count {n_tests})")
+            continue
+        body = fp.read_text(encoding="utf-8")
+        missing = [t for t in req_tokens if t not in body]
+        if missing:
+            issues.append(
+                f"{rel} -> Test count out of sync with live count {n_tests} (missing {', '.join(missing)}; run with --sync-test-count)"
+            )
+    return issues
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit IGWelfare Markdown headers and cross-references.")
     ap.add_argument("--no-docs-dir", action="store_true", help="Skip docs/*.md files.")
@@ -188,6 +241,7 @@ def main() -> int:
         default=Path("/tmp/igw_header_index.md"),
         help="Path to write full extracted header index (default: /tmp/igw_header_index.md).",
     )
+    ap.add_argument("--sync-test-count", action="store_true", help="Auto-sync live tests/test_*.m count in README.md, USER_GUIDE.md, Document 2.md, and Document 2G.md")
     args = ap.parse_args()
 
     files = discover_markdown_files(include_docs_dir=not args.no_docs_dir)
@@ -387,6 +441,8 @@ def main() -> int:
     report_bucket("Mismatched Cross-Document Parts", missing_parts)
     report_bucket("Undefined [Ref N] Citations", missing_refs)
     report_bucket("MathJax & GFM Display-Math Hygiene", mathjax_issues)
+    test_count_issues = check_and_sync_test_counts(Path.cwd(), sync=args.sync_test_count)
+    report_bucket("Live Test-Suite Count Parity", test_count_issues)
 
     total_errors = (
         len(missing_files)
@@ -395,6 +451,7 @@ def main() -> int:
         + len(missing_parts)
         + len(missing_refs)
         + len(mathjax_issues)
+        + len(test_count_issues)
     )
     print(f"\nTOTAL ISSUES: {total_errors}")
     return 1 if total_errors else 0
