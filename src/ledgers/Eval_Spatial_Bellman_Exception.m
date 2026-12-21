@@ -26,7 +26,7 @@ if nargin < 1 || isempty(Params)
     pid_in = Profile_ID;
 elseif ischar(Params) || isstring(Params)
     pid_in = char(Params);
-elseif isstruct(Params)
+else
     if isfield(Params, 'Profile_ID') && ~isempty(Params.Profile_ID)
         pid_in = char(Params.Profile_ID);
     else
@@ -46,6 +46,9 @@ scope_mode   = lower(get_str_opt_local(Opts, 'Exception_Scope',       'on_breach
 grid_mode    = lower(get_str_opt_local(Opts, 'Grid_Mode',             'compact'));
 enable_tail  = get_bool_opt_local(Opts,      'Enable_Bellman_Tail_Feedback', true);
 enable_tier3 = get_bool_opt_local(Opts,      'Enable_Tier3_Cascades', true);
+enable_haz   = get_bool_opt_local(Opts,      'Enable_Insurance_Retreat_Overlay', false);
+enable_hyst  = get_bool_opt_local(Opts,      'Enable_Coupled_Hysteresis', false);
+write_hyst   = get_bool_opt_local(Opts,      'Write_CSV_Hysteresis',  false);
 max_ig_it    = round(get_num_opt_local(Opts, 'MaxIGIter',             12));
 write_csv    = get_bool_opt_local(Opts,      'Write_CSV',             false);
 verbose_flag = get_bool_opt_local(Opts,      'Verbose',               false);
@@ -328,6 +331,27 @@ Out = struct( ...
     'Table43C',                   Table43C, ...
     'CSV_Path',                   csv_path);
 
+if enable_haz
+    Out.Insurance_Retreat_Overlay = Eval_Insurance_Retreat_Bellman_Overlay( ...
+        P0, Sol_B0, grid_mode, Spec, Hist, Spatial_Ledger, SL_Loc, Regs, pop_w, ...
+        trig_idx, D_left, prob_w, p0_ss0, p_cap, eta_c, enable_tail, enable_tier3, max_ig_it);
+end
+
+if enable_hyst
+    Hyst_Opts                                   = Opts;
+    Hyst_Opts.Grid_Mode                         = grid_mode;
+    Hyst_Opts.Event_Indices                     = trig_idx;
+    Hyst_Opts.Enable_Bellman_Tail_Feedback      = enable_tail;
+    Hyst_Opts.Enable_Tier3_Cascades             = enable_tier3;
+    Hyst_Opts.Enable_Insurance_Retreat_Overlay  = enable_haz;
+    Hyst_Opts.MaxIGIter                         = max_ig_it;
+    Hyst_Opts.Write_CSV                         = write_hyst;
+    Hyst_Opts.OutputDir                         = out_dir_in;
+    Hyst_Opts.Precomputed_SL_Loc                = SL_Loc;
+    Hyst_Opts.Precomputed_Sol_B0                = Sol_B0;
+    Out.Coupled_Hysteresis = Solve_Spatial_Hysteresis_FixedPoint(P0, Spatial_Ledger, Hyst_Opts);
+end
+
 if verbose_flag
     disp(Table43C);
 end
@@ -531,7 +555,7 @@ fclose(fid);
 end
 
 function v = get_bool_opt_local(S, fn, defv)
-if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
+if isfield(S, fn) && ~isempty(S.(fn))
     v = logical(S.(fn));
 else
     v = logical(defv);
@@ -539,7 +563,7 @@ end
 end
 
 function v = get_num_opt_local(S, fn, defv)
-if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
+if isfield(S, fn) && ~isempty(S.(fn))
     v = double(S.(fn)(1));
 else
     v = double(defv);
@@ -547,7 +571,7 @@ end
 end
 
 function s = get_str_opt_local(S, fn, defv)
-if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
+if isfield(S, fn) && ~isempty(S.(fn))
     s = char(S.(fn));
 else
     s = defv;

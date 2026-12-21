@@ -350,6 +350,30 @@ Comparing matched 5D Bellman equilibria across **(a) National-Pooled** $`p(\bar{
 | **`Gabrielle_2023`** (`2023`) | `1.03` | `0.065 -> 0.131` (`0.167`) | `-4.50% -> -7.82% -> -13.69%` | `-3.31 pp` | `+0.80 pp` | `-0.38 pp` |
 | **`Hormuz_Closure`** (`2026`) | `2.16` | `0.084 -> 0.203` (`0.289`) | `-5.96% -> -11.51% -> -19.86%` | `-5.55 pp` | `+1.32 pp` | `-0.60 pp` |
 
+### 6.3 Horizon-2 Endogenous Spatial Feedback Operators & Three-Band Epistemic Tags (`Waves H2-B, H2-A, & H2-C`; `Table 43D`)
+
+Horizon 2 adds three opt-in, declaratively parameterized (`resilience_and_shocks.yaml`) feedback operators downstream of or clone-isolated from the baseline Bellman solver (`Enable_*_Default = false`, preserving `0-ULP` baseline invariance and attaching machine-readable `Epistemic_Content` structs across `E1` Accounting/Statutory, `E2` Calibrated Structural, and `E3` Scenario Synthesis):
+
+1. **Statutory Non-Water Rates-Cap & Utility Carve-Out Sidecar (`Wave H2-B`, `Compute_Statutory_Rates_Cap_Sidecar.m`, `Statutory_Rates_Cap_Overlay`):** Partitions own-source municipal revenue into capped non-water general rates $`R_{\mathrm{gen}}^{\mathrm{req}}(t)`$ and uncapped ring-fenced water/utility charges $`W_{\mathrm{cco}}^{\mathrm{base}}(t)`$. Above the CPI-deflated statutory trajectory $`R_{\mathrm{gen}}^{\mathrm{cap}}(t)`$, the binding fiscal squeeze $`\Delta F_{\mathrm{sq},r}(t) = \max(0, R_{\mathrm{gen},r}^{\mathrm{req}}(t) - R_{\mathrm{gen},r}^{\mathrm{cap}}(t))`$ allocates across uncapped utility fee carve-outs $`\Delta W_{\mathrm{carve},r}(t) = \min(\bar{\mu}_W W_{\mathrm{cco},r}^{\mathrm{base}}, \alpha_{\mathrm{carve}} \Delta F_{\mathrm{sq},r})`$ and `Sector 4B` preventive renewal rationing $`\Delta I_{4B,r}^{\mathrm{cann}}(t)`$, conserving regional budgets (`< 3.7e-12`) and `5reg <-> 4reg` `mean4` commutation (`< 3.7e-12`) while accruing physical backlog via `cumtrapz` and annual operating drag `/yr` via $`M_1(S_1)`$ [Ref 9, Ref 31].
+2. **Absorbing Hazard-Zone Collateral Markov Factor (`Wave H2-A`, `Compute_Insurance_Retreat_Spec_And_Markov.m`, `Eval_Insurance_Retreat_Bellman_Overlay.m`, `ReturnFn_SpatialHH_HazardRetreat.m`):** Rather than routing flood/coastal red-zoning through VFI Toolkit's memoryless i.i.d. `n_e` slot [Ref 88], `Enable_Insurance_Retreat_Overlay = true` forms the `2.0x` Kronecker exogenous transition kernel $`\mathbf{\Pi}_{z \times \mathrm{haz},r} = \mathbf{\Pi}_{\mathrm{haz},r}(S_{r,1}^{\mathrm{sub}}, S_{r,2}^{\mathrm{sub}}) \otimes \mathbf{\Pi}_{z,r}(p_r)`$ with absorbing lower-left zero $`\Pi_{\mathrm{haz},r}(2,1) \equiv 0`$. In-period $`z_{\mathrm{haz}} = 1`$ occupancy enters flow utility via LVR collateral tightening and uninsured maintenance carry, whereas the balance-sheet property haircut $`\Delta A_{\mathrm{exit},r}(\Phi_5)`$ crystallizes once onto household net worth `a` via a sparse block-diagonal mass-conserving projection operator upon relocation or funded Category-3 buyout ($`z_{\mathrm{haz}}: 1 \to 0`$, `< 1e-13` BLAS clean-slice parity at $`p_{\mathrm{retreat}} = 0`$).
+3. **Coupled Dixit–Pindyck Firm & Gumbel Demographic Fixed Point (`Wave H2-C`, `Compute_Coupled_Hysteresis_Step.m`, `Build_Hysteresis_Stabilization_Floor.m`, `Solve_Spatial_Hysteresis_FixedPoint.m`, `Table 43D`):** Solves a safeguarded Walker–Ni Anderson-accelerated fixed point (`tol = 1e-6`) over stationary domestic population shares $`w_r`$, mobile skilled-cohort mass $`L_{\mathrm{skill},r}`$, and high-productivity regional firm share $`\omega_{\mathrm{firm},r} = p_{\mathrm{up},r} / (p_{\mathrm{up},r} + p_{\mathrm{dn},r})`$ [Ref 92]:
+
+$$
+p_{\mathrm{dn},r} = \min\!\left(\bar{p}_{\mathrm{dn}},\, p_{\mathrm{dn},r}^0 + \Delta p_{\mathrm{exit}} \max\!\left(0, \frac{S_{\mathrm{crit}} - S_{r,14}^{\mathrm{eff}}}{S_{\mathrm{crit}}}\right)^{\gamma_{\mathrm{exit}}}\right), \qquad
+D_{\mathrm{base},r}(w_r, \omega_{\mathrm{firm},r}) = \max\!\left(\underline{D},\, \theta_{\mathrm{comm}}^0 \frac{\omega_{\mathrm{firm},r}}{\omega_{\mathrm{firm},r}^0} + (1 - \theta_{\mathrm{comm}}^0) \frac{w_r}{w_r^0}\right)
+$$
+
+   with sunk-cost re-entry deadband $`S_{\mathrm{crit}} + \Delta S_{\mathrm{hyst}} < S_{14,\mathrm{SS0}}`$ suppressing $`p_{\mathrm{up},r}`$ to $`\rho_{\mathrm{sunk}} p_{\mathrm{up},r}^0 \ll p_{\mathrm{dn},r}`$ after trough closures while concentrating municipal overhead and water carve-outs onto remaining households by $`1 / D_{\mathrm{base},r}`$.
+
+#### Table 2R.5: Verified Horizon-2 Coupled Hysteresis Fixed-Point Benchmarks (`Table 43D`, Compact Grid)
+
+| Twin & Triggered Event (`Epicentre`) | `Devolved_StatusQuo_Capped` ($`\omega_{\mathrm{FP}}`$ / Pop / `CE%`) `[E2]` | `Crown_Backstop_Only` ($`\omega_{\mathrm{FP}}`$ / Pop / `CE%`) `[E2]` | `Integrated_Stewardship_Floor` ($`\omega_{\mathrm{FP}}`$ / Pop / `CE%`) `[E3]` | Outer Anderson Iters (`MaxResid`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`NZ` `Gabrielle_2023`** (`Rural_North`, `1.0x`) | `0.108` / `-1.44 pp` / **`-35.35%`** | `0.190` / `-1.10 pp` / **`-12.45%`** | `0.534` / `-0.03 pp` / **`-2.12%`** | `[14, 8, 5]` (`< 1e-6`) |
+| **`NZ` `Hormuz_Closure`** (`Rural_North`, `1.0x`) | `0.088` / `-1.54 pp` / **`-42.81%`** | `0.172` / `-1.23 pp` / **`-16.46%`** | `0.531` / `-0.04 pp` / **`-2.38%`** | `[13, 8, 5]` (`< 1e-6`) |
+| **`NZ` `Gabrielle_2023` Joint `H2-A+B+C`** (`2.0x` `z_haz`) | `0.110` / `-1.34 pp` / **`-40.44%`** | `0.174` / `-1.45 pp` / **`-15.71%`** | `0.534` / `-0.03 pp` / **`-2.12%`** | `[11, 9, 5]` (`< 1e-6`) |
+| **`FI` `FI_EasternCorridor_Stress`** (`Rural_North`, `1.0x`) | `0.198` / `-4.05 pp` / **`-29.89%`** | `0.477` / `-0.13 pp` / **`-4.31%`** | `0.535` / `-0.01 pp` / **`-2.28%`** | `[11, 6, 5]` (`< 1e-6`) |
+
 ---
 
 ## 7. Schema Validation, Cross-Twin Inheritance, Spatial Commutation, and Plot Contracts
