@@ -717,19 +717,19 @@
           </div>
           <!-- TRAJ_SUBBAR_OPTB_START -->
           <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
-            <div style="display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;">
-              <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
-                <strong style="font-size:11.5px; color:#0f293a;">Debt &amp; Fiscal Display:</strong>
-                <button type="button" class="traj-ref-btn active" data-tmode="level" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP &middot; Table 21)</button>
-                <button type="button" class="traj-ref-btn" data-tmode="zero" title="Compare Net Debt-to-GDP Wedge (Delta pp GDP vs. SS0 / Counterfactual) alongside Annual OBEGAL, Welfare Flow, and Active Lens Trajectory">2. Net Debt Wedge (&Delta; pp GDP)</button>
-                <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
-                <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" title="Accrual Balance-Sheet Comparison: Cumulative OBEGAL Debt Reduction ($B) against SS0 and Active Policy Net Sovereign Debt Stock ($B)">4. Debt Reduction vs. Net Debt ($B)</button>
-              </div>
-              <button type="button" id="trajGuideToggleBtn" style="font-size:11.2px; font-weight:600; color:#0f293a; background:#e2e8f0; border:1px solid #94a3b8; border-radius:5px; padding:3px 9px; cursor:pointer;" title="Expand plain-English explanation of all symbols, double-entry channels, and model extrapolation boundaries">&#128214; Explain Ledger &amp; Shorthand &#9662;</button>
+            <div style="display:flex; flex-wrap:nowrap; gap:5px; align-items:center; overflow-x:auto;">
+              <strong style="font-size:11.3px; color:#0f293a; white-space:nowrap;">Debt &amp; Fiscal Display:</strong>
+              <button type="button" class="traj-ref-btn active" data-tmode="level" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP)</button>
+              <button type="button" class="traj-ref-btn" data-tmode="zero" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Compare Net Debt-to-GDP Wedge (Delta pp GDP vs. SS0 / Counterfactual) alongside Annual OBEGAL, Welfare Flow, and Active Lens Trajectory">2. Net Debt Wedge (&Delta; pp GDP)</button>
+              <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
+              <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Accrual Balance-Sheet Comparison: Cumulative OBEGAL Debt Reduction ($B) against SS0 and Active Policy Net Sovereign Debt Stock ($B)">4. Debt Reduction vs. Net Debt ($B)</button>
             </div>
-            <div id="trajCoverSummaryTxt" style="margin-top:5px; font-size:11.2px; color:#1e293b; font-variant-numeric:tabular-nums;"></div>
+            <div id="trajCoverSummaryTxt" style="margin-top:6px; font-size:11.2px; color:#1e293b; font-variant-numeric:tabular-nums;"></div>
             <div id="trajExtrapBanner" style="display:none; margin-top:6px; padding:6px 10px; border-radius:5px; font-size:11.1px; line-height:1.42;"></div>
-            <div style="margin-top:4px; font-size:10.5px; color:#475569;"><strong>Double&ndash;Entry Identity (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> <code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> (Direct Primary Cash + Tax Buoyancy <code>&tau;_net &middot; &Delta;Y_t</code> + Sovereign Interest Saved). Click <strong>Explain Ledger &amp; Shorthand</strong> for a full plain-English breakdown.</div>
+            <div style="margin-top:5px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; font-size:10.5px; color:#475569;">
+              <span><strong>Double&ndash;Entry Identity (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> <code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> (Direct Primary Cash + Tax Buoyancy <code>&tau;_net &middot; &Delta;Y_t</code> + Sovereign Interest Saved).</span>
+              <button type="button" id="trajGuideToggleBtn" style="font-size:10.8px; font-weight:600; color:#0f293a; background:#e2e8f0; border:1px solid #94a3b8; border-radius:5px; padding:2px 8px; cursor:pointer; white-space:nowrap;" title="Expand plain-English explanation of all symbols, double-entry channels, and model extrapolation boundaries">&#128214; Explain Ledger &amp; Shorthand &#9662;</button>
+            </div>
             <div id="trajPlainGuideDrawer" style="display:none; margin-top:9px; padding:11px 13px; background:#ffffff; border:1px solid #94a3b8; border-left:4px solid #0f705c; border-radius:6px; font-size:11.4px; line-height:1.5; color:#1e293b;"></div>
           </div>
           <!-- TRAJ_SUBBAR_OPTB_END -->
@@ -3671,7 +3671,7 @@ const IGW_ENGINE = (function() {
         extEl.style.background = "#fef2f2";
         extEl.style.border = "1px solid #ef4444";
         extEl.style.color = "#7f1d1d";
-        extEl.innerHTML = `<strong>&#128680; Sovereign Market-Closure Ceiling Breached in ${LAct.insolvencyYear} (250.0% Net Debt/GDP &mdash; &ldquo;Trading While Insolvent&rdquo;):</strong> Voluntary sovereign bond-market access closes once net public debt crosses <strong>250.0% GDP</strong> in <strong>${LAct.insolvencyYear}</strong> ${fmtCulpritBarHtml(LAct, LAct.insolvencyYear <= 2065 ? YEARS.indexOf(LAct.insolvencyYear) : idxEnd, false)}. Displayed Sovereign Debt is capped at <strong>250.0% GDP</strong> from <strong>${LAct.insolvencyYear}</strong> onward; uncapped mechanical runouts (<code>${LAct.debtShock[idxEnd].toFixed(0)}%</code> in 2065 &rarr; <code>${(LAct.rawYr60Pct || LAct.debtYr60Pct).toFixed(0)}%</code> in Yr 60; <code>+${sym}${(LAct.insolvExYr60B || 0).toFixed(0)}B</code> unfinanced deficit overhang) represent unclosed mathematical extrapolations where forced IMF/statutory restructuring or inflationary monetization intervenes.`;
+        extEl.innerHTML = `<strong>&#128680; Sovereign Market-Closure Ceiling Breached in ${LAct.insolvencyYear} (250.0% Net Debt/GDP &mdash; &ldquo;Trading While Insolvent&rdquo;):</strong> Voluntary sovereign bond-market access closes once net public debt crosses <strong>250.0% GDP</strong> in <strong>${LAct.insolvencyYear}</strong>. Displayed Sovereign Debt is capped at <strong>250.0% GDP</strong> from <strong>${LAct.insolvencyYear}</strong> onward; uncapped mechanical runouts (<code>${LAct.debtShock[idxEnd].toFixed(0)}%</code> in 2065 &rarr; <code>${(LAct.rawYr60Pct || LAct.debtYr60Pct).toFixed(0)}%</code> in Yr 60; <code>+${sym}${(LAct.insolvExYr60B || 0).toFixed(0)}B</code> unfinanced deficit overhang) represent unclosed mathematical extrapolations where forced IMF/statutory restructuring or inflationary monetization intervenes.`;
       } else if (LAct.prudentGoalYear !== null || (LAct.ss2FundedShare > 0.05 && LAct.debtYr60Pct <= LAct.prudentTargetPct + 6.0)) {
         const goalYrTxt = LAct.prudentGoalYear ? `achieves the <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> prudent anchor in <strong>${LAct.prudentGoalYear}</strong> and ` : "";
         extEl.style.display = "block";
@@ -4991,6 +4991,10 @@ const IGW_ENGINE = (function() {
     elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
     elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
     // WAVE_OPTB_KPI4_START
+    window.igwJumpToViewC = window.igwJumpToViewC || function() {
+      const btnC = document.querySelector('.view-btn[data-view="trajectory"]');
+      if (btnC) btnC.click();
+    };
     const Lkpi = IGW_ENGINE.evalVectorLedger(stateToUVec(itemState), activeProfile, activeHarvYrs, activePersistMode);
     const pSymKpi = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
     const trueBaseAtH = (Lkpi.debtBase && Lkpi.debtBase[effDebtIdx] !== undefined) ? Lkpi.debtBase[effDebtIdx] : baseDebtAtH;
@@ -4998,29 +5002,61 @@ const IGW_ENGINE = (function() {
     const yr60ActPct  = (Lkpi.debtYr60Pct !== undefined) ? Lkpi.debtYr60Pct : trueActAtH;
     const yr60BasePct = (Lkpi.debtBaseYr60Pct !== undefined) ? Lkpi.debtBaseYr60Pct : trueBaseAtH;
     const yr60Col     = (yr60ActPct <= yr60BasePct + 1e-4) ? "var(--pos)" : "var(--neg)";
-    const yr60ExtrapTag = Lkpi.insolvencyYear
-      ? ` &middot; <span style="color:#b91c1c;" title="Breaches 250% GDP sovereign market-closure ceiling (trading while insolvent) in ${Lkpi.insolvencyYear}; capped at 250%">250% Cap (${Lkpi.insolvencyYear})</span>`
-      : ((Lkpi.zeroDebtYear !== null && Lkpi.isUnclosedExtrap)
-          ? ` &middot; <span style="color:#b45309;" title="Gross debt reaches 0% in ${Lkpi.zeroDebtYear}; capped at 0%">0% in ${Lkpi.zeroDebtYear}</span>`
-          : (Lkpi.prudentGoalYear ? ` &middot; &le;${Lkpi.prudentTargetPct.toFixed(0)}% in ${Lkpi.prudentGoalYear}` : ""));
-    const yr60KpiLine = `<br>Yr 60 (2083): <strong style="color:${yr60Col};">${yr60ActPct.toFixed(1)}% GDP</strong> (vs ${yr60BasePct.toFixed(1)}% SS0)${yr60ExtrapTag}`;
     const dsActAtH = Lkpi.debtServActB ? Lkpi.debtServActB[effDebtIdx] : 0.0;
     const ds0AtH   = Lkpi.debtServBaseB ? Lkpi.debtServBaseB[effDebtIdx] : 0.0;
     const wfFlowH  = Lkpi.welfareFlowB ? Lkpi.welfareFlowB[effDebtIdx] : 0.0;
-    let coverKpiLine = "";
+
+    const kpiRowStyle = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.38;";
+    const kpiLine1 = `<span style="${kpiRowStyle}">${effDebtYr} Net Debt: <strong>${trueActAtH.toFixed(1)}% GDP</strong> (vs ${trueBaseAtH.toFixed(1)}% SS0)</span>`;
+    const kpiLine2 = `<span style="${kpiRowStyle}">Yr 60 (2083): <strong style="color:${yr60Col};">${yr60ActPct.toFixed(1)}% GDP</strong> (vs ${yr60BasePct.toFixed(1)}% SS0)</span>`;
+    let kpiLine3Txt = "";
     if (activeIdx0.length === 0) {
-      coverKpiLine = `<br>SS0 Debt Serv: <strong>${pSymKpi}${ds0AtH.toFixed(1)}B/yr</strong>`;
+      kpiLine3Txt = `SS0 Debt Service: <strong>${pSymKpi}${ds0AtH.toFixed(1)}B/yr</strong>`;
     } else if (dsActAtH > 0.01) {
       const covX = wfFlowH / dsActAtH;
       const covCol = covX >= 1.0 ? "var(--pos)" : (covX >= 0.0 ? "var(--mirage)" : "var(--neg)");
       const yrNote = Lkpi.debtServCoverYear ? ` (Covers ${Lkpi.debtServCoverYear})` : "";
-      coverKpiLine = `<br>Debt-Serv Cover: <strong style="color:${covCol};">${covX >= 0 ? "+" : ""}${covX.toFixed(2)}x</strong> vs ${pSymKpi}${dsActAtH.toFixed(1)}B/y${yrNote}`;
+      kpiLine3Txt = `Debt-Serv Cover: <strong style="color:${covCol};">${covX >= 0 ? "+" : ""}${covX.toFixed(2)}x</strong> vs ${pSymKpi}${dsActAtH.toFixed(1)}B/y${yrNote}`;
     } else {
-      coverKpiLine = `<br>Debt Service: <strong style="color:var(--pos);">${pSymKpi}0.0B/yr</strong> (Debt-Free from ${Lkpi.zeroDebtYear || effDebtYr})`;
+      kpiLine3Txt = `Debt Service: <strong style="color:var(--pos);">${pSymKpi}0.0B/yr</strong> (0% from ${Lkpi.zeroDebtYear || effDebtYr})`;
     }
+    const kpiLine3 = `<span style="${kpiRowStyle}">${kpiLine3Txt}</span>`;
+
+    // Reserved fixed-height Row 4 status & View C shortcut (identical box height at SS0 and Active)
     const kpiCulpIdx = (Lkpi.insolvencyYear && Lkpi.insolvencyYear <= effDebtYr) ? Math.max(1, YEARS.indexOf(Lkpi.insolvencyYear)) : effDebtIdx;
-    const kpiCulpHtml = (activeIdx0.length > 0 && typeof fmtCulpritBarHtml === "function") ? fmtCulpritBarHtml(Lkpi, kpiCulpIdx, true) : "";
-    document.getElementById("kpiWedgeSub").innerHTML = `${effDebtYr} Net Debt: <strong>${trueActAtH.toFixed(1)}% GDP</strong> (vs ${trueBaseAtH.toFixed(1)}% SS0)${yr60KpiLine}${coverKpiLine}${kpiCulpHtml}`;
+    const cSplit = (activeIdx0.length > 0 && typeof evalCulpritSplit === "function") ? evalCulpritSplit(Lkpi, kpiCulpIdx) : null;
+    const hasSplit = (cSplit !== null && (Math.abs(cSplit.dNum) + Math.abs(cSplit.dDen) >= 0.15));
+    let chipBg = "#f1f5f9;color:#475569;border:1px solid #cbd5e1;";
+    let chipTxt = "SS0 Baseline Trajectory &middot; View C &#8599;";
+    let chipTitle = "Open View C (2023-2065 LTFM Debt & Fiscal Trajectory)";
+    if (activeIdx0.length > 0) {
+      const splitTag = hasSplit ? ` &middot; ${cSplit.shNum}% &Delta;D / ${cSplit.shDen}% &Delta;Y` : "";
+      if (Lkpi.insolvencyYear) {
+        chipBg = "#fee2e2;color:#991b1b;border:1px solid #fca5a5;";
+        chipTxt = `&#128680; 250% Cap (${Lkpi.insolvencyYear})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Sovereign 250% GDP market-closure cap breached in ${Lkpi.insolvencyYear}. Click to inspect View C.`;
+      } else if (Lkpi.zeroDebtYear !== null && Lkpi.isUnclosedExtrap) {
+        chipBg = "#fef3c7;color:#92400e;border:1px solid #fcd34d;";
+        chipTxt = `0% Debt (${Lkpi.zeroDebtYear})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Gross sovereign debt reaches 0% in ${Lkpi.zeroDebtYear}. Click to inspect View C.`;
+      } else if (Lkpi.prudentGoalYear) {
+        chipBg = "#dcfce7;color:#065f46;border:1px solid #86efac;";
+        chipTxt = `&#10003; &le;${Lkpi.prudentTargetPct.toFixed(0)}% (${Lkpi.prudentGoalYear})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Achieves prudent <=${Lkpi.prudentTargetPct.toFixed(0)}% Debt/GDP target in ${Lkpi.prudentGoalYear}. Click to inspect View C.`;
+      } else if (hasSplit) {
+        const bad = (cSplit.tot > 0);
+        const roleShort = bad ? (cSplit.debtDom ? "Debt-Driven" : "GDP-Shrink") : (cSplit.debtDom ? "Paydown-Led" : "Growth-Led");
+        chipBg = bad
+          ? (cSplit.debtDom ? "#fee2e2;color:#991b1b;border:1px solid #fca5a5;" : "#fef3c7;color:#92400e;border:1px solid #fcd34d;")
+          : (cSplit.debtDom ? "#dcfce7;color:#065f46;border:1px solid #86efac;" : "#e0f2fe;color:#075985;border:1px solid #7dd3fc;");
+        chipTxt = `${roleShort}: ${cSplit.shNum}% &Delta;D / ${cSplit.shDen}% &Delta;Y &middot; View C &#8599;`;
+        chipTitle = `Numerator ΔD: ${cSplit.dNum >= 0 ? "+" : "-"}${Math.abs(cSplit.dNum).toFixed(1)} pp (${cSplit.shNum}%) | Denominator ΔY: ${cSplit.dDen >= 0 ? "+" : "-"}${Math.abs(cSplit.dDen).toFixed(1)} pp (${cSplit.shDen}%). Click for View C.`;
+      } else {
+        chipTxt = "Near-Baseline Trajectory &middot; View C &#8599;";
+      }
+    }
+    const kpiLine4 = `<span style="display:block;margin-top:2px;height:19px;line-height:19px;white-space:nowrap;overflow:hidden;"><span onclick="window.igwJumpToViewC()" title="${chipTitle}" style="display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;height:18px;line-height:16px;box-sizing:border-box;font-size:9.9px;font-weight:700;padding:0 6px;border-radius:4px;cursor:pointer;background:${chipBg}">${chipTxt}</span></span>`;
+    document.getElementById("kpiWedgeSub").innerHTML = `${kpiLine1}${kpiLine2}${kpiLine3}${kpiLine4}`;
     // WAVE_OPTB_KPI4_END
 
     const ss2BadgeEl = document.getElementById("ss2BackingBadge");
