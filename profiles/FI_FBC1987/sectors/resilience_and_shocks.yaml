@@ -26,6 +26,11 @@ Slack_Gates_And_Basins:
   Bellman_Envelope_Warn_RelDrift: 0.250                 # Persistent regional post-rebuild tail-hazard relative drift warning threshold
   Bellman_Envelope_Recalib_RelDrift: 0.500              # Persistent regional post-rebuild tail-hazard relative drift threshold recommending Bellman outer-loop re-solve
   Bellman_Tail_Hazard_Cap: 0.490                        # Upper bound on off-diagonal Rouwenhorst down-jump weight preserving positive diagonal persistence
+  Local_S5_Rebuild_Covenant_Exponent: 0.750             # Municipal deficit-intervention (VM Arviointimenettely) rationing elasticity on local S1-S3 rebuild when Phi_5 < 1
+  HalfLife_Kinetic_Scale_Elasticity: 0.500              # Hallegatte-Dumas reconstruction capacity-queueing stretch above local AMBER frontier
+  HalfLife_Spend_Reluctance_Elasticity: 0.600           # Recovery half-life stretch from municipal co-funding restraint
+  Local_Emergency_Recovery_Horizon_Yrs: 15.0            # Kuntarahoitus (MuniFin) municipal infrastructure recovery amortization horizon (years)
+  Local_Emergency_Real_Coupon_Rate: 0.025               # Real Kuntarahoitus municipal borrowing rate for annualized municipal tax extraction
 
 Shock_Primitives_7:
   # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]

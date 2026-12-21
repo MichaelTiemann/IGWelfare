@@ -272,7 +272,7 @@ $$
 U_{e,r,k} = U_{e,r,k}^{(0)} + \theta_{e,k} \left( S_{e,r,k}^{\mathrm{pre}} - U_{e,r,k}^{(0)} \right), \qquad U_{e,r,k}^{(0)} = \min\left( S_{e,r,k}^{\mathrm{pre}}, D_{e,r,k} \right), \qquad S_{e,r,k}^{\mathrm{trough}} = S_{e,r,k}^{\mathrm{pre}} - U_{e,r,k}
 $$
 
-The same bounded water-filling operator applies to intra-region sub-cell troughs (enforcing $`\alpha_{e,r} S_{e,r,k}^{\mathrm{sub}} + (1 - \alpha_{e,r}) S_{e,r,k}^{\mathrm{comp}} = S_{e,r,k}^{\mathrm{trough}}`$ to `< 1e-14`) and to regional rebuilds weighted by `Event_Reg5_Rebuild_Focus` $`f_{e,r}`$ capped by local drawdown $`U_{e,r,k}`$. Sequential carryover $`S_{e+1,r,k}^{\mathrm{pre}} = S_{e,r,k}^{\mathrm{post}}`$ holds at `0-ULP`, national population-weighted sums match `Hist` to `< 1e-14`, and 2026 `Hormuz_Closure` pre-shock slack closes onto `S_SS0_Init_5` to `< 1e-14`.
+The same bounded water-filling operator applies to intra-region sub-cell troughs and post-rebuild sub-cell states (enforcing $`\alpha_{e,r}^{\mathrm{act}} S_{e,r,k}^{\mathrm{sub}} + (1 - \alpha_{e,r}^{\mathrm{act}}) S_{e,r,k}^{\mathrm{comp}} = S_{e,r,k}`$ to `< 1e-14` at both trough and post-rebuild), with unreplaced intra-regional sub-cell deficits decaying across inter-shock elapsed years via the three-factor endogenous recovery half-life $`h_{1/2,e,r}^{\mathrm{eff}} = h_{1/2,e}^{\mathrm{phys}} \lbrack 1 + \eta_{\Lambda} \max(0, \Lambda_{e,r}^{\mathrm{loc}} / \Lambda_{e,r}^{\mathrm{RED}} - 1)^{\bar{\gamma}_e} \rbrack \max(\underline{\epsilon}, \rho_{\mathrm{reb},e,r})^{-\eta_{\mathrm{spend}}}`$. Under `National_Grant_SS1` ($`\phi_5 = 1`$), regional rebuilds weighted by `Event_Reg5_Rebuild_Focus` $`f_{e,r}`$ match national `Hist` to `< 1e-14` and 2026 `Hormuz_Closure` pre-shock slack closes onto `S_SS0_Init_5` to `< 1e-14`; under devolved fiscal regimes ($`\phi_5 < 1`$), binding local `S5` headroom rations local `S1`–`S3` physical rebuild by $`(S_{e,r,5}^{\mathrm{trough}} / \bar{S}_{e,5}^{\mathrm{trough}})^{\kappa_{\mathrm{cov}}(1 - \phi_5)}`$, leaving unbuilt local renewals as deferred regional backlog while conserving pinned regional event fiscal outlays (`sum_r w_r F_{e,r} == F_{e,\mathrm{nat}}^{\mathrm{pin}}`).
 
 3. **Jensen Amplification, Effective Convex Slack, and Emergency Fiscal Federalism (`Phi_5(5)`):** Evaluating the full Tier-3 trough propagator $`M(S)`$ on scalar $`\bar{S}_e^{\mathrm{trough}}`$ versus regional and sub-cell troughs defines the **Spatial Pooling Mirage** metrics:
 
@@ -291,11 +291,11 @@ Because $`M_k`$ is strictly convex, uniform regional shocks ($`\sigma_{e,r} = w_
 | Event (`Year`) | Nat -> Loc Band (`Mirage`) | Epicentre (`S1/S2` Sub Floor) | $`M_{\mathrm{pool}}`$ | $`J^{\mathrm{5reg}}`$ / $`J^{\mathrm{sub}}`$ | $`M_{\mathrm{ep}}^{\mathrm{sub}}`$ | Stand-Alone `Phi_5` Penalty | Max Bellman Drift $`\mathcal{D}_e`$ (`Status`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`GFC_2008`** (`2008`) | `AMBER -> AMBER` (`0`) | `Auckland` (`0.578`) | `0.98` | `1.00x` / `1.00x` | `0.98` | `1.00x` | `0.00` (`WITHIN_ENVELOPE`) |
-| **`ChCh_2011`** (`2011`) | `RED -> RED` (`0`) | `Large` (`0.000`) | `1.34` | `1.24x` / `1.39x` | `5.64` | `1.19x` | `0.00` (`WITHIN_ENVELOPE`) |
-| **`Kaikoura_Wlg_2016`** (`2016`) | `GREEN -> RED` (`1`) | `Rural_South` (`0.000`) | `1.32` | `1.08x` / `1.21x` | `3.78` | `1.03x` | `0.00` (`WITHIN_ENVELOPE`) |
-| **`COVID_2020`** (`2020`) | `RED -> RED` (`0`) | `Large` (`0.295`) | `1.98` | `1.02x` / `1.02x` | `2.47` | `1.02x` | `0.00` (`WITHIN_ENVELOPE`) |
-| **`Gabrielle_2023`** (`2023`) | `GREEN -> RED` (`1`) | `Rural_North` (`0.000`) | `2.53` | `1.44x` / `1.47x` | `17.02` | `1.05x` | `1.01` (`RECALIBRATE_BELLMAN`) |
-| **`Hormuz_Closure`** (`2026`) | `AMBER -> RED` (`1`) | `Rural_North` (`0.089`) | `3.27` | `1.04x` / `1.04x` | `5.51` | `1.06x` | `2.14` (`RECALIBRATE_BELLMAN`) |
+| **`ChCh_2011`** (`2011`) | `RED -> RED` (`0`) | `Large` (`0.000`) | `1.34` | `1.24x` / `1.39x` | `5.64` | `1.19x` | `0.09` (`WITHIN_ENVELOPE`) |
+| **`Kaikoura_Wlg_2016`** (`2016`) | `GREEN -> RED` (`1`) | `Rural_South` (`0.000`) | `1.32` | `1.08x` / `1.19x` | `3.90` | `1.21x` | `0.12` (`WITHIN_ENVELOPE`) |
+| **`COVID_2020`** (`2020`) | `RED -> RED` (`0`) | `Rural_South` (`0.286`) | `1.98` | `1.02x` / `1.02x` | `2.60` | `1.22x` | `0.19` (`WITHIN_ENVELOPE`) |
+| **`Gabrielle_2023`** (`2023`) | `GREEN -> RED` (`1`) | `Rural_North` (`0.000`) | `2.53` | `1.44x` / `1.46x` | `17.02` | `1.15x` | `1.03` (`RECALIBRATE_BELLMAN`) |
+| **`Hormuz_Closure`** (`2026`) | `AMBER -> RED` (`1`) | `Rural_North` (`0.089`) | `3.27` | `1.04x` / `1.04x` | `5.83` | `1.23x` | `2.16` (`RECALIBRATE_BELLMAN`) |
 
 ---
 
@@ -341,14 +341,14 @@ $$
 \mathbf{\Pi}_{z,r}(p_r) = (1 - p_r) \, \mathbf{\Pi}_{z,0,r} + p_r \, \mathbf{D}_{\mathrm{left}}, \qquad \mathbf{\Pi}_{z,r}(p_r) \, \mathbf{1} = \mathbf{1}
 $$
 
-Comparing matched 5D Bellman equilibria across **(a) National-Pooled** $`p(\bar{S}_e^{\mathrm{post}})`$, **(b) Spatially Pinned (`Phi_5 = 1.00`)**, and **(c) Pinned + Stand-Alone Local Fiscal (`Phi_5 = 0.25`)** isolates the epicentre welfare wedge and endogenous Gumbel out-migration from `MigrationMatrix_5x6` without mutating mainstream steady-state caches:
+Comparing matched 5D Bellman equilibria across **(a) National-Pooled** $`p(\bar{S}_e^{\mathrm{post}})`$, **(b) Spatially Pinned (`Phi_5 = 1.00`)**, and **(c) Pinned + Stand-Alone Local Fiscal (`Phi_5 = 0.25`, incorporating both covenant-rationed local post-rebuild slack and PV-matched finite-horizon municipal recovery debt-service extraction via `ebar_energy`)** isolates the epicentre welfare wedge and endogenous Gumbel out-migration from `MigrationMatrix_5x6` without mutating mainstream steady-state caches:
 
 #### Table 2R.4: Verified Clone-Isolated Shadow 5D Bellman Exception (`Table 43C`, `Rural_North` Breaches)
 
 | Triggered Event (`Year`) | Drift $`\mathcal{D}_e`$ | $`p_{\mathrm{pool}} \to p_{\mathrm{ep}}`$ (`LocS5`) | `Rural_North` CE vs. `B0` (`Pool -> Pin -> LocS5`) | Pin-minus-Pool Wedge | Gumbel Out-Mig Shift | Implied Pop Share Drift |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gabrielle_2023`** (`2023`) | `1.01` | `0.065 -> 0.130` (`0.136`) | `-4.50% -> -7.77% -> -8.04%` | `-3.27 pp` | `+0.80 pp` | `-0.38 pp` |
-| **`Hormuz_Closure`** (`2026`) | `2.14` | `0.084 -> 0.202` (`0.219`) | `-5.96% -> -11.47% -> -12.15%` | `-5.51 pp` | `+1.32 pp` | `-0.60 pp` |
+| **`Gabrielle_2023`** (`2023`) | `1.03` | `0.065 -> 0.131` (`0.167`) | `-4.50% -> -7.82% -> -13.69%` | `-3.31 pp` | `+0.80 pp` | `-0.38 pp` |
+| **`Hormuz_Closure`** (`2026`) | `2.16` | `0.084 -> 0.203` (`0.289`) | `-5.96% -> -11.51% -> -19.86%` | `-5.55 pp` | `+1.32 pp` | `-0.60 pp` |
 
 ---
 
