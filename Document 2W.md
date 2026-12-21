@@ -81,6 +81,14 @@ While `Enable_Tomography_Feedback` defaults to `false`, the architecture codifie
 3. **Hard Conservation or Stock-Flow Identity:** Governed by an exact boundary or conservation constraint (`168.0 hr/wk` weekly human time, $`\lbrack 0, 1 \rbrack^4`$ bounded ecosystem condition, household LVR/budget constraints, or column-stochastic cohort mass conservation).
 4. **Principal-Submatrix Boolean Collapse:** Controlled by an explicit boolean gate (`Enable_Time_Feedback`, `Enable_Nature_Feedback`, `Enable_Innovation_Feedback`, `Enable_Resilience`) that collapses outgoing multipliers to `1.0` and additive shifters to `0.0` (`0-ULP` baseline parity) whenever switched off.
 
+**Cross-Suite Vocabulary Crosswalk (Model Tiers `1–4` vs. National-Accounts Tiers `1–3` vs. Wellbeing Tiers `A–C`):** Because three distinct literatures use the word *Tier* inside `IGWelfare`, the table below fixes their exact correspondence alongside the `E1–E3` chart convention in [Document 4 (§2.1)](./Document%204.md):
+
+| Model Epistemic Tier ([Doc 2G §1](./Document%202G.md)) | National-Accounts Scorecard (`Compute_ThreeTier_*`) | Wellbeing Observation Tier (`Tables 44–44C`) | Chart & Ledger Band ([Doc 4 §2.1](./Document%204.md)) |
+| :--- | :--- | :--- | :--- |
+| **Tier 1** (Micro-Solved OLG Core) & **Tier 2** (GE, Actuarial, `BODE3`, Statutory Sidecars) | **NA Tier 1** (`Y_SNA` GDP) & **NA Tier 3** (Household `CE%` Welfare) | **`Tier A`** (`30` direct structural & register observables) | **`E1`** (Statutory/Accounting identities) & **`E2`** (Calibrated structural equilibrium) |
+| **Tier 3** (Native-Unit Time, `SEEA` Nature, Exergy, & Exception-Gated Shock/Hysteresis Satellites) | **NA Tier 2** (`Y_AW` Atkinson–Waring Unpaid Care & Public-Quality Satellite) | **`Tier B`** (`33` domain-preserving `logit`/`scale10` multi-ring projections) | **`E2`** (Conservation-disciplined physical satellites) & **`E3`** (Deep-tail / sensor-noise couplings) |
+| **Tier 4** (Political-Economy Clearinghouse ABM & Cross-Domain Policy Synthesis) | *Downstream of National Accounts* | **`Tier C`** (`13` `ker(H) = NaN` nullspace domains handed off to *Matakahi*, `MFA`, & Assemblies) | **`E3`** (Scenario synthesis & institutional bounds; `NaN` on `ker(H)`) |
+
 ---
 
 ## 2. Upstream Policy Composition, `Source_Channels_28` Extraction, and Eigenvector Orthogonality

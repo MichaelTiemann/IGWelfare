@@ -81,3 +81,68 @@ SDG_NDC_And_Treaty_Anchors:
   Treaty_Customary_Asset_Vuln_SS0: 0.340                # Northern/Sami natural-livelihood & regional municipal commons vulnerability
   Treaty_CoGovernance_Gain_SS2: 0.280                   # Polycentric municipal/regional co-governance resilience lift in SS2
   Bellman_Tail_DownJump_SS0: 0.050                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check
+Statutory_Rates_Cap_Overlay:
+  # Wave H2-B: Post-SOTE Valtionosuus Index-Brake, Municipal Tax Restraint & Vesihuolto Ring-Fence Sidecar
+  Enable_Rates_Cap_Default: false                       # Strict 0-ULP baseline invariance when false
+  Source_Anchor: "Finnish Local Government Act (Kuntalaki 410/2015 s.110/118 Arviointimenettely deficit assessment); VM Post-SOTE Valtionosuus index-brake & municipal tax restraint (2027-2029); Water Services Act (Vesihuoltolaki 119/2001 s.18-19 ring-fenced utility full cost recovery); Kuntarahoitus covenant discipline"
+  Cap_Transition_Start_Year: 2027                       # Post-SOTE municipal grant/tax transition window start (years)
+  Cap_Binding_Year: 2029                                # Full Valtionosuus / deficit-balance restraint start (years)
+  Rolling_Compliance_Window_Yrs: 3                      # Kuntalaki s.110 statutory 3-year deficit-balance compliance horizon
+  Cap_Nominal_Floor_PctYr: 1.500                        # Lower bound of municipal own-tax / grant growth band (%/yr nominal per HH)
+  Cap_Nominal_Ceiling_PctYr: 3.250                      # Upper bound of municipal own-tax / grant growth band (%/yr nominal per HH)
+  Reference_CPI_Inflation_PctYr: 2.000                  # ECB / Eurozone CPI target midpoint anchor for real deflation (%/yr)
+  Transition_Band_Position_01: 0.800                    # Relative band position in [0, 1] during 2027-2028 transition
+  Binding_Band_Position_01: 0.350                       # Relative band position in [0, 1] under 2029+ binding municipal balance discipline
+  Uncapped_Water_Utility_Share_S4B: 0.300               # Ring-fenced Vesihuolto water/wastewater utility share of municipal Sector 4B mandate
+  CarveOut_Fee_Shift_Share: 0.500                       # Share of binding municipal squeeze shifted onto Vesihuolto utility fees vs S4B renewal rationing
+  Max_Water_CarveOut_Surcharge_Frac: 0.550              # Statutory cost-recovery ceiling on extra Vesihuolto surcharge relative to base water bill
+  Max_Preventive_Cannibalization_Share: 0.650           # Max fraction of annual municipal S4B preventive renewal rationable before Arviointimenettely trigger
+  Water_Utility_Fixed_Regressive_Share: 0.750           # Fixed basic-fee + inelastic domestic water share incident flatly on Q1 households
+  S4B_Preventive_Benchmark_PctGDPYr: 0.480              # Steady-state municipal Sector 4B preventive renewal benchmark (% GDP/yr)
+  Backlog_Accrual_Per_CumPctGDP_Deferred: 3.100         # Physical S4B backlog jump (pp) per 1% GDP cumulative deferred preventive renewal
+  Matched_Horizon_Annual_OpLoss_Ratio: 5.800            # Matched-horizon annual operating loss ratio per unit deferred S4B preventive renewal
+Insurance_Retreat_Overlay:
+  # Wave H2-A: Endogenous Flood/Climate Collateral Retreat, Absorbing Hazard-Zone State (z_haz) & Rezoning Buyouts
+  Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
+  Source_Anchor: "FIN-FSA (Finanssivalvonta) Climate & Flood Collateral Stress Framework; Finnish Flood Centre (Tulvakeskus / SYKE) Significant Flood Risk Areas; MMM Flood Damage Compensation & Municipal Land-Use Rezoning Framework"
+  Retreat_S12_Threshold: 0.480                          # Critical local mean (S1, S2) slack below which flood/hazard retreat activates (< S_SS0 = 0.6075)
+  Retreat_Annual_Hazard_Scale: 0.150                    # Annual hazard-zone entry intensity as local S1/S2 collapses below threshold
+  Retreat_Hazard_Convexity_Gamma: 1.250                 # Convexity exponent on normalized local S1/S2 shortfall
+  Retreat_Annual_Prob_Cap: 0.250                        # Upper bound on annual regional hazard-zone transition probability
+  Haircut_Gate_Amplification_Elasticity: 0.350          # Elasticity scaling shock-ray Housing_Q_Haircut_Pct_7 by excess sub-cell S1/S2 gate stress
+  Max_Collateral_Haircut_Frac: 0.420                    # Upper bound on uncompensated regional hazard-zone property collateral haircut fraction
+  Owner_Equity_Exposure_Frac_Q: 0.450                   # Owner-occupied property collateral exposure fraction of Q_reg crystallized on exit
+  LVR_Collateral_Tightening_Mult: 0.700                 # Multiplier on net collateral haircut tightening chi_bar (reducing xi_hh mortgage LVR access)
+  Uninsured_Maint_Surcharge_Mult: 0.065                 # Multiplier on raw collateral haircut adding uninsured self-maintenance carry to mu_maint
+  Uninsured_RiskPrem_Flow_Mult: 0.022                   # Multiplier on net haircut * Q_reg adding annual uninsured risk-reserve flow to ebar_energy
+  Cat3_Buyout_Compensation_Share: 0.800                 # Central-state flood rezoning compensation share of raw collateral haircut when Phi_5 = 1
+  Cat3_Buyout_Exit_Clearance_Share: 0.750               # Fraction of hazard-zone parcels cleared back to non-hazard status (1 -> 0) under funded buyout
+  LowEquity_LVR_Deposit_Buffer_Frac_Q: 0.150            # Replacement LVR deposit threshold fraction of Q_reg defining underwater collateral lock-in
+  Collateral_LockIn_Mobility_Penalty: 1.900             # Gumbel out-migration utility penalty per unit underwater collateral lock-in intensity
+Coupled_Hysteresis_Overlay:
+  # Wave H2-C: Coupled Dixit-Pindyck Regional Forestry/Industrial Exit, Municipal Tax-Base & Demographic Hysteresis
+  Enable_Coupled_Hysteresis_Default: false              # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
+  Source_Anchor: "Dixit & Pindyck (1994) Investment Under Uncertainty; TEM (Ministry of Economic Affairs & Employment) Regional Industrial Restructuring & Eastern/Northern Mill Closures; Fingrid Clean-Heat/HVDC Corridor Reliability; Finnish Dual-Use Huoltovarmuuskeskus (NESA) & Business Finland Ring-4 R&D Anchors"
+  S1_Trunk_Reliability_Weight: 0.600                    # Weight on S1 trunk integrity vs (1 - w) on S4 exergy/corridor autonomy in S14_eff
+  Abandonment_S14_Threshold: 0.500                      # Incumbent plant abandonment trigger S_crit (< S14_SS0 = 0.637)
+  ReEntry_Hysteresis_Deadband: 0.090                    # Sunk-capital re-entry deadband dS_hyst > 0 (S_crit + dS_hyst = 0.590 < S14_SS0)
+  Exit_Hazard_Surge_Max: 0.320                          # Max period downgrade surge added to p_dn_0 when S14_eff collapses below S_crit
+  Exit_Hazard_Convexity_Gamma: 1.250                    # Convexity exponent on normalized S14 abandonment shortfall
+  Downgrade_Prob_Cap: 0.600                             # Upper bound on period firm downgrade probability p_dn(r)
+  Sunk_ReEntry_Suppression_Floor: 0.150                 # Fractional floor on p_up / p_up_0 inside deadband after trough anchor closure (p_up << p_dn)
+  Upgrade_Prob_Floor: 0.020                             # Strict positive lower bound on period firm upgrade probability p_up(r)
+  Upgrade_Prob_Cap: 0.450                               # Upper bound on period firm upgrade probability p_up(r)
+  Stewardship_Upgrade_Elasticity: 0.220                 # Proportional lift on p_up_0 when Dual-Use + Ring-4 raise S14_eff above S14_SS0
+  Skill_Density_Survival_Elasticity: 0.200              # Sensitivity of S14_eff to regional skilled-workforce density ratio (L_skill / L_skill_0 - 1)
+  High_Skill_Grid_Share: 0.500                          # Top fraction of adult human-capital grid h defining skilled regional workforce
+  Tradable_Anchor_Wage_PassThrough: 0.360               # Elasticity of regional wage offer w_reg wrt mean tradable firm productivity z_bar / z_bar_0
+  Regional_Wage_Floor_Ratio: 0.760                      # Lower-bound ratio on regional wage offer relative to SS0 baseline
+  Commercial_Rating_Base_Share_SS0: 0.240               # Corporate/property share of municipal own-tax & Vesihuolto fixed-cost base at SS0
+  Fixed_Trunk_Overhead_Share_Ebar: 0.300                # Share of baseline household ebar_energy representing fixed municipal trunk/district-heat overhead
+  TaxBase_Denominator_Floor: 0.450                      # Lower bound on normalized regional tax-base denominator D_base(r)
+  DualUse_Procurement_Survival_Weight: 0.100            # Survival-index lift on S14_eff from NESA Dual-Use procurement & regional capability
+  Ring4_CleanExergy_Survival_Weight: 0.130              # Survival-index lift on S14_eff from Ring-4 phi_DC clean exergy & Sector 2 R&D
+  Stabilization_Eval_Horizon_Yrs: 30                    # Post-launch year offset for evaluating 5-sector Dual-Use & Ring-4 stabilization gains
+  FixedPoint_Damping_Lambda: 0.550                      # Damped outer fixed-point relaxation weight on (w_pop, omega_firm)
+  FixedPoint_Convergence_Tol: 1.0e-6                    # Sup-norm convergence tolerance on joint (w_pop, omega_firm) fixed point
+  FixedPoint_Max_Outer_Iter: 32                         # Maximum outer coupled Bellman-hysteresis iterations

@@ -52,6 +52,7 @@ launch_yr   = round(get_num_opt(Opts, 'Reform_Launch_Year', max(start_yr, 2026.0
 base_code   = get_str_opt(Opts, 'Baseline_RegimeCode', 'SS0_LTFM');
 ref_code    = get_str_opt(Opts, 'Reform_RegimeCode',   'Phase2_Reform');
 eq_base_in  = get_struct_opt(Opts, 'Exergy_Opts');
+enable_rcap = get_bool_opt(Opts, 'Enable_Rates_Cap_Sidecar', false);
 
 sp_mode = '4reg';
 if isfield(Params, 'Spatial_Mode') && ~isempty(Params.Spatial_Mode)
@@ -401,6 +402,10 @@ Out.Trajectory_Table                   = Trajectory_Table;
 Out.Regional_Report6_Table             = Regional_Report6_Table;
 Out.CSV_Trajectory_Path                = csv_traj_path;
 Out.CSV_Report6_Path                   = csv_reg6_path;
+
+if enable_rcap
+    Out.Rates_Cap_Sidecar = Compute_Statutory_Rates_Cap_Sidecar(Params, DS, Out, Opts);
+end
 end
 
 %% ========================================================================

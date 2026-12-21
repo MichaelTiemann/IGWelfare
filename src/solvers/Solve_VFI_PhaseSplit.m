@@ -12,11 +12,18 @@ N_reg  = length(Regions);
 V      = struct();
 Policy = struct();
 
-reuse_post = isstruct(vfoptions) && isfield(vfoptions, 'ReusePostParenting') ...
-    && isstruct(vfoptions.ReusePostParenting) && isfield(vfoptions.ReusePostParenting, 'V');
+reuse_post = isfield(vfoptions, 'ReusePostParenting') ...
+    && ~isempty(vfoptions.ReusePostParenting) && isfield(vfoptions.ReusePostParenting, 'V');
 vfo_clean = vfoptions;
-if isstruct(vfo_clean) && isfield(vfo_clean, 'ReusePostParenting')
+if isfield(vfo_clean, 'ReusePostParenting')
     vfo_clean = rmfield(vfo_clean, 'ReusePostParenting');
+end
+custom_ret2d = struct();
+if isfield(vfo_clean, 'ReturnFn_2d')
+    if ~isempty(vfo_clean.ReturnFn_2d)
+        custom_ret2d = vfo_clean.ReturnFn_2d;
+    end
+    vfo_clean = rmfield(vfo_clean, 'ReturnFn_2d');
 end
 
 %% 1. SOLVE (OR REUSE) 4 INFINITE-HORIZON FIRMS VIA EXISTING TOOLKIT DISPATCH
@@ -124,6 +131,9 @@ for r_idx = 1:N_reg
         tau_l, tau_c, tau_k, tau_a, tau_b, agej, Jr, sj, dt, ...
         j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
         Q_reg_base, K_whanau);
+    if isfield(custom_ret2d, hh_type) && ~isempty(custom_ret2d.(hh_type))
+        ReturnFn_2d.(hh_type) = custom_ret2d.(hh_type);
+    end
 
     nj_p4.(hh_type) = length(j_p4);
     nj_p3.(hh_type) = length(j_p3);
