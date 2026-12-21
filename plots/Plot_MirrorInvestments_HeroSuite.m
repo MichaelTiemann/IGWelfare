@@ -362,14 +362,17 @@ function local_render_single_a3_hero(vh, L, ph, pos18_colors, neg7_colors, f_out
             'BackgroundColor', ms_specs{km, 5}, 'EdgeColor', ms_specs{km, 4}, 'Margin', 1.0);
     end
 
-    y_mir_top = max(36.0, ceil(max(vh.Team_Summit_Kh_CE) * 1.48));
+    y_mir_top = max(33.5, round(max(vh.Team_Summit_Kh_CE) * 1.28 * 2.0) / 2.0);
     y_mir_bot = -10.3;
     ylim(axM, [y_mir_bot, y_mir_top]);
+    yticks(axM, -10:5:floor(y_mir_top / 5.0) * 5.0);
     ylabel(axM, sprintf('Hero Intra-Stack & Team Flow (+CE %%/yr)  |  Outlay & %s (-CE %%/yr)', fisc_lbl), ...
         'FontSize', 9.5, 'FontWeight', 'bold');
 
     yyaxis(axM, 'right');
-    ylim(axM, [y_mir_bot * NZD_Per_CE, y_mir_top * NZD_Per_CE]);
+    yr_lim_a3 = [y_mir_bot * NZD_Per_CE, y_mir_top * NZD_Per_CE];
+    ylim(axM, yr_lim_a3);
+    yticks(axM, local_nice_right_ticks(yr_lim_a3(1), yr_lim_a3(2)));
     ylabel(axM, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & %s (-%s B/yr)', r_sel, c_iso, fisc_lbl, c_iso), ...
         'FontSize', 9.5, 'FontWeight', 'bold');
     set(vfi_active_ax(axM), 'YColor', [0.15 0.15 0.15]);
@@ -385,7 +388,7 @@ function local_render_single_a3_hero(vh, L, ph, pos18_colors, neg7_colors, f_out
     IGW_UI_Style('legend_alpha', lgd_left, 0.85);
 
     lgd_right = local_secondary_leg(fig, axM, [neg_bar_h, h_summit, h_cbax, h_ltfm, h_crisis], ...
-        [0.455, 0.415], 6.0, 1);
+        [0.430, 0.415], 6.0, 1);
     IGW_UI_Style('legend_alpha', lgd_right, 0.85);
 
     axBox = axes('Parent', fig, 'Position', [0.055, 0.012, 0.885, 0.195]);
@@ -429,7 +432,7 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
     ph_ax = 0.318;
 
     y_p_bot = -8.8;
-    y_p_top = max(34.0, ceil(summit_ce * 1.38));
+    y_p_top = max(33.5, round(summit_ce * 1.28 * 2.0) / 2.0);
 
     m_split  = Yr_Mir <  t_join;
     m_join   = Yr_Mir >= t_join;
@@ -522,14 +525,16 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
 
         xlim(ax, [-2, 62]); xticks(ax, 0:10:60);
         ylim(ax, [y_p_bot, y_p_top]);
+        yticks(ax, -10:5:floor(y_p_top / 5.0) * 5.0);
         grid(ax, 'on'); box(ax, 'on');
         set(ax, 'FontSize', 8.0);
         title(ax, sprintf('Panel %d — %s', h, vh.Title), 'FontSize', 9.2, 'FontWeight', 'bold', 'Color', ph.Dark);
         if c_i == 1, ylabel(ax, 'Annual Flow (% CE/yr)', 'FontSize', 8.5, 'FontWeight', 'bold'); end
         if r_i == 2, xlabel(ax, 'Years From Launch (Yr 14 = 2040 | Yr 16.8 Breakeven | Yr 25 SS2)', 'FontSize', 8.2, 'FontWeight', 'bold'); end
 
+        yr_p_lim = [y_p_bot, y_p_top] * NZD_Per_CE;
         axR = axes('Parent', fig, 'Position', pos_rect, 'Color', 'none', ...
-            'XLim', [-2, 62], 'YLim', [y_p_bot, y_p_top] * NZD_Per_CE, ...
+            'XLim', [-2, 62], 'YLim', yr_p_lim, 'YTick', local_nice_right_ticks(yr_p_lim(1), yr_p_lim(2)), ...
             'YAxisLocation', 'right', 'XTick', [], 'Box', 'off', 'FontSize', 7.8, 'HitTest', 'off');
         set(axR, 'XColor', 'none', 'YColor', [0.20 0.20 0.22]);
         if c_i == 3, ylabel(axR, sprintf('Annual Flow (%s B/yr)', c_iso), 'FontSize', 8.5, 'FontWeight', 'bold'); end
@@ -762,8 +767,9 @@ function local_render_a1_full_modularity_poster(H, pos18_colors, neg7_colors, f_
         'FontSize', 12.4, 'FontWeight', 'bold');
     xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
 
+    yr_lim_a1 = [y_mir_bot, y_mir_top] * NZD_Per_CE;
     axR = axes('Parent', fig, 'Position', get(axM, 'Position'), 'Color', 'none', ...
-        'XLim', [-3, 63], 'YLim', [y_mir_bot, y_mir_top] * NZD_Per_CE, ...
+        'XLim', [-3, 63], 'YLim', yr_lim_a1, 'YTick', local_nice_right_ticks(yr_lim_a1(1), yr_lim_a1(2)), ...
         'YAxisLocation', 'right', 'XTick', [], 'Box', 'off', 'FontSize', 11.2, 'LineWidth', 1.1, 'HitTest', 'off');
     set(axR, 'XColor', 'none', 'YColor', [0.15 0.15 0.15]);
     ylabel(axR, sprintf('%s Annual Gain (+%s B/yr) vs. Outlay & %s Deficit (-%s B/yr)', r_sel, c_iso, fisc_lbl, c_iso), ...
@@ -991,4 +997,20 @@ function out_s = local_wrap_2line(in_s, max_len)
     sp_ok = sp(sp <= max_len);
     if isempty(sp_ok), cut = sp(1); else, cut = sp_ok(end); end
     out_s = sprintf('%s\n%s', strtrim(in_s(1:cut-1)), strtrim(in_s(cut+1:end)));
+end
+
+function yt = local_nice_right_ticks(y_lo, y_hi)
+    span = y_hi - y_lo;
+    if span > 140.0
+        st = 20.0;
+    elseif span > 55.0
+        st = 10.0;
+    elseif span > 25.0
+        st = 5.0;
+    elseif span > 10.0
+        st = 2.0;
+    else
+        st = 1.0;
+    end
+    yt = (ceil(y_lo / st) * st) : st : (floor(y_hi / st) * st);
 end
