@@ -158,7 +158,52 @@ SL.Fiscal_Federalism_Phi5 = struct( ...
     'Max_Local_Gate_StandAlone_6',      Core_Loc.Max_Local_Trough_Gate_6, ...
     'Max_Local_Band_StandAlone_6',      {Core_Loc.Max_Local_Band_6}, ...
     'S5_Post_Reg5_StandAlone_6x5',      reshape(Core_Loc.S_Post_6x5x5(:, :, 5), [nE, 5]), ...
-    'S5_Post_Reg5_NationalGrant_6x5',   reshape(Core_Nat.S_Post_6x5x5(:, :, 5), [nE, 5]));
+    'S5_Post_Reg5_NationalGrant_6x5',   reshape(Core_Nat.S_Post_6x5x5(:, :, 5), [nE, 5]), ...
+    'Epicentre_S1S2_Post_StandAlone_6', eval_epicentre_s12_post_6(Core_Loc.S_Post_6x5x5, Core.Epicentre_Region_Idx_6), ...
+    'Epicentre_S1S2_Post_National_6',   eval_epicentre_s12_post_6(Core_Nat.S_Post_6x5x5, Core.Epicentre_Region_Idx_6));
+
+% Off-Balance-Sheet Fiscal Camouflage & Municipal Ratepayer Extraction Reconciliation:
+H_rec   = double(SG.Local_Emergency_Recovery_Horizon_Yrs);
+r_mun   = double(SG.Local_Emergency_Real_Coupon_Rate);
+ann_fac = (1.0 - ((1.0 + r_mun) ^ (-H_rec))) / max(1e-9, r_mun);
+
+Unp_Loc_6x5 = (1.0 - phi_loc_val) * Core_Loc.Local_Fis_PctGDP_6x5;
+Unp_Hyb_6x5 = (1.0 - phi_hyb_val) * Core_Hyb.Local_Fis_PctGDP_6x5;
+Ann_Loc_6x5 = Unp_Loc_6x5 / max(1e-9, ann_fac);
+Ann_Hyb_6x5 = Unp_Hyb_6x5 / max(1e-9, ann_fac);
+
+Yrs_6        = double(Hist.Years(:));
+Cum_Loc_6x5  = zeros(nE, 5);
+Cum_Hyb_6x5  = zeros(nE, 5);
+for e = 1:nE
+    dt_past = Yrs_6(e) - Yrs_6(1:e);
+    m_open  = double((dt_past >= 0.0) & (dt_past < H_rec));
+    Cum_Loc_6x5(e, :) = m_open' * Ann_Loc_6x5(1:e, :);
+    Cum_Hyb_6x5(e, :) = m_open' * Ann_Hyb_6x5(1:e, :);
+end
+
+SL.OffBalanceSheet_Camouflage = struct( ...
+    'Recovery_Horizon_Yrs',                                  H_rec, ...
+    'Municipal_Real_Coupon_Rate',                            r_mun, ...
+    'Municipal_Annuity_Factor',                              ann_fac, ...
+    'Unpooled_Local_Load_StandAlone_PctRegGDP_6x5',          Unp_Loc_6x5, ...
+    'Unpooled_Local_Load_HybridSS0_PctRegGDP_6x5',           Unp_Hyb_6x5, ...
+    'Annual_Rates_Surcharge_StandAlone_PctRegGDPYr_6x5',     Ann_Loc_6x5, ...
+    'Annual_Rates_Surcharge_HybridSS0_PctRegGDPYr_6x5',      Ann_Hyb_6x5, ...
+    'Cumulative_Rates_Surcharge_StandAlone_PctRegGDPYr_6x5', Cum_Loc_6x5, ...
+    'Cumulative_Rates_Surcharge_HybridSS0_PctRegGDPYr_6x5',  Cum_Hyb_6x5, ...
+    'Epicentre_S1S2_Post_Stock_Shortfall_StandAlone_6',      max(0.0, ...
+        eval_epicentre_s12_post_6(Core_Nat.S_Post_6x5x5, Core.Epicentre_Region_Idx_6) - ...
+        eval_epicentre_s12_post_6(Core_Loc.S_Post_6x5x5, Core.Epicentre_Region_Idx_6)));
+end
+
+function s12_ep_6 = eval_epicentre_s12_post_6(S_Post_6x5x5, ep_idx_6)
+nE_loc   = size(S_Post_6x5x5, 1);
+s12_ep_6 = zeros(nE_loc, 1);
+for e_i = 1:nE_loc
+    r_i = ep_idx_6(e_i);
+    s12_ep_6(e_i) = (S_Post_6x5x5(e_i, r_i, 1) + S_Post_6x5x5(e_i, r_i, 2)) / 2;
+end
 end
 
 %% ========================================================================
@@ -185,11 +230,17 @@ idx_q    = P7.Secondary_Slack_Anchor_Idx_7(:);
 gam_5    = double(SG.Gamma_Gate_5(:));
 w_pri_7  = gam_5(idx_p) ./ max(1e-12, gam_5(idx_p) + gam_5(idx_q));
 
-red_fis  = double(CM.RED_Breach_Fiscal_PctGDP);
-red_hard = double(CM.RED_Breach_Hardship_pp);
-amb_rat  = double(CM.AMBER_To_RED_Band_Ratio);
-warn_dr  = double(SG.Bellman_Envelope_Warn_RelDrift);
-recal_dr = double(SG.Bellman_Envelope_Recalib_RelDrift);
+red_fis   = double(CM.RED_Breach_Fiscal_PctGDP);
+red_hard  = double(CM.RED_Breach_Hardship_pp);
+amb_rat   = double(CM.AMBER_To_RED_Band_Ratio);
+warn_dr   = double(SG.Bellman_Envelope_Warn_RelDrift);
+recal_dr  = double(SG.Bellman_Envelope_Recalib_RelDrift);
+cov_exp   = double(SG.Local_S5_Rebuild_Covenant_Exponent);
+eta_kin   = double(SG.HalfLife_Kinetic_Scale_Elasticity);
+eta_spend = double(SG.HalfLife_Spend_Reluctance_Elasticity);
+eps_min   = min(double(SG.Eps_Pole_5(:)));
+base_hl_7 = double(P7.Base_HalfLife_Years_7(:));
+hl_comp   = double(P7.HalfLife_Slack_Compression);
 
 phi_col   = phi_row(:);
 phi_haz_7 = w_pri_7 .* phi_col(idx_p) + (1.0 - w_pri_7) .* phi_col(idx_q);
@@ -198,6 +249,7 @@ phi_haz_7 = w_pri_7 .* phi_col(idx_p) + (1.0 - w_pri_7) .* phi_col(idx_q);
 base_tail_ss0 = max(1e-15, p_arr_7' * X_ss0 * hard_7);
 
 nE       = Hist.N_Events;
+Years_6  = double(Hist.Years(:));
 Lam_6    = double(Hist.Raw_Physical_Scale_Lambda(:));
 W_6x7    = double(Hist.Shock_Mix_Weights_6x7);
 SPre_6x5 = double(Hist.S_Pre_6x5);
@@ -215,6 +267,9 @@ S_Unrepl_6x5x5    = zeros(nE, 5, 5);
 S_Post_6x5x5      = zeros(nE, 5, 5);
 S_SubTrough_6x5x5 = zeros(nE, 5, 5);
 S_CmpTrough_6x5x5 = zeros(nE, 5, 5);
+S_SubPost_6x5x5   = zeros(nE, 5, 5);
+S_CmpPost_6x5x5   = zeros(nE, 5, 5);
+Alp_Active_6x5    = ones(nE, 5);
 
 M_Pool_Trough_6        = zeros(nE, 1);
 M_Pin_5Reg_Trough_6    = zeros(nE, 1);
@@ -235,10 +290,15 @@ M_Sub_Trough_6x5       = zeros(nE, 5);
 Local_Lam_6x5          = zeros(nE, 5);
 Local_AMB_6x5          = zeros(nE, 5);
 Local_RED_6x5          = zeros(nE, 5);
-Local_Fis_PctGDP_6x5   = zeros(nE, 5);
-Local_Hard_pp_6x5      = zeros(nE, 5);
-Local_Band_Code_6x5    = zeros(nE, 5);
-Local_Band_Cell_6x5    = cell(nE, 5);
+Local_Fis_PctGDP_6x5      = zeros(nE, 5);
+Local_SubPeak_Fis_6x5     = zeros(nE, 5);
+Local_Hard_pp_6x5         = zeros(nE, 5);
+Local_Band_Code_6x5       = zeros(nE, 5);
+Local_Band_Cell_6x5       = cell(nE, 5);
+HalfLife_Phys_Yrs_6x5     = zeros(nE, 5);
+HalfLife_Kinetic_Mult_6x5 = ones(nE, 5);
+HalfLife_Spend_Mult_6x5   = ones(nE, 5);
+HalfLife_Eff_Yrs_6x5      = zeros(nE, 5);
 
 Nat_Band_6             = cell(nE, 1);
 Nat_Band_Code_6        = zeros(nE, 1);
@@ -252,11 +312,15 @@ Hollow_Trough_6x5      = zeros(nE, 5);
 Hollow_Post_6x5        = zeros(nE, 5);
 Mean_Hollow_Post_6     = zeros(nE, 1);
 
-Bellman_RelDrift_6x5   = zeros(nE, 5);
-Bellman_Max_Drift_6    = zeros(nE, 1);
-Bellman_Status_6       = cell(nE, 1);
+Bellman_RelDrift_6x5      = zeros(nE, 5);
+Bellman_ContempDrift_6x5  = zeros(nE, 5);
+Bellman_Max_Drift_6       = zeros(nE, 1);
+Bellman_Status_6          = cell(nE, 1);
 
 S_cur_5x5      = ones(5, 1) * SPre_6x5(1, :);
+a_mem_5        = ones(5, 1);
+d_mem_5x5      = zeros(5, 5);
+hl_prev_5      = ones(5, 1);
 subcell_resid  = 0.0;
 
 for e = 1:nE
@@ -268,7 +332,17 @@ for e = 1:nE
     drw_1x5 = SDrw_6x5(e, :);
     reb_1x5 = SReb_6x5(e, :);
 
-    S_pre_5x5 = S_cur_5x5;
+    S_pre_5x5     = S_cur_5x5;
+    S_bar_trg_1x5 = max(0.0, SPre_6x5(e, :) - drw_1x5);
+
+    % 0. Multi-period sub-cell scar decay across inter-shock elapsed years:
+    if e > 1 && enable_resil
+        dt_yrs_e  = max(0.0, Years_6(e) - Years_6(e - 1));
+        dec_5     = 2.0 .^ (-dt_yrs_e ./ max(1e-9, hl_prev_5));
+        d_mem_5x5 = d_mem_5x5 .* (dec_5 * ones(1, 5));
+    else
+        d_mem_5x5 = zeros(5, 5);
+    end
 
     % 1. Fungibility-blended [5 x 5] incidence & closed-form bounded water-filling drawdown:
     I_cell_5x5  = (sig_5 ./ max(1e-15, w5)) * (1.0 - phi_row) + ones(5, 1) * phi_row;
@@ -276,22 +350,42 @@ for e = 1:nE
     [act_drw_5x5, ovf_5x5] = allocate_capped_waterfill_5x5(w5, S_pre_5x5, raw_drw_5x5, drw_1x5);
     S_trg_5x5   = max(0.0, S_pre_5x5 - act_drw_5x5);
 
-    % 1B. Exact Mass-Conserving Two-Zone Sub-Cell Split within each region r:
-    %     Guarantees alpha_r * S_sub(r,k) + (1 - alpha_r) * S_cmp(r,k) == S_trg(r,k) (< 1e-15)
+    % 1B. Two-Zone Sub-Cell Pre-Shock Alignment & Exact Mass-Conserving Trough Split:
+    [alp_act_5, S_sub_pre_5x5, S_cmp_pre_5x5] = align_carried_subcell_pre_5x5( ...
+        S_pre_5x5, alp_5, a_mem_5, d_mem_5x5, enable_resil);
     I_sub_5x5 = (sig_5 ./ max(1e-15, w5 .* alp_5)) * (1.0 - phi_row) + ones(5, 1) * phi_row;
     I_cmp_5x5 = ones(5, 1) * phi_row;
-    [S_sub_5x5, S_cmp_5x5] = split_two_zone_subcell_5x5( ...
-        S_pre_5x5, act_drw_5x5, alp_5, I_sub_5x5, I_cmp_5x5);
-    mix_chk_5x5   = (alp_5 * ones(1, 5)) .* S_sub_5x5 + ((1.0 - alp_5) * ones(1, 5)) .* S_cmp_5x5;
+    m_macro_wide = (alp_5 >= 1.0 - 1e-12) & (alp_act_5 < 1.0 - 1e-12);
+    if any(m_macro_wide)
+        I_cmp_5x5(m_macro_wide, :) = I_sub_5x5(m_macro_wide, :);
+    end
+    [S_sub_5x5, S_cmp_5x5, u_sub_5x5, u_cmp_5x5] = split_two_zone_subcell_5x5( ...
+        S_pre_5x5, S_sub_pre_5x5, S_cmp_pre_5x5, act_drw_5x5, alp_act_5, I_sub_5x5, I_cmp_5x5);
+    mix_chk_5x5   = (alp_act_5 * ones(1, 5)) .* S_sub_5x5 + ((1.0 - alp_act_5) * ones(1, 5)) .* S_cmp_5x5;
     subcell_resid = max(subcell_resid, max(abs(mix_chk_5x5(:) - S_trg_5x5(:))));
 
-    % 2. Region-specific rebuild allocation capped by local drawdown u_{r,k}:
+    % 2. Region-specific rebuild allocation + local S5 covenant rationing when Phi_5 < 1:
+    %    Under National_Grant_SS1 (Phi_5 = 1), g_cov_5 == 1 and national rebuild matches reb_1x5 (< 1e-15).
+    %    Under devolved regimes (Phi_5 < 1), debt-capped councils defer rationed S1-S3 renewal locally
+    %    rather than redistributing unbuilt local trunk infrastructure to unaffected councils.
     F_reb_5x5    = foc_5 * (1.0 - phi_row) + ones(5, 1) * phi_row;
     prop_reb_5x5 = F_reb_5x5 .* act_drw_5x5;
     [act_reb_5x5, ~] = allocate_capped_waterfill_5x5(w5, act_drw_5x5, prop_reb_5x5, reb_1x5);
+    if enable_resil && (phi_row(5) < 1.0 - 1e-12) && (S_bar_trg_1x5(5) > 1e-12)
+        s5_rat_5 = min(1.0, max(eps_min / (2.0 + 2.0), S_trg_5x5(:, 5) ./ S_bar_trg_1x5(5)));
+        g_cov_5  = s5_rat_5 .^ (cov_exp * (1.0 - phi_row(5)));
+        act_reb_5x5(:, 1:3) = act_reb_5x5(:, 1:3) .* (g_cov_5 * ones(1, 3));
+    end
     act_unr_5x5  = max(0.0, act_drw_5x5 - act_reb_5x5);
     S_pst_5x5    = min(1.0, max(0.0, S_trg_5x5 + act_reb_5x5));
     S_cur_5x5    = S_pst_5x5;
+
+    % 2B. Post-Rebuild Two-Zone Sub-Cell State & Carried Deficit for Next Epoch:
+    [S_sub_pst_5x5, S_cmp_pst_5x5, d_mem_5x5] = rebuild_two_zone_subcell_post_5x5( ...
+        S_pst_5x5, S_sub_5x5, S_cmp_5x5, act_drw_5x5, act_reb_5x5, u_sub_5x5, u_cmp_5x5, alp_act_5);
+    a_mem_5 = alp_act_5;
+    mix_pst_5x5   = (alp_act_5 * ones(1, 5)) .* S_sub_pst_5x5 + ((1.0 - alp_act_5) * ones(1, 5)) .* S_cmp_pst_5x5;
+    subcell_resid = max(subcell_resid, max(abs(mix_pst_5x5(:) - S_pst_5x5(:))));
 
     S_Pre_6x5x5(e, :, :)       = S_pre_5x5;
     S_RawDraw_6x5x5(e, :, :)   = raw_drw_5x5;
@@ -303,12 +397,18 @@ for e = 1:nE
     S_Post_6x5x5(e, :, :)      = S_pst_5x5;
     S_SubTrough_6x5x5(e, :, :) = S_sub_5x5;
     S_CmpTrough_6x5x5(e, :, :) = S_cmp_5x5;
+    S_SubPost_6x5x5(e, :, :)   = S_sub_pst_5x5;
+    S_CmpPost_6x5x5(e, :, :)   = S_cmp_pst_5x5;
+    Alp_Active_6x5(e, :)       = alp_act_5';
 
     % 3. Pooled vs Pinned Trough Propagator Gates & Sub-Cell Convexity:
-    S_bar_trg_1x5 = max(0.0, SPre_6x5(e, :) - drw_1x5);
-    [~, X_pool, ~] = eval_propagator_local(Spec, S_bar_trg_1x5, enable_resil, enable_tier3);
-    denom_ray = max(1e-15, w_ray * fis_7);
-    m_pool_e  = (w_ray * X_pool * fis_7) / denom_ray;
+    [~, X_pre_nat, ~]  = eval_propagator_local(Spec, SPre_6x5(e, :), enable_resil, enable_tier3);
+    [~, X_pool, ~]     = eval_propagator_local(Spec, S_bar_trg_1x5, enable_resil, enable_tier3);
+    [~, X_pool_pst, ~] = eval_propagator_local(Spec, SPst_6x5(e, :), enable_resil, enable_tier3);
+    nat_fis_pre_e      = 100.0 * lam_e * (w_ray * X_pre_nat * fis_7);
+    tail_pool_pst_e    = max(1e-15, p_arr_7' * X_pool_pst * hard_7);
+    denom_ray          = max(1e-15, w_ray * fis_7);
+    m_pool_e           = (w_ray * X_pool * fis_7) / denom_ray;
 
     % National band (exact parity with Table 43 solve_single_ray_frontier):
     if numel(Band_Nat_Cell) >= e && ~isempty(Band_Nat_Cell{e})
@@ -324,10 +424,12 @@ for e = 1:nE
     Nat_Band_6{e}      = nat_b_str;
     Nat_Band_Code_6(e) = nat_b_code;
 
-    phi_evt = w_ray * phi_haz_7;
-    m_reg_5 = zeros(5, 1);
-    m_sub_5 = zeros(5, 1);
-    m_cmp_5 = zeros(5, 1);
+    phi_evt   = w_ray * phi_haz_7;
+    gam_evt   = w_ray * (w_pri_7 .* gam_5(idx_p) + (1.0 - w_pri_7) .* gam_5(idx_q));
+    hl_base_e = w_ray * base_hl_7;
+    m_reg_5   = zeros(5, 1);
+    m_sub_5   = zeros(5, 1);
+    m_cmp_5   = zeros(5, 1);
 
     for r = 1:5
         [~, X_r_trg, ~] = eval_propagator_local(Spec, S_trg_5x5(r, :), enable_resil, enable_tier3);
@@ -345,10 +447,16 @@ for e = 1:nE
 
         if enable_resil
             loc_mult_sub = (sig_5(r) / max(1e-15, w5(r) * alp_5(r))) * (1.0 - phi_evt) + phi_evt;
+            loc_mult_cmp = phi_evt;
+            if alp_5(r) >= 1.0 - 1e-12
+                loc_mult_cmp = loc_mult_sub;
+            end
         else
             loc_mult_sub = 1.0;
+            loc_mult_cmp = 1.0;
         end
         lam_loc_r = lam_e * loc_mult_sub;
+        lam_cmp_r = lam_e * loc_mult_cmp;
         b_str_r   = classify_band_from_frontiers(lam_loc_r, amb_r, red_r);
         b_code_r  = band_str_to_code(b_str_r);
 
@@ -356,27 +464,76 @@ for e = 1:nE
         if enable_resil
             proc_r = eff_base / max(1e-9, eff_cr);
         end
-        Local_Lam_6x5(e, r)        = lam_loc_r;
-        Local_AMB_6x5(e, r)        = amb_r;
-        Local_RED_6x5(e, r)        = red_r;
-        Local_Fis_PctGDP_6x5(e, r) = 100.0 * lam_loc_r * proc_r * (w_ray * X_s_trg * fis_7);
-        Local_Hard_pp_6x5(e, r)    = 100.0 * lam_loc_r * proc_r * (w_ray * X_s_trg * hard_7);
-        Local_Band_Code_6x5(e, r)  = b_code_r;
-        Local_Band_Cell_6x5{e, r}  = b_str_r;
+        fis_sub_r = 100.0 * lam_loc_r * proc_r * (w_ray * X_s_trg * fis_7);
+        fis_cmp_r = 100.0 * lam_cmp_r * proc_r * (w_ray * X_c_trg * fis_7);
+        hrd_sub_r = 100.0 * lam_loc_r * proc_r * (w_ray * X_s_trg * hard_7);
+        hrd_cmp_r = 100.0 * lam_cmp_r * proc_r * (w_ray * X_c_trg * hard_7);
 
-        [~, X_r_pst, ~] = eval_propagator_local(Spec, S_pst_5x5(r, :), enable_resil, enable_tier3);
+        Local_Lam_6x5(e, r)         = lam_loc_r;
+        Local_AMB_6x5(e, r)         = amb_r;
+        Local_RED_6x5(e, r)         = red_r;
+        Local_SubPeak_Fis_6x5(e, r) = fis_sub_r;
+        Local_Fis_PctGDP_6x5(e, r)  = alp_act_5(r) * fis_sub_r + (1.0 - alp_act_5(r)) * fis_cmp_r;
+        Local_Hard_pp_6x5(e, r)     = alp_act_5(r) * hrd_sub_r + (1.0 - alp_act_5(r)) * hrd_cmp_r;
+        Local_Band_Code_6x5(e, r)   = b_code_r;
+        Local_Band_Cell_6x5{e, r}   = b_str_r;
+
+        % Three-Factor Endogenous Regional Recovery Half-Life (queued above local RED capacity frontier):
+        hl_phys_r = hl_base_e * (1.0 - hl_comp) * (eff_base / max(1e-9, eff_ref));
         if enable_resil
-            tail_r = (p_arr_7' * X_r_pst * hard_7) / base_tail_ss0 - 1.0;
-            Bellman_RelDrift_6x5(e, r) = max(0.0, tail_r);
+            kin_exc_r  = max(0.0, (lam_loc_r / max(1e-9, red_r)) - 1.0);
+            kin_mult_r = 1.0 + eta_kin * (kin_exc_r ^ gam_evt);
+            drw_phys_r = sum(act_drw_5x5(r, 1:3));
+            reb_phys_r = sum(act_reb_5x5(r, 1:3));
+            if drw_phys_r > 1e-12
+                reb_sh_r = reb_phys_r / drw_phys_r;
+            else
+                reb_sh_r = sum(reb_1x5(1:3)) / max(1e-12, sum(drw_1x5(1:3)));
+            end
+            spend_mult_r = max(eps_min, min(1.0, reb_sh_r)) ^ (-eta_spend);
         else
-            Bellman_RelDrift_6x5(e, r) = 0.0;
+            kin_mult_r   = 1.0;
+            spend_mult_r = 1.0;
+        end
+        hl_eff_r                        = hl_phys_r * kin_mult_r * spend_mult_r;
+        HalfLife_Phys_Yrs_6x5(e, r)     = hl_phys_r;
+        HalfLife_Kinetic_Mult_6x5(e, r) = kin_mult_r;
+        HalfLife_Spend_Mult_6x5(e, r)   = spend_mult_r;
+        HalfLife_Eff_Yrs_6x5(e, r)      = hl_eff_r;
+        hl_prev_5(r)                    = hl_eff_r;
+
+        [~, X_s_pst, ~] = eval_propagator_local(Spec, S_sub_pst_5x5(r, :), enable_resil, enable_tier3);
+        [~, X_c_pst, ~] = eval_propagator_local(Spec, S_cmp_pst_5x5(r, :), enable_resil, enable_tier3);
+        if enable_resil
+            tail_s_pst = p_arr_7' * X_s_pst * hard_7;
+            tail_c_pst = p_arr_7' * X_c_pst * hard_7;
+            tail_r_mix = alp_act_5(r) * tail_s_pst + (1.0 - alp_act_5(r)) * tail_c_pst;
+            dr_ss0_r   = max(0.0, (tail_r_mix / base_tail_ss0) - 1.0);
+            dr_pool_r  = max(0.0, (tail_r_mix - tail_pool_pst_e) / max(base_tail_ss0, tail_pool_pst_e));
+            Bellman_ContempDrift_6x5(e, r) = max(0.0, (tail_r_mix / tail_pool_pst_e) - 1.0);
+            Bellman_RelDrift_6x5(e, r)     = max(dr_ss0_r, dr_pool_r);
+        else
+            Bellman_ContempDrift_6x5(e, r) = 0.0;
+            Bellman_RelDrift_6x5(e, r)     = 0.0;
         end
     end
 
     m_pin_5reg_e = sum(w5 .* m_reg_5);
-    m_mix_5      = alp_5 .* m_sub_5 + (1.0 - alp_5) .* m_cmp_5;
+    m_mix_5      = alp_act_5 .* m_sub_5 + (1.0 - alp_act_5) .* m_cmp_5;
     m_pin_sub_e  = sum(w5 .* m_mix_5);
     m_inc_e      = sum(sig_5 .* m_sub_5);
+
+    % Conserve pinned event fiscal outlay across regions (sum_r w_r * F_r == F_nat_pre * J_sub):
+    sub_jensen_e = m_pin_sub_e / max(1e-15, m_pool_e);
+    if ~enable_resil
+        sub_jensen_e = 1.0;
+    end
+    nat_fis_pin_e = nat_fis_pre_e * sub_jensen_e;
+    raw_fis_5     = Local_Fis_PctGDP_6x5(e, :)';
+    raw_fis_mass  = sum(w5 .* raw_fis_5);
+    if raw_fis_mass > 1e-15
+        Local_Fis_PctGDP_6x5(e, :) = (raw_fis_5 * (nat_fis_pin_e / raw_fis_mass))';
+    end
 
     [max_m_sub, idx_ep] = max(m_sub_5);
     if max_m_sub - min(m_sub_5) <= 1e-12
@@ -411,10 +568,11 @@ for e = 1:nE
     Max_Local_Band_6{e}      = band_code_to_str(max_b_code);
     Spatial_Mirage_Flag_6(e) = double(max_b_code > nat_b_code);
 
-    % 4. Effective Convex National Slack S_eff = M^-1(w' * M(S_reg)) & Spatial Hollowing:
+    % 4. Effective Convex National Slack S_eff = M^-1(w' * E_sub[M(S_sub, S_cmp)]) & Spatial Hollowing:
     if enable_resil
-        M_k_trg_5x5 = Spec.Eval_Gate_Fn(S_trg_5x5);
-        M_k_pst_5x5 = Spec.Eval_Gate_Fn(S_pst_5x5);
+        A_act_5x5   = alp_act_5 * ones(1, 5);
+        M_k_trg_5x5 = A_act_5x5 .* Spec.Eval_Gate_Fn(S_sub_5x5)     + (1.0 - A_act_5x5) .* Spec.Eval_Gate_Fn(S_cmp_5x5);
+        M_k_pst_5x5 = A_act_5x5 .* Spec.Eval_Gate_Fn(S_sub_pst_5x5) + (1.0 - A_act_5x5) .* Spec.Eval_Gate_Fn(S_cmp_pst_5x5);
         s_eff_trg   = Spec.Eval_Inverse_Gate_Fn(w5' * M_k_trg_5x5);
         s_eff_pst   = Spec.Eval_Inverse_Gate_Fn(w5' * M_k_pst_5x5);
     else
@@ -464,6 +622,9 @@ C = struct( ...
     'S_Trough_6x5x5',                  S_Trough_6x5x5, ...
     'S_SubCell_Trough_6x5x5',          S_SubTrough_6x5x5, ...
     'S_SubCell_Complement_6x5x5',      S_CmpTrough_6x5x5, ...
+    'S_SubCell_Post_6x5x5',            S_SubPost_6x5x5, ...
+    'S_SubCell_Complement_Post_6x5x5', S_CmpPost_6x5x5, ...
+    'SubCell_Active_Share_6x5',        Alp_Active_6x5, ...
     'S_Rebuilt_6x5x5',                 S_Rebuilt_6x5x5, ...
     'S_Unreplaced_6x5x5',              S_Unrepl_6x5x5, ...
     'S_Post_6x5x5',                    S_Post_6x5x5, ...
@@ -486,7 +647,13 @@ C = struct( ...
     'Local_Lambda_AMBER_6x5',          Local_AMB_6x5, ...
     'Local_Lambda_RED_6x5',            Local_RED_6x5, ...
     'Local_Fis_PctGDP_6x5',            Local_Fis_PctGDP_6x5, ...
+    'Local_SubCell_Peak_Fis_PctGDP_6x5', Local_SubPeak_Fis_6x5, ...
     'Local_Hard_pp_6x5',               Local_Hard_pp_6x5, ...
+    'HalfLife_Phys_Yrs_6x5',           HalfLife_Phys_Yrs_6x5, ...
+    'HalfLife_Kinetic_Mult_6x5',       HalfLife_Kinetic_Mult_6x5, ...
+    'HalfLife_Spend_Mult_6x5',         HalfLife_Spend_Mult_6x5, ...
+    'HalfLife_Effective_Yrs_6x5',      HalfLife_Eff_Yrs_6x5, ...
+    'Bellman_ContempPool_RelDrift_6x5',Bellman_ContempDrift_6x5, ...
     'Local_Band_Code_6x5',             Local_Band_Code_6x5, ...
     'Local_Band_Cell_6x5',             {Local_Band_Cell_6x5}, ...
     'National_Telemetry_Band_6',       {Nat_Band_6}, ...
@@ -536,8 +703,56 @@ theta_1x5(m_rem) = min(1.0, rem_1x5(m_rem) ./ hsum_1x5(m_rem));
 U_5x5 = U0_5x5 + head_5x5 .* (ones(5, 1) * theta_1x5);
 end
 
-function [S_sub_5x5, S_cmp_5x5] = split_two_zone_subcell_5x5(S_pre_5x5, U_reg_5x5, alp_5, I_sub_5x5, I_cmp_5x5)
-A_5x5     = alp_5 * ones(1, 5);
+function [alp_act_5, S_sub_pre_5x5, S_cmp_pre_5x5] = align_carried_subcell_pre_5x5( ...
+    S_pre_5x5, alp_5, a_mem_5, d_mem_5x5, enable_resil)
+alp_act_5     = alp_5;
+S_sub_pre_5x5 = S_pre_5x5;
+S_cmp_pre_5x5 = S_pre_5x5;
+if ~enable_resil
+    return;
+end
+
+for r = 1:5
+    has_mem = (a_mem_5(r) < 1.0 - 1e-12) && (max(abs(d_mem_5x5(r, :))) > 1e-15);
+    if ~has_mem
+        continue;
+    end
+    if alp_5(r) >= 1.0 - 1e-12
+        % Macro-wide shock hits entire region: retain active sub-zone partition from prior localized scar
+        alp_act_5(r) = a_mem_5(r);
+        sgn_r        = 1.0;
+    elseif abs(alp_5(r) - a_mem_5(r)) <= 1e-6
+        % Repeated localized shock to the same vulnerable sub-cell
+        alp_act_5(r) = alp_5(r);
+        sgn_r        = 1.0;
+    elseif abs(alp_5(r) + a_mem_5(r) - 1.0) <= 1e-6
+        % Complementary sub-zone hit (e.g. 2016 Wellington 0.58 vs 2011 Christchurch 0.42 in Large)
+        alp_act_5(r) = alp_5(r);
+        sgn_r        = -1.0;
+    else
+        alp_act_5(r) = alp_5(r);
+        sgn_r        = a_mem_5(r);
+    end
+
+    a_r = alp_act_5(r);
+    c_r = 1.0 - a_r;
+    if c_r <= 1e-12
+        continue;
+    end
+    s_row = S_pre_5x5(r, :);
+    raw_d = sgn_r * d_mem_5x5(r, :);
+    % Bound signed deficit so both S_sub_pre and S_cmp_pre lie strictly in [0, 1] and conserve s_row:
+    d_hi  = min(s_row, (1.0 - s_row) * (c_r / max(1e-15, a_r)));
+    d_lo  = -min(1.0 - s_row, s_row * (c_r / max(1e-15, a_r)));
+    d_use = min(d_hi, max(d_lo, raw_d));
+    S_sub_pre_5x5(r, :) = s_row - d_use;
+    S_cmp_pre_5x5(r, :) = s_row + (a_r / c_r) * d_use;
+end
+end
+
+function [S_sub_5x5, S_cmp_5x5, u_sub_5x5, u_cmp_5x5] = split_two_zone_subcell_5x5( ...
+    S_pre_5x5, S_sub_pre_5x5, S_cmp_pre_5x5, U_reg_5x5, alp_act_5, I_sub_5x5, I_cmp_5x5)
+A_5x5     = alp_act_5 * ones(1, 5);
 C_5x5     = 1.0 - A_5x5;
 denom_5x5 = A_5x5 .* I_sub_5x5 + C_5x5 .* I_cmp_5x5;
 
@@ -545,14 +760,57 @@ d_sub_5x5 = U_reg_5x5;
 m_pos     = (denom_5x5 > 1e-15);
 d_sub_5x5(m_pos) = U_reg_5x5(m_pos) .* (I_sub_5x5(m_pos) ./ denom_5x5(m_pos));
 
-u_sub_5x5 = min(S_pre_5x5, max(0.0, d_sub_5x5));
+u_sub_5x5 = min(S_sub_pre_5x5, max(0.0, d_sub_5x5));
 u_cmp_5x5 = u_sub_5x5;
 m_cmp     = (C_5x5 > 1e-15);
-u_cmp_5x5(m_cmp) = min(S_pre_5x5(m_cmp), max(0.0, ...
+u_cmp_5x5(m_cmp) = min(S_cmp_pre_5x5(m_cmp), max(0.0, ...
     (U_reg_5x5(m_cmp) - A_5x5(m_cmp) .* u_sub_5x5(m_cmp)) ./ C_5x5(m_cmp)));
 
-S_sub_5x5 = max(0.0, S_pre_5x5 - u_sub_5x5);
-S_cmp_5x5 = max(0.0, S_pre_5x5 - u_cmp_5x5);
+% Back-fill onto sub-zone if complement hit its pre-shock ceiling:
+rem_5x5 = U_reg_5x5 - (A_5x5 .* u_sub_5x5 + C_5x5 .* u_cmp_5x5);
+m_rem   = (rem_5x5 > 1e-15) & (A_5x5 > 1e-15);
+if any(m_rem(:))
+    u_sub_5x5(m_rem) = min(S_sub_pre_5x5(m_rem), u_sub_5x5(m_rem) + rem_5x5(m_rem) ./ A_5x5(m_rem));
+end
+
+S_sub_5x5 = max(0.0, S_sub_pre_5x5 - u_sub_5x5);
+S_cmp_5x5 = max(0.0, S_cmp_pre_5x5 - u_cmp_5x5);
+m_full    = (C_5x5 <= 1e-15);
+if any(m_full(:))
+    S_sub_5x5(m_full) = max(0.0, S_pre_5x5(m_full) - U_reg_5x5(m_full));
+    S_cmp_5x5(m_full) = S_sub_5x5(m_full);
+end
+end
+
+function [S_sub_pst_5x5, S_cmp_pst_5x5, d_pst_5x5] = rebuild_two_zone_subcell_post_5x5( ...
+    S_pst_5x5, S_sub_5x5, S_cmp_5x5, U_reg_5x5, Reb_reg_5x5, u_sub_5x5, u_cmp_5x5, alp_act_5)
+A_5x5 = alp_act_5 * ones(1, 5);
+C_5x5 = 1.0 - A_5x5;
+
+reb_rat_5x5 = zeros(5, 5);
+m_drw       = (U_reg_5x5 > 1e-15);
+reb_rat_5x5(m_drw) = min(1.0, max(0.0, Reb_reg_5x5(m_drw) ./ U_reg_5x5(m_drw)));
+
+reb_sub_5x5 = min(1.0 - S_sub_5x5, reb_rat_5x5 .* u_sub_5x5);
+S_sub_raw   = min(1.0, max(0.0, S_sub_5x5 + reb_sub_5x5));
+
+S_sub_pst_5x5 = S_pst_5x5;
+S_cmp_pst_5x5 = S_pst_5x5;
+for r = 1:5
+    a_r = alp_act_5(r);
+    c_r = 1.0 - a_r;
+    if c_r <= 1e-12
+        continue;
+    end
+    s_row = S_pst_5x5(r, :);
+    raw_d = s_row - S_sub_raw(r, :);
+    d_hi  = min(s_row, (1.0 - s_row) * (c_r / max(1e-15, a_r)));
+    d_lo  = -min(1.0 - s_row, s_row * (c_r / max(1e-15, a_r)));
+    d_use = min(d_hi, max(d_lo, raw_d));
+    S_sub_pst_5x5(r, :) = s_row - d_use;
+    S_cmp_pst_5x5(r, :) = s_row + (a_r / c_r) * d_use;
+end
+d_pst_5x5 = S_pst_5x5 - S_sub_pst_5x5;
 end
 
 %% ========================================================================

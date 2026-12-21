@@ -26,6 +26,11 @@ Slack_Gates_And_Basins:
   Bellman_Envelope_Warn_RelDrift: 0.250                 # Persistent regional post-rebuild tail-hazard relative drift warning threshold
   Bellman_Envelope_Recalib_RelDrift: 0.500              # Persistent regional post-rebuild tail-hazard relative drift threshold recommending Bellman outer-loop re-solve
   Bellman_Tail_Hazard_Cap: 0.490                        # Upper bound on off-diagonal Rouwenhorst down-jump weight preserving positive diagonal persistence
+  Local_S5_Rebuild_Covenant_Exponent: 0.850             # LGFA net-debt-to-rates covenant rationing elasticity on local S1-S3 physical rebuild when Phi_5 < 1 (LGFA 2026 Covenants)
+  HalfLife_Kinetic_Scale_Elasticity: 0.550              # Hallegatte-Dumas reconstruction queueing stretch above local AMBER capacity frontier
+  HalfLife_Spend_Reluctance_Elasticity: 0.650           # Recovery half-life stretch from fiscal under-allocation / covenant-rationed rebuild share
+  Local_Emergency_Recovery_Horizon_Yrs: 16.0            # Ring-fenced municipal disaster-debt ratepayer recovery horizon (Hastings / HBRC 16-yr Cyclone Gabrielle schedule)
+  Local_Emergency_Real_Coupon_Rate: 0.035               # Real LGFA municipal recovery borrowing rate for annualized ratepayer debt-service extraction
 
 Shock_Primitives_7:
   # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]

@@ -184,19 +184,42 @@ for kt = 1:nT
 
     p_pin_5    = zeros(1, N_reg);
     p_locfis_5 = zeros(1, N_reg);
+    P_Loc_VFI  = P0_VFI;
+    OB_Loc     = SL_Loc.OffBalanceSheet_Camouflage;
+    Cum_Rates_6x5 = OB_Loc.Cumulative_Rates_Surcharge_StandAlone_PctRegGDPYr_6x5;
+    r_mun_loc     = double(OB_Loc.Municipal_Real_Coupon_Rate);
+    ann_rec_loc   = double(OB_Loc.Municipal_Annuity_Factor);
+    life_yrs_loc  = double(G_SS0.N_j.(['HH_', Regs{1}])) * double(P0_VFI.dt);
+    ann_life_loc  = (1.0 - ((1.0 + r_mun_loc) ^ (-life_yrs_loc))) / max(1e-9, r_mun_loc);
+    omega_life    = min(1.0, ann_rec_loc / max(1e-9, ann_life_loc));
     for r = 1:N_reg
-        s_r_nat = reshape(Spatial_Ledger.S_Post_6x5x5(e, r, :), [1, 5]);
-        s_r_loc = reshape(SL_Loc.S_Post_6x5x5(e, r, :),         [1, 5]);
-        p_pin_5(r)    = min(p_cap, p0_ss0 * eval_tail_mult_local(Spec, s_r_nat, prob_w, enable_tier3)) * double(enable_tail);
-        p_locfis_5(r) = min(p_cap, p0_ss0 * eval_tail_mult_local(Spec, s_r_loc, prob_w, enable_tier3)) * double(enable_tail);
+        hk      = ['HH_', Regs{r}];
+        alp_nat = Spatial_Ledger.SubCell_Active_Share_6x5(e, r);
+        s_sub_n = reshape(Spatial_Ledger.S_SubCell_Post_6x5x5(e, r, :),            [1, 5]);
+        s_cmp_n = reshape(Spatial_Ledger.S_SubCell_Complement_Post_6x5x5(e, r, :), [1, 5]);
+        m_nat_r = alp_nat * eval_tail_mult_local(Spec, s_sub_n, prob_w, enable_tier3) ...
+                + (1.0 - alp_nat) * eval_tail_mult_local(Spec, s_cmp_n, prob_w, enable_tier3);
+
+        alp_loc = SL_Loc.SubCell_Active_Share_6x5(e, r);
+        s_sub_l = reshape(SL_Loc.S_SubCell_Post_6x5x5(e, r, :),            [1, 5]);
+        s_cmp_l = reshape(SL_Loc.S_SubCell_Complement_Post_6x5x5(e, r, :), [1, 5]);
+        m_loc_r = alp_loc * eval_tail_mult_local(Spec, s_sub_l, prob_w, enable_tier3) ...
+                + (1.0 - alp_loc) * eval_tail_mult_local(Spec, s_cmp_l, prob_w, enable_tier3);
+
+        p_pin_5(r)    = min(p_cap, p0_ss0 * m_nat_r) * double(enable_tail);
+        p_locfis_5(r) = min(p_cap, p0_ss0 * m_loc_r) * double(enable_tail);
+
+        % PV-matched stock-to-flow ratepayer extraction: finite H_rec municipal recovery bond across OLG lifecycle
+        rates_surch_r = omega_life * (Cum_Rates_6x5(e, r) / 100.0) * double(P0_VFI.w_reg.(hk)) * double(enable_tail);
+        P_Loc_VFI.ebar_energy.(hk) = double(P0_VFI.ebar_energy.(hk)) + rates_surch_r;
     end
 
     Sol_Pool = solve_regional_tail_bellman( ...
-        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P0_VFI, Sol_B0.jDist, Regs, pop_w, D_left, p_pool_5, max_ig_it);
+        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P0_VFI,    Sol_B0.jDist, Regs, pop_w, D_left, p_pool_5,   max_ig_it);
     Sol_Pin  = solve_regional_tail_bellman( ...
-        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P0_VFI, Sol_B0.jDist, Regs, pop_w, D_left, p_pin_5, max_ig_it);
+        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P0_VFI,    Sol_B0.jDist, Regs, pop_w, D_left, p_pin_5,    max_ig_it);
     Sol_Loc  = solve_regional_tail_bellman( ...
-        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P0_VFI, Sol_B0.jDist, Regs, pop_w, D_left, p_locfis_5, max_ig_it);
+        G_SS0, G_SS0.z_grid, G_SS0.pi_z, P_Loc_VFI, Sol_B0.jDist, Regs, pop_w, D_left, p_locfis_5, max_ig_it);
 
     ce_pool_5 = 100.0 * (((Sol_Pool.EV_Reg ./ Sol_B0.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
     ce_pin_5  = 100.0 * (((Sol_Pin.EV_Reg  ./ Sol_B0.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
