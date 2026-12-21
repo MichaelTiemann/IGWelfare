@@ -53,11 +53,11 @@ plot(ax1, D.Years_15, D.Reform_Actuarial_Val_B, '-^', 'Color', Col_Reform, 'Line
 
 text(ax1, 2029.2, -14.8, sprintf('Yr 5 Composed Bundle:\nCash: -$1.9B/yr | Actuarial: -$11.5B'), ...
     'Color', Col_Comp, 'FontSize', 8.3, 'FontWeight', 'bold');
-text(ax1, 2029.2, 26.5, sprintf('Yr 5 Sequenced Reform:\n+$35.25B Net Asset (3.84x)'), ...
+text(ax1, 2029.2, 26.5, sprintf('Yr 5 Sequenced Reform:\n+$35.25B Actuarial Flow-PV (3.84x)'), ...
     'Color', Col_Reform, 'FontSize', 8.3, 'FontWeight', 'bold');
 
 xlabel(ax1, 'Calendar Year (Wave 1 & Wave 2 Horizon)', 'FontSize', 10, 'FontWeight', 'bold');
-ylabel(ax1, sprintf('Cumulative Fiscal / Actuarial Impact (%s)', Params.Currency_Unit_Billions), 'FontSize', 10, 'FontWeight', 'bold');
+ylabel(ax1, sprintf('4-Yr Cash / Rolling 25-Yr Actuarial Flow-PV (%s)', Params.Currency_Unit_Billions), 'FontSize', 10, 'FontWeight', 'bold');
 title(ax1, 'A. Short-Term Cash OBEGAL vs. 25-Yr ACC Actuarial Valuation (2% SRTP)', 'FontSize', 10.8, 'FontWeight', 'bold');
 lgd1 = legend(ax1, 'Location', 'northwest', 'FontSize', 7.6);
 IGW_UI_Style('legend_alpha', lgd1, 0.92);
