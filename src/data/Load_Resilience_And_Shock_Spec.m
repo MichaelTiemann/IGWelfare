@@ -140,12 +140,15 @@ else
         'Unsupported DataSpec.N_reg = %d in Load_Resilience_And_Shock_Spec.', DataSpec.N_reg);
 end
 
-% Normalized multiplicative gate operator M_k(S_k) = ((eps_k + S_k) / (eps_k + S_ref))^(-gamma_k):
+% Normalized multiplicative gate operator M_k(S_k) = ((eps_k + S_k) / (eps_k + S_ref))^(-gamma_k)
+% Supports both 5-element vector inputs and [R x 5] regional slack matrices, plus exact inverse S_eff(M):
 SG = YamlCfg.Slack_Gates_And_Basins;
-eps_row   = SG.Eps_Pole_5(:)';
-s_ref_row = SG.S_Ref_Norm_5(:)';
-gam_row   = SG.Gamma_Gate_5(:)';
-eval_gate_fn = @(S_vec) ((eps_row + S_vec(:)') ./ (eps_row + s_ref_row)) .^ (-gam_row);
+eps_row   = double(SG.Eps_Pole_5(:)');
+s_ref_row = double(SG.S_Ref_Norm_5(:)');
+gam_row   = double(SG.Gamma_Gate_5(:)');
+phi_row   = double(SG.Spatial_Fungibility_Phi_5(:)');
+eval_gate_fn     = @(S_in) ((max(0.0, reshape(double(S_in), [], 5)) + eps_row) ./ (s_ref_row + eps_row)) .^ (-gam_row);
+eval_inv_gate_fn = @(M_in) max(0.0, (s_ref_row + eps_row) .* (max(1e-12, reshape(double(M_in), [], 5)) .^ (-1.0 ./ gam_row)) - eps_row);
 
 M_Gate_SS0 = eval_gate_fn(SG.S_SS0_Init_5);
 M_Gate_SS1 = eval_gate_fn(SG.S_SS1_Target_5);
@@ -184,9 +187,11 @@ Spec.Cascades               = CMat;
 Spec.Gamma0_7x7             = Gamma0_7x7;
 Spec.Cascade_SpectralRadius = spec_rad;
 Spec.Resolvent_SS0_7x7      = (eye(7) - Gamma0_7x7) \ eye(7);
-Spec.Treaty_SDG             = YamlCfg.SDG_NDC_And_Treaty_Anchors;
-Spec.Eval_Gate_Fn           = eval_gate_fn;
-Spec.M_Gate_SS0_5           = M_Gate_SS0;
+Spec.Treaty_SDG                = YamlCfg.SDG_NDC_And_Treaty_Anchors;
+Spec.Spatial_Fungibility_Phi_5 = phi_row;
+Spec.Eval_Gate_Fn              = eval_gate_fn;
+Spec.Eval_Inverse_Gate_Fn      = eval_inv_gate_fn;
+Spec.M_Gate_SS0_5              = M_Gate_SS0;
 Spec.M_Gate_SS1_5           = M_Gate_SS1;
 Spec.M_Gate_SS2_5           = M_Gate_SS2;
 Spec.Shock_Table            = ShockTable;
@@ -215,9 +220,12 @@ req_meta = {'Schema_Version', 'Description', 'Enable_Resilience_Default', ...
 assert_required_keys(Y.Metadata, req_meta, 'Metadata', prof_id);
 
 req_slack_5 = {'S_SS0_Init_5', 'S_SS1_Target_5', 'S_SS2_Target_5', ...
-    'S_Ref_Norm_5', 'Eps_Pole_5', 'Gamma_Gate_5'};
+    'S_Ref_Norm_5', 'Eps_Pole_5', 'Gamma_Gate_5', 'Spatial_Fungibility_Phi_5'};
 req_slack_1 = {'Pine_Monoculture_S2_Drag', 'BottomTrawl_Benthic_S2_Drag', ...
-    'Taiao_And_Regen_S2_Lift', 'Offshore_NDC_S4_S5_Drag'};
+    'Taiao_And_Regen_S2_Lift', 'Offshore_NDC_S4_S5_Drag', ...
+    'Phi5_S5_Local_StandAlone', 'Phi5_S5_Hybrid_CoFunding_SS0', ...
+    'Phi5_S5_National_Grant_SS1', 'Bellman_Envelope_Warn_RelDrift', ...
+    'Bellman_Envelope_Recalib_RelDrift', 'Bellman_Tail_Hazard_Cap'};
 assert_required_keys(Y.Slack_Gates_And_Basins, [req_slack_5, req_slack_1], 'Slack_Gates_And_Basins', prof_id);
 for k = 1:numel(req_slack_5)
     v = Y.Slack_Gates_And_Basins.(req_slack_5{k});
@@ -237,6 +245,27 @@ end
 if any(SG.S_SS2_Target_5 < SG.S_SS0_Init_5) || any(SG.Eps_Pole_5 <= 0) || any(SG.Gamma_Gate_5 < 0)
     error('IGWelfare:InvalidResiliencePhysics', ...
         'Slack bounds require S_SS2 >= S_SS0, Eps_Pole_5 > 0, and Gamma_Gate_5 >= 0 (%s).', prof_id);
+end
+if any(~isfinite(SG.Spatial_Fungibility_Phi_5)) || ...
+   any(SG.Spatial_Fungibility_Phi_5 < 0) || any(SG.Spatial_Fungibility_Phi_5 > 1)
+    error('IGWelfare:InvalidResiliencePhysics', ...
+        'Spatial_Fungibility_Phi_5 entries must lie in [0, 1] (%s).', prof_id);
+end
+phi5_modes = [double(SG.Phi5_S5_Local_StandAlone), ...
+              double(SG.Phi5_S5_Hybrid_CoFunding_SS0), ...
+              double(SG.Phi5_S5_National_Grant_SS1)];
+if any(~isfinite(phi5_modes)) || any(phi5_modes < 0) || any(phi5_modes > 1) || any(diff(phi5_modes) < 0)
+    error('IGWelfare:InvalidResiliencePhysics', ...
+        'Phi5 fiscal-sharing anchors must satisfy 0 <= Local_StandAlone <= Hybrid_SS0 <= National_Grant_SS1 <= 1 (%s).', prof_id);
+end
+if ~isfinite(SG.Bellman_Envelope_Warn_RelDrift) || ~isfinite(SG.Bellman_Envelope_Recalib_RelDrift) || ...
+   SG.Bellman_Envelope_Warn_RelDrift <= 0 || SG.Bellman_Envelope_Recalib_RelDrift <= SG.Bellman_Envelope_Warn_RelDrift
+    error('IGWelfare:InvalidResiliencePhysics', ...
+        'Bellman envelope drift thresholds require 0 < Warn_RelDrift < Recalib_RelDrift (%s).', prof_id);
+end
+if ~isfinite(SG.Bellman_Tail_Hazard_Cap) || SG.Bellman_Tail_Hazard_Cap <= 0 || SG.Bellman_Tail_Hazard_Cap >= 1
+    error('IGWelfare:InvalidResiliencePhysics', ...
+        'Bellman_Tail_Hazard_Cap must lie strictly in (0, 1) (%s).', prof_id);
 end
 
 req_shock_7 = {'Annual_Arrival_Prob_7', 'Direct_GDP_Hit_Pct_7', 'Fiscal_Emergency_PctGDP_7', ...

@@ -19,6 +19,13 @@ Slack_Gates_And_Basins:
   BottomTrawl_Benthic_S2_Drag: 0.080                    # S2 Baltic Sea benthic/eutrophication trophic fragility penalty
   Taiao_And_Regen_S2_Lift: 0.210                        # S2 continuous-cover forestry, peatland rewetting & Baltic catchment gain
   Offshore_NDC_S4_S5_Drag: 0.075                        # EU LULUCF / Effort-Sharing compliance transfer drag on S4/S5
+  Spatial_Fungibility_Phi_5: [0.000, 0.000, 0.450, 0.750, 1.000] # Spatial pooling share phi_k in [0,1] (S1/S2 pinned; SOTE S3; Fingrid/district-heat S4; State S5)
+  Phi5_S5_Local_StandAlone: 0.300                       # Unpooled municipal emergency tax burden without central Valtionosuus equalization grants
+  Phi5_S5_Hybrid_CoFunding_SS0: 0.900                   # Finnish Valtionosuus municipal equalization & SOTE wellbeing-county statutory state funding share
+  Phi5_S5_National_Grant_SS1: 1.000                     # Full central-government Valtionosuus regional emergency grant pooling
+  Bellman_Envelope_Warn_RelDrift: 0.250                 # Persistent regional post-rebuild tail-hazard relative drift warning threshold
+  Bellman_Envelope_Recalib_RelDrift: 0.500              # Persistent regional post-rebuild tail-hazard relative drift threshold recommending Bellman outer-loop re-solve
+  Bellman_Tail_Hazard_Cap: 0.490                        # Upper bound on off-diagonal Rouwenhorst down-jump weight preserving positive diagonal persistence
 
 Shock_Primitives_7:
   # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]
