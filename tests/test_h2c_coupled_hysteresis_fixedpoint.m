@@ -155,6 +155,13 @@ assert_three_regime_ordering_h2c(TJ, 'NZ_Joint_H2ABC');
 SC_Ep = Compute_Statutory_Rates_Cap_Sidecar('NZ_Dunedin1972');
 assert(isfield(SC_Ep, 'Epistemic_Content') && isfield(Out_Joint.Insurance_Retreat_Overlay, 'Epistemic_Content') && ...
        isfield(CH_J, 'Epistemic_Content'), 'Missing Epistemic_Content stamp on Horizon-2 ledger outputs.');
+st_s = igw_epistemic_stamp(CH_J);
+assert(~isempty(strfind(st_s, 'Epistemic Basis:')) && ~isempty(strfind(st_s, 'E2')), 'igw_epistemic_stamp string format check failed.');
+fig_ep = figure('Visible', 'off');
+ax_ep  = axes('Parent', fig_ep);
+[st_ax, h_ep] = igw_epistemic_stamp(ax_ep, SC_Ep);
+assert(strcmp(st_ax, igw_epistemic_stamp(SC_Ep)) && ~isempty(h_ep), 'igw_epistemic_stamp axis caption check failed.');
+close(fig_ep);
 
 %% 5. Pan-Horizon-2 Zero-Magic-Number Literal Audit & Contract Hygiene Check
 h2_modules = { ...
