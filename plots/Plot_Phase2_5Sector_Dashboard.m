@@ -154,7 +154,7 @@ text(ax4, 2027.4, y_txt_d4, sprintf('Privatization Loss: -%s %.1fB (2%% SRTP)\nY
     'Color', [0.65 0.05 0.10], 'BackgroundColor', [1.0 0.97 0.97], 'EdgeColor', [0.78 0.12 0.16], 'Margin', 2.2, 'Clipping', 'on');
 
 xlabel(ax4, sprintf('Horizon Year (%s %.0fB Network/Grid Asset Block)', curr_iso_d, L_AS.Asset_Book_Value_BCurr), 'FontSize', 9.6, 'FontWeight', 'bold');
-ylabel(ax4, sprintf('Cumulative Net Societal Value (%s)', curr_unit_d), 'FontSize', 9.6, 'FontWeight', 'bold');
+ylabel(ax4, sprintf('Discounted Net Societal Flow-PV (%s)', curr_unit_d), 'FontSize', 9.6, 'FontWeight', 'bold');
 title(ax4, 'D. Public Assets on the Block: Privatization Mirage vs. Governance Reform', ...
     'Interpreter', 'none', 'FontName', def_font, 'FontSize', 10.3, 'FontWeight', 'bold');
 

@@ -378,9 +378,9 @@ for i = 1:nW
         'Interpreter', 'none', 'Rotation', 30, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', ...
         'FontName', def_font, 'FontSize', 7.9, 'FontWeight', 'bold', 'Clipping', 'off');
 end
-ylabel(ax1, 'Present-Value Social Welfare Delta (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
+ylabel(ax1, 'Discounted Welfare-Flow PV (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
 text(ax1, mean([0.3, nW + 0.7]), yA_top + 0.065 * (yA_top - yA_bot), ...
-    sprintf('A. Logical Additionality Bridge (%s): Silo Sum (%+.1fB) -> GE (%+.1fB)', set_tag, tot_silo, val_cum), ...
+    sprintf('A. Additionality Bridge (%s, Discounted Flow-PV): Silos (%+.1fB) -> GE (%+.1fB)', set_tag, tot_silo, val_cum), ...
     'Interpreter', 'none', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontName', def_font, 'FontSize', 10.4, 'FontWeight', 'bold', 'Clipping', 'off');
 
 pos2 = [0.640, 0.175, 0.330, 0.710];
@@ -420,7 +420,7 @@ for k = 1:mL
     text(ax2, sB_min - 0.025 * (sB_max - sB_min), yM(k), lbl_k, 'Interpreter', 'none', ...
         'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', 'FontName', def_font, 'FontSize', 8.0, 'FontWeight', 'bold', 'Clipping', 'off');
 end
-xlabel(ax2, 'Shapley PV Welfare Valuation (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
+xlabel(ax2, 'Shapley Discounted Welfare-Flow PV (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
 
 lgd2 = legend(ax2, [p1, p2], {sprintf('Own-Lane Silo (%+.1fB)', tot_silo), sprintf('Shapley Wedge (%+.1fB)', val_cum - tot_silo)}, ...
     'Orientation', 'horizontal', 'FontSize', 7.3);
@@ -937,9 +937,9 @@ plot(ax1, [0, 0], [0.3, nB + 0.7], 'k-', 'LineWidth', 1.2, 'HandleVisibility', '
 plot(ax1, [m_min, m_max], [y_sep, y_sep], 'k:', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 set(ax1, 'YTick', y_idx, 'YTickLabel', L_p, 'FontName', def_font, 'FontSize', 8.4, 'FontWeight', 'bold');
 xlim(ax1, [m_min, m_max]); ylim(ax1, [0.3, nB + 0.7]);
-xlabel(ax1, 'PV25 Social Welfare Valuation per $1 of 4-Yr Scale', 'Interpreter', 'none', 'FontWeight', 'bold');
+xlabel(ax1, '42-Yr Welfare-Flow PV per $1 of 4-Yr Cash Scale (CBAx)', 'Interpreter', 'none', 'FontWeight', 'bold');
 text(ax1, mean([m_min, m_max]), (nB + 0.7) + 0.055 * (nB + 0.4), ...
-    'A. Outcome per $1 of 4-Yr Scale (-$ Lost | +$ Gained)', ...
+    'A. 42-Yr Welfare-Flow PV / 4-Yr Cash Scale (-$ Lost | +$ Gained)', ...
     'Interpreter', 'none', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontName', def_font, 'FontSize', 10.5, 'FontWeight', 'bold', 'Clipping', 'off');
 
 pos2 = [0.620, 0.095, 0.350, 0.785];
@@ -962,9 +962,9 @@ plot(ax2, [0, 0], [0.3, nB + 0.7], 'k-', 'LineWidth', 1.2, 'HandleVisibility', '
 plot(ax2, [v_min, v_max], [y_sep, y_sep], 'k:', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 set(ax2, 'YTick', y_idx, 'YTickLabel', {}, 'FontName', def_font);
 xlim(ax2, [v_min, v_max]); ylim(ax2, [0.3, nB + 0.7]);
-xlabel(ax2, 'Present-Value Social Welfare Delta (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
+xlabel(ax2, 'Discounted Welfare-Flow PV (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
 text(ax2, mean([v_min, v_max]), (nB + 0.7) + 0.055 * (nB + 0.4), ...
-    sprintf('B. Siloed Sum (%+.1fB) vs. Combined GE Valuation (%+.1fB)', sum_iso_B, full_ge_B), ...
+    sprintf('B. Discounted Welfare-Flow PV: Silo Sum (%+.1fB) vs. Combined GE (%+.1fB)', sum_iso_B, full_ge_B), ...
     'Interpreter', 'none', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontName', def_font, 'FontSize', 10.5, 'FontWeight', 'bold', 'Clipping', 'off');
 
 if is_full_shk16
@@ -1069,7 +1069,7 @@ draw_vbars_multi(ax1, x5,     b2, w * 0.90, repmat([0.24, 0.12, 0.36], 5, 1));
 draw_vbars_multi(ax1, x5 + w, b3, w * 0.90, repmat([0.06, 0.44, 0.36], 5, 1));
 plot(ax1, [0.4, 5.6], [0, 0], 'k-', 'LineWidth', 1.3, 'HandleVisibility', 'off');
 set(ax1, 'XTick', 1:5, 'XTickLabel', {'1. 4-Yr OBEGALx', '2. 8% Silo CBA', '3. 2.5% Silo CBAx', '4. 2.5% Full GE', '5. Treasury SRTP'}, 'FontWeight', 'bold');
-xlim(ax1, [0.4, 5.6]); ylabel(ax1, 'Valuation (Real 2026 NZD Billions)', 'Interpreter', 'none', 'FontWeight', 'bold');
+xlim(ax1, [0.4, 5.6]); ylabel(ax1, '4-Yr OBEGALx Cash (Lens 1) vs. Discounted Flow-PV (Real 2026 NZD B)', 'Interpreter', 'none', 'FontWeight', 'bold');
 title(ax1, '5-Framework Accounting Lens Translator: 12 Public Cuts (Amber) vs. Full 16 Shocks (Plum) vs. +13 Reforms (Teal)', 'Interpreter', 'none', 'FontWeight', 'bold');
 
 Out_PNG = fullfile(OutputDir, sprintf('Fig_Doc3_Accounting_Lens_Translator_%s.png', AnchorTag));

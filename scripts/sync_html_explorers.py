@@ -1493,9 +1493,10 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
       `Mandate <strong>${Math.round(100 * (lr.local_s4b_mandate_share || 0))}% Sector 4B</strong> (${lr.local_mandate_label || "Horizontal Trunks"}) / ` +
       `<strong>${Math.round(100 * (lr.local_hc_mandate_share || 0))}% Gates 1–3 HC</strong> &nbsp;|&nbsp; ` +
       `SS2 Net Fiscal: Consol <strong>${fCons >= 0 ? "+" : ""}${fCons.toFixed(1)}</strong> vs Crown <strong>${fCrwn >= 0 ? "+" : ""}${fCrwn.toFixed(1)} ${bp.kcurr}/yr</strong><br>` +
-      `<strong>2023&rarr;26 Shock:</strong> +${(lr.coalition_jump_23_26_curr || 0).toFixed(0)} ${cIso}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%) &nbsp;|&nbsp; ` +
-      `<strong>2056 (${activeRegion}) Sector 4B Dividend:</strong> <span style="color:#065f46;font-weight:800;">+${div30.toFixed(0)} ${cIso}/yr/HH</span> ` +
-      `(60y PV: +${pv60} k${cIso}/HH; Q1 UAGC ${(lr.uagc_q1_2026_pct_ahc || 0).toFixed(2)}% &rarr; ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}% AHC)`;
+      `<strong>2023&rarr;26 Rates Jump:</strong> +${(lr.coalition_jump_23_26_curr || 0).toFixed(0)} ${cIso}/yr/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%) &nbsp;|&nbsp; ` +
+      `<strong>2056 (${activeRegion}) Annual Operating Saving:</strong> <span style="color:#065f46;font-weight:800;">+${div30.toFixed(0)} ${cIso}/yr/HH</span> ` +
+      `&middot; <strong>Trunk Backlog Stock:</strong> ${(lr.backlog_2026_pct || 0).toFixed(0)}% &rarr; ${(lr.backlog_2056_ref_pct || 0).toFixed(1)}% ` +
+      `(Q1 UAGC ${(lr.uagc_q1_2026_pct_ahc || 0).toFixed(2)}% &rarr; ${(lr.uagc_q1_2056_ref_pct_ahc || 0).toFixed(2)}% AHC; 60-yr SRTP flow-PV memo: +${pv60} k${cIso}/HH)`;
   }
   document.querySelectorAll(".gov-sk-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2466,18 +2467,28 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
       const effPv60  = ((lr.pv2_60yr_div_nat_curr_per_hh || 0) / 1000.0) * (refShare - 0.55 * shkShare);
       const colDiv   = effDiv30 >= 0 ? "var(--pos)" : "var(--neg)";
       const sgnDiv   = effDiv30 >= 0 ? "+" : "-";
+      const bkl26  = (lr.backlog_2026_pct || 60.0);
+      const bkl56  = bkl26 + ((lr.backlog_2056_ref_pct || 26.4) - bkl26) * refShare + ((lr.backlog_2056_ss0_pct || 63.1) - bkl26) * (1.0 - refShare);
       lrLeftEl.innerHTML =
         `<span class="badge badge-pos" style="font-size:10.5px;">${lr.local_tax_label || "Council Rates"} &amp; Sector 4B</span>` +
-        `<span><strong>2026 Base:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks / ${Math.round(100*(lr.local_hc_mandate_share||0))}% HC)</span>` +
-        `<span><strong>2023&rarr;26 Shock:</strong> +${sym}${(lr.coalition_jump_23_26_curr || 0).toFixed(0)}/HH (+${(lr.coalition_jump_23_26_pct || 0).toFixed(1)}%)</span>`;
+        `<span><strong>2026 Annual Bill:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B/yr (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks)</span>` +
+        `<span><strong>Trunk Backlog Stock:</strong> ${bkl26.toFixed(0)}% &rarr; <strong>${bkl56.toFixed(1)}%</strong></span>`;
       lrRightEl.innerHTML =
-        `<span><strong>Bundle 2056 Rates Impact:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (60y PV: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH)</span>` +
-        `<span><strong>Full Compact Ceiling:</strong> +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr/HH (Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)})</span>`;
+        `<span><strong>2056 Annual HH Rates Saving:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (Full SS2: +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr, Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)}/yr)</span>` +
+        `<span style="color:var(--muted);">60-Yr SRTP Flow-PV Memo: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH</span>`;
     }"""
     if 'document.getElementById("lrMirageLeftTxt")' not in html:
         anch_pm_dc = '    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");'
         assert anch_pm_dc in html, "Missing pmDcTelemetryBadge UI anchor in Policy Mirage HTML"
         html = html.replace(anch_pm_dc, lr_pm_ui_js + "\n    " + anch_pm_dc.lstrip(), 1)
+    else:
+        html, n_lr_rep = re.subn(
+            r'    const lrLeftEl = document\.getElementById\("lrMirageLeftTxt"\);[\s\S]*?(?:Full Compact Ceiling:|60y flow-PV:|60-Yr SRTP Flow-PV Memo:)[^\n]*\n    \}',
+            lambda _: lr_pm_ui_js,
+            html,
+            count=1,
+        )
+        assert n_lr_rep == 1, "Failed to refresh existing lrMirageLeftTxt block in Policy Mirage HTML" 
 
     # Wave PAYE-2A: Inject Iso-Bellman 3-Arm Statutory Progressive PAYE Equivalence Strip (Tables 37-38)
     paye_pm_strip_html = """    <!-- WAVE PAYE-2A: ISO-BELLMAN STATUTORY PROGRESSIVE PAYE EQUIVALENCE STRIP (TABLES 37 & 38) -->
@@ -5633,7 +5644,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
                 <button type="button" class="traj-ref-btn active" data-tmode="level" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP &middot; Table 21)</button>
                 <button type="button" class="traj-ref-btn" data-tmode="zero" title="Compare Net Debt-to-GDP Wedge (Delta pp GDP vs. SS0 / Counterfactual) alongside Annual OBEGAL, Welfare Flow, and Active Lens Trajectory">2. Net Debt Wedge (&Delta; pp GDP)</button>
                 <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
-                <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" title="Compare cumulative policy impact by year ($B) against both SS0 LTFM and Active Policy total sovereign debt stock ($B)">4. Cumul. Impact vs. Total Debt ($B)</button>
+                <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" title="Accrual Balance-Sheet Comparison: Cumulative OBEGAL Debt Reduction ($B) against SS0 and Active Policy Net Sovereign Debt Stock ($B)">4. Debt Reduction vs. Net Debt ($B)</button>
               </div>
               <button type="button" id="trajGuideToggleBtn" style="font-size:11.2px; font-weight:600; color:#0f293a; background:#e2e8f0; border:1px solid #94a3b8; border-radius:5px; padding:3px 9px; cursor:pointer;" title="Expand plain-English explanation of all symbols, double-entry channels, and model extrapolation boundaries">&#128214; Explain Ledger &amp; Shorthand &#9662;</button>
             </div>
@@ -5760,10 +5771,11 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         const covTxt = ds1AtH <= 0.01 ? "<strong>Zero Interest (Debt Extinguished)</strong>" : (LAct.debtServCoverYear ? `Overtakes Interest in <strong>${LAct.debtServCoverYear}</strong>` : (wfAtH >= 0 ? "Below Annual Interest" : "Adds Interest + Loss"));
         sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Flow <strong>${fmtSignedB(wfAtH)}/yr</strong> vs Interest <strong>${sym}${ds1AtH.toFixed(1)}B/yr</strong> (SS0 ${sym}${ds0AtH.toFixed(1)}B/yr${ds1AtH > 0.01 ? `, <strong>${covRatio >= 0 ? "+" : ""}${covRatio.toFixed(2)}x</strong>` : ""} &middot; ${covTxt})${yr60Badge}`;
       } else if (activeTrajRefMode === "stock") {
+        const dRetAtH = d0AtH - d1AtH;
         const stkRatioTxt = d1AtH > 0.5
-          ? `<strong>${(cumAtH / d1AtH) >= 0 ? "+" : ""}${((cumAtH / d1AtH) * 100.0).toFixed(1)}% of Debt</strong>`
+          ? `<strong>${(dRetAtH / d1AtH) >= 0 ? "+" : ""}${((dRetAtH / d1AtH) * 100.0).toFixed(1)}% of Remaining Debt</strong>`
           : `<strong>Net Asset / Debt-Free</strong>`;
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Cumul. ${lTag} <strong>${fmtSignedB(cumAtH)}</strong> vs ${YEARS[effIdx]} Stock <strong>${sym}${d1AtH.toFixed(0)}B</strong> (SS0 ${sym}${d0AtH.toFixed(0)}B, ${stkRatioTxt})${yr60Badge}`;
+        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]} (Balance-Sheet Positions):</strong> Net Debt Reduction vs SS0 <strong>${fmtSignedB(dRetAtH)}</strong> (Cumul. OBEGAL <strong>${fmtSignedB(LAct.cumObegalAllB[effIdx])}</strong>) vs Policy Net Debt <strong>${sym}${d1AtH.toFixed(0)}B</strong> (SS0 ${sym}${d0AtH.toFixed(0)}B, ${stkRatioTxt}) &middot; <span style="color:#475569;">Social CBA Flow-PV Memo (${lTag}): ${fmtSignedB(cumAtH)}</span>${yr60Badge}`;
       } else {
         const wdgH = Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx])) - LAct.debtBase[effIdx];
         sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt Wedge <strong>${wdgH >= 0 ? "+" : ""}${wdgH.toFixed(1)} pp GDP</strong> (${Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx])).toFixed(1)}% vs ${LAct.debtBase[effIdx].toFixed(1)}% SS0)${yr60Badge}`;
@@ -5941,26 +5953,28 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
       lastExportCSV = csvRows.join("\\n");
       lastExportName = `Table_PolicyMirage_VsDebtService_${activeProfile}_${YEARS[effIdx]}.csv`;
     } else if (activeTrajRefMode === "stock") {
-      thead.innerHTML = `<tr><th>Year</th><th>SS0 Total Debt (${sym}B)</th><th>Active Policy Total Debt (${sym}B)</th><th>Debt Stock Change (${sym}B)</th><th>Cumul. OBEGAL (${sym}B)</th><th>Active Lens Cumul. (${lTag})</th><th>Cumul. Impact % of Policy Debt</th></tr>`;
-      const csvRows = [`${optBCsvHeader},SS0_TotalDebt_B${iso},Policy_TotalDebt_B${iso},Debt_Reduction_B${iso},ActiveLens_${activeLens}_B${iso},Pct_Of_Policy_Debt`];
+      thead.innerHTML = `<tr><th>Year</th><th>SS0 Net Debt (${sym}B)</th><th>Policy Net Debt (${sym}B)</th><th>Balance-Sheet Debt Reduction</th><th>Cumul. OBEGAL (${sym}B)</th><th>Reduction / Policy Debt</th><th>Social CBA Flow-PV Memo (${lTag})</th></tr>`;
+      const csvRows = [`${optBCsvHeader},SS0_TotalDebt_B${iso},Policy_TotalDebt_B${iso},BalanceSheet_DebtReduction_B${iso},DebtReduction_Pct_Of_PolicyDebt,SocialCBA_FlowPV_Memo_${activeLens}_B${iso}`];
       YEARS.forEach((_, i) => {
-        const dRed = LAct.debtBaseB[i] - LAct.debtActB[i];
-        const pctD = LAct.debtActB[i] > 0.1 ? (100.0 * lensCurveAct[i] / LAct.debtActB[i]) : 0.0;
-        csvRows.push(`${optBCsvPrefix(i)},${LAct.debtBaseB[i].toFixed(2)},${LAct.debtActB[i].toFixed(2)},${dRed.toFixed(2)},${lensCurveAct[i].toFixed(2)},${pctD.toFixed(2)}`);
+        const dPolCapped = Math.min(2.50 * LAct.gdpActB[i], Math.max(0.0, LAct.debtActB[i]));
+        const dRed = LAct.debtBaseB[i] - dPolCapped;
+        const pctD = dPolCapped > 0.5 ? ((dRed / dPolCapped) * 100.0) : (dRed >= 0 ? 100.0 : -100.0);
+        csvRows.push(`${optBCsvPrefix(i)},${LAct.debtBaseB[i].toFixed(2)},${dPolCapped.toFixed(2)},${dRed.toFixed(2)},${pctD.toFixed(2)},${lensCurveAct[i].toFixed(3)}`);
       });
       tbody.innerHTML = YEARS.map((y, i) => {
         if (!sampleYrs.includes(y)) return "";
         const isMark = (i === effIdx);
-        const dRed = LAct.debtBaseB[i] - LAct.debtActB[i];
-        const pctD = LAct.debtActB[i] > 0.1 ? (100.0 * lensCurveAct[i] / LAct.debtActB[i]) : 0.0;
+        const dPolCapped = Math.min(2.50 * LAct.gdpActB[i], Math.max(0.0, LAct.debtActB[i]));
+        const dRed = LAct.debtBaseB[i] - dPolCapped;
+        const pctD = dPolCapped > 0.5 ? ((dRed / dPolCapped) * 100.0) : (dRed >= 0 ? 100.0 : -100.0);
         return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
           <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
           <td>${sym}${LAct.debtBaseB[i].toFixed(1)}B</td>
-          <td>${sym}${Math.min(2.50 * LAct.gdpActB[i], Math.max(0, LAct.debtActB[i])).toFixed(1)}B${LAct.debtShock[i] > 250.0 ? ` <span style="font-size:10px;color:#b91c1c;">(250% Cap)</span>` : ""}</td>
+          <td><strong>${sym}${dPolCapped.toFixed(1)}B</strong></td>
           <td class="${dRed >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(dRed, 1)}</td>
           <td class="${LAct.cumObegalAllB[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.cumObegalAllB[i], 1)}</td>
-          <td class="${lensCurveAct[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(lensCurveAct[i], 1)}</td>
-          <td class="${pctD >= 100 ? "pos-txt" : (pctD >= 0 ? "mir-txt" : "neg-txt")}">${pctD >= 0 ? "+" : ""}${pctD.toFixed(1)}%</td>
+          <td class="${pctD >= 100 ? "pos-txt" : (pctD >= 0 ? "mir-txt" : "neg-txt")}">${dPolCapped <= 0.5 ? "Debt-Free" : ((pctD >= 0 ? "+" : "") + pctD.toFixed(1) + "%")}</td>
+          <td style="color:#475569;">${fmtSignedB(lensCurveAct[i], 1)}</td>
         </tr>`;
       }).join("");
       lastExportCSV = csvRows.join("\\n");
@@ -6355,11 +6369,13 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
   function drawImpactVsDebtBenchmarkPanel(ctx, x0, y0, w, h, yrs, LAct, lensCurveAct, effIdx, sym, mode, hasPolicy) {
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
 
-    const isServ = (mode === "service");
-    const polLine = isServ ? LAct.welfareFlowB : lensCurveAct;
-    const polBars = isServ ? LAct.obegalCurrB  : LAct.cumObegalAllB;
+    const isServ  = (mode === "service");
     const refSS0  = isServ ? LAct.debtServBaseB : LAct.debtBaseB;
     const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v)));
+    // Hicksian Stock-Flow Rule: Mode 3 compares same-year annual flows ($B/yr);
+    // Mode 4 compares true balance-sheet debt retired (SS0 Debt - Policy Debt) against remaining Debt Stock ($B).
+    const polLine = isServ ? LAct.welfareFlowB : refSS0.map((d0, ii) => d0 - refPol[ii]);
+    const polBars = isServ ? LAct.obegalCurrB  : LAct.cumObegalAllB;
 
     const maxPos = Math.max(5.0, Math.max(...polLine, ...polBars, ...refSS0, ...refPol, 0) * 1.15);
     const minNeg = Math.min(-2.0, Math.min(...polLine, ...polBars, ...refPol, 0) * 1.18);
@@ -6418,7 +6434,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
         const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;
         const xCrossYr = yrs[i - 1] + frac * (yrs[i] - yrs[i - 1]);
         const yCrossVal = polLine[i - 1] + frac * (polLine[i] - polLine[i - 1]);
-        const tagTxt = isServ ? `Covers Debt Service (${Math.round(xCrossYr)})` : `Exceeds Total Debt (${Math.round(xCrossYr)})`;
+        const tagTxt = isServ ? `Covers Debt Service (${Math.round(xCrossYr)})` : `Debt Reduction >= Net Debt (${Math.round(xCrossYr)})`;
         const pPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(polLine[ii]) }));
         const rPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(refPol[ii]) }));
         drawSmartCrossoverCallout(ctx, {
@@ -6442,7 +6458,7 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     ctx.font = "bold 9.6px sans-serif"; ctx.textAlign = "left";
     ctx.fillStyle = polCol; ctx.fillRect(x0 + 10, lgY - 4, 13, 3);
     ctx.fillStyle = "#16202a";
-    ctx.fillText(isServ ? "Solid: Annual Welfare Gain/Loss" : `Solid: Cumul. ${LENS_INFO[activeLens].tag}`, x0 + 27, lgY);
+    ctx.fillText(isServ ? "Solid: Annual Welfare Flow ($B/y)" : "Solid: Net Debt Reduction vs SS0 ($B)", x0 + 27, lgY);
     ctx.fillStyle = "rgba(22, 128, 74, 0.55)"; ctx.fillRect(x0 + 226, lgY - 6, 10, 8);
     ctx.fillStyle = "#334155";
     ctx.fillText(isServ ? "Bars: Annual OBEGAL Cash" : "Bars: Cumul. OBEGAL Cash", x0 + 240, lgY);

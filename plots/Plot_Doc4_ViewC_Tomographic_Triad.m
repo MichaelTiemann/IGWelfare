@@ -102,21 +102,21 @@ for k = 1:3
     % Compact diagnostic callout box
     idx65 = numel(yr);
     if k == 1
-        note = sprintf('4-Yr Cash: %+.1fB | 2065 GDP: %+.1f%%\n2065 Debt/GDP: %.1f%% (raw %.1f%%)\nWelfare PV25: %+.1fB', ...
+        note = sprintf('4-Yr Cash: %+.1fB | 2065 GDP: %+.1f%%\n2065 Net Debt: %.1f%% (raw %.1f%%)\nSocial CBA Flow-PV: %+.1fB', ...
             V.OBEGAL4Yr_BNZD, V.GDP_Delta_Pct(idx65), yEnd(idx65), V.Debt_Endo(idx65), V.PV25_BNZD);
         boxX = 2024.5; boxY = 187;
     elseif k == 2
         totD = max(1e-6, abs(yEnd(idx65) - yB0(idx65)));
         numPct = round(100.0 * abs(yFix(idx65) - yB0(idx65)) / totD);
         denPct = 100 - numPct;
-        note = sprintf('4-Yr Cash: %+.1fB (Mirage) | Yr-5: %.1f%% vs %.1f%%\n2065 Debt/GDP: %.1f%% (%d%% Num / %d%% Den)\n2065 GDP: %+.1f%% | Welfare PV25: %+.1fB', ...
+        note = sprintf('4-Yr Cash: %+.1fB (Mirage) | Yr-5: %.1f%% vs %.1f%%\n2065 Net Debt: %.1f%% (%d%% Num / %d%% Den)\n2065 GDP: %+.1f%% | Social CBA Flow-PV: %+.1fB', ...
             V.OBEGAL4Yr_BNZD, yEnd(idx28), yB0(idx28), yEnd(idx65), numPct, denPct, V.GDP_Delta_Pct(idx65), V.PV25_BNZD);
         boxX = 2024.5; boxY = 187;
     else
         totD = max(1e-6, abs(yEnd(idx65) - yB0(idx65)));
         numPct = round(100.0 * abs(yFix(idx65) - yB0(idx65)) / totD);
         denPct = 100 - numPct;
-        note = sprintf('4-Yr Cash: %+.1fB (Stern-Kick) | Yr-5: %.1f%% vs %.1f%%\n2065 Debt/GDP: %.1f%% (%d%% Num / %d%% Den)\n2065 GDP: %+.1f%% | Welfare PV25: %+.1fB', ...
+        note = sprintf('4-Yr Cash: %+.1fB (Stern-Kick) | Yr-5: %.1f%% vs %.1f%%\n2065 Net Debt: %.1f%% (%d%% Num / %d%% Den)\n2065 GDP: %+.1f%% | Social CBA Flow-PV: %+.1fB', ...
             V.OBEGAL4Yr_BNZD, yEnd(idx28), yB0(idx28), yEnd(idx65), numPct, denPct, V.GDP_Delta_Pct(idx65), V.PV25_BNZD);
         boxX = 2024.5; boxY = 187;
     end
