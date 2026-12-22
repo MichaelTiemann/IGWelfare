@@ -1,3 +1,4 @@
+function test_cr1_local_rates_schema_and_parity()
 %% WAVE CR1 REGRESSION GATE: LOCAL GOVERNMENT OVERLAY SCHEMA & ISO-BELLMAN PARITY
 % File: tests/test_cr1_local_rates_schema_and_parity.m
 % Verifies:
@@ -204,3 +205,4 @@ assert(P_nz.Crown_Local_RevShare_Sched(1) == 0.0 && P_fi.Crown_Local_RevShare_Sc
     'Expected NZ SS0 Crown-Local revenue sharing == 0 vs Finland Valtionosuudet >= 25%.');
 
 fprintf('[PASS] test_cr1_local_rates_schema_and_parity: All 4 profiles + TEMPLATE_Profile (4reg & 5reg) verified to 1e-12.\n');
+end

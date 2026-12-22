@@ -10,12 +10,6 @@
 %   - Firms ('Firm_<Region>'): Infinite Horizon (N_j = Inf)
 
 %% 0. TOOLKIT & GNU OCTAVE / UFHORZ ENVIRONMENT BOOTSTRAP
-if exist('Ensure_Workbench_Initialized', 'file') == 0
-    this_dir = fileparts(mfilename('fullpath'));
-    cand_setup = fullfile(this_dir, '..', 'setup_igw_paths.m');
-    if exist(cand_setup, 'file') == 2, run(cand_setup);
-    elseif exist('setup_igw_paths.m', 'file') == 2, setup_igw_paths(true); end
-end
 if ~exist('Params', 'var'), Params = struct(); end
 [Params, Regions, Reg_HH_Shares] = Ensure_Workbench_Initialized(Params, ...
     struct('RequireToolkit', true, 'RequireWorkerPool', true, 'ForceConfigure', true));

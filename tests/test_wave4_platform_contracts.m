@@ -8,6 +8,7 @@ function test_wave4_platform_contracts()
 %   4. IGW_Restore_Tables multi-output passthrough.
 %   5. IGW_UI_Style & unified vfi_active_ax dual-axis (yyaxis) peer resolution.
 %   6. run_all_tests tier partition contract ('full', 'pr', 'docs') & zero stale names.
+%   7. Test suite scratch-isolation & tests/output/ golden-master protection contract.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -119,11 +120,72 @@ check(numel(names_pr) == numel(names_full) - 12 && all(ismember(names_pr, names_
 check(ismember('test_iso_paper_graphics', names_pr) && ismember('test_endogenous_spatial_ge', names_pr), ...
     'pr tier must retain core GE and ISO 300-DPI graphics contract tests');
 
+%% 7. TEST SCRATCH ISOLATION & GOLDEN-MASTER PROTECTION CONTRACT
+% Build audit tokens dynamically so this contract file never self-triggers:
+tok_tests  = ['tes', 'ts'];
+tok_out    = ['out', 'put'];
+pat_rmdel  = ['\<(rm', 'dir|del', 'ete)\>\s*\('];
+pat_wcsv   = ['Write_', 'CSV[A-Za-z0-9_]*''\s*,\s*true'];
+pat_plot   = ['\<Pl', 'ot_[A-Za-z0-9_]+\s*(\(|;)'];
+pat_conly  = ['''Compute', 'Only''\s*,\s*true'];
+tok_tmp    = ['temp', 'name'];
+tok_eroot  = ['IGWELFARE_', 'OUTPUT_ROOT'];
+tok_odir   = ['IGW_', 'OUTPUT_DIR'];
+tok_rmdir  = ['rm', 'dir'];
+tok_oncln  = ['on', 'Cleanup'];
+t_listing  = dir(fullfile(tests_dir, 'test_*.m'));
+for k_t = 1:numel(t_listing)
+    t_name = t_listing(k_t).name;
+    t_raw  = fileread(fullfile(tests_dir, t_name));
+    t_lns  = strsplit(t_raw, char(10));
+    first_code = '';
+    clean_lns  = cell(size(t_lns));
+    for i_l = 1:numel(t_lns)
+        sc = strip_line_comment(t_lns{i_l});
+        clean_lns{i_l} = sc;
+        if isempty(first_code) && ~isempty(strtrim(sc))
+            first_code = strtrim(sc);
+        end
+        if ~isempty(strfind(sc, tok_tests)) && ~isempty(strfind(sc, tok_out))
+            check(isempty(regexp(sc, pat_rmdel, 'once')), ...
+                sprintf('%s:%d calls destructive file removal on golden-master fixtures', t_name, i_l));
+        end
+    end
+    check(strncmp(first_code, 'function ', 9), ...
+        sprintf('%s must declare a top-level function header for workspace & cleanup isolation', t_name));
+    t_code = strjoin(clean_lns, char(10));
+    writes_csv = ~isempty(regexp(t_code, pat_wcsv, 'once'));
+    calls_plot = ~isempty(regexp(t_code, pat_plot, 'once')) && ...
+                 isempty(regexp(t_code, pat_conly, 'once'));
+    if writes_csv || calls_plot
+        has_sandbox = ~isempty(strfind(t_code, tok_tmp)) || ...
+                      ~isempty(strfind(t_code, tok_eroot)) || ...
+                      ~isempty(strfind(t_code, tok_odir));
+        has_teardown = ~isempty(strfind(t_code, tok_rmdir)) || ~isempty(strfind(t_code, tok_oncln));
+        check(has_sandbox && has_teardown, ...
+            sprintf('%s exports CSV/Plot artifacts without isolated scratch sandbox + teardown', t_name));
+    end
+end
+
 end
 
 function close_fig_safe(fig)
 if ishandle(fig)
     close(fig);
+end
+end
+
+function out = strip_line_comment(ln)
+in_str = false;
+out = ln;
+for idx = 1:numel(ln)
+    ch = ln(idx);
+    if ch == ''''
+        in_str = ~in_str;
+    elseif ch == '%' && ~in_str
+        out = ln(1:idx-1);
+        return;
+    end
 end
 end
 
