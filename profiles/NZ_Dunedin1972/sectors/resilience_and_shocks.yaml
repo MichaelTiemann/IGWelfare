@@ -107,6 +107,8 @@ Insurance_Retreat_Overlay:
   Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "RBNZ Financial Stability Report (2025-2026 Flood & Coastal Insurance Retreat Stress Tests); MfE National Adaptation Plan Cat-2P/Cat-3 Red-Zone Buyout Framework (Auckland Council / Hastings DC Crown-Council Buyouts); ICNZ Gabrielle & Auckland Anniversary Loss Ratios"
   Retreat_S12_Threshold: 0.330                          # Critical local mean (S1, S2) slack below which private insurer retreat activates (< S_SS0 = 0.430)
+  Parcel_Hazard_Footprint_5: [0.180, 0.120, 0.110, 0.090, 0.080] # Max residential parcel share in flood/coastal hazard sub-cell [Rural_N, Rural_S, Small, Large, Auckland] (RBNZ/NIWA 1-in-100y)
+  Physical_Parcel_Primitive_Mask_7: [1, 1, 0, 0, 0, 0, 0] # Actuarial property-peril mask [H1_Kinetic, H2_Hydro, H3..H7=0]: only physical perils trigger parcel retreat/Cat-3 buyouts
   Retreat_Annual_Hazard_Scale: 0.220                    # Annual hazard-zone entry intensity as local S1/S2 collapses below threshold
   Retreat_Hazard_Convexity_Gamma: 1.350                 # Convexity exponent on normalized local S1/S2 shortfall
   Retreat_Annual_Prob_Cap: 0.350                        # Upper bound on annual regional hazard-zone transition probability

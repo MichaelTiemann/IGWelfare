@@ -4,8 +4,11 @@ function Ov = Eval_Insurance_Retreat_Bellman_Overlay( ...
 %% WAVE H2-A: CLONE-ISOLATED ABSORBING HAZARD-ZONE (z_haz) BELLMAN & COLLATERAL LOCK-IN SOLVER
 % File: src/ledgers/Eval_Insurance_Retreat_Bellman_Overlay.m
 % Solves the 2.0x-Kronecker [n_a1, n_h, n_thetac, 2*n_z, J] Experience-Asset Bellman equilibrium
-% with tensor-vectorized multi-region stationary reduction and sparse block-diagonal exit haircut
-% projection (zero nested loops; dual MATLAB & GNU Octave compatible).
+% under an exact block-diagonal spatial parcel partition:
+%   - Protected Sanctuary Block (1 - alpha_parcel_r): Pi_safe = I_2 (0% absorption at all ages),
+%     experiencing regional macro tail risk and shared municipal recovery rate surcharges.
+%   - Exposed Hazard Sub-Cell Block (alpha_parcel_r): Absorbing Pi_Haz_2x2xR ([1-p_sub, p_sub; 0, 1]),
+%     experiencing LVR collateral tightening, uninsured carry, and sparse block-diagonal exit haircuts.
 
 N_reg   = numel(Regs);
 nz_base = round(double(P0.n_z_pts));
@@ -73,9 +76,11 @@ for kt = 1:nT
     ep_r  = Spatial_Ledger.Epicentre_Region_Idx_6(e);
     w_ray = double(Hist.Shock_Mix_Weights_6x7(e, :));
 
-    S_sub_nat = reshape(Spatial_Ledger.S_SubCell_Post_6x5x5(e, :, :),            [N_reg, 5]);
-    S_cmp_nat = reshape(Spatial_Ledger.S_SubCell_Complement_Post_6x5x5(e, :, :), [N_reg, 5]);
-    alp_nat   = double(Spatial_Ledger.SubCell_Active_Share_6x5(e, :)');
+    S_sub_nat  = reshape(Spatial_Ledger.S_SubCell_Post_6x5x5(e, :, :),            [N_reg, 5]);
+    S_cmp_nat  = reshape(Spatial_Ledger.S_SubCell_Complement_Post_6x5x5(e, :, :), [N_reg, 5]);
+    S_tsub_und = reshape(Spatial_Ledger.S_SubCell_Trough_6x5x5(e, :, :),          [N_reg, 5]);
+    S_tcmp_und = reshape(Spatial_Ledger.S_SubCell_Complement_6x5x5(e, :, :),      [N_reg, 5]);
+    alp_nat    = double(Spatial_Ledger.SubCell_Active_Share_6x5(e, :)');
 
     S_sub_loc = reshape(SL_Loc.S_SubCell_Post_6x5x5(e, :, :),            [N_reg, 5]);
     S_cmp_loc = reshape(SL_Loc.S_SubCell_Complement_Post_6x5x5(e, :, :), [N_reg, 5]);
@@ -96,10 +101,12 @@ for kt = 1:nT
         P_Loc_Haz.ebar_energy.(hk) = double(P0_Haz.ebar_energy.(hk)) + surch_row(r);
     end
 
+    % Stock-aware, restock-blind private underwriting: evaluate at realized event-trough slack
+    % (S_Pre - S_Drawdown before ex-post S_Rebuilt(Phi_5)) for both Cat-3 Buyout and Local_StandAlone:
     Hz_Cat3 = Compute_Insurance_Retreat_Spec_And_Markov( ...
-        Spec, S_sub_nat, S_cmp_nat, alp_nat, w_ray, q_reg_5, phi_nat_val, dt_yrs);
+        Spec, S_tsub_und, S_tcmp_und, alp_nat, w_ray, q_reg_5, phi_nat_val, dt_yrs);
     Hz_Loc  = Compute_Insurance_Retreat_Spec_And_Markov( ...
-        Spec, S_sub_loc, S_cmp_loc, alp_loc, w_ray, q_reg_5, phi_loc_val, dt_yrs);
+        Spec, S_tsub_und, S_tcmp_und, alp_nat, w_ray, q_reg_5, phi_loc_val, dt_yrs);
 
     Sol_Cat3 = solve_hazard_retreat_bellman_local( ...
         G_Haz0, pz0_7_c, P0_Haz,    Sol_Haz_B0.jDist, Regs, pop_w, D_left, p_pin_5,    Hz_Cat3, nz_base, max_ig_it);
@@ -111,8 +118,8 @@ for kt = 1:nT
 
     Evt_ID_Col{kt}             = Hist.Event_IDs{e};
     Ep_Reg_Col{kt}             = Regs{ep_r};
-    p_Ret_Ep_Cat3_Col(kt)      = Hz_Cat3.p_Retreat_Annual_Reg(ep_r);
-    p_Ret_Ep_Loc_Col(kt)       = Hz_Loc.p_Retreat_Annual_Reg(ep_r);
+    p_Ret_Ep_Cat3_Col(kt)      = Hz_Cat3.p_Retreat_SubCell_Annual_Reg(ep_r);
+    p_Ret_Ep_Loc_Col(kt)       = Hz_Loc.p_Retreat_SubCell_Annual_Reg(ep_r);
     dQ_Raw_Ep_Loc_Pct_Col(kt)  = 100.0 * Hz_Loc.Raw_Collateral_Haircut_Reg(ep_r);
     dQ_Net_Ep_Cat3_Pct_Col(kt) = 100.0 * Hz_Cat3.Net_Collateral_Haircut_Reg(ep_r);
     dQ_Net_Ep_Loc_Pct_Col(kt)  = 100.0 * Hz_Loc.Net_Collateral_Haircut_Reg(ep_r);
@@ -165,14 +172,15 @@ Table43C_Haz = table( ...
 Ov = struct( ...
     'Zero_ULP_B0_CleanSlice_MaxDiff', v_b0_slice_diff, ...
     'B0_HazZone_Pop_MaxPct',          max(Sol_Haz_B0.Haz_Zone_Pop_Pct_Reg), ...
+    'B0_MigrationMatrix',             Sol_Haz_B0.MigrationMatrix, ...
     'Kronecker_State_Ratio_vs_Canon', mean(State_Ratio_Col), ...
     'Max_Markov_RowSum_Err',          max(Row_Err_Col), ...
     'Max_Pi_Haz_LowerLeft_Abs',       max(Abs_Z21_Col), ...
     'Epistemic_Content',              struct( ...
         'Primary_Band',         'E2_Calibrated_Structural', ...
-        'Badge_Short',          '[E2 Calibrated Structural: Absorbing z_haz Markov & Sub-Cell Haircut]', ...
-        'E1_Solid_Scope',       'Markov row-sum conservation, absorbing lower-left zero boundary, and UN SNA stock-flow separation', ...
-        'E2_Sensible_Scope',    'Sub-cell insurer-retreat threshold, collateral haircut priors, LVR lock-in, and buyout cost-sharing', ...
+        'Badge_Short',          '[E2 Calibrated Structural: Parcel-Partitioned Absorbing z_haz & Haircut]', ...
+        'E1_Solid_Scope',       'Block-diagonal safe-parcel immunity, Markov row-sum conservation, absorbing lower-left zero, and UN SNA stock-flow separation', ...
+        'E2_Sensible_Scope',    'Sub-cell insurer-retreat threshold, parcel hazard footprint, collateral haircut priors, LVR lock-in, and buyout cost-sharing', ...
         'E3_Exploratory_Scope', 'Forward chokepoint stress ray when included in triggered event set'), ...
     'Event_Details',                  {Details_Cell}, ...
     'Table43C_Insurance_Retreat',     Table43C_Haz);
@@ -183,16 +191,19 @@ pz = pz_full(1:nz0, 1:nz0);
 end
 
 %% ========================================================================
-%  2.0x-KRONECKER BELLMAN + SPARSE BLOCK-DIAGONAL HAIRCUT & LOCK-IN OPERATOR
+%  2.0x-KRONECKER BLOCK-DIAGONAL BELLMAN (PROTECTED SANCTUARY + SUB-CELL)
 %% ========================================================================
 function Sol = solve_hazard_retreat_bellman_local( ...
     G_haz, pz0_7_c, P_in, jDist_start, Regs, pop_w, D_left, p_tail_reg, Hz, nz_base, max_ig_it)
 
-N_reg   = numel(Regs);
-P_solve = P_in;
-pi_z_rw = G_haz.pi_z;
-pi_z_ig = G_haz.pi_z;
-row_err = Hz.Pi_Haz_RowSum_MaxErr;
+N_reg    = numel(Regs);
+P_solve  = P_in;
+pi_z_sub = G_haz.pi_z;
+pi_z_saf = G_haz.pi_z;
+pi_z_ig  = G_haz.pi_z;
+row_err  = Hz.Pi_Haz_RowSum_MaxErr;
+alp_row  = min(1.0, max(0.0, double(Hz.SubCell_Active_Footprint_Reg(:)')));
+has_ret  = (double(Hz.p_Retreat_Period_Reg(:)') > 0.0) & (alp_row > 0.0);
 
 for r = 1:N_reg
     hk  = ['HH_', Regs{r}];
@@ -203,26 +214,57 @@ for r = 1:N_reg
     else
         pz_prod = (1.0 - pr) * pz0 + pr * D_left;
     end
-    P2_abs       = Hz.Pi_Haz_2x2xR(:, :, r);
-    pzk_14       = kron(P2_abs, pz_prod);
-    pi_z_rw.(hk) = pzk_14;
-    pi_z_ig.(hk) = kron([1.0, 0.0; 1.0, 0.0], pz_prod);
-    row_err      = max(row_err, max(abs(sum(pzk_14, 2) - 1.0)));
+    P2_abs        = Hz.Pi_Haz_2x2xR(:, :, r);
+    pzk_sub       = kron(P2_abs, pz_prod);
+    pzk_saf       = kron(eye(2), pz_prod);
+    pi_z_sub.(hk) = pzk_sub;
+    pi_z_saf.(hk) = pzk_saf;
+    pi_z_ig.(hk)  = kron([1.0, 0.0; 1.0, 0.0], pz_prod);
+    row_err       = max([row_err, max(abs(sum(pzk_sub, 2) - 1.0)), max(abs(sum(pzk_saf, 2) - 1.0))]);
 
     P_solve.mu_maint_haz_add.(hk) = double(Hz.mu_maint_haz_add_Reg(r));
     P_solve.chi_bar_haz_mult.(hk) = double(Hz.chi_bar_haz_mult_Reg(r));
     P_solve.ebar_haz_add.(hk)     = double(Hz.ebar_haz_add_Reg(r));
 end
 
-[V, Pol] = Solve_VFI_PhaseSplit(G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
-    G_haz.d_grid, G_haz.a_grid, G_haz.z_grid, pi_z_rw, G_haz.ReturnFn, P_solve, ...
+% 1. Solve protected-sanctuary Bellman (Pi_safe = I_2 -> 0% absorption into z_haz = 1 at all ages):
+[V_saf, Pol_saf] = Solve_VFI_PhaseSplit(G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
+    G_haz.d_grid, G_haz.a_grid, G_haz.z_grid, pi_z_saf, G_haz.ReturnFn, P_solve, ...
     G_haz.DiscountFactorParamNames, G_haz.vfoptions, Regs);
 
 sim_o        = G_haz.simoptions;
 sim_o.d_grid = G_haz.d_grid;
 sim_o.a_grid = G_haz.a_grid;
-Cache = Precompute_HH_StationaryCache(Pol, G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
-    G_haz.d_grid, G_haz.a_grid, pi_z_rw, P_solve, sim_o, Regs);
+Cache_saf = Precompute_HH_StationaryCache(Pol_saf, G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
+    G_haz.d_grid, G_haz.a_grid, pi_z_saf, P_solve, sim_o, Regs);
+
+% 2. For regions with active sub-cell retreat, solve exposed-parcel Bellman (Pi_Haz_2x2xR):
+V_sub     = V_saf;
+Pol_sub   = Pol_saf;
+Cache_sub = Cache_saf;
+if any(has_ret)
+    Regs_act = Regs(has_ret);
+    [V_act, Pol_act] = Solve_VFI_PhaseSplit(G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
+        G_haz.d_grid, G_haz.a_grid, G_haz.z_grid, pi_z_sub, G_haz.ReturnFn, P_solve, ...
+        G_haz.DiscountFactorParamNames, G_haz.vfoptions, Regs_act);
+    Cache_act = Precompute_HH_StationaryCache(Pol_act, G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.N_j, ...
+        G_haz.d_grid, G_haz.a_grid, pi_z_sub, P_solve, sim_o, Regs_act);
+    for ka = 1:numel(Regs_act)
+        hk_a = ['HH_', Regs_act{ka}];
+        V_sub.(hk_a)     = V_act.(hk_a);
+        Pol_sub.(hk_a)   = Pol_act.(hk_a);
+        Cache_sub.(hk_a) = Cache_act.(hk_a);
+    end
+end
+
+% Block-diagonal parcel-weighted value function V_mix = (1 - alpha_r) V_safe + alpha_r V_sub:
+V_mix = V_saf;
+for r = 1:N_reg
+    if has_ret(r)
+        hk = ['HH_', Regs{r}];
+        V_mix.(hk) = (1.0 - alp_row(r)) * V_saf.(hk) + alp_row(r) * V_sub.(hk);
+    end
+end
 
 hk1    = ['HH_', Regs{1}];
 na_vec = G_haz.n_a.(hk1);
@@ -233,12 +275,27 @@ nz_tot = 2 * nz_base;
 J_age  = round(double(G_haz.N_j.(hk1)));
 a_vals = double(gather(G_haz.a_grid.(hk1)(1:na1)));
 
-jD    = jDist_start;
-StatD = struct();
+jD        = jDist_start;
+StatD_saf = struct();
+StatD_sub = struct();
+StatD     = struct();
 
 for it = 1:max_ig_it
-    StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
-    [jD_base, IG_Diag] = Build_IntergenTransitionMatrix(StatD, Pol, V, ...
+    [jD_saf_in, jD_sub_in] = split_block_jdist_haz(jD, Regs, nz_base, alp_row, has_ret);
+    StatD_saf = PushForward_HH_Dist(StatD_saf, jD_saf_in, Cache_saf, Regs);
+    StatD     = StatD_saf;
+    if any(has_ret)
+        Regs_act  = Regs(has_ret);
+        StatD_sub = PushForward_HH_Dist(StatD_sub, jD_sub_in, Cache_sub, Regs_act);
+        for r = 1:N_reg
+            if has_ret(r)
+                hk = ['HH_', Regs{r}];
+                StatD.(hk) = (1.0 - alp_row(r)) * StatD_saf.(hk) + alp_row(r) * StatD_sub.(hk);
+            end
+        end
+    end
+
+    [jD_base, IG_Diag] = Build_IntergenTransitionMatrix(StatD, Pol_saf, V_mix, ...
         G_haz.n_d, G_haz.n_a, G_haz.n_z, G_haz.d_grid, G_haz.a_grid, G_haz.z_grid, pi_z_ig, P_solve, Regs);
 
     [jD_new, Pi_mig_eff, haz_outmig_5, haz_pop_pct_5, lock_haz_pct5, mig_r_err] = ...
@@ -251,19 +308,34 @@ for it = 1:max_ig_it
         break;
     end
 end
-StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
+
+[jD_saf_in, jD_sub_in] = split_block_jdist_haz(jD, Regs, nz_base, alp_row, has_ret);
+StatD_saf = PushForward_HH_Dist(StatD_saf, jD_saf_in, Cache_saf, Regs);
+StatD     = StatD_saf;
+if any(has_ret)
+    Regs_act  = Regs(has_ret);
+    StatD_sub = PushForward_HH_Dist(StatD_sub, jD_sub_in, Cache_sub, Regs_act);
+    for r = 1:N_reg
+        if has_ret(r)
+            hk = ['HH_', Regs{r}];
+            StatD.(hk) = (1.0 - alp_row(r)) * StatD_saf.(hk) + alp_row(r) * StatD_sub.(hk);
+        end
+    end
+end
 [~, Pi_mig_eff, haz_outmig_5, haz_pop_pct_5, lock_haz_pct5, mig_r_err] = ...
     apply_exit_haircut_and_lockin_vec(StatD, jD, IG_Diag, Regs, pop_w, a_vals, na1, nh, nth, nz_base, J_age, Hz);
 row_err = max(row_err, mig_r_err);
 
-V1_5d  = stack_reg_v1_tensors(V,     Regs, na1, nh, nth, nz_tot);
-SD_6d  = stack_reg_5d_tensors(StatD, Regs, na1, nh, nth, nz_tot, J_age);
-jD_5d  = stack_reg_4d_tensors(jD,    Regs, na1, nh, nth, nz_tot);
+V1_saf_5d = stack_reg_v1_tensors(V_saf,      Regs, na1, nh, nth, nz_tot);
+V1_sub_5d = stack_reg_v1_tensors(V_sub,      Regs, na1, nh, nth, nz_tot);
+jD_saf_5d = stack_reg_4d_tensors(jD_saf_in,  Regs, na1, nh, nth, nz_tot);
+jD_sub_5d = stack_reg_4d_tensors(jD_sub_in,  Regs, na1, nh, nth, nz_tot);
 
-V1_2d  = reshape(V1_5d,                  [], N_reg);
-jD_2d  = reshape(jD_5d,                  [], N_reg);
-ev_reg = sum(V1_2d .* jD_2d, 1) ./ max(1e-12, sum(jD_2d, 1));
+ev_saf = sum(reshape(V1_saf_5d, [], N_reg) .* reshape(jD_saf_5d, [], N_reg), 1) ./ max(1e-12, sum(reshape(jD_saf_5d, [], N_reg), 1));
+ev_sub = sum(reshape(V1_sub_5d, [], N_reg) .* reshape(jD_sub_5d, [], N_reg), 1) ./ max(1e-12, sum(reshape(jD_sub_5d, [], N_reg), 1));
+ev_reg = (1.0 - alp_row) .* ev_saf + alp_row .* ev_sub;
 
+SD_6d      = stack_reg_5d_tensors(StatD, Regs, na1, nh, nth, nz_tot, J_age);
 Marg_a_all = reshape(sum(reshape(SD_6d, [na1, nh * nth * nz_tot * J_age, N_reg]), 2), [na1, N_reg]);
 mean_a_reg = (a_vals(:)' * Marg_a_all) ./ max(1e-12, sum(Marg_a_all, 1));
 
@@ -273,10 +345,10 @@ states_per_reg = states_per_age * J_age;
 Pol_Firm = struct();
 for r_f = 1:N_reg
     fk = ['Firm_', Regs{r_f}];
-    if isfield(Pol, fk), Pol_Firm.(fk) = Pol.(fk); end
+    if isfield(Pol_saf, fk), Pol_Firm.(fk) = Pol_saf.(fk); end
 end
 Sol = struct( ...
-    'V',                     V, ...
+    'V',                     V_mix, ...
     'Pol_Firm',              Pol_Firm, ...
     'StatD',                 StatD, ...
     'jDist',                 jD, ...
@@ -289,6 +361,39 @@ Sol = struct( ...
     'Markov_RowSum_MaxErr',  row_err, ...
     'States_Per_Age',        states_per_age, ...
     'States_Per_Region',     states_per_reg);
+end
+
+function [jD_saf, jD_sub] = split_block_jdist_haz(jD_in, Regs, nz0, alp_row, has_ret)
+% Route 100% of z_haz = 0 clean newborn slice into jD_saf (0% in z_haz = 1),
+% while concentrating inherited un-cleared z_haz = 1 parcels strictly inside the alpha_r sub-cell block.
+jD_saf = jD_in;
+jD_sub = jD_in;
+for r = 1:numel(Regs)
+    hk   = ['HH_', Regs{r}];
+    jd_r = double(gather(jD_in.(hk)));
+    c_sl = jd_r(:, :, :, 1:nz0);
+    h_sl = jd_r(:, :, :, (nz0 + 1):(2 * nz0));
+    z_sl = zeros(size(c_sl));
+
+    c_sum   = max(1e-15, sum(c_sl(:)));
+    c_clean = c_sl / c_sum;
+    jD_saf.(hk) = cat(4, c_clean, z_sl);
+
+    if has_ret(r) && alp_row(r) > 0.0
+        sh_h1_tot = min(alp_row(r), sum(h_sl(:)));
+        sh_h1_sub = min(1.0, sh_h1_tot / alp_row(r));
+        h_sum     = sum(h_sl(:));
+        if h_sum > 1e-15
+            h_norm = h_sl / h_sum;
+        else
+            h_norm = c_clean;
+        end
+        sub_4d      = cat(4, (1.0 - sh_h1_sub) * c_clean, sh_h1_sub * h_norm);
+        jD_sub.(hk) = sub_4d / max(1e-15, sum(sub_4d(:)));
+    else
+        jD_sub.(hk) = jD_saf.(hk);
+    end
+end
 end
 
 function [jD_out, Pi_mig_eff, haz_outmig_pct_5, haz_pop_pct_5, lock_cond_pct_5, mig_row_err] = ...
@@ -309,9 +414,10 @@ SD_h1_6d = SD_6d(:, :, :, (nz0 + 1):nz_tot, :, :);
 
 tot_m_row = max(1e-15, sum(reshape(SD_6d,    [], N_reg), 1));
 haz_m_row = sum(reshape(SD_h1_6d, [], N_reg), 1);
-s_haz_row = min(1.0, max(0.0, haz_m_row ./ tot_m_row));
+alp_cap_r = min(1.0, max(0.0, double(Hz.SubCell_Active_Footprint_Reg(:)')));
+s_haz_row = min(alp_cap_r, max(0.0, haz_m_row ./ tot_m_row));
 
-% Deposit-anchored underwater equity lock-in intensity across [na1 x N_reg] (zero loops):
+% Deposit-anchored negative-equity lock-in intensity across [na1 x N_reg] (zero loops):
 Marg_a_h1  = reshape(sum(reshape(SD_h1_6d, [na1, nh * nth * nz0 * J_age, N_reg]), 2), [na1, N_reg]);
 dA_row     = max(0.0, double(Hz.Exit_Equity_Haircut_Stock_Reg(:)'));
 dep_row    = max(1e-12, double(Hz.LVR_Deposit_Buffer_Stock_Reg(:)'));
@@ -327,8 +433,8 @@ eye_ext    = [eye(N_reg), zeros(N_reg, 1)];
 Pi_mig_haz = Pi_mig0 .* ((1.0 - eye_ext) .* att_col + eye_ext);
 Pi_mig_haz = Pi_mig_haz ./ max(1e-15, sum(Pi_mig_haz, 2));
 
-s_haz_col  = s_haz_row(:);
-Pi_mig_eff = (1.0 - s_haz_col) .* Pi_mig0 + s_haz_col .* Pi_mig_haz;
+sh_col     = s_haz_row(:);
+Pi_mig_eff = (1.0 - sh_col) .* Pi_mig0 + sh_col .* Pi_mig_haz;
 Pi_mig_eff = Pi_mig_eff ./ max(1e-15, sum(Pi_mig_eff, 2));
 
 haz_outmig_pct_5 = 100.0 * (1.0 - diag(Pi_mig_haz(:, 1:N_reg))');
@@ -336,7 +442,6 @@ haz_pop_pct_5    = 100.0 * s_haz_row;
 lock_cond_pct_5  = 100.0 * s_lock_row;
 mig_row_err      = max(max(abs(sum(Pi_mig_eff, 2) - 1.0)), max(abs(sum(Pi_mig_haz, 2) - 1.0)));
 
-sh_col = min(double(Hz.SubCell_Active_Footprint_Reg(:)), s_haz_col);
 if all(sh_col == 0.0)
     jD_out = jD_base;
     return;
