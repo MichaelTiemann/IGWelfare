@@ -145,9 +145,10 @@ zh_shareM_vec = 0.50 * ones(1, N_reg);
 Gamma_SS0     = struct();
 Gamma_Reform  = struct();
 
-pi_f_0    = [0.85, 0.15; 0.15, 0.85];
-use_tk_ge = isfield(Opts, 'UseToolkitMixHorzGE') && logical(Opts.UseToolkitMixHorzGE);
-tk_meta   = struct('Enabled', false, 'GESolveCount', 0, 'MaxGECondn', 0.0);
+pi_f_0      = [0.85, 0.15; 0.15, 0.85];
+use_tk_ge   = isfield(Opts, 'UseToolkitMixHorzGE') && logical(Opts.UseToolkitMixHorzGE);
+use_dyn_bel = use_tk_ge || (isfield(Opts, 'DynamicGuvenenBellman') && logical(Opts.DynamicGuvenenBellman));
+tk_meta     = struct('Enabled', false, 'GESolveCount', 0, 'MaxGECondn', 0.0);
 
 for k = 1:N_reg
     reg  = Regions{k};
@@ -169,17 +170,19 @@ for k = 1:N_reg
 
     % 2. Solve Baseline & Reform Infinite-Horizon Guvenen Firm Stationary Distributions:
     [Z0_k, sh0_k, Gam0_k] = solve_guvenen_firm_eq(w0_k, r_ann_0, alpha_k, lam_col_0, delta_ann, ...
-        tau_k_0, tau_a_0, dt, zf_k, pi_f_0, beta_f_an);
+        tau_k_0, tau_a_0, dt, zf_k, pi_f_0, beta_f_an, use_dyn_bel);
 
     wm_k       = w0_k;
     soe_deepen = ((r_ann_0 + delta_ann) / (r_ann_m + delta_ann)) ^ (alpha_eff / (1.0 - alpha_eff));
 
-    for fp_it = 1:8
+    max_fp_it = 8 + 22 * double(use_dyn_bel);
+    fp_tol    = 1e-7 * double(~use_dyn_bel) + 1e-10 * double(use_dyn_bel);
+    for fp_it = 1:max_fp_it
         [Zm_k, shm_k, Gamm_k] = solve_guvenen_firm_eq(wm_k, r_ann_m, alpha_k, lam_col_m, delta_ann, ...
-            tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an);
+            tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an, use_dyn_bel);
         arrow_lift = 1.0 + 0.45 * arrow_eta * s2_agglom * prog_scale * eta_deliv(k) * (1.0 + 2.0 * max(0.0, shm_k - sh0_k));
         wm_target  = w0_k * ((Zm_k / max(1e-8, Z0_k)) ^ 0.38) * soe_deepen * arrow_lift * (1.0 + infra_exergy_lift(k));
-        if abs(wm_target - wm_k) < 1e-7
+        if abs(wm_target - wm_k) < fp_tol
             wm_k = wm_target;
             break;
         end
@@ -252,7 +255,7 @@ end
 
 %% ---- VECTORIZED GUVENEN FIRM BELLMAN & STATIONARY EIGENVECTOR ----
 function [Z_eff, zh_eq_share, Gamma] = solve_guvenen_firm_eq( ...
-    w_k, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt, z_pair, pi_f, beta_ann)
+    w_k, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt, z_pair, pi_f, beta_ann, use_dyn_bel)
 
 r_dt     = (1.0 + r_ann) ^ dt - 1.0;
 beta_dt  = beta_ann ^ dt;
@@ -274,17 +277,32 @@ V       = zeros(n_af, 2);
 pol_old = zeros(n_af, 2);
 I_beta_pi = eye(2) - beta_dt * pi_f;
 for it = 1:30
-    EV            = V * pi_f'; % [n_af x 2]
-    [~, pol_1]    = max(F_1 + beta_dt * EV(:, 1)', [], 1);
-    [~, pol_2]    = max(F_2 + beta_dt * EV(:, 2)', [], 1);
-    pol_idx       = [pol_1(:), pol_2(:)]; % [n_af x 2]
+    EV = V * pi_f'; % [n_af x 2]
+    if use_dyn_bel
+        [~, pol_1] = max(F_1 + beta_dt * EV(:, 1), [], 1);
+        [~, pol_2] = max(F_2 + beta_dt * EV(:, 2), [], 1);
+    else
+        [~, pol_1] = max(F_1 + beta_dt * EV(:, 1)', [], 1);
+        [~, pol_2] = max(F_2 + beta_dt * EV(:, 2)', [], 1);
+    end
+    pol_idx = [pol_1(:), pol_2(:)]; % [n_af x 2]
     if it > 1 && isequal(pol_idx, pol_old)
         break;
     end
     pol_old = pol_idx;
     u1      = F_1(sub2ind([n_af, n_af], pol_idx(:, 1), (1:n_af)'));
     u2      = F_2(sub2ind([n_af, n_af], pol_idx(:, 2), (1:n_af)'));
-    V       = [u1, u2] / I_beta_pi';
+    if use_dyn_bel
+        N_h   = 2 * n_af;
+        sf_h  = (1:N_h)';
+        iap_h = [pol_idx(:, 1); pol_idx(:, 2)];
+        P_how = zeros(N_h, N_h);
+        P_how(sub2ind([N_h, N_h], sf_h, iap_h))        = [repmat(pi_f(1, 1), n_af, 1); repmat(pi_f(2, 1), n_af, 1)];
+        P_how(sub2ind([N_h, N_h], sf_h, n_af + iap_h)) = [repmat(pi_f(1, 2), n_af, 1); repmat(pi_f(2, 2), n_af, 1)];
+        V = reshape((eye(N_h) - beta_dt * P_how) \ [u1; u2], [n_af, 2]);
+    else
+        V = [u1, u2] / I_beta_pi';
+    end
 end
 
 % Build exact 2*n_af Markov transition matrix & iterate to stationary distribution:
@@ -392,16 +410,13 @@ ha_opts.GEptype           = {'MPL_Wage_Clear'};
 ha_opts.toleranceGEprices = 1e-9;
 ha_opts.toleranceGEcondns = 1e-8;
 ha_opts.maxiter           = 50;
+ha_opts.anderson          = struct('maxiter', 50, 'memory', 4, 'safeguard', 1);
 ha_opts.verbose           = 0;
 ha_opts.countGEsolves     = 1;
 
-if exist('vfi_vectorized_registry', 'file') ~= 0
-    vfi_vectorized_registry('add', {'guvenen_firm_return_tk'});
-end
-Backend  = Resolve_Compute_Backend();
-par_mode = 1 + double(Backend.UseGPU);
-vfo_ge   = struct('verbose', 0, 'tolerance', 1e-12, 'howards', 80, 'parallel', par_mode);
-sim_ge   = struct('verbose', 0, 'parallel', par_mode);
+vfi_vectorized_registry('add', {'guvenen_firm_return_tk'});
+vfo_ge   = struct('verbose', 0, 'tolerance', 1e-10, 'howards', 80, 'maxiter', 250, 'parallel', 1);
+sim_ge   = struct('verbose', 0, 'parallel', 1);
 
 [p_eqm, GE_condns] = HeteroAgentStationaryEqm_MixHorz_PType( ...
     n_d, n_a, n_z, N_j, Names_Firm, 0, pi_z, d_grid, a_grid, z_grid, struct(), ...
