@@ -392,7 +392,7 @@ Across `Compute_Resilience_Slack_And_SDG_Ledger.m`, `Compute_Shock_Cascade_And_R
 
 ### 7.3 Publication Figure Contracts (`plots/Plot_Doc1G_*.m`)
 
-Five publication-grade plot modules consume `Tables 37–43C` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, and `igw_smart_incanvas_legend` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
+Six publication-grade plot modules consume `Tables 37–43D` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, `igw_smart_incanvas_legend`, and `igw_epistemic_stamp` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
 
 * `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
 * `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
@@ -410,6 +410,10 @@ Five publication-grade plot modules consume `Tables 37–43C` via `Resolve_IGW_O
 * `plots/Plot_Doc1G_Spatial_Pooling_Mirage.m` -> `output/<Profile_ID>/Fig_Doc1G_Spatial_Pooling_Mirage_<AnchorTag>.png`
 
 ![Spatially Pinned 5x5 Resilience Slack Matrix, The Spatial Pooling Mirage, Phi_5(5) Emergency Fiscal Federalism, and Clone-Isolated Shadow Bellman Exception](output/NZ_Dunedin1972/Fig_Doc1G_Spatial_Pooling_Mirage_Dunedin_22.png)
+
+* `plots/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m` -> `output/<Profile_ID>/Fig_Doc1G_Horizon2_Hysteresis_And_Camouflage_<AnchorTag>.png`
+
+![Horizon-2 Statutory Council Rates-Cap Camouflage, Cannibalized Sector 4B Preventive Renewal, Absorbing Hazard-Zone Collateral Lock-In, and Coupled Dixit-Pindyck Demographic Hysteresis](output/NZ_Dunedin1972/Fig_Doc1G_Horizon2_Hysteresis_And_Camouflage_Dunedin_22.png)
 
 ---
 
