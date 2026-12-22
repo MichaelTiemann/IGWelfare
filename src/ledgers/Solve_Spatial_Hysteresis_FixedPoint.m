@@ -555,7 +555,11 @@ for it = 1:max_ig_it
         row_err  = max(row_err, max(abs(sum(Pi_mig_f, 2) - 1.0)));
     end
 
-    err = max(cellfun(@(r) max(abs(double(gather(jD_new.(['HH_', r])(:))) - double(gather(jD.(['HH_', r])(:))))), Regs));
+    err = 0.0;
+    for r_e = 1:N_reg
+        hk_e = ['HH_', Regs{r_e}];
+        err  = max(err, max(abs(double(gather(jD_new.(hk_e)(:))) - double(gather(jD.(hk_e)(:))))));
+    end
     jD  = jD_new;
     if err < 1e-9
         break;
@@ -731,14 +735,20 @@ if isempty(Pi_mig_B0)
     Pi_mig_B0 = Pi_mig0;
 end
 
-SD_6d     = stack_reg_5d_h2c(StatD, Regs, na1, nh, nth, nz_tot, J_age);
-SD_h1_6d  = SD_6d(:, :, :, (nz0 + 1):nz_tot, :, :);
-
-tot_m_row = max(1e-15, sum(reshape(SD_6d,    [], N_reg), 1));
-haz_m_row = sum(reshape(SD_h1_6d, [], N_reg), 1);
+tot_m_row = zeros(1, N_reg);
+haz_m_row = zeros(1, N_reg);
+Marg_a_h1 = zeros(na1, N_reg);
+K_h1      = nh * nth * nz0 * J_age;
+for r_s = 1:N_reg
+    SD_r   = reshape(StatD.(['HH_', Regs{r_s}]), [na1, nh, nth, nz_tot, J_age]);
+    SD_h1  = reshape(SD_r(:, :, :, (nz0 + 1):nz_tot, :), [na1, K_h1]);
+    marg_r = double(gather(sum(SD_h1, 2)));
+    tot_m_row(r_s)    = double(gather(sum(SD_r(:))));
+    haz_m_row(r_s)    = double(gather(sum(SD_h1(:))));
+    Marg_a_h1(:, r_s) = marg_r;
+end
+tot_m_row = max(1e-15, tot_m_row);
 s_haz_row = min(1.0, max(0.0, haz_m_row ./ tot_m_row));
-
-Marg_a_h1  = reshape(sum(reshape(SD_h1_6d, [na1, nh * nth * nz0 * J_age, N_reg]), 2), [na1, N_reg]);
 dA_row     = max(0.0, double(Hz.Exit_Equity_Haircut_Stock_Reg(:)'));
 dep_row    = max(1e-12, double(Hz.LVR_Deposit_Buffer_Stock_Reg(:)'));
 a_col      = a_vals(:);
@@ -789,9 +799,12 @@ sh_c_row = sum(In_c_OD, 1) ./ In_tot_r;
 W_hair   = (In_h_OD .* ((1.0 - I_reg) + theta_cl * I_reg)) ./ In_tot_r;
 sh_h1_r  = ((diag(In_h_OD)') * (1.0 - theta_cl)) ./ In_tot_r;
 
-jD_5d    = stack_reg_4d_h2c(jD_base, Regs, na1, nh, nth, nz_tot);
 K_sub    = nh * nth * nz0;
-Clean_3d = reshape(jD_5d(:, :, :, 1:nz0, :), [na1, K_sub, N_reg]);
+Clean_3d = zeros(na1, K_sub, N_reg);
+for r_c = 1:N_reg
+    jD_r = reshape(jD_base.(['HH_', Regs{r_c}]), [na1, nh, nth, nz_tot]);
+    Clean_3d(:, :, r_c) = reshape(double(gather(jD_r(:, :, :, 1:nz0))), [na1, K_sub]);
+end
 Clean_3d = Clean_3d ./ max(1e-15, sum(sum(Clean_3d, 1), 2));
 
 A_post  = min(a_col(na1), max(a_col(1), a_col - dA_row));
@@ -906,23 +919,26 @@ end
 
 function T_6d = stack_reg_5d_h2c(S_struct, Regs, d1, d2, d3, d4, d5)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4, d5]), ...
-    Regs, 'UniformOutput', false);
-T_6d  = cell2mat(reshape(c_row, [1, 1, 1, 1, 1, N_reg]));
+T_6d  = zeros(d1, d2, d3, d4, d5, N_reg);
+for r = 1:N_reg
+    T_6d(:, :, :, :, :, r) = reshape(double(gather(S_struct.(['HH_', Regs{r}]))), [d1, d2, d3, d4, d5]);
+end
 end
 
 function T_5d = stack_reg_v1_h2c(V_struct, Regs, d1, d2, d3, d4)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(V_struct.(['HH_', r])(:, :, :, :, 1))), [d1, d2, d3, d4]), ...
-    Regs, 'UniformOutput', false);
-T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
+T_5d  = zeros(d1, d2, d3, d4, N_reg);
+for r = 1:N_reg
+    T_5d(:, :, :, :, r) = reshape(double(gather(V_struct.(['HH_', Regs{r}])(:, :, :, :, 1))), [d1, d2, d3, d4]);
+end
 end
 
 function T_5d = stack_reg_4d_h2c(S_struct, Regs, d1, d2, d3, d4)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4]), ...
-    Regs, 'UniformOutput', false);
-T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
+T_5d  = zeros(d1, d2, d3, d4, N_reg);
+for r = 1:N_reg
+    T_5d(:, :, :, :, r) = reshape(double(gather(S_struct.(['HH_', Regs{r}]))), [d1, d2, d3, d4]);
+end
 end
 
 function v = get_bool_opt_h2c(S, fn, defv)

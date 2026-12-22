@@ -435,9 +435,10 @@ end
 
 function T_5d = stack_reg_v1_tensors(V_struct, Regs, d1, d2, d3, d4)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(V_struct.(['HH_', r])(:, :, :, :, 1))), [d1, d2, d3, d4]), ...
-    Regs, 'UniformOutput', false);
-T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
+T_5d  = zeros(d1, d2, d3, d4, N_reg);
+for r = 1:N_reg
+    T_5d(:, :, :, :, r) = reshape(double(gather(V_struct.(['HH_', Regs{r}])(:, :, :, :, 1))), [d1, d2, d3, d4]);
+end
 end
 
 function T_5d = stack_reg_4d_tensors(S_struct, Regs, d1, d2, d3, d4)
