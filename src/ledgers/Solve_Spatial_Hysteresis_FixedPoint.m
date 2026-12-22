@@ -569,10 +569,10 @@ if enable_haz
 end
 
 % Tensor-vectorized multi-region EV_Reg and mobile skilled cohort human-capital index:
-V_6d   = stack_reg_5d_h2c(V,     Regs, na1, nh, nth, nz_tot, J_age);
+V1_5d  = stack_reg_v1_h2c(V,     Regs, na1, nh, nth, nz_tot);
 jD_5d  = stack_reg_4d_h2c(jD,    Regs, na1, nh, nth, nz_tot);
 
-V1_2d  = reshape(V_6d(:, :, :, :, 1, :), [], N_reg);
+V1_2d  = reshape(V1_5d,                  [], N_reg);
 jD_2d  = reshape(jD_5d,                  [], N_reg);
 ev_reg = sum(V1_2d .* jD_2d, 1) ./ max(1e-12, sum(jD_2d, 1));
 
@@ -909,6 +909,13 @@ N_reg = numel(Regs);
 c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4, d5]), ...
     Regs, 'UniformOutput', false);
 T_6d  = cell2mat(reshape(c_row, [1, 1, 1, 1, 1, N_reg]));
+end
+
+function T_5d = stack_reg_v1_h2c(V_struct, Regs, d1, d2, d3, d4)
+N_reg = numel(Regs);
+c_row = cellfun(@(r) reshape(double(gather(V_struct.(['HH_', r])(:, :, :, :, 1))), [d1, d2, d3, d4]), ...
+    Regs, 'UniformOutput', false);
+T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
 end
 
 function T_5d = stack_reg_4d_h2c(S_struct, Regs, d1, d2, d3, d4)

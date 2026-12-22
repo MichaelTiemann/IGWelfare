@@ -26,6 +26,7 @@ Hz_Zero   = Compute_Insurance_Retreat_Spec_And_Markov( ...
 
 Sol_Haz_B0 = solve_hazard_retreat_bellman_local( ...
     G_Haz0, pz0_7_c, P0_Haz, jDist_Haz0, Regs, pop_w, D_left, zeros(1, N_reg), Hz_Zero, nz_base, max_ig_it);
+G_Haz0.vfoptions.ReusePostParenting = extract_firm_cache_haz(Sol_Haz_B0.V, Sol_Haz_B0.Pol_Firm, Regs);
 
 % Clean z_haz = 0 slice parity against canonical 1.0x Sol_B0_Canon (< 1e-13 BLAS DGEMM FMA parity):
 v_b0_slice_diff = max(cellfun(@(r) max(reshape(abs( ...
@@ -136,8 +137,8 @@ for kt = 1:nT
         'Hz_Local_StandAlone', Hz_Loc, ...
         'CE_Cat3_Buyout_5',    ce_cat3_5, ...
         'CE_Local_Retreat_5',  ce_locr_5, ...
-        'Sol_Cat3_Summary',    rmfield(Sol_Cat3, {'V', 'StatD'}), ...
-        'Sol_LocRet_Summary',  rmfield(Sol_LocR, {'V', 'StatD'}));
+        'Sol_Cat3_Summary',    rmfield(Sol_Cat3, {'V', 'Pol_Firm', 'StatD'}), ...
+        'Sol_LocRet_Summary',  rmfield(Sol_LocR, {'V', 'Pol_Firm', 'StatD'}));
 end
 
 Table43C_Haz = table( ...
@@ -255,11 +256,11 @@ StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
     apply_exit_haircut_and_lockin_vec(StatD, jD, IG_Diag, Regs, pop_w, a_vals, na1, nh, nth, nz_base, J_age, Hz);
 row_err = max(row_err, mig_r_err);
 
-V_6d   = stack_reg_5d_tensors(V,     Regs, na1, nh, nth, nz_tot, J_age);
+V1_5d  = stack_reg_v1_tensors(V,     Regs, na1, nh, nth, nz_tot);
 SD_6d  = stack_reg_5d_tensors(StatD, Regs, na1, nh, nth, nz_tot, J_age);
 jD_5d  = stack_reg_4d_tensors(jD,    Regs, na1, nh, nth, nz_tot);
 
-V1_2d  = reshape(V_6d(:, :, :, :, 1, :), [], N_reg);
+V1_2d  = reshape(V1_5d,                  [], N_reg);
 jD_2d  = reshape(jD_5d,                  [], N_reg);
 ev_reg = sum(V1_2d .* jD_2d, 1) ./ max(1e-12, sum(jD_2d, 1));
 
@@ -269,8 +270,14 @@ mean_a_reg = (a_vals(:)' * Marg_a_all) ./ max(1e-12, sum(Marg_a_all, 1));
 states_per_age = na1 * nh * nth * nz_tot;
 states_per_reg = states_per_age * J_age;
 
+Pol_Firm = struct();
+for r_f = 1:N_reg
+    fk = ['Firm_', Regs{r_f}];
+    if isfield(Pol, fk), Pol_Firm.(fk) = Pol.(fk); end
+end
 Sol = struct( ...
     'V',                     V, ...
+    'Pol_Firm',              Pol_Firm, ...
     'StatD',                 StatD, ...
     'jDist',                 jD, ...
     'EV_Reg',                ev_reg, ...
@@ -415,6 +422,22 @@ N_reg = numel(Regs);
 c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4, d5]), ...
     Regs, 'UniformOutput', false);
 T_6d  = cell2mat(reshape(c_row, [1, 1, 1, 1, 1, N_reg]));
+end
+
+function FC = extract_firm_cache_haz(V_in, Pol_f_in, Regs)
+Vf = struct();
+for r = 1:numel(Regs)
+    fk = ['Firm_', Regs{r}];
+    if isfield(V_in, fk), Vf.(fk) = V_in.(fk); end
+end
+FC = struct('V', Vf, 'Policy', Pol_f_in);
+end
+
+function T_5d = stack_reg_v1_tensors(V_struct, Regs, d1, d2, d3, d4)
+N_reg = numel(Regs);
+c_row = cellfun(@(r) reshape(double(gather(V_struct.(['HH_', r])(:, :, :, :, 1))), [d1, d2, d3, d4]), ...
+    Regs, 'UniformOutput', false);
+T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
 end
 
 function T_5d = stack_reg_4d_tensors(S_struct, Regs, d1, d2, d3, d4)

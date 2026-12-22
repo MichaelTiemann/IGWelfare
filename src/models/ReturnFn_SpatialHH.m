@@ -42,19 +42,19 @@ end
 
 %% 2. STATE-CONTINGENT HOUSING USER COST p_H(a, z, Q_reg) (LVR-GATED ON 61-PT ASSET GRID)
 R_ann  = (1 + r) .^ (1 ./ dt);
-rr_reg = max(0.010 * Q_reg, (1 + mu_maint - (G_reg / R_ann)) * Q_reg);
-rh_reg = max(0.008 * Q_reg, (1 + mu_maint - upsilon_h - (G_reg / R_ann)) * Q_reg);
-xi_reg = min(1.0, (1 / chi_bar) * (rr_reg / rh_reg));
+rr_reg = max(0.010 .* Q_reg, (1 + mu_maint - (G_reg ./ R_ann)) .* Q_reg);
+rh_reg = max(0.008 .* Q_reg, (1 + mu_maint - upsilon_h - (G_reg ./ R_ann)) .* Q_reg);
+xi_reg = min(1.0, (1 ./ chi_bar) .* (rr_reg ./ rh_reg));
 
 % Skill-readiness capitalization of YouthGrant E into LVR deposit access at agej == 1:
 yg_cap_skill     = ((agej == 1) * YouthGrant) * min(1.20, max(0.35, (h ./ 1.00) .^ 0.75));
-lvr_access       = min(1.0, max(0.0, (a + yg_cap_skill) / max(1e-4, 0.20 * Q_reg)));
-xi_hh            = min(1.0, xi_reg * (0.94 + 0.10 * lvr_access));
+lvr_access       = min(1.0, max(0.0, (a + yg_cap_skill) ./ max(1e-4, 0.20 .* Q_reg)));
+xi_hh            = min(1.0, xi_reg .* (0.94 + 0.10 .* lvr_access));
 is_evict_tail    = double(a < 0.08 .* Q_reg) .* double(z < 0.85);
 transience_wedge = 1.0 + 0.04 * is_evict_tail;
 
 if ~is_post_65
-    p_H = (xi_hh .* rh_reg + (1 - xi_hh) .* (rr_reg / (0.5 * chi_bar))) .* transience_wedge;
+    p_H = (xi_hh .* rh_reg + (1 - xi_hh) .* (rr_reg ./ (0.5 .* chi_bar))) .* transience_wedge;
 else
     p_H = rh_reg;
 end
