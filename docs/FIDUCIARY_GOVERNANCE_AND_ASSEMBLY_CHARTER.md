@@ -159,3 +159,9 @@ To steward this workbench as non-partisan civic infrastructure rather than propr
 
 * **Aotearoa New Zealand Co-Design Partners:** **Trust Democracy NZ**, *Mana Whenua* and civic architects of the **Porirua** and **Tairāwhiti** Citizens' Assemblies, **Koi Tū: The Centre for Informed Futures**, **WEAll Aotearoa**, university public-finance and `BODE³` chairs, and philanthropic stewards including **NEXT Foundation**, **J R McKenzie Trust**, **Foundation North**, **Michael & Suzanne Borrin Foundation**, and **Tindall / Todd / Clare Foundations**.
 * **International Research & Open-Source Partners:** **Alfred P. Sloan Foundation** (*Economics* & *Open-Source Scientific Software*), **William and Flora Hewlett Foundation** (*Economy and Society*), **INET**, **DemocracyNext / Berggruen / Bertelsmann** (deliberative sortition), **Omidyar / Open Society**, and **ClimateWorks / European Climate Foundation** (*Axis 4* exergy and `NDC` transition).
+
+### Twin #3 Status (`SE_Grundskola1962 -> SE_SCB1987`)
+
+- **Topology & Currency:** `5reg` (`Rural_North`, `Rural_South`, `Small`, `Large`, `Stockholm`) with `N2S` hydro/wind corridor (`SE1/SE2 -> SE3/SE4`) and floating `SEK` / Riksbank `OCR`.
+- **Verified Ledgers:** `Table 43` (6-event 1991-2026 shocks), `Table 43D` (4-regime hysteresis with `PreShock_SS2_Entry`), `Table 46` (`<1e-12` GDP-normalized 4-Sector SFC), `Table 47` (`M1-M4` scorecard), `Tables 48/48B` (5-profile `19/19` `0-ULP` lock & untuned 5D Bellman OOS check), and `Table 49` (`NZ x FI x SE` ledger).
+- **Explorer Integration:** Wired into `docs/igwelfare_sankey_explorer.html`, `docs/igwelfare_policy_mirage_explorer.html`, and `docs/igwelfare_clearinghouse_explorer.html` via `scripts/sync_html_explorers.py`.

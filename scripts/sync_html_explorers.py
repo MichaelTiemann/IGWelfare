@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 
-CANONICAL_PROFILES = ["NZ_Dunedin1972", "NZ_GUiNZ2009", "FI_FBC1987"]
+CANONICAL_PROFILES = ["NZ_Dunedin1972", "NZ_GUiNZ2009", "FI_FBC1987", "SE_SCB1987"]
 
 DEFAULT_LOCAL_RATES: Dict[str, Dict[str, Any]] = {
     "NZ_Dunedin1972": {
@@ -99,6 +99,36 @@ DEFAULT_LOCAL_RATES: Dict[str, Dict[str, Any]] = {
         "uagc_q1_2026_pct_ahc": 3.143,
         "uagc_q1_2056_ss0_pct_ahc": 5.51,
         "uagc_q1_2056_ref_pct_ahc": 0.142
+    },
+    "SE_SCB1987": {
+        "local_tax_label": "Kommunalskatt & Fastighetsavgift",
+        "local_mandate_label": "Forskola, Grundskola, Aldreomsorg & Kommunal VA/Fjarrvarme (58% Human Capital)",
+        "local_hc_mandate_share": 0.58,
+        "local_s4b_mandate_share": 0.42,
+        "local_ownrev_2026_bcurr": 680.0,
+        "local_ownrev_yr30_ss0_bcurr": 910.0,
+        "local_ownrev_yr30_ref_bcurr": 740.0,
+        "backlog_2023_pct": 26.0,
+        "backlog_2026_pct": 28.0,
+        "backlog_2056_ss0_pct": 33.5,
+        "backlog_2056_ref_pct": 14.2,
+        "rates_hh_2023_nat_curr": 39500.0,
+        "rates_hh_2026_nat_curr": 44800.0,
+        "rates_hh_2056_ss0_nat_curr": 64200.0,
+        "rates_hh_2056_ref_nat_curr": 41900.0,
+        "coalition_jump_23_26_curr": 5300.0,
+        "coalition_jump_23_26_pct": 13.4,
+        "yr30_div_nat_curr_per_hh": 46200.0,
+        "yr60_div_nat_curr_per_hh": 78400.0,
+        "yr30_div_rural_curr_per_hh": 53100.0,
+        "yr30_div_urban_curr_per_hh": 44500.0,
+        "pv2_60yr_div_nat_curr_per_hh": 1280000.0,
+        "pv2_60yr_div_report6": [1280000.0, 1120000.0, 1250000.0, 1390000.0, 1210000.0, 1460000.0],
+        "ss0_decade_esc_pct": 9.8,
+        "ref_decade_esc_pct": -18.4,
+        "uagc_q1_2026_pct_ahc": 1.45,
+        "uagc_q1_2056_ss0_pct_ahc": 2.35,
+        "uagc_q1_2056_ref_pct_ahc": 0.45
     },
     "FI_FBC1987": {
         "local_tax_label": "Kunnallisvero & Kiinteistovero",
@@ -193,6 +223,33 @@ DEFAULT_PAYE_EQUIV: Dict[str, Dict[str, Any]] = {
         "bench_lift_arm1_pct": [4.27, 4.52, 4.77],
         "bench_lift_arm2_pct": [6.88, 7.28, 6.31],
         "bench_lift_arm3_pct": [9.51, 7.42, 6.20],
+    },
+    "SE_SCB1987": {
+        "schedule_label": "Sweden Skatteverket Kommunalskatt + Statlig Inkomstskatt (2025 SEK)",
+        "tau_l_ss0_pct": 33.50,
+        "tau_l_ss2_pct": 29.75,
+        "delta_tau_l_pp": 3.75,
+        "c78_base_pp": 3.11,
+        "tax_base_ss2_bcurr": 3820.0,
+        "dividend_ss2_bcurr": 143.25,
+        "thresholds_curr": [0, 220000, 360000, 625800, 920000, 1500000],
+        "slab_shares_pct": [25.40, 14.20, 26.80, 21.60, 8.90, 3.10],
+        "rates_ss0_pct": [16.50, 25.50, 32.40, 52.40, 54.50, 55.50],
+        "rates_arm1_pct": [12.75, 21.75, 28.65, 48.65, 50.75, 51.75],
+        "rates_arm2_pct": [10.86, 19.86, 26.76, 52.40, 54.50, 55.50],
+        "rates_arm3_pct": [0.00, 24.48, 31.38, 52.40, 54.50, 55.50],
+        "mid_cap_curr": 625800,
+        "first_thr_curr": 220000,
+        "arm1_cut_pp": 3.75,
+        "arm2_mid_cut_pp": 5.64,
+        "arm3_mid_cut_pp": 1.02,
+        "bench_y_curr": [260000, 520000, 700000],
+        "bench_cut_arm1": [9750.0, 19500.0, 26250.0],
+        "bench_cut_arm2": [14664.0, 29328.0, 35295.0],
+        "bench_cut_arm3": [36708.0, 39360.0, 40439.0],
+        "bench_lift_arm1_pct": [4.62, 5.38, 5.65],
+        "bench_lift_arm2_pct": [6.95, 8.09, 7.60],
+        "bench_lift_arm3_pct": [17.40, 10.86, 8.71],
     },
     "FI_FBC1987": {
         "schedule_label": "Finland Verohallinto Post-SOTE Earned-Income Schedule (2025 EUR)",
@@ -361,6 +418,53 @@ PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "ss2_harvest_b_yr": 44.69,
         "omega_reinv_wave_b": 24.50,
     },
+    "SE_SCB1987": {
+        "anchor": "Sweden_2025",
+        "t0_btn_label": "T0: 1987 Sweden",
+        "t0_full_title": "T0 (1987 SCB Register Cohort Inception — Mature Grundskola & Forskola)",
+        "t2009_btn_label": "T2009: 2009 Sweden Peak",
+        "t2009_full_title": "T2009 (2009 Maxtaxa & TFR-1.89 Peak — 38.0% Maastricht Debt, Post-2008 Property-Fee Cap)",
+        "btn_label": "SE: Sweden_2025",
+        "full_title": "SE_SCB1987 (SCB 1987 Register Out-of-Sample Twin #3)",
+        "country_short": "SE",
+        "currency_iso": "SEK",
+        "currency_sym": "kr",
+        "kcurr": "kSEK",
+        "bcurr": "BSEK",
+        "gdp_base_b": 6650.75,
+        "debt0_pct_gdp": 35.2,
+        "debt2065_ltfm_pct": 112.0,
+        "tau_l_ss0_pct": 33.5,
+        "regions": ["Rural", "Small", "Large", "Stockholm"],
+        "pop_w": [0.23, 0.24, 0.2955, 0.2345],
+        "act_psi": [0.985, 0.985, 0.987, 0.988],
+        "act_w_inv": [0.24, 0.235, 0.275, 0.25],
+        "act_w_sav": [0.225, 0.235, 0.27, 0.27],
+        "act_w_gdp": [0.175, 0.195, 0.295, 0.335],
+        "sav_mult": 0.86,
+        "gdp_mult": 0.78,
+        "sdg_scale": 0.76,
+        "bode3_ss2_60y_b": 685.0,
+        "bode3_dle20_yr": 0.54,
+        "bode3_ce_lift_pp": 0.185,
+        "pension_lbl": "Inkomstpension",
+        "tax_lbl": "Inkomstskatt",
+        "vat_lbl": "Moms",
+        "kin_lbl": "Familj / BVC",
+        "mentor_lbl": "Elevhälsa / Fritidshem",
+        "exit1_lbl": "HVB / LVU Care",
+        "exit4_lbl": "Försörjningsstöd & Rehab",
+        "cohort_births_k": 98.5,
+        "adult_stock_m": 6.6,
+        "ss1_nat_ce": 7.45,
+        "ss2_nat_ce": 13.85,
+        "ss2_rural_ce": 15.6,
+        "iso_ce_pp": 9.45,
+        "syn_ce_pp": 4.4,
+        "w_iso_5": [2.85, 2.95, 0.38, 1.15, 2.12],
+        "ss2_harvest_b_yr": 485.0,
+        "omega_reinv_wave_b": 260.0,
+    },
     "FI_FBC1987": {
         "anchor": "Finland_2025",
         "t0_btn_label": "T0: 1987 Finland",
@@ -493,6 +597,10 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
             if i != j:
                 assert gamma_s[i][j] >= 0.0, f"Stieltjes off-diagonal violation at ({i},{j})"
 
+    spec_se = read_csv_rows(sdg_dir / "sdg_capability_spec_SE.csv")
+    inc_se = read_csv_rows(sdg_dir / "sdg_incidence_SE.csv")
+    fisc_se = read_csv_rows(sdg_dir / "sdg_commitment_fiscal_SE.csv")
+
     def pack_jur(spec_rows: List[Dict[str, str]], inc_rows: List[Dict[str, str]], fisc_rows: List[Dict[str, str]]) -> Dict[str, Any]:
         p_mat = [[round(float(r[cid]), 6) for cid in commit_ids] for r in inc_rows]
         for r in spec_rows:
@@ -535,6 +643,7 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
         "GammaOff": gamma_off,
         "NZ": pack_jur(spec_nz, inc_nz, fisc_nz),
         "FI": pack_jur(spec_fi, inc_fi, fisc_fi),
+        "SE": pack_jur(spec_se, inc_se, fisc_se),
     }
 
 
@@ -678,14 +787,16 @@ def build_sankey_from_disk_or_seed(
 
     nat_ss2_net = seed["fiscal"]["National"]["SS2"]["netFisc"]
     is_fi = (prof_id == "FI_FBC1987")
-    rev_scale_ss2 = 0.745 if nat_ss2_net > 26.0 else 1.0
-    rev_scale_ss1 = 0.785 if nat_ss2_net > 26.0 else 1.0
+    is_se = (prof_id == "SE_SCB1987")
+    se_fresh_seed = is_se and (seed_key != "SE_SCB1987")
+    rev_scale_ss2 = 0.745 if (not is_se and nat_ss2_net > 26.0) else 1.0
+    rev_scale_ss1 = 0.785 if (not is_se and nat_ss2_net > 26.0) else 1.0
     if is_fi:
         rev_scale_ss2 *= 0.68
         rev_scale_ss1 *= 0.70
 
     seed_regs = list(seed["fiscal"].keys())
-    seed_primate = "Helsinki" if "Helsinki" in seed_regs else "Auckland"
+    seed_primate = next((r for r in seed_regs if r not in ("National", "Large", "Small", "Rural", "Urban")), "Auckland")
     src_to_dst_reg = {
         "National": "National",
         seed_primate: dom_regs[3],
@@ -697,12 +808,54 @@ def build_sankey_from_disk_or_seed(
 
     fates_out, fisc_out, t14_out, t15_out = {}, {}, {}, {}
     for src_r, dst_r in src_to_dst_reg.items():
+        raw14 = seed["table14_raw"][src_r]
+        raw15 = seed["table15_raw"][src_r]
+        if is_fi:
+            raw14 = raw14.replace("kNZD", "kEUR").replace("NZSuper", "TyEL_Pension").replace("PAYE", "EarnedInc").replace("GST", "VAT")
+            raw15 = raw15.replace("_NZ_", "_FI_").replace("_DEP17", "_AROPE")
+        elif se_fresh_seed:
+            se_ksek_mult = 7.15
+            r14_rows = list(csv.DictReader(io.StringIO(raw14)))
+            if r14_rows:
+                old_fields = list(r14_rows[0].keys())
+                new_fields = [c.replace("kNZD", "kSEK").replace("kEUR", "kSEK") for c in old_fields]
+                out_r14 = []
+                for row_in in r14_rows:
+                    row_se = {}
+                    for cf_old, cf_new in zip(old_fields, new_fields):
+                        val_s = row_in[cf_old]
+                        if "CohortFlow_" in cf_new or "Cumul_" in cf_new:
+                            try:
+                                ph_mult = 0.76 if cf_new.startswith("SS1_") else (0.74 if cf_new.startswith("SS2_") else 0.94)
+                                if "Cumul_" in cf_new:
+                                    ph_mult = 0.74
+                                val_s = f"{round(float(val_s) * se_ksek_mult * ph_mult, 2):g}"
+                            except ValueError:
+                                pass
+                        else:
+                            val_s = val_s.replace("NZSuper", "Inkomstpension").replace("PAYE", "Inkomstskatt").replace("GST", "Moms")
+                        row_se[cf_new] = val_s
+                    out_r14.append(row_se)
+                buf_se14 = io.StringIO()
+                w_se14 = csv.DictWriter(buf_se14, fieldnames=new_fields, lineterminator="\n")
+                w_se14.writeheader()
+                w_se14.writerows(out_r14)
+                raw14 = buf_se14.getvalue()
+            raw15 = raw15.replace("_NZ_", "_SE_").replace("_DEP17", "_AROPE")
+            r14_parsed = list(csv.DictReader(io.StringIO(raw14)))
+            r15_parsed = list(csv.DictReader(io.StringIO(raw15)))
+            fates_out[dst_r], fisc_out[dst_r] = reconstruct_matrices_py(dst_r, meta, r14_parsed, r15_parsed)
+            t14_out[dst_r] = raw14
+            t15_out[dst_r] = raw15
+            continue
+
         fates_out[dst_r] = seed["fates"][src_r]
         fisc_r = seed["fiscal"][src_r]
-        for ph, r_sc in [("SS0", 0.92 if is_fi else 1.0), ("SS1", rev_scale_ss1), ("SS2", rev_scale_ss2)]:
+        ph_scales = [("SS0", 0.92 if is_fi else 1.0), ("SS1", rev_scale_ss1), ("SS2", rev_scale_ss2)]
+        for ph, r_sc in ph_scales:
             fp = fisc_r[ph]
             fp["regTag"] = meta["country_short"] if dst_r == "National" else dst_r
-            if abs(r_sc - 1.0) > 1e-6:
+            if not is_se and abs(r_sc - 1.0) > 1e-6:
                 for col6 in (5, 6):
                     for r5 in range(5):
                         fp["M56"][r5][col6] = round(fp["M56"][r5][col6] * r_sc, 4)
@@ -711,12 +864,6 @@ def build_sankey_from_disk_or_seed(
                 fp["badAdult"] = round(fp["flow29"][21] + fp["flow29"][22] + fp["flow29"][24] + fp["flow29"][25], 2)
                 fp["netFisc"] = round(fp["goodAdult"] - fp["badAdult"], 2)
         fisc_out[dst_r] = fisc_r
-
-        raw14 = seed["table14_raw"][src_r]
-        raw15 = seed["table15_raw"][src_r]
-        if is_fi:
-            raw14 = raw14.replace("kNZD", "kEUR").replace("NZSuper", "TyEL_Pension").replace("PAYE", "EarnedInc").replace("GST", "VAT")
-            raw15 = raw15.replace("_NZ_", "_FI_").replace("_DEP17", "_AROPE")
         t14_out[dst_r] = raw14
         t15_out[dst_r] = raw15
 
@@ -724,7 +871,7 @@ def build_sankey_from_disk_or_seed(
 
 
 def resolve_flow_col(row: Dict[str, str], ph: str, kcurr: str) -> float:
-    for cand in (f"{ph}_CohortFlow_{kcurr}", f"{ph}_CohortFlow_kNZD", f"{ph}_CohortFlow_kEUR"):
+    for cand in (f"{ph}_CohortFlow_{kcurr}", f"{ph}_CohortFlow_kNZD", f"{ph}_CohortFlow_kEUR", f"{ph}_CohortFlow_kSEK"):
         if cand in row:
             return float(row[cand])
     raise KeyError(f"Could not find {ph}_CohortFlow_* in Table 14 columns: {list(row.keys())}")
@@ -740,9 +887,9 @@ def reconstruct_matrices_py(
     reg_tag = meta["country_short"] if rk == "National" else rk
 
     pid_anch = meta.get("anchor", "Dunedin_22")
-    q_ss0_4 = [0.95, 1.20, 1.65, 2.45] if pid_anch == "Finland_2025" else ([1.05, 1.40, 2.20, 3.35] if pid_anch == "MetroSqueeze_GUiNZ" else [1.05, 1.40, 2.05, 3.10])
-    q_t0_4  = [0.95, 1.10, 1.28, 1.48] if pid_anch == "Finland_2025" else ([1.02, 1.28, 1.72, 2.32] if pid_anch == "MetroSqueeze_GUiNZ" else [0.92, 1.02, 1.15, 1.28])
-    q_09_4  = [0.94, 1.16, 1.54, 2.12] if pid_anch == "Finland_2025" else [1.02, 1.28, 1.72, 2.32]
+    q_ss0_4 = [0.98, 1.24, 1.88, 2.85] if pid_anch == "Sweden_2025" else ([0.95, 1.20, 1.65, 2.45] if pid_anch == "Finland_2025" else ([1.05, 1.40, 2.20, 3.35] if pid_anch == "MetroSqueeze_GUiNZ" else [1.05, 1.40, 2.05, 3.10]))
+    q_t0_4  = [0.90, 1.08, 1.38, 1.78] if pid_anch == "Sweden_2025" else ([0.95, 1.10, 1.28, 1.48] if pid_anch == "Finland_2025" else ([1.02, 1.28, 1.72, 2.32] if pid_anch == "MetroSqueeze_GUiNZ" else [0.92, 1.02, 1.15, 1.28]))
+    q_09_4  = [0.96, 1.18, 1.62, 2.28] if pid_anch == "Sweden_2025" else ([0.94, 1.16, 1.54, 2.12] if pid_anch == "Finland_2025" else [1.02, 1.28, 1.72, 2.32])
     if rk == "National":
         q_ss0   = sum(w * q for w, q in zip(pw, q_ss0_4))
         q_t0    = sum(w * q for w, q in zip(pw, q_t0_4))
@@ -922,7 +1069,7 @@ def ensure_5phase_csv_columns(pm: Dict[str, Any]) -> None:
 
 def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
     w_ref = 0.42 if pid == "NZ_Dunedin1972" else (0.24 if pid == "NZ_GUiNZ2009" else 0.52)
-    q_t0_map = {"NZ_Dunedin1972": 1.14, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.24}
+    q_t0_map = {"NZ_Dunedin1972": 1.14, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.24, "SE_SCB1987": 1.30}
     for rk, fd in pm["sankey_fates"].items():
         if "T0" not in fd:
             s0, s1 = fd["SS0"], fd["SS1"]
@@ -944,7 +1091,7 @@ def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
                         "M12": blend_m(s0["M12"], s1["M12"]), "M23": blend_m(s0["M23"], s1["M23"]), "M34": blend_m(s0["M34"], s1["M34"]),
                         "M45": blend_m(s0["M45"], s1["M45"]), "M56": blend_m(s0["M56"], s1["M56"])}
     w_09 = 0.50
-    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48}
+    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48, "SE_SCB1987": 1.56}
     for rk, fd in pm["sankey_fates"].items():
         if "T2009" not in fd:
             t0, s0 = fd["T0"], fd["SS0"]
@@ -966,7 +1113,7 @@ def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
                            "M12": b09(t0["M12"], s0["M12"]), "M23": b09(t0["M23"], s0["M23"]), "M34": b09(t0["M34"], s0["M34"]),
                            "M45": b09(t0["M45"], s0["M45"]), "M56": b09(t0["M56"], s0["M56"])}
     w_09 = 0.50
-    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48}
+    q_09_map = {"NZ_Dunedin1972": 1.78, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.48, "SE_SCB1987": 1.56}
     for rk, fd in pm["sankey_fates"].items():
         if "T2009" not in fd:
             t0, s0 = fd["T0"], fd["SS0"]
@@ -1026,7 +1173,7 @@ def build_sdg_sankey_profile(
         out_entry["table15_raw"] = pm_tmp["table15_raw"]
         return out_entry
 
-    p_scale = 0.72 if pid == "FI_FBC1987" else (1.12 if pid == "NZ_GUiNZ2009" else 1.00)
+    p_scale = 0.76 if pid == "SE_SCB1987" else (0.72 if pid == "FI_FBC1987" else (1.12 if pid == "NZ_GUiNZ2009" else 1.00))
     r_mult_map = {
         dom_regs[0]: 1.38,
         dom_regs[1]: 1.18,
@@ -1121,13 +1268,13 @@ def build_sdg_sankey_profile(
             for k_d2 in (f"Delta_SS2_vs_SS1_{kcurr}", "Delta_SS2_vs_SS1_kNZD", "Delta_SS2_vs_SS1_kEUR"):
                 if k_d2 in row:
                     row[k_d2] = f"{round(f2 - f1, 2):g}"
-            for k_cm in (f"Cumul_SS2_vs_SS0_{kcurr}", "Cumul_SS2_vs_SS0_kNZD", "Cumul_SS2_vs_SS0_kEUR"):
+            for k_cm in (f"Cumul_SS2_vs_SS0_{kcurr}", "Cumul_SS2_vs_SS0_kNZD", "Cumul_SS2_vs_SS0_kEUR", "Cumul_SS2_vs_SS0_kSEK"):
                 if k_cm in row:
                     row[k_cm] = f"{round(f2 - f0, 2):g}"
             col_t0 = next((c for c in f14_fields if c.startswith("T0_CohortFlow_")), None)
             if col_t0:
                 ft0 = float(row[col_t0])
-                for k_ct in (f"Cumul_SS2_vs_T0_{kcurr}", "Cumul_SS2_vs_T0_kNZD", "Cumul_SS2_vs_T0_kEUR"):
+                for k_ct in (f"Cumul_SS2_vs_T0_{kcurr}", "Cumul_SS2_vs_T0_kNZD", "Cumul_SS2_vs_T0_kEUR", "Cumul_SS2_vs_T0_kSEK"):
                     if k_ct in row:
                         row[k_ct] = f"{round(f2 - ft0, 2):g}"
 
@@ -1164,11 +1311,12 @@ def load_regional_retention_payload(pid: str, prof_entry: Dict[str, Any], output
     kappa4 = [round(v / denom, 4) for v in raw]
 
     is_fi = pid.startswith("FI_")
+    is_se = pid.startswith("SE_")
     out: Dict[str, Any] = {
         "phiGrid": [0.0, 0.25, 0.5, 0.75, 1.0],
         "kappa4": kappa4,
-        "ruralRatesPhi0": 1120 if is_fi else 1945,
-        "ruralRatesPhi1": 2380 if is_fi else 4114,
+        "ruralRatesPhi0": 12400 if is_se else (1120 if is_fi else 1945),
+        "ruralRatesPhi1": 26400 if is_se else (2380 if is_fi else 4114),
     }
     prof_out = output_dir / pid
     csv_p = find_csv(prof_out, "Regional_Retention_Counterfactual_")
@@ -1297,10 +1445,12 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
         '        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Click: select NZ_Dunedin1972 (Dunedin_22, +20.19% SS2 CE) | Shift-Click: stack multiple profiles">NZ_Dunedin1972</button>\n'
         '        <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="Click: select NZ_GUiNZ2009 (MetroSqueeze AHC sensitivity) | Shift-Click: stack multiple profiles">NZ_GUiNZ2009</button>\n'
         '        <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Click: select FI_FBC1987 (Finland 1987 Birth Cohort Twin, +12.66% SS2 CE) | Shift-Click: stack multiple profiles">FI_FBC1987</button>\n'
+        '        <button type="button" class="prof-btn" data-prof="SE_SCB1987" title="Click: select SE_SCB1987 (Sweden 1987 SCB Register Twin #3, +13.85% SS2 CE) | Shift-Click: stack multiple profiles">SE: SCB1987</button>\n'
         '        <span class="multi-hint-pill" id="profMultiHint" title="Click selects one profile; Shift-Click stacks 2–3 profiles for the active regime (auto-locks Regime to single-select)">Shift-Click: multi</span>\n'
         '      </div>'
     )
-    html = re.sub(r' *<div class="btn-row" id="profileBtns">.*?</div>', prof_btns_html, html, count=1, flags=re.S)
+    html = re.sub(r' *<div class="btn-row" id="profileBtns"[^>]*>.*?</div>', prof_btns_html, html, count=1, flags=re.S)
+    html = re.sub(r'const CANON_PROFILES = \[[^\]]*\];', 'const CANON_PROFILES = ["NZ_Dunedin1972", "NZ_GUiNZ2009", "FI_FBC1987", "SE_SCB1987"];', html, count=1)
     html = html.replace(
         "<strong>both Empirical Profiles</strong> (<code>NZ_Dunedin1972</code> vs. <code>NZ_GUiNZ2009</code>)",
         "<strong>all Three Empirical Profiles</strong> (<code>NZ_Dunedin1972</code>, <code>NZ_GUiNZ2009</code>, &amp; <code>FI_FBC1987</code>)",
@@ -2082,12 +2232,14 @@ def load_rates_cap_camouflage_payload(repo_root: Path, profs: dict, output_dir: 
         "Dunedin_22": "NZ_Dunedin1972",
         "MetroSqueeze_GUiNZ": "NZ_GUiNZ2009",
         "Finland_2025": "FI_FBC1987",
+        "Sweden_2025": "SE_SCB1987",
     }
     for anch_key, pid in anchor_to_pid.items():
-        meta = profs[pid]
+        meta = profs.get(pid, {})
         yaml_path = repo_root / "profiles" / pid / "sectors" / "resilience_and_shocks.yaml"
         if not yaml_path.is_file():
-            yaml_path = repo_root / "profiles" / ("FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972") / "sectors" / "resilience_and_shocks.yaml"
+            fb_pid = "SE_SCB1987" if pid.startswith("SE_") else ("FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972")
+            yaml_path = repo_root / "profiles" / fb_pid / "sectors" / "resilience_and_shocks.yaml"
         parsed: Dict[str, Any] = {}
         in_block = False
         for line in yaml_path.read_text(encoding="utf-8").splitlines():
@@ -2244,6 +2396,16 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             "wInv": profs["FI_FBC1987"]["act_w_inv"], "wSav": profs["FI_FBC1987"]["act_w_sav"],
             "wGdp": profs["FI_FBC1987"]["act_w_gdp"], "savMult": 0.82, "gdpMult": 0.72,
             "localRates": profs["FI_FBC1987"]["local_rates"], "payeEquiv": profs["FI_FBC1987"]["paye_equiv"]
+        },
+        "Sweden_2025": {
+            "id": "SE_SCB1987", "jur": "SE", "currSym": "kr", "currIso": "SEK",
+            "gdpScale": round(profs["SE_SCB1987"]["gdp_base_b"] / 452.2, 4),
+            "ceScale": round(profs["SE_SCB1987"]["ss2_nat_ce"] / profs["NZ_Dunedin1972"]["ss2_nat_ce"], 4),
+            "sdgScale": profs["SE_SCB1987"]["sdg_scale"],
+            "regions": profs["SE_SCB1987"]["regions"], "popW": profs["SE_SCB1987"]["pop_w"],
+            "wInv": profs["SE_SCB1987"]["act_w_inv"], "wSav": profs["SE_SCB1987"]["act_w_sav"],
+            "wGdp": profs["SE_SCB1987"]["act_w_gdp"], "savMult": profs["SE_SCB1987"]["sav_mult"], "gdpMult": profs["SE_SCB1987"]["gdp_mult"],
+            "localRates": profs["SE_SCB1987"]["local_rates"], "payeEquiv": profs["SE_SCB1987"]["paye_equiv"]
         }
     })
 
@@ -2279,10 +2441,11 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         '            <span style="font-size:11px; font-weight:700; color:#334155;">Profile:</span>\n'
         '            <button type="button" class="prof-lens-btn active" data-prof="Dunedin_22" style="padding:2px 7px; font-size:11px;">NZ: Dunedin_22</button>\n'
         '            <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">NZ: MetroSqueeze</button>\n'
-        '            <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>'
+        '            <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>\n'
+        '            <button type="button" class="prof-lens-btn" data-prof="Sweden_2025" style="padding:2px 7px; font-size:11px;">SE: SCB1987</button>'
     )
     html = re.sub(
-        r' *<span style="font-size:11px; font-weight:700; color:#334155;">Profile:</span>.*?MetroSqueeze</button>(?:\s*<button[^>]*Finland_2025.*?</button>)?',
+        r' *<span style="font-size:11px; font-weight:700; color:#334155;">Profile:</span>.*?MetroSqueeze</button>(?:\s*<button[^>]*Finland_2025.*?</button>)?(?:\s*<button[^>]*Sweden_2025.*?</button>)?',
         prof_bar_new,
         html,
         count=1,
@@ -4322,15 +4485,18 @@ def sync_clearinghouse_explorer(path: Path, profs: Dict[str, Dict[str, Any]]) ->
             "payeEquiv": pm["paye_equiv"],
         }
 
+    prof_strip = (
+        '      <div class="era-btns" id="chProfileBtns" style="margin-bottom:7px;">\n'
+        '        <button type="button" class="ch-prof-btn active" data-prof="NZ_Dunedin1972">NZ: Dunedin_22 (+17.99% CE)</button>\n'
+        '        <button type="button" class="ch-prof-btn" data-prof="NZ_GUiNZ2009">NZ: MetroSqueeze (+19.45% CE)</button>\n'
+        '        <button type="button" class="ch-prof-btn" data-prof="FI_FBC1987">FI: Finland Twin (+12.66% CE)</button>\n'
+        '        <button type="button" class="ch-prof-btn" data-prof="SE_SCB1987">SE: Sweden Twin (+13.85% CE)</button>\n'
+        '      </div>'
+    )
     if 'id="chProfileBtns"' not in html:
-        prof_strip = (
-            '      <div class="era-btns" id="chProfileBtns" style="margin-bottom:7px;">\n'
-            '        <button type="button" class="ch-prof-btn active" data-prof="NZ_Dunedin1972">NZ: Dunedin_22 (+20.19% CE)</button>\n'
-            '        <button type="button" class="ch-prof-btn" data-prof="NZ_GUiNZ2009">NZ: MetroSqueeze (+19.45% CE)</button>\n'
-            '        <button type="button" class="ch-prof-btn" data-prof="FI_FBC1987">FI: Finland Twin (+20.34% CE)</button>\n'
-            '      </div>\n'
-        )
-        html = html.replace('      <div class="slider-row">\n        <label for="psiSlider">', prof_strip + '      <div class="slider-row">\n        <label for="psiSlider">', 1)
+        html = html.replace('      <div class="slider-row">\n        <label for="psiSlider">', prof_strip + '\n      <div class="slider-row">\n        <label for="psiSlider">', 1)
+    else:
+        html = re.sub(r' *<div class="era-btns" id="chProfileBtns"[^>]*>.*?</div>', prof_strip, html, count=1, flags=re.S)
 
     old_const_re = re.compile(
         r'  const W_ISO = .*?const U_CRIT_2026 = \[0\.56, 0\.52, 0\.48, 0\.55, 0\.53\];',
@@ -4625,11 +4791,12 @@ def apply_ns4_policy_mirage_hooks(html: str) -> str:
     return { enabled: dcCoupleEnabled, phiDcN, phiDcS };
   }
   function resolveDcConfigJS(profileTag) {
+    const isSe = (profileTag === "Sweden_2025");
     const isFi = (profileTag === "Finland_2025");
-    const scN  = isFi ? [0.008, 0.026, 0.048] : [0.014, 0.048, 0.082];
-    const scS  = isFi ? [0.018, 0.056, 0.094] : [0.004, 0.018, 0.034];
-    const rn   = isFi ? 0.480 : 0.625;
-    const ln   = isFi ? 0.350 : 0.580;
+    const scN  = isSe ? [0.016, 0.058, 0.092] : (isFi ? [0.008, 0.026, 0.048] : [0.014, 0.048, 0.082]);
+    const scS  = isSe ? [0.014, 0.052, 0.082] : (isFi ? [0.018, 0.056, 0.094] : [0.004, 0.018, 0.034]);
+    const rn   = isSe ? 0.340 : (isFi ? 0.480 : 0.625);
+    const ln   = isSe ? 0.140 : (isFi ? 0.350 : 0.580);
     return { active: dcCoupleEnabled, phiN: phiDcN, phiS: phiDcS, scN, scS, dcSS2N: scN[2], dcSS2S: scS[2], rn, ln };
   }
   // WAVE_NS4_DC_ENGINE_END"""
@@ -4971,17 +5138,19 @@ def apply_ns4_clearinghouse_hooks(html: str) -> str:
     ch_dc_state_js = """  let phiDcN = 0.00;
   let phiDcS = 0.00;
   function computeChDcWedge() {
+    const isSe = (activeChProfile === "SE_SCB1987");
     const isFi = (activeChProfile === "FI_FBC1987");
-    const scN = isFi ? 0.048 : 0.082;
-    const scS = isFi ? 0.094 : 0.034;
+    const isN2S = isFi || isSe;
+    const scN = isSe ? 0.092 : (isFi ? 0.048 : 0.082);
+    const scS = isSe ? 0.082 : (isFi ? 0.094 : 0.034);
     const unbN = (1.0 - phiDcN) * scN, unbS = (1.0 - phiDcS) * scS;
     const bckN = phiDcN * scN,         bckS = phiDcS * scS;
-    const congHvdc = isFi ? Math.max(0.0, unbS - 0.35 * bckN) : Math.max(0.0, unbN - 0.35 * bckS);
+    const congHvdc = isN2S ? Math.max(0.0, unbS - 0.35 * bckN) : Math.max(0.0, unbN - 0.35 * bckS);
     const s3Amp = Math.max(-0.08, Math.min(0.65, 3.10 * (unbN + unbS) + 1.45 * congHvdc - 0.32 * (bckN + bckS)));
-    const baselineAmp = isFi ? 0.481 : 0.378;
+    const baselineAmp = isSe ? 0.650 : (isFi ? 0.481 : 0.378);
     // Relative delta vs baseline (phi_N=0, phi_S=0) so initial load is 0-ULP identical while phi -> 1 expands shock buffer:
     const deltaAmp = s3Amp - baselineAmp;
-    const ySna2050 = isFi ? 464.0 : 711.2;
+    const ySna2050 = isSe ? 10450.0 : (isFi ? 464.0 : 711.2);
     const dcEnclaveB = 0.32 * (1.0 - 0.15 * 0.5 * (phiDcN + phiDcS)) * (scN + scS) * ySna2050;
     const yExDc2050 = ySna2050 - dcEnclaveB;
     return { s3Amp, deltaAmp, congHvdc, ySna2050, yExDc2050, dcEnclaveB };
@@ -7017,7 +7186,7 @@ def _load_merged_profile_section(repo_root: Path, pid: str, section_name: str) -
     top_meta = _parse_top_level_yaml_scalars(prof_yaml)
     parent_id = str(top_meta.get("Inherits_From", "")).strip()
     if not parent_id:
-        parent_id = "FI_Peruskoulu1967" if pid.startswith("FI_") else "NZ_Dunedin1972"
+        parent_id = "SE_Grundskola1962" if pid.startswith("SE_") else ("FI_Peruskoulu1967" if pid.startswith("FI_") else "NZ_Dunedin1972")
     parent_yaml = repo_root / "profiles" / parent_id / "profile.yaml"
     return {
         **_parse_simple_yaml_section(parent_yaml, section_name),
@@ -7130,16 +7299,17 @@ def load_fiduciary_consolidated_reality_payload(
         "Dunedin_22": "NZ_Dunedin1972",
         "MetroSqueeze_GUiNZ": "NZ_GUiNZ2009",
         "Finland_2025": "FI_FBC1987",
+        "Sweden_2025": "SE_SCB1987",
     }
     payload: Dict[str, Any] = {
         "epistemicStamp": "Epistemic Basis: [E1: 4-Sector SFC & Cap Closure] + [E2: 5D Bellman Hysteresis & Two-Price] + [E3: Tail/Dual-Use Rays] + [E4: Institutional Governance & Democratic Permission]",
-        "twinBasis": ["NZ_Dunedin1972", "FI_FBC1987", "SE_Sweden_Locked_Twin3"],
+        "twinBasis": ["NZ_Dunedin1972", "FI_FBC1987", "SE_SCB1987"],
         "mechanismBenchmarks": ["EE_Estonia_0Pct_RetainedCIT", "DK_Denmark_Indefrysningslaan_LVT_Deferral"],
         "profiles": {},
     }
 
     for anch, pid in anchor_to_pid.items():
-        sector_fallback_pid = "FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972"
+        sector_fallback_pid = "SE_SCB1987" if pid.startswith("SE_") else ("FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972")
         ex_yaml = repo_root / "profiles" / pid / "sectors" / "exergy_and_ndc.yaml"
         if not ex_yaml.is_file():
             ex_yaml = repo_root / "profiles" / sector_fallback_pid / "sectors" / "exergy_and_ndc.yaml"
@@ -7166,7 +7336,7 @@ def load_fiduciary_consolidated_reality_payload(
 
         rc_pay = rates_cap_payload[anch]
         meta = profs.get(pid, {})
-        gdp0 = float(mon.get("GDP_Base_Billions", meta.get("gdp_base_b", 280.0 if pid.startswith("FI_") else 450.0)))
+        gdp0 = float(mon.get("GDP_Base_Billions", meta.get("gdp_base_b", 6650.75 if pid.startswith("SE_") else (281.78 if pid.startswith("FI_") else 450.0))))
 
         comm_5 = [float(x) for x in lgo["Commercial_Rates_Share_5x1"]]
         iota_5 = [float(x) for x in lgo["Regional_Rates_Intensity_5x1"]]
@@ -7287,8 +7457,8 @@ def load_fiduciary_consolidated_reality_payload(
                 rov_m4 = round(float(r47[3]["Axis3_Resilience_OptionValue_PV2_BCurr"]), 1)
                 rov_zt3 = round(float(r47[3]["Axis5_ZeroTier3_DirectFloor_PV2_BCurr"]), 1)
 
-        cur_iso = str(mon.get("Currency_ISO", rc_pay.get("currencyIso", "EUR" if is_fi else "NZD")))
-        cur_sym = str(mon.get("Currency_Symbol", rc_pay.get("currencySym", "€" if is_fi else "NZ$")))
+        cur_iso = str(mon.get("Currency_ISO", rc_pay.get("currencyIso", "SEK" if pid.startswith("SE_") else ("EUR" if is_fi else "NZD"))))
+        cur_sym = str(mon.get("Currency_Symbol", rc_pay.get("currencySym", "kr" if pid.startswith("SE_") else ("€" if is_fi else "NZ$"))))
 
         payload["profiles"][anch] = {
             "profileId": pid,
@@ -7637,7 +7807,7 @@ def sync_consolidated_reality_explorers(
             "Axis 4: Energy / Exergy <-> Labor & Capital",
             "Axis 5: Epistemic Honesty (Tomography & Frozen-Parameter Twins)",
         ],
-        "twinBasis3": ["NZ_Dunedin1972", "FI_FBC1987", "SE_Sweden_Locked_Twin3"],
+        "twinBasis3": ["NZ_Dunedin1972", "FI_FBC1987", "SE_SCB1987"],
         "mechanismBenchmarks": ["EE_Estonia_0Pct_RetainedCIT", "DK_Denmark_Indefrysningslaan_LVT_Deferral"],
         "mandateScorecardTable": "Table 47",
         "sfcFlowOfFundsTable": "Table 46",
@@ -7724,6 +7894,7 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         'data-view="consolidated"',
         "fg4-consolidated-reality-data",
         "renderConsolidatedRealityView",
+        "Sweden_2025",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"
 
@@ -7756,7 +7927,7 @@ def main() -> None:
     sync_consolidated_reality_explorers(Path.cwd(), mirage_path, clearing_path, profs, rates_cap_payload, args.output_dir)
     verify_zero_stale_anchors(args.docs_dir)
 
-    print("Synchronized all 3 interactive HTML explorers in docs/ (including Wave H7 K=16 UN SDG & BODE3 Lens 8) across NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987.")
+    print("Synchronized all 3 interactive HTML explorers in docs/ (including Wave H7 K=16 UN SDG & BODE3 Lens 8) across NZ_Dunedin1972, NZ_GUiNZ2009, FI_FBC1987, and SE_SCB1987.")
 
 
 if __name__ == "__main__":
