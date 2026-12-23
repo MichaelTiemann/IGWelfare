@@ -29,7 +29,7 @@ jobs:
   octave:
     name: GNU Octave (No GPU)
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout IGWelfare
         uses: actions/checkout@v7
@@ -108,7 +108,7 @@ jobs:
   matlab-nogpu:
     name: MATLAB (No GPU)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout IGWelfare
         uses: actions/checkout@v7

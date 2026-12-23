@@ -452,16 +452,6 @@ tk_meta = struct('Enabled', true, 'GESolveCount', n_solves, ...
     'MaxGECondn', max(abs(double(gather(GE_condns.MPL_Wage_Clear(:))))));
 end
 
-function F = guvenen_firm_return_tk(aprime, a, z, w_reg, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt)
-r_dt        = ((1.0 + r_ann) .^ dt) - 1.0;
-pi_star_ann = alpha_k .* (((1.0 - alpha_k) ./ max(1e-4, w_reg)) .^ ((1.0 - alpha_k) ./ alpha_k)) .* (z .^ (1.0 ./ alpha_k));
-spread_ann  = max(0.0, pi_star_ann - (r_ann + delta_ann));
-R_z         = ((1.0 - tau_a) .^ dt) + (1.0 - tau_k) .* (r_dt + (spread_ann .* dt) .* lam_col);
-cash        = R_z .* a - aprime;
-valid       = double(cash >= -1e-10);
-F           = log(max(0.0, cash) + 1e-4) + log(valid);
-end
-
 function F_mat = build_firm_ret_slice(R_z, a_row, ap_col)
 cash  = R_z * a_row - ap_col; % [n_af (aprime) x n_af (a)]
 valid = (cash >= -1e-10);
