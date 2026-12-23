@@ -32,6 +32,7 @@ else
     if nargin < 2, Spatial_Ledger = []; end
     if nargin < 3 || isempty(Opts), Opts = struct(); end
 end
+caller_passed_sl_hm = ~isempty(Spatial_Ledger);
 
 sp_mode      = '5reg';
 grid_mode    = lower(get_str_opt_h2c(Opts, 'Grid_Mode',                  'compact'));
@@ -80,6 +81,71 @@ Haz_Grid_Opts = struct('Enable_Insurance_Retreat_Overlay', enable_haz, 'p_Retrea
 P0_VFI.G_ece = P0_VFI.G_ece_stage1;
 if enable_haz
     P0_VFI.n_z_pts = 2 * nz_base;
+end
+
+% Canonical post-grid in-session memoization (PType-struct safe; zero double() casts on struct fields):
+force_recomp_hm = get_bool_opt_h2c(Opts, 'Force_Recompute', false);
+use_memo_hm     = ~caller_passed_sl_hm && ~force_recomp_hm;
+memo_key_hm     = '';
+if use_memo_hm
+    opts_rem_hm = Opts;
+    known_io_hm = {'Write_CSV', 'Verbose', 'OutputDir', 'Force_Recompute', ...
+                   'Grid_Mode', 'Exception_Scope', 'Enable_Bellman_Tail_Feedback', ...
+                   'Enable_Tier3_Cascades', 'Enable_Insurance_Retreat_Overlay', ...
+                   'Enable_Rates_Cap_In_Hysteresis', 'Include_PreShock_SS2_Entry', ...
+                   'MaxIGIter', 'FixedPoint_Damping_Lambda', 'FixedPoint_Convergence_Tol', 'FixedPoint_Max_Outer_Iter'};
+    for k_io_hm = 1:numel(known_io_hm)
+        fn_io_hm = known_io_hm{k_io_hm};
+        if isfield(opts_rem_hm, fn_io_hm)
+            opts_rem_hm = rmfield(opts_rem_hm, fn_io_hm);
+        end
+    end
+    if isfield(opts_rem_hm, 'Event_Indices') && ~isempty(opts_rem_hm.Event_Indices) && isnumeric(opts_rem_hm.Event_Indices)
+        opts_rem_hm.Event_Indices = reshape(unique(round(double(opts_rem_hm.Event_Indices(:)))), 1, []);
+    end
+    if ~isempty(fieldnames(opts_rem_hm))
+        opts_rem_hm = orderfields(opts_rem_hm);
+    end
+    memo_sig_hm              = struct();
+    memo_sig_hm.Profile_ID   = pid_in;
+    memo_sig_hm.Digest       = DataSpec.Digest;
+    memo_sig_hm.Grid_Mode    = grid_mode;
+    memo_sig_hm.Scope_Mode   = scope_mode;
+    memo_sig_hm.n_d          = G_Base.n_d;
+    memo_sig_hm.n_a          = G_Base.n_a;
+    memo_sig_hm.n_z          = G_Base.n_z;
+    memo_sig_hm.N_j          = G_Base.N_j;
+    memo_sig_hm.P0_VFI       = P0_VFI;
+    memo_sig_hm.CH_Spec      = CH;
+    memo_sig_hm.SG_Spec      = SG;
+    memo_sig_hm.P7_Spec      = P7;
+    memo_sig_hm.enable_tail  = enable_tail;
+    memo_sig_hm.enable_tier3 = enable_tier3;
+    memo_sig_hm.enable_haz   = enable_haz;
+    memo_sig_hm.enable_rcap  = enable_rcap;
+    memo_sig_hm.inc_pre_ss2  = inc_pre_ss2;
+    memo_sig_hm.max_ig_it    = max_ig_it;
+    memo_sig_hm.lam_fp       = lam_fp;
+    memo_sig_hm.tol_fp       = tol_fp;
+    memo_sig_hm.max_fp       = max_fp;
+    memo_sig_hm.Extra_Opts   = opts_rem_hm;
+    memo_key_hm = ['H_', IGW_MD5_Hex(memo_sig_hm)];
+    memo_map_hm = getappdata(0, 'IGW_HYSTERESIS_MEMO');
+    if isstruct(memo_map_hm) && isfield(memo_map_hm, memo_key_hm)
+        Out = memo_map_hm.(memo_key_hm);
+        if isfield(Out, 'Write_CSV')
+            Out.Write_CSV = write_csv;
+        end
+        if write_csv
+            out_dir_hm = Resolve_IGW_OutputDir(out_dir_in, pid_in);
+            csv_hit_hm = fullfile(out_dir_hm, sprintf('Table43D_Spatial_Hysteresis_FixedPoint_%s.csv', pid_in));
+            writetable(Out.Table43D, csv_hit_hm);
+            if isfield(Out, 'CSV_Path')
+                Out.CSV_Path = csv_hit_hm;
+            end
+        end
+        return;
+    end
 end
 
 D_left  = build_left_shift_markov_h2c(nz_base);
@@ -489,6 +555,21 @@ Out = struct( ...
 
 if verbose_flag
     disp(Table43D);
+end
+if use_memo_hm && ~isempty(memo_key_hm)
+    memo_map_hm = getappdata(0, 'IGW_HYSTERESIS_MEMO');
+    if ~isstruct(memo_map_hm)
+        memo_map_hm = struct();
+    end
+    Out_memo_hm = Out;
+    if isfield(Out_memo_hm, 'CSV_Path')
+        Out_memo_hm.CSV_Path = '';
+    end
+    if isfield(Out_memo_hm, 'Write_CSV')
+        Out_memo_hm.Write_CSV = false;
+    end
+    memo_map_hm.(memo_key_hm) = Out_memo_hm;
+    setappdata(0, 'IGW_HYSTERESIS_MEMO', memo_map_hm);
 end
 end
 
