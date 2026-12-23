@@ -72,6 +72,9 @@ end
 
 % Normalize Digest struct keys to canonical _BCurr only so MD5 stays deterministic:
 YamlCfg_Raw = YamlCfg;
+if isfield(YamlCfg_Raw, 'Tier2_Corporate_And_SFC')
+    YamlCfg_Raw = rmfield(YamlCfg_Raw, 'Tier2_Corporate_And_SFC');
+end
 DigestSec = struct('SubSector_ID', {SecTable.SubSector_ID}, 'Macro_Sector', {SecTable.Macro_Sector}, ...
     'Spend', SecTable.Annual_Spend_BCurr, 'Paid', SecTable.Paid_Workforce_kFTE, ...
     'Vol', SecTable.Unpaid_Volunteer_kFTE, 'Cap', SecTable.Capital_Stock_BCurr, ...
@@ -135,6 +138,32 @@ Spec.Exergy              = YamlCfg.Exergy_And_Grid;
 Spec.NDC                 = YamlCfg.Paris_NDC_And_Trade;
 Spec.SOE                 = YamlCfg.External_SOE_And_Defence;
 Spec.AssetStewardship    = YamlCfg.Public_Asset_Stewardship;
+if ~isfield(YamlCfg, 'Tier2_Corporate_And_SFC') || ~isstruct(YamlCfg.Tier2_Corporate_And_SFC)
+    error('IGWelfare:MissingTier2SFCSpec', 'Missing Tier2_Corporate_And_SFC section in exergy_and_ndc.yaml (%s).', DataSpec.Profile_ID);
+end
+SFC = YamlCfg.Tier2_Corporate_And_SFC;
+req_sfc_5 = {'Foreign_Equity_Share_5', 'Gross_Operating_Surplus_Share_5', 'Private_CapEx_Share_GOS_5', ...
+             'Commercial_Rates_Sector_Weights_5', 'Commercial_Rates_PassThrough_5'};
+for ks = 1:numel(req_sfc_5)
+    fn_s = req_sfc_5{ks};
+    if ~isfield(SFC, fn_s) || numel(SFC.(fn_s)) ~= 5 || any(~isfinite(SFC.(fn_s))) || any(SFC.(fn_s) < 0.0) || any(SFC.(fn_s) > 1.0)
+        error('IGWelfare:InvalidTier2SFCSpec', 'Tier2_Corporate_And_SFC.%s must be a 5-element vector in [0, 1] (%s).', fn_s, DataSpec.Profile_ID);
+    end
+end
+if abs(sum(double(SFC.Commercial_Rates_Sector_Weights_5(:))) - 1.0) > 1e-9
+    error('IGWelfare:InvalidTier2SFCSpec', 'Commercial_Rates_Sector_Weights_5 must sum to 1.0 (%s).', DataSpec.Profile_ID);
+end
+req_sfc_1 = {'Dividend_Payout_Share_SS0', 'Corporate_Land_Multiple_GDP', 'Blanket_CIT_Target_Rate', ...
+             'Estonian_Distributed_CIT_Rate', 'Estonian_Retained_CIT_Rate', ...
+             'Estonian_Payout_Compression_Share', 'Estonian_Onshore_CapEx_Lift_Share', 'E3_MNE_ProfitShift_SemiElasticity'};
+for ks = 1:numel(req_sfc_1)
+    fn_s = req_sfc_1{ks};
+    if ~isfield(SFC, fn_s) || ~isscalar(SFC.(fn_s)) || ~isfinite(SFC.(fn_s)) || SFC.(fn_s) < 0.0
+        error('IGWelfare:InvalidTier2SFCSpec', 'Tier2_Corporate_And_SFC.%s must be a non-negative finite scalar (%s).', fn_s, DataSpec.Profile_ID);
+    end
+end
+Spec.Tier2_SFC           = SFC;
+Spec.Tier2_SFC_Digest    = IGW_MD5_Hex(SFC);
 Spec.Total_Paid_kFTE     = sum(SecTable.Paid_Workforce_kFTE);
 Spec.Civic_Def_Share_Paid= sum(Paid_M(4:6)) / max(1e-8, Spec.Total_Paid_kFTE); % ~26.8% paid workforce in Sec 4 & 5!
 Spec.Civic_Volunteer_kFTE= sum(Vol_M(4:5));                                    % ~79.0 kFTE JBWere benchmark!

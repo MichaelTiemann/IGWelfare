@@ -1,0 +1,109 @@
+Metadata:
+  Schema_Version: "1.0"
+  Description: "Sweden Twin #3 Biophysical Exergy (Hydro-Nuclear-Wind SE1-SE4), Floating SEK / Riksbank SOE, Paris NDC & Tier-2 4-Sector SFC"
+  Anti_Double_Counting_CashTransfers_BCurr: 985.0
+
+Exergy_And_Grid:
+  e_N_elec: 0.900
+  e_F_fossil: 0.320
+  sigma_KL_X: 0.070
+  eps_y_fuel_sub: 0.480
+  eps_h_energy: 0.360
+  p_F_world_base: 0.6773
+  p_N_grid_base: 0.3400
+  Fossil_Import_Bill_SS0_BCurr: 165.0
+  K_N_Grid_Init_BCurr: 1280.0
+  M_olig_grid_schedule: [1.140, 1.060, 1.030]
+  DryYear_Thermal_Share_SS0: 0.045
+  DryYear_Thermal_Share_SS2: 0.010
+  Net_Elec_CapEx_PassThrough_Share: 0.815
+  Inv4_CERF_Outlay_Share: 0.640
+  DebtSpread_ExergyBoP_Assist_Share: 0.300
+  gamma_h_reg: [0.680, 0.540, 0.360, 0.240]
+  omega_y_reg: [0.095, 0.072, 0.048, 0.020]
+  ebar_subsistence_reg: [0.042, 0.030, 0.019, 0.014]
+
+Paris_NDC_And_Trade:
+  Enable_NDC_Module: true
+  E_NDC_schedule: [1.000, 0.580, 0.160]
+  MtCO2e_2025_reg: [11.8, 11.4, 12.2, 8.6]
+  tau_h_ets_schedule: [0.025, 0.065, 0.095]
+  tau_f_ets_schedule: [0.025, 0.065, 0.095]
+  kappa_pine_schedule: [0.650, 0.200, 0.000]
+  theta_ag_schedule: [0.150, 0.580, 1.000]
+  pi_green_reg: [0.050, 0.035, 0.015, 0.008]
+  chi_CBAM_reg: [0.065, 0.048, 0.020, 0.010]
+  Pi_trade_SS0: [0.970, 0.980, 1.000, 1.005]
+  Pi_trade_SS1: [1.030, 1.025, 1.015, 1.008]
+  Pi_trade_SS2: [1.060, 1.040, 1.020, 1.012]
+  xk_geo_rebate: [2.050, 2.080, 2.360, 2.260]
+  phi_ctr_rebate: 0.650
+  p_NDC_intl_BCurr_per_Mt: 1.550
+  CERF_Pulse_BCurr: 48.0
+
+External_SOE_And_Defence:
+  # Sovereign Floating SEK & Sveriges Riksbank (2.0% CPIF target, AAA sovereign spread, SCB net-creditor NIIP)
+  r_world_real: 0.0320
+  r_dom_SS0: 0.0315
+  NFA_to_GDP_Init: 0.280
+  NFA_to_GDP_Bar: 0.280
+  psi_sov_spread: 0.0180
+  Arrow_S2_Spillover_Eta: 0.165
+  Ostrom_CoProd_Rho: 0.680
+  Ostrom_Omega_Paid: 0.740
+  Health_Reactive_Share_SS0: 0.360
+  Defence_Base_PctGDP: 0.025
+  Defence_Target_PctGDP: 0.035
+  Defence_Import_Share: 0.380
+  Waring_Shadow_Wage_Frac: 0.750
+  Household_Unpaid_Care_kFTE_SS0: 1080.0
+  S1_Export_Share: 0.680
+  S2_Export_Share: 0.820
+  DC_Export_Share_Base: 0.480
+  DC_Export_Share_PhiGain: 0.280
+  DC_Import_Leak_Base: 0.720
+  DC_Import_Leak_PhiCut: 0.280
+  Base_NonEnergy_Imp_Share: 0.245
+  NFA_TB_Passthrough: 0.360
+  NFA_Floor_OpenLoop: -1.100
+  NFA_Cap_OpenLoop: 0.650
+  Spread_NFA_Exp_Floor: -0.450
+  RER_TB_Slope_OpenLoop: 0.210
+  RER_GridMarkup_Slope: -0.055
+  # Opt-in Closed-Loop Thirlwall Floating-SEK Trade Elasticities (Riksbank / Konjunkturinstitutet SOE anchors):
+  Thirlwall_pi_nonenergy: 1.320
+  Thirlwall_eta_M_rer: 0.520
+  Thirlwall_eta_X1_rer: 0.420
+  Thirlwall_eta_X2_rer: 0.740
+  Thirlwall_rer_tb_slope: 1.450
+  Thirlwall_gamma_r_crowd: 1.400
+  Thirlwall_NFA_Cap_Upper: 0.850
+  S1_Reg_Export_Weights_4: [0.440, 0.300, 0.160, 0.100]
+  S2_Reg_Export_Weights_4: [0.080, 0.180, 0.340, 0.400]
+  Foreign_RE_Reg_Weights_4: [0.120, 0.140, 0.300, 0.440]
+  Foreign_Land_Ownership_Share: 0.110
+  Foreign_Mortgage_Q_Elasticity: 0.095
+
+Public_Asset_Stewardship:
+  Privatization_FireSale_Discount: 0.260
+  Privatized_Monopoly_Markup_Add: 0.220
+  Public_Mismanagement_TFP_Drag: 0.110
+  Stewardship_Reform_TFP_Lift: 0.160
+  Deferred_Maint_Cavity_Convexity: 2.050
+  Recompra_Irreversibility_Premium: 0.330
+
+Tier2_Corporate_And_SFC:
+  Source_Anchor: "SCB Institutional Sector Accounts & BoP Foreign Equity (Riksbank/SCB Utlandsagda foretag); Swedish 20.6% Statutory CIT vs Estonian 0% Retained z_h Benchmark; SKR Commercial Fastighetsavgift/Tax Incidence"
+  Foreign_Equity_Share_5: [0.190, 0.370, 0.310, 0.000, 0.000]
+  Gross_Operating_Surplus_Share_5: [0.400, 0.380, 0.350, 0.080, 0.060]
+  Private_CapEx_Share_GOS_5: [0.550, 0.620, 0.480, 0.000, 0.000]
+  Commercial_Rates_Sector_Weights_5: [0.250, 0.210, 0.540, 0.000, 0.000]
+  Commercial_Rates_PassThrough_5: [0.090, 0.200, 0.640, 0.000, 0.000]
+  Dividend_Payout_Share_SS0: 0.560
+  Corporate_Land_Multiple_GDP: 0.740
+  Blanket_CIT_Target_Rate: 0.120
+  Estonian_Distributed_CIT_Rate: 0.220
+  Estonian_Retained_CIT_Rate: 0.000
+  Estonian_Payout_Compression_Share: 0.340
+  Estonian_Onshore_CapEx_Lift_Share: 0.240
+  E3_MNE_ProfitShift_SemiElasticity: 0.780

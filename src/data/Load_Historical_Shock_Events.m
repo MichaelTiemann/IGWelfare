@@ -43,6 +43,10 @@ if fid < 0 && ~strcmp(profile_id, 'NZ_Dunedin1972')
         elseif isfield(DS_Check, 'Monetary') && isfield(DS_Check.Monetary, 'Currency_ISO') && ...
                 strcmp(char(DS_Check.Monetary.Currency_ISO), 'NZD')
             inherits_id = 'NZ_Dunedin1972';
+        elseif strncmpi(profile_id, 'FI_', 3)
+            inherits_id = 'FI_FBC1987';
+        elseif strncmpi(profile_id, 'SE_', 3)
+            inherits_id = 'SE_SCB1987';
         end
     end
     if ~isempty(inherits_id)
@@ -236,7 +240,13 @@ if isempty(Raw.Schema_Version) || numel(Raw.Slack_Labels_5) ~= 5 || numel(Raw.Ha
     error('IGWelfare:InvalidHistoricalShockSchema', ...
         'Top-level Schema_Version, Slack_Labels_5 (5), or Hazard_Labels_7 (7) invalid in %s.', yaml_path);
 end
-expected_reg5 = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; 'Auckland'};
+src_prof_chk  = char(Raw.Profile_ID);
+if isempty(src_prof_chk)
+    src_prof_chk = req_profile_id;
+end
+DS5_Exp       = Load_Empirical_Profile(src_prof_chk, '5reg');
+Topo5_Exp     = Resolve_Region_Topology(DS5_Exp);
+expected_reg5 = Topo5_Exp.Regions(:);
 if numel(Raw.Region_Labels_5) ~= 5 || ~isequal(Raw.Region_Labels_5(:), expected_reg5)
     error('IGWelfare:InvalidHistoricalShockSchema', ...
         'Top-level Region_Labels_5 must match canonical 5-region order in %s.', yaml_path);
@@ -245,9 +255,10 @@ end
 nE = numel(Raw.Events);
 if nE ~= 6
     error('IGWelfare:InvalidHistoricalShockSchema', ...
-        'Expected 6 canonical NZ shock events in %s, found %d.', yaml_path, nE);
+        'Expected 6 canonical shock events in %s, found %d.', yaml_path, nE);
 end
 
+is_nz_ledger = strncmpi(src_prof_chk, 'NZ_', 3);
 expected_ids = {'GFC_2008'; 'ChCh_2011'; 'Kaikoura_Wlg_2016'; 'COVID_2020'; 'Gabrielle_2023'; 'Hormuz_Closure'};
 req_fields = { ...
     'Event_ID', 'Year', 'Event_Label', 'Event_Class', 'Epistemic_Status', ...
@@ -294,7 +305,8 @@ Emp_PeakGDP_Pct_6   = zeros(nE, 1);
 Fuel_Days_Cover_6   = zeros(nE, 1);
 
 for e = 1:nE
-    Ev = Raw.Events{e};
+    Ev = normalize_hist_event_aliases_local(Raw.Events{e});
+    Raw.Events{e} = Ev;
     for kf = 1:numel(req_fields)
         fn = req_fields{kf};
         if ~isfield(Ev, fn) || isempty(Ev.(fn))
@@ -303,9 +315,12 @@ for e = 1:nE
         end
     end
 
-    if ~strcmp(Ev.Event_ID, expected_ids{e})
+    if is_nz_ledger && ~strcmp(Ev.Event_ID, expected_ids{e})
         error('IGWelfare:InvalidHistoricalShockSchema', ...
             'Event #%d ID "%s" does not match canonical sequence "%s".', e, Ev.Event_ID, expected_ids{e});
+    elseif ~is_nz_ledger && (~ischar(Ev.Event_ID) || isempty(strtrim(Ev.Event_ID)))
+        error('IGWelfare:InvalidHistoricalShockSchema', ...
+            'Event #%d ID must be a non-empty string in %s.', e, yaml_path);
     end
     if ~ismember(Ev.Event_Class, {'Historical_Empirical', 'Chokepoint_Stress_Or_Live'})
         error('IGWelfare:InvalidHistoricalShockSchema', ...
@@ -399,6 +414,9 @@ for e = 1:nE
     Fuel_Days_Cover_6(e)   = double(Ev.Onshore_Fuel_Days_Cover);
 end
 
+if numel(unique(Event_IDs)) ~= nE
+    error('IGWelfare:InvalidHistoricalShockSchema', 'Duplicate Event_ID detected in %s.', yaml_path);
+end
 if any(diff(Years_6) <= 0)
     error('IGWelfare:InvalidHistoricalShockSchema', 'Events in %s must be strictly chronological.', yaml_path);
 end
@@ -429,6 +447,7 @@ S.Epistemic_Status                   = Epistemic_Tags;
 S.Audit_Codes                        = Audit_Codes;
 S.Years                              = Years_6;
 S.Nominal_GDP_Anchor_BNZD            = Nom_GDP_BNZD_6;
+S.Nominal_GDP_Anchor_BCurr           = Nom_GDP_BNZD_6;
 S.Raw_Physical_Scale_Lambda          = Lambda_6;
 S.Shock_Mix_Weights_6x7              = Shock_Weights_6x7;
 S.S_Pre_6x5                          = S_Pre_6x5;
@@ -441,16 +460,20 @@ S.Event_Reg4_Share_6x4               = [Event_Reg5_Share_6x5(:, 1) + Event_Reg5_
 S.Event_SubCell_Pop_Share_6x5        = Event_SubCell_Share_6x5;
 S.Event_Reg5_Rebuild_Focus_6x5       = Event_Rebuild_Focus_6x5;
 S.Spatial_Source_Anchors             = Spatial_Anchors_Cell;
-S.Empirical_Direct_Loss_BNZD         = Emp_Loss_BNZD_6;
-S.Empirical_Crown_Fiscal_PctGDP      = Emp_Fiscal_PctGDP_6;
+S.Empirical_Direct_Loss_BNZD           = Emp_Loss_BNZD_6;
+S.Empirical_Direct_Loss_BCurr          = Emp_Loss_BNZD_6;
+S.Empirical_Crown_Fiscal_PctGDP        = Emp_Fiscal_PctGDP_6;
 S.Empirical_Insurance_Reinsurance_BNZD = Emp_Ins_BNZD_6;
+S.Empirical_Insurance_Reinsurance_BCurr= Emp_Ins_BNZD_6;
 S.Empirical_NetDebt_Start_PctGDP     = Emp_Debt0_PctGDP_6;
 S.Empirical_NetDebt_End_PctGDP       = Emp_Debt1_PctGDP_6;
 S.Empirical_Peak_GDP_Hit_Pct         = Emp_PeakGDP_Pct_6;
 S.Onshore_Fuel_Days_Cover            = Fuel_Days_Cover_6;
 S.Tomography_ExAnte_Signal           = Tomography_Sig;
 S.NZ_Actual_Action                   = Actual_Actions;
+S.Actual_Action                      = Actual_Actions;
 S.NZ_Action_Confirmed_Or_Repudiated  = Action_Audit;
+S.Action_Confirmed_Or_Repudiated     = Action_Audit;
 S.Model_Confirmed_Or_BlindSpot       = Model_Audit;
 S.Primary_Sources                    = Sources_Cell;
 S.Events_Struct_Cell                 = Raw.Events;
@@ -545,4 +568,22 @@ for j = 1:4
     b_out((j - 1) * 4 + 4) = mod(floor(v / 16777216.0), 256.0);
 end
 hex_out = lower(reshape(dec2hex(b_out, 2)', 1, []));
+end
+function Ev = normalize_hist_event_aliases_local(Ev_In)
+Ev = Ev_In;
+pairs = { ...
+    'Nominal_GDP_Anchor_BCurr',              'Nominal_GDP_Anchor_BNZD'; ...
+    'Empirical_Direct_Loss_BCurr',           'Empirical_Direct_Loss_BNZD'; ...
+    'Empirical_Insurance_Reinsurance_BCurr', 'Empirical_Insurance_Reinsurance_BNZD'; ...
+    'Actual_Action',                         'NZ_Actual_Action'; ...
+    'Action_Confirmed_Or_Repudiated',        'NZ_Action_Confirmed_Or_Repudiated'};
+for k = 1:size(pairs, 1)
+    f_curr = pairs{k, 1};
+    f_leg  = pairs{k, 2};
+    if isfield(Ev, f_curr) && ~isfield(Ev, f_leg)
+        Ev.(f_leg) = Ev.(f_curr);
+    elseif isfield(Ev, f_leg) && ~isfield(Ev, f_curr)
+        Ev.(f_curr) = Ev.(f_leg);
+    end
+end
 end

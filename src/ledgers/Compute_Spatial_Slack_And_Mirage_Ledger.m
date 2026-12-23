@@ -55,8 +55,14 @@ if isempty(Hist)
     Hist = Load_Historical_Shock_Events(DataSpec);
 end
 
-enable_resil = get_opt_bool(Opts, 'Enable_Resilience',     true);
-enable_tier3 = get_opt_bool(Opts, 'Enable_Tier3_Cascades', true);
+enable_resil   = get_opt_bool(Opts, 'Enable_Resilience',             true);
+enable_tier3   = get_opt_bool(Opts, 'Enable_Tier3_Cascades',         true);
+live_exergy_on = get_opt_bool(Opts, 'Enable_Live_Exergy_Chokepoint', false);
+Live_Exergy    = struct('Enabled', false);
+if live_exergy_on
+    Live_Exergy = Resolve_Live_Exergy_Chokepoint_Coupling(Params, DataSpec, Spec, Hist, Opts);
+    Hist        = Live_Exergy.Hist_Adjusted;
+end
 
 DS5   = Load_Empirical_Profile(Params.Profile_ID, '5reg');
 Topo5 = Resolve_Region_Topology(DS5);
@@ -195,6 +201,7 @@ SL.OffBalanceSheet_Camouflage = struct( ...
     'Epicentre_S1S2_Post_Stock_Shortfall_StandAlone_6',      max(0.0, ...
         eval_epicentre_s12_post_6(Core_Nat.S_Post_6x5x5, Core.Epicentre_Region_Idx_6) - ...
         eval_epicentre_s12_post_6(Core_Loc.S_Post_6x5x5, Core.Epicentre_Region_Idx_6)));
+SL.Live_Exergy_Chokepoint = Live_Exergy;
 end
 
 function s12_ep_6 = eval_epicentre_s12_post_6(S_Post_6x5x5, ep_idx_6)

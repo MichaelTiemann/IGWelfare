@@ -26,6 +26,8 @@ if isstruct(ProfileOrSpec)
         prof_id = char(ProfileOrSpec.Profile_ID);
     elseif isfield(ProfileOrSpec, 'Country_Code') && strncmpi(ProfileOrSpec.Country_Code, 'FI', 2)
         prof_id = 'FI_FBC1987';
+    elseif isfield(ProfileOrSpec, 'Country_Code') && strncmpi(ProfileOrSpec.Country_Code, 'SE', 2)
+        prof_id = 'SE_SCB1987';
     else
         prof_id = 'NZ_Dunedin1972';
     end
@@ -35,6 +37,8 @@ end
 
 if strncmpi(prof_id, 'FI', 2)
     jur_code = 'FI';
+elseif strncmpi(prof_id, 'SE', 2)
+    jur_code = 'SE';
 else
     jur_code = 'NZ';
 end

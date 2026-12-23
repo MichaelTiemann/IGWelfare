@@ -92,3 +92,19 @@ Public_Asset_Stewardship:
   Stewardship_Reform_TFP_Lift: 0.155
   Deferred_Maint_Cavity_Convexity: 2.050
   Recompra_Irreversibility_Premium: 0.350
+Tier2_Corporate_And_SFC:
+  Source_Anchor: "Statistics Finland Institutional Sector Accounts & Foreign Affiliates; Bank of Finland BoP Primary Income; Estonian 0% Retained / 22% Distributed CIT Benchmark (Masso et al. 2013 REStat); VATT / Verohallinto Municipal Kiinteistovero Incidence"
+  # Ordered [S1_Primary, S2_Knowledge, S3_Market_NonTrad, S4_Public_Civic, S5_Defence]
+  Foreign_Equity_Share_5: [0.180, 0.360, 0.280, 0.000, 0.000]
+  Gross_Operating_Surplus_Share_5: [0.380, 0.350, 0.330, 0.080, 0.060]
+  Private_CapEx_Share_GOS_5: [0.540, 0.600, 0.480, 0.000, 0.000]
+  Commercial_Rates_Sector_Weights_5: [0.240, 0.200, 0.560, 0.000, 0.000]
+  Commercial_Rates_PassThrough_5: [0.100, 0.220, 0.620, 0.000, 0.000]
+  Dividend_Payout_Share_SS0: 0.540
+  Corporate_Land_Multiple_GDP: 0.620
+  Blanket_CIT_Target_Rate: 0.120
+  Estonian_Distributed_CIT_Rate: 0.220
+  Estonian_Retained_CIT_Rate: 0.000
+  Estonian_Payout_Compression_Share: 0.320
+  Estonian_Onshore_CapEx_Lift_Share: 0.220
+  E3_MNE_ProfitShift_SemiElasticity: 0.750

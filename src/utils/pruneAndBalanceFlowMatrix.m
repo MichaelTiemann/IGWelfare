@@ -43,14 +43,14 @@ for iter = 1:ras_cap
     rScale = ones(size(rSum));
     validR = (rSum > 0);
     rScale(validR) = rowTarget(validR) ./ rSum(validR);
-    F_clean = bsxfun(@times, F_clean, rScale);
+    F_clean = F_clean .* rScale;
 
     % 2. Pro-rata column scaling (matches target block heights)
     cSum = sum(F_clean, 1);
     cScale = ones(size(cSum));
     validC = (cSum > 0);
     cScale(validC) = colTarget(validC) ./ cSum(validC);
-    F_clean = bsxfun(@times, F_clean, cScale);
+    F_clean = F_clean .* cScale;
 
     % Convergence: worst row / column margin error, relative to the matrix total
     resid_ras = max([0, max(abs(sum(F_clean, 2) - rowTarget)), max(abs(sum(F_clean, 1)' - colTarget'))]) / ras_scale;

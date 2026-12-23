@@ -64,6 +64,12 @@ bellman_mode = lower(get_str_opt(Opts, 'Bellman_Exception_Mode', 'off'));
 DataSpec = Load_Empirical_Profile(Params.Profile_ID, sp_mode);
 Spec     = Load_Resilience_And_Shock_Spec(DataSpec);
 Hist     = Load_Historical_Shock_Events(DataSpec);
+live_exergy_on = get_bool_opt(Opts, 'Enable_Live_Exergy_Chokepoint', false);
+Live_Exergy    = struct('Enabled', false);
+if live_exergy_on
+    Live_Exergy = Resolve_Live_Exergy_Chokepoint_Coupling(Params, DataSpec, Spec, Hist, Opts);
+    Hist        = Live_Exergy.Hist_Adjusted;
+end
 Topo     = Resolve_Region_Topology(DataSpec);
 N_reg    = DataSpec.N_reg;
 
@@ -150,6 +156,9 @@ for e = 1:nE
     % Under SS2 higher slack & procurement fidelity, physical drawdown is damped and replenished:
     damp_e   = (eff_base / eff_ref) * (mean(s_ss0_5) / max(1e-6, mean(S_cur_cf)));
     drw_cf_e = SDrw_6x5(e, :) * min(1.0, damp_e);
+    if live_exergy_on && Live_Exergy.Is_Chokepoint_Event_6(e)
+        drw_cf_e(4) = drw_cf_e(4) * Live_Exergy.CF_SS2_S4_Drawdown_Mult;
+    end
     reb_cf_e = drw_cf_e * min(1.0, Rebuild_Rat_6(e) + (1.0 - Rebuild_Rat_6(e)) * (2.0 * rep_share_ss2 - 0.15));
     S_cur_cf = min(1.0, max(eps_5, S_cur_cf - drw_cf_e + reb_cf_e));
     SPst_CF_SS2_6x5(e, :) = S_cur_cf;
@@ -511,6 +520,8 @@ Out.Counterfactual_PureReplenishment = struct( ...
     'Model_FullTier3_Fis_Rep_6',Mod_FT3_Fis_Rep_6, ...
     'Fiscal_Saved_PctGDP_6',    PureRep_Saved_6, ...
     'Cum_Fiscal_Saved_PctGDP',  sum(PureRep_Saved_6));
+
+Out.Live_Exergy_Chokepoint = Live_Exergy;
 
 if verbose_flag
     disp(Out.Table43);

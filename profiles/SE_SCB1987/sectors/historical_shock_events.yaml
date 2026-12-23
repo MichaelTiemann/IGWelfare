@@ -1,0 +1,236 @@
+# ==============================================================================
+# IGWelfare Historical & Chokepoint Swedish Twin #3 Shock Validation Ledger (1991-2026)
+# File: profiles/SE_SCB1987/sectors/historical_shock_events.yaml
+#
+# Conservation Identities:
+#   - Within-event balance: S_Unreplaced_5 == S_Drawdown_5 - S_Rebuilt_5.
+#   - Sequential carryover: S_Pre_5(e+1) == S_Pre_5(e) - S_Drawdown_5(e) + S_Rebuilt_5(e).
+#   - 2026 boundary closure: S_Pre_5(Baltic_Hormuz_2026) == S_SS0_Init_5
+#                            = [0.720, 0.580, 0.610, 0.660, 0.740].
+# ==============================================================================
+
+Schema_Version: "1.1"
+Profile_ID: "SE_SCB1987"
+Baseline_Anchor_Year: 1991
+
+Region_Labels_5:
+  - "Rural_North"
+  - "Rural_South"
+  - "Small"
+  - "Large"
+  - "Stockholm"
+
+Slack_Labels_5:
+  - "S1_HardTrunk"
+  - "S2_BiophysicalBasin"
+  - "S3_SoftCivicSurge"
+  - "S4_ExergyTradeAutonomy"
+  - "S5_BalanceSheetHeadroom"
+
+Hazard_Labels_7:
+  - "H1_Kinetic_Physical"
+  - "H2_Hydrometeorological_Drought"
+  - "H3_Biological_OneHealth"
+  - "H4_SoftInfra_Service_Collapse"
+  - "H5_Oceanic_Isolation"
+  - "H6_Financial_BalanceSheet"
+  - "H7_Treaty_Tech_Transition"
+
+Events:
+  - Event_ID: "Kronkrisen_1991"
+    Year: 1991
+    Event_Label: "1991-1993 Swedish Banking Crisis (Kronkrisen), 500% Rate Defense & Krona Float"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 1580.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.15, 0.15, 0.60, 0.10]
+    Raw_Physical_Scale_Lambda: 1.65
+    S_Pre_5:        [0.850, 0.720, 0.780, 0.760, 0.870]
+    S_Drawdown_5:   [0.040, 0.030, 0.080, 0.040, 0.220]
+    S_Rebuilt_5:    [0.020, 0.010, 0.040, 0.030, 0.180]
+    S_Unreplaced_5: [0.020, 0.020, 0.040, 0.010, 0.040]
+    Event_Reg5_Share:          [0.080, 0.140, 0.230, 0.270, 0.280]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.880, 0.900, 0.940, 1.040, 1.140]
+    Spatial_Source_Anchor:     "Riksbank Kronkrisen Post-Mortem, Englund (1999), Securum/Retriva Asset Recovery & SCB Debt Series"
+    Empirical_Direct_Loss_BCurr: 145.0
+    Empirical_Crown_Fiscal_PctGDP: 6.4
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 42.0
+    Empirical_NetDebt_End_PctGDP: 69.3
+    Empirical_Peak_GDP_Hit_Pct: -5.1
+    Onshore_Fuel_Days_Cover: 120.0
+    Audit_Code: "A_SecurumBadBank_KronaFloat_Ramverk|B_1985CreditDereg_FixedPegDefense|C_FloatingSEK_ExportRebound|D_SecurumEquityUpsideRecovery"
+    Tomography_ExAnte_Signal: "Flags post-1985 commercial-real-estate credit boom paired with fixed ECU exchange-rate peg vulnerability; confirms strong initial S3 Forskola/Grundskola human-capital and S4 hydro-nuclear autonomy buffers."
+    Actual_Action: "Brief 500% Riksbank marginal-rate peg defense abandoned for November 1992 krona float, transparent Securum/Retriva bad-bank equity recapitalization, 1993 Riksbank 2% inflation target, and 1996 Finanspolitiska ramverket surplus/expenditure-ceiling framework."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Floating the krona, taking direct public equity upside in Securum, and codifying the multi-party Finanspolitiska ramverket rebuilt sovereign S5 headroom from 69.3% debt back toward 35% GDP. Cell B Repudiated: Defending an overvalued fixed peg after unhedged real-estate credit deregulation amplified initial unemployment and municipal service cuts."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Demonstrates Axis 4 floating-currency RER cushion: Sweden's -5.1% peak GDP contraction was roughly half of Euro-bound/bilateral-shocked Finland's -10.5% Lama trough. Cell D Blind Spot: Subsequent commercial property recovery allowed Securum asset sales to recoup most gross fiscal outlay faster than standard crisis write-offs."
+    Primary_Sources:
+      - "Englund (1999) The Swedish Banking Crisis: Roots and Consequences (Oxford Review of Economic Policy)"
+      - "Jonung, Kiander & Vartia (2009) The Great Financial Crisis in Finland and Sweden"
+      - "SCB & Riksgalden General Government Maastricht Debt Series (69.3% GDP 1996 peak)"
+
+  - Event_ID: "Gudrun_Storm_2005"
+    Year: 2005
+    Event_Label: "2005 Cyclone Gudrun Timber Windthrow (75M m3) & Southern Rural Grid Blackout"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 2910.0
+    Shock_Mix_Weights_7: [0.50, 0.25, 0.00, 0.10, 0.10, 0.05, 0.00]
+    Raw_Physical_Scale_Lambda: 0.48
+    S_Pre_5:        [0.830, 0.700, 0.740, 0.750, 0.830]
+    S_Drawdown_5:   [0.090, 0.080, 0.030, 0.050, 0.040]
+    S_Rebuilt_5:    [0.070, 0.040, 0.020, 0.040, 0.030]
+    S_Unreplaced_5: [0.020, 0.040, 0.010, 0.010, 0.010]
+    Event_Reg5_Share:          [0.060, 0.460, 0.260, 0.140, 0.080]
+    Event_SubCell_Pop_Share_5: [0.850, 0.620, 0.720, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.940, 0.900, 0.960, 1.040, 1.100]
+    Spatial_Source_Anchor:     "Skogsstyrelsen Gudrun Assessment (75M m3 Gotaland windthrow), Energimarknadsinspektionen & Svensk Forsakring"
+    Empirical_Direct_Loss_BCurr: 22.5
+    Empirical_Crown_Fiscal_PctGDP: 0.6
+    Empirical_Insurance_Reinsurance_BCurr: 6.2
+    Empirical_NetDebt_Start_PctGDP: 48.9
+    Empirical_NetDebt_End_PctGDP: 49.2
+    Empirical_Peak_GDP_Hit_Pct: -0.5
+    Onshore_Fuel_Days_Cover: 110.0
+    Audit_Code: "A_2005_FunctionalGridAct_Undergrounding|B_EvenAgedSpruceMonoculture|C_RuralSouth_S1xS2_ForestGridCascade|D_TimberSalvageRailLogistics"
+    Tomography_ExAnte_Signal: "Flags acute S2 ecological fragility in even-aged southern Norway-spruce monocultures (Smaland/Halland) coupled with uninsulated overhead rural medium-voltage distribution lines (S1)."
+    Actual_Action: "Disconnect restoration across 415,000+ households, tax/transport relief for 75M m3 storm-felled timber salvage, and enactment of the Electricity Act 24-hour maximum outage standard driving 40B+ SEK in rural underground cabling."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Statutory functional outage caps and mandatory outage compensation forced DSOs to weatherproof rural distribution trunks ahead of subsequent storms. Cell B Repudiated: Dense single-species spruce plantations in Gotaland magnified windthrow volume and bark-beetle S2 carryover losses."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Concentrates physical H1/H2 drawdown in Rural_South and Small counties while Stockholm and northern hydro trunks remain intact. Cell D Blind Spot: Rapid cross-border logging machinery mobilization damped timber-rot financial losses."
+    Primary_Sources:
+      - "Skogsstyrelsen (Swedish Forest Agency) Stormen Gudrun Post-Mortem (75M m3 windthrow, ~21-25B SEK total economic cost)"
+      - "Energimarknadsinspektionen Reliability & 24-Hour Outage Cap Reform Evaluations"
+      - "Svensk Forsakring Catastrophe Claims Statistics 2005"
+
+  - Event_ID: "GFC_Export_2008"
+    Year: 2008
+    Event_Label: "2008-2009 Global Financial Crisis, Manufacturing Export Shock & Floating-SEK Cushion"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 3390.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.05, 0.25, 0.55, 0.15]
+    Raw_Physical_Scale_Lambda: 1.05
+    S_Pre_5:        [0.810, 0.660, 0.730, 0.740, 0.820]
+    S_Drawdown_5:   [0.040, 0.030, 0.050, 0.040, 0.100]
+    S_Rebuilt_5:    [0.020, 0.015, 0.030, 0.035, 0.090]
+    S_Unreplaced_5: [0.020, 0.015, 0.020, 0.005, 0.010]
+    Event_Reg5_Share:          [0.090, 0.150, 0.250, 0.300, 0.210]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.940, 0.980, 1.040, 1.080]
+    Spatial_Source_Anchor:     "Riksbank 2008-2010 Monetary Policy Reports, SCB GDP (-4.3% in 2009) & Baltic Bank Liquidity Swap"
+    Empirical_Direct_Loss_BCurr: 110.0
+    Empirical_Crown_Fiscal_PctGDP: 2.8
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 37.5
+    Empirical_NetDebt_End_PctGDP: 40.2
+    Empirical_Peak_GDP_Hit_Pct: -4.3
+    Onshore_Fuel_Days_Cover: 105.0
+    Audit_Code: "A_RiksbankRepoCut_FloatingSEK|B_2008_PropertyTaxRepeal_HousingFuel|C_TwinContrast_SE_vs_EuroFI|D_FastIndustrialInventoryBounce"
+    Tomography_ExAnte_Signal: "Confirms deep pre-crisis S5 fiscal surplus headroom (37.5% Maastricht debt); warns of Swedish bank Baltic FX lending exposure and the 2008 abolition of ad-valorem property tax (fastighetsskatt) fueling household mortgage leverage."
+    Actual_Action: "Riksbank cut repo rate to 0.25%, provided SEK/FX liquidity facilities, let floating SEK depreciate ~20% on trade-weighted terms, and deployed automatic fiscal stabilizers with minimal net debt drift (37.5% to 40.2% GDP)."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Floating SEK depreciation + Riksbank monetary autonomy + low starting public debt delivered a rapid V-shaped 2010 (+6.0% real GDP) export recovery without sovereign debt ratcheting. Cell B Repudiated: Replacing ad-valorem property tax with the capped municipal fastighetsavgift in 2008 accelerated urban house-price capitalization as interest rates fell."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Direct natural experiment vs Eurozone Twin #2 (Finland): facing the same 2008-2009 global trade collapse, floating-SEK Sweden returned to pre-crisis GDP within 7 quarters while Euro-locked Finland suffered a decade-long output and debt plateau. Cell D Blind Spot: Synchronized German capital-goods restocking lifted Large/Small engineering output in 2010 faster than baseline AR(1) persistence."
+    Primary_Sources:
+      - "Sveriges Riksbank Account of Monetary Policy 2008-2010 & Financial Stability Reports"
+      - "SCB National Accounts (-4.3% 2009 real GDP, +6.0% 2010 rebound; Maastricht debt 37.5% to 40.2%)"
+      - "Finanspolitiska radet (Swedish Fiscal Policy Council) Annual Reports 2009-2011"
+
+  - Event_ID: "COVID_2020"
+    Year: 2020
+    Event_Label: "2020-2021 COVID-19 Pandemic, Korttidspermittering Bridge & Care-Workforce Strain"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 5040.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.45, 0.30, 0.15, 0.10, 0.00]
+    Raw_Physical_Scale_Lambda: 0.88
+    S_Pre_5:        [0.790, 0.645, 0.710, 0.735, 0.810]
+    S_Drawdown_5:   [0.040, 0.030, 0.120, 0.045, 0.090]
+    S_Rebuilt_5:    [0.020, 0.015, 0.050, 0.040, 0.070]
+    S_Unreplaced_5: [0.020, 0.015, 0.070, 0.005, 0.020]
+    Event_Reg5_Share:          [0.075, 0.135, 0.220, 0.285, 0.285]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.940, 0.980, 1.020, 1.080]
+    Spatial_Source_Anchor:     "Coronakommissionen Final Report (SOU 2022:10), Folkhalsomyndigheten & SCB 2020-2021 National Accounts"
+    Empirical_Direct_Loss_BCurr: 145.0
+    Empirical_Crown_Fiscal_PctGDP: 3.9
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 36.0
+    Empirical_NetDebt_End_PctGDP: 40.5
+    Empirical_Peak_GDP_Hit_Pct: -2.2
+    Onshore_Fuel_Days_Cover: 95.0
+    Audit_Code: "A_OpenGrundskola_Korttidsarbete|B_FragmentedAldreomsorg_JustInTimePPE|C_LowLearningLoss_S3CareDrawdown|D_RapidDebtPaydown_2021_2023"
+    Tomography_ExAnte_Signal: "Flags fragmented municipal/private elderly-care (aldreomsorg) staffing and post-Cold-War just-in-time medical stockpile thinning (S3), offset by high S5 fiscal headroom (36.0% debt) and digital remote-work infrastructure."
+    Actual_Action: "Kept Forskola and Grundskola (ages 1-15) open nationwide, enacted Tillvaxtverket korttidspermittering wage-retention bridge and municipal state grants (~3.9% GDP), followed by Coronakommissionen statutory elderly-care and civil-preparedness reforms."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Keeping Forskola and Grundskola open avoided early-gate cohort learning loss and parental Waring-time collapse, while strong fiscal balance sheets repaid the pandemic debt bump back to 32.2% GDP by 2023. Cell B Repudiated: Coronakommissionen confirmed that fragmented municipal elderly-care governance and depleted civil-defence medical stocks worsened wave-1 nursing-home mortality."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Captures bounded -2.2% real GDP contraction paired with S3 clinical/elderly-care workforce depletion. Cell D Blind Spot: Rapid 2021-2022 nominal GDP and tech-services rebound retired temporary Maastricht debt faster than baseline deficit-decay parameters."
+    Primary_Sources:
+      - "Coronakommissionen (SOU 2022:10) Sverige under pandemin (Elderly Care & Civil Preparedness Findings)"
+      - "SCB National Accounts (-2.2% 2020 real GDP; Maastricht debt 36.0% in 2019 -> 40.5% in 2020 -> 32.2% in 2023)"
+      - "IFAU Evaluations of Open Primary Schools & Korttidsarbete Labor Retention"
+
+  - Event_ID: "SE3_SE4_EnergyRate_2022"
+    Year: 2023
+    Event_Label: "2022-2024 SE3/SE4 Snitt-2 Electricity Spike, Variable-Mortgage Housing Squeeze & Storm Hans Floods"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Calibration_Anchor"
+    Nominal_GDP_Anchor_BCurr: 6210.0
+    Shock_Mix_Weights_7: [0.22, 0.28, 0.00, 0.05, 0.25, 0.15, 0.05]
+    Raw_Physical_Scale_Lambda: 0.78
+    S_Pre_5:        [0.770, 0.630, 0.640, 0.730, 0.790]
+    S_Drawdown_5:   [0.110, 0.100, 0.050, 0.130, 0.090]
+    S_Rebuilt_5:    [0.060, 0.050, 0.020, 0.060, 0.040]
+    S_Unreplaced_5: [0.050, 0.050, 0.030, 0.070, 0.050]
+    Event_Reg5_Share:          [0.300, 0.280, 0.190, 0.125, 0.105]
+    Event_SubCell_Pop_Share_5: [0.750, 0.680, 0.820, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.760, 0.840, 0.960, 1.080, 1.200]
+    Spatial_Source_Anchor:     "Svenska kraftnat SE1-SE4 Congestion Rent Ledger, Riksbank FSR Mortgage Squeeze & MSB Storm Hans / Are-Gavle Floods (2023)"
+    Empirical_Direct_Loss_BCurr: 95.0
+    Empirical_Crown_Fiscal_PctGDP: 1.9
+    Empirical_Insurance_Reinsurance_BCurr: 8.5
+    Empirical_NetDebt_Start_PctGDP: 34.4
+    Empirical_NetDebt_End_PctGDP: 35.1
+    Empirical_Peak_GDP_Hit_Pct: -0.8
+    Onshore_Fuel_Days_Cover: 95.0
+    Audit_Code: "A_SvkCongestionRentRecycle_NATO|B_Snitt2Bottleneck_UntaxedLandMortgageDebt|C_2NodeHVDC_FloodRetreat_HousingSqueeze|D_NorthernGreenIndustrialPull"
+    Tomography_ExAnte_Signal: "Directly validates Axis 2 and Axis 4 on Twin #3: (1) SE1/SE2 hydro surplus trapped north of Snitt 2 while southern Ringhals 1-2 closures exposed SE3/SE4 to continental gas pricing (mu_HVDC spike); (2) high short-fix household mortgage debt (~185% disposable income without LVT) compressed consumption and froze residential construction (-55% starts); (3) Storm Hans (Aug 2023) & Gavle-type cloudbursts inundated river/rail corridors and E6 landslide zones."
+    Actual_Action: "Svenska kraftnat recycled ~55B+ SEK of congestion-rent bottleneck fees into SE3/SE4 elstod rebates, Riksbank hiked policy rate to 4.0% before cutting back to 2.0%, Sweden joined NATO (March 2024) ramping Totalforsvar toward 2.8-3.5% GDP, and MSB expanded flood/landslide adaptation grants."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Recycling Svenska kraftnat congestion rents cushioned temporary household bills without breaching Maastricht debt (35.1% GDP), while domestic FMV/Saab dual-use bench retained security outlays onshore. Cell B Repudiated: Decades of deferred North-South 400 kV transmission reinforcement, municipal VA renewal lag, and untaxed-land mortgage leverage turned an external energy/rate pulse into a severe domestic housing-construction and SKR municipal deficit squeeze."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Calibration anchor for Wave H2-A/B/C on SE_SCB1987: reproduces 2-node North-South mu_HVDC shadow-price divergence, localized floodplain/landslide insurer retreat stress, and provincial industrial-municipal squeeze. Cell D Blind Spot: Abundant cheap SE1/SE2 clean electricity simultaneously attracted green-industry CapEx into Norrbotten/Vasterbotten, partially offsetting traditional northern out-migration."
+    Primary_Sources:
+      - "Svenska kraftnat Systemutvecklingsplan 2024-2033 & Bottleneck Fee (Kapacitetsavgifter) Reports"
+      - "Sveriges Riksbank Financial Stability Reports 2023-2025 (Household Variable-Mortgage & Housing Construction Drop)"
+      - "MSB & Svensk Forsakring Storm Hans (2023), Gavle Cloudburst & Stenungsund E6 Landslide Loss Assessments"
+
+  - Event_ID: "Baltic_Hormuz_2026"
+    Year: 2026
+    Event_Label: "2026 Baltic Subsea Corridor Security & Middle East Energy-Inflation Spillover"
+    Event_Class: "Chokepoint_Stress_Or_Live"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 6650.75
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.10, 0.55, 0.25, 0.10]
+    Raw_Physical_Scale_Lambda: 0.48
+    S_Pre_5:        [0.720, 0.580, 0.610, 0.660, 0.740]
+    S_Drawdown_5:   [0.030, 0.030, 0.040, 0.130, 0.070]
+    S_Rebuilt_5:    [0.015, 0.010, 0.020, 0.060, 0.040]
+    S_Unreplaced_5: [0.015, 0.020, 0.020, 0.070, 0.030]
+    Event_Reg5_Share:          [0.145, 0.195, 0.230, 0.235, 0.195]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.940, 0.980, 1.020, 1.060]
+    Spatial_Source_Anchor:     "Riksbank Monetary Policy Update (Nov-Dec 2026: 2.0% Policy Rate & Middle East Supply Risk), Statskontoret Mar 2026 & Svenska kraftnat Aurora Line"
+    Empirical_Direct_Loss_BCurr: 115.0
+    Empirical_Crown_Fiscal_PctGDP: 1.5
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 35.2
+    Empirical_NetDebt_End_PctGDP: 37.5
+    Empirical_Peak_GDP_Hit_Pct: -0.9
+    Onshore_Fuel_Days_Cover: 90.0
+    Audit_Code: "A_LowDebt35Pct_CleanExergy66Pct_OrderB|B_UnconditionedDC_Snitt2Congestion|C_FloatingSEK_TaylorRule_OutOfSample|D_GothenburgWestCoastPortBypass"
+    Tomography_ExAnte_Signal: "Enters at exact S_SS0_Init_5 ([0.720, 0.580, 0.610, 0.660, 0.740], 35.2% Maastricht debt, 28.0% rail/VA backlog, 2.0% Riksbank policy rate, and 3.51% GDP GERD). Tests live floating-SEK Taylor-rule OCR + SE1/SE2->SE3/SE4 mu_HVDC congestion under global oil/freight inflation and northern hyperscale compute growth."
+    Actual_Action: "Riksbank adjusted policy rate to 2.0% (Nov-Dec 2026) anchoring CPIF inflation while preserving 2.8% YoY Q3 GDP expansion; Government scaled Order-B Totalforsvar & civilian preparedness (+26.6B SEK in 2026 Budget Bill toward 3.5% GDP target) alongside Svenska kraftnat North-South & Aurora Line grid expansion."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Enters external geopolitical/energy turbulence with 35.2% Maastricht debt, 98%+ fossil-free electricity generation, and domestic dual-use R&D bench (3.51% GERD), holding fiscal emergency cost to ~1.5% GDP (debt 35.2% to 37.5% vs NZ 40.9% to 43.7% and FI 84.5% to 86.4%). Cell B Repudiated: Connecting unconditioned power-intensive datacenter loads (phi_DC = 0) without Snitt-2 transmission and demand-flexibility conditionality tightens winter SE3/SE4 peak congestion."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Completes the 3-country out-of-sample triad (NZ x FI x SE): validates floating-currency OCR + RER + 2-node N2S mu_HVDC exergy physics outside New Zealand while contrasting Sweden's low public debt / high private housing debt against Finland's high public debt / moderate housing multiples. Cell D Blind Spot: Direct North Sea container access via Port of Gothenburg buffers Baltic maritime war-risk surcharges relative to Baltic-locked ports."
+    Primary_Sources:
+      - "Sveriges Riksbank Monetary Policy Decisions (4 Nov & 16 Dec 2026: Policy Rate 2.0%, Middle East Supply-Disruption Assessment)"
+      - "SCB Q3 2026 National Accounts (27 Nov 2026) & Statskontoret Public Finance Forecast (26 Mar 2026: Maastricht Debt 35.2% -> 37.5%)"
+      - "Swedish Government Budget Bill 2026 Defence & Totalforsvar Appropriations (+26.6B SEK, 2.8% GDP toward 3.5% 2030 target)"

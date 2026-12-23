@@ -1,0 +1,154 @@
+Metadata:
+  Schema_Version: "1.0"
+  Description: "Sweden Twin #3 5-Slack Resilience Basin, 7-Shock Orthogonal Basis (H1-H7), Totalforsvar/MSB, Snitt-2 Grid & Housing/Municipal Overlays"
+  Enable_Resilience_Default: false
+  Enable_Tier3_Cascades_Default: true
+  Historical_Decadal_Shock_PctGDP: 0.082
+  Ratchet_Horizon_Steps_T: 25
+  Decadal_Shock_Steps: [3, 7, 11, 15, 19]
+
+Slack_Gates_And_Basins:
+  # Ordered [S1_Trunk, S2_Natural, S3_CareCivic, S4_Autonomy, S5_BalanceSheet] in (0, 1]^5
+  S_SS0_Init_5: [0.720, 0.580, 0.610, 0.660, 0.740]
+  S_SS1_Target_5: [0.810, 0.720, 0.750, 0.790, 0.820]
+  S_SS2_Target_5: [0.890, 0.860, 0.880, 0.900, 0.900]
+  S_Ref_Norm_5: [0.720, 0.580, 0.610, 0.660, 0.740]
+  Eps_Pole_5: [0.100, 0.100, 0.110, 0.120, 0.110]
+  Gamma_Gate_5: [1.150, 1.220, 1.100, 1.050, 1.100]
+  Pine_Monoculture_S2_Drag: 0.110
+  BottomTrawl_Benthic_S2_Drag: 0.085
+  Taiao_And_Regen_S2_Lift: 0.220
+  Offshore_NDC_S4_S5_Drag: 0.075
+  Spatial_Fungibility_Phi_5: [0.000, 0.000, 0.420, 0.720, 1.000]
+  Phi5_S5_Local_StandAlone: 0.350
+  Phi5_S5_Hybrid_CoFunding_SS0: 0.880
+  Phi5_S5_National_Grant_SS1: 1.000
+  Bellman_Envelope_Warn_RelDrift: 0.250
+  Bellman_Envelope_Recalib_RelDrift: 0.350
+  Bellman_Tail_Hazard_Cap: 0.490
+  Local_S5_Rebuild_Covenant_Exponent: 0.750
+  HalfLife_Kinetic_Scale_Elasticity: 0.500
+  HalfLife_Spend_Reluctance_Elasticity: 0.580
+  Local_Emergency_Recovery_Horizon_Yrs: 15.0
+  Local_Emergency_Real_Coupon_Rate: 0.028
+
+Shock_Primitives_7:
+  # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]
+  Annual_Arrival_Prob_7: [0.025, 0.055, 0.050, 0.055, 0.045, 0.060, 0.070]
+  Direct_GDP_Hit_Pct_7: [0.024, 0.019, 0.038, 0.031, 0.048, 0.044, 0.029]
+  Fiscal_Emergency_PctGDP_7: [0.020, 0.011, 0.034, 0.024, 0.030, 0.031, 0.022]
+  S4B_Trunk_Damage_Pct_7: [0.040, 0.004, 0.000, 0.008, 0.010, 0.006, 0.004]
+  S1_Primary_Export_Hit_7: [0.040, 0.130, 0.190, 0.060, 0.220, 0.050, 0.150]
+  S2_Knowledge_Output_Hit_7: [0.025, 0.030, 0.055, 0.085, 0.105, 0.080, 0.055]
+  S3_NonTrad_Markup_Spike_7: [0.035, 0.018, 0.040, 0.075, 0.080, 0.028, 0.022]
+  Waring_Care_Surge_Pct_7: [0.040, 0.015, 0.175, 0.150, 0.045, 0.035, 0.020]
+  Cohort_Hardship_Push_pp_7: [0.014, 0.008, 0.024, 0.022, 0.020, 0.028, 0.014]
+  Housing_Q_Haircut_Pct_7: [0.040, 0.010, 0.025, 0.020, 0.035, 0.135, 0.035]
+  Sov_Spread_Jump_bps_7: [20.0, 15.0, 35.0, 25.0, 60.0, 155.0, 45.0]
+  Base_HalfLife_Years_7: [6.5, 4.0, 13.5, 3.8, 3.5, 6.0, 11.0]
+  HalfLife_Slack_Compression: 0.480
+  Primary_Slack_Anchor_Idx_7: [1, 2, 3, 3, 4, 5, 4]
+  Secondary_Slack_Anchor_Idx_7: [4, 4, 2, 4, 5, 1, 2]
+
+Spatial_Shock_Incidence:
+  # Canonical 4-region intensive incidence multipliers [Rural, Small, Large, Stockholm]
+  Reg_Incidence_H1_4: [1.150, 1.100, 0.980, 0.860]      # Winter storm / grid-corridor / coastal surge exposure (low seismic)
+  Reg_Incidence_H2_4: [1.500, 1.200, 0.880, 0.740]      # Nordic hydro-basin dry year + boreal heat/drought stress
+  Reg_Incidence_H3_4: [1.200, 1.080, 0.960, 0.920]      # Spruce bark-beetle / avian-livestock / human pathogen vectors
+  Reg_Incidence_H4_4: [1.220, 1.160, 0.960, 0.860]      # SOTE wellbeing-county acute care & cyber/logistics bottlenecks
+  Reg_Incidence_H5_4: [1.240, 1.140, 0.950, 0.880]      # Baltic Sea maritime lane & eastern-border geopolitical isolation
+  Reg_Incidence_H6_4: [0.800, 0.860, 1.020, 1.180]      # Eurozone rate-property squeeze & household variable-rate debt in Stockholm
+  Reg_Incidence_H7_4: [1.380, 1.220, 0.920, 0.780]      # EU LULUCF forestry sink rules & pulp/industrial tech transition
+  Rural_South_Rel_Weight_7: [1.020, 1.150, 1.050, 0.950, 1.100, 0.980, 1.050]
+
+Cascade_Coupling_Matrix:
+  Gamma_From_H1_7: [0.000, 0.000, 0.030, 0.160, 0.060, 0.100, 0.020]
+  Gamma_From_H2_7: [0.000, 0.000, 0.090, 0.040, 0.000, 0.100, 0.140]
+  Gamma_From_H3_7: [0.000, 0.000, 0.000, 0.240, 0.090, 0.110, 0.060]
+  Gamma_From_H4_7: [0.000, 0.000, 0.170, 0.000, 0.040, 0.140, 0.030]
+  Gamma_From_H5_7: [0.000, 0.080, 0.040, 0.200, 0.000, 0.160, 0.070]
+  Gamma_From_H6_7: [0.040, 0.000, 0.030, 0.200, 0.030, 0.000, 0.070]
+  Gamma_From_H7_7: [0.050, 0.060, 0.190, 0.040, 0.000, 0.160, 0.000]
+  RED_Breach_Fiscal_PctGDP: 0.075
+  RED_Breach_Hardship_pp: 0.035
+  AMBER_To_RED_Band_Ratio: 0.640
+
+SDG_NDC_And_Treaty_Anchors:
+  NDC_Cumulative_Gap_SS0_Mt: 32.0
+  NDC_Domestic_Closure_Share_SS2: 0.900
+  Benthic_Trawl_Exposure_SS0: 0.420
+  Benthic_Trawl_Exposure_SS2: 0.100
+  Treaty_Customary_Asset_Vuln_SS0: 0.440
+  Treaty_CoGovernance_Gain_SS2: 0.340
+  Bellman_Tail_DownJump_SS0: 0.055
+
+Statutory_Rates_Cap_Overlay:
+  Enable_Rates_Cap_Default: false
+  Source_Anchor: "Kuntalaki / Kommunallagen Balanced-Budget Requirement (Balanskravet), 2008 Capped Fastighetsavgift & Svenskt Vatten Ring-Fenced VA-Taxa Escalation"
+  Cap_Transition_Start_Year: 2027
+  Cap_Binding_Year: 2029
+  Rolling_Compliance_Window_Yrs: 3
+  Cap_Nominal_Floor_PctYr: 2.000
+  Cap_Nominal_Ceiling_PctYr: 3.800
+  Reference_CPI_Inflation_PctYr: 2.000
+  Transition_Band_Position_01: 0.800
+  Binding_Band_Position_01: 0.250
+  Uncapped_Water_Utility_Share_S4B: 0.400
+  CarveOut_Fee_Shift_Share: 0.520
+  Max_Water_CarveOut_Surcharge_Frac: 0.600
+  Max_Preventive_Cannibalization_Share: 0.700
+  Water_Utility_Fixed_Regressive_Share: 0.780
+  S4B_Preventive_Benchmark_PctGDPYr: 0.540
+  Backlog_Accrual_Per_CumPctGDP_Deferred: 3.800
+  Matched_Horizon_Annual_OpLoss_Ratio: 7.200
+  Rel_Infra_Cost_Drift_Real_Yr: 0.0105
+  SS2_Infra_Cost_Drift_Compression_Share: 0.520
+
+Insurance_Retreat_Overlay:
+  Enable_Insurance_Retreat_Default: false
+  Source_Anchor: "Finansinspektionen & Svensk Forsakring Climate Flood/Landslide Underwriting Stress Tests (Gavle 2021, Storm Hans 2023, Gota alv / Malaren Floodplains) & MSB Municipal Adaptation"
+  Retreat_S12_Threshold: 0.440
+  Parcel_Hazard_Footprint_5: [0.140, 0.150, 0.110, 0.085, 0.075]
+  Physical_Parcel_Primitive_Mask_7: [1, 1, 0, 0, 0, 0, 0]
+  Retreat_Annual_Hazard_Scale: 0.165
+  Retreat_Hazard_Convexity_Gamma: 1.280
+  Retreat_Annual_Prob_Cap: 0.280
+  Haircut_Gate_Amplification_Elasticity: 0.380
+  Max_Collateral_Haircut_Frac: 0.450
+  Owner_Equity_Exposure_Frac_Q: 0.460
+  LVR_Collateral_Tightening_Mult: 0.750
+  Uninsured_Maint_Surcharge_Mult: 0.070
+  Uninsured_RiskPrem_Flow_Mult: 0.024
+  Cat3_Buyout_Compensation_Share: 0.800
+  Cat3_Buyout_Exit_Clearance_Share: 0.760
+  LowEquity_LVR_Deposit_Buffer_Frac_Q: 0.150
+  Collateral_LockIn_Mobility_Penalty: 2.000
+  Offshore_Reinsurance_Share: 0.620
+  Private_Insured_Loss_Share_Direct: 0.520
+
+Coupled_Hysteresis_Overlay:
+  Enable_Coupled_Hysteresis_Default: false
+  Source_Anchor: "Dixit & Pindyck (1994); Tillvaxtverket Bruksort Industrial Restructuring; Svenska kraftnat Snitt-2 Corridor Reliability; Swedish FMV/FOI/Vinnova Dual-Use & Ring-4 R&D Anchors"
+  S1_Trunk_Reliability_Weight: 0.600
+  Abandonment_S14_Threshold: 0.540
+  ReEntry_Hysteresis_Deadband: 0.090
+  Exit_Hazard_Surge_Max: 0.330
+  Exit_Hazard_Convexity_Gamma: 1.250
+  Downgrade_Prob_Cap: 0.600
+  Sunk_ReEntry_Suppression_Floor: 0.150
+  Upgrade_Prob_Floor: 0.020
+  Upgrade_Prob_Cap: 0.460
+  Stewardship_Upgrade_Elasticity: 0.240
+  Skill_Density_Survival_Elasticity: 0.200
+  High_Skill_Grid_Share: 0.500
+  Tradable_Anchor_Wage_PassThrough: 0.380
+  Regional_Wage_Floor_Ratio: 0.760
+  Commercial_Rating_Base_Share_SS0: 0.260
+  Fixed_Trunk_Overhead_Share_Ebar: 0.320
+  TaxBase_Denominator_Floor: 0.450
+  DualUse_Procurement_Survival_Weight: 0.115
+  Ring4_CleanExergy_Survival_Weight: 0.135
+  Stabilization_Eval_Horizon_Yrs: 30
+  FixedPoint_Damping_Lambda: 0.550
+  FixedPoint_Convergence_Tol: 1.0e-6
+  FixedPoint_Max_Outer_Iter: 32

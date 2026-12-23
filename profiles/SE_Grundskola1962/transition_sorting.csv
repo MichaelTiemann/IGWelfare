@@ -1,0 +1,6 @@
+# Macro Transition Law-of-Motion Anchors: Sweden 1962 -> SS1 (2025 Observed) -> SS2 (Full Stewardship Harvest)
+Origin_ID,Pi_SS1_Rural,Pi_SS1_Small,Pi_SS1_Large,Pi_SS1_Stockholm,Pi_SS2_Rural,Pi_SS2_Small,Pi_SS2_Large,Pi_SS2_Stockholm,Intl_Inflow_Share,Q_init_trans,Emig_0,Emig_SS1,Emig_SS2
+Rural,0.79,0.08,0.08,0.05,0.83,0.07,0.06,0.04,0.09,0.90,0.062,0.025,0.016
+Small,0.04,0.77,0.11,0.08,0.04,0.82,0.08,0.06,0.15,1.08,0.055,0.028,0.018
+Large,0.03,0.05,0.83,0.09,0.03,0.05,0.85,0.07,0.34,1.38,0.050,0.036,0.022
+Stockholm,0.02,0.04,0.09,0.85,0.03,0.05,0.09,0.83,0.42,1.78,0.048,0.040,0.024

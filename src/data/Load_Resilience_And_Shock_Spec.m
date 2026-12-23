@@ -39,6 +39,8 @@ if strncmp(DataSpec.Profile_ID, 'NZ_', 3)
     cand_ids{end+1} = 'NZ_Dunedin1972';
 elseif strncmp(DataSpec.Profile_ID, 'FI_', 3)
     cand_ids{end+1} = 'FI_FBC1987';
+elseif strncmp(DataSpec.Profile_ID, 'SE_', 3)
+    cand_ids{end+1} = 'SE_SCB1987';
 end
 
 sec_dir = '';
@@ -472,6 +474,17 @@ for k = 1:numel(req_ch_num)
             'Coupled_Hysteresis_Overlay.%s must be a finite numeric scalar (%s).', req_ch_num{k}, prof_id);
     end
 end
+assert_required_keys(Y.Statutory_Rates_Cap_Overlay, {'Rel_Infra_Cost_Drift_Real_Yr', 'SS2_Infra_Cost_Drift_Compression_Share'}, 'Statutory_Rates_Cap_Overlay', prof_id);
+assert_required_keys(Y.Insurance_Retreat_Overlay, {'Offshore_Reinsurance_Share', 'Private_Insured_Loss_Share_Direct'}, 'Insurance_Retreat_Overlay', prof_id);
+rc_fg = Y.Statutory_Rates_Cap_Overlay;
+ir_fg = Y.Insurance_Retreat_Overlay;
+if ~isscalar(rc_fg.Rel_Infra_Cost_Drift_Real_Yr) || ~isfinite(rc_fg.Rel_Infra_Cost_Drift_Real_Yr) || abs(rc_fg.Rel_Infra_Cost_Drift_Real_Yr) >= 1.0 || ...
+   ~isscalar(rc_fg.SS2_Infra_Cost_Drift_Compression_Share) || rc_fg.SS2_Infra_Cost_Drift_Compression_Share < 0.0 || rc_fg.SS2_Infra_Cost_Drift_Compression_Share > 1.0 || ...
+   ~isscalar(ir_fg.Offshore_Reinsurance_Share) || ir_fg.Offshore_Reinsurance_Share < 0.0 || ir_fg.Offshore_Reinsurance_Share > 1.0 || ...
+   ~isscalar(ir_fg.Private_Insured_Loss_Share_Direct) || ir_fg.Private_Insured_Loss_Share_Direct <= 0.0 || ir_fg.Private_Insured_Loss_Share_Direct > 1.0
+    error('IGWelfare:InvalidResiliencePhysics', 'Two-Price CGPI wedge or Offshore Reinsurance share out of valid bounds (%s).', prof_id);
+end
+
 w_s1_ch  = double(CH.S1_Trunk_Reliability_Weight);
 s14_ss0  = w_s1_ch * double(SG.S_SS0_Init_5(1)) + (1.0 - w_s1_ch) * double(SG.S_SS0_Init_5(4));
 if w_s1_ch <= 0 || w_s1_ch >= 1 || ...
