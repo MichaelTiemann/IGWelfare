@@ -5,8 +5,9 @@ Parallel Longest-Processing-Time-First (LPT) Test Runner for IGWelfare.
 Reads canonical tier definitions (fullOnlySoakNames, docsTierNames) directly
 from tests/run_all_tests.m, dispatches MATLAB or GNU Octave test suites across
 isolated worker processes (largest estimated duration first at t = 0), pins
-BLAS/OpenMP/Accelerate threads to 1 per worker, caches host timings under
-~/.cache/igwelfare/, and verifies tests/output/ golden-master invariance.
+BLAS/OpenMP/Accelerate and IGW_OCTAVE_WORKERS threads per worker, enforces
+IGWELFARE_TEST_MODE platform assertions, caches host timings under
+~/.cache/igwelfare/, and verifies tests/output/ + output/ tree invariance.
 """
 
 import argparse
@@ -124,6 +125,25 @@ def default_worker_count() -> int:
     return min(24, max(2, cpus // 2))
 
 
+def default_tier_from_env() -> str:
+    env_tier = os.environ.get("IGW_TEST_TIER", "").strip().lower()
+    if env_tier in ("pr", "soak", "docs", "full", "all"):
+        return env_tier
+    return "pr"
+
+
+def slow_warn_threshold() -> float:
+    raw = os.environ.get("IGWELFARE_SLOW_WARN_S", "").strip()
+    if raw:
+        try:
+            val = float(raw)
+            if val > 0:
+                return val
+        except ValueError:
+            pass
+    return 5.0
+
+
 def resolve_engine_bin(runtime: str, explicit_bin: Optional[str]) -> str:
     if explicit_bin:
         found = shutil.which(explicit_bin) or (explicit_bin if Path(explicit_bin).exists() else None)
@@ -225,6 +245,28 @@ def git_tests_output_state(repo_root: Path) -> str:
     return res.stdout.strip()
 
 
+def snapshot_tree(root_dir: Path, prefix: str) -> Dict[str, Tuple[int, int]]:
+    snap: Dict[str, Tuple[int, int]] = {}
+    if not root_dir.is_dir():
+        return snap
+    for p in sorted(root_dir.rglob("*")):
+        if p.is_file():
+            st = p.stat()
+            rel = f"{prefix}/{p.relative_to(root_dir).as_posix()}"
+            snap[rel] = (int(st.st_size), int(st.st_mtime_ns))
+    return snap
+
+
+def diff_tree_snapshots(
+    before: Dict[str, Tuple[int, int]], after: Dict[str, Tuple[int, int]]
+) -> List[str]:
+    changed = set(before.keys()) ^ set(after.keys())
+    for k in set(before.keys()) & set(after.keys()):
+        if before[k] != after[k]:
+            changed.add(k)
+    return sorted(changed)
+
+
 def write_worker_m_files(
     work_dir: Path,
     repo_root: Path,
@@ -232,22 +274,32 @@ def write_worker_m_files(
     runtime: str,
     threads_per_worker: int,
 ) -> None:
-    setup_path = repo_root / "setup_igw_paths.m"
     lines = [
         "function igw_worker_runner()",
         f"cd({m_quote(str(repo_root))});",
-        "set(0, 'DefaultFigureVisible', 'off');",
+        f"addpath({m_quote(str(repo_root))});",
     ]
-    if runtime == "matlab" and threads_per_worker >= 1:
+    if runtime == "octave":
+        lines.extend([
+            "debug_on_error(0);",
+            "debug_on_interrupt(0);",
+        ])
+    elif threads_per_worker >= 1:
         lines.append(f"maxNumCompThreads({int(threads_per_worker)});")
 
-    lines.append("n_fail_igw = 0;")
+    lines.extend([
+        "set(0, 'DefaultFigureVisible', 'off');",
+        "setup_igw_paths(true);",
+        "verify_worker_platform_igw();",
+        "n_fail_igw = 0;",
+    ])
+
     for tp in test_paths:
         stem = tp.stem
         lines.extend([
             f"cd({m_quote(str(repo_root))});",
             "if isappdata(0, 'IGW_OUTPUT_DIR'), rmappdata(0, 'IGW_OUTPUT_DIR'); end",
-            f"run({m_quote(str(setup_path))});",
+            "setup_igw_paths(true);",
             "t_igw = tic();",
             "try",
             f"    run_isolated_one_igw({m_quote(str(tp))});",
@@ -285,6 +337,25 @@ def write_worker_m_files(
 
     lines.extend([
         "",
+        "function verify_worker_platform_igw()",
+        "mode_igw = strtrim(getenv('IGWELFARE_TEST_MODE'));",
+        "if isempty(mode_igw)",
+        "    return;",
+        "end",
+        "B_igw = Resolve_Compute_Backend();",
+        "assert(exist('ValueFnIter_Case1_FHorz', 'file') ~= 0, 'ValueFnIter_Case1_FHorz missing.');",
+        "switch mode_igw",
+        "    case 'matlab_gpu'",
+        "        assert(strcmp(B_igw.Mode, 'matlab_cuda'), 'matlab_gpu requires Backend.Mode == matlab_cuda.');",
+        "    case 'matlab_nogpu'",
+        "        assert(strcmp(B_igw.Mode, 'matlab_cpu'), 'matlab_nogpu requires MATLAB with no visible GPU.');",
+        "    case 'octave_nogpu'",
+        "        assert(strcmp(B_igw.Mode, 'octave_pool'), 'octave_nogpu requires GNU Octave.');",
+        "    otherwise",
+        "        error('IGWelfare:UnknownTestMode', 'Unknown IGWELFARE_TEST_MODE: %s', mode_igw);",
+        "end",
+        "end",
+        "",
         "function run_isolated_one_igw(test_path_igw)",
         "run(test_path_igw);",
         "end",
@@ -307,11 +378,11 @@ def main() -> int:
     ap.add_argument(
         "--tier",
         choices=("pr", "soak", "docs", "full", "all"),
-        default="pr",
-        help="Test tier from tests/run_all_tests.m (default: pr; 'all' is an alias for 'full').",
+        default=default_tier_from_env(),
+        help="Test tier from tests/run_all_tests.m (defaults to IGW_TEST_TIER env if set, else pr).",
     )
     ap.add_argument("-j", "--workers", type=int, default=default_worker_count(), help="Concurrent worker processes.")
-    ap.add_argument("--threads-per-worker", type=int, default=1, help="BLAS/OpenMP threads per worker (default: 1).")
+    ap.add_argument("--threads-per-worker", type=int, default=1, help="BLAS/OpenMP/Octave-pool threads per worker (default: 1).")
     ap.add_argument("-k", "--filter", default="", help="Regex or substring filter on test names (e.g. 'se1|se2|fg3').")
     ap.add_argument("--timeout", type=int, default=0, help="Timeout in seconds per worker task (default: 900 pr/docs, 3600 soak/full).")
     ap.add_argument(
@@ -367,12 +438,15 @@ def main() -> int:
     task_batches = build_task_batches(ordered, workers, pack_thresh)
     timeout_sec = args.timeout if args.timeout > 0 else (900 if tier_norm in ("pr", "docs") else 3600)
     est_serial = sum(est for _, est in ordered)
+    test_mode = os.environ.get("IGWELFARE_TEST_MODE", "").strip()
+    slow_sec = slow_warn_threshold()
 
     print(
         f"=== IGWelfare Parallel LPT Runner ===\n"
         f"  Repo      : {repo_root}\n"
         f"  Inventory : {len(all_tests)} full ({len(all_tests) - len(soak_stems)} pr + {len(soak_stems)} soak; {len(docs_stems)} docs)\n"
         f"  Selected  : {len(ordered)} tests in {len(task_batches)} worker tasks (tier={tier_norm}"
+        + (f", mode={test_mode}" if test_mode else "")
         + (f", filter={args.filter!r}" if args.filter else "")
         + f")\n"
         f"  Runtime   : {args.runtime} | workers={workers} | threads/worker={args.threads_per_worker} | pack<{pack_thresh:.1f}s"
@@ -389,7 +463,9 @@ def main() -> int:
         return 0
 
     engine_bin = resolve_engine_bin(args.runtime, args.bin)
-    golden_before = git_tests_output_state(repo_root)
+    golden_git_before = git_tests_output_state(repo_root)
+    gold_snap_before = snapshot_tree(tests_dir / "output", "tests/output")
+    out_snap_before = snapshot_tree(repo_root / "output", "output")
 
     active_procs: Set[subprocess.Popen] = set()
     proc_lock = threading.Lock()
@@ -421,6 +497,7 @@ def main() -> int:
             "MKL_NUM_THREADS",
             "VECLIB_MAXIMUM_THREADS",
             "BLIS_NUM_THREADS",
+            "IGW_OCTAVE_WORKERS",
         ):
             env[k_env] = tpw
         env["TMPDIR"] = str(scratch_tmp)
@@ -475,14 +552,15 @@ def main() -> int:
                     _, stem, status, sec_s = parts
                     el = float(sec_s)
                     seen_stems.add(stem)
+                    slow_tag = f"  [SLOW >= {slow_sec:.1f}s]" if el >= slow_sec else ""
                     with print_lock:
                         completed_count += 1
                         if status == "PASS":
                             measured[stem] = el
-                            print(f"  [{completed_count:3d}/{total_tests:3d}] PASS [{el:6.2f}s] {stem}", flush=True)
+                            print(f"  [{completed_count:3d}/{total_tests:3d}] PASS [{el:6.2f}s] {stem}{slow_tag}", flush=True)
                         else:
                             failures.append((stem, el, out_txt))
-                            print(f"  [{completed_count:3d}/{total_tests:3d}] FAIL [{el:6.2f}s] {stem}", flush=True)
+                            print(f"  [{completed_count:3d}/{total_tests:3d}] FAIL [{el:6.2f}s] {stem}{slow_tag}", flush=True)
                             if args.fail_fast:
                                 stop_event.set()
 
@@ -520,8 +598,10 @@ def main() -> int:
         merged_cache.update(measured)
         save_timing_cache(cache_path, merged_cache)
 
-    golden_after = git_tests_output_state(repo_root)
-    golden_dirty = golden_after != golden_before
+    golden_git_after = git_tests_output_state(repo_root)
+    gold_diff = diff_tree_snapshots(gold_snap_before, snapshot_tree(tests_dir / "output", "tests/output"))
+    out_diff = diff_tree_snapshots(out_snap_before, snapshot_tree(repo_root / "output", "output"))
+    tree_dirty = (golden_git_after != golden_git_before) or bool(gold_diff) or bool(out_diff)
 
     serial_sum = sum(measured.values()) + sum(el for _, el, _ in failures)
     speedup = (serial_sum / wall_total) if wall_total > 0 else 1.0
@@ -534,9 +614,14 @@ def main() -> int:
         slowest = sorted(measured.items(), key=lambda kv: kv[1], reverse=True)[:8]
         print("  Slowest 8  : " + ", ".join(f"{k} ({v:.1f}s)" for k, v in slowest))
 
-    if golden_dirty:
+    if golden_git_after != golden_git_before or gold_diff:
         print("  [FAIL] Golden-master directory tests/output/ was modified during the run:", file=sys.stderr)
-        print(golden_after, file=sys.stderr)
+        for item in gold_diff[:25]:
+            print(f"    {item}", file=sys.stderr)
+    if out_diff:
+        print("  [FAIL] Repository output/ tree was polluted by un-sandboxed test artifact(s):", file=sys.stderr)
+        for item in out_diff[:25]:
+            print(f"    {item}", file=sys.stderr)
 
     if failures:
         log_root.mkdir(parents=True, exist_ok=True)
@@ -548,7 +633,7 @@ def main() -> int:
             print(f"\n--- FAIL: {stem} ({el:.2f}s) [{lf}] ---\n{tail}", file=sys.stderr)
         return 1
 
-    return 1 if golden_dirty else 0
+    return 1 if tree_dirty else 0
 
 
 if __name__ == "__main__":
