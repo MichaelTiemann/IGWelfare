@@ -495,28 +495,15 @@ def validate_ledger_csv_layer(
 
 
 def resolve_sdg_dir(repo_root: Path, load_sdg_fn: Any) -> Path:
+    code_obj = getattr(load_sdg_fn, "__code__", None)
     file_consts = [
-        c for c in getattr(load_sdg_fn, "__code__", None).co_consts
-        if isinstance(c, str) and c.endswith((".csv", ".yaml", ".yml", ".json"))
+        c for c in (code_obj.co_consts if code_obj else ())
+        if isinstance(c, str)
+        and len(c) < 128
+        and "\n" not in c
+        and c.endswith((".csv", ".yaml", ".yml", ".json"))
     ]
-    candidates: list[Path] = []
-    be_path = repo_root / "scripts" / "build_explorers.py"
-    if be_path.is_file():
-        be_src = be_path.read_text(encoding="utf-8")
-        m = re.search(r"load_sdg_dual_ledger_payload\(\s*_REPO_ROOT\s*/\s*([^\)]+)\)", be_src)
-        if m:
-            parts = [p.strip().strip('"').strip("'") for p in m.group(1).split("/")]
-            direct_sdg = repo_root.joinpath(*parts)
-            if direct_sdg.is_dir():
-                return direct_sdg
-            candidates.append(direct_sdg)
-        for lit in re.findall(r'["\']([^"\']*sdg[^"\']*)["\']', be_src, flags=re.IGNORECASE):
-            p_cand = repo_root / lit
-            if p_cand.is_dir() and file_consts and all((p_cand / fc).is_file() for fc in file_consts):
-                return p_cand
-            candidates.extend([p_cand, p_cand.parent])
-
-    candidates.extend([
+    preferred = [
         repo_root / "data" / "sdg",
         repo_root / "src" / "data" / "sdg",
         repo_root / "profiles" / "sdg",
@@ -525,17 +512,17 @@ def resolve_sdg_dir(repo_root: Path, load_sdg_fn: Any) -> Path:
         repo_root / "src" / "data",
         repo_root / "profiles",
         repo_root,
-    ])
-
+    ]
     skip_dirs = {".git", "output", "tests", "__pycache__"}
-    for top in repo_root.iterdir():
+    discovered: list[Path] = []
+    for top in sorted(repo_root.iterdir()):
         if top.is_dir() and top.name not in skip_dirs and not top.name.startswith("."):
-            if "sdg" in top.name.lower():
-                candidates.append(top)
-            for child in top.iterdir():
-                if child.is_dir() and "sdg" in child.name.lower():
-                    candidates.append(child)
+            discovered.append(top)
+            for child in sorted(top.iterdir()):
+                if child.is_dir() and child.name not in skip_dirs and not child.name.startswith("."):
+                    discovered.append(child)
 
+    candidates = preferred + [d for d in discovered if d not in preferred]
     if file_consts:
         for cand in candidates:
             if cand.is_dir() and all((cand / fc).is_file() for fc in file_consts):
@@ -544,11 +531,10 @@ def resolve_sdg_dir(repo_root: Path, load_sdg_fn: Any) -> Path:
             if cand.is_dir() and any((cand / fc).is_file() for fc in file_consts):
                 return cand
 
-    for cand in candidates:
+    for cand in preferred:
         if cand.is_dir():
             return cand
-    return repo_root / "data" / "sdg"
-
+    return repo_root
 
 def load_layer1_explorer_bundles(repo_root: Path, preloaded_seed_db: dict[str, Any] | None = None) -> dict[str, Any]:
     if str(repo_root) not in sys.path:
