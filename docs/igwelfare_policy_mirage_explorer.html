@@ -573,6 +573,7 @@
           <button type="button" class="view-btn" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
           <button type="button" class="view-btn" data-view="lenses">View D: 8-Lens Translator</button>
           <button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>
+          <button type="button" class="view-btn" data-view="consolidated" title="Horizon-3 Headline Camouflage vs. Consolidated 4-Sector SFC Reality &amp; 4+1+E4 Fiduciary Mandate Scorecard (Tables 46–47)">View F: Consolidated Reality &amp; E4</button>
         </div>
         <div class="btn-row" style="margin-top:9px;">
           <button type="button" id="btnExportCSV">Download Active View CSV</button>
@@ -5223,9 +5224,177 @@ const IGW_ENGINE = (function() {
       document.getElementById("sdgBlindSpotTxt").innerHTML =
         `<span><strong>Drèze–Stern Blind Spots:</strong> Tikhonov #1 <code>${bs.topTikhCode}</code> (${bs.topTikhLabel}, ${bs.topTikhVal >= 0 ? "+" : ""}${bs.topTikhVal.toFixed(2)}) &nbsp;|&nbsp; Coalition-Orth #1 <code>${bs.topCoalCode}</code> (${bs.topCoalLabel}, ${bs.topCoalVal >= 0 ? "+" : ""}${bs.topCoalVal.toFixed(2)})</span>`;
     }
+  // --- WAVE FG4: VIEW F HEADLINE VS. CONSOLIDATED REALITY & 4+1+E4 SCORECARD ---
+  let fg4TwoPriceOn = true;
+  let fg4CorpMode = "estonian";
+
+  function getConsolidatedRealityPayload() {
+    const el = document.getElementById("fg4-consolidated-reality-data");
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (_e) { return null; }
+  }
+
+  function ensureConsolidatedRealityPane() {
+    let pane = document.getElementById("consolidatedRealityPane");
+    const hdr = document.getElementById("canvasHeaderTitle");
+    const card = hdr ? hdr.closest(".card") : null;
+    const cv = card ? card.querySelector("canvas") : document.querySelector("canvas");
+    if (!pane && cv && cv.parentNode) {
+      pane = document.createElement("div");
+      pane.id = "consolidatedRealityPane";
+      pane.style.cssText = 'display:none; padding:12px 4px 6px 4px; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#0f293a;';
+      cv.parentNode.insertBefore(pane, cv.nextSibling);
+    }
+    return { pane, cv };
+  }
+
+  function toggleConsolidatedRealityCanvas(isConsol) {
+    const { pane, cv } = ensureConsolidatedRealityPane();
+    if (cv) cv.style.display = isConsol ? "none" : "";
+    if (pane) pane.style.display = isConsol ? "block" : "none";
+  }
+
+  function renderConsolidatedRealityView() {
+    const { pane } = ensureConsolidatedRealityPane();
+    const db = getConsolidatedRealityPayload();
+    if (!pane || !db || !db.profiles || !db.profiles[activeProfile]) return;
+    const P = db.profiles[activeProfile];
+    const sym = P.currencySym;
+    const iso = P.currencyIso;
+
+    const phiNEl = document.getElementById("pmPhiDcNSlider");
+    const phiSEl = document.getElementById("pmPhiDcSSlider");
+    const phiN = phiNEl ? parseFloat(phiNEl.value || "0") : 0.0;
+    const phiS = phiSEl ? parseFloat(phiSEl.value || "0") : 0.0;
+    const phiMean = 0.5 * (phiN + phiS);
+
+    const capRateShow = fg4TwoPriceOn ? P.capInfraRealSs0PctYr : P.capCpiRealPctYr;
+    const capErosShow = fg4TwoPriceOn ? P.cgpiErosion30YrSs0Pct : 0.0;
+    const fdiSel = (fg4CorpMode === "estonian") ? P.cumFdiLeakEstonianB : P.cumFdiLeakBlanketB;
+    const capSel = (fg4CorpMode === "estonian") ? P.cumCapexEstonianB : P.cumCapexBlanketB;
+    const fdiSaved = (P.cumFdiLeakBlanketB - P.cumFdiLeakEstonianB).toFixed(1);
+    const capGain = (P.cumCapexEstonianB - P.cumCapexBlanketB).toFixed(1);
+
+    const csvLines = [
+      "Profile_ID,Mandate_ID,Axis1_Camouflage_Yr30_PerHH,Axis1_Cum_FDI_Leak_BCurr,Axis1_DualUse_Onshore_Pct,Axis2_Phi5,Axis2_Epicentre_OmegaFP,Axis2_Epicentre_CE_Pct,Axis3_Retreat_Prob_Ann,Axis3_Net_Haircut_Pct,Axis3_Debt_Yr75_PctGDP,Axis3_ROV_PV2_BCurr,Axis4_Terminal_Fossil_PctGDP,Axis4_Dom_NDC_Pct,Axis5_ZeroTier3_Floor_BCurr,E4_Contracts_Cleared,E4_Contracts_Total,E4_Shading_Rent"
+    ];
+    P.mandates.forEach(m => {
+      csvLines.push([
+        P.profileId, m.id, m.camPerHh, m.fdiLeakB, m.onshoreS5Pct, m.phi5, m.omegaFp, m.epCePct,
+        m.retreatAnn, m.netHaircutPct, m.debt75PctGdp, m.rovPv2B, m.fossilEndPctGdp, m.ndcDomPct,
+        m.zt3FloorB, m.kCleared, m.kTotal, `"${m.shadingRent}"`
+      ].join(","));
+    });
+    lastExportCSV = csvLines.join("\n");
+    lastExportName = `Table47_ConsolidatedReality_Scorecard_${P.profileId}.csv`;
+
+    const rowsHtml = P.mandates.map((m, idx) => {
+      const isM4 = (idx === 3);
+      const rowBg = isM4 ? "background:#ecfdf5; font-weight:600;" : (idx % 2 === 1 ? "background:#f8fafc;" : "");
+      const ceCol = m.epCePct >= -1.5 ? "#0f705c" : "#b91c1c";
+      const dCol = m.debt75PctGdp <= 50.0 ? "#0f705c" : "#b91c1c";
+      const kCol = (m.kCleared === m.kTotal) ? "#0f705c" : "#9a3412";
+      return `<tr style="${rowBg} border-bottom:1px solid #e2e8f0;">
+        <td style="padding:7px 8px; white-space:nowrap;">${m.short}</td>
+        <td style="padding:7px 6px; text-align:right;">${sym}${m.camPerHh.toLocaleString()}</td>
+        <td style="padding:7px 6px; text-align:right;">${m.fdiLeakB.toFixed(1)}B</td>
+        <td style="padding:7px 6px; text-align:right;">${m.onshoreS5Pct.toFixed(1)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.omegaFp.toFixed(3)}</td>
+        <td style="padding:7px 6px; text-align:right; color:${ceCol};">${m.epCePct >= 0 ? "+" : ""}${m.epCePct.toFixed(2)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${(100.0 * m.retreatAnn).toFixed(2)}%/yr (${m.netHaircutPct.toFixed(1)}%)</td>
+        <td style="padding:7px 6px; text-align:right; color:${dCol};">${m.debt75PctGdp.toFixed(1)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.fossilEndPctGdp.toFixed(2)}% / ${m.ndcDomPct.toFixed(0)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.zt3FloorB > 0 ? "+" + m.zt3FloorB.toFixed(1) + "B" : "0.0B"}</td>
+        <td style="padding:7px 8px; text-align:right; color:${kCol}; white-space:nowrap;">${m.kCleared}/${m.kTotal} &middot; ${m.shadingRent}</td>
+      </tr>`;
+    }).join("");
+
+    pane.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; font-size:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="chkFg4TwoPrice" ${fg4TwoPriceOn ? "checked" : ""}>
+            Two-Price Civil-Construction Wedge (&pi;<sub>CGPI</sub> &minus; &pi;<sub>CPI</sub> = +${P.cgpiDriftPctYr}%/yr)
+          </label>
+          <span style="color:#64748b;">|</span>
+          <span><strong>Tier-2 Corporate Tax Lens:</strong></span>
+          <button type="button" class="fg4-corp-btn" data-cmode="estonian" style="padding:2px 8px; font-size:11.5px; border-radius:5px; border:1px solid #0f705c; cursor:pointer; background:${fg4CorpMode === "estonian" ? "#0f705c" : "#ffffff"}; color:${fg4CorpMode === "estonian" ? "#ffffff" : "#0f293a"};">Estonian 0% Retained z_h</button>
+          <button type="button" class="fg4-corp-btn" data-cmode="blanket" style="padding:2px 8px; font-size:11.5px; border-radius:5px; border:1px solid #9a3412; cursor:pointer; background:${fg4CorpMode === "blanket" ? "#9a3412" : "#ffffff"}; color:${fg4CorpMode === "blanket" ? "#ffffff" : "#0f293a"};">Blanket 12% CIT Cut</button>
+        </div>
+        <span style="font-size:11px; color:#334155;">3-Twin Basis: <code>NZ</code> &times; <code>FI</code> &times; <code>SE (Sweden Twin #3)</code> &middot; Benchmarks: <code>EE</code>, <code>DK</code></span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px; margin-bottom:12px;">
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #b91c1c; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#991b1b;">1. Headline Rates Cap vs. Consolidated Water/Trunk Reality</div>
+          <div style="font-size:13px; margin-top:4px;">Headline Capped (2056): <strong>${sym}${P.headlineCapped2056PerHh.toLocaleString()}/HH</strong> vs. Consolidated: <strong style="color:#b91c1c;">${sym}${P.consolidated2056PerHh.toLocaleString()}/HH</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Hidden ${P.waterUtilityLabel} wedge: <strong>+${sym}${P.camouflageWedge2056PerHh.toLocaleString()}/HH</strong> (+${P.reopenedOpLoss2056BCurrYr}B ${iso}/yr ${P.opLossRatio.toFixed(1)}:1 break-fix drag). Real cap binding rate: <strong>${capRateShow.toFixed(2)}%/yr</strong> (${capErosShow.toFixed(1)}% Yr-30 CGPI purchasing-power erosion vs. ${P.cgpiErosion30YrSs2Pct}% in SS2; Reform consolidated: <strong style="color:#0f705c;">${sym}${P.reformConsolidated2056PerHh.toLocaleString()}/HH</strong>).</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #0f705c; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#0f705c;">2. Quadruple-Entry 4-Sector SFC &amp; FDI Leakage (Table 46)</div>
+          <div style="font-size:13px; margin-top:4px;">60-Yr FDI Dividend Leak: <strong>${fdiSel.toFixed(1)}B ${iso}</strong> &middot; Onshore CapEx: <strong>${capSel.toFixed(1)}B ${iso}</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Piercing corporate veil (&phi;<sub>FDI</sub> = ${P.phiFdiMeanPrivPct}% private mean): Estonian 0% retained expensing saves <strong style="color:#0f705c;">${fdiSaved}B ${iso}</strong> in offshore dividend leakage and adds <strong style="color:#0f705c;">+${capGain}B ${iso}</strong> onshore CapEx vs. blanket 12% CIT cut. Unified &theta;<sub>comm</sub> = ${P.thetaCommPct}% (S3 pass-through ${P.s3PassThroughPct}% vs. S1 ${P.s1PassThroughPct}%); offshore catastrophe reinsurance = ${P.offshoreReinsurancePct}%.</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #1d4ed8; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#1e40af;">3. Headline Y_SNA Compute vs. Exergy &amp; HVDC Reality (Axis 4)</div>
+          <div style="font-size:13px; margin-top:4px;">Useful-Work Ratio e<sub>N</sub>/e<sub>F</sub>: <strong>${P.exergyUsefulWorkRatio}x</strong> &middot; Live &phi;<sub>DC</sub> Mean: <strong>${phiMean.toFixed(2)}</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Unconditioned hyperscale enclaves (&phi;<sub>DC</sub> = 0) inflate headline <code>Y_SNA</code> while tightening trunk <code>&mu;_HVDC</code> congestion and fuel-chokepoint exposure. Conditioned firming (&phi;<sub>DC</sub> &rarr; 1) + CERF cuts fossil imports from <strong>${P.fossilImportSs0PctGdp}%</strong> to <strong style="color:#0f705c;">${P.fossilImportSs2PctGdp}% GDP</strong> and closes <strong>${P.ndcDomesticClosureSs2Pct}%</strong> of Paris NDC domestically.</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #7c3aed; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#6d28d9;">4. Restock-Blind Bailouts vs. Pre-Shock SS2 Buffers (Table 43D)</div>
+          <div style="font-size:13px; margin-top:4px;">SS0 Retreat: <strong style="color:#b91c1c;">${(100.0 * P.mandates[0].retreatAnn).toFixed(2)}%/yr</strong> vs. Pre-Shock SS2: <strong style="color:#0f705c;">0.00%/yr</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Private underwriting is stock-aware yet restock-blind once SS0 troughs breach threshold (${P.mandates[0].netHaircutPct}% raw haircut; provincial &omega;<sub>FP</sub> drops to ${P.mandates[0].omegaFp}). Pre-emptive SS2 slack keeps sub-cells above retreat threshold (0% buyout liability; &omega;<sub>FP</sub> = ${P.mandates[3].omegaFp}).</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+        <table style="width:100%; border-collapse:collapse; font-size:11.6px; font-variant-numeric:tabular-nums;">
+          <thead>
+            <tr style="background:#0f293a; color:#ffffff; text-align:right;">
+              <th style="padding:7px 8px; text-align:left;">Canonical Mandate (Table 47)</th>
+              <th style="padding:7px 6px;" title="Axis 1: Year-30 Rates-Cap Water/Utility Camouflage Wedge per Household">Ax1: Cap Wedge</th>
+              <th style="padding:7px 6px;" title="Axis 1: 60-Year Cumulative Foreign FDI Dividend Outflow">Ax1: FDI Leak</th>
+              <th style="padding:7px 6px;" title="Axis 1: Onshore Dual-Use Security Retention Share">Ax1: Onshore S5</th>
+              <th style="padding:7px 6px;" title="Axis 2: Post-Shock Epicentre High-Productivity Firm Share">Ax2: Firm &omega;<sub>FP</sub></th>
+              <th style="padding:7px 6px;" title="Axis 2: Epicentre Consumption-Equivalent Welfare Shift">Ax2: Epicentre CE</th>
+              <th style="padding:7px 6px;" title="Axis 3: Annual Regional Parcel Retreat Rate &amp; Net Uncompensated Haircut">Ax3: Retreat (Haircut)</th>
+              <th style="padding:7px 6px;" title="Axis 3: Year-75 Decadal-Shocked Net Public Debt (% GDP)">Ax3: Yr-75 Debt</th>
+              <th style="padding:7px 6px;" title="Axis 4: Terminal Fossil Import Bill (% GDP) / Domestic NDC Closure Share">Ax4: Fossil / NDC</th>
+              <th style="padding:7px 6px;" title="Axis 5: Conservative Zero-Tier-3 Direct Gate Resilience Option Value Floor (PV 2%)">Ax5: Zero-T3 Floor</th>
+              <th style="padding:7px 8px;" title="Layer E4: Citizens Assembly K01-K15 Contracts Cleared &amp; Strategic Floor-Shading Rent">E4: K01–K15 &amp; Core</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:6px; font-size:11px; color:#475569; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span>${db.epistemicStamp}</span>
+        <span>Quadruple-Entry HH + Firm + Consolidated Gov + RoW Closure Error &lt; 10<sup>&minus;12</sup></span>
+      </div>
+    `;
+
+    const chkTp = document.getElementById("chkFg4TwoPrice");
+    if (chkTp) {
+      chkTp.addEventListener("change", () => {
+        fg4TwoPriceOn = chkTp.checked;
+        renderConsolidatedRealityView();
+      });
+    }
+    pane.querySelectorAll(".fg4-corp-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        fg4CorpMode = b.dataset.cmode;
+        renderConsolidatedRealityView();
+      });
+    });
+  }
+  // --- END WAVE FG4 VIEW F ---
 
     // Dispatch View
     document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix} (${lInfo.short})`;
+    toggleConsolidatedRealityCanvas(activeView === "consolidated");
     if (activeView === "multipliers") {
       document.getElementById("canvasHeaderTitle").textContent = "View A — Individual & Logical Group Outcomes";
       renderMultipliersView(activeIdx0);
@@ -5238,6 +5407,10 @@ const IGW_ENGINE = (function() {
     } else if (activeView === "lenses") {
       document.getElementById("canvasHeaderTitle").textContent = "View D — 8-Framework Public-Finance, Actuarial & UN SDG/BODE³ Translator";
       renderLensesView(activeIdx0);
+    } else if (activeView === "consolidated") {
+      document.getElementById("canvasHeaderTitle").textContent = "View F — Headline vs. Consolidated Reality & 4+1+E4 Fiduciary Scorecard";
+      document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Quadruple-Entry 4-Sector SFC (Table 46), Two-Price CGPI Cap & Mandates M1–M4 (Table 47)`;
+      renderConsolidatedRealityView();
     } else {
       document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${YEARS[activeAuditIdx]} Audit)`;
       document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Rolling H = 25-Yr Continuation Valuation (2.0% Central vs. 8.0% Sens., 30% Attribution Haircut)`;
@@ -5635,4 +5808,7 @@ const IGW_ENGINE = (function() {
 })();
 
 </script>
+<!-- BEGIN_FG4_CONSOLIDATED_DATA -->
+<script id="fg4-consolidated-reality-data" type="application/json">{"epistemicStamp":"Epistemic Basis: [E1: 4-Sector SFC & Cap Closure] + [E2: 5D Bellman Hysteresis & Two-Price] + [E3: Tail/Dual-Use Rays] + [E4: Institutional Governance & Democratic Permission]","twinBasis":["NZ_Dunedin1972","FI_FBC1987","SE_Sweden_Locked_Twin3"],"mechanismBenchmarks":["EE_Estonia_0Pct_RetainedCIT","DK_Denmark_Indefrysningslaan_LVT_Deferral"],"profiles":{"Dunedin_22":{"profileId":"NZ_Dunedin1972","currencyIso":"NZD","currencySym":"$","localTaxLabel":"Council Rates & UAGC","waterUtilityLabel":"Three-Waters CCO Utility","headlineCapped2056PerHh":3567.3,"consolidated2056PerHh":6931.0,"camouflageWedge2056PerHh":3363.7,"reformConsolidated2056PerHh":1599.0,"reopenedOpLoss2056BCurrYr":8.87,"opLossRatio":8.0,"cgpiDriftPctYr":1.35,"capCpiRealPctYr":0.49,"capInfraRealSs0PctYr":-0.85,"capInfraRealSs2PctYr":-0.12,"cgpiErosion30YrSs0Pct":31.3,"cgpiErosion30YrSs2Pct":19.8,"thetaCommPct":29.7,"commPassThroughPct":48.8,"s3PassThroughPct":75.0,"s1PassThroughPct":8.0,"phiFdiMeanPrivPct":34.0,"offshoreReinsurancePct":78.0,"cumFdiLeakSs0B":2321.6,"cumFdiLeakBlanketB":2553.8,"cumFdiLeakEstonianB":1719.1,"cumCapexSs0B":7158.8,"cumCapexBlanketB":7588.3,"cumCapexEstonianB":9409.5,"exergyUsefulWorkRatio":2.93,"fossilImportSs0PctGdp":4.53,"fossilImportSs2PctGdp":1.0,"ndcDomesticClosureSs2Pct":86.0,"mandates":[{"id":"M1_StatusQuo_Capped_Drift","short":"M1: Status-Quo Capped Drift","camPerHh":3363.7,"fdiLeakB":2321.6,"onshoreS5Pct":38.0,"phi5":0.25,"omegaFp":0.102,"epCePct":-37.61,"retreatAnn":0.0297,"netHaircutPct":43.0,"debt75PctGdp":345.2,"rovPv2B":0.0,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":1,"kTotal":15,"shadingRent":"Positive (Split-50%)"},{"id":"M2_ExPost_Crown_Backstop_Only","short":"M2: Ex-Post Crown Backstop Only","camPerHh":3363.7,"fdiLeakB":2321.6,"onshoreS5Pct":38.0,"phi5":1.0,"omegaFp":0.148,"epCePct":-18.4,"retreatAnn":0.0059,"netHaircutPct":6.5,"debt75PctGdp":265.1,"rovPv2B":216.1,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":0,"kTotal":15,"shadingRent":"Positive (Cherry-Pick)"},{"id":"M3_OrderA_Offshore_First","short":"M3: Order A Offshore-First","camPerHh":3363.7,"fdiLeakB":2553.8,"onshoreS5Pct":25.8,"phi5":1.0,"omegaFp":0.126,"epCePct":-22.15,"retreatAnn":0.0059,"netHaircutPct":6.5,"debt75PctGdp":363.6,"rovPv2B":-60.2,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":3,"kTotal":15,"shadingRent":"Positive (Day-1 Breach)"},{"id":"M4_OrderB_Integrated_Stewardship","short":"M4: Order B Integrated Stewardship","camPerHh":0.0,"fdiLeakB":1719.1,"onshoreS5Pct":62.0,"phi5":1.0,"omegaFp":0.534,"epCePct":-0.81,"retreatAnn":0.0,"netHaircutPct":0.0,"debt75PctGdp":16.4,"rovPv2B":1023.4,"fossilEndPctGdp":1.0,"ndcDomPct":86.0,"zt3FloorB":348.0,"kCleared":15,"kTotal":15,"shadingRent":"0.000 (Vickrey-Core)"}]},"MetroSqueeze_GUiNZ":{"profileId":"NZ_GUiNZ2009","currencyIso":"NZD","currencySym":"$","localTaxLabel":"Council Rates & UAGC","waterUtilityLabel":"Three-Waters CCO Utility","headlineCapped2056PerHh":3782.9,"consolidated2056PerHh":7361.0,"camouflageWedge2056PerHh":3578.1,"reformConsolidated2056PerHh":1695.7,"reopenedOpLoss2056BCurrYr":9.48,"opLossRatio":8.0,"cgpiDriftPctYr":1.35,"capCpiRealPctYr":0.49,"capInfraRealSs0PctYr":-0.85,"capInfraRealSs2PctYr":-0.12,"cgpiErosion30YrSs0Pct":31.3,"cgpiErosion30YrSs2Pct":19.8,"thetaCommPct":29.7,"commPassThroughPct":48.8,"s3PassThroughPct":75.0,"s1PassThroughPct":8.0,"phiFdiMeanPrivPct":34.0,"offshoreReinsurancePct":78.0,"cumFdiLeakSs0B":2321.6,"cumFdiLeakBlanketB":2553.8,"cumFdiLeakEstonianB":1719.1,"cumCapexSs0B":7158.8,"cumCapexBlanketB":7588.3,"cumCapexEstonianB":9409.5,"exergyUsefulWorkRatio":2.93,"fossilImportSs0PctGdp":4.53,"fossilImportSs2PctGdp":1.0,"ndcDomesticClosureSs2Pct":86.0,"mandates":[{"id":"M1_StatusQuo_Capped_Drift","short":"M1: Status-Quo Capped Drift","camPerHh":3578.1,"fdiLeakB":2321.6,"onshoreS5Pct":38.0,"phi5":0.25,"omegaFp":0.102,"epCePct":-37.61,"retreatAnn":0.0297,"netHaircutPct":43.0,"debt75PctGdp":345.2,"rovPv2B":0.0,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":1,"kTotal":15,"shadingRent":"Positive (Split-50%)"},{"id":"M2_ExPost_Crown_Backstop_Only","short":"M2: Ex-Post Crown Backstop Only","camPerHh":3578.1,"fdiLeakB":2321.6,"onshoreS5Pct":38.0,"phi5":1.0,"omegaFp":0.148,"epCePct":-18.4,"retreatAnn":0.0059,"netHaircutPct":6.5,"debt75PctGdp":265.1,"rovPv2B":216.1,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":0,"kTotal":15,"shadingRent":"Positive (Cherry-Pick)"},{"id":"M3_OrderA_Offshore_First","short":"M3: Order A Offshore-First","camPerHh":3578.1,"fdiLeakB":2553.8,"onshoreS5Pct":25.8,"phi5":1.0,"omegaFp":0.126,"epCePct":-22.15,"retreatAnn":0.0059,"netHaircutPct":6.5,"debt75PctGdp":363.6,"rovPv2B":-60.2,"fossilEndPctGdp":4.53,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":3,"kTotal":15,"shadingRent":"Positive (Day-1 Breach)"},{"id":"M4_OrderB_Integrated_Stewardship","short":"M4: Order B Integrated Stewardship","camPerHh":0.0,"fdiLeakB":1719.1,"onshoreS5Pct":62.0,"phi5":1.0,"omegaFp":0.534,"epCePct":-0.81,"retreatAnn":0.0,"netHaircutPct":0.0,"debt75PctGdp":16.4,"rovPv2B":1023.4,"fossilEndPctGdp":1.0,"ndcDomPct":86.0,"zt3FloorB":348.0,"kCleared":15,"kTotal":15,"shadingRent":"0.000 (Vickrey-Core)"}]},"Finland_2025":{"profileId":"FI_FBC1987","currencyIso":"EUR","currencySym":"€","localTaxLabel":"Kunnallisvero & Kiinteistovero","waterUtilityLabel":"Vesihuolto Ring-Fenced Utility","headlineCapped2056PerHh":9830.4,"consolidated2056PerHh":11991.9,"camouflageWedge2056PerHh":2161.5,"reformConsolidated2056PerHh":8411.7,"reopenedOpLoss2056BCurrYr":6.09,"opLossRatio":5.8,"cgpiDriftPctYr":0.95,"capCpiRealPctYr":0.11,"capInfraRealSs0PctYr":-0.83,"capInfraRealSs2PctYr":-0.36,"cgpiErosion30YrSs0Pct":23.3,"cgpiErosion30YrSs2Pct":15.3,"thetaCommPct":25.2,"commPassThroughPct":41.5,"s3PassThroughPct":62.0,"s1PassThroughPct":10.0,"phiFdiMeanPrivPct":27.3,"offshoreReinsurancePct":65.0,"cumFdiLeakSs0B":973.4,"cumFdiLeakBlanketB":1070.8,"cumFdiLeakEstonianB":760.6,"cumCapexSs0B":4451.6,"cumCapexBlanketB":4718.7,"cumCapexEstonianB":5756.8,"exergyUsefulWorkRatio":2.81,"fossilImportSs0PctGdp":1.56,"fossilImportSs2PctGdp":0.34,"ndcDomesticClosureSs2Pct":88.0,"mandates":[{"id":"M1_StatusQuo_Capped_Drift","short":"M1: Status-Quo Capped Drift","camPerHh":2161.5,"fdiLeakB":973.4,"onshoreS5Pct":42.0,"phi5":0.3,"omegaFp":0.215,"epCePct":-14.8,"retreatAnn":0.0185,"netHaircutPct":36.0,"debt75PctGdp":220.8,"rovPv2B":0.0,"fossilEndPctGdp":1.56,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":1,"kTotal":15,"shadingRent":"Positive (Split-50%)"},{"id":"M2_ExPost_Crown_Backstop_Only","short":"M2: Ex-Post Crown Backstop Only","camPerHh":2161.5,"fdiLeakB":973.4,"onshoreS5Pct":42.0,"phi5":1.0,"omegaFp":0.268,"epCePct":-8.4,"retreatAnn":0.0046,"netHaircutPct":7.2,"debt75PctGdp":197.8,"rovPv2B":68.4,"fossilEndPctGdp":1.56,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":0,"kTotal":15,"shadingRent":"Positive (Cherry-Pick)"},{"id":"M3_OrderA_Offshore_First","short":"M3: Order A Offshore-First","camPerHh":2161.5,"fdiLeakB":1070.8,"onshoreS5Pct":28.6,"phi5":1.0,"omegaFp":0.242,"epCePct":-10.2,"retreatAnn":0.0046,"netHaircutPct":7.2,"debt75PctGdp":232.3,"rovPv2B":-39.4,"fossilEndPctGdp":1.56,"ndcDomPct":0.0,"zt3FloorB":0.0,"kCleared":3,"kTotal":15,"shadingRent":"Positive (Day-1 Breach)"},{"id":"M4_OrderB_Integrated_Stewardship","short":"M4: Order B Integrated Stewardship","camPerHh":0.0,"fdiLeakB":760.6,"onshoreS5Pct":66.0,"phi5":1.0,"omegaFp":0.562,"epCePct":-0.65,"retreatAnn":0.0,"netHaircutPct":0.0,"debt75PctGdp":40.9,"rovPv2B":324.0,"fossilEndPctGdp":0.34,"ndcDomPct":88.0,"zt3FloorB":110.2,"kCleared":15,"kTotal":15,"shadingRent":"0.000 (Vickrey-Core)"}]}}}</script>
+<!-- END_FG4_CONSOLIDATED_DATA -->
 </html>

@@ -92,3 +92,19 @@ Public_Asset_Stewardship:
   Stewardship_Reform_TFP_Lift: 0.180
   Deferred_Maint_Cavity_Convexity: 2.150
   Recompra_Irreversibility_Premium: 0.350
+Tier2_Corporate_And_SFC:
+  Source_Anchor: "Stats NZ Institutional Sector Accounts & BoP Foreign Equity (RBNZ/OIO); Estonian Income Tax Act (0% retained / 22% distributed CIT, Masso et al. 2013 REStat); NZ Productivity Commission Local Government Commercial Rating Incidence"
+  # Ordered [S1_Primary, S2_Knowledge, S3_Market_NonTrad, S4_Public_Civic, S5_Defence]
+  Foreign_Equity_Share_5: [0.220, 0.380, 0.420, 0.000, 0.000]
+  Gross_Operating_Surplus_Share_5: [0.420, 0.360, 0.380, 0.080, 0.060]
+  Private_CapEx_Share_GOS_5: [0.520, 0.580, 0.460, 0.000, 0.000]
+  Commercial_Rates_Sector_Weights_5: [0.260, 0.160, 0.580, 0.000, 0.000]
+  Commercial_Rates_PassThrough_5: [0.080, 0.200, 0.750, 0.000, 0.000]
+  Dividend_Payout_Share_SS0: 0.620
+  Corporate_Land_Multiple_GDP: 0.850
+  Blanket_CIT_Target_Rate: 0.120
+  Estonian_Distributed_CIT_Rate: 0.220
+  Estonian_Retained_CIT_Rate: 0.000
+  Estonian_Payout_Compression_Share: 0.350
+  Estonian_Onshore_CapEx_Lift_Share: 0.240
+  E3_MNE_ProfitShift_SemiElasticity: 0.800

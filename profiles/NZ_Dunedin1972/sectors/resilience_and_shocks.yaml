@@ -102,6 +102,8 @@ Statutory_Rates_Cap_Overlay:
   S4B_Preventive_Benchmark_PctGDPYr: 0.613              # Table 43B steady-state Sector 4B preventive renewal benchmark (% GDP/yr)
   Backlog_Accrual_Per_CumPctGDP_Deferred: 4.200         # Physical S4B backlog jump (pp) per 1% GDP cumulative deferred preventive renewal
   Matched_Horizon_Annual_OpLoss_Ratio: 8.000            # Table 43B matched-horizon annual operating loss ratio per unit deferred S4B preventive renewal
+  Rel_Infra_Cost_Drift_Real_Yr: 0.0135                  # Stats NZ Capital Goods Price Index (Civil Construction) minus CPI real annual drift (pi_CGPI - pi_CPI)
+  SS2_Infra_Cost_Drift_Compression_Share: 0.550         # Fraction of real civil-construction cost drift compressed by SS2 13-wave procurement standardization
 Insurance_Retreat_Overlay:
   # Wave H2-A: Endogenous Private Insurance Retreat, Absorbing Hazard-Zone State (z_haz) & Cat-3 Buyouts
   Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
@@ -122,6 +124,8 @@ Insurance_Retreat_Overlay:
   Cat3_Buyout_Exit_Clearance_Share: 0.800               # Fraction of hazard-zone parcels cleared back to non-hazard status (1 -> 0) under funded buyout
   LowEquity_LVR_Deposit_Buffer_Frac_Q: 0.200            # Replacement LVR deposit threshold fraction of Q_reg defining underwater collateral lock-in
   Collateral_LockIn_Mobility_Penalty: 2.400             # Gumbel out-migration utility penalty per unit underwater collateral lock-in intensity
+  Offshore_Reinsurance_Share: 0.780                     # RBNZ / ICNZ Canterbury (ChCh_2011) & Gabrielle offshore reinsurance treaty share of insured losses
+  Private_Insured_Loss_Share_Direct: 0.550              # Private/EQC insured share of direct physical peril (H1/H2) catastrophe losses
 Coupled_Hysteresis_Overlay:
   # Wave H2-C: Coupled Dixit-Pindyck Tradable Anchor Exit, Tax-Base Denominator & Gumbel Demographic Hysteresis
   Enable_Coupled_Hysteresis_Default: false              # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false

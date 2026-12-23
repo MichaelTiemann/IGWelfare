@@ -52,6 +52,8 @@ RC = Spec.Rates_Cap;
 write_csv   = get_bool_opt_rc(Opts, 'Write_CSV_Rates_Cap', false);
 out_dir_in  = get_str_opt_rc(Opts,  'OutputDir',           '');
 emerg_mode  = lower(strtrim(get_str_opt_rc(Opts, 'Emergency_Phi5_Mode', 'none')));
+enable_cgpi = get_bool_opt_rc(Opts, 'Enable_TwoPrice_CGPI_Wedge',   false);
+fixed_cgpi  = get_bool_opt_rc(Opts, 'Fixed_CGPI_Wedge_Sensitivity', false);
 
 Years      = Base_Ledger.Years(:);
 nT         = numel(Years);
@@ -102,9 +104,30 @@ m_active_t = double(Years >= cap_trans_yr);
 m_trans_t  = double((Years >= cap_trans_yr) & (Years < cap_bind_yr));
 m_bind_t   = double(Years >= cap_bind_yr);
 
+cgpi_drift    = get_num_opt_rc(Opts, 'Rel_Infra_Cost_Drift_Real_Yr',           RC.Rel_Infra_Cost_Drift_Real_Yr);
+ss2_cgpi_comp = get_num_opt_rc(Opts, 'SS2_Infra_Cost_Drift_Compression_Share', RC.SS2_Infra_Cost_Drift_Compression_Share);
+
 log_g_cap_t     = m_trans_t * log(1.0 + g_real_trans) + m_bind_t * log(1.0 + g_real_bind);
 cum_log_g_cap_t = cumsum(log_g_cap_t) - sum(log_g_cap_t(1:idx_anchor));
 cap_growth_mult = exp(max(0.0, m_active_t) .* cum_log_g_cap_t);
+
+if enable_cgpi
+    eta_0_rc            = double(Base_Ledger.SS0.Delivery_Efficiency_t(idx_2026));
+    eta_ref_rc_t        = double(Base_Ledger.Reform.Delivery_Efficiency_t(:));
+    eff_prog_rc_t       = min(1.0, max(0.0, (eta_ref_rc_t - eta_0_rc) / max(1e-12, max(eta_ref_rc_t) - eta_0_rc)));
+    wedge_ss0_rc_t      = cgpi_drift * ones(nT, 1);
+    wedge_ref_rc_t      = cgpi_drift * (1.0 - (1.0 - double(fixed_cgpi)) * ss2_cgpi_comp * eff_prog_rc_t);
+    m_cap_act_t         = m_trans_t + m_bind_t;
+    log_g_ss0_rc_t      = log_g_cap_t - m_cap_act_t .* log(1.0 + wedge_ss0_rc_t);
+    log_g_ref_rc_t      = log_g_cap_t - m_cap_act_t .* log(1.0 + wedge_ref_rc_t);
+    cum_log_ss0_rc_t    = cumsum(log_g_ss0_rc_t) - sum(log_g_ss0_rc_t(1:idx_anchor));
+    cum_log_ref_rc_t    = cumsum(log_g_ref_rc_t) - sum(log_g_ref_rc_t(1:idx_anchor));
+    cap_growth_mult_ss0 = exp(max(0.0, m_active_t) .* cum_log_ss0_rc_t);
+    cap_growth_mult_ref = exp(max(0.0, m_active_t) .* cum_log_ref_rc_t);
+else
+    cap_growth_mult_ss0 = cap_growth_mult;
+    cap_growth_mult_ref = cap_growth_mult;
+end
 
 % Optional regional disaster recovery debt-service overlay from SL.OffBalanceSheet_Camouflage:
 Emerg_Surch_PctRegGDP_Row = zeros(1, N_reg);
@@ -157,8 +180,13 @@ Cfg_RC = struct( ...
     'Emerg_Surch_PctRegGDP_Row', Emerg_Surch_PctRegGDP_Row, ...
     'm_emerg_window_t',          m_emerg_window_t);
 
-SS0_Cap    = eval_capped_track_vec(Base_Ledger.SS0,    Base_Ledger.Exergy_SS0,    Spec, Cfg_RC);
-Reform_Cap = eval_capped_track_vec(Base_Ledger.Reform, Base_Ledger.Exergy_Reform, Spec, Cfg_RC);
+Cfg_RC_SS0                 = Cfg_RC;
+Cfg_RC_SS0.cap_growth_mult = cap_growth_mult_ss0;
+Cfg_RC_Ref                 = Cfg_RC;
+Cfg_RC_Ref.cap_growth_mult = cap_growth_mult_ref;
+
+SS0_Cap    = eval_capped_track_vec(Base_Ledger.SS0,    Base_Ledger.Exergy_SS0,    Spec, Cfg_RC_SS0);
+Reform_Cap = eval_capped_track_vec(Base_Ledger.Reform, Base_Ledger.Exergy_Reform, Spec, Cfg_RC_Ref);
 
 % Present Value of Hidden Carve-Out & Preventive Cannibalization Operating Drag (2026..2086):
 disc_srtp   = double(DataSpec.Actuarial.Discount_Central);
@@ -232,6 +260,9 @@ SC = struct( ...
     'Cap_Nominal_Band_PctYr',                [g_nom_floor, g_nom_ceil], ...
     'Cap_Real_Transition_PctYr',             100.0 * g_real_trans, ...
     'Cap_Real_Binding_PctYr',                100.0 * g_real_bind, ...
+    'Enable_TwoPrice_CGPI_Wedge',            enable_cgpi, ...
+    'Fixed_CGPI_Wedge_Sensitivity',          fixed_cgpi, ...
+    'Rel_Infra_Cost_Drift_Real_PctYr',       100.0 * cgpi_drift, ...
     'Uncapped_Water_Utility_Share_S4B',      w_wat_s4b, ...
     'CarveOut_Fee_Shift_Share',              alpha_carve, ...
     'Years',                                 Years, ...

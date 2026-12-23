@@ -40,6 +40,7 @@ enable_tail  = get_bool_opt_h2c(Opts,      'Enable_Bellman_Tail_Feedback', true)
 enable_tier3 = get_bool_opt_h2c(Opts,      'Enable_Tier3_Cascades',      true);
 enable_haz   = get_bool_opt_h2c(Opts,      'Enable_Insurance_Retreat_Overlay', false);
 enable_rcap  = get_bool_opt_h2c(Opts,      'Enable_Rates_Cap_In_Hysteresis',   true);
+inc_pre_ss2  = get_bool_opt_h2c(Opts,      'Include_PreShock_SS2_Entry',       false);
 max_ig_it    = round(get_num_opt_h2c(Opts, 'MaxIGIter',                  3.0 * 10.0));
 write_csv    = get_bool_opt_h2c(Opts,      'Write_CSV',                  false);
 verbose_flag = get_bool_opt_h2c(Opts,      'Verbose',                    false);
@@ -140,6 +141,9 @@ Regime_Names = { ...
     'Devolved_StatusQuo_Capped'; ...
     'Crown_Backstop_Only'; ...
     'Integrated_Stewardship_Floor'};
+if inc_pre_ss2
+    Regime_Names{end + 1} = 'PreShock_SS2_Entry';
+end
 nRegimes = numel(Regime_Names);
 nRows    = nT * nRegimes;
 
@@ -232,13 +236,23 @@ for kt = 1:nT
             mun_eb_use = zeros(1, N_reg);
             wat_eb_use = zeros(1, N_reg);
             Stab_use   = Stab_None;
-        else
+        elseif kr == 3
             phi5_use   = phi_nat_val;
             S_sub_use  = Pkt.S_Sub_Nat_Rx5;
             S_cmp_use  = Pkt.S_Cmp_Nat_Rx5;
             S_tsub_use = Pkt.S_Trough_Sub_Nat_Rx5;
             S_tcmp_use = Pkt.S_Trough_Cmp_Nat_Rx5;
             alp_use    = Pkt.Alp_Nat_R;
+            mun_eb_use = zeros(1, N_reg);
+            wat_eb_use = zeros(1, N_reg);
+            Stab_use   = Stab_Floor;
+        else
+            phi5_use   = phi_nat_val;
+            S_sub_use  = Pkt.S_Sub_PreSS2_Rx5;
+            S_cmp_use  = Pkt.S_Cmp_PreSS2_Rx5;
+            S_tsub_use = Pkt.S_Trough_Sub_PreSS2_Rx5;
+            S_tcmp_use = Pkt.S_Trough_Cmp_PreSS2_Rx5;
+            alp_use    = Pkt.Alp_PreSS2_R;
             mun_eb_use = zeros(1, N_reg);
             wat_eb_use = zeros(1, N_reg);
             Stab_use   = Stab_Floor;
@@ -260,9 +274,14 @@ for kt = 1:nT
 
         if enable_haz
             % Stock-aware, restock-blind private underwriting: price from realized event-trough slack
-            % (invariant to ex-post Phi_5 restocking and post-shock S4B renewal closure):
-            Hz_use = Compute_Insurance_Retreat_Spec_And_Markov( ...
-                Spec, Pkt.S_Trough_Sub_Nat_Rx5, Pkt.S_Trough_Cmp_Nat_Rx5, Pkt.Alp_Nat_R, w_ray, q_reg_5, phi5_use, dt_yrs);
+            % (invariant to ex-post Phi_5 restocking on kr=1..3; stock-aware of pre-shock SS2 buffers on kr=4):
+            if kr == 4
+                Hz_use = Compute_Insurance_Retreat_Spec_And_Markov( ...
+                    Spec, Pkt.S_Trough_Sub_PreSS2_Rx5, Pkt.S_Trough_Cmp_PreSS2_Rx5, Pkt.Alp_PreSS2_R, w_ray, q_reg_5, phi5_use, dt_yrs);
+            else
+                Hz_use = Compute_Insurance_Retreat_Spec_And_Markov( ...
+                    Spec, Pkt.S_Trough_Sub_Nat_Rx5, Pkt.S_Trough_Cmp_Nat_Rx5, Pkt.Alp_Nat_R, w_ray, q_reg_5, phi5_use, dt_yrs);
+            end
         else
             Hz_use = Hz_Zero;
         end
@@ -408,6 +427,7 @@ for kt = 1:nT
             'L_Skill_FP_Reg',    L_skill_cur, ...
             'omega_Firm_FP_Reg', omega_cur, ...
             'Step_Final',        Step_it, ...
+            'Hazard_Spec',       Hz_use, ...
             'CE_vs_B0_Reg',      ce_reg_5, ...
             'MigrationMatrix',   Sol_it.MigrationMatrix, ...
             'FP_Iterations',     fp_iters, ...
@@ -770,6 +790,20 @@ nT          = numel(trig_idx);
 Events_List = cell(nT, 1);
 Cum_Rates   = SL_Loc.OffBalanceSheet_Camouflage.Cumulative_Rates_Surcharge_StandAlone_PctRegGDPYr_6x5;
 
+inc_pre_pkt = get_bool_opt_h2c(Opts, 'Include_PreShock_SS2_Entry', false);
+SL_PreSS2   = Spatial_Ledger;
+if inc_pre_pkt && nT > 0
+    Hist_PreSS2 = build_preshock_ss2_hist_h2c(Hist, DataSpec, Spec);
+    o_pre       = struct('Spatial_Mode', sp_mode, 'Phi5_Mode', 'National_Grant_SS1', ...
+                         'Enable_Tier3_Cascades', enable_tier3);
+    if isfield(Opts, 'Enable_Live_Exergy_Chokepoint')
+        o_pre.Enable_Live_Exergy_Chokepoint = Opts.Enable_Live_Exergy_Chokepoint;
+    end
+    if isfield(Opts, 'phi_DC_N'), o_pre.phi_DC_N = Opts.phi_DC_N; end
+    if isfield(Opts, 'phi_DC_S'), o_pre.phi_DC_S = Opts.phi_DC_S; end
+    SL_PreSS2 = Compute_Spatial_Slack_And_Mirage_Ledger(pid_in, DataSpec, Spec, Hist_PreSS2, {}, o_pre);
+end
+
 for kt = 1:nT
     e = trig_idx(kt);
     Events_List{kt} = struct( ...
@@ -788,6 +822,11 @@ for kt = 1:nT
         'S_Trough_Sub_Loc_Rx5',     reshape(SL_Loc.S_SubCell_Trough_6x5x5(e, :, :),                  [N_reg, 5]), ...
         'S_Trough_Cmp_Loc_Rx5',     reshape(SL_Loc.S_SubCell_Complement_6x5x5(e, :, :),              [N_reg, 5]), ...
         'Alp_Loc_R',                double(SL_Loc.SubCell_Active_Share_6x5(e, :)'), ...
+        'S_Sub_PreSS2_Rx5',         reshape(SL_PreSS2.S_SubCell_Post_6x5x5(e, :, :),                 [N_reg, 5]), ...
+        'S_Cmp_PreSS2_Rx5',         reshape(SL_PreSS2.S_SubCell_Complement_Post_6x5x5(e, :, :),      [N_reg, 5]), ...
+        'S_Trough_Sub_PreSS2_Rx5',  reshape(SL_PreSS2.S_SubCell_Trough_6x5x5(e, :, :),               [N_reg, 5]), ...
+        'S_Trough_Cmp_PreSS2_Rx5',  reshape(SL_PreSS2.S_SubCell_Complement_6x5x5(e, :, :),           [N_reg, 5]), ...
+        'Alp_PreSS2_R',             double(SL_PreSS2.SubCell_Active_Share_6x5(e, :)'), ...
         'Cum_Rates_StandAlone_Row', double(Cum_Rates(e, :)));
 end
 end
@@ -1060,4 +1099,48 @@ for r = 1:numel(Regs)
         jD_sub.(hk) = jD_saf.(hk);
     end
 end
+end
+function H2 = build_preshock_ss2_hist_h2c(Hist, DataSpec, Spec)
+H2       = Hist;
+SG       = Spec.Slack;
+IB       = DataSpec.Infrastructure_Baseline;
+eff_base = double(IB.Delivery_Efficiency_Base);
+eff_ref  = double(IB.Delivery_Efficiency_Reform);
+s_ss0_5  = double(SG.S_SS0_Init_5(:)');
+s_ss2_5  = double(SG.S_SS2_Target_5(:)');
+eps_5    = double(SG.Eps_Pole_5(:)');
+nE       = Hist.N_Events;
+
+damp_ss2 = min(1.0, (eff_base / max(1e-12, eff_ref)) * (mean(s_ss0_5) / max(1e-12, mean(s_ss2_5))));
+reb_lift = eff_ref / max(1e-12, eff_base + eff_ref);
+orig_drw = double(Hist.S_Drawdown_6x5);
+orig_reb = double(Hist.S_Rebuilt_6x5);
+orig_rat = sum(orig_reb, 2) ./ max(1e-12, sum(orig_drw, 2));
+
+SPre_2 = zeros(nE, 5);
+SDrw_2 = zeros(nE, 5);
+SReb_2 = zeros(nE, 5);
+SUnr_2 = zeros(nE, 5);
+SPst_2 = zeros(nE, 5);
+
+s_cur = s_ss2_5;
+for e = 1:nE
+    SPre_2(e, :) = s_cur;
+    drw_e        = orig_drw(e, :) * damp_ss2;
+    rat_e        = min(1.0, orig_rat(e) + (1.0 - orig_rat(e)) * reb_lift);
+    reb_e        = drw_e * rat_e;
+    unr_e        = max(0.0, drw_e - reb_e);
+    pst_e        = min(1.0, max(eps_5, s_cur - drw_e + reb_e));
+    SDrw_2(e, :) = drw_e;
+    SReb_2(e, :) = reb_e;
+    SUnr_2(e, :) = unr_e;
+    SPst_2(e, :) = pst_e;
+    s_cur        = pst_e;
+end
+
+H2.S_Pre_6x5        = SPre_2;
+H2.S_Drawdown_6x5   = SDrw_2;
+H2.S_Rebuilt_6x5    = SReb_2;
+H2.S_Unreplaced_6x5 = SUnr_2;
+H2.S_Post_6x5       = SPst_2;
 end

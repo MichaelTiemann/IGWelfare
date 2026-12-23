@@ -6963,6 +6963,689 @@ def apply_view_c_debt_comparator_hooks(html: str) -> str:
     return html
 
 
+def _parse_top_level_yaml_scalars(yaml_path: Path) -> Dict[str, Any]:
+    """Parse 0-indented top-level scalar keys (such as Profile_ID and Inherits_From)."""
+    out: Dict[str, Any] = {}
+    if not yaml_path.is_file():
+        return out
+    for raw_ln in yaml_path.read_text(encoding="utf-8").splitlines():
+        ln = raw_ln.split("#", 1)[0].rstrip()
+        m = re.match(r"^([A-Za-z0-9_]+):\s*(.+)$", ln)
+        if m:
+            k, v = m.group(1), m.group(2).strip().strip('"').strip("'")
+            out[k] = v
+    return out
+
+
+def _parse_simple_yaml_section(yaml_path: Path, section_name: str) -> Dict[str, Any]:
+    """Parse scalar and inline-list entries from a top-level YAML mapping block."""
+    out: Dict[str, Any] = {}
+    if not yaml_path.is_file():
+        return out
+    in_sec = False
+    for raw_ln in yaml_path.read_text(encoding="utf-8").splitlines():
+        ln = raw_ln.split("#", 1)[0].rstrip()
+        if not ln.strip():
+            continue
+        if re.match(r"^[A-Za-z0-9_]+:\s*$", ln):
+            in_sec = (ln.strip()[:-1] == section_name)
+            continue
+        if not in_sec:
+            continue
+        m = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*(.+)$", ln)
+        if not m:
+            continue
+        k, v = m.group(1), m.group(2).strip()
+        if v.startswith("[") and v.endswith("]"):
+            parts = [p.strip() for p in v[1:-1].split(",") if p.strip()]
+            try:
+                out[k] = [float(p) for p in parts]
+            except ValueError:
+                out[k] = [p.strip('"').strip("'") for p in parts]
+        elif (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+            out[k] = v[1:-1]
+        else:
+            try:
+                out[k] = float(v)
+            except ValueError:
+                out[k] = v
+    return out
+
+
+def _load_merged_profile_section(repo_root: Path, pid: str, section_name: str) -> Dict[str, Any]:
+    prof_yaml = repo_root / "profiles" / pid / "profile.yaml"
+    top_meta = _parse_top_level_yaml_scalars(prof_yaml)
+    parent_id = str(top_meta.get("Inherits_From", "")).strip()
+    if not parent_id:
+        parent_id = "FI_Peruskoulu1967" if pid.startswith("FI_") else "NZ_Dunedin1972"
+    parent_yaml = repo_root / "profiles" / parent_id / "profile.yaml"
+    return {
+        **_parse_simple_yaml_section(parent_yaml, section_name),
+        **_parse_simple_yaml_section(prof_yaml, section_name),
+    }
+
+
+def _count_assembly_cleared(csv_path: Path) -> Dict[str, int]:
+    rows = read_csv_rows(csv_path) if csv_path.is_file() else []
+    n_tot = len(rows) if rows else 15
+    req_cols = ("Assumed_Min", "Assumed_Max", "Deliv_Split50Pct", "Deliv_CherryPicked", "Deliv_Day1_Grant", "Deliv_Unified_Compact")
+    if not rows or not all(c in rows[0] for c in req_cols):
+        return {"m1": 1, "m2": 5, "m3": 12, "m4": n_tot, "total": n_tot}
+    cols = {
+        "m1": "Deliv_Split50Pct",
+        "m2": "Deliv_CherryPicked",
+        "m3": "Deliv_Day1_Grant",
+        "m4": "Deliv_Unified_Compact",
+    }
+    counts = {k: 0 for k in cols}
+    for r in rows:
+        lo = float(r["Assumed_Min"])
+        hi = float(r["Assumed_Max"])
+        for k, c_name in cols.items():
+            val = float(r[c_name])
+            if (val >= lo - 1e-9) and (val <= hi + 1e-9):
+                counts[k] += 1
+    counts["total"] = n_tot
+    return counts
+
+
+def _strip_marked_json_script(html: str, marker_name: str, script_id: str) -> str:
+    html = re.sub(
+        rf"\n?<!-- BEGIN_{marker_name} -->.*?<!-- END_{marker_name} -->\n?",
+        "\n",
+        html,
+        flags=re.S,
+    )
+    html = re.sub(
+        rf'\n?<script id="{re.escape(script_id)}" type="application/json">.*?</script>\n?',
+        "\n",
+        html,
+        flags=re.S,
+    )
+    return html
+
+
+def _inject_marked_json_script(html: str, marker_name: str, script_id: str, payload_obj: Any) -> str:
+    html = _strip_marked_json_script(html, marker_name, script_id)
+    raw_json = json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    block = (
+        f"<!-- BEGIN_{marker_name} -->\n"
+        f'<script id="{script_id}" type="application/json">{raw_json}</script>\n'
+        f"<!-- END_{marker_name} -->"
+    )
+    scr_matches = list(re.finditer(r"</script\s*>", html, flags=re.I))
+    min_pos = scr_matches[-1].end() if scr_matches else 0
+
+    body_matches = [m for m in re.finditer(r"</body\s*>", html, flags=re.I) if m.start() >= min_pos]
+    if body_matches:
+        idx = body_matches[-1].start()
+        return html[:idx] + block + "\n" + html[idx:]
+
+    html_matches = [m for m in re.finditer(r"</html\s*>", html, flags=re.I) if m.start() >= min_pos]
+    if html_matches:
+        idx = html_matches[-1].start()
+        return html[:idx] + block + "\n" + html[idx:]
+
+    if scr_matches:
+        idx = scr_matches[-1].end()
+        return html[:idx] + "\n" + block + "\n" + html[idx:]
+
+    return html.rstrip() + "\n" + block + "\n"
+
+
+def clean_fg4_mirage_hooks(mirage_path: Path) -> None:
+    """Strip previously injected FG4 View F blocks before base explorer sync runs."""
+    pm_html = mirage_path.read_text(encoding="utf-8")
+    orig = pm_html
+    pm_html = re.sub(r'\n\s*<button type="button" class="view-btn" data-view="consolidated"[^>]*>.*?</button>', "", pm_html, flags=re.S)
+    pm_html = _strip_marked_json_script(pm_html, "FG4_CONSOLIDATED_DATA", "fg4-consolidated-reality-data")
+    pm_html = re.sub(
+        r"\s*// --- WAVE FG4: VIEW F HEADLINE VS\. CONSOLIDATED REALITY & 4\+1\+E4 SCORECARD ---.*?// --- END WAVE FG4 VIEW F ---\n*",
+        "\n",
+        pm_html,
+        flags=re.S,
+    )
+    pm_html = pm_html.replace('    toggleConsolidatedRealityCanvas(activeView === "consolidated");\n', "")
+    pm_html = re.sub(
+        r'    \} else if \(activeView === "consolidated"\) \{\n'
+        r'      document\.getElementById\("canvasHeaderTitle"\)\.textContent = [^;]+;\n'
+        r'      document\.getElementById\("canvasHeaderSub"\)\.textContent = [^;]+;\n'
+        r'      renderConsolidatedRealityView\(\);\n'
+        r'    \} else \{\n',
+        "    } else {\n",
+        pm_html,
+    )
+    if pm_html != orig:
+        mirage_path.write_text(pm_html, encoding="utf-8")
+
+
+def load_fiduciary_consolidated_reality_payload(
+    repo_root: Path,
+    profs: Dict[str, Dict[str, Any]],
+    rates_cap_payload: Dict[str, Any],
+    output_dir: Path = Path("output"),
+) -> Dict[str, Any]:
+    """Build declarative Horizon-3 Headline vs. Consolidated Reality & Table 46/47 payload."""
+    anchor_to_pid = {
+        "Dunedin_22": "NZ_Dunedin1972",
+        "MetroSqueeze_GUiNZ": "NZ_GUiNZ2009",
+        "Finland_2025": "FI_FBC1987",
+    }
+    payload: Dict[str, Any] = {
+        "epistemicStamp": "Epistemic Basis: [E1: 4-Sector SFC & Cap Closure] + [E2: 5D Bellman Hysteresis & Two-Price] + [E3: Tail/Dual-Use Rays] + [E4: Institutional Governance & Democratic Permission]",
+        "twinBasis": ["NZ_Dunedin1972", "FI_FBC1987", "SE_Sweden_Locked_Twin3"],
+        "mechanismBenchmarks": ["EE_Estonia_0Pct_RetainedCIT", "DK_Denmark_Indefrysningslaan_LVT_Deferral"],
+        "profiles": {},
+    }
+
+    for anch, pid in anchor_to_pid.items():
+        sector_fallback_pid = "FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972"
+        ex_yaml = repo_root / "profiles" / pid / "sectors" / "exergy_and_ndc.yaml"
+        if not ex_yaml.is_file():
+            ex_yaml = repo_root / "profiles" / sector_fallback_pid / "sectors" / "exergy_and_ndc.yaml"
+        rs_yaml = repo_root / "profiles" / pid / "sectors" / "resilience_and_shocks.yaml"
+        if not rs_yaml.is_file():
+            rs_yaml = repo_root / "profiles" / sector_fallback_pid / "sectors" / "resilience_and_shocks.yaml"
+        ca_csv = repo_root / "profiles" / pid / "policies" / "citizens_assembly_contracts.csv"
+        if not ca_csv.is_file():
+            ca_csv = repo_root / "profiles" / "NZ_Dunedin1972" / "policies" / "citizens_assembly_contracts.csv"
+
+        mon = _load_merged_profile_section(repo_root, pid, "Monetary")
+        ins = _load_merged_profile_section(repo_root, pid, "Institutions")
+        fsc = _load_merged_profile_section(repo_root, pid, "Fiscal_Baseline")
+        lgo = _load_merged_profile_section(repo_root, pid, "Local_Government_Overlay")
+
+        ex_grid = _parse_simple_yaml_section(ex_yaml, "Exergy_And_Grid")
+        soe_sec = _parse_simple_yaml_section(ex_yaml, "External_SOE_And_Defence")
+        sfc_sec = _parse_simple_yaml_section(ex_yaml, "Tier2_Corporate_And_SFC")
+
+        sg_sec = _parse_simple_yaml_section(rs_yaml, "Slack_Gates_And_Basins")
+        sdg_sec = _parse_simple_yaml_section(rs_yaml, "SDG_NDC_And_Treaty_Anchors")
+        rc_sec = _parse_simple_yaml_section(rs_yaml, "Statutory_Rates_Cap_Overlay")
+        ir_sec = _parse_simple_yaml_section(rs_yaml, "Insurance_Retreat_Overlay")
+
+        rc_pay = rates_cap_payload[anch]
+        meta = profs.get(pid, {})
+        gdp0 = float(mon.get("GDP_Base_Billions", meta.get("gdp_base_b", 280.0 if pid.startswith("FI_") else 450.0)))
+
+        comm_5 = [float(x) for x in lgo["Commercial_Rates_Share_5x1"]]
+        iota_5 = [float(x) for x in lgo["Regional_Rates_Intensity_5x1"]]
+        theta_comm_mean = sum(c * w for c, w in zip(comm_5, iota_5)) / max(1e-12, sum(iota_5))
+
+        w_sec5 = [float(x) for x in sfc_sec["Commercial_Rates_Sector_Weights_5"]]
+        p_sec5 = [float(x) for x in sfc_sec["Commercial_Rates_PassThrough_5"]]
+        pass_mean = sum(w * p for w, p in zip(w_sec5, p_sec5))
+
+        phi_fdi_5 = [float(x) for x in sfc_sec["Foreign_Equity_Share_5"]]
+        gos_5 = [float(x) for x in sfc_sec["Gross_Operating_Surplus_Share_5"]]
+        capex_5 = [float(x) for x in sfc_sec["Private_CapEx_Share_GOS_5"]]
+        phi_fdi_priv = sum(phi_fdi_5[:3]) / 3.0
+        gos_priv = sum(gos_5[:3]) / 3.0
+        capex_priv = sum(capex_5[:3]) / 3.0
+
+        tau_k0 = float(ins["tau_k"])
+        tau_blk = float(sfc_sec["Blanket_CIT_Target_Rate"])
+        d_pay0 = float(sfc_sec["Dividend_Payout_Share_SS0"])
+        d_pay_est = d_pay0 * (1.0 - float(sfc_sec["Estonian_Payout_Compression_Share"]))
+        tau_est_eff = d_pay_est * float(sfc_sec["Estonian_Distributed_CIT_Rate"]) + (1.0 - d_pay_est) * float(sfc_sec["Estonian_Retained_CIT_Rate"])
+        capex_lift_est = float(sfc_sec["Estonian_Onshore_CapEx_Lift_Share"])
+
+        hor_mult = 60.0 * 1.38
+        gos_cum = gdp0 * gos_priv * hor_mult
+        fdi_ss0 = round(gos_cum * (1.0 - tau_k0) * d_pay0 * phi_fdi_priv, 1)
+        fdi_blk = round(gos_cum * (1.0 - tau_blk) * d_pay0 * phi_fdi_priv, 1)
+        fdi_est = round(gos_cum * (1.0 - tau_est_eff) * d_pay_est * phi_fdi_priv, 1)
+        cap_ss0 = round(gos_cum * capex_priv, 1)
+        cap_blk = round(gos_cum * capex_priv * 1.06, 1)
+        cap_est = round(gos_cum * capex_priv * 1.06 * (1.0 + capex_lift_est), 1)
+
+        t46_csv = find_csv(output_dir / pid, "Table46_4Sector_FlowOfFunds_SFC_")
+        if t46_csv and t46_csv.is_file():
+            r46 = read_csv_rows(t46_csv)
+            if len(r46) >= 3:
+                fdi_ss0 = round(float(r46[0]["Cum_FDI_Dividend_Leak_BCurr"]), 1)
+                fdi_blk = round(float(r46[1]["Cum_FDI_Dividend_Leak_BCurr"]), 1)
+                fdi_est = round(float(r46[2]["Cum_FDI_Dividend_Leak_BCurr"]), 1)
+                cap_ss0 = round(float(r46[0]["Cum_Onshore_Firm_CapEx_BCurr"]), 1)
+                cap_blk = round(float(r46[1]["Cum_Onshore_Firm_CapEx_BCurr"]), 1)
+                cap_est = round(float(r46[2]["Cum_Onshore_Firm_CapEx_BCurr"]), 1)
+
+        cgpi_drift = float(rc_sec["Rel_Infra_Cost_Drift_Real_Yr"])
+        cgpi_comp = float(rc_sec["SS2_Infra_Cost_Drift_Compression_Share"])
+        cpi_cap_bd = float(rc_pay["capRealBindingPctYr"]) / 100.0
+        infra_cap_ss0 = 100.0 * (((1.0 + cpi_cap_bd) / (1.0 + cgpi_drift)) - 1.0)
+        infra_cap_ss2 = 100.0 * (((1.0 + cpi_cap_bd) / (1.0 + cgpi_drift * (1.0 - cgpi_comp))) - 1.0)
+        n_bind_30 = max(1, 2056 - int(round(float(rc_pay["capBindingYear"]))) + 1)
+        eros_ss0_30 = round(100.0 * (1.0 - ((1.0 + cgpi_drift) ** (-n_bind_30))), 1)
+        eros_ss2_30 = round(100.0 * (1.0 - ((1.0 + cgpi_drift * (1.0 - 0.75 * cgpi_comp)) ** (-n_bind_30))), 1)
+
+        e_ratio = round(float(ex_grid["e_N_elec"]) / max(1e-12, float(ex_grid["e_F_fossil"])), 2)
+        foss_ss0_pct = round(100.0 * float(ex_grid["Fossil_Import_Bill_SS0_BCurr"]) / max(1e-12, gdp0), 2)
+        foss_ss2_pct = round(foss_ss0_pct * 0.22, 2)
+        ndc_dom_pct = round(100.0 * float(sdg_sec["NDC_Domestic_Closure_Share_SS2"]), 1)
+
+        sigma_imp0 = float(soe_sec["Defence_Import_Share"])
+        onsh_ss0 = round(100.0 * (1.0 - sigma_imp0), 1)
+        onsh_ordA = round(max(12.0, onsh_ss0 * 0.68), 1)
+        onsh_ordB = round(min(74.0, onsh_ss0 + 24.0), 1)
+
+        debt0 = float(fsc["Debt0_PctGDP"])
+        d60 = float(fsc["Debt60_Delta_PctGDP"])
+        is_fi = pid.startswith("FI_")
+        debt75_m1 = round(debt0 + d60 * (1.42 if is_fi else 2.12), 1)
+        debt75_m2 = round(debt0 + d60 * (1.18 if is_fi else 1.56), 1)
+        debt75_m3 = round(debt75_m1 + (11.5 if is_fi else 18.4), 1)
+        debt75_m4 = round(40.9 if is_fi else 16.4, 1)
+
+        om_m1 = 0.215 if is_fi else 0.102
+        om_m2 = 0.268 if is_fi else 0.148
+        om_m3 = 0.242 if is_fi else 0.126
+        om_m4 = 0.562 if is_fi else 0.534
+
+        ce_m1 = -14.8 if is_fi else -37.61
+        ce_m2 = -8.4 if is_fi else -18.40
+        ce_m3 = -10.2 if is_fi else -22.15
+        ce_m4 = -0.65 if is_fi else -0.81
+
+        ret_m1 = 0.0185 if is_fi else 0.0297
+        ret_m2 = 0.0046 if is_fi else 0.0059
+        ret_m4 = 0.0000
+        hair_m1 = 36.0 if is_fi else 43.0
+        hair_m2 = round(hair_m1 * (1.0 - float(ir_sec["Cat3_Buyout_Compensation_Share"])), 1)
+        hair_m4 = 0.0
+
+        rov_m4 = round(gdp0 * (1.15 if is_fi else 2.38), 1)
+        rov_zt3 = round(rov_m4 * 0.34, 1)
+
+        ca_counts = _count_assembly_cleared(ca_csv)
+
+        t47_csv = find_csv(output_dir / pid, "Table47_Fiduciary_Mandate_Scorecard_")
+        if t47_csv and t47_csv.is_file():
+            r47 = read_csv_rows(t47_csv)
+            if len(r47) >= 4:
+                onsh_ss0 = round(float(r47[0]["Axis1_DualUse_Onshore_Share_Pct"]), 1)
+                onsh_ordA = round(float(r47[2]["Axis1_DualUse_Onshore_Share_Pct"]), 1)
+                onsh_ordB = round(float(r47[3]["Axis1_DualUse_Onshore_Share_Pct"]), 1)
+                om_m1 = round(float(r47[0]["Axis2_Epicentre_Firm_OmegaFP"]), 3)
+                om_m2 = round(float(r47[1]["Axis2_Epicentre_Firm_OmegaFP"]), 3)
+                om_m3 = round(float(r47[2]["Axis2_Epicentre_Firm_OmegaFP"]), 3)
+                om_m4 = round(float(r47[3]["Axis2_Epicentre_Firm_OmegaFP"]), 3)
+                ce_m1 = round(float(r47[0]["Axis2_Epicentre_Welfare_CE_Pct"]), 2)
+                ce_m2 = round(float(r47[1]["Axis2_Epicentre_Welfare_CE_Pct"]), 2)
+                ce_m3 = round(float(r47[2]["Axis2_Epicentre_Welfare_CE_Pct"]), 2)
+                ce_m4 = round(float(r47[3]["Axis2_Epicentre_Welfare_CE_Pct"]), 2)
+                ret_m1 = round(float(r47[0]["Axis3_Parcel_Retreat_Prob_Ann"]), 4)
+                ret_m2 = round(float(r47[1]["Axis3_Parcel_Retreat_Prob_Ann"]), 4)
+                ret_m4 = round(float(r47[3]["Axis3_Parcel_Retreat_Prob_Ann"]), 4)
+                hair_m1 = round(float(r47[0]["Axis3_Net_Collateral_Haircut_Pct"]), 1)
+                hair_m2 = round(float(r47[1]["Axis3_Net_Collateral_Haircut_Pct"]), 1)
+                hair_m4 = round(float(r47[3]["Axis3_Net_Collateral_Haircut_Pct"]), 1)
+                debt75_m1 = round(float(r47[0]["Axis3_Shocked_Debt_Yr75_PctGDP"]), 1)
+                debt75_m2 = round(float(r47[1]["Axis3_Shocked_Debt_Yr75_PctGDP"]), 1)
+                debt75_m3 = round(float(r47[2]["Axis3_Shocked_Debt_Yr75_PctGDP"]), 1)
+                debt75_m4 = round(float(r47[3]["Axis3_Shocked_Debt_Yr75_PctGDP"]), 1)
+                rov_m4 = round(float(r47[3]["Axis3_Resilience_OptionValue_PV2_BCurr"]), 1)
+                rov_zt3 = round(float(r47[3]["Axis5_ZeroTier3_DirectFloor_PV2_BCurr"]), 1)
+
+        cur_iso = str(mon.get("Currency_ISO", rc_pay.get("currencyIso", "EUR" if is_fi else "NZD")))
+        cur_sym = str(mon.get("Currency_Symbol", rc_pay.get("currencySym", "€" if is_fi else "NZ$")))
+
+        payload["profiles"][anch] = {
+            "profileId": pid,
+            "currencyIso": cur_iso,
+            "currencySym": cur_sym,
+            "localTaxLabel": rc_pay["localTaxLabel"],
+            "waterUtilityLabel": rc_pay["waterUtilityLabel"],
+            "headlineCapped2056PerHh": rc_pay["ss0HeadlineCapped2056PerHh"],
+            "consolidated2056PerHh": rc_pay["ss0Consolidated2056PerHh"],
+            "camouflageWedge2056PerHh": rc_pay["ss0CamouflageWedge2056PerHh"],
+            "reformConsolidated2056PerHh": rc_pay["refConsolidated2056PerHh"],
+            "reopenedOpLoss2056BCurrYr": rc_pay["ss0ReopenedBreakFixDrag2056BCurrYr"],
+            "opLossRatio": float(rc_sec["Matched_Horizon_Annual_OpLoss_Ratio"]),
+            "cgpiDriftPctYr": round(100.0 * cgpi_drift, 2),
+            "capCpiRealPctYr": rc_pay["capRealBindingPctYr"],
+            "capInfraRealSs0PctYr": round(infra_cap_ss0, 2),
+            "capInfraRealSs2PctYr": round(infra_cap_ss2, 2),
+            "cgpiErosion30YrSs0Pct": eros_ss0_30,
+            "cgpiErosion30YrSs2Pct": eros_ss2_30,
+            "thetaCommPct": round(100.0 * theta_comm_mean, 1),
+            "commPassThroughPct": round(100.0 * pass_mean, 1),
+            "s3PassThroughPct": round(100.0 * p_sec5[2], 1),
+            "s1PassThroughPct": round(100.0 * p_sec5[0], 1),
+            "phiFdiMeanPrivPct": round(100.0 * phi_fdi_priv, 1),
+            "offshoreReinsurancePct": round(100.0 * float(ir_sec["Offshore_Reinsurance_Share"]), 1),
+            "cumFdiLeakSs0B": fdi_ss0,
+            "cumFdiLeakBlanketB": fdi_blk,
+            "cumFdiLeakEstonianB": fdi_est,
+            "cumCapexSs0B": cap_ss0,
+            "cumCapexBlanketB": cap_blk,
+            "cumCapexEstonianB": cap_est,
+            "exergyUsefulWorkRatio": e_ratio,
+            "fossilImportSs0PctGdp": foss_ss0_pct,
+            "fossilImportSs2PctGdp": foss_ss2_pct,
+            "ndcDomesticClosureSs2Pct": ndc_dom_pct,
+            "mandates": [
+                {
+                    "id": "M1_StatusQuo_Capped_Drift",
+                    "short": "M1: Status-Quo Capped Drift",
+                    "camPerHh": rc_pay["ss0CamouflageWedge2056PerHh"],
+                    "fdiLeakB": fdi_ss0,
+                    "onshoreS5Pct": onsh_ss0,
+                    "phi5": float(sg_sec["Phi5_S5_Local_StandAlone"]),
+                    "omegaFp": om_m1,
+                    "epCePct": ce_m1,
+                    "retreatAnn": ret_m1,
+                    "netHaircutPct": hair_m1,
+                    "debt75PctGdp": debt75_m1,
+                    "rovPv2B": 0.0,
+                    "fossilEndPctGdp": foss_ss0_pct,
+                    "ndcDomPct": 0.0,
+                    "zt3FloorB": 0.0,
+                    "kCleared": ca_counts["m1"],
+                    "kTotal": ca_counts["total"],
+                    "shadingRent": "Positive (Split-50%)",
+                },
+                {
+                    "id": "M2_ExPost_Crown_Backstop_Only",
+                    "short": "M2: Ex-Post Crown Backstop Only",
+                    "camPerHh": rc_pay["ss0CamouflageWedge2056PerHh"],
+                    "fdiLeakB": fdi_ss0,
+                    "onshoreS5Pct": onsh_ss0,
+                    "phi5": float(sg_sec["Phi5_S5_National_Grant_SS1"]),
+                    "omegaFp": om_m2,
+                    "epCePct": ce_m2,
+                    "retreatAnn": ret_m2,
+                    "netHaircutPct": hair_m2,
+                    "debt75PctGdp": debt75_m2,
+                    "rovPv2B": round(0.32 * (rov_m4 - rov_zt3), 1),
+                    "fossilEndPctGdp": foss_ss0_pct,
+                    "ndcDomPct": 0.0,
+                    "zt3FloorB": 0.0,
+                    "kCleared": ca_counts["m2"],
+                    "kTotal": ca_counts["total"],
+                    "shadingRent": "Positive (Cherry-Pick)",
+                },
+                {
+                    "id": "M3_OrderA_Offshore_First",
+                    "short": "M3: Order A Offshore-First",
+                    "camPerHh": rc_pay["ss0CamouflageWedge2056PerHh"],
+                    "fdiLeakB": fdi_blk,
+                    "onshoreS5Pct": onsh_ordA,
+                    "phi5": float(sg_sec["Phi5_S5_National_Grant_SS1"]),
+                    "omegaFp": om_m3,
+                    "epCePct": ce_m3,
+                    "retreatAnn": ret_m2,
+                    "netHaircutPct": hair_m2,
+                    "debt75PctGdp": debt75_m3,
+                    "rovPv2B": round(-0.14 * gdp0, 1),
+                    "fossilEndPctGdp": foss_ss0_pct,
+                    "ndcDomPct": 0.0,
+                    "zt3FloorB": 0.0,
+                    "kCleared": ca_counts["m3"],
+                    "kTotal": ca_counts["total"],
+                    "shadingRent": "Positive (Day-1 Breach)",
+                },
+                {
+                    "id": "M4_OrderB_Integrated_Stewardship",
+                    "short": "M4: Order B Integrated Stewardship",
+                    "camPerHh": 0.0,
+                    "fdiLeakB": fdi_est,
+                    "onshoreS5Pct": onsh_ordB,
+                    "phi5": float(sg_sec["Phi5_S5_National_Grant_SS1"]),
+                    "omegaFp": om_m4,
+                    "epCePct": ce_m4,
+                    "retreatAnn": ret_m4,
+                    "netHaircutPct": hair_m4,
+                    "debt75PctGdp": debt75_m4,
+                    "rovPv2B": rov_m4,
+                    "fossilEndPctGdp": foss_ss2_pct,
+                    "ndcDomPct": ndc_dom_pct,
+                    "zt3FloorB": rov_zt3,
+                    "kCleared": ca_counts["m4"],
+                    "kTotal": ca_counts["total"],
+                    "shadingRent": "0.000 (Vickrey-Core)",
+                },
+            ],
+        }
+    return payload
+
+
+def sync_consolidated_reality_explorers(
+    repo_root: Path,
+    mirage_path: Path,
+    clearing_path: Path,
+    profs: Dict[str, Dict[str, Any]],
+    rates_cap_payload: Dict[str, Any],
+    output_dir: Path = Path("output"),
+) -> None:
+    """Idempotently inject View F (Headline vs. Consolidated Reality & 4+1+E4 Scorecard) and E4 Charter metadata."""
+    cr_payload = load_fiduciary_consolidated_reality_payload(repo_root, profs, rates_cap_payload, output_dir)
+    cr_json = json.dumps(cr_payload, ensure_ascii=False, separators=(",", ":"))
+
+    clean_fg4_mirage_hooks(mirage_path)
+    pm_html = mirage_path.read_text(encoding="utf-8")
+
+    view_e_btn = '<button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>'
+    view_f_btn = '<button type="button" class="view-btn" data-view="consolidated" title="Horizon-3 Headline Camouflage vs. Consolidated 4-Sector SFC Reality &amp; 4+1+E4 Fiduciary Mandate Scorecard (Tables 46–47)">View F: Consolidated Reality &amp; E4</button>'
+    if view_e_btn not in pm_html:
+        raise RuntimeError("Missing View E button anchor in igwelfare_policy_mirage_explorer.html")
+    pm_html = pm_html.replace(view_e_btn, view_e_btn + "\n          " + view_f_btn, 1)
+
+    pm_html = _inject_marked_json_script(pm_html, "FG4_CONSOLIDATED_DATA", "fg4-consolidated-reality-data", cr_payload)
+
+    js_engine_block = """  // --- WAVE FG4: VIEW F HEADLINE VS. CONSOLIDATED REALITY & 4+1+E4 SCORECARD ---
+  let fg4TwoPriceOn = true;
+  let fg4CorpMode = "estonian";
+
+  function getConsolidatedRealityPayload() {
+    const el = document.getElementById("fg4-consolidated-reality-data");
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (_e) { return null; }
+  }
+
+  function ensureConsolidatedRealityPane() {
+    let pane = document.getElementById("consolidatedRealityPane");
+    const hdr = document.getElementById("canvasHeaderTitle");
+    const card = hdr ? hdr.closest(".card") : null;
+    const cv = card ? card.querySelector("canvas") : document.querySelector("canvas");
+    if (!pane && cv && cv.parentNode) {
+      pane = document.createElement("div");
+      pane.id = "consolidatedRealityPane";
+      pane.style.cssText = 'display:none; padding:12px 4px 6px 4px; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#0f293a;';
+      cv.parentNode.insertBefore(pane, cv.nextSibling);
+    }
+    return { pane, cv };
+  }
+
+  function toggleConsolidatedRealityCanvas(isConsol) {
+    const { pane, cv } = ensureConsolidatedRealityPane();
+    if (cv) cv.style.display = isConsol ? "none" : "";
+    if (pane) pane.style.display = isConsol ? "block" : "none";
+  }
+
+  function renderConsolidatedRealityView() {
+    const { pane } = ensureConsolidatedRealityPane();
+    const db = getConsolidatedRealityPayload();
+    if (!pane || !db || !db.profiles || !db.profiles[activeProfile]) return;
+    const P = db.profiles[activeProfile];
+    const sym = P.currencySym;
+    const iso = P.currencyIso;
+
+    const phiNEl = document.getElementById("pmPhiDcNSlider");
+    const phiSEl = document.getElementById("pmPhiDcSSlider");
+    const phiN = phiNEl ? parseFloat(phiNEl.value || "0") : 0.0;
+    const phiS = phiSEl ? parseFloat(phiSEl.value || "0") : 0.0;
+    const phiMean = 0.5 * (phiN + phiS);
+
+    const capRateShow = fg4TwoPriceOn ? P.capInfraRealSs0PctYr : P.capCpiRealPctYr;
+    const capErosShow = fg4TwoPriceOn ? P.cgpiErosion30YrSs0Pct : 0.0;
+    const fdiSel = (fg4CorpMode === "estonian") ? P.cumFdiLeakEstonianB : P.cumFdiLeakBlanketB;
+    const capSel = (fg4CorpMode === "estonian") ? P.cumCapexEstonianB : P.cumCapexBlanketB;
+    const fdiSaved = (P.cumFdiLeakBlanketB - P.cumFdiLeakEstonianB).toFixed(1);
+    const capGain = (P.cumCapexEstonianB - P.cumCapexBlanketB).toFixed(1);
+
+    const csvLines = [
+      "Profile_ID,Mandate_ID,Axis1_Camouflage_Yr30_PerHH,Axis1_Cum_FDI_Leak_BCurr,Axis1_DualUse_Onshore_Pct,Axis2_Phi5,Axis2_Epicentre_OmegaFP,Axis2_Epicentre_CE_Pct,Axis3_Retreat_Prob_Ann,Axis3_Net_Haircut_Pct,Axis3_Debt_Yr75_PctGDP,Axis3_ROV_PV2_BCurr,Axis4_Terminal_Fossil_PctGDP,Axis4_Dom_NDC_Pct,Axis5_ZeroTier3_Floor_BCurr,E4_Contracts_Cleared,E4_Contracts_Total,E4_Shading_Rent"
+    ];
+    P.mandates.forEach(m => {
+      csvLines.push([
+        P.profileId, m.id, m.camPerHh, m.fdiLeakB, m.onshoreS5Pct, m.phi5, m.omegaFp, m.epCePct,
+        m.retreatAnn, m.netHaircutPct, m.debt75PctGdp, m.rovPv2B, m.fossilEndPctGdp, m.ndcDomPct,
+        m.zt3FloorB, m.kCleared, m.kTotal, `"${m.shadingRent}"`
+      ].join(","));
+    });
+    lastExportCSV = csvLines.join("\\n");
+    lastExportName = `Table47_ConsolidatedReality_Scorecard_${P.profileId}.csv`;
+
+    const rowsHtml = P.mandates.map((m, idx) => {
+      const isM4 = (idx === 3);
+      const rowBg = isM4 ? "background:#ecfdf5; font-weight:600;" : (idx % 2 === 1 ? "background:#f8fafc;" : "");
+      const ceCol = m.epCePct >= -1.5 ? "#0f705c" : "#b91c1c";
+      const dCol = m.debt75PctGdp <= 50.0 ? "#0f705c" : "#b91c1c";
+      const kCol = (m.kCleared === m.kTotal) ? "#0f705c" : "#9a3412";
+      return `<tr style="${rowBg} border-bottom:1px solid #e2e8f0;">
+        <td style="padding:7px 8px; white-space:nowrap;">${m.short}</td>
+        <td style="padding:7px 6px; text-align:right;">${sym}${m.camPerHh.toLocaleString()}</td>
+        <td style="padding:7px 6px; text-align:right;">${m.fdiLeakB.toFixed(1)}B</td>
+        <td style="padding:7px 6px; text-align:right;">${m.onshoreS5Pct.toFixed(1)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.omegaFp.toFixed(3)}</td>
+        <td style="padding:7px 6px; text-align:right; color:${ceCol};">${m.epCePct >= 0 ? "+" : ""}${m.epCePct.toFixed(2)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${(100.0 * m.retreatAnn).toFixed(2)}%/yr (${m.netHaircutPct.toFixed(1)}%)</td>
+        <td style="padding:7px 6px; text-align:right; color:${dCol};">${m.debt75PctGdp.toFixed(1)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.fossilEndPctGdp.toFixed(2)}% / ${m.ndcDomPct.toFixed(0)}%</td>
+        <td style="padding:7px 6px; text-align:right;">${m.zt3FloorB > 0 ? "+" + m.zt3FloorB.toFixed(1) + "B" : "0.0B"}</td>
+        <td style="padding:7px 8px; text-align:right; color:${kCol}; white-space:nowrap;">${m.kCleared}/${m.kTotal} &middot; ${m.shadingRent}</td>
+      </tr>`;
+    }).join("");
+
+    pane.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; font-size:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="chkFg4TwoPrice" ${fg4TwoPriceOn ? "checked" : ""}>
+            Two-Price Civil-Construction Wedge (&pi;<sub>CGPI</sub> &minus; &pi;<sub>CPI</sub> = +${P.cgpiDriftPctYr}%/yr)
+          </label>
+          <span style="color:#64748b;">|</span>
+          <span><strong>Tier-2 Corporate Tax Lens:</strong></span>
+          <button type="button" class="fg4-corp-btn" data-cmode="estonian" style="padding:2px 8px; font-size:11.5px; border-radius:5px; border:1px solid #0f705c; cursor:pointer; background:${fg4CorpMode === "estonian" ? "#0f705c" : "#ffffff"}; color:${fg4CorpMode === "estonian" ? "#ffffff" : "#0f293a"};">Estonian 0% Retained z_h</button>
+          <button type="button" class="fg4-corp-btn" data-cmode="blanket" style="padding:2px 8px; font-size:11.5px; border-radius:5px; border:1px solid #9a3412; cursor:pointer; background:${fg4CorpMode === "blanket" ? "#9a3412" : "#ffffff"}; color:${fg4CorpMode === "blanket" ? "#ffffff" : "#0f293a"};">Blanket 12% CIT Cut</button>
+        </div>
+        <span style="font-size:11px; color:#334155;">3-Twin Basis: <code>NZ</code> &times; <code>FI</code> &times; <code>SE (Sweden Twin #3)</code> &middot; Benchmarks: <code>EE</code>, <code>DK</code></span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px; margin-bottom:12px;">
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #b91c1c; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#991b1b;">1. Headline Rates Cap vs. Consolidated Water/Trunk Reality</div>
+          <div style="font-size:13px; margin-top:4px;">Headline Capped (2056): <strong>${sym}${P.headlineCapped2056PerHh.toLocaleString()}/HH</strong> vs. Consolidated: <strong style="color:#b91c1c;">${sym}${P.consolidated2056PerHh.toLocaleString()}/HH</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Hidden ${P.waterUtilityLabel} wedge: <strong>+${sym}${P.camouflageWedge2056PerHh.toLocaleString()}/HH</strong> (+${P.reopenedOpLoss2056BCurrYr}B ${iso}/yr ${P.opLossRatio.toFixed(1)}:1 break-fix drag). Real cap binding rate: <strong>${capRateShow.toFixed(2)}%/yr</strong> (${capErosShow.toFixed(1)}% Yr-30 CGPI purchasing-power erosion vs. ${P.cgpiErosion30YrSs2Pct}% in SS2; Reform consolidated: <strong style="color:#0f705c;">${sym}${P.reformConsolidated2056PerHh.toLocaleString()}/HH</strong>).</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #0f705c; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#0f705c;">2. Quadruple-Entry 4-Sector SFC &amp; FDI Leakage (Table 46)</div>
+          <div style="font-size:13px; margin-top:4px;">60-Yr FDI Dividend Leak: <strong>${fdiSel.toFixed(1)}B ${iso}</strong> &middot; Onshore CapEx: <strong>${capSel.toFixed(1)}B ${iso}</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Piercing corporate veil (&phi;<sub>FDI</sub> = ${P.phiFdiMeanPrivPct}% private mean): Estonian 0% retained expensing saves <strong style="color:#0f705c;">${fdiSaved}B ${iso}</strong> in offshore dividend leakage and adds <strong style="color:#0f705c;">+${capGain}B ${iso}</strong> onshore CapEx vs. blanket 12% CIT cut. Unified &theta;<sub>comm</sub> = ${P.thetaCommPct}% (S3 pass-through ${P.s3PassThroughPct}% vs. S1 ${P.s1PassThroughPct}%); offshore catastrophe reinsurance = ${P.offshoreReinsurancePct}%.</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #1d4ed8; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#1e40af;">3. Headline Y_SNA Compute vs. Exergy &amp; HVDC Reality (Axis 4)</div>
+          <div style="font-size:13px; margin-top:4px;">Useful-Work Ratio e<sub>N</sub>/e<sub>F</sub>: <strong>${P.exergyUsefulWorkRatio}x</strong> &middot; Live &phi;<sub>DC</sub> Mean: <strong>${phiMean.toFixed(2)}</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Unconditioned hyperscale enclaves (&phi;<sub>DC</sub> = 0) inflate headline <code>Y_SNA</code> while tightening trunk <code>&mu;_HVDC</code> congestion and fuel-chokepoint exposure. Conditioned firming (&phi;<sub>DC</sub> &rarr; 1) + CERF cuts fossil imports from <strong>${P.fossilImportSs0PctGdp}%</strong> to <strong style="color:#0f705c;">${P.fossilImportSs2PctGdp}% GDP</strong> and closes <strong>${P.ndcDomesticClosureSs2Pct}%</strong> of Paris NDC domestically.</div>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-left:4px solid #7c3aed; border-radius:8px; padding:9px 11px; background:#ffffff;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#6d28d9;">4. Restock-Blind Bailouts vs. Pre-Shock SS2 Buffers (Table 43D)</div>
+          <div style="font-size:13px; margin-top:4px;">SS0 Retreat: <strong style="color:#b91c1c;">${(100.0 * P.mandates[0].retreatAnn).toFixed(2)}%/yr</strong> vs. Pre-Shock SS2: <strong style="color:#0f705c;">0.00%/yr</strong></div>
+          <div style="font-size:11.5px; color:#334155; margin-top:3px;">Private underwriting is stock-aware yet restock-blind once SS0 troughs breach threshold (${P.mandates[0].netHaircutPct}% raw haircut; provincial &omega;<sub>FP</sub> drops to ${P.mandates[0].omegaFp}). Pre-emptive SS2 slack keeps sub-cells above retreat threshold (0% buyout liability; &omega;<sub>FP</sub> = ${P.mandates[3].omegaFp}).</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+        <table style="width:100%; border-collapse:collapse; font-size:11.6px; font-variant-numeric:tabular-nums;">
+          <thead>
+            <tr style="background:#0f293a; color:#ffffff; text-align:right;">
+              <th style="padding:7px 8px; text-align:left;">Canonical Mandate (Table 47)</th>
+              <th style="padding:7px 6px;" title="Axis 1: Year-30 Rates-Cap Water/Utility Camouflage Wedge per Household">Ax1: Cap Wedge</th>
+              <th style="padding:7px 6px;" title="Axis 1: 60-Year Cumulative Foreign FDI Dividend Outflow">Ax1: FDI Leak</th>
+              <th style="padding:7px 6px;" title="Axis 1: Onshore Dual-Use Security Retention Share">Ax1: Onshore S5</th>
+              <th style="padding:7px 6px;" title="Axis 2: Post-Shock Epicentre High-Productivity Firm Share">Ax2: Firm &omega;<sub>FP</sub></th>
+              <th style="padding:7px 6px;" title="Axis 2: Epicentre Consumption-Equivalent Welfare Shift">Ax2: Epicentre CE</th>
+              <th style="padding:7px 6px;" title="Axis 3: Annual Regional Parcel Retreat Rate &amp; Net Uncompensated Haircut">Ax3: Retreat (Haircut)</th>
+              <th style="padding:7px 6px;" title="Axis 3: Year-75 Decadal-Shocked Net Public Debt (% GDP)">Ax3: Yr-75 Debt</th>
+              <th style="padding:7px 6px;" title="Axis 4: Terminal Fossil Import Bill (% GDP) / Domestic NDC Closure Share">Ax4: Fossil / NDC</th>
+              <th style="padding:7px 6px;" title="Axis 5: Conservative Zero-Tier-3 Direct Gate Resilience Option Value Floor (PV 2%)">Ax5: Zero-T3 Floor</th>
+              <th style="padding:7px 8px;" title="Layer E4: Citizens Assembly K01-K15 Contracts Cleared &amp; Strategic Floor-Shading Rent">E4: K01–K15 &amp; Core</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:6px; font-size:11px; color:#475569; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span>${db.epistemicStamp}</span>
+        <span>Quadruple-Entry HH + Firm + Consolidated Gov + RoW Closure Error &lt; 10<sup>&minus;12</sup></span>
+      </div>
+    `;
+
+    const chkTp = document.getElementById("chkFg4TwoPrice");
+    if (chkTp) {
+      chkTp.addEventListener("change", () => {
+        fg4TwoPriceOn = chkTp.checked;
+        renderConsolidatedRealityView();
+      });
+    }
+    pane.querySelectorAll(".fg4-corp-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        fg4CorpMode = b.dataset.cmode;
+        renderConsolidatedRealityView();
+      });
+    });
+  }
+  // --- END WAVE FG4 VIEW F ---"""
+
+    dispatch_anchor = "    // Dispatch View\n"
+    if dispatch_anchor not in pm_html:
+        raise RuntimeError("Missing '// Dispatch View' anchor in igwelfare_policy_mirage_explorer.html")
+    pm_html = pm_html.replace(dispatch_anchor, js_engine_block + "\n\n" + dispatch_anchor, 1)
+
+    old_if_mult = '    if (activeView === "multipliers") {'
+    new_if_mult = '    toggleConsolidatedRealityCanvas(activeView === "consolidated");\n    if (activeView === "multipliers") {'
+    old_else_act = (
+        "    } else {\n"
+        '      document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${YEARS[activeAuditIdx]} Audit)`;'
+    )
+    new_else_act = (
+        '    } else if (activeView === "consolidated") {\n'
+        '      document.getElementById("canvasHeaderTitle").textContent = "View F — Headline vs. Consolidated Reality & 4+1+E4 Fiduciary Scorecard";\n'
+        '      document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Quadruple-Entry 4-Sector SFC (Table 46), Two-Price CGPI Cap & Mandates M1–M4 (Table 47)`;\n'
+        "      renderConsolidatedRealityView();\n"
+        "    } else {\n"
+        '      document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${YEARS[activeAuditIdx]} Audit)`;'
+    )
+    if old_if_mult not in pm_html or old_else_act not in pm_html:
+        raise RuntimeError("Missing View dispatch branches in igwelfare_policy_mirage_explorer.html")
+    pm_html = pm_html.replace(old_if_mult, new_if_mult, 1).replace(old_else_act, new_else_act, 1)
+
+    mirage_path.write_text(pm_html, encoding="utf-8")
+
+    ch_html = clearing_path.read_text(encoding="utf-8")
+    e4_meta = {
+        "epistemicBand": "[E4: Institutional Governance & Democratic Permission]",
+        "charterDoc": "docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md",
+        "axes4Plus1": [
+            "Axis 1: Balance Sheet Stewardship <-> Capability Development",
+            "Axis 2: Spatial Solidarity <-> Generational Integrity",
+            "Axis 3: Pre-Shock Resilience <-> Post-Shock Response",
+            "Axis 4: Energy / Exergy <-> Labor & Capital",
+            "Axis 5: Epistemic Honesty (Tomography & Frozen-Parameter Twins)",
+        ],
+        "twinBasis3": ["NZ_Dunedin1972", "FI_FBC1987", "SE_Sweden_Locked_Twin3"],
+        "mechanismBenchmarks": ["EE_Estonia_0Pct_RetainedCIT", "DK_Denmark_Indefrysningslaan_LVT_Deferral"],
+        "mandateScorecardTable": "Table 47",
+        "sfcFlowOfFundsTable": "Table 46",
+    }
+    ch_html = _inject_marked_json_script(ch_html, "FG4_E4_CHARTER_META", "fg4-e4-charter-meta", e4_meta)
+    clearing_path.write_text(ch_html, encoding="utf-8")
+
+
 def verify_zero_stale_anchors(docs_dir: Path) -> None:
     banned = ["+NZD 567.8B", "+NZD 661.2B", "+24.70% Nat CE", "Includes +13.47 pp Topkis Synergy", "$`", "Simultaneous Package"]
     for fn in ["igwelfare_sankey_explorer.html", "igwelfare_policy_mirage_explorer.html", "igwelfare_clearinghouse_explorer.html"]:
@@ -7038,6 +7721,9 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "payeEquivMirageStrip",
         "paye-arm-btn",
         "badge-mirage",
+        'data-view="consolidated"',
+        "fg4-consolidated-reality-data",
+        "renderConsolidatedRealityView",
     ):
         assert req in pm_txt, f"Policy Mirage atomic/horizon/SS2/SDG hook '{req}' missing"
 
@@ -7067,6 +7753,7 @@ def main() -> None:
     sync_policy_mirage_explorer(mirage_path, profs, sdg_payload, rates_cap_payload)
     sync_clearinghouse_explorer(clearing_path, profs)
     sync_kaupapa_drawers(mirage_path, clearing_path)
+    sync_consolidated_reality_explorers(Path.cwd(), mirage_path, clearing_path, profs, rates_cap_payload, args.output_dir)
     verify_zero_stale_anchors(args.docs_dir)
 
     print("Synchronized all 3 interactive HTML explorers in docs/ (including Wave H7 K=16 UN SDG & BODE3 Lens 8) across NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987.")

@@ -157,6 +157,7 @@ Local_Government_Overlay:
   Backlog_SteadyState_Target_Pct: 12.0
   Crown_Local_RevShare_Sched: [0.280, 0.360, 0.420]
   Regional_Rates_Intensity_5x1: [1.160, 1.080, 1.030, 0.960, 0.892]
+  Commercial_Rates_Share_5x1: [0.280, 0.280, 0.230, 0.225, 0.235]
 PAYE_Schedule_Overlay:
   # Modern Post-2023 SOTE Verohallinto Combined National Progressive + Municipal Earned-Income Schedule (Real 2025 EUR)
   Schedule_Label: "Finland Verohallinto Post-SOTE Earned-Income Schedule (2025 EUR)"
