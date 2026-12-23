@@ -23,6 +23,7 @@ setup_igw_paths();
 profiles = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987', 'FI_Peruskoulu1967'};
 tmp_dir  = tempname();
 mkdir(tmp_dir);
+cleanup_r2 = onCleanup(@() local_cleanup_res_ledgers(tmp_dir)); %#ok<NASGU>
 
 for kp = 1:numel(profiles)
     pid = profiles{kp};
@@ -163,4 +164,8 @@ for kp = 1:numel(profiles)
 end
 
 fprintf('[PASS] test_resilience_ledgers: Tables 37-41 verified across all 4 NZ/FI twins (VFI Toolkit 1.0x Bellman, 0-ULP baseline isolation).\n');
+end
+
+function local_cleanup_res_ledgers(d)
+if isfolder(d), rmdir(d, 's'); end
 end

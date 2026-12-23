@@ -259,8 +259,10 @@ for kt = 1:nT
         p_tail_5  = min(p_cap, p0_ss0 * m_reg_col') * double(enable_tail);
 
         if enable_haz
+            % Stock-aware, restock-blind private underwriting: price from realized event-trough slack
+            % (invariant to ex-post Phi_5 restocking and post-shock S4B renewal closure):
             Hz_use = Compute_Insurance_Retreat_Spec_And_Markov( ...
-                Spec, S_sub_tail, S_cmp_tail, alp_use, w_ray, q_reg_5, phi5_use, dt_yrs);
+                Spec, Pkt.S_Trough_Sub_Nat_Rx5, Pkt.S_Trough_Cmp_Nat_Rx5, Pkt.Alp_Nat_R, w_ray, q_reg_5, phi5_use, dt_yrs);
         else
             Hz_use = Hz_Zero;
         end
@@ -477,11 +479,14 @@ function Sol = solve_coupled_bellman_once( ...
     G_in, pz0_7_c, P_in, jDist_start, Regs, pop_w, D_left, p_tail_reg, ...
     Pi_Firm_2x2xR, Hz, Pi_mig_B0, nz_base, enable_haz, hi_skill_sh, max_ig_it)
 
-N_reg   = numel(Regs);
-P_solve = P_in;
-pi_z_rw = G_in.pi_z;
-pi_z_ig = G_in.pi_z;
-row_err = 0.0;
+N_reg    = numel(Regs);
+P_solve  = P_in;
+pi_z_rw  = G_in.pi_z;
+pi_z_sub = G_in.pi_z;
+pi_z_ig  = G_in.pi_z;
+row_err  = 0.0;
+alp_row  = min(1.0, max(0.0, double(Hz.SubCell_Active_Footprint_Reg(:)')));
+has_ret  = enable_haz & (double(Hz.p_Retreat_Period_Reg(:)') > 0.0) & (alp_row > 0.0);
 
 for r = 1:N_reg
     hk  = ['HH_', Regs{r}];
@@ -495,23 +500,28 @@ for r = 1:N_reg
     end
 
     if enable_haz
-        P2_abs       = Hz.Pi_Haz_2x2xR(:, :, r);
-        pzk_hh       = kron(P2_abs, pz_prod);
-        pi_z_rw.(hk) = pzk_hh;
-        pi_z_ig.(hk) = kron([1.0, 0.0; 1.0, 0.0], pz_prod);
+        P2_abs        = Hz.Pi_Haz_2x2xR(:, :, r);
+        pzk_sub       = kron(P2_abs, pz_prod);
+        pzk_saf       = kron(eye(2), pz_prod);
+        pi_z_rw.(hk)  = pzk_saf;
+        pi_z_sub.(hk) = pzk_sub;
+        pi_z_ig.(hk)  = kron([1.0, 0.0; 1.0, 0.0], pz_prod);
         P_solve.mu_maint_haz_add.(hk) = double(Hz.mu_maint_haz_add_Reg(r));
         P_solve.chi_bar_haz_mult.(hk) = double(Hz.chi_bar_haz_mult_Reg(r));
         P_solve.ebar_haz_add.(hk)     = double(Hz.ebar_haz_add_Reg(r));
+        row_err = max(row_err, max(abs(sum(pzk_sub, 2) - 1.0)));
+        pzk_hh  = pzk_saf;
     else
         pzk_hh       = pz_prod;
         pi_z_rw.(hk) = pzk_hh;
         pi_z_ig.(hk) = pzk_hh;
     end
 
-    pf_r         = Pi_Firm_2x2xR(:, :, r);
-    pi_z_rw.(fk) = pf_r;
-    pi_z_ig.(fk) = pf_r;
-    row_err      = max([row_err, max(abs(sum(pzk_hh, 2) - 1.0)), max(abs(sum(pf_r, 2) - 1.0))]);
+    pf_r          = Pi_Firm_2x2xR(:, :, r);
+    pi_z_rw.(fk)  = pf_r;
+    pi_z_sub.(fk) = pf_r;
+    pi_z_ig.(fk)  = pf_r;
+    row_err       = max([row_err, max(abs(sum(pzk_hh, 2) - 1.0)), max(abs(sum(pf_r, 2) - 1.0))]);
 end
 
 [V, Pol] = Solve_VFI_PhaseSplit(G_in.n_d, G_in.n_a, G_in.n_z, G_in.N_j, ...
@@ -524,6 +534,30 @@ sim_o.a_grid = G_in.a_grid;
 Cache = Precompute_HH_StationaryCache(Pol, G_in.n_d, G_in.n_a, G_in.n_z, G_in.N_j, ...
     G_in.d_grid, G_in.a_grid, pi_z_rw, P_solve, sim_o, Regs);
 
+V_sub     = V;
+Cache_sub = Cache;
+if any(has_ret)
+    Regs_act = Regs(has_ret);
+    [V_act, Pol_act] = Solve_VFI_PhaseSplit(G_in.n_d, G_in.n_a, G_in.n_z, G_in.N_j, ...
+        G_in.d_grid, G_in.a_grid, G_in.z_grid, pi_z_sub, G_in.ReturnFn, P_solve, ...
+        G_in.DiscountFactorParamNames, G_in.vfoptions, Regs_act);
+    Cache_act = Precompute_HH_StationaryCache(Pol_act, G_in.n_d, G_in.n_a, G_in.n_z, G_in.N_j, ...
+        G_in.d_grid, G_in.a_grid, pi_z_sub, P_solve, sim_o, Regs_act);
+    for ka = 1:numel(Regs_act)
+        hk_a = ['HH_', Regs_act{ka}];
+        V_sub.(hk_a)     = V_act.(hk_a);
+        Cache_sub.(hk_a) = Cache_act.(hk_a);
+    end
+end
+
+V_mix = V;
+for r = 1:N_reg
+    if has_ret(r)
+        hk = ['HH_', Regs{r}];
+        V_mix.(hk) = (1.0 - alp_row(r)) * V.(hk) + alp_row(r) * V_sub.(hk);
+    end
+end
+
 hk1    = ['HH_', Regs{1}];
 na_vec = G_in.n_a.(hk1);
 na1    = na_vec(1);
@@ -534,14 +568,30 @@ J_age  = round(double(G_in.N_j.(hk1)));
 a_vals = double(gather(G_in.a_grid.(hk1)(1:na1)));
 h_vals = double(gather(G_in.a_grid.(hk1)((na1 + 1):(na1 + nh))));
 
-jD       = jDist_start;
-StatD    = struct();
-Pi_mig0  = [eye(N_reg), zeros(N_reg, 1)];
-Pi_mig_f = Pi_mig0;
+jD        = jDist_start;
+StatD     = struct();
+StatD_sub = struct();
+Pi_mig0   = [eye(N_reg), zeros(N_reg, 1)];
+Pi_mig_f  = Pi_mig0;
 
 for it = 1:max_ig_it
-    StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
-    [jD_base, IG_Diag] = Build_IntergenTransitionMatrix(StatD, Pol, V, ...
+    if enable_haz
+        [jD_saf_in, jD_sub_in] = split_block_jdist_h2c(jD, Regs, nz_base, alp_row, has_ret);
+        StatD = PushForward_HH_Dist(StatD, jD_saf_in, Cache, Regs);
+        if any(has_ret)
+            Regs_act  = Regs(has_ret);
+            StatD_sub = PushForward_HH_Dist(StatD_sub, jD_sub_in, Cache_sub, Regs_act);
+            for r = 1:N_reg
+                if has_ret(r)
+                    hk = ['HH_', Regs{r}];
+                    StatD.(hk) = (1.0 - alp_row(r)) * StatD.(hk) + alp_row(r) * StatD_sub.(hk);
+                end
+            end
+        end
+    else
+        StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
+    end
+    [jD_base, IG_Diag] = Build_IntergenTransitionMatrix(StatD, Pol, V_mix, ...
         G_in.n_d, G_in.n_a, G_in.n_z, G_in.d_grid, G_in.a_grid, G_in.z_grid, pi_z_ig, P_solve, Regs);
     Pi_mig0 = extract_mig_matrix_h2c(IG_Diag, N_reg);
 
@@ -555,26 +605,49 @@ for it = 1:max_ig_it
         row_err  = max(row_err, max(abs(sum(Pi_mig_f, 2) - 1.0)));
     end
 
-    err = max(cellfun(@(r) max(abs(double(gather(jD_new.(['HH_', r])(:))) - double(gather(jD.(['HH_', r])(:))))), Regs));
+    err = 0.0;
+    for r_e = 1:N_reg
+        hk_e = ['HH_', Regs{r_e}];
+        err  = max(err, max(abs(double(gather(jD_new.(hk_e)(:))) - double(gather(jD.(hk_e)(:))))));
+    end
     jD  = jD_new;
     if err < 1e-9
         break;
     end
 end
-StatD = PushForward_HH_Dist(StatD, jD, Cache, Regs);
 if enable_haz
+    [jD_saf_in, jD_sub_in] = split_block_jdist_h2c(jD, Regs, nz_base, alp_row, has_ret);
+    StatD = PushForward_HH_Dist(StatD, jD_saf_in, Cache, Regs);
+    if any(has_ret)
+        Regs_act  = Regs(has_ret);
+        StatD_sub = PushForward_HH_Dist(StatD_sub, jD_sub_in, Cache_sub, Regs_act);
+        for r = 1:N_reg
+            if has_ret(r)
+                hk = ['HH_', Regs{r}];
+                StatD.(hk) = (1.0 - alp_row(r)) * StatD.(hk) + alp_row(r) * StatD_sub.(hk);
+            end
+        end
+    end
     [~, Pi_mig_f, mig_err] = apply_haz_lockin_h2c_vec( ...
         StatD, jD, Pi_mig0, Pi_mig_B0, Regs, pop_w, a_vals, na1, nh, nth, nz_base, J_age, Hz);
     row_err = max(row_err, mig_err);
+    V1_saf_5d = stack_reg_v1_h2c(V,         Regs, na1, nh, nth, nz_tot);
+    V1_sub_5d = stack_reg_v1_h2c(V_sub,     Regs, na1, nh, nth, nz_tot);
+    jD_saf_5d = stack_reg_4d_h2c(jD_saf_in, Regs, na1, nh, nth, nz_tot);
+    jD_sub_5d = stack_reg_4d_h2c(jD_sub_in, Regs, na1, nh, nth, nz_tot);
+    ev_saf    = sum(reshape(V1_saf_5d, [], N_reg) .* reshape(jD_saf_5d, [], N_reg), 1) ./ max(1e-12, sum(reshape(jD_saf_5d, [], N_reg), 1));
+    ev_sub    = sum(reshape(V1_sub_5d, [], N_reg) .* reshape(jD_sub_5d, [], N_reg), 1) ./ max(1e-12, sum(reshape(jD_sub_5d, [], N_reg), 1));
+    ev_reg    = (1.0 - alp_row) .* ev_saf + alp_row .* ev_sub;
+    jD_5d     = stack_reg_4d_h2c(jD, Regs, na1, nh, nth, nz_tot);
+else
+    StatD  = PushForward_HH_Dist(StatD, jD, Cache, Regs);
+    V1_5d  = stack_reg_v1_h2c(V,  Regs, na1, nh, nth, nz_tot);
+    jD_5d  = stack_reg_4d_h2c(jD, Regs, na1, nh, nth, nz_tot);
+    V1_2d  = reshape(V1_5d, [], N_reg);
+    jD_2d  = reshape(jD_5d, [], N_reg);
+    ev_reg = sum(V1_2d .* jD_2d, 1) ./ max(1e-12, sum(jD_2d, 1));
 end
-
-% Tensor-vectorized multi-region EV_Reg and mobile skilled cohort human-capital index:
-V_6d   = stack_reg_5d_h2c(V,     Regs, na1, nh, nth, nz_tot, J_age);
-jD_5d  = stack_reg_4d_h2c(jD,    Regs, na1, nh, nth, nz_tot);
-
-V1_2d  = reshape(V_6d(:, :, :, :, 1, :), [], N_reg);
-jD_2d  = reshape(jD_5d,                  [], N_reg);
-ev_reg = sum(V1_2d .* jD_2d, 1) ./ max(1e-12, sum(jD_2d, 1));
+V = V_mix;
 
 Marg_h_j1    = reshape(sum(sum(sum(jD_5d, 1), 3), 4), [nh, N_reg]);
 hbar_j1_reg  = (h_vals(:)' * Marg_h_j1) ./ max(1e-15, sum(Marg_h_j1, 1));
@@ -731,14 +804,20 @@ if isempty(Pi_mig_B0)
     Pi_mig_B0 = Pi_mig0;
 end
 
-SD_6d     = stack_reg_5d_h2c(StatD, Regs, na1, nh, nth, nz_tot, J_age);
-SD_h1_6d  = SD_6d(:, :, :, (nz0 + 1):nz_tot, :, :);
-
-tot_m_row = max(1e-15, sum(reshape(SD_6d,    [], N_reg), 1));
-haz_m_row = sum(reshape(SD_h1_6d, [], N_reg), 1);
+tot_m_row = zeros(1, N_reg);
+haz_m_row = zeros(1, N_reg);
+Marg_a_h1 = zeros(na1, N_reg);
+K_h1      = nh * nth * nz0 * J_age;
+for r_s = 1:N_reg
+    SD_r   = reshape(StatD.(['HH_', Regs{r_s}]), [na1, nh, nth, nz_tot, J_age]);
+    SD_h1  = reshape(SD_r(:, :, :, (nz0 + 1):nz_tot, :), [na1, K_h1]);
+    marg_r = double(gather(sum(SD_h1, 2)));
+    tot_m_row(r_s)    = double(gather(sum(SD_r(:))));
+    haz_m_row(r_s)    = double(gather(sum(SD_h1(:))));
+    Marg_a_h1(:, r_s) = marg_r;
+end
+tot_m_row = max(1e-15, tot_m_row);
 s_haz_row = min(1.0, max(0.0, haz_m_row ./ tot_m_row));
-
-Marg_a_h1  = reshape(sum(reshape(SD_h1_6d, [na1, nh * nth * nz0 * J_age, N_reg]), 2), [na1, N_reg]);
 dA_row     = max(0.0, double(Hz.Exit_Equity_Haircut_Stock_Reg(:)'));
 dep_row    = max(1e-12, double(Hz.LVR_Deposit_Buffer_Stock_Reg(:)'));
 a_col      = a_vals(:);
@@ -789,9 +868,12 @@ sh_c_row = sum(In_c_OD, 1) ./ In_tot_r;
 W_hair   = (In_h_OD .* ((1.0 - I_reg) + theta_cl * I_reg)) ./ In_tot_r;
 sh_h1_r  = ((diag(In_h_OD)') * (1.0 - theta_cl)) ./ In_tot_r;
 
-jD_5d    = stack_reg_4d_h2c(jD_base, Regs, na1, nh, nth, nz_tot);
 K_sub    = nh * nth * nz0;
-Clean_3d = reshape(jD_5d(:, :, :, 1:nz0, :), [na1, K_sub, N_reg]);
+Clean_3d = zeros(na1, K_sub, N_reg);
+for r_c = 1:N_reg
+    jD_r = reshape(jD_base.(['HH_', Regs{r_c}]), [na1, nh, nth, nz_tot]);
+    Clean_3d(:, :, r_c) = reshape(double(gather(jD_r(:, :, :, 1:nz0))), [na1, K_sub]);
+end
 Clean_3d = Clean_3d ./ max(1e-15, sum(sum(Clean_3d, 1), 2));
 
 A_post  = min(a_col(na1), max(a_col(1), a_col - dA_row));
@@ -906,16 +988,26 @@ end
 
 function T_6d = stack_reg_5d_h2c(S_struct, Regs, d1, d2, d3, d4, d5)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4, d5]), ...
-    Regs, 'UniformOutput', false);
-T_6d  = cell2mat(reshape(c_row, [1, 1, 1, 1, 1, N_reg]));
+T_6d  = zeros(d1, d2, d3, d4, d5, N_reg);
+for r = 1:N_reg
+    T_6d(:, :, :, :, :, r) = reshape(double(gather(S_struct.(['HH_', Regs{r}]))), [d1, d2, d3, d4, d5]);
+end
+end
+
+function T_5d = stack_reg_v1_h2c(V_struct, Regs, d1, d2, d3, d4)
+N_reg = numel(Regs);
+T_5d  = zeros(d1, d2, d3, d4, N_reg);
+for r = 1:N_reg
+    T_5d(:, :, :, :, r) = reshape(double(gather(V_struct.(['HH_', Regs{r}])(:, :, :, :, 1))), [d1, d2, d3, d4]);
+end
 end
 
 function T_5d = stack_reg_4d_h2c(S_struct, Regs, d1, d2, d3, d4)
 N_reg = numel(Regs);
-c_row = cellfun(@(r) reshape(double(gather(S_struct.(['HH_', r]))), [d1, d2, d3, d4]), ...
-    Regs, 'UniformOutput', false);
-T_5d  = cell2mat(reshape(c_row, [1, 1, 1, 1, N_reg]));
+T_5d  = zeros(d1, d2, d3, d4, N_reg);
+for r = 1:N_reg
+    T_5d(:, :, :, :, r) = reshape(double(gather(S_struct.(['HH_', Regs{r}]))), [d1, d2, d3, d4]);
+end
 end
 
 function v = get_bool_opt_h2c(S, fn, defv)
@@ -939,5 +1031,33 @@ if isfield(S, fn) && ~isempty(S.(fn))
     s = char(S.(fn));
 else
     s = defv;
+end
+end
+
+function [jD_saf, jD_sub] = split_block_jdist_h2c(jD_in, Regs, nz0, alp_row, has_ret)
+jD_saf = jD_in;
+jD_sub = jD_in;
+for r = 1:numel(Regs)
+    hk   = ['HH_', Regs{r}];
+    jd_r = double(gather(jD_in.(hk)));
+    c_sl = jd_r(:, :, :, 1:nz0);
+    h_sl = jd_r(:, :, :, (nz0 + 1):(2 * nz0));
+    z_sl = zeros(size(c_sl));
+    c_clean     = c_sl / max(1e-15, sum(c_sl(:)));
+    jD_saf.(hk) = cat(4, c_clean, z_sl);
+    if has_ret(r) && alp_row(r) > 0.0
+        sh_h1_tot = min(alp_row(r), sum(h_sl(:)));
+        sh_h1_sub = min(1.0, sh_h1_tot / alp_row(r));
+        h_sum     = sum(h_sl(:));
+        if h_sum > 1e-15
+            h_norm = h_sl / h_sum;
+        else
+            h_norm = c_clean;
+        end
+        sub_4d      = cat(4, (1.0 - sh_h1_sub) * c_clean, sh_h1_sub * h_norm);
+        jD_sub.(hk) = sub_4d / max(1e-15, sum(sub_4d(:)));
+    else
+        jD_sub.(hk) = jD_saf.(hk);
+    end
 end
 end

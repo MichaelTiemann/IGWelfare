@@ -71,11 +71,22 @@ if isnan(slowWarnSec) || slowWarnSec <= 0
     slowWarnSec = 5.0;
 end
 
+outTreeDir     = fullfile(repoRoot, 'output');
+goldTreeDir    = fullfile(here, 'output');
+snapBeforeTest = [snapshot_tree_state(outTreeDir, 'output'); snapshot_tree_state(goldTreeDir, 'tests/output')];
+
 nPass = 0; nFail = 0; nSkip = 0;
 for k = 1:numel(names)
     tTest = tic();
     try
         feval(names{k});
+        snapAfterTest = [snapshot_tree_state(outTreeDir, 'output'); snapshot_tree_state(goldTreeDir, 'tests/output')];
+        leakedPaths = diff_tree_snapshots(snapBeforeTest, snapAfterTest);
+        snapBeforeTest = snapAfterTest;
+        if ~isempty(leakedPaths)
+            error('IGWelfare:OutputLeak', 'Unisolated write/delete in canonical output tree: %s', ...
+                strjoin(leakedPaths(1:min(5, numel(leakedPaths))), ', '));
+        end
         dtSec = toc(tTest);
         slowTag = '';
         if dtSec >= slowWarnSec
@@ -85,6 +96,7 @@ for k = 1:numel(names)
         Backend.FlushConsole();
         nPass = nPass + 1;
     catch err
+        snapBeforeTest = [snapshot_tree_state(outTreeDir, 'output'); snapshot_tree_state(goldTreeDir, 'tests/output')];
         dtSec = toc(tTest);
         if strcmp(err.identifier, 'tests:skip')
             fprintf('SKIP [%6.2fs] %s: %s\n', dtSec, names{k}, strtrim(err.message));
@@ -132,9 +144,15 @@ fullOnlySoakNames = { ...
     'test_cr4_monograph_parity', ...
     'test_doc2t_four_ring_parity', ...
     'test_dynamic_surplus_portfolio_ge', ...
+    'test_h2a_insurance_retreat_absorbing_zhaz', ...
+    'test_h2c_coupled_hysteresis_fixedpoint', ...
+    'test_h3_plot_horizon2_hysteresis_and_camouflage', ...
     'test_ns3_5region_ge_parity', ...
     'test_referee_macro_stresstests', ...
+    'test_resilience_ledgers', ...
     'test_resilience_suite_and_plots', ...
+    'test_spatial_bellman_exception', ...
+    'test_spatial_mirage_plots', ...
     'test_spatial_suite_reentrancy', ...
     'test_spec_doc_parity', ...
     'test_speedup_ablation_parity', ...
@@ -177,6 +195,40 @@ switch mode
     otherwise
         error('Unknown IGWELFARE_TEST_MODE: %s', mode);
 end
+end
+
+function entries = snapshot_tree_state(rootDir, prefix)
+entries = {};
+if ~isfolder(rootDir)
+    return;
+end
+listing = dir(rootDir);
+for i = 1:numel(listing)
+    nm = listing(i).name;
+    if strcmp(nm, '.') || strcmp(nm, '..')
+        continue;
+    end
+    rel = [prefix, '/', nm];
+    fullp = fullfile(rootDir, nm);
+    if listing(i).isdir
+        sub = snapshot_tree_state(fullp, rel);
+        entries = [entries; sub]; %#ok<AGROW>
+    else
+        entries{end+1, 1} = sprintf('%s|%d|%.8f', rel, listing(i).bytes, listing(i).datenum); %#ok<AGROW>
+    end
+end
+end
+
+function changed = diff_tree_snapshots(beforeList, afterList)
+addedOrMod = setdiff(afterList, beforeList);
+removed    = setdiff(beforeList, afterList);
+raw        = [addedOrMod(:); removed(:)];
+changed    = cell(size(raw));
+for i = 1:numel(raw)
+    barIdx = strfind(raw{i}, '|');
+    changed{i} = raw{i}(1:barIdx(1)-1);
+end
+changed = unique(changed);
 end
 
 function tf = is_noninteractive()

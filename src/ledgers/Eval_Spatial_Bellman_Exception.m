@@ -137,6 +137,9 @@ else
     exc_b0_keys{end + 1} = b0_key;
     exc_b0_vals{end + 1} = Sol_B0;
 end
+if isfield(Sol_B0, 'Pol_Firm')
+    G_SS0.vfoptions.ReusePostParenting = extract_firm_cache_exc(Sol_B0.V, Sol_B0.Pol_Firm, Regs);
+end
 
 % Verify 0-ULP identity when p_vec == 0:
 Sol_ZeroChk = exc_b0_vals{find(strcmp(exc_b0_keys, b0_key), 1)};
@@ -417,11 +420,9 @@ n_low_h = max(1, floor(nh / 3));
 
 for r = 1:N_reg
     hk   = ['HH_', Regs{r}];
-    V_r  = double(gather(V.(hk)));
+    v1   = double(gather(V.(hk)(:, :, :, :, 1)));
     SD_r = double(gather(StatD.(hk)));
     jD_r = double(gather(jD.(hk)));
-
-    v1        = V_r(:, :, :, :, 1);
     ev_reg(r) = sum(v1(:) .* jD_r(:)) / max(1e-12, sum(jD_r(:)));
 
     marg_a        = reshape(sum(reshape(SD_r, na1, []), 2), [na1, 1]);
@@ -446,8 +447,14 @@ V1_sz          = size(V.(hk1));
 states_per_reg = numel(V.(hk1));
 states_per_age = states_per_reg / V1_sz(end);
 
+Pol_Firm = struct();
+for r_f = 1:N_reg
+    fk = ['Firm_', Regs{r_f}];
+    if isfield(Pol, fk), Pol_Firm.(fk) = Pol.(fk); end
+end
 Sol = struct( ...
     'V',                    V, ...
+    'Pol_Firm',             Pol_Firm, ...
     'StatD',                StatD, ...
     'jDist',                jD, ...
     'EV_Reg',               ev_reg, ...
@@ -460,6 +467,15 @@ Sol = struct( ...
     'Markov_RowSum_MaxErr', row_err, ...
     'States_Per_Age',       states_per_age, ...
     'States_Per_Region',    states_per_reg);
+end
+
+function FC = extract_firm_cache_exc(V_in, Pol_f_in, Regs)
+Vf = struct();
+for r = 1:numel(Regs)
+    fk = ['Firm_', Regs{r}];
+    if isfield(V_in, fk), Vf.(fk) = V_in.(fk); end
+end
+FC = struct('V', Vf, 'Policy', Pol_f_in);
 end
 
 function w_dom = stationary_domestic_pop_5(Pi_mig, pop_w_init)

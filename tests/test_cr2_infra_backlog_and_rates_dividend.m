@@ -1,3 +1,4 @@
+function test_cr2_infra_backlog_and_rates_dividend()
 %% WAVE CR2 REGRESSION GATE: T0=2023 PRE- vs POST-COALITION 2026 ANCHOR, BACKLOG DECAY & RATES DIVIDEND
 % File: tests/test_cr2_infra_backlog_and_rates_dividend.m
 % Verifies across all 4 empirical profiles (NZ_Dunedin1972, NZ_GUiNZ2009,
@@ -164,11 +165,17 @@ assert(L_NZ.Coalition_2023_to_2026_Summary.Real_Rates_Jump_2023_to_2026_Pct > ..
        L_FI.Coalition_2023_to_2026_Summary.Real_Rates_Jump_2023_to_2026_Pct, ...
     'Expected NZ 2023->2026 real council rates shock (%) > Finland.');
 
-tmp_out = tempname;
+tmp_out = tempname();
 mkdir(tmp_out);
+cleanup_cr2 = onCleanup(@() local_cleanup_cr2(tmp_out)); %#ok<NASGU>
 P_csv = Apply_Empirical_Data(Configure_Grid_And_Prefs(struct('Profile_ID', 'NZ_Dunedin1972', 'Spatial_Mode', '5reg')));
 L_csv = Compute_Local_Rates_And_Infra_Dividend_Ledger(P_csv, struct('Write_CSV', true, 'OutputDir', tmp_out));
 assert(exist(L_csv.CSV_Trajectory_Path, 'file') == 2 && exist(L_csv.CSV_Report6_Path, 'file') == 2, ...
     'Expected trajectory and Report6 CSV files to be written cleanly.');
 
 fprintf('[PASS] test_cr2_infra_backlog_and_rates_dividend: T0=2023->2026->2086 bridge, all 4 profiles (4reg & 5reg), S4B conservation & dividend checks passed.\n');
+end
+
+function local_cleanup_cr2(d)
+if isfolder(d), rmdir(d, 's'); end
+end

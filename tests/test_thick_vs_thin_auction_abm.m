@@ -35,8 +35,9 @@ assert(ABM.Unravel.Yr2_CashBias < -20.0 && ABM.Unravel.Yr2_Thick30 > 65.0, ...
     'Expected Cash-Basis Omitted-Liability Ledger to be negative by Yr 2 while 30%%-Haircut Thick stays > +65.');
 
 % 5. Smoke-test full plot & CSV export in isolated tempdir so N_mc=1500 never overwrites canonical N_mc=4000 PNG
-tmp_dir = fullfile(tempdir(), 'igw_test_thickvsthin');
-if ~exist(tmp_dir, 'dir'), mkdir(tmp_dir); end
+tmp_dir = tempname();
+mkdir(tmp_dir);
+cleanup_abm = onCleanup(@() local_cleanup_abm(tmp_dir)); %#ok<NASGU>
 OptsPlot = Opts;
 OptsPlot.OutputDir = tmp_dir;
 PlotOut = Plot_ThickVsThin_Assembly_Auction(Params, OptsPlot);
@@ -45,4 +46,8 @@ assert(figs_after == figs_before, 'Figure leak detected in Plot_ThickVsThin_Asse
 assert(exist(PlotOut.FigurePNG, 'file') == 2, 'Expected PNG artifact missing.');
 
 fprintf('[PASS] test_thick_vs_thin_auction_abm passed Homotopy, 30%%/50%% Haircut, Radar, and Unraveling checks.\n');
+end
+
+function local_cleanup_abm(d)
+if isfolder(d), rmdir(d, 's'); end
 end

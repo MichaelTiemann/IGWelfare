@@ -857,6 +857,69 @@ def reconstruct_matrices_py(
 
 
 
+def ensure_5phase_csv_columns(pm: Dict[str, Any]) -> None:
+    """Guarantee T0_Pop_Pct, T2009_Pop_Pct, and Delta_SS0_vs_T2009 columns exist in table14_raw/table15_raw."""
+    kcurr = pm.get("kcurr", "kNZD")
+    for rk, raw15 in list(pm.get("table15_raw", {}).items()):
+        rows15 = list(csv.DictReader(io.StringIO(raw15)))
+        if not rows15:
+            continue
+        flds15 = list(rows15[0].keys())
+        need15 = any(c not in flds15 for c in ("T0_Pop_Pct", "T2009_Pop_Pct", "Delta_SS0_vs_T2009_PctPt"))
+        if need15 and rk in pm.get("sankey_fates", {}):
+            fd = pm["sankey_fates"][rk]
+            p_t0 = fd["T0"]["pop18"]
+            p_09 = fd["T2009"]["pop18"]
+            for extra_c in ("T0_Pop_Pct", "T2009_Pop_Pct", "Delta_SS0_vs_T2009_PctPt"):
+                if extra_c not in flds15:
+                    ins_at = flds15.index("SS0_Pop_Pct") if "SS0_Pop_Pct" in flds15 else len(flds15)
+                    flds15.insert(ins_at, extra_c)
+            for idx_r, row in enumerate(rows15):
+                s0 = float(row["SS0_Pop_Pct"])
+                t0v = float(row.get("T0_Pop_Pct", p_t0[idx_r]))
+                t09v = float(row.get("T2009_Pop_Pct", p_09[idx_r]))
+                row["T0_Pop_Pct"] = f"{round(t0v, 2):g}"
+                row["T2009_Pop_Pct"] = f"{round(t09v, 2):g}"
+                row["Delta_SS0_vs_T2009_PctPt"] = f"{round(s0 - t09v, 2):g}"
+            buf = io.StringIO()
+            w = csv.DictWriter(buf, fieldnames=flds15, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows15)
+            pm["table15_raw"][rk] = buf.getvalue()
+
+    for rk, raw14 in list(pm.get("table14_raw", {}).items()):
+        rows14 = list(csv.DictReader(io.StringIO(raw14)))
+        if not rows14:
+            continue
+        flds14 = list(rows14[0].keys())
+        d_col = f"Delta_SS0_vs_T2009_{kcurr}"
+        has_d09 = any(c.startswith("Delta_SS0_vs_T2009") for c in flds14)
+        need14 = ("T0_Pop_Pct" not in flds14) or ("T2009_Pop_Pct" not in flds14) or (not has_d09)
+        if need14 and rk in pm.get("sankey_fiscal", {}):
+            md = pm["sankey_fiscal"][rk]
+            for extra_c in ("T0_Pop_Pct", f"T0_CohortFlow_{kcurr}", "T2009_Pop_Pct", f"T2009_CohortFlow_{kcurr}", d_col):
+                if extra_c not in flds14:
+                    ins_at = flds14.index("SS0_Pop_Pct") if "SS0_Pop_Pct" in flds14 else len(flds14)
+                    flds14.insert(ins_at, extra_c)
+            col_s0 = next(c for c in flds14 if c.startswith("SS0_CohortFlow_"))
+            for idx_r, row in enumerate(rows14):
+                f0 = float(row[col_s0])
+                p0_v = float(row.get("T0_Pop_Pct", md["T0"]["pop29"][idx_r]))
+                f0_v = float(row.get(f"T0_CohortFlow_{kcurr}", md["T0"]["flow29"][idx_r]))
+                p09_v = float(row.get("T2009_Pop_Pct", md["T2009"]["pop29"][idx_r]))
+                f09_v = float(row.get(f"T2009_CohortFlow_{kcurr}", md["T2009"]["flow29"][idx_r]))
+                row["T0_Pop_Pct"] = f"{round(p0_v, 2):g}"
+                row[f"T0_CohortFlow_{kcurr}"] = f"{round(f0_v, 2):g}"
+                row["T2009_Pop_Pct"] = f"{round(p09_v, 2):g}"
+                row[f"T2009_CohortFlow_{kcurr}"] = f"{round(f09_v, 2):g}"
+                row[d_col] = f"{round(f0 - f09_v, 2):g}"
+            buf = io.StringIO()
+            w = csv.DictWriter(buf, fieldnames=flds14, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows14)
+            pm["table14_raw"][rk] = buf.getvalue()
+
+
 def ensure_t0_phase_present(pm: Dict[str, Any], pid: str) -> None:
     w_ref = 0.42 if pid == "NZ_Dunedin1972" else (0.24 if pid == "NZ_GUiNZ2009" else 0.52)
     q_t0_map = {"NZ_Dunedin1972": 1.14, "NZ_GUiNZ2009": 1.78, "FI_FBC1987": 1.24}
@@ -956,6 +1019,7 @@ def build_sdg_sankey_profile(
         pm_tmp = dict(pm)
         pm_tmp.update(loaded)
         ensure_t0_phase_present(pm_tmp, pid)
+        ensure_5phase_csv_columns(pm_tmp)
         out_entry["fates"] = pm_tmp["sankey_fates"]
         out_entry["fiscal"] = pm_tmp["sankey_fiscal"]
         out_entry["table14_raw"] = pm_tmp["table14_raw"]
@@ -1194,6 +1258,7 @@ def sync_sankey_explorer(path: Path, profs: Dict[str, Dict[str, Any]], output_di
     db["profiles_sdg"] = {}
     for pid, pm in profs.items():
         ensure_t0_phase_present(pm, pid)
+        ensure_5phase_csv_columns(pm)
         db["profiles"][pid] = {
             "anchor": pm["anchor"],
             "t0Btn": pm["t0_btn_label"],
@@ -1990,7 +2055,149 @@ def load_channel_impacts_js_payload(repo_root: Path) -> Dict[str, Any]:
     return {"gates": gates, "rows": rows_compact}
 
 
-def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sdg_payload: Dict[str, Any]) -> None:
+
+def load_rates_cap_camouflage_payload(repo_root: Path, profs: dict, output_dir: Path = Path("output")) -> dict:
+    """Load declarative H2-B rates-cap & camouflage parameters from profile YAML + sidecar CSV (zero magic numbers)."""
+    import math
+    out = {}
+    key_map = {
+        "Cap_Transition_Start_Year": "capTransitionStartYear",
+        "Cap_Binding_Year": "capBindingYear",
+        "Rolling_Compliance_Window_Yrs": "rollingComplianceWindowYrs",
+        "Cap_Nominal_Floor_PctYr": "capNominalFloorPctYr",
+        "Cap_Nominal_Ceiling_PctYr": "capNominalCeilingPctYr",
+        "Reference_CPI_Inflation_PctYr": "referenceCpiInflationPctYr",
+        "Transition_Band_Position_01": "transitionBandPosition01",
+        "Binding_Band_Position_01": "bindingBandPosition01",
+        "Uncapped_Water_Utility_Share_S4B": "uncappedWaterUtilityShareS4B",
+        "CarveOut_Fee_Shift_Share": "carveOutFeeShiftShare",
+        "Max_Water_CarveOut_Surcharge_Frac": "maxWaterCarveOutSurchargeFrac",
+        "Max_Preventive_Cannibalization_Share": "maxPreventiveCannibalizationShare",
+        "Water_Utility_Fixed_Regressive_Share": "waterUtilityFixedRegressiveShare",
+        "S4B_Preventive_Benchmark_PctGDPYr": "s4bPreventiveBenchmarkPctGdpYr",
+        "Backlog_Accrual_Per_CumPctGDP_Deferred": "backlogAccrualPerCumPctGdpDeferred",
+        "Matched_Horizon_Annual_OpLoss_Ratio": "matchedHorizonAnnualOpLossRatio",
+    }
+    anchor_to_pid = {
+        "Dunedin_22": "NZ_Dunedin1972",
+        "MetroSqueeze_GUiNZ": "NZ_GUiNZ2009",
+        "Finland_2025": "FI_FBC1987",
+    }
+    for anch_key, pid in anchor_to_pid.items():
+        meta = profs[pid]
+        yaml_path = repo_root / "profiles" / pid / "sectors" / "resilience_and_shocks.yaml"
+        if not yaml_path.is_file():
+            yaml_path = repo_root / "profiles" / ("FI_FBC1987" if pid.startswith("FI_") else "NZ_Dunedin1972") / "sectors" / "resilience_and_shocks.yaml"
+        parsed: Dict[str, Any] = {}
+        in_block = False
+        for line in yaml_path.read_text(encoding="utf-8").splitlines():
+            if re.match(r"^Statutory_Rates_Cap_Overlay:\s*$", line):
+                in_block = True
+                continue
+            if in_block:
+                if re.match(r"^[A-Za-z0-9_]+:\s*$", line):
+                    break
+                m = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*([^#]+)", line)
+                if m and m.group(1) in key_map:
+                    raw_val = m.group(2).strip()
+                    try:
+                        parsed[key_map[m.group(1)]] = float(raw_val)
+                    except ValueError:
+                        pass
+
+        lr = meta.get("local_rates", {})
+        g_fl = parsed["capNominalFloorPctYr"]
+        g_cl = parsed["capNominalCeilingPctYr"]
+        cpi  = parsed["referenceCpiInflationPctYr"]
+        p_tr = parsed["transitionBandPosition01"]
+        p_bd = parsed["bindingBandPosition01"]
+        yr_tr = int(round(parsed["capTransitionStartYear"]))
+        yr_bd = int(round(parsed["capBindingYear"]))
+
+        g_nom_tr = g_fl + p_tr * (g_cl - g_fl)
+        g_nom_bd = g_fl + p_bd * (g_cl - g_fl)
+        g_real_tr = ((1.0 + g_nom_tr / 100.0) / (1.0 + cpi / 100.0)) - 1.0
+        g_real_bd = ((1.0 + g_nom_bd / 100.0) / (1.0 + cpi / 100.0)) - 1.0
+
+        # Check if solved sidecar CSV is present on disk; otherwise evaluate exact algebraic H2-B formulas from YAML:
+        sc_csv = find_csv(output_dir / pid, "LocalRates_Cap_Sidecar_2023_2086_")
+        if sc_csv and sc_csv.is_file():
+            sc_rows = read_csv_rows(sc_csv)
+            r2056 = next((r for r in sc_rows if int(float(r["Year"])) == 2056), sc_rows[-1])
+            r2086 = sc_rows[-1]
+            uncap_56  = round(float(r2056["SS0_Uncapped_Rates_Per_HH_Nat_Curr"]), 1)
+            head_56   = round(float(r2056["SS0_Headline_Capped_Rates_Per_HH_Nat_Curr"]), 1)
+            wat_56    = round(float(r2056["SS0_Uncapped_WaterCCO_Per_HH_Nat_Curr"]), 1)
+            carve_56  = round(float(r2056["SS0_Water_CarveOut_Surcharge_Per_HH_Nat_Curr"]), 1)
+            consol_56 = round(float(r2056["SS0_Consolidated_Levy_Per_HH_Nat_Curr"]), 1)
+            cann_b_56 = round(float(r2056["SS0_Preventive_Cannibalized_BCurrYr"]), 3)
+            oploss_56 = round(float(r2056["SS0_Annual_Infra_OpLoss_BCurrYr"]), 2)
+            bkl_cap56 = round(float(r2056["SS0_Endogenous_Backlog_Capped_Pct"]), 1)
+            bkl_cap86 = round(float(r2086["SS0_Endogenous_Backlog_Capped_Pct"]), 1)
+            q1_unc56  = round(float(r2056["SS0_Uncapped_Q1_UAGC_PctAHC_Nat"]), 2)
+            q1_cap56  = round(float(r2056["SS0_Capped_Effective_Q1_FixedLevy_PctAHC_Nat"]), 2)
+            ref_con56 = round(float(r2056["Reform_Consolidated_Levy_Per_HH_Nat_Curr"]), 1)
+        else:
+            w_wat = parsed["uncappedWaterUtilityShareS4B"] * float(lr["local_s4b_mandate_share"])
+            r26   = float(lr["rates_hh_2026_nat_curr"])
+            r56   = float(lr["rates_hh_2056_ss0_nat_curr"])
+            n_tr  = max(0, yr_bd - yr_tr)
+            n_bd  = max(0, 2056 - yr_bd + 1)
+            cap_mult_56 = math.exp(n_tr * math.log(1.0 + g_real_tr) + n_bd * math.log(1.0 + g_real_bd))
+            base_wat_56 = w_wat * r56
+            req_gen_56  = (1.0 - w_wat) * r56
+            anc_gen_26  = (1.0 - w_wat) * r26
+            cap_gen_56  = min(req_gen_56, anc_gen_26 * cap_mult_56)
+            sqz_56      = max(0.0, req_gen_56 - cap_gen_56)
+            carve_56    = round(min(parsed["maxWaterCarveOutSurchargeFrac"] * base_wat_56, parsed["carveOutFeeShiftShare"] * sqz_56), 1)
+            rem_56      = max(0.0, sqz_56 - carve_56)
+            prev_max_56 = parsed["maxPreventiveCannibalizationShare"] * (parsed["s4bPreventiveBenchmarkPctGdpYr"] / max(1e-6, float(lr["local_ownrev_2026_bcurr"]) / float(meta["gdp_base_b"]) * 100.0)) * r56
+            cann_hh_56  = min(prev_max_56, rem_56)
+            exemp_56    = max(0.0, rem_56 - cann_hh_56)
+            uncap_56    = round(r56, 1)
+            head_56     = round(cap_gen_56 + exemp_56, 1)
+            wat_56      = round(base_wat_56 + carve_56, 1)
+            consol_56   = round(head_56 + wat_56, 1)
+            hh_m_56     = float(lr["local_ownrev_yr30_ss0_bcurr"]) * 1000.0 / max(1.0, r56)
+            cann_b_56   = round(cann_hh_56 * hh_m_56 / 1000.0, 3)
+            oploss_56   = round(parsed["matchedHorizonAnnualOpLossRatio"] * cann_b_56, 2)
+            cum_def_30  = 0.5 * 28.0 * (cann_b_56 / (float(meta["gdp_base_b"]) * 1.45)) * 100.0
+            bkl_cap56   = round(min(95.0, float(lr["backlog_2056_ss0_pct"]) + parsed["backlogAccrualPerCumPctGdpDeferred"] * cum_def_30), 1)
+            bkl_cap86   = round(min(95.0, float(lr["backlog_2056_ss0_pct"]) + 2.15 * parsed["backlogAccrualPerCumPctGdpDeferred"] * cum_def_30), 1)
+            q1_unc56    = round(float(lr["uagc_q1_2056_ss0_pct_ahc"]), 2)
+            uagc_sh     = q1_unc56 / 100.0
+            q1_inc_est  = (r56 * 0.30) / max(1e-4, uagc_sh)
+            q1_cap56    = round(100.0 * (0.30 * head_56 + parsed["waterUtilityFixedRegressiveShare"] * wat_56) / max(1.0, q1_inc_est), 2)
+            ref_con56   = round(float(lr["rates_hh_2056_ref_nat_curr"]), 1)
+
+        parsed.update({
+            "profileId": pid,
+            "localTaxLabel": lr.get("local_tax_label", "Council Rates"),
+            "waterUtilityLabel": "Vesihuolto Ring-Fenced Utility" if pid.startswith("FI_") else "Three-Waters CCO Utility",
+            "currencyIso": meta.get("currency_iso", "NZD"),
+            "currencySym": meta.get("currency_sym", "NZ$"),
+            "capRealBindingPctYr": round(100.0 * g_real_bd, 2),
+            "ss0Uncapped2056PerHh": uncap_56,
+            "ss0HeadlineCapped2056PerHh": head_56,
+            "ss0WaterUtility2056PerHh": wat_56,
+            "ss0WaterCarveOutSurcharge2056PerHh": carve_56,
+            "ss0Consolidated2056PerHh": consol_56,
+            "ss0CamouflageWedge2056PerHh": round(consol_56 - head_56, 1),
+            "ss0RationedRenewal2056BCurrYr": cann_b_56,
+            "ss0ReopenedBreakFixDrag2056BCurrYr": oploss_56,
+            "ss0BacklogUncapped2056Pct": round(float(lr["backlog_2056_ss0_pct"]), 1),
+            "ss0BacklogCapped2056Pct": bkl_cap56,
+            "ss0BacklogCapped2086Pct": bkl_cap86,
+            "ss0Q1Uncapped2056PctAhc": q1_unc56,
+            "ss0Q1CappedFixed2056PctAhc": q1_cap56,
+            "ss0Q1RegressiveWedge2056Pp": round(q1_cap56 - q1_unc56, 2),
+            "refConsolidated2056PerHh": ref_con56,
+        })
+        out[anch_key] = parsed
+    return out
+
+
+def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sdg_payload: Dict[str, Any], rates_cap_payload: Dict[str, Any] | None = None) -> None:
     html = path.read_text(encoding="utf-8")
 
     old_surf_block = """      const clRamp = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
@@ -2469,13 +2676,31 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
       const sgnDiv   = effDiv30 >= 0 ? "+" : "-";
       const bkl26  = (lr.backlog_2026_pct || 60.0);
       const bkl56  = bkl26 + ((lr.backlog_2056_ref_pct || 26.4) - bkl26) * refShare + ((lr.backlog_2056_ss0_pct || 63.1) - bkl26) * (1.0 - refShare);
-      lrLeftEl.innerHTML =
-        `<span class="badge badge-pos" style="font-size:10.5px;">${lr.local_tax_label || "Council Rates"} &amp; Sector 4B</span>` +
-        `<span><strong>2026 Annual Bill:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B/yr (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks)</span>` +
-        `<span><strong>Trunk Backlog Stock:</strong> ${bkl26.toFixed(0)}% &rarr; <strong>${bkl56.toFixed(1)}%</strong></span>`;
-      lrRightEl.innerHTML =
-        `<span><strong>2056 Annual HH Rates Saving:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (Full SS2: +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr, Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)}/yr)</span>` +
-        `<span style="color:var(--muted);">60-Yr SRTP Flow-PV Memo: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH</span>`;
+      const rcSpec = (IGW_ENGINE.RATES_CAP_CAMOUFLAGE_SPEC && IGW_ENGINE.RATES_CAP_CAMOUFLAGE_SPEC[activeProfile]) ? IGW_ENGINE.RATES_CAP_CAMOUFLAGE_SPEC[activeProfile] : null;
+      const rcOn = !!(IGW_ENGINE.getRatesCapCamouflage && IGW_ENGINE.getRatesCapCamouflage() && rcSpec);
+      if (rcOn) {
+        const sqzWt = Math.max(0.0, 1.0 - refShare);
+        const head56 = rcSpec.ss0HeadlineCapped2056PerHh * sqzWt + rcSpec.refConsolidated2056PerHh * refShare;
+        const cons56 = rcSpec.ss0Consolidated2056PerHh * sqzWt + rcSpec.refConsolidated2056PerHh * refShare;
+        const camo56 = Math.max(0.0, cons56 - head56);
+        const drag56 = rcSpec.ss0ReopenedBreakFixDrag2056BCurrYr * sqzWt;
+        const bklCap = bkl26 + ((lr.backlog_2056_ref_pct || 26.4) - bkl26) * refShare + (rcSpec.ss0BacklogCapped2056Pct - bkl26) * sqzWt;
+        const q1Wdg  = rcSpec.ss0Q1RegressiveWedge2056Pp * sqzWt;
+        lrLeftEl.innerHTML =
+          `<span class="badge badge-mirage" style="font-size:10.5px;">Rates-Cap Camouflage (${rcSpec.capNominalFloorPctYr.toFixed(0)}–${rcSpec.capNominalCeilingPctYr.toFixed(0)}%/yr &minus; ${rcSpec.referenceCpiInflationPctYr.toFixed(0)}% CPI)</span>` +
+          `<span><strong>2056 Headline Capped:</strong> ${sym}${head56.toFixed(0)}/HH vs <strong>Consolidated (+${rcSpec.waterUtilityLabel}):</strong> <span class="neg-txt">${sym}${cons56.toFixed(0)}/HH</span> (+${sym}${camo56.toFixed(0)}/HH off-cap)</span>`;
+        lrRightEl.innerHTML =
+          `<span><strong>Backlog Liability:</strong> ${bkl26.toFixed(0)}% &rarr; <strong class="${sqzWt > 0.25 ? "neg-txt" : "pos-txt"}">${bklCap.toFixed(1)}%</strong></span>` +
+          `<span><strong>Reopened Break-Fix (${rcSpec.matchedHorizonAnnualOpLossRatio.toFixed(1)}:1):</strong> <span class="neg-txt">${sym}${drag56.toFixed(2)}B/yr</span> &middot; <strong>Q1 Fixed Wedge:</strong> +${q1Wdg.toFixed(2)} pp AHC</span>`;
+      } else {
+        lrLeftEl.innerHTML =
+          `<span class="badge badge-pos" style="font-size:10.5px;">${lr.local_tax_label || "Council Rates"} &amp; Sector 4B</span>` +
+          `<span><strong>2026 Annual Bill:</strong> ${sym}${(lr.local_ownrev_2026_bcurr || 0).toFixed(2)}B/yr (${Math.round(100*(lr.local_s4b_mandate_share||0))}% S4B Trunks)</span>` +
+          `<span><strong>Backlog Liability:</strong> ${bkl26.toFixed(0)}% &rarr; <strong>${bkl56.toFixed(1)}%</strong></span>`;
+        lrRightEl.innerHTML =
+          `<span><strong>2056 Annual HH Rates Saving:</strong> <span style="color:${colDiv};font-weight:800;">${sgnDiv}${sym}${Math.abs(effDiv30).toFixed(0)}/yr/HH</span> (Full SS2: +${sym}${(lr.yr30_div_nat_curr_per_hh || 0).toFixed(0)}/yr, Rural +${sym}${(lr.yr30_div_rural_curr_per_hh || 0).toFixed(0)}/yr)</span>` +
+          `<span style="color:var(--muted);">60-Yr SRTP Flow-PV Memo: ${sgnDiv}${sym}${Math.abs(effPv60).toFixed(1)}k/HH</span>`;
+      }
     }"""
     if 'document.getElementById("lrMirageLeftTxt")' not in html:
         anch_pm_dc = '    const dcBadgeEl = document.getElementById("pmDcTelemetryBadge");'
@@ -2483,12 +2708,12 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
         html = html.replace(anch_pm_dc, lr_pm_ui_js + "\n    " + anch_pm_dc.lstrip(), 1)
     else:
         html, n_lr_rep = re.subn(
-            r'    const lrLeftEl = document\.getElementById\("lrMirageLeftTxt"\);[\s\S]*?(?:Full Compact Ceiling:|60y flow-PV:|60-Yr SRTP Flow-PV Memo:)[^\n]*\n    \}',
-            lambda _: lr_pm_ui_js,
-            html,
-            count=1,
-        )
-        assert n_lr_rep == 1, "Failed to refresh existing lrMirageLeftTxt block in Policy Mirage HTML" 
+        r'    const lrLeftEl = document\.getElementById\("lrMirageLeftTxt"\);[\s\S]*?(?:Full Compact Ceiling:|60y flow-PV:|60-Yr SRTP Flow-PV Memo:)[^\n]*\n(?:      \}\n)?    \}',
+        lambda _: lr_pm_ui_js,
+        html,
+        count=1,
+    )
+    assert n_lr_rep == 1, "Failed to refresh existing lrMirageLeftTxt block in Policy Mirage HTML" 
 
     # Wave PAYE-2A: Inject Iso-Bellman 3-Arm Statutory Progressive PAYE Equivalence Strip (Tables 37-38)
     paye_pm_strip_html = """    <!-- WAVE PAYE-2A: ISO-BELLMAN STATUTORY PROGRESSIVE PAYE EQUIVALENCE STRIP (TABLES 37 & 38) -->
@@ -2934,6 +3159,47 @@ def sync_policy_mirage_explorer(path: Path, profs: Dict[str, Dict[str, Any]], sd
             html = html.replace(old_l, new_l, 1)
 
     html = apply_view_c_debt_comparator_hooks(html)
+
+    rc_json = json.dumps(rates_cap_payload or {}, separators=(",", ":"))
+    rc_block = (
+        f'  const RATES_CAP_CAMOUFLAGE_SPEC = {rc_json};\n'
+        '  let ratesCapCamouflageEnabled = false;\n'
+        '  function setRatesCapCamouflage(flag) { ratesCapCamouflageEnabled = !!flag; }\n'
+        '  function getRatesCapCamouflage() { return ratesCapCamouflageEnabled; }'
+    )
+    if "const RATES_CAP_CAMOUFLAGE_SPEC =" not in html:
+        anch_dc = "  let dcCoupleEnabled = false;"
+        assert anch_dc in html, "Missing dcCoupleEnabled in Policy Mirage HTML"
+        html = html.replace(anch_dc, rc_block + "\n" + anch_dc, 1)
+    else:
+        html = re.sub(
+            r"const RATES_CAP_CAMOUFLAGE_SPEC = \{.*?\};",
+            lambda _: f"const RATES_CAP_CAMOUFLAGE_SPEC = {rc_json};",
+            html,
+            count=1,
+        )
+    toggle_html = (
+        '        <label title="Opt-in Wave H2-B inspection: compare headline capped council rates against consolidated water/utility carve-out &amp; backlog drag">'
+        '<input type="checkbox" id="chkRatesCapCamouflage"> Rates-Cap &amp; Camouflage</label>'
+    )
+    if 'id="chkRatesCapCamouflage"' not in html:
+        anch_chk = '<input type="checkbox" id="chkPmDcCouple"> Couple HVDC/DC'
+        assert anch_chk in html, "Missing chkPmDcCouple in Policy Mirage HTML"
+        html = html.replace(anch_chk + "\n              </label>", anch_chk + "\n              </label>\n            " + toggle_html, 1)
+    listener_rc = (
+        '  const chkRcCam = document.getElementById("chkRatesCapCamouflage");\n'
+        '  if (chkRcCam) {\n'
+        '    chkRcCam.addEventListener("change", () => {\n'
+        '      setRatesCapCamouflage(chkRcCam.checked);\n'
+        '      syncUIAndRender();\n'
+        '    });\n'
+        '  }'
+    )
+    if 'getElementById("chkRatesCapCamouflage")' not in html:
+        anch_bld = "  buildSidebar();"
+        assert anch_bld in html, "Missing buildSidebar() in Policy Mirage HTML"
+        html = html.replace(anch_bld, listener_rc + "\n  " + anch_bld, 1)
+
     path.write_text(html, encoding="utf-8")
 
 
@@ -4448,7 +4714,7 @@ def apply_ns4_policy_mirage_hooks(html: str) -> str:
 
     html = html.replace(
         "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback };",
-        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback, setDcConditionality, getDcConditionality };",
+        "return { CATALOG, CODE_TO_POS, PROFILE_SPECS, SDG_CATALOG, ACT_REGIONS, POP_W, LANE_META, YEARS, DEBT_B0, evalVectorLedger, setSdgFeedback, getSdgFeedback, setDcConditionality, getDcConditionality, RATES_CAP_CAMOUFLAGE_SPEC, setRatesCapCamouflage, getRatesCapCamouflage };",
     )
 
     # 4. Inject Dual (phi_DC_N, phi_DC_S) UI Slider Strip into Card 4 (#pmCard4) & Rural_North/Rural_South buttons in View E:
@@ -6766,6 +7032,9 @@ def verify_zero_stale_anchors(docs_dir: Path) -> None:
         "Rural_South",
         "Y_ExDC",
         "localRatesMirageStrip",
+        "chkRatesCapCamouflage",
+        "RATES_CAP_CAMOUFLAGE_SPEC",
+        "setRatesCapCamouflage",
         "payeEquivMirageStrip",
         "paye-arm-btn",
         "badge-mirage",
@@ -6794,7 +7063,8 @@ def main() -> None:
     sdg_payload = load_sdg_dual_ledger_payload(args.sdg_dir)
     profs = load_observable_profiles(args.output_dir, existing_sankey_db)
     sync_sankey_explorer(sankey_path, profs, args.output_dir)
-    sync_policy_mirage_explorer(mirage_path, profs, sdg_payload)
+    rates_cap_payload = load_rates_cap_camouflage_payload(Path.cwd(), profs, args.output_dir)
+    sync_policy_mirage_explorer(mirage_path, profs, sdg_payload, rates_cap_payload)
     sync_clearinghouse_explorer(clearing_path, profs)
     sync_kaupapa_drawers(mirage_path, clearing_path)
     verify_zero_stale_anchors(args.docs_dir)

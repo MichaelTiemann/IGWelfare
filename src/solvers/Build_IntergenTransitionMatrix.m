@@ -70,7 +70,13 @@ for r_idx = 1:N_reg
     dK_reg  = K_reg - K_base_vec(r_idx);
 
     Dist_raw = double(gather(StationaryDist.(hh_type)));
-    Pol_raw  = double(gather(Policy.(hh_type)));
+    Pol_ref  = Policy.(hh_type);
+    if ndims(Pol_ref) == 6 && size(Pol_ref, 1) >= 4 && size(Pol_ref, 6) == Params.J
+        ap_ret_raw = double(gather(Pol_ref(4, :, :, :, :, retire_j)));
+    else
+        Pol_all_c  = reshape(double(gather(Pol_ref)), [size(Pol_ref, 1), n_a1, n_h, n_th, n_z1, Params.J]);
+        ap_ret_raw = Pol_all_c(4, :, :, :, :, retire_j);
+    end
     Q_house  = Params.Q_reg.(hh_type);
     Q_base   = Q_house;
     if isfield(Params, 'Q_reg_base') && isfield(Params.Q_reg_base, hh_type)
@@ -85,7 +91,6 @@ for r_idx = 1:N_reg
     crowd_1D  = [W_cell(:, 3), W_cell(:, 4) - W_cell(:, 3)] * crowd_pen; % [n_a1 x 1]
 
     Dist_5D   = reshape(Dist_raw, [n_a1, n_h, n_th, n_z1, Params.J]);
-    Pol_5D    = reshape(Pol_raw,  [size(Pol_raw, 1), n_a1, n_h, n_th, n_z1, Params.J]);
     j_s1_done = min(Params.J, Params.j_s2_start);
     j_launch  = min(Params.J, Params.j_child_launch);
 
@@ -177,7 +182,7 @@ for r_idx = 1:N_reg
 
     % --- B. VECTORIZED $1.6T PROPERTY BEQUEST TRANSITION (Dying Retirees j >= Jr) ---
     Dist_Ret_cpu = Dist_5D(:, :, :, :, retire_j) .* mort_5D;
-    ap_flat_cpu  = max(1, min(n_a1, round(reshape(Pol_5D(4, :, :, :, :, retire_j), [], 1))));
+    ap_flat_cpu  = max(1, min(n_a1, round(reshape(ap_ret_raw, [], 1))));
     dist_ret_cpu = Dist_Ret_cpu(:);
     beq_mass     = max(1e-12, sum(dist_ret_cpu));
     ap_val_flat  = a_vec(ap_flat_cpu);
@@ -220,14 +225,16 @@ for r_idx = 1:N_reg
 end
 
 %% STAGE 3 (100% VECTORIZED): CALIBRATED 4x5 DOMESTIC + ABROAD GUMBEL MIGRATION OPERATOR
-% Stack j=1 value functions V_j1_all: [n_a1, n_h, n_z1, N_reg]
-V_j1_all  = zeros(n_a1, n_h, n_z1, N_reg);
 V_mean_j1 = zeros(N_reg, 1);
+mid_th    = ceil(n_th / 2);
 for r_d = 1:N_reg
-    V_raw   = reshape(double(gather(V.(['HH_', Regions{r_d}]))), [n_a1, n_h, n_th, n_z1, Params.J]);
-    mid_th  = ceil(n_th / 2);
-    V_slice = reshape(V_raw(:, :, mid_th, :, 1), [n_a1, n_h, n_z1]);
-    V_j1_all(:, :, :, r_d) = V_slice;
+    V_ref = V.(['HH_', Regions{r_d}]);
+    if ndims(V_ref) == 5 && size(V_ref, 3) == n_th && size(V_ref, 5) == Params.J
+        V_slice = reshape(double(gather(V_ref(:, :, mid_th, :, 1))), [n_a1, n_h, n_z1]);
+    else
+        V_raw   = reshape(double(gather(V_ref)), [n_a1, n_h, n_th, n_z1, Params.J]);
+        V_slice = reshape(V_raw(:, :, mid_th, :, 1), [n_a1, n_h, n_z1]);
+    end
     fin_mask = isfinite(V_slice);
     V_mean_j1(r_d) = sum(V_slice(fin_mask) .* NewbornDist_PreMig.(Regions{r_d})(fin_mask)) ...
         / max(1e-12, sum(NewbornDist_PreMig.(Regions{r_d})(fin_mask)));

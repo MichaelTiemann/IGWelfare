@@ -147,7 +147,7 @@ end
 %% 4. BACKWARD PHASE HANDOFF ACROSS ALL 4 REGIONS CONCURRENTLY
 V_next_4d = struct();
 j_post    = [j_p3, j_p4];
-if reuse_post && ~isempty(j_post)
+if reuse_post && ~isempty(j_post) && isfield(vfoptions.ReusePostParenting.V, Names_HH{1})
     for r_idx = 1:N_reg
         hh_type  = Names_HH{r_idx};
         n_a_full = n_a.(hh_type);

@@ -106,6 +106,8 @@ Insurance_Retreat_Overlay:
   Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "FIN-FSA (Finanssivalvonta) Climate & Flood Collateral Stress Framework; Finnish Flood Centre (Tulvakeskus / SYKE) Significant Flood Risk Areas; MMM Flood Damage Compensation & Municipal Land-Use Rezoning Framework"
   Retreat_S12_Threshold: 0.480                          # Critical local mean (S1, S2) slack below which flood/hazard retreat activates (< S_SS0 = 0.6075)
+  Parcel_Hazard_Footprint_5: [0.120, 0.090, 0.070, 0.060, 0.050] # Max residential parcel share in SYKE/Tulvakeskus significant flood/climate hazard zones [Rural_N, Rural_S, Small, Large, Helsinki]
+  Physical_Parcel_Primitive_Mask_7: [1, 1, 0, 0, 0, 0, 0] # Actuarial flood/physical peril mask [H1_Kinetic, H2_Hydro, H3..H7=0]: excludes pure trade/financial shocks from parcel rezoning
   Retreat_Annual_Hazard_Scale: 0.150                    # Annual hazard-zone entry intensity as local S1/S2 collapses below threshold
   Retreat_Hazard_Convexity_Gamma: 1.250                 # Convexity exponent on normalized local S1/S2 shortfall
   Retreat_Annual_Prob_Cap: 0.250                        # Upper bound on annual regional hazard-zone transition probability

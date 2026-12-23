@@ -22,32 +22,42 @@ if nargin < 1 || isempty(Opts)
     Opts = struct();
 end
 
+persistent hw_probe
 force_cpu = isfield(Opts, 'ForceCPU') && logical(Opts.ForceCPU);
-is_oct    = (exist('OCTAVE_VERSION', 'builtin') ~= 0);
-has_cuda  = false;
-dev_name  = 'Multi-Core CPU';
-mem_gb    = NaN;
-
-if ~is_oct && ~force_cpu && exist('gpuDeviceCount', 'file') ~= 0
-    try
-        if gpuDeviceCount > 0
-            has_cuda = true;
-            ginfo    = gpuDevice;
-            dev_name = char(ginfo.Name);
-            mem_gb   = double(ginfo.AvailableMemory) / 1e9;
+if isempty(hw_probe)
+    is_oct_p   = (exist('OCTAVE_VERSION', 'builtin') ~= 0);
+    has_cuda_p = false;
+    dev_name_p = 'Multi-Core CPU';
+    gpu_mem_p  = NaN;
+    if ~is_oct_p && exist('gpuDeviceCount', 'file') ~= 0
+        try
+            if gpuDeviceCount > 0
+                has_cuda_p = true;
+                ginfo      = gpuDevice;
+                dev_name_p = char(ginfo.Name);
+                gpu_mem_p  = double(ginfo.AvailableMemory) / 1e9;
+            end
+        catch
+            has_cuda_p = false;
         end
-    catch
-        has_cuda = false;
     end
+    host_mem_p = query_host_available_ram_gb(is_oct_p);
+    hw_probe = struct('is_oct', is_oct_p, 'has_cuda', has_cuda_p, ...
+        'dev_name', dev_name_p, 'gpu_mem_gb', gpu_mem_p, 'host_mem_gb', host_mem_p);
+end
+
+is_oct   = hw_probe.is_oct;
+has_cuda = hw_probe.has_cuda && ~force_cpu;
+dev_name = hw_probe.dev_name;
+if has_cuda
+    mem_gb = hw_probe.gpu_mem_gb;
+else
+    mem_gb = hw_probe.host_mem_gb;
 end
 
 Backend = struct();
 Backend.IsOctave = is_oct;
 Backend.UseGPU   = has_cuda;
-
-if ~has_cuda
-    mem_gb = query_host_available_ram_gb(is_oct);
-end
 
 if has_cuda
     Backend.Mode       = 'matlab_cuda';

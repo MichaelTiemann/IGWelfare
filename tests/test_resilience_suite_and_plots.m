@@ -19,6 +19,7 @@ vis_init  = char(get(0, 'DefaultFigureVisible'));
 
 tmp_off = tempname();
 mkdir(tmp_off);
+cleanup_off = onCleanup(@() local_cleanup_res_dir(tmp_off)); %#ok<NASGU>
 
 %% 1. Default SuiteOpts Isolation (Enable_Resilience omitted vs explicit false)
 S_Def = Run_IGW_Spatial_Suite(struct( ...
@@ -49,6 +50,7 @@ assert(isempty(dir(fullfile(tmp_off, 'Table37_*.csv'))) && ...
 %% 2. Opt-In SuiteOpts Full Execution (Tables 37-41 + Both Doc 1G Figures)
 tmp_on = tempname();
 mkdir(tmp_on);
+cleanup_on = onCleanup(@() local_cleanup_res_dir(tmp_on)); %#ok<NASGU>
 
 S_On = Run_IGW_Spatial_Suite(struct( ...
     'Profile_Name',                 'NZ_Dunedin1972', ...
@@ -99,7 +101,8 @@ S_ZT3 = Run_IGW_Spatial_Suite(struct( ...
     'Run_Core_Steps',               false, ...
     'Save_Complete_Mat',            false, ...
     'Export_Tables_Figures',        false, ...
-    'Headless_Batch',               true));
+    'Headless_Batch',               true, ...
+    'OutputDir',                    tmp_off));
 
 assert(max(abs(S_ZT3.ResilienceOut.Ledger37.Cascade_SpectralRadius_6)) < 1e-15, ...
     'SuiteOpts Enable_Tier3_Cascades=false failed to zero cascade spectral radius.');
@@ -110,6 +113,7 @@ assert(isempty(S_ZT3.ResilienceOut.Ledger41), ...
 tmp_fi = tempname();
 mkdir(tmp_fi);
 old_v = char(get(0, 'DefaultFigureVisible'));
+cleanup_fi = onCleanup(@() local_cleanup_res_vis(tmp_fi, old_v)); %#ok<NASGU>
 set(0, 'DefaultFigureVisible', 'off');
 P_FI = Configure_Model_Params(struct('Profile_ID', 'FI_FBC1987', 'dt', 3));
 F1_FI = Plot_Doc1G_Resilience_Slack_And_Frontiers(P_FI, struct('OutputDir', tmp_fi));
@@ -123,4 +127,13 @@ assert(~isempty(d1_fi) && d1_fi(1).bytes > 20000 && ~isempty(d2_fi) && d2_fi(1).
     'FI_FBC1987 Doc 1G PNG exports missing or truncated.');
 
 fprintf('[PASS] test_resilience_suite_and_plots: SuiteOpts 0-ULP isolation, Zero-Tier-3 floor & Doc 1G figures verified.\n');
+end
+
+function local_cleanup_res_dir(d)
+if isfolder(d), rmdir(d, 's'); end
+end
+
+function local_cleanup_res_vis(d, old_v)
+set(0, 'DefaultFigureVisible', old_v);
+if isfolder(d), rmdir(d, 's'); end
 end

@@ -90,5 +90,5 @@ where $\epsilon_k > 0$ sets the queueing-pole margin near zero slack ($u \to 1$)
   - Complete policy/sustainability monograph answering `SDG`, `NDC`, *Te Tiriti*, primary-sector transition (forestry/fisheries/ag), and decadal debt-ratchet questions across `NZ_Dunedin1972` and `FI_FBC1987`.
 - [x] **Wave R5 — `Document 2R.md` (*Technical Specification: Unpriced Resilience Slack, Orthogonal Shock Physics, & Stress Tomography*):**
   - Formal equations, literature positioning, $O(1)$ Kronecker proofs, reverse stress-test solver specification, and `Zero-Tier-3` bounds.
-- [ ] **Wave R6 — `Document 4.md` Third Canonical Thick-Number Application & Pan-Suite Audit:**
+- [x] **Wave R6 — `Document 4.md` Third Canonical Thick-Number Application & Pan-Suite Audit:**
   - Add canonical application #3 (*Thin Scalar Risk/Carbon Accounting vs. Thick Multi-Plane Resilience Tomography*) to `Document 4.md`, update `README.md` & `GLOSSARY.md`, and clear `python3 scripts/audit_doc_references.py` to `TOTAL ISSUES: 0`.
