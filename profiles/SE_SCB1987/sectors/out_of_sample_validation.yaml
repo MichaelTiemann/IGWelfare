@@ -1,0 +1,108 @@
+Metadata:
+  Schema_Version: "1.0"
+  Profile_ID: "SE_SCB1987"
+  Parent_Profile_ID: "SE_Grundskola1962"
+  Description: "Declarative Out-of-Sample 5D Bellman Validation & Register Moments for Sweden Twin #3 (Meghir & Palme 2005 AER, SCB LISA, Skolverket/PISA & Boverket Housing Wedge)"
+
+Compact_Bellman_Solver:
+  Default_dt_Yrs: 5
+  Default_n_z_Pts: 5
+  PType_HH_Weight_Share: 0.900
+  PType_Firm_Weight_Share: 0.100
+  n_a_Assets: 15
+  n_a_HumanCap: 7
+  n_a_ThetaChild: 7
+  Asset_Grid_Max: 25.0
+  Asset_Grid_Power: 3.0
+  HumanCap_Grid_7: [0.45, 0.65, 0.85, 1.00, 1.20, 1.45, 1.80]
+  ThetaChild_Min: 0.45
+  ThetaChild_Max: 1.85
+  Labor_Supply_Grid_4: [0.0, 0.5, 0.8, 1.0]
+  Adult_Train_Max: 0.30
+  n_d_Adult_Train: 3
+  Child_Invest_Max: 0.50
+  Child_Invest_Power: 1.8
+  n_d_Child_Invest: 5
+  n_a_Firm_Cap: 9
+  Firm_Cap_Min_Ratio: 0.001
+  Firm_Cap_Max: 30.0
+  Firm_Cap_Power: 2.5
+  Firm_Markov_Row1: [0.92, 0.08]
+  Firm_Markov_Row2: [0.06, 0.94]
+  Max_Intergen_Iter: 35
+  Intergen_Conv_Tol: 1.0e-5
+  Struggling_Max_Bin_Idx: 2
+  Thriving_Min_Bin_Idx: 5
+  Struggling_Blend_Weight: 0.50
+  Young_Adult_Period_Idx: 2
+  Homeowner_Asset_Threshold_FracQ: 0.25
+  Aspect2_LVT_Target_tau_a: 0.0150
+  Aspect2_Estate_Target_tau_b: 0.1400
+  Kernel_Grid_Min: -0.85
+  Kernel_Grid_Max: 0.70
+  Kernel_Grid_Pts: 240
+  Kernel_BW_Pre: 0.145
+  Kernel_BW_Post: 0.125
+
+Structural_IGE_Projection:
+  # Frozen structural Cunha-Heckman Stage-3 diagnostic constants (exact parity with Compute_Finland_OutOfSample_Validation.m)
+  Mentoring_G2_Floor: 0.045
+  Mentoring_G2_Span: 0.055
+  Mentoring_Base_Share: 0.45
+  Mentoring_Kin_Share: 0.55
+  Kin_Ref_Norm_1: 0.35
+  Kin_Ref_Norm_2: 0.38
+  Psy_Lambda_Base: 0.22
+  Psy_Floor_Frac: 0.38
+  Psy_Mentor_Damp: 0.52
+  Psy_Kin_Damp: 0.35
+  Unbuf_Mentor_Damp: 0.80
+  Unbuf_Kin_Damp: 0.55
+  Stress_Base_Scale: 0.038
+  Stress_Asset_Weight: 0.55
+  Stress_Theta_Weight: 0.45
+  Stress_Asset_Q_Frac: 0.12
+  Stress_Theta_Cutoff: 0.85
+  Stress_Psy_Amp: 0.65
+  Crowd_Base_Scale: 0.14
+  Crowd_Q_Base_Floor: 0.50
+  Crowd_Sub_Damp: 0.55
+  Crowd_Asset_Q_Frac: 0.20
+  Stage3_Divisor: 0.68
+  Private_IC_Floor: 0.08
+  Direct_Mentor_Damp: 0.35
+  CES_Inv_Slope_Mult: 1.85
+  Unbuf_IGE_Amp: 0.35
+  Var_Life_Floor: 1.0e-4
+  IGE_Clamp_Min: 0.10
+  IGE_Clamp_Max: 0.65
+
+Education_And_Register_Benchmarks:
+  # SCB & Skolverket Ages 1-19 learner population (Forskola + 9-yr Grundskola + 3-yr Gymnasieskola ~ 2.24M learners)
+  Learner_Population_Millions: 2.38
+  Currency_kUnit_Rescale: 1000.0
+  CI95_Normal_Z: 1.96
+  # Moment 1: Meghir & Palme (2005, AER) / Bjorklund et al. Grundskola IGE reduction (% change)
+  M1_Emp_Mean: -18.50
+  M1_CI95_Lo: -30.00
+  M1_CI95_Hi: -8.00
+  # Moment 2: OECD PISA / Skolverket entry log-skill variance compression (% change)
+  M2_Emp_Mean: -21.00
+  M2_CI95_Lo: -32.00
+  M2_CI95_Hi: -11.00
+  # Moment 3: SCB LISA / MUCF Age-20 acute struggling / gymnasie-incomplete NEET share (%)
+  M3_Emp_Mean: 7.40
+  M3_CI95_Lo: 5.20
+  M3_CI95_Hi: 10.50
+  # Moment 4: SCB Utbildningsregistret post-secondary / high-skill launch lift 1962 -> modern (pp)
+  M4_Emp_Mean: 15.50
+  M4_CI95_Lo: 9.50
+  M4_CI95_Hi: 22.50
+  # Moment 5: OECD Education at a Glance / SCB public Forskola + Grundskola + Gymnasieskola spend (% GDP)
+  M5_Emp_Mean: 5.45
+  M5_CI95_Lo: 4.75
+  M5_CI95_Hi: 6.45
+  # Moment 6: Stockholm-to-Rural housing price-to-income ratio Q_Stockholm / Q_Rural (Boverket / SCB 2025 wedge without LVT)
+  M6_Emp_Mean: 2.91
+  M6_CI95_Lo: 2.45
+  M6_CI95_Hi: 3.35
