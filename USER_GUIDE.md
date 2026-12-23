@@ -16,6 +16,7 @@ Before launching MATLAB or GNU Octave, note that the repository includes **stand
    * **What It Does:** Simulates 28-round tâtonnement across five parallel Citizens' Assemblies (`A1`–`A5`) and 15 bilateral contracts (`K01`–`K15`), sweeping historical backlog severity from **1972 (`1/16x` Dunedin Baseline)** to **2026 (`1.0x LTFM`)**, testing Small-Open-Economy shocks (`S1`–`S5`), and running 1,000-trial heterogeneous Monte Carlo benchmarks with CSV export.
 3. **Interactive Lifecycle & Consolidated/Crown-Only Fiscal Sankey HTML Workbenches (`docs/igwelfare_sankey_explorer.html` & `output/<Profile_ID>/Interactive_Child*.html`):**
    * Generated via `exportSankeyToHTML.m` (`Plot_ChildFates_SSankey.m` and `Plot_ChildFiscal_SSankey.m`) and synced via `scripts/sync_html_explorers.py`, supporting 29-node ribbon inspection, `Consolidated General-Gov` vs. `Crown-Only` fiscal scope switching, and 64-year (`2023–2086`) Local Council Rates & `Sector 4B` Maintenance Dividend telemetry.
+   * Built deterministically via `scripts/build_explorers.py` from the zero-bundler 3-layer stack (`scripts/explorers/*.py` -> `web/core/*.js` -> `web/views/*`), with `scripts/sync_html_explorers.py` acting as the thin synchronization CLI.
 
 ### Repository Output Hygiene Policy (`output/<Profile_ID>/`)
 To keep Git history lean and avoid dozens of combinatorially named `Fig_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, and `Table_*` artifacts accumulating in `output/`:
@@ -50,6 +51,7 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 ## 2. Repository Directory Hierarchy
 
 * `docs/igwelfare_policy_mirage_explorer.html`, `docs/igwelfare_clearinghouse_explorer.html`, & `docs/igwelfare_sankey_explorer.html` (synced via `scripts/sync_html_explorers.py`) — Standalone, zero-install HTML5 interactive policy, additionality, N/S HVDC datacenter conditionality (`phi_DC_N`, `phi_DC_S`), Citizens' Assembly (`S3` shock-frontier), and Sankey workbenches with collapsible sidebars and built-in CSV export
+* `scripts/explorers/`, `web/core/`, `web/views/`, & `scripts/build_explorers.py` — Zero-bundler 3-layer explorer build pipeline (Layer 1 CSV/YAML/Markdown JSON builders, DOM-free Layer 2 math cores verified headless via JavaScriptCore, Layer 3 HTML/CSS/UI controllers with cross-explorer suite navigation and progressive disclosure; `scripts/sync_html_explorers.py` delegates directly with zero regex HTML patching)
 * `setup_igw_paths.m` — Authoritative path, toolkit, and 3-backend bootstrap (`matlab_cuda`, `matlab_cpu`, `octave_pool`)
 * `profiles/` — Modular CSV + YAML empirical profiles, rollout schedules, `commitment_catalog.csv` (with 5-Regime `+Reform` & flow-matched `Persistence_Archetype` / `Sustained_Share` columns), `policy_bundles.yaml`, and contingency policies
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Load_Sectoral_Exergy_Spec.m`, `Load_Resilience_And_Shock_Spec.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`

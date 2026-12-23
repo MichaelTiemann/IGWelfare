@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGWelfare — Interactive Lifecycle Fates &amp; 6-Gate Fiscal Sankey Explorer</title>
+<style>
+{{INJECT_CSS_SANKEY}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <nav class="igw-suite-nav" aria-label="IGWelfare Explorer Suite">
+      <span class="igw-suite-kicker">Explorer Suite:</span>
+      <a href="igwelfare_sankey_explorer.html" class="igw-suite-link active" aria-current="page">1. Lifecycle Sankey</a>
+      <a href="igwelfare_policy_mirage_explorer.html" class="igw-suite-link">2. Policy Mirage</a>
+      <a href="igwelfare_clearinghouse_explorer.html" class="igw-suite-link">3. Clearinghouse</a>
+    </nav>
+    <div class="hdr-top">
+      <h1 title="Zero-dependency HTML5 + Vector SVG Explorer across all Three Empirical Profiles (NZ_Dunedin1972, NZ_GUiNZ2009, &amp; FI_FBC1987), all 6 Regions (National, Auckland, Large, Small, Rural, Urban), and 4 Policy Regimes (T0, SS0, SS1, SS2), with wall-poster stacking and A1/A3 vector SVG + CSV downloads.">IGWelfare — Lifecycle Fates &amp; 6-Gate Fiscal Sankey Explorer</h1>
+      <div style="display:flex; align-items:center; gap:7px;">
+        <button type="button" class="kaupapa-pill-btn" id="btnSankeyAbout" title="Zero-dependency HTML5 + Vector SVG Explorer across all Three Empirical Profiles (NZ_Dunedin1972, NZ_GUiNZ2009, &amp; FI_FBC1987), all 6 Regions (National, Auckland, Large, Small, Rural, Urban), and 4 Policy Regimes (T0, SS0, SS1, SS2), with wall-poster stacking and A1/A3 vector SVG + CSV downloads.">&#x2139; About</button>
+        <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- COMPACT COLLAPSIBLE ABOUT STRIP (ZERO HEIGHT WHEN CLOSED) -->
+  <div class="about-drawer" id="sankeyAboutDrawer">
+    <div>
+      <strong>About This Explorer:</strong> Zero-dependency HTML5 + Vector SVG Explorer across <strong>all Three Empirical Profiles</strong> (<code>NZ_Dunedin1972</code>, <code>NZ_GUiNZ2009</code>, &amp; <code>FI_FBC1987</code>), all 6 Regions (<code>National</code>, <code>Auckland</code>, <code>Large</code>, <code>Small</code>, <code>Rural</code>, <code>Urban</code>), and 4 Policy Regimes (<code>T0</code>, <code>SS0</code>, <code>SS1</code>, <code>SS2</code>), with multi-regime wall-poster stacking and infinite-DPI A1/A3 vector SVG, PDF, &amp; Table 14/15 CSV downloads.
+    </div>
+    <button type="button" id="btnCloseSankeyAbout" style="padding:2px 8px; font-size:11.2px; white-space:nowrap;">&times; Close</button>
+  </div>
+
+  <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+  <div class="kaupapa-drawer" id="kaupapaDrawer">
+    <div class="kaupapa-hdr">
+      <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Where to Focus for Your <em>Kaupapa</em></strong>
+      <button type="button" id="btnCloseKaupapa" style="padding:3px 9px; font-size:11.5px;">&times; Hide Guide</button>
+    </div>
+    <div class="kaupapa-tabs" id="kaupapaTabs">
+      <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+      <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+      <button type="button" class="kaupapa-tab" data-kp="policy">3. Policy-Makers &amp; Treasury (&phi; Slider)</button>
+      <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+      <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+    </div>
+    <div class="kaupapa-body">
+      <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+      <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+        <button type="button" class="primary-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+        <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP BENTO CONTROL DECK (3 BALANCED COLUMNS, ZERO DEAD SPACE) -->
+  <div class="top-controls">
+
+    <!-- Column 1: Compact Empirical Profile, Ledger, Multi-Select Poster Stack & Vector/CSV Exports -->
+    <div class="card bento-card" id="skCard1" style="padding:10px 13px;">
+      <div>
+        <h2 style="margin-bottom:4px;">
+          <span style="white-space:nowrap;">1. Profile, Ledger &amp; Export</span>
+          <span class="badge badge-pos" id="ledgerBadge">Dunedin_22</span>
+        </h2>
+      <div class="btn-row" id="profileBtns" style="align-items:center; margin-top:3px;">
+        <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:52px;">Profile:</span>
+        <button type="button" class="prof-btn active" data-prof="NZ_Dunedin1972" title="Click: select NZ_Dunedin1972 (Dunedin_22, +20.19% SS2 CE) | Shift-Click: stack multiple profiles">NZ_Dunedin1972</button>
+        <button type="button" class="prof-btn" data-prof="NZ_GUiNZ2009" title="Click: select NZ_GUiNZ2009 (MetroSqueeze AHC sensitivity) | Shift-Click: stack multiple profiles">NZ_GUiNZ2009</button>
+        <button type="button" class="prof-btn" data-prof="FI_FBC1987" title="Click: select FI_FBC1987 (Finland 1987 Birth Cohort Twin, +12.66% SS2 CE) | Shift-Click: stack multiple profiles">FI_FBC1987</button>
+        <button type="button" class="prof-btn" data-prof="SE_SCB1987" title="Click: select SE_SCB1987 (Sweden 1987 SCB Register Twin #3, +13.85% SS2 CE) | Shift-Click: stack multiple profiles">SE: SCB1987</button>
+        <span class="multi-hint-pill" id="profMultiHint" title="Click selects one profile; Shift-Click stacks 2–3 profiles for the active regime (auto-locks Regime to single-select)">Shift-Click: multi</span>
+      </div>
+        <div class="btn-row" id="ledgerBtns" style="align-items:center; margin-top:5px;">
+          <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:52px;">Ledger:</span>
+          <button type="button" class="ledger-btn active" data-ledger="fiscal" title="6-Gate Fiscal Ledger (29 Nodes, Table 14 — Out-of-Pocket &amp; Public Childhood Outlays through Adult Net Fiscal Balance)">6-Gate Fiscal</button>
+          <button type="button" class="ledger-btn" data-ledger="fates" title="5-Stage Lifecycle Fates Ledger (18 Nodes, Table 15 — Birth Vulnerability through Age-20 Launch &amp; Exits 1–4)">5-Stage Fates</button>
+        </div>
+        <div class="btn-row" id="exportBtnsRow" style="align-items:center; margin-top:5px;">
+          <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:52px;" title="Infinite-DPI Vector SVG, Print/PDF, and Table 14/15 CSV exports">Export:</span>
+          <button type="button" class="primary-btn" id="btnDownloadSVG" style="padding:4px 9px; font-size:11.5px;" title="Download stitched infinite-DPI print-ready vector SVG (A1 / A3) for the selected 1–4 panel stack">&#x2B07; Vector SVG</button>
+          <button type="button" id="btnPrintPoster" style="padding:4px 9px; font-size:11.5px;" title="Open browser print / save-to-PDF sheet">Print / PDF</button>
+          <button type="button" id="btnDownloadCSV" style="padding:4px 9px; font-size:11.5px;" title="Export active region Table 14 (Fiscal) or Table 15 (Fates) CSV">CSV</button>
+        </div>
+      </div>
+      <details class="ux-disclosure" id="skPrintScaleDetails">
+        <summary><span>Print Sheet Target &amp; Cohort Scale</span></summary>
+      <div class="bento-mini-grid cols-2" id="isoSheetBentoStrip" style="margin-top:6px;">
+        <div class="bento-cell" style="min-height:42px; padding:4px 7px;">
+          <div class="bc-kicker">Target ISO Print Sheet</div>
+          <div class="bc-val" id="isoSheetValTxt">1-Panel Screen / A3-L</div>
+          <div class="bc-sub" id="isoSheetSubTxt">1860&times;885 Vector SVG</div>
+        </div>
+        <div class="bento-cell teal" style="min-height:42px; padding:4px 7px;">
+          <div class="bc-kicker">Cohort &amp; Adult Stock</div>
+          <div class="bc-val" id="cohortScaleValTxt">60k births/yr &middot; 4.0M</div>
+          <div class="bc-sub" id="cohortScaleSubTxt">NZD Real 2025 Ledger</div>
+        </div>
+      </div>
+      </details>
+    </div>
+
+    <!-- Column 2: Region, Policy Regime, SDG/Gov Toggles + 3-Cell Crown-Local ROI Bento Grid -->
+    <div class="card bento-card" id="skCard2" style="padding:10px 13px;">
+      <div>
+        <h2 style="margin-bottom:4px;">
+          <span>2. Region, Regime &amp; Crown–Local Scope</span>
+          <span class="badge badge-plum" id="regPhaseBadge">National — SS0</span>
+        </h2>
+        <div class="btn-row" id="regionBtns" style="margin-top:3px;">
+          <button type="button" class="reg-btn active" data-reg="National" title="National (NZ) — 100% Population Aggregate">National</button>
+          <button type="button" class="reg-btn" data-reg="Auckland" title="Auckland — 34.1% of National Population">Auckland</button>
+          <button type="button" class="reg-btn" data-reg="Large" title="Large Cities — 25.9% of National Population">Large Cities</button>
+          <button type="button" class="reg-btn" data-reg="Small" title="Small Towns — 24.0% of National Population">Small Towns</button>
+          <button type="button" class="reg-btn" data-reg="Rural" title="Rural — 16.0% of National Population">Rural</button>
+          <button type="button" class="reg-btn" data-reg="Urban" title="All Urban Combined — 84.0% of National Population">All Urban</button>
+        </div>
+        <div class="btn-row" id="phaseBtns" style="margin-top:5px; align-items:center;">
+          <span id="layoutBtns" style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:66px;" title="Click: view 1 regime | Shift-Click (or All 4): stack multiple regimes vertically (auto-locks Profile to single-select)">Regime:</span>
+          <button type="button" class="phase-btn" data-ph="T0" id="btnPhaseT0" title="T0: 1972 Dunedin Cohort Inception Baseline (Click = radio, Shift-Click = stack)">T0</button>
+          <button type="button" class="phase-btn" data-ph="T2009" id="btnPhaseT2009" title="T2009: 2009 Pre-Quake / GFC &amp; GUiNZ Checkpoint (Click = radio, Shift-Click = stack)">T2009</button>
+          <button type="button" class="phase-btn active" data-ph="SS0" title="SS0: 2025/2026 Status Quo Baseline (Click = radio, Shift-Click = stack)">SS0</button>
+          <button type="button" class="phase-btn pos-act" data-ph="SS1" title="SS1: Phase-1 Incubation &amp; Reallocation (Click = radio, Shift-Click = stack)">SS1</button>
+          <button type="button" class="phase-btn pos-act" data-ph="SS2" title="SS2: 2050 Debt-Sunk &amp; Super-64 Two-Key Harvest (Click = radio, Shift-Click = stack)">SS2</button>
+          <button type="button" class="poster-all-btn" id="btnPosterAll4" style="padding:3px 8px; font-size:11.2px;" title="Stack all 5 regimes (T0 → T2009 → SS0 → SS1 → SS2) for the active profile">All 5</button>
+          <span class="multi-hint-pill" id="phaseMultiHint" title="Click selects one regime; Shift-Click stacks 2–4 regimes for the active profile (auto-locks Profile to single-select)">Shift-Click: multi</span>
+        </div>
+      </div>
+      <details class="ux-disclosure" id="skScopeDetails">
+        <summary><span>Satellite Scope: SDG/BODE³ &amp; Crown–Local ROI</span></summary>
+        <div class="btn-row" id="sdgSankeyBtns" style="margin-top:6px; align-items:center;">
+          <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:66px;">SDG/BODE³:</span>
+          <button type="button" class="sdg-sk-btn active" data-sdg="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false)">4-Lane Floor</button>
+          <button type="button" class="sdg-sk-btn pos-act" data-sdg="on" title="Enable_SDG_Feedback = true: Couples BODE³ Layer-1 hospital/ACC prevention &amp; IDI working-age skill retention into SS1/SS2">+SDG &amp; BODE³ On</button>
+        </div>
+        <div class="btn-row" id="govScopeSankeyBtns" style="margin-top:5px; align-items:center;">
+          <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; min-width:66px;">Gov Scope:</span>
+          <button type="button" class="gov-sk-btn active" data-govscope="consolidated" title="Consolidated General Government (Crown + Local Council Rates / Municipal Tax &amp; Sector 4B Trunks — iso-Bellman baseline)">Consolidated</button>
+          <button type="button" class="gov-sk-btn pos-act" data-govscope="crown" title="Crown-Only Central Budget ROI (strips Local Council Sector 4B trunk outlays from Node 26 and Local Rates / Municipal Tax from Nodes 27–28)">Crown-Only ROI</button>
+        </div>
+        <div class="bento-mini-grid" id="localRatesSankeyStrip" style="margin-top:6px;"></div>
+      </details>
+    </div>
+
+    <!-- Column 3: Wealth-Tax Pooling phi Bento (Renamed to Panel 3; keeps .col3-bento-stack wrapper for sync contract) -->
+    <div class="col3-bento-stack">
+
+      <div class="card phi-card" id="phiRetainBox" style="padding:10px 13px;">
+        <div>
+          <h2 style="margin-bottom:5px;">
+            <span title="Compares Our SS1/SS2 National Equalization Compact (phi = 0) against applying Today's SS0 Local-Council Silo Rule (phi = 1) to progressive land &amp; estate revenue">3. Whose Rule Pools Wealth? (&phi;)</span>
+            <span class="badge badge-pos" id="phiModeBadge">IGWelfare Default (&phi; = 0.00)</span>
+          </h2>
+          <div class="phi-slider-bar">
+            <button type="button" class="phi-quick-btn active" data-phi="0" title="Our SS1/SS2 Compact: 100% National Equalization Pool (Valtionosuus)">&phi;=0 Our Compact</button>
+            <input type="range" id="phiRetainSlider" min="0" max="1" step="0.05" value="0.00" aria-label="Wealth-Tax Pooling phi">
+            <strong id="phiRetainValTxt" style="min-width:30px; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; color:#3d1f5c;">0.00</strong>
+            <button type="button" class="phi-quick-btn" data-phi="1" title="Extend SS0's Local-Silo Rule: every council/region keeps only its own property wealth tax">&phi;=1 SS0 Local Silo</button>
+          </div>
+        </div>
+        <details class="ux-disclosure" id="skPhiDetails">
+          <summary><span>Pooling Rule Breakdown (&kappa; Base &amp; Rural Rates)</span></summary>
+          <div class="phi-extremes-grid" id="phiExtremesLegend">
+            <div class="phi-extreme-card active-def" id="phiExtCard0" data-phi="0" title="Click to apply IGWelfare SS1/SS2 Default (phi = 0.00 National Progressive Pooling)">
+              <div class="pec-hdr">
+                <span>&phi; = 0 &middot; National Equalization</span>
+                <span class="pec-tag def">Our SS1/SS2</span>
+              </div>
+              <div><strong>Our Innovation:</strong> Pools new land &amp; estate levies nationally (<em>Valtionosuus</em>) to fund <strong>100% Gate 1–4</strong> &amp; 50% trunk co-funding everywhere.</div>
+            </div>
+            <div class="phi-extreme-card" id="phiExtCard1" data-phi="1" title="Click to test extending SS0's Local-Council Property-Tax Silo Rule (phi = 1.00) to the new wealth base">
+              <div class="pec-hdr">
+                <span>&phi; = 1 &middot; Local-Origin Silos</span>
+                <span class="pec-tag cf">SS0 Silo Rule</span>
+              </div>
+              <div><strong>Today's Council Rule:</strong> Property taxes stay strictly local—starves Rural Gate 1–4 to <strong id="phiExt1RuralPct">14.4%</strong> &amp; bids up <span id="phiExt1PrimateLbl">Auckland</span>/enclave land.</div>
+            </div>
+          </div>
+          <div class="bento-mini-grid" id="phiRetainDiagStrip"></div>
+        </details>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- 4-CARD KPI SUMMARY STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-box">
+      <div class="kpi-title" id="kpi1Title">Age-20 Struggling Launch (h1–h2)</div>
+      <div class="kpi-main" id="kpi1Main">{{INJECT_SANKEY_KPI1_MAIN}}</div>
+      <div class="kpi-sub" id="kpi1Sub">SS0 Status Quo vs. SS2 Harvest</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title" id="kpi2Title">Age-20 Thriving Launch (h6–h7)</div>
+      <div class="kpi-main" id="kpi2Main">{{INJECT_SANKEY_KPI2_MAIN}}</div>
+      <div class="kpi-sub" id="kpi2Sub">Mentored Dual-Gate Complementarity</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title" id="kpi3Title">Gate 5 Builders [z_h] vs. Rent [z_l]</div>
+      <div class="kpi-main" id="kpi3Main">{{INJECT_SANKEY_KPI3_MAIN}}</div>
+      <div class="kpi-sub" id="kpi3Sub">Passive Land Speculators: 14.3% → 3.9%</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title" id="kpi4Title">Gate 6 Net Adult Fiscal Balance</div>
+      <div class="kpi-main" id="kpi4Main">{{INJECT_SANKEY_KPI4_MAIN}}</div>
+      <div class="kpi-sub" id="kpi4Sub">50% 2050 Debt-Sinking + 50% Infra Pool</div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE HELP BAR -->
+  <div class="help-strip" style="padding:4px 10px; margin-bottom:8px; font-size:11.4px; background:#f8fafc;">
+    <span><strong>Inspect Mechanisms:</strong> Click any ribbon or node block for OLG mechanisms &amp; citations.</span>
+    <span><strong>Keys:</strong> <code>&uarr;</code>/<code>&darr;</code> cycle ribbons &middot; <code>&larr;</code>/<code>&rarr;</code> hop gates &middot; <code>Esc</code> clear</span>
+  </div>
+
+  <!-- DYNAMIC SANKEY SVG STAGE CONTAINER (1, 2, OR 3 STACKED VECTOR PANELS) -->
+  <div id="stagesContainer"></div>
+
+  <!-- ACTIVE REGION FULL TABLE 14 / TABLE 15 LEDGER -->
+  <div class="card" id="tableCard">
+    <h2>
+      <span id="tblHeaderTitle">Table 14 — 6-Gate (29-Node) Lifecycle Fiscal Decomposition (National)</span>
+      <span style="font-size:11.5px; color:var(--muted);">Cohort-Weighted kNZD/yr per Birth &amp; Cohort Population Shares (%)</span>
+    </h2>
+    <div style="overflow-x:auto;">
+      <table class="data-tbl" id="decompTable">
+        <thead id="decompThead"></thead>
+        <tbody id="decompTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script id="sankey-embedded-db" type="application/json">{{INJECT_JSON_SANKEY_DB}}</script>
+
+<script>
+{{INJECT_JS_SANKEY_CORE}}
+</script>
+<script>
+{{INJECT_JS_SANKEY_UI}}
+</script>
+</body>
+</html>
