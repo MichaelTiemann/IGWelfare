@@ -27,6 +27,10 @@ out_dir_in  = get_str_opt_fms(Opts,  'OutputDir',                     '');
 use_cgpi    = get_bool_opt_fms(Opts, 'Enable_TwoPrice_CGPI_Wedge',    true);
 live_exergy = get_bool_opt_fms(Opts, 'Enable_Live_Exergy_Chokepoint', true);
 hyst_grid   = get_str_opt_fms(Opts,  'Hysteresis_Grid_Mode',          'compact');
+pre_hyst    = struct();
+if isfield(Opts, 'Precomputed_Hysteresis') && isstruct(Opts.Precomputed_Hysteresis)
+    pre_hyst = Opts.Precomputed_Hysteresis;
+end
 
 DS4     = Load_Empirical_Profile(pid, '4reg');
 DS5     = Load_Empirical_Profile(pid, '5reg');
@@ -96,7 +100,7 @@ rov_zt3_m4     = double(MC.ROV_ZeroTier3_PV2pct_BCurr);
 
 % 3. Axis 2 & Axis 3 Spatial Hysteresis + Absorbing Insurance Retreat Router:
 [Sp_Metrics, Hyst_Detail] = resolve_spatial_hysteresis_mandates_local( ...
-    pid, P5, DS5, Topo5, ResSpec5, hyst_grid, live_exergy);
+    pid, P5, DS5, Topo5, ResSpec5, hyst_grid, live_exergy, pre_hyst);
 
 % 4. Axis 4 Biophysical Exergy, Cook Strait / Trunk mu_HVDC & Domestic NDC Closure:
 Eq_M3      = Compute_5Sector_Exergy_Equilibrium(P4, 'SS0_Defence_3Pct',    struct('phi_DC_N', 0.0, 'phi_DC_S', 0.0));
@@ -199,7 +203,7 @@ end
 %% ========================================================================
 %  LOCAL HELPER 1: SPATIAL HYSTERESIS & RETREAT ROUTER (M1..M4)
 %  ========================================================================
-function [M, Detail] = resolve_spatial_hysteresis_mandates_local(pid, P5, DS5, Topo5, Spec5, hyst_grid, live_exergy)
+function [M, Detail] = resolve_spatial_hysteresis_mandates_local(pid, P5, DS5, Topo5, Spec5, hyst_grid, live_exergy, pre_hyst)
 igw_root  = getappdata(0, 'IGW_ROOT_DIR');
 hist_file = fullfile(igw_root, 'profiles', pid, 'sectors', 'historical_shock_events.yaml');
 if exist(hist_file, 'file') ~= 2 && isfield(DS5, 'Parent_Profile_ID') && ~isempty(DS5.Parent_Profile_ID)
@@ -238,13 +242,17 @@ if exist(hist_file, 'file') == 2
         end
     end
 
-    Hyst = Solve_Spatial_Hysteresis_FixedPoint(pid, struct( ...
-        'Grid_Mode',                        hyst_grid, ...
-        'Event_Indices',                    e_sel, ...
-        'Include_PreShock_SS2_Entry',       true, ...
-        'Enable_Insurance_Retreat_Overlay', true, ...
-        'Enable_Live_Exergy_Chokepoint',    live_exergy, ...
-        'Write_CSV',                        false));
+    if isstruct(pre_hyst) && isfield(pre_hyst, 'Table43D')
+        Hyst = pre_hyst;
+    else
+        Hyst = Solve_Spatial_Hysteresis_FixedPoint(pid, struct( ...
+            'Grid_Mode',                        hyst_grid, ...
+            'Event_Indices',                    e_sel, ...
+            'Include_PreShock_SS2_Entry',       true, ...
+            'Enable_Insurance_Retreat_Overlay', true, ...
+            'Enable_Live_Exergy_Chokepoint',    live_exergy, ...
+            'Write_CSV',                        false));
+    end
 
     EvD  = Hyst.Event_Details{1};
     ep_r = find(strcmp(Regs, EvD.Epicentre_Region), 1, 'first');

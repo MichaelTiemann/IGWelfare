@@ -64,9 +64,17 @@ for k = 1:nT
     Sec  = Load_Sectoral_Exergy_Spec(DS4);
     Hist = Load_Historical_Shock_Events(DS5);
     HV   = Compute_Historical_Shock_Validation_Ledger(pid, struct('Write_CSV', false));
-    SFC  = Compute_4Sector_FlowOfFunds_Ledger(pid, struct('Spatial_Mode', '5reg', 'Write_CSV', false));
-    FMS  = Compute_Fiduciary_Mandate_Scorecard(pid, struct( ...
-        'Hysteresis_Grid_Mode', hyst_grid, 'Write_CSV', false));
+    if isfield(Opts, 'Precomputed_SFC') && isstruct(Opts.Precomputed_SFC) && isfield(Opts.Precomputed_SFC, pid)
+        SFC = Opts.Precomputed_SFC.(pid);
+    else
+        SFC = Compute_4Sector_FlowOfFunds_Ledger(pid, struct('Spatial_Mode', '5reg', 'Write_CSV', false));
+    end
+    if isfield(Opts, 'Precomputed_Scorecards') && isstruct(Opts.Precomputed_Scorecards) && isfield(Opts.Precomputed_Scorecards, pid)
+        FMS = Opts.Precomputed_Scorecards.(pid);
+    else
+        FMS = Compute_Fiduciary_Mandate_Scorecard(pid, struct( ...
+            'Hysteresis_Grid_Mode', hyst_grid, 'Write_CSV', false));
+    end
 
     Scorecards.(pid) = FMS;
     SFC_Runs.(pid)   = SFC;

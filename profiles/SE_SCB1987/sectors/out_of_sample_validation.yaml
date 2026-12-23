@@ -34,7 +34,7 @@ Compact_Bellman_Solver:
   Struggling_Max_Bin_Idx: 2
   Thriving_Min_Bin_Idx: 5
   Struggling_Blend_Weight: 0.50
-  Young_Adult_Period_Idx: 2
+  Young_Adult_Offset_Yrs: 5.0
   Homeowner_Asset_Threshold_FracQ: 0.25
   Aspect2_LVT_Target_tau_a: 0.0150
   Aspect2_Estate_Target_tau_b: 0.1400

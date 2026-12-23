@@ -105,21 +105,12 @@ Param_Specs = { ...
     'rho_hc_ig',    'Intergen_Kernel', 'Intergenerational transmission slope anchor'; ...
     'sigma_hc_ig',  'Intergen_Kernel', 'Idiosyncratic launch skill shock std dev'};
 
-n_p      = size(Param_Specs, 1);
-val_nz   = zeros(n_p, 1);
-val_fi67 = zeros(n_p, 1);
-val_fi87 = zeros(n_p, 1);
-val_se62 = zeros(n_p, 1);
-val_se87 = zeros(n_p, 1);
-
-for k = 1:n_p
-    fn          = Param_Specs{k, 1};
-    val_nz(k)   = double(P_NZ.(fn));
-    val_fi67(k) = double(P_FI67.(fn));
-    val_fi87(k) = double(P_FI87.(fn));
-    val_se62(k) = double(P_SE62.(fn));
-    val_se87(k) = double(P_SE87.(fn));
-end
+p_names  = Param_Specs(:, 1);
+val_nz   = cellfun(@(fn) double(P_NZ.(fn)),   p_names);
+val_fi67 = cellfun(@(fn) double(P_FI67.(fn)), p_names);
+val_fi87 = cellfun(@(fn) double(P_FI87.(fn)), p_names);
+val_se62 = cellfun(@(fn) double(P_SE62.(fn)), p_names);
+val_se87 = cellfun(@(fn) double(P_SE87.(fn)), p_names);
 
 max_diff_all = max([ ...
     abs(val_fi67 - val_nz), ...
@@ -439,7 +430,7 @@ for ig_it = 1:max_it
 end
 
 j_lch      = min(P.J, max(1, P.j_child_launch));
-j_young    = min(P.J, max(1, round(double(CBS.Young_Adult_Period_Idx))));
+j_young    = min(P.J, max(1, 1 + round(double(CBS.Young_Adult_Offset_Yrs) / double(P.dt))));
 idx_str_hi = round(double(CBS.Struggling_Max_Bin_Idx));
 idx_thr_lo = round(double(CBS.Thriving_Min_Bin_Idx));
 w_str_blnd = double(CBS.Struggling_Blend_Weight);
@@ -483,22 +474,23 @@ for r_i = 1:N_reg
                   double(SIP.Psy_Lambda_Base) * (1.0 - double(SIP.Psy_Mentor_Damp) * M_tr) * (1.0 - double(SIP.Psy_Kin_Damp) * min(1.0, K_wk / double(SIP.Kin_Ref_Norm_2))));
     unbuf_k = max(double(SIP.Psy_Floor_Frac) * lam_p, ...
                   (1.0 - double(SIP.Unbuf_Mentor_Damp) * M_tr) * (1.0 - double(SIP.Unbuf_Kin_Damp) * K_wk));
-    stress3 = double(SIP.Stress_Base_Scale) .* ((double(SIP.Stress_Asset_Weight) * double(a_assets < double(SIP.Stress_Asset_Q_Frac) * Q_hk) ...
-            + double(SIP.Stress_Theta_Weight) * double(reshape(a_thetac, [1, 1, na3]) < double(SIP.Stress_Theta_Cutoff))) ...
-            .* (1.0 + double(SIP.Stress_Psy_Amp) * lam_p) + lam_p) .* unbuf_k;
-    crowd_a = double(SIP.Crowd_Base_Scale) * (Q_hk / max(double(SIP.Crowd_Q_Base_Floor), Q_bk)) * (1.0 - double(SIP.Crowd_Sub_Damp) * P.s_sub) ...
-            * double(a_assets < double(SIP.Crowd_Asset_Q_Frac) * Q_hk);
+    low_a_col  = double(a_assets < double(SIP.Stress_Asset_Q_Frac) * Q_hk);
+    low_th_row = double(a_thetac(:)' < double(SIP.Stress_Theta_Cutoff));
+    stress_ac  = double(SIP.Stress_Base_Scale) .* ((double(SIP.Stress_Asset_Weight) * low_a_col ...
+               + double(SIP.Stress_Theta_Weight) * low_th_row) ...
+               .* (1.0 + double(SIP.Stress_Psy_Amp) * lam_p) + lam_p) .* unbuf_k;
+    crowd_col  = double(SIP.Crowd_Base_Scale) * (Q_hk / max(double(SIP.Crowd_Q_Base_Floor), Q_bk)) ...
+               * (1.0 - double(SIP.Crowd_Sub_Damp) * P.s_sub) ...
+               * double(a_assets < double(SIP.Crowd_Asset_Q_Frac) * Q_hk);
+    Y_ac       = log_th_v(:)' - (stress_ac + crowd_col) ./ double(SIP.Stage3_Divisor);
 
-    Y_ch_3D = repmat(reshape(log_th_v, [1, 1, na3]) - (stress3 + reshape(crowd_a, [na1, 1, 1])) ./ double(SIP.Stage3_Divisor), [1, na2, 1]);
-    H_pr_3D = repmat(reshape(log_h_vec, [1, na2, 1]), [na1, 1, na3]);
-
-    j_fert  = max(1, P.j_s1_start) : min(P.J, P.j_s2_end);
-    Pol_raw = double(gather(Policy.(ht)));
-    Pol_k   = reshape(Pol_raw, [size(Pol_raw, 1), na1, na2, na3, P.n_z_pts, P.J]);
-    D_fert  = D_k(:, :, :, :, j_fert);
-    ic_idx  = max(1, min(numel(d_ic), round(reshape(Pol_k(2 + 1, :, :, :, :, j_fert), size(D_fert)))));
-    ic_ten  = reshape(d_ic(ic_idx), size(D_fert));
-    ic_bar  = sum(D_fert(:) .* ic_ten(:)) / max(1e-12, sum(D_fert(:)));
+    j_fert     = max(1, P.j_s1_start) : min(P.J, P.j_s2_end);
+    Pol_raw    = double(gather(Policy.(ht)));
+    Pol_k      = reshape(Pol_raw, [size(Pol_raw, 1), na1, na2, na3, P.n_z_pts, P.J]);
+    D_fert     = D_k(:, :, :, :, j_fert);
+    ic_idx     = max(1, min(numel(d_ic), round(reshape(Pol_k(2 + 1, :, :, :, :, j_fert), [], 1))));
+    ic_weights = accumarray(ic_idx, D_fert(:), [numel(d_ic), 1]);
+    ic_bar     = (ic_weights' * d_ic) / max(1e-12, sum(ic_weights));
 
     g1_k        = P.G_ece_stage1.(ht);
     ic_eff      = max(double(SIP.Private_IC_Floor), ic_bar);
@@ -510,15 +502,19 @@ for r_i = 1:N_reg
     ces_inv_ch  = P.gamma2_self * P.gamma1_inv * priv_sh_s1 + P.gamma2_inv * priv_sh_s2;
 
     D_lch      = reshape(sum(D_k(:, :, :, :, j_lch), 2 + 2), [na1, na2, na3]);
-    w_lch      = D_lch(:) / max(1e-12, sum(D_lch(:)));
-    mu_hp      = sum(w_lch .* H_pr_3D(:));
-    mu_yc      = sum(w_lch .* Y_ch_3D(:));
-    cov_hy     = sum(w_lch .* (H_pr_3D(:) - mu_hp) .* (Y_ch_3D(:) - mu_yc));
+    W_ac_h     = reshape(permute(D_lch, [1, 2 + 1, 2]), [na1 * na3, na2]);
+    W_ac_h     = W_ac_h / max(1e-12, sum(W_ac_h(:)));
+    w_ac       = sum(W_ac_h, 2);
+    w_hp       = sum(W_ac_h, 1)';
+    y_vec      = Y_ac(:);
+    mu_hp      = w_hp' * log_h_vec;
+    mu_yc      = w_ac' * y_vec;
+    cov_hy     = ((y_vec - mu_yc)' * W_ac_h) * (log_h_vec - mu_hp);
     j_work_hi  = max(1, min(P.J, round(P.Jr) - 1));
     D_work_h   = reshape(sum(D_k(:, :, :, :, 1:j_work_hi), [1, 2 + 1, 2 + 2, 2 + 2 + 1]), [na2, 1]);
     w_work_h   = D_work_h / max(1e-12, sum(D_work_h));
-    var_h_life = sum(w_work_h .* ((log_h_vec - sum(w_work_h .* log_h_vec)) .^ 2));
-    var_yc     = sum(w_lch .* ((Y_ch_3D(:) - mu_yc) .^ 2)) + (P.sigma_hc_ig ^ 2);
+    var_h_life = w_work_h' * ((log_h_vec - (w_work_h' * log_h_vec)) .^ 2);
+    var_yc     = (w_ac' * ((y_vec - mu_yc) .^ 2)) + (P.sigma_hc_ig ^ 2);
 
     ige_ces        = P.rho_hc_ig * (ces_par_dir + double(SIP.CES_Inv_Slope_Mult) * ces_inv_ch) * (1.0 + double(SIP.Unbuf_IGE_Amp) * unbuf_k);
     ige_stress_add = P.rho_hc_ig * max(0.0, cov_hy / max(double(SIP.Var_Life_Floor), var_h_life));
@@ -568,11 +564,8 @@ end
 
 function S = serialize_table_se2(T)
 vn   = T.Properties.VariableNames;
-cols = cell(1, numel(vn));
-for k = 1:numel(vn)
-    cols{k} = T.(vn{k});
-end
-S = struct('VarNames', {vn}, 'Cols', {cols});
+cols = cellfun(@(c) T.(c), vn, 'UniformOutput', false);
+S    = struct('VarNames', {vn}, 'Cols', {cols});
 end
 
 function T = deserialize_table_se2(S)
