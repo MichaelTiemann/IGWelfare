@@ -45,6 +45,8 @@ if fid < 0 && ~strcmp(profile_id, 'NZ_Dunedin1972')
             inherits_id = 'NZ_Dunedin1972';
         elseif strncmpi(profile_id, 'FI_', 3)
             inherits_id = 'FI_FBC1987';
+        elseif strncmpi(profile_id, 'SE_', 3)
+            inherits_id = 'SE_SCB1987';
         end
     end
     if ~isempty(inherits_id)

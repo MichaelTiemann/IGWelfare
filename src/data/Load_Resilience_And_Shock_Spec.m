@@ -39,6 +39,8 @@ if strncmp(DataSpec.Profile_ID, 'NZ_', 3)
     cand_ids{end+1} = 'NZ_Dunedin1972';
 elseif strncmp(DataSpec.Profile_ID, 'FI_', 3)
     cand_ids{end+1} = 'FI_FBC1987';
+elseif strncmp(DataSpec.Profile_ID, 'SE_', 3)
+    cand_ids{end+1} = 'SE_SCB1987';
 end
 
 sec_dir = '';

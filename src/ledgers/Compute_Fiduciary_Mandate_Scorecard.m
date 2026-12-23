@@ -53,7 +53,7 @@ Base_Rates = Compute_Local_Rates_And_Infra_Dividend_Ledger(P4, struct( ...
 Cap_SC     = Compute_Statutory_Rates_Cap_Sidecar(P4, DS4, Base_Rates, struct( ...
     'Resilience_Spec', ResSpec4, 'Enable_TwoPrice_CGPI_Wedge', use_cgpi, 'Write_CSV_Rates_Cap', false));
 SFC_Out    = Compute_4Sector_FlowOfFunds_Ledger(P4, struct('Spatial_Mode', '4reg', 'Write_CSV', false));
-Dual_Out   = Compute_Defense_DualUse_And_Sequencing_Ledger(P4, struct('SaveCSV', false));
+Dual_Out   = Compute_Defense_DualUse_And_Sequencing_Ledger(P4, struct('SaveCSV', false, 'ActiveOnly', true, 'IncludeComm', true));
 
 idx_y30       = Base_Rates.Idx_Yr30_PostLaunch;
 cam_ss0_hh    = double(Cap_SC.Yr30_SS0_Headline_Camouflage_PerHH_Nat);
@@ -185,7 +185,7 @@ ep_badge = '[E1: 4-Sector SFC & Cap Closure] + [E2: 5D Bellman Hysteresis & Two-
 Out = struct();
 Out.Profile_ID          = pid;
 Out.Currency_ISO        = DS4.Monetary.Currency_ISO;
-Out.Twin_Basis_3        = {'NZ_Dunedin1972', 'FI_FBC1987', 'SE_Locked_Twin3'};
+Out.Twin_Basis_3        = {'NZ_Dunedin1972', 'FI_FBC1987', 'SE_SCB1987'};
 Out.Mechanism_Bench_2   = {'EE_Estonian_RetainedProfit_0Pct', 'DK_Indefrysningslaan_LVT_Deferral'};
 Out.Mandate_IDs         = Mandate_ID;
 Out.Table47             = Table47;

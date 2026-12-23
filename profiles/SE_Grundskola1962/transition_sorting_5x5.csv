@@ -1,0 +1,7 @@
+# Canonical 5x5 Macro Transition Law-of-Motion Anchors (SE_Grundskola1962: exact Rural Markov lumpability)
+Origin_ID,Pi_SS1_Rural_North,Pi_SS1_Rural_South,Pi_SS1_Small,Pi_SS1_Large,Pi_SS1_Stockholm,Pi_SS2_Rural_North,Pi_SS2_Rural_South,Pi_SS2_Small,Pi_SS2_Large,Pi_SS2_Stockholm,Intl_Inflow_Share,Q_init_trans,Emig_0,Emig_SS1,Emig_SS2
+Rural_North,0.769144,0.020856,0.08,0.08,0.05,0.808088,0.021912,0.07,0.06,0.04,0.0306,0.8775,0.062,0.025,0.016
+Rural_South,0.010744,0.779256,0.08,0.08,0.05,0.011288,0.818712,0.07,0.06,0.04,0.0594,0.911590909090909,0.062,0.025,0.016
+Small,0.0136,0.0264,0.77,0.11,0.08,0.0136,0.0264,0.82,0.08,0.06,0.15,1.08,0.055,0.028,0.018
+Large,0.0102,0.0198,0.05,0.83,0.09,0.0102,0.0198,0.05,0.85,0.07,0.34,1.38,0.050,0.036,0.022
+Stockholm,0.0068,0.0132,0.04,0.09,0.85,0.0102,0.0198,0.05,0.09,0.83,0.42,1.78,0.048,0.040,0.024
