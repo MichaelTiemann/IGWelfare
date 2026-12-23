@@ -1,0 +1,1411 @@
+# =============================================================================
+# IGWelfare Canonical Data Dictionary & Declarative Schema Registry
+# Bridges: Profile YAMLs -> MATLAB/Octave Ledgers (Tables 1-49) -> Explorer JSON
+# =============================================================================
+
+schema_version: "1.0.0"
+repository: "IGWelfare"
+
+profiles_registry:
+  canonical_profiles:
+    NZ_Dunedin1972:
+      legacy_alias: "Dunedin_22"
+      inherits_from: null
+      country_name: "New Zealand"
+      country_code: "NZ"
+      currency_iso: "NZD"
+      currency_symbol: "$"
+      primate_region_id: "Auckland"
+      representative_urban_id: "Large"
+      wellbeing_yaml: "wellbeing/nz_wellbeing_projection.yaml"
+    NZ_GUiNZ2009:
+      legacy_alias: "MetroSqueeze_GUiNZ"
+      inherits_from: "NZ_Dunedin1972"
+      country_name: "New Zealand"
+      country_code: "NZ"
+      currency_iso: "NZD"
+      currency_symbol: "$"
+      primate_region_id: "Auckland"
+      representative_urban_id: "Large"
+      wellbeing_yaml: "wellbeing/nz_wellbeing_projection.yaml"
+    FI_FBC1987:
+      legacy_alias: "Finland_2025"
+      inherits_from: "FI_Peruskoulu1967"
+      country_name: "Finland"
+      country_code: "FI"
+      currency_iso: "EUR"
+      currency_symbol: "€"
+      primate_region_id: "Helsinki"
+      representative_urban_id: "Large"
+      wellbeing_yaml: "wellbeing/fi_wellbeing_projection.yaml"
+    SE_SCB1987:
+      legacy_alias: "Sweden_2025"
+      inherits_from: "SE_Grundskola1962"
+      country_name: "Sweden"
+      country_code: "SE"
+      currency_iso: "SEK"
+      currency_symbol: "kr"
+      primate_region_id: "Stockholm"
+      representative_urban_id: "Large"
+      wellbeing_yaml: "wellbeing/se_wellbeing_projection.yaml"
+
+  historical_parent_profiles:
+    FI_Peruskoulu1967:
+      legacy_alias: "Finland_67"
+      inherits_from: null
+      country_name: "Finland"
+      country_code: "FI"
+      currency_iso: "EUR"
+      primate_region_id: "Helsinki"
+      policy_bundle_catalog_era: "v1_core18"
+    SE_Grundskola1962:
+      legacy_alias: "Sweden_62"
+      inherits_from: null
+      country_name: "Sweden"
+      country_code: "SE"
+      currency_iso: "SEK"
+      primate_region_id: "Stockholm"
+      policy_bundle_catalog_era: "v2_c01_c78"
+
+  template_profiles:
+    - "TEMPLATE_Profile"
+
+  allowed_currency_enums: [NZD, EUR, SEK, AUD, GBP, CAD, USD, DKK, NOK]
+
+scaling_and_topology_contracts:
+  monetary_scaling:
+    base_fields:
+      Currency_ISO: {type: str, unit: "ISO-4217", description: "Three-letter sovereign currency code"}
+      Currency_Symbol: {type: str, unit: "glyph", description: "Display currency prefix/suffix"}
+      Currency_Unit_Billions: {type: str, unit: "BNZD|BEUR|BSEK", description: "Billions label in native currency"}
+      Base_Year: {type: int, unit: "calendar_year", description: "Real price-level anchor year"}
+      Currency_Base_Scale: {type: float, unit: "currency_per_model_unit", description: "Model numeraire to annual native currency conversion"}
+      CE_Monetary_Scale_Nat: {type: float, unit: "BCurr_per_1pct_CE", description: "National 1% consumption-equivalent welfare flow scale in BCurr/yr"}
+      GDP_Base_Billions: {type: float, unit: "BCurr_yr", description: "Baseline SS0 annual nominal/real anchor GDP in billions of native currency"}
+    ledger_unit_tokens:
+      BCurr: "Billions of native profile currency (BNZD, BEUR, BSEK)"
+      MCurr: "Millions of native profile currency (MNZD, MEUR, MSEK)"
+      kCurr: "Thousands of native profile currency (kNZD, kEUR, kSEK)"
+      Curr: "Whole units of native profile currency per household or earner"
+      PctGDP: "Percentage of contemporary or anchor annual GDP (0-100 scale)"
+      CE_Pct: "Consumption-equivalent welfare delta (% of baseline lifetime consumption)"
+      pp: "Percentage-point difference (arithmetic delta on 0-100 scale)"
+
+  spatial_topology:
+    regions_5reg_template: [Rural_North, Rural_South, Small, Large, "<Primate_Region_ID>"]
+    regions_4reg_template: [Rural, Small, Large, "<Primate_Region_ID>"]
+    rollup_aggregates: [Rural, Urban, National]
+    projection_contract:
+      five_to_four_fold: "Rural (4-reg index 1) aggregates Rural_North (5-reg index 1) and Rural_South (5-reg index 2) via linear spatial projection weights (Rural_North_Pop_Split, Rural_North_Firm_Split, Rural_South_Rel_Weight_7)."
+      urban_rollup: "Urban aggregates Small, Large, and <Primate_Region_ID> using regional population shares."
+      primate_aliases:
+        NZ_Dunedin1972: "Auckland"
+        NZ_GUiNZ2009: "Auckland"
+        FI_FBC1987: "Helsinki"
+        SE_SCB1987: "Stockholm"
+
+  inheritance_contract:
+    parent_key: "Inherits_From"
+    profile_yaml_merge: "Section-level shallow merge: child profile.yaml top-level scalars and section keys override parent profile.yaml; unspecified fields inherit verbatim from parent."
+    companion_file_fallback: "If policies/*, schedules/*, sectors/*, or wellbeing/* YAML is absent in profiles/<Child_ID>/, loader resolves the file from profiles/<Inherits_From>/."
+
+sovereign_capability_and_frascati_registry:
+  description: >
+    Audit and declarative schema contract for broadening the defense/dual-use seam
+    (Innovation_Ledger_Baseline + Seam 5a) into a unified 3-stage Sovereign Capability
+    & Translation Chain anchored to harmonized OECD Frascati Manual observables.
+  architectural_guardrails:
+    bellman_5d_state_mutation_allowed: false
+    preserve_19_of_19_0ulp_deep_param_lock: true
+    default_mode: "read_only_downstream_tomography"
+    default_feedback_flag: {field: "Enable_Sovereign_Capability_Feedback", default: false}
+    structural_promotion_gate: "Four_Gate_Admission (Standard, Twin_Observability, Conservation_Law, Exact_Collapse_Gate)"
+
+  existing_fields_map:
+    profile_yaml_Innovation_Ledger_Baseline:
+      GERD_Base_PctGDP:
+        frascati_code: "GERD"
+        unit: "PctGDP"
+        status_across_twins: "Present in NZ_Dunedin1972 (inherited by NZ_GUiNZ2009), overridden in FI_FBC1987 and SE_SCB1987"
+        consumers: ["src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m", "src/ledgers/Compute_ThreeTwin_Comparative_Ledger.m", "src/models/Project_FourRing_Tomography.m"]
+      Public_Telemetry_Share:
+        frascati_code: "GOVERD_Telemetry_Subshare"
+        unit: "share_0_1"
+        status_across_twins: "Present in all 4 canonical profiles (direct or inherited)"
+        consumers: ["src/models/Project_FourRing_Tomography.m"]
+      Idea_Flow_Base_4x1:
+        frascati_code: "Spatial_Knowledge_Index_4Reg"
+        unit: "index_4x1"
+        status_across_twins: "Present in all 4 canonical profiles"
+        consumers: ["src/models/Project_FourRing_Tomography.m"]
+      Telemetry_Obs_Noise_Base:
+        frascati_code: "Sensor_Noise_Prior"
+        unit: "rel_sd"
+        status_across_twins: "Defined in root parents (NZ_Dunedin1972, FI_Peruskoulu1967, SE_Grundskola1962)"
+        consumers: ["src/models/Project_FourRing_Tomography.m"]
+    exergy_and_ndc_External_SOE_And_Defence:
+      Defence_Import_Share:
+        seam_id: "Seam_5a_Offshore_Import_Leak"
+        unit: "share_0_1"
+        calibrated_values: {NZ: 0.620, FI: 0.580, SE: 0.380}
+        stage_mapping: "Stage3_TRL8_9_Sovereign_Scaling (complement of domestic sovereign anchor retention)"
+        consumers: ["src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m", "src/models/Compute_5Sector_Exergy_Equilibrium.m", "src/models/Project_FourRing_Tomography.m"]
+    resilience_and_shocks_Coupled_Hysteresis_Overlay:
+      DualUse_Procurement_Survival_Weight:
+        seam_id: "Seam_5a_Regional_Hysteresis_Floor"
+        unit: "elasticity_weight"
+        calibrated_values: {NZ: 0.110, FI: 0.100, SE: 0.115}
+        stage_mapping: "Stage3_TRL8_9_Sovereign_Scaling (regional S14_eff survival lift from domestic anchor procurement)"
+        consumers: ["src/data/Load_Resilience_And_Shock_Spec.m", "src/ledgers/Build_Hysteresis_Stabilization_Floor.m"]
+      Ring4_CleanExergy_Survival_Weight:
+        seam_id: "Seam_5a_Ring4_CleanExergy_Floor"
+        unit: "elasticity_weight"
+        stage_mapping: "Stage3_TRL8_9_Sovereign_Scaling (clean-exergy engineering survival coupling)"
+        consumers: ["src/data/Load_Resilience_And_Shock_Spec.m", "src/ledgers/Build_Hysteresis_Stabilization_Floor.m"]
+
+  three_stage_frascati_pipeline:
+    Stage1_TRL1_4_Discovery:
+      trl_band: "TRL 1-4"
+      role: "University & blue-sky basic/discovery research bench"
+      status: "missing_optional_extension"
+      proposed_yaml_fields:
+        HERD_Base_PctGDP: {unit: "PctGDP", required: false, frascati: "Higher Education R&D expenditure (% GDP)"}
+        Tertiary_Research_Intensity: {unit: "share_0_1", required: false, frascati: "Research-active tertiary staff/funding intensity"}
+      statistical_anchors:
+        NZ: "Stats NZ R&D Survey & MoE PBRF / University HERD series"
+        FI: "Tilastokeskus (Statistics Finland) Research and Development — Higher Education sector"
+        SE: "SCB FoU i Sverige & UKA Higher Education R&D accounts"
+    Stage2_TRL5_8_Translation:
+      trl_band: "TRL 5-8"
+      role: "Dedicated mission-funded translation labs & applied RTOs bridging Valley of Death"
+      status: "missing_optional_extension (partially proxied by Public_Telemetry_Share & C21/C22/C31 bench switch)"
+      proposed_yaml_fields:
+        GOVERD_Base_PctGDP: {unit: "PctGDP", required: false, frascati: "Government & public research institute R&D (% GDP)"}
+        RTO_Translation_Share: {unit: "share_0_1", required: false, frascati: "Mission-funded RTO / translation-lab share bridging TRL 5-8"}
+      institutional_anchors:
+        NZ: "CRIs / Public Research Organisations, Callaghan translation functions, biomedical translation institutes"
+        FI: "VTT Technical Research Centre of Finland, THL, SYKE, Luke"
+        SE: "RISE Research Institutes of Sweden, SciLifeLab, FOI dual-use translation bench"
+    Stage3_TRL8_9_Sovereign_Scaling:
+      trl_band: "TRL 8-9"
+      role: "Demanding domestic sovereign anchor procurement + domestic BERD scaling capital"
+      status: "partially_present_as_defense_dual_use_seam (binary bench phi 0.379 P5_DualUse_NoBench vs 1.000 P6_Coupled_DualUse_3Pct)"
+      proposed_yaml_fields:
+        BERD_Base_PctGDP: {unit: "PctGDP", required: false, frascati: "Business Enterprise R&D expenditure (% GDP)"}
+        Sovereign_Anchor_Procurement_Share: {unit: "share_0_1", required: false, frascati: "Domestic retention share across dual-use defense, clean-exergy, biosecurity & health-tech procurement"}
+      naming_alignment_targets:
+        - "Alias Defence_Import_Share -> (1 - Sovereign_Anchor_Base_Retention) when generalized beyond S5 defense"
+        - "Alias DualUse_Procurement_Survival_Weight -> Sovereign_Anchor_Survival_Weight in future Seam 5a schema v1.2"
+        - "Decompose binary bench phi (0.379 vs 1.000) into series product phi_Stage1(HERD) * phi_Stage2(GOVERD/RTO) * phi_Stage3(Anchor/BERD)"
+
+profile_layer:
+  files:
+    profile.yaml:
+      presence: "required_direct"
+      resolved_top_level_scalars:
+        required: [Profile_ID, Legacy_Alias, Cohort_Label, Country_Name, External_Dest_Label, Primate_Region_ID, Representative_Urban_ID]
+        optional: [Inherits_From]
+      sections:
+        Monetary:
+          presence: "required_resolved"
+          unit_basis: "Native currency & base-year GDP anchors"
+          required_fields: [Currency_ISO, Currency_Symbol, Currency_Unit_Billions, Base_Year, Currency_Base_Scale, CE_Monetary_Scale_Nat, GDP_Base_Billions]
+        Institutions:
+          presence: "required_resolved"
+          unit_basis: "Statutory tax/transfer rates (0-1), pension ages (years), external wage/housing ratios"
+          required_fields: [tau_l, tau_c, tau_k, tau_a, tau_b, p_super, p_super_whanau_ref, s_sub, Super_Age_Base, Super_Age_SS1, Super_Age_SS2, Dep_Ratio_Anchor, Estate_Exemption, Target_NetMig_Rate, w_External, Q_External, Pension_Label, Tax_Labor_Label, Reform_Brand_Label]
+        Fiscal_Baseline:
+          presence: "required_resolved"
+          unit_basis: "PctGDP & dimensionless debt curvature"
+          required_fields: [Debt0_PctGDP, Debt60_Delta_PctGDP, Debt_Curvature, Fiscal_Baseline_Label, Actuarial_Framework_Label, Joiner_Passport_Label]
+        Infrastructure_Baseline:
+          presence: "required_resolved"
+          unit_basis: "PctGDP, shares (0-1), and public capital elasticity"
+          required_fields: [Public_Capital_Stock_PctGDP, Deferred_Maint_Share, Hist_Infra_Spend_PctGDP, Sustainable_Envelope_Max_PctGDP, Unconstrained_WishList_PctGDP, Delivery_Efficiency_Base, Delivery_Efficiency_Reform, eta_G_pub_capital, Renewal_Backlog_Pct, Asset_Book_PctGDP, Grid_Governance_Model, Backlog_Source_Label]
+        Headline_Targets:
+          presence: "required_resolved"
+          unit_basis: "4-region vectors (CE_Pct, TFR) & 6x1 Super-age vectors"
+          required_fields: [SS1_PE_Reg, SS1_Target_Reg, SS2_PE_Reg, SS2_Target_Reg, TFR_SS0_Reg, TFR_SS1_Reg, TFR_SS2_Reg, DiffFert_SS0_Reg, DiffFert_SS1_Reg, DepRatio_6x1, ReqTax_6x1]
+        Regime_Schedules:
+          presence: "required_resolved"
+          unit_basis: "Regime schedule vectors [SS0, SS1, SS2]"
+          required_fields: [G_ece1_sched, G_ece2_sched, YouthGrant_sched]
+          optional_fields: [tau_b_sched, tau_a_firm_sched, tau_k_firm_sched]
+        Actuarial:
+          presence: "required_resolved"
+          unit_basis: "Multipliers, years, and real discount rates"
+          required_fields: [Sav_Multiplier, GDP_Wave_Multiplier, H_Window_Yrs, Attribution_Haircut, Real_Cost_Growth, Discount_Central, Discount_Sensitivity]
+        Sankey_Priors:
+          presence: "required_canonical_resolved"
+          unit_basis: "Cohort counts (thousands/millions), transition row probabilities (sum=1), career shares"
+          required_fields: [Country_Short, Kin_Network_Label, Mentoring_Short_Label, Crisis_Psych_Label, Exit1_Short_Label, Exit4_Short_Label, Cohort_Births_Thousands, Adult_Stock_Millions, Log_H_Intercept, Log_H_Corner_Rent_Slope, Base_S1_Cushion, Base_S2_ECE_Lift, Lift_S1_Rates, Lift_S2_Rate, Psy_Share_SS0_SS1, P_Unemp_SS0_Row1, P_Unemp_SS0_Row2, P_Unemp_SS0_Row3, P_Stabl_SS0_Row1, P_Stabl_SS0_Row2, P_Stabl_SS0_Row3, P_Unemp_Ref_Row1, P_Unemp_Ref_Row2, P_Unemp_Ref_Row3, P_Stabl_Ref_Row1, P_Stabl_Ref_Row2, P_Stabl_Ref_Row3, Thriving_Career_SS0, Thriving_Career_SS1, Thriving_Career_SS2, Core_Career_SS0, Core_Career_SS1, Core_Career_SS2]
+        Files:
+          presence: "required_resolved"
+          unit_basis: "Relative CSV filenames under profiles/<ID>/ (4-reg and 5-reg)"
+          required_fields: [Regions_CSV, Demography_CSV, Migration_CSV, Moments_CSV, Trans_Sorting_CSV, Regions_5Reg_CSV, Migration_5Reg_CSV, Trans_Sorting_5Reg_CSV]
+        Time_Ledger_Baseline:
+          presence: "required_resolved"
+          unit_basis: "Hours/week (168-hr ICATUS/HETUS closure) & elasticities"
+          required_fields: [Source_Survey_Label, Sleep_Personal_Maint_HrWk, Paid_Work_Ref_HrWk, Commute_Subsistence_Drag_HrWk, Tau_Others_Base_HrWk, Tau_Self_Base_HrWk, Tau_Civic_Base_HrWk, Tau_Nature_Base_HrWk, Burnout_Floor_Self_HrWk, Care_Squeeze_Threshold_HrWk, Joint_Prod_Elast_7x1, Active_Commute_Share_Base_4x1, Active_Commute_Health_Yield, Congestion_Time_Relief_Elast, School_Run_Chauffeur_Relief_HrWk]
+        Nature_Ledger_Baseline:
+          presence: "required_resolved"
+          unit_basis: "SEEA-EA [0,1] condition indices (4x1 regional) & Topkis elasticities"
+          required_fields: [Source_Ecology_Label, E_Biodiv_Base_4x1, E_Water_Base_4x1, E_Canopy_Base_4x1, E_Soil_Base_4x1, Swimmable_Water_Floor, Canopy_Heat_Shield_Floor, Percolation_Topkis_Elast, Hydro_Soil_Topkis_Elast]
+        Innovation_Ledger_Baseline:
+          presence: "required_resolved"
+          unit_basis: "OECD Frascati PctGDP, shares (0-1), 4x1 idea flow index, elasticities"
+          required_fields: [Source_Innovation_Label, GERD_Base_PctGDP, Public_Telemetry_Share, Idea_Flow_Base_4x1, Anti_Tunneling_Bandwidth_Elast, Nature_Walk_Insight_Elast, Biomimetic_Library_Elast, Telemetry_Obs_Noise_Base]
+          optional_fields: [HERD_Base_PctGDP, Tertiary_Research_Intensity, GOVERD_Base_PctGDP, RTO_Translation_Share, BERD_Base_PctGDP, Sovereign_Anchor_Procurement_Share, Frascati_Source_Anchor, Enable_Sovereign_Capability_Feedback]
+        Energy_Grid_Overlay:
+          presence: "required_resolved"
+          unit_basis: "2-node HVDC grid shares, split weights (0-1), and data-center schedules"
+          required_fields: [Grid_Node_Labels, Primary_Hydro_Export_Direction, Rural_North_Pop_Split, Rural_North_Firm_Split, Large_North_Energy_Share, HVDC_Cap_S2N_Share, HVDC_Cap_N2S_Share, HVDC_Loss_Quad, DC_Load_Sched_N, DC_Load_Sched_S, phi_DC_N, phi_DC_S]
+        Local_Government_Overlay:
+          presence: "required_resolved"
+          unit_basis: "PctGDP, shares (0-1), cost multipliers, and 5x1 regional rate vectors"
+          required_fields: [Local_Tax_Label, Local_Mandate_Label, Local_Rev_PctGDP_SS0, Local_PropTax_Share_Of_tau_a_SS0, UAGC_Fixed_Share_SS0, Local_HumanCap_Mandate_Share, Reactive_BreakFix_Cost_Mult, Backlog_SteadyState_Target_Pct, Crown_Local_RevShare_Sched, Regional_Rates_Intensity_5x1, Commercial_Rates_Share_5x1]
+        PAYE_Schedule_Overlay:
+          presence: "required_resolved"
+          unit_basis: "Native currency income thresholds & statutory marginal rates (0-1)"
+          required_fields: [Schedule_Label, Authority_Label, Taxable_Labor_Share_GDP, Bracket_Thresholds_Curr, Bracket_Marginal_Rates, Pre2024_Thresholds_Curr, Middle_Target_Max_Bracket_Idx, Earner_Levy_Rate, Earner_Levy_Cap_Curr, Benchmark_Incomes_Curr]
+        Historical_T2009:
+          presence: "required_resolved"
+          unit_basis: "Historical T0 & T2009 epoch anchors (PctGDP, TFR, rates, 4-reg vectors, Sankey rows)"
+          required_fields: [Anchor_Year, T0_Reference_Year, Cohort_Birth_Year, Cohort_Age_In_2009, Cohort_Age_In_2026, Source_Anchor, T2009_Label, T2009_Button_Label, NetDebt_T0_PctGDP, NetDebt_PctGDP, TFR_T0_Nat, TFR_T2009_Nat, TFR_SS0_Observed_Nat, Cohort_Births_Thousands_T2009, Q_T2009_Vec, w_T2009_Vec, Reg_Pop_Share_T2009_4, Reg_Struggle_Pct_T0_4, Reg_Struggle_Pct_T2009_4, tau_l_T2009, tau_c_T2009, tau_k_T2009, tau_a_T2009, tau_b_T2009, tau_b_Statutory_SS0, G_ece_T2009, K_whanau_T2009_Mult, Base_S1_Cushion_T2009, Base_S2_ECE_Lift_T2009, Hardship_Scale_T2009, Psy_Share_T2009, Local_OwnRev_T2009_Mult, Renewal_Backlog_Pct_T2009, Slack_5_T2009, Emig_T2009_3, P_Unemp_T2009_Row1, P_Unemp_T2009_Row2, P_Unemp_T2009_Row3, P_Stabl_T2009_Row1, P_Stabl_T2009_Row2, P_Stabl_T2009_Row3, Core_Career_T2009, Thriving_Career_T2009]
+
+    policies/contingent_armada.yaml:
+      presence: "required_resolved"
+      required_top_level_keys: [Policy_ID, Default_Rollout_Mode, SS2_Track_CSV, Announcement_Mode, Default_SS2_Fallback_Year, Gates]
+
+    policies/fixed_calendar_2050.yaml:
+      presence: "required_resolved"
+      required_top_level_keys: [Policy_ID, Default_Rollout_Mode, SS2_Track_CSV, Announcement_Mode, Default_SS2_Fallback_Year, Gates]
+
+    policies/policy_bundles.yaml:
+      presence: "required_resolved"
+      required_sections:
+        Metadata:
+          required_fields: [Schema_Version, Catalog_File, Convention, Default_Core13_PassThrough]
+        baseline_2023:
+          required_fields: [Label, Reanchor_2023]
+      canonical_core_bundles: [baseline_2023, announced_manifesto_11, unannounced_urgency_shocks, retrenchment_and_tenure_10, tax_visa_expensing_3, combined_13_commitments, domestic_15_bundle, full_16_commitments, baseline_2026_coalition_all, inverted_2026_road_not_taken, public_asset_privatization, public_asset_governance_reform, defence_3pct_gdp_posture, wedge1_dualgate_hc, wedge2_lvr_whanau_spatial, ss1_clean_base, ss2_clean_base, solve_debt_first_super70, hole_2024_plus_ss1, hole_2024_plus_ss2, hole_2026_plus_ss1, inverted_2026_plus_ss1]
+      bundle_entry_contract: "Each non-Metadata bundle block requires Label (str), optional Legacy_Alias (str), and signed commitment weights (C01..C78 in v2 catalog; C01..C28 in FI_Peruskoulu1967 v1 catalog)."
+
+    schedules/rollout_frictions.yaml:
+      presence: "required_resolved"
+      required_top_level_scalars: [tau_friction_0, tau_friction_floor, gamma_learning, phi_adj_bottleneck, delta_adopt_ece, lambda_adopt_ece, T_ramp_LVT_yrs, T_ramp_CGT_Est_yrs, T_ramp_CorpCut_yrs]
+      sections:
+        TeKahuiWaka: {required_fields: [Schedule_CSV, eta_delivery_SS1, eta_delivery_SS2]}
+        SingleShot: {required_fields: [Schedule_CSV, eta_delivery_SS1, eta_delivery_SS2]}
+        Frictionless_Textbook: {required_fields: [Schedule_CSV, eta_delivery_SS1, eta_delivery_SS2]}
+
+    sectors/exergy_and_ndc.yaml:
+      presence: "required_resolved"
+      sections:
+        Metadata:
+          required_fields: [Schema_Version, Description, Anti_Double_Counting_CashTransfers_BCurr]
+        Exergy_And_Grid:
+          required_fields: [e_N_elec, e_F_fossil, sigma_KL_X, eps_y_fuel_sub, eps_h_energy, p_F_world_base, p_N_grid_base, Fossil_Import_Bill_SS0_BCurr, K_N_Grid_Init_BCurr, M_olig_grid_schedule, DryYear_Thermal_Share_SS0, DryYear_Thermal_Share_SS2, Net_Elec_CapEx_PassThrough_Share, Inv4_CERF_Outlay_Share, DebtSpread_ExergyBoP_Assist_Share, gamma_h_reg, omega_y_reg, ebar_subsistence_reg]
+        Paris_NDC_And_Trade:
+          required_fields: [Enable_NDC_Module, E_NDC_schedule, MtCO2e_2025_reg, tau_h_ets_schedule, tau_f_ets_schedule, kappa_pine_schedule, theta_ag_schedule, pi_green_reg, chi_CBAM_reg, Pi_trade_SS0, Pi_trade_SS1, Pi_trade_SS2, xk_geo_rebate, phi_ctr_rebate, p_NDC_intl_BCurr_per_Mt, CERF_Pulse_BCurr]
+        External_SOE_And_Defence:
+          required_fields: [r_world_real, r_dom_SS0, NFA_to_GDP_Init, NFA_to_GDP_Bar, psi_sov_spread, Arrow_S2_Spillover_Eta, Ostrom_CoProd_Rho, Ostrom_Omega_Paid, Health_Reactive_Share_SS0, Defence_Base_PctGDP, Defence_Target_PctGDP, Defence_Import_Share, Waring_Shadow_Wage_Frac, Household_Unpaid_Care_kFTE_SS0, S1_Export_Share, S2_Export_Share, DC_Export_Share_Base, DC_Export_Share_PhiGain, DC_Import_Leak_Base, DC_Import_Leak_PhiCut, Base_NonEnergy_Imp_Share, NFA_TB_Passthrough, NFA_Floor_OpenLoop, NFA_Cap_OpenLoop, Spread_NFA_Exp_Floor, RER_TB_Slope_OpenLoop, RER_GridMarkup_Slope, Thirlwall_pi_nonenergy, Thirlwall_eta_M_rer, Thirlwall_eta_X1_rer, Thirlwall_eta_X2_rer, Thirlwall_rer_tb_slope, Thirlwall_gamma_r_crowd, Thirlwall_NFA_Cap_Upper, S1_Reg_Export_Weights_4, S2_Reg_Export_Weights_4, Foreign_RE_Reg_Weights_4, Foreign_Land_Ownership_Share, Foreign_Mortgage_Q_Elasticity]
+        Public_Asset_Stewardship:
+          required_fields: [Privatization_FireSale_Discount, Privatized_Monopoly_Markup_Add, Public_Mismanagement_TFP_Drag, Stewardship_Reform_TFP_Lift, Deferred_Maint_Cavity_Convexity, Recompra_Irreversibility_Premium]
+        Tier2_Corporate_And_SFC:
+          required_fields: [Source_Anchor, Foreign_Equity_Share_5, Gross_Operating_Surplus_Share_5, Private_CapEx_Share_GOS_5, Commercial_Rates_Sector_Weights_5, Commercial_Rates_PassThrough_5, Dividend_Payout_Share_SS0, Corporate_Land_Multiple_GDP, Blanket_CIT_Target_Rate, Estonian_Distributed_CIT_Rate, Estonian_Retained_CIT_Rate, Estonian_Payout_Compression_Share, Estonian_Onshore_CapEx_Lift_Share, E3_MNE_ProfitShift_SemiElasticity]
+
+    sectors/resilience_and_shocks.yaml:
+      presence: "required_canonical_resolved"
+      sections:
+        Metadata:
+          required_fields: [Schema_Version, Description, Enable_Resilience_Default, Enable_Tier3_Cascades_Default, Historical_Decadal_Shock_PctGDP, Ratchet_Horizon_Steps_T, Decadal_Shock_Steps]
+        Slack_Gates_And_Basins:
+          required_fields: [S_SS0_Init_5, S_SS1_Target_5, S_SS2_Target_5, S_Ref_Norm_5, Eps_Pole_5, Gamma_Gate_5, Pine_Monoculture_S2_Drag, BottomTrawl_Benthic_S2_Drag, Taiao_And_Regen_S2_Lift, Offshore_NDC_S4_S5_Drag, Spatial_Fungibility_Phi_5, Phi5_S5_Local_StandAlone, Phi5_S5_Hybrid_CoFunding_SS0, Phi5_S5_National_Grant_SS1, Bellman_Envelope_Warn_RelDrift, Bellman_Envelope_Recalib_RelDrift, Bellman_Tail_Hazard_Cap, Local_S5_Rebuild_Covenant_Exponent, HalfLife_Kinetic_Scale_Elasticity, HalfLife_Spend_Reluctance_Elasticity, Local_Emergency_Recovery_Horizon_Yrs, Local_Emergency_Real_Coupon_Rate]
+        Shock_Primitives_7:
+          required_fields: [Annual_Arrival_Prob_7, Direct_GDP_Hit_Pct_7, Fiscal_Emergency_PctGDP_7, S4B_Trunk_Damage_Pct_7, S1_Primary_Export_Hit_7, S2_Knowledge_Output_Hit_7, S3_NonTrad_Markup_Spike_7, Waring_Care_Surge_Pct_7, Cohort_Hardship_Push_pp_7, Housing_Q_Haircut_Pct_7, Sov_Spread_Jump_bps_7, Base_HalfLife_Years_7, HalfLife_Slack_Compression, Primary_Slack_Anchor_Idx_7, Secondary_Slack_Anchor_Idx_7]
+        Spatial_Shock_Incidence:
+          required_fields: [Reg_Incidence_H1_4, Reg_Incidence_H2_4, Reg_Incidence_H3_4, Reg_Incidence_H4_4, Reg_Incidence_H5_4, Reg_Incidence_H6_4, Reg_Incidence_H7_4, Rural_South_Rel_Weight_7]
+        Cascade_Coupling_Matrix:
+          required_fields: [Gamma_From_H1_7, Gamma_From_H2_7, Gamma_From_H3_7, Gamma_From_H4_7, Gamma_From_H5_7, Gamma_From_H6_7, Gamma_From_H7_7, RED_Breach_Fiscal_PctGDP, RED_Breach_Hardship_pp, AMBER_To_RED_Band_Ratio]
+        SDG_NDC_And_Treaty_Anchors:
+          required_fields: [NDC_Cumulative_Gap_SS0_Mt, NDC_Domestic_Closure_Share_SS2, Benthic_Trawl_Exposure_SS0, Benthic_Trawl_Exposure_SS2, Treaty_Customary_Asset_Vuln_SS0, Treaty_CoGovernance_Gain_SS2, Bellman_Tail_DownJump_SS0]
+        Statutory_Rates_Cap_Overlay:
+          required_fields: [Enable_Rates_Cap_Default, Source_Anchor, Cap_Transition_Start_Year, Cap_Binding_Year, Rolling_Compliance_Window_Yrs, Cap_Nominal_Floor_PctYr, Cap_Nominal_Ceiling_PctYr, Reference_CPI_Inflation_PctYr, Transition_Band_Position_01, Binding_Band_Position_01, Uncapped_Water_Utility_Share_S4B, CarveOut_Fee_Shift_Share, Max_Water_CarveOut_Surcharge_Frac, Max_Preventive_Cannibalization_Share, Water_Utility_Fixed_Regressive_Share, S4B_Preventive_Benchmark_PctGDPYr, Backlog_Accrual_Per_CumPctGDP_Deferred, Matched_Horizon_Annual_OpLoss_Ratio, Rel_Infra_Cost_Drift_Real_Yr, SS2_Infra_Cost_Drift_Compression_Share]
+        Insurance_Retreat_Overlay:
+          required_fields: [Enable_Insurance_Retreat_Default, Source_Anchor, Retreat_S12_Threshold, Parcel_Hazard_Footprint_5, Physical_Parcel_Primitive_Mask_7, Retreat_Annual_Hazard_Scale, Retreat_Hazard_Convexity_Gamma, Retreat_Annual_Prob_Cap, Haircut_Gate_Amplification_Elasticity, Max_Collateral_Haircut_Frac, Owner_Equity_Exposure_Frac_Q, LVR_Collateral_Tightening_Mult, Uninsured_Maint_Surcharge_Mult, Uninsured_RiskPrem_Flow_Mult, Cat3_Buyout_Compensation_Share, Cat3_Buyout_Exit_Clearance_Share, LowEquity_LVR_Deposit_Buffer_Frac_Q, Collateral_LockIn_Mobility_Penalty, Offshore_Reinsurance_Share, Private_Insured_Loss_Share_Direct]
+        Coupled_Hysteresis_Overlay:
+          required_fields: [Enable_Coupled_Hysteresis_Default, Source_Anchor, S1_Trunk_Reliability_Weight, Abandonment_S14_Threshold, ReEntry_Hysteresis_Deadband, Exit_Hazard_Surge_Max, Exit_Hazard_Convexity_Gamma, Downgrade_Prob_Cap, Sunk_ReEntry_Suppression_Floor, Upgrade_Prob_Floor, Upgrade_Prob_Cap, Stewardship_Upgrade_Elasticity, Skill_Density_Survival_Elasticity, High_Skill_Grid_Share, Tradable_Anchor_Wage_PassThrough, Regional_Wage_Floor_Ratio, Commercial_Rating_Base_Share_SS0, Fixed_Trunk_Overhead_Share_Ebar, TaxBase_Denominator_Floor, DualUse_Procurement_Survival_Weight, Ring4_CleanExergy_Survival_Weight, Stabilization_Eval_Horizon_Yrs, FixedPoint_Damping_Lambda, FixedPoint_Convergence_Tol, FixedPoint_Max_Outer_Iter]
+
+    sectors/historical_shock_events.yaml:
+      presence: "required_canonical_resolved"
+      required_top_level_keys: [Schema_Version, Profile_ID, Baseline_Anchor_Year, Region_Labels_5, Slack_Labels_5, Hazard_Labels_7, Events]
+
+    sectors/out_of_sample_validation.yaml:
+      presence: "optional_twin_extension"
+      active_profiles: [SE_SCB1987]
+      sections:
+        Metadata:
+          required_fields: [Schema_Version, Profile_ID, Parent_Profile_ID, Description]
+        Compact_Bellman_Solver:
+          required_fields: [Default_dt_Yrs, Default_n_z_Pts, PType_HH_Weight_Share, PType_Firm_Weight_Share, n_a_Assets, n_a_HumanCap, n_a_ThetaChild, Asset_Grid_Max, Asset_Grid_Power, HumanCap_Grid_7, ThetaChild_Min, ThetaChild_Max, Labor_Supply_Grid_4, Adult_Train_Max, n_d_Adult_Train, Child_Invest_Max, Child_Invest_Power, n_d_Child_Invest, n_a_Firm_Cap, Firm_Cap_Min_Ratio, Firm_Cap_Max, Firm_Cap_Power, Firm_Markov_Row1, Firm_Markov_Row2, Max_Intergen_Iter, Intergen_Conv_Tol, Struggling_Max_Bin_Idx, Thriving_Min_Bin_Idx, Struggling_Blend_Weight, Young_Adult_Offset_Yrs, Homeowner_Asset_Threshold_FracQ, Aspect2_LVT_Target_tau_a, Aspect2_Estate_Target_tau_b, Kernel_Grid_Min, Kernel_Grid_Max, Kernel_Grid_Pts, Kernel_BW_Pre, Kernel_BW_Post]
+        Structural_IGE_Projection:
+          required_fields: [Mentoring_G2_Floor, Mentoring_G2_Span, Mentoring_Base_Share, Mentoring_Kin_Share, Kin_Ref_Norm_1, Kin_Ref_Norm_2, Psy_Lambda_Base, Psy_Floor_Frac, Psy_Mentor_Damp, Psy_Kin_Damp, Unbuf_Mentor_Damp, Unbuf_Kin_Damp, Stress_Base_Scale, Stress_Asset_Weight, Stress_Theta_Weight, Stress_Asset_Q_Frac, Stress_Theta_Cutoff, Stress_Psy_Amp, Crowd_Base_Scale, Crowd_Q_Base_Floor, Crowd_Sub_Damp, Crowd_Asset_Q_Frac, Stage3_Divisor, Private_IC_Floor, Direct_Mentor_Damp, CES_Inv_Slope_Mult, Unbuf_IGE_Amp, Var_Life_Floor, IGE_Clamp_Min, IGE_Clamp_Max]
+        Education_And_Register_Benchmarks:
+          required_fields: [Learner_Population_Millions, Currency_kUnit_Rescale, CI95_Normal_Z, M1_Emp_Mean, M1_CI95_Lo, M1_CI95_Hi, M2_Emp_Mean, M2_CI95_Lo, M2_CI95_Hi, M3_Emp_Mean, M3_CI95_Lo, M3_CI95_Hi, M4_Emp_Mean, M4_CI95_Lo, M4_CI95_Hi, M5_Emp_Mean, M5_CI95_Lo, M5_CI95_Hi, M6_Emp_Mean, M6_CI95_Lo, M6_CI95_Hi]
+
+    wellbeing/<cc>_wellbeing_projection.yaml:
+      presence: "required_canonical_resolved"
+      path_by_country_code:
+        NZ: "wellbeing/nz_wellbeing_projection.yaml"
+        FI: "wellbeing/fi_wellbeing_projection.yaml"
+        SE: "wellbeing/se_wellbeing_projection.yaml"
+      required_top_level_keys: [Schema_Version, Framework, Source_Channels_28, Indicators, Spatial_Regions_5, Channel_Spatial_28, Policy_Bridge_Config, Policy_Shorthand_Aliases, Comparison_Benchmark_Suite]
+      optional_top_level_keys: [Country_Code, Official_Agency_Label, Agency_Data_Column]
+
+# =============================================================================
+# LAYER 2: EXPORTED LEDGER CSV REGISTRY (output/<Profile_ID>/*.csv)
+# =============================================================================
+
+ledger_csv_layer:
+  filename_placeholders:
+    "{Anchor}": "Profile_ID or Legacy_Alias or calibration anchor suffix (e.g. NZ_Dunedin1972, Dunedin_22, FI_FBC1987, Finland_2025, SE_SCB1987, Sweden_2025)"
+    "{RegionScope}": "National | Rural | Urban | Small | Large | Auckland | Helsinki | Stockholm"
+    "{SubnatRegion}": "Rural | Urban | Small | Large | Auckland | Helsinki | Stockholm"
+    "{Primate}": "Auckland | Helsinki | Stockholm"
+    "{CC}": "NZ | FI | SE"
+    "{BundleSet}": "Named policy commitment set (e.g. Coalition2026, Set14_Pos14)"
+
+  column_token_macros:
+    "{BCurr}": ["BCurr", "BNZD", "BEUR", "BSEK"]
+    "{MCurr}": ["MCurr", "MNZD", "MEUR", "MSEK"]
+    "{kCurr}": ["kCurr", "kNZD", "kEUR", "kSEK"]
+    "{Primate}": ["Auckland", "Helsinki", "Stockholm"]
+    "{KinTime}": ["WhanauTime", "KinTime"]
+    "{AgencyHasData}": ["StatsNZ_HasData", "Official_HasData"]
+
+  epistemic_tiers:
+    E1: "Structural OLG/VFI Bellman Core, Spatial GE & Out-of-Sample Register Validation"
+    E2: "Sectoral Exergy/SFC Macro-Fiscal Equilibrium, Surrogate Policy & Transition Ledgers"
+    E3: "Resilience Slack Cascades, Spatial Hysteresis & Four-Ring Downstream Tomography"
+    E4: "Fiduciary Mandate Scorecard, Polycentric Assembly Clearinghouse & Sortition Charter"
+
+  tables:
+    Table1_4Region_Daruich_LeeSeshadri_Decomposition:
+      pattern: "Table1_4Region_Daruich_LeeSeshadri_Decomposition.csv"
+      producer: "src/utils/Resolve_Profile_Headline_Targets.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: ["sankey", "clearinghouse"]
+      cols: [Row, Rural_CE_Pct, Small_CE_Pct, Large_CE_Pct, "{Primate}_CE_Pct"]
+
+    Table2_4Region_LabroussePerdereau_SpatialQuintiles:
+      pattern: "Table2_4Region_LabroussePerdereau_SpatialQuintiles.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: []
+      cols: [Row, Rural_CE_Pct, Small_CE_Pct, Large_CE_Pct, "{Primate}_CE_Pct"]
+
+    Table3_4Region_Kiyotaki_TenureGenerationalCleavage:
+      pattern: "Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: []
+      cols: [Row, Rural_CE_Pct, Small_CE_Pct, Large_CE_Pct, "{Primate}_CE_Pct"]
+
+    Table3B_4Region_Abroad_SteadyState_Summary:
+      pattern: "Table3B_4Region_Abroad_SteadyState_Summary.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: ["sankey"]
+      cols: [Row, To_Rural_Pct, To_Small_Pct, To_Large_Pct, "To_{Primate}_Pct", Emig_Abroad_Pct, Struggling_Cohort_Pct, Mean_Net_Bequest]
+
+    Table4_4Region_LeeSeshadri_IGE:
+      pattern: "Table4_4Region_LeeSeshadri_IGE.csv"
+      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: []
+      cols: [Row, Rural_SR, Small_SR, Large_SR, "{Primate}_SR", Rural_LR, Small_LR, Large_LR, "{Primate}_LR"]
+
+    Table5_4Region_LeeSeshadri_Output_Welfare:
+      pattern: "Table5_4Region_LeeSeshadri_Output_Welfare.csv"
+      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: []
+      cols: [Row, Ebar_SR_Rural, Ebar_SR_Small, Ebar_SR_Large, "Ebar_SR_{Primate}", Ebar_LR_Rural, Ebar_LR_Small, Ebar_LR_Large, "Ebar_LR_{Primate}", CE_LR_Rural, CE_LR_Small, CE_LR_Large, "CE_LR_{Primate}"]
+
+    Table6_4Region_LeeSeshadri_Table12_VarianceExplained:
+      pattern: "Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv"
+      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: []
+      cols: [Row, VarExpl_h1_Rural, VarExpl_h1_Small, VarExpl_h1_Large, "VarExpl_h1_{Primate}", VarExpl_LFE_Rural, VarExpl_LFE_Small, VarExpl_LFE_Large, "VarExpl_LFE_{Primate}", VarLogE_Rural, VarLogE_Small, VarLogE_Large, "VarLogE_{Primate}"]
+
+    Table7_4Region_Fertility_Bargaining_TFR:
+      pattern: "Table7_4Region_Fertility_Bargaining_TFR.csv"
+      producer: "plots/Plot_FertilityBargaining.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: ["sankey", "mirage"]
+      cols: [Row, TFR_Rural, TFR_Small, TFR_Large, "TFR_{Primate}", DiffFert_Rural, DiffFert_Small, DiffFert_Large, "DiffFert_{Primate}"]
+
+    Table8_4Region_Fertility_Struggling_NZSuperTax:
+      pattern: "Table8_4Region_Fertility_Struggling_NZSuperTax.csv"
+      producer: "plots/Plot_FertilityBargaining.m"
+      tier: "E1"
+      pk: ["Row"]
+      explorers: ["sankey", "mirage"]
+      cols: [Row, Struggling_Pct_Rural, Struggling_Pct_Small, Struggling_Pct_Large, "Struggling_Pct_{Primate}", DepRatio_65Plus_Pct, Required_LaborTax_Pct]
+
+    Table8B_SuperAge_UCurve_60to75:
+      pattern: "Table8B_SuperAge_UCurve_60to75.csv"
+      producer: "plots/Plot_FertilityBargaining.m"
+      tier: "E1"
+      pk: ["NZ_Super_Age"]
+      explorers: ["mirage"]
+      cols: [NZ_Super_Age, SS2_Required_PAYE_Pct, SS2_Effective_DepRatio_Pct, SS2_National_TFR, SS2_Mean_Struggling_Pct, SS2_National_Welfare_CE_Pct, SS0_StatusQuo_Required_PAYE_Pct]
+
+    Table9_4Region_Dynamic_Population_Shares:
+      pattern: "Table9_4Region_Dynamic_Population_Shares.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, Rural_PopShare_Pct, Small_PopShare_Pct, Large_PopShare_Pct, "{Primate}_PopShare_Pct", Rural_Q_Index, Small_Q_Index, Large_Q_Index, "{Primate}_Q_Index"]
+
+    Table10_4Region_Abroad_BrainDrain_Cohesion:
+      pattern: "Table10_4Region_Abroad_BrainDrain_Cohesion.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Year"]
+      explorers: ["mirage"]
+      cols: [Year, Emig_Rural_Pct, Emig_Small_Pct, Emig_Large_Pct, "Emig_{Primate}_Pct", Nat_Emig_Abroad_Pct, Social_Cohesion_Index_St]
+
+    Table11_4Region_PreEmployment_OpportunityIndex:
+      pattern: "Table11_4Region_PreEmployment_OpportunityIndex.csv"
+      producer: "plots/Plot_PreEmployment_OpportunityIndex.m"
+      tier: "E1"
+      pk: ["Region"]
+      explorers: ["sankey"]
+      cols: [Region, SS0_Stay_Better_Pct, SS0_Leave_Better_Pct, SS0_Stay_Worse_Pct, SS0_Leave_Worse_Pct, SS0_Total_Upward_Pct, SS1_Stay_Better_Pct, SS1_Leave_Better_Pct, SS1_Stay_Worse_Pct, SS1_Leave_Worse_Pct, SS1_Total_Upward_Pct]
+
+    Table14_FiscalLedger_6Gate_Decomp_National:
+      pattern: "Table14_FiscalLedger_6Gate_Decomp_National.csv"
+      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, SS0_Pop_Pct, "SS0_CohortFlow_{kCurr}", "SS0_CondPerChild_{kCurr}", "SS0_LaneA_PrivCash_{kCurr}", "SS0_LaneB_{KinTime}_{kCurr}", "SS0_LaneC_PubDev_{kCurr}", "SS0_LaneD_RemedRent_{kCurr}", SS1_Pop_Pct, "SS1_CohortFlow_{kCurr}", "SS1_CondPerChild_{kCurr}", "SS1_LaneA_PrivCash_{kCurr}", "SS1_LaneB_{KinTime}_{kCurr}", "SS1_LaneC_PubDev_{kCurr}", "SS1_LaneD_RemedRent_{kCurr}", SS2_Pop_Pct, "SS2_CohortFlow_{kCurr}", "SS2_CondPerChild_{kCurr}", "SS2_LaneA_PrivCash_{kCurr}", "SS2_LaneB_{KinTime}_{kCurr}", "SS2_LaneC_PubDev_{kCurr}", "SS2_LaneD_RemedRent_{kCurr}", "Delta_SS1_vs_SS0_{kCurr}", "Delta_SS2_vs_SS1_{kCurr}", "Cumul_SS2_vs_SS0_{kCurr}"]
+      alt_cols_variants:
+        legacy_2regime_17col: [Gate, Node_Name, SS0_Pop_Pct, "SS0_CohortFlow_{kCurr}", "SS0_CondPerChild_{kCurr}", "SS0_LaneA_PrivCash_{kCurr}", "SS0_LaneB_{KinTime}_{kCurr}", "SS0_LaneC_PubDev_{kCurr}", "SS0_LaneD_RemedRent_{kCurr}", SS1_Pop_Pct, "SS1_CohortFlow_{kCurr}", "SS1_CondPerChild_{kCurr}", "SS1_LaneA_PrivCash_{kCurr}", "SS1_LaneB_{KinTime}_{kCurr}", "SS1_LaneC_PubDev_{kCurr}", "SS1_LaneD_RemedRent_{kCurr}", "Reform_Delta_Flow_{kCurr}"]
+
+    Table14_FiscalLedger_6Gate_Decomp_Regional:
+      pattern: "Table14_FiscalLedger_6Gate_Decomp_{SubnatRegion}.csv"
+      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, SS0_Pop_Pct, "SS0_CohortFlow_{kCurr}", "SS0_CondPerChild_{kCurr}", "SS0_LaneA_PrivCash_{kCurr}", "SS0_LaneB_{KinTime}_{kCurr}", "SS0_LaneC_PubDev_{kCurr}", "SS0_LaneD_RemedRent_{kCurr}", SS1_Pop_Pct, "SS1_CohortFlow_{kCurr}", "SS1_CondPerChild_{kCurr}", "SS1_LaneA_PrivCash_{kCurr}", "SS1_LaneB_{KinTime}_{kCurr}", "SS1_LaneC_PubDev_{kCurr}", "SS1_LaneD_RemedRent_{kCurr}", SS2_Pop_Pct, "SS2_CohortFlow_{kCurr}", "SS2_CondPerChild_{kCurr}", "SS2_LaneA_PrivCash_{kCurr}", "SS2_LaneB_{KinTime}_{kCurr}", "SS2_LaneC_PubDev_{kCurr}", "SS2_LaneD_RemedRent_{kCurr}", "Delta_SS1_vs_SS0_{kCurr}", "Delta_SS2_vs_SS1_{kCurr}", "Cumul_SS2_vs_SS0_{kCurr}"]
+
+    Table14_4Phase_FiscalLedger_6Gate_Decomp:
+      pattern: "Table14_4Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv"
+      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, T0_Pop_Pct, "T0_CohortFlow_{kCurr}", "T0_CondPerChild_{kCurr}", "T0_LaneA_PrivCash_{kCurr}", "T0_LaneB_{KinTime}_{kCurr}", "T0_LaneC_PubDev_{kCurr}", "T0_LaneD_RemedRent_{kCurr}", SS0_Pop_Pct, "SS0_CohortFlow_{kCurr}", "SS0_CondPerChild_{kCurr}", "SS0_LaneA_PrivCash_{kCurr}", "SS0_LaneB_{KinTime}_{kCurr}", "SS0_LaneC_PubDev_{kCurr}", "SS0_LaneD_RemedRent_{kCurr}", SS1_Pop_Pct, "SS1_CohortFlow_{kCurr}", "SS1_CondPerChild_{kCurr}", "SS1_LaneA_PrivCash_{kCurr}", "SS1_LaneB_{KinTime}_{kCurr}", "SS1_LaneC_PubDev_{kCurr}", "SS1_LaneD_RemedRent_{kCurr}", SS2_Pop_Pct, "SS2_CohortFlow_{kCurr}", "SS2_CondPerChild_{kCurr}", "SS2_LaneA_PrivCash_{kCurr}", "SS2_LaneB_{KinTime}_{kCurr}", "SS2_LaneC_PubDev_{kCurr}", "SS2_LaneD_RemedRent_{kCurr}", "Delta_SS0_vs_T0_{kCurr}", "Delta_SS1_vs_SS0_{kCurr}", "Delta_SS2_vs_SS1_{kCurr}", "Cumul_SS2_vs_T0_{kCurr}"]
+
+    Table14_5Phase_FiscalLedger_6Gate_Decomp:
+      pattern: "Table14_5Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv"
+      producer: "src/utils/Export_HTML_Explorer_Payload.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, T0_Pop_Pct, "T0_CohortFlow_{kCurr}", "T0_CondPerChild_{kCurr}", "T0_LaneA_PrivCash_{kCurr}", "T0_LaneB_{KinTime}_{kCurr}", "T0_LaneC_PubDev_{kCurr}", "T0_LaneD_RemedRent_{kCurr}", T2009_Pop_Pct, "T2009_CohortFlow_{kCurr}", "T2009_CondPerChild_{kCurr}", "T2009_LaneA_PrivCash_{kCurr}", "T2009_LaneB_{KinTime}_{kCurr}", "T2009_LaneC_PubDev_{kCurr}", "T2009_LaneD_RemedRent_{kCurr}", SS0_Pop_Pct, "SS0_CohortFlow_{kCurr}", "SS0_CondPerChild_{kCurr}", "SS0_LaneA_PrivCash_{kCurr}", "SS0_LaneB_{KinTime}_{kCurr}", "SS0_LaneC_PubDev_{kCurr}", "SS0_LaneD_RemedRent_{kCurr}", SS1_Pop_Pct, "SS1_CohortFlow_{kCurr}", "SS1_CondPerChild_{kCurr}", "SS1_LaneA_PrivCash_{kCurr}", "SS1_LaneB_{KinTime}_{kCurr}", "SS1_LaneC_PubDev_{kCurr}", "SS1_LaneD_RemedRent_{kCurr}", SS2_Pop_Pct, "SS2_CohortFlow_{kCurr}", "SS2_CondPerChild_{kCurr}", "SS2_LaneA_PrivCash_{kCurr}", "SS2_LaneB_{KinTime}_{kCurr}", "SS2_LaneC_PubDev_{kCurr}", "SS2_LaneD_RemedRent_{kCurr}", "Delta_T2009_vs_T0_{kCurr}", "Delta_SS0_vs_T2009_{kCurr}", "Delta_SS1_vs_SS0_{kCurr}", "Delta_SS2_vs_SS1_{kCurr}", "Cumul_SS2_vs_T0_{kCurr}"]
+
+    Table15_ChildFates_5Stage_Decomp_National:
+      pattern: "Table15_ChildFates_5Stage_Decomp_National.csv"
+      producer: "plots/Plot_ChildFates_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, SS0_Pop_Pct, SS1_Pop_Pct, SS2_Pop_Pct, Delta_SS1_vs_SS0_PctPt, Delta_SS2_vs_SS1_PctPt, Cumul_SS2_vs_SS0_PctPt]
+      alt_cols_variants:
+        legacy_2regime_5col: [Gate, Node_Name, SS0_Pop_Pct, SS1_Pop_Pct, Reform_Delta_PctPt]
+
+    Table15_ChildFates_5Stage_Decomp_Regional:
+      pattern: "Table15_ChildFates_5Stage_Decomp_{SubnatRegion}.csv"
+      producer: "plots/Plot_ChildFates_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, SS0_Pop_Pct, SS1_Pop_Pct, SS2_Pop_Pct, Delta_SS1_vs_SS0_PctPt, Delta_SS2_vs_SS1_PctPt, Cumul_SS2_vs_SS0_PctPt]
+
+    Table15_4Phase_ChildFates_5Stage_Decomp:
+      pattern: "Table15_4Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv"
+      producer: "plots/Plot_ChildFates_SSankey.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, T0_Pop_Pct, SS0_Pop_Pct, SS1_Pop_Pct, SS2_Pop_Pct, Delta_SS0_vs_T0_PctPt, Delta_SS1_vs_SS0_PctPt, Delta_SS2_vs_SS1_PctPt, Cumul_SS2_vs_T0_PctPt]
+
+    Table15_5Phase_ChildFates_5Stage_Decomp:
+      pattern: "Table15_5Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv"
+      producer: "src/utils/Export_HTML_Explorer_Payload.m"
+      tier: "E1"
+      pk: ["Gate", "Node_Name"]
+      explorers: ["sankey"]
+      cols: [Gate, Node_Name, T0_Pop_Pct, T2009_Pop_Pct, SS0_Pop_Pct, SS1_Pop_Pct, SS2_Pop_Pct, Delta_T2009_vs_T0_PctPt, Delta_SS0_vs_T2009_PctPt, Delta_SS1_vs_SS0_PctPt, Delta_SS2_vs_SS1_PctPt, Cumul_SS2_vs_T0_PctPt]
+
+    Table17_Rashbrooke_10Tier_EarnOwn_Welfare:
+      pattern: "Table17_Rashbrooke_10Tier_EarnOwn_Welfare_{Anchor}.csv"
+      producer: "plots/Plot_WealthBracket_GiveAndGain.m"
+      tier: "E1"
+      pk: ["Tier_Clean_Names"]
+      explorers: ["mirage"]
+      cols: [Tier_Clean_Names, "Earn_{kCurr}", "Own_{MCurr}", Give_HouseCool, Give_WealthTax, Give_EstateTax, Gain_EarlyRent, Gain_PAYE_Wage, Gain_FirmUpside, Gain_Cohesion, Net_CE_Avg, Net_CE_Entrepreneur_zh, Net_CE_LandHoarder_zl, Retained_Wealth_Avg_Pct, Retained_Wealth_zh_Pct, "PostReform_NetWorth_{MCurr}"]
+
+    Table17_Survey10Tier_EarnOwn_Welfare:
+      pattern: "Table17_Survey10Tier_EarnOwn_Welfare_{Anchor}.csv"
+      producer: "plots/Plot_WealthBracket_GiveAndGain.m"
+      tier: "E1"
+      pk: ["Tier_Clean_Names"]
+      explorers: []
+      cols: [Tier_Clean_Names, "Earn_{kCurr}", "Own_{MCurr}", Give_HouseCool, Give_WealthTax, Give_EstateTax, Gain_EarlyRent, Gain_PAYE_Wage, Gain_FirmUpside, Gain_Cohesion, Net_CE_Avg, Net_CE_Entrepreneur_zh, Net_CE_LandHoarder_zl, Retained_Wealth_Avg_Pct, Retained_Wealth_zh_Pct, "PostReform_NetWorth_{MCurr}"]
+
+    Table19_Constructive_Synergy_Wedges:
+      pattern: "Table19_Constructive_Synergy_Wedges_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Synergy_And_Mirror_Ledger.m"
+      tier: "E2"
+      pk: ["Layer_Code"]
+      explorers: ["clearinghouse", "mirage"]
+      cols: [Layer_Code, Component_Type, SS1_Rural_CE, SS1_Small_CE, SS1_Large_CE, "SS1_{Primate}_CE", SS1_National_CE, SS2_Rural_CE, SS2_Small_CE, SS2_Large_CE, "SS2_{Primate}_CE", SS2_National_CE, Cumulative_National_SS2_CE, Share_Of_SS2_Total_Pct]
+
+    Table19E_ArtsEnabled_Synergy_Wedges:
+      pattern: "Table19E_ArtsEnabled_Synergy_Wedges_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Synergy_And_Mirror_Ledger.m"
+      tier: "E2"
+      pk: ["Layer_Code"]
+      explorers: ["clearinghouse"]
+      cols: [Layer_Code, Component_Type, SS1_Rural_CE, SS1_Small_CE, SS1_Large_CE, "SS1_{Primate}_CE", SS1_National_CE, SS2_Rural_CE, SS2_Small_CE, SS2_Large_CE, "SS2_{Primate}_CE", SS2_National_CE, Cumulative_National_SS2_CE, Share_Of_T1E_Total_Pct]
+
+    Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare:
+      pattern: "Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Synergy_And_Mirror_Ledger.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: ["clearinghouse"]
+      cols: [Year, Total_Welfare_Gain_CE_Pct, "Total_Welfare_Equiv_{BCurr}_Yr", Isolated_Factors_Sum_CE, Synergy_Wedges_Sum_CE, MirrorInv1_Universal_ECE_CE, MirrorInv2_Tuakana_Mentoring_CE, MirrorInv3_YouthGrant_CE, MirrorInv4_GeoTransfer_CE, Total_Gross_Inv_Mirror_CE_Pct, "Total_Gross_Inv_Mirror_{BCurr}_Yr", Net_Unrecovered_Outlay_Mirror_CE, Actuarial_CBAx_Net_CE_Pct, "Actuarial_CBAx_Net_{BCurr}_Yr", Total_TeKahuiWaka_Welfare_CE_Pct, Total_Gross_Inv_TeKahuiWaka_CE_Pct, Net_Unrecovered_Outlay_TeKahuiWaka_CE, Actuarial_CBAx_TeKahuiWaka_CE_Pct, LTFM_Annual_Deficit_Flow_CE_Pct, "LTFM_Annual_Deficit_Flow_{BCurr}_Yr", LTFM_Cumulative_Debt_PctGDP, ArtsCivic_Cap_CE_Pct, ArtsEnabled_Total_Welfare_CE_Pct, MirrorInv2E_JoinerPassport_CE, Net_Unrecovered_Outlay_Arts_CE, Actuarial_CBAx_Arts_CE_Pct]
+
+    Table20B_Mirror_Assist_BoxScore:
+      pattern: "Table20B_Mirror_Assist_BoxScore_{Anchor}.csv"
+      producer: "src/ledgers/Build_Mirror_Hero_Views.m"
+      tier: "E2"
+      pk: ["Constituency_Slot"]
+      explorers: ["clearinghouse"]
+      cols: [Constituency_Slot, Direct_Headline_Bar, Flow_2040_To_Yr60, Biggest_Assist_Given, Biggest_Assist_Received, Direct_Yr14_CE, Direct_Yr60_CE]
+
+    Table20C_SixHeroes_OneSummit_Summary:
+      pattern: "Table20C_SixHeroes_OneSummit_Summary_{Anchor}.csv"
+      producer: "plots/Plot_MirrorInvestments_HeroSuite.m"
+      tier: "E2"
+      pk: ["Hero_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Hero_ID, Hero_Constituency, "Peak_Direct_Outlay_{BCurr}_Yr", "Direct_2040_{BCurr}_Yr", "Direct_Yr60_{BCurr}_Yr", "CoOwned_Assists_Yr60_{BCurr}_Yr", Solo_Net_LTFM_2040_CE_Pct, Solo_Net_LTFM_Yr60_CE_Pct, Unified_Summit_Yr60_CE_Pct]
+
+    Table21_Hierarchical_Complementarity_Wedges:
+      pattern: "Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv"
+      producer: "plots/Plot_Hierarchical_Complementarity_Wedges.m"
+      tier: "E2"
+      pk: ["StepOrder", "Layer_Code"]
+      explorers: []
+      cols: [StepOrder, Layer_Code, Architectural_Role, SS1_CE_Pct, SS2_CE_Pct, Share_Of_SS2_Prize_Pct]
+
+    Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories:
+      pattern: "Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_{Anchor}.csv"
+      producer: "plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: ["mirage"]
+      cols: [Year, Debt_SS0_LTFM_PctGDP, Tax_SS0_LTFM_Pct, CE_SS0_LTFM_Pct, Debt_SS0_Defense3Pct_GDP, Tax_SS0_Defense3Pct, CE_SS0_Defense3Pct_Pct, Debt_AusterityFirst_PctGDP, Tax_AusterityFirst_Pct, CE_AusterityFirst_Pct, Debt_Unified_SS1_SS2_PctGDP, Tax_Unified_SS1_SS2_Pct, CE_Unified_SS1_SS2_Pct, CE_Unified_With_3PctDefense_Pct, CE_StopGo_ThinSpreadsheet_Pct, CE_StopGo_1Term_3YrCycle_Pct, CE_StopGo_ThickStateContingent_Pct, CE_Barnardos_Silo_NetLTFM_Pct, CE_WellBeing_Silo_NetLTFM_Pct, CE_GrowthNZ_Silo_NetLTFM_Pct, Track0A_PureDebtDrift_PctGDP, Track0A_FixedTax_Pct, Track0A_Welfare_CE_Pct, Track0B_CappedDebt_PctGDP, Track0B_StabilizingTax_Pct, Track0B_Welfare_CE_Pct]
+
+    Table22_Doc1D_LaunchPlans_OrbitalComparison:
+      pattern: "Table22_Doc1D_LaunchPlans_OrbitalComparison_{Anchor}.csv"
+      producer: "plots/Plot_Doc1D_LaunchPlans.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, PlanA_Yr15_Welfare_CE_Pct, "PlanA_Yr15_{BCurr}_Yr", PlanA_Debt_PctGDP, PlanB_Yr20_Welfare_CE_Pct, "PlanB_Yr20_{BCurr}_Yr", PlanB_Debt_PctGDP, PlanC_Yr25_Welfare_CE_Pct, "PlanC_Yr25_{BCurr}_Yr", PlanC_Debt_PctGDP, Actuarial_CBAx_CE_Pct, Cash_Unrecovered_Base_CE_Pct, Cash_Unrecovered_PlanA_CE_Pct]
+
+    Table22_Doc3_2D_Coalition_Complementarity_Matrix:
+      pattern: "Table22_Doc3_2D_Coalition_Complementarity_Matrix_{Anchor}.csv"
+      producer: "plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
+      tier: "E2"
+      pk: ["Coalition_Constituency"]
+      explorers: ["mirage"]
+      cols: [Coalition_Constituency, Own_Lane_Diagonal_CE, Col1_Barnardos_CE, Col2_WellBeing_CE, Col3_GrowthNZ_CE, Col4_FiscalStewards_CE, Net_In_Sinking_LTFM_CE, StopGo_Interference_CE, Total_With_Adjacent_Wedges_CE]
+
+    Table23_Doc1D_13Wave_TeKahuiWaka_Schedule:
+      pattern: "Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv"
+      producer: "plots/Plot_Doc1D_TeKahuiWakaSequencing.m"
+      tier: "E2"
+      pk: ["Wave_Year"]
+      explorers: ["clearinghouse"]
+      cols: [Wave_Year, ECE_RuralSmall_Pct, ECE_Large_Pct, "ECE_{Primate}_Pct", Nat_ECE_Active_Pct, Mentor_RuralSmall_Pct, Mentor_Large_Pct, "Mentor_{Primate}_Pct", Nat_Mentor_Active_Pct, YouthGrant_RuralSmall_Pct, YouthGrant_Large_Pct, "YouthGrant_{Primate}_Pct", Nat_YouthGrant_Active_Pct, Electrif_RuralSmall_Pct, Electrif_Large_Pct, "Electrif_{Primate}_Pct", Nat_Electrif_Active_Pct, CGT_Estate_Ramp_Pct, LVT_10Yr_Ramp_Pct, Active_LVT_Rate_Pct, Active_CorpTax_Rate_Pct, Commissioning_Friction_Pct, Effective_Program_Yield_Pct]
+
+    Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory:
+      pattern: "Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv"
+      producer: "plots/Plot_Doc1D_TeKahuiWakaSequencing.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, Welfare_1Shot_PlanB_CE, Welfare_TeKahuiWaka_PlanB_CE, Welfare_1Shot_PlanC_CE, Welfare_TeKahuiWaka_PlanC_CE, GrossInv_1Shot_CE, GrossInv_TeKahuiWaka_CE, NetUnrecovered_1Shot_CE, NetUnrecovered_TeKahuiWaka_CE, "YGr_SkillMismatch_Waste_1Shot_{BCurr}", LTFM_Annual_Deficit_Flow_CE, Actuarial_1Shot_CE, Actuarial_TeKahuiWaka_CE, Debt_1Shot_PctGDP, Debt_TeKahuiWaka_PctGDP]
+
+    Table25_Wedge_Additionality_Audit:
+      pattern: "Table25_Wedge_Additionality_Audit_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Wedge_Additionality_Table.m"
+      tier: "E2"
+      pk: ["Lever_Code"]
+      explorers: []
+      cols: [Lever_Code, Gross_Outlay_sB_PctCE, Realized_SS2_Gain_PctCE, Hulten_Leverage_Ratio]
+
+    Table26_Teacher_Wage_Vs_FTE_Intensity:
+      pattern: "Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m"
+      tier: "E1"
+      pk: ["Phase", "Region_ID"]
+      explorers: []
+      cols: [Phase, Region_ID, Currency_ISO, Q_Housing, "Teacher_Salary_{kCurr}", COL_Stipend_Pct, "Gross_Edu_PerChild_{kCurr}", "Direct_Salary_PerChild_{kCurr}", "Site_Turnover_Ovh_{kCurr}", Ovh_Share_Pct, Real_FTE_Per100_Children, Kaiako_Supply_Deflator, G_ECE1_Eff_Converted, G_ECE2_Eff_Converted]
+
+    Table27_JobCreation_SkillAbsorption_5Regimes:
+      pattern: "Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv"
+      producer: "src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m"
+      tier: "E2"
+      pk: ["Regime_ID"]
+      explorers: []
+      cols: [Regime_ID, Regime_Label, I_Pub_PctGDP, Unit_Delivery_Yield, w_Core_Trades_Index, w_Thriving_Grad_Index, Youth_Emig_Share_Pct, HighSkill_Emig_Share_Pct, Retained_Dom_Jobs_kFTE, Net_New_Jobs_vs_SS0_kFTE, Zh_Productive_Equity_Pct, Import_And_CostBlowout_Leak_Pct, Net_Welfare_CE_Nat_Pct]
+
+    Table28_TwoStage_Infra_To_Tradable_HandOff:
+      pattern: "Table28_TwoStage_Infra_To_Tradable_HandOff_{Anchor}.csv"
+      producer: "src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, I_Pub_PctGDP, Deferred_Maint_Deficit_Pct, K_Pub_Health_Index, Engine1_Stewardship_Elec_kFTE, Engine2_Private_Tradable_zh_kFTE, Capacitating_S4A_kFTE, Released_Reactive_And_zl_kFTE, Net_New_Dom_Jobs_kFTE, Share_Private_Tradable_zh_Pct]
+
+    Table28B_Infra_Absorption_Frontier:
+      pattern: "Table28B_Infra_Absorption_Frontier_{Anchor}.csv"
+      producer: "src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m"
+      tier: "E2"
+      pk: ["I_Pub_PctGDP"]
+      explorers: []
+      cols: [I_Pub_PctGDP, StopGo_Net_CE_Pct, PDSA_Springboard_CE_Pct, StopGo_Dom_VA_Multiplier, PDSA_Dom_VA_Multiplier, StopGo_Peak_OCR_bps, PDSA_Peak_OCR_bps, PDSA_Marginal_Social_BCR]
+
+    Table29_Referee_Macro_And_Efficacy_StressTests:
+      pattern: "Table29_Referee_Macro_And_Efficacy_StressTests_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Referee_Macro_StressTests.m"
+      tier: "E2"
+      pk: ["Scenario_ID"]
+      explorers: []
+      cols: [Scenario_ID, Stress_Block, Scenario_Label, Rate_Or_PeakOCR_bps, Psi_Efficacy, SS1_National_CE_Pct, SS2_National_CE_Pct, Req_LaborTax_SS2_Pct, Metric_A_BCR2_Or_CrowdOut, Metric_B_BCR8_Or_MeanOCR, Metric_C_Zh_Or_Strug_Or_PiNT]
+
+    Table30_TransitionCohort_Welfare_ByAge:
+      pattern: "Table30_TransitionCohort_Welfare_ByAge_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Cohort_Incidence_And_TaxBase_Ledger.m"
+      tier: "E1"
+      pk: ["Cohort_ID"]
+      explorers: []
+      cols: [Cohort_ID, Birth_Or_Entry_Rel_Yr, Age_At_Launch_t0, Track0B_TaxCap_Austerity_CE_Pct, Unphased_Day1_Shock_CE_Pct, Phased_10Yr_Homestead_CE_Pct, Leveraged_Buyer_Day1_CE_Pct, Leveraged_Buyer_Phased_CE_Pct, Phased_Rural_CE_Pct, Phased_Small_CE_Pct, Phased_Large_CE_Pct, "Phased_{Primate}_CE_Pct"]
+
+    Table31_PostCapitalization_TaxBase_Audit:
+      pattern: "Table31_PostCapitalization_TaxBase_Audit_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Cohort_Incidence_And_TaxBase_Ledger.m"
+      tier: "E1"
+      pk: ["Audit_Line_Item"]
+      explorers: []
+      cols: [Audit_Line_Item, "Amount_{BCurr}", Share_Of_GDP_Pct]
+
+    Table32_Finland_OutOfSample_Validation_Moments:
+      pattern: "Table32_Finland_OutOfSample_Validation_Moments.csv"
+      producer: "src/ledgers/Compute_Finland_OutOfSample_Validation.m"
+      tier: "E1"
+      pk: ["Moment_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      cols: [Moment_ID, Moment_Label, Model_Untuned_Pred, Empirical_Register_Val, Empirical_CI95_Lo, Empirical_CI95_Hi, Z_Score, Inside_95CI, Register_Source]
+
+    Table33_CrossCountry_DeepParam_Lock_Audit:
+      pattern: "Table33_CrossCountry_DeepParam_Lock_Audit.csv"
+      producer: "src/ledgers/Compute_Finland_OutOfSample_Validation.m"
+      tier: "E1"
+      pk: ["Parameter_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Parameter_ID, Structural_Block, NZ_Dunedin1972_Val, FI_Peruskoulu1967_Val, FI_FBC1987_Val, Ratio_FI_to_NZ, Max_Abs_Diff, Exact_0ULP_Locked, Economic_Role]
+
+    Table34_Model_Epistemic_Tier_Registry:
+      pattern: "Table34_Model_Epistemic_Tier_Registry.csv"
+      producer: "src/ledgers/Compute_Structural_Vs_Surrogate_Fidelity_Audit.m"
+      tier: "E2"
+      pk: ["Module_Path"]
+      explorers: ["clearinghouse"]
+      cols: [Module_Path, Epistemic_Tier, Equilibrium_Or_Accounting_Contract, Attribution_Scope, Max_Benchmarked_Discrepancy]
+
+    Table35_Surrogate_Vs_Structural_ErrorBounds:
+      pattern: "Table35_Surrogate_Vs_Structural_ErrorBounds_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Structural_Vs_Surrogate_Fidelity_Audit.m"
+      tier: "E1"
+      pk: ["Profile_ID", "Regime_ID"]
+      explorers: ["mirage"]
+      cols: [Profile_ID, Regime_ID, Regime_Stratum, Structural_CE_Pct, Surrogate_CE_Pct, Signed_Error_pp, Abs_Error_pp, Rel_Error_Pct, Structural_Rural_CE_Pct, Structural_Primate_CE_Pct, Surrogate_Rural_CE_Pct, Surrogate_Primate_CE_Pct, Regional_Spearman_Rho, Regional_Kendall_Tau]
+
+    Table36_Dynamic_Surplus_Portfolio_GE:
+      pattern: "Table36_Dynamic_Surplus_Portfolio_GE_{Anchor}.csv"
+      producer: "src/ledgers/Solve_Dynamic_Surplus_Portfolio_GE.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, Surplus_Envelope_PctGDP, GE_Opt_Infra_Share_Pct, GE_Opt_DebtSink_Share_Pct, GE_I_Pub_PctGDP, GE_Marginal_R_Infra_Pct, GE_Marginal_R_Debt_Pct, GE_Debt_PctGDP, GE_Renewal_Backlog_Pct, Rule5050_I_Pub_PctGDP, Rule5050_Debt_PctGDP, Rule5050_Renewal_Backlog_Pct, WishList_I_Pub_PctGDP, WishList_Debt_PctGDP, WishList_Congestion_Waste_PctGDP]
+
+    Table37_Progressive_PAYE_Bracket_Equivalence:
+      pattern: "Table37_Progressive_PAYE_Bracket_Equivalence_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Progressive_PAYE_Equivalence_Ledger.m"
+      tier: "E1"
+      pk: ["Bracket_ID"]
+      explorers: ["mirage"]
+      cols: [Bracket_ID, Income_Band_Label, Threshold_Low_Curr, Threshold_High_Curr, "SS2_Slab_TaxBase_{BCurr}", SS2_Slab_Share_Pct, SS0_Statutory_Rate_Pct, Arm1_Uniform_Rate_Pct, Arm1_Rate_Change_pp, "Arm1_Fiscal_Relief_{BCurr}", Arm2_Middle_Rate_Pct, Arm2_Rate_Change_pp, "Arm2_Fiscal_Relief_{BCurr}", Arm3_ZeroFirst_Rate_Pct, Arm3_Rate_Change_pp, "Arm3_Fiscal_Relief_{BCurr}"]
+
+    Table37_Resilience_Slack_And_SDG_Audit:
+      pattern: "Table37_Resilience_Slack_And_SDG_Audit_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Resilience_Slack_And_SDG_Ledger.m"
+      tier: "E3"
+      pk: ["Regime_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      cols: [Regime_ID, S1_Hard_Trunk, S2_Natural_Basin, S3_Care_Civic, S4_Exergy_Autonomy, S5_Balance_Sheet, M1_Gate, M2_Gate, M3_Gate, M4_Gate, M5_Gate, BaqaeeFarhi_Util_Pressure, Cascade_Spectral_Radius, Exp_Annual_GDP_Loss_Direct_Pct, Exp_Annual_GDP_Loss_Total_Pct, Exp_Annual_Fiscal_Direct_PctGDP, Exp_Annual_Fiscal_Total_PctGDP, Tier3_Cascade_Fiscal_Wedge_PctGDP, Exp_Waring_Care_Surge_HrWk, Exp_Hardship_Push_pp, S4B_Renewal_Backlog_Pct, NDC_2035_CumGap_MtCO2e, "NDC_Offshore_PV2pct_{BCurr}", Benthic_Trawl_Exposure_Share, Treaty_Asset_Vuln_Idx, SDG_Composite_Resilience_Score]
+
+    Table38_Progressive_PAYE_Earner_Incidence:
+      pattern: "Table38_Progressive_PAYE_Earner_Incidence_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Progressive_PAYE_Equivalence_Ledger.m"
+      tier: "E1"
+      pk: ["Earner_Or_Region_ID"]
+      explorers: ["mirage"]
+      cols: [Earner_Or_Region_ID, Gross_Annual_Income_Curr, SS0_Net_Tax_Curr, SS0_Eff_Avg_Rate_Pct, Monolithic_Annual_Cut_Curr, Monolithic_AvgRate_Change_pp, Arm1_Uniform_Cut_Curr, Arm1_AvgRate_Change_pp, Arm1_TakeHome_Lift_Pct, Arm2_Middle_Cut_Curr, Arm2_AvgRate_Change_pp, Arm2_TakeHome_Lift_Pct, Arm3_ZeroFirst_Cut_Curr, Arm3_AvgRate_Change_pp, Arm3_TakeHome_Lift_Pct, MargRate_SS0_Pct, MargRate_Arm1_Pct, MargRate_Arm2_Pct, MargRate_Arm3_Pct]
+
+    Table38_H1_H7_Impulse_Decomposition:
+      pattern: "Table38_H1_H7_Impulse_Decomposition_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m"
+      tier: "E3"
+      pk: ["Regime", "Shock_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Regime, Shock_ID, Shock_Name, Direct_Slack_Gate, Recovery_HalfLife_Yrs, Direct_GDP_Hit_Pct, Cascaded_GDP_Hit_Pct, Direct_Fiscal_PctGDP, Cascaded_Fiscal_PctGDP, Tier3_Cascade_Fiscal_Wedge_PctGDP, Induced_25Yr_OCL_PctGDP, Cum_PV2pct_GDP_Loss_PctYr, S4B_BreakFix_Surge_Pct, S1_Primary_Export_Hit_Pct, S2_Knowledge_Hit_Pct, Waring_Care_Surge_HrWk, Cohort_Hardship_Push_pp, Housing_Q_Haircut_Pct, Sov_Spread_Jump_bps, Rural_GDP_Hit_Pct, Primate_Metro_GDP_Hit_Pct]
+
+    Table39_Reverse_Stress_Frontiers:
+      pattern: "Table39_Reverse_Stress_Frontiers_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m"
+      tier: "E3"
+      pk: ["Ray_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Ray_ID, Ray_Name, Lambda_AMBER_SS0, Lambda_RED_SS0, Binding_Margin_SS0, Lambda_AMBER_SS1, Lambda_RED_SS1, Lambda_AMBER_SS2, Lambda_RED_SS2, Binding_Margin_SS2, Lambda_RED_SS2_ZeroTier3, Frontier_Expansion_SS2_vs_SS0]
+
+    Table40_Decadal_Ratchet_And_OptionValue:
+      pattern: "Table40_Decadal_Ratchet_And_OptionValue_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m"
+      tier: "E3"
+      pk: ["Step_t"]
+      explorers: []
+      cols: [Step_t, Calendar_Year, Elapsed_Years, Decadal_Shock_Arrival, Mean_Slack_SS0, Mean_Slack_SS2, Debt_PctGDP_SS0_Unshocked, Debt_PctGDP_SS0_Shocked, Debt_PctGDP_SS2_Unshocked, Debt_PctGDP_SS2_Shocked, Debt_Ratchet_Wedge_SS0_PctGDP, Debt_Ratchet_Wedge_SS2_PctGDP, Wave_Fiscal_Shock_SS0_PctGDP, Wave_Fiscal_Shock_SS2_PctGDP, Active_OCL_Scarring_SS0_PctGDP, Active_OCL_Scarring_SS2_PctGDP, CE_Pct_SS0_Unshocked, CE_Pct_SS0_Shocked, CE_Pct_SS2_Unshocked, CE_Pct_SS2_Shocked, Resilience_OptionValue_Flow_CE_pp, ZeroTier3_OptionValue_Flow_CE_pp]
+
+    Table41_Resilience_Bellman_Precautionary_Check:
+      pattern: "Table41_Resilience_Bellman_Precautionary_Check_{Anchor}.csv"
+      producer: "src/ledgers/Eval_Resilience_Bellman_Tail_Check.m"
+      tier: "E1"
+      pk: ["Bellman_Case_ID"]
+      explorers: []
+      cols: [Bellman_Case_ID, Tail_DownJump_Hazard_p, Canonical_States_Per_Age, Canonical_States_Per_Region_J27, Solved_States_Per_Age, Solved_States_Per_Region, Kronecker_State_Ratio, Markov_RowSum_MaxErr, Mean_Liquid_Assets, Tail_Induced_Asset_Shift_Pct, Low_Skill_Mass_Pct, Abroad_Emigration_Pct, Welfare_CE_vs_B0_Pct]
+
+    Table42_Resilience_Sequencing_And_Closure:
+      pattern: "Table42_Resilience_Sequencing_And_Closure_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Shock_Cascade_And_Ratchet_Ledger.m"
+      tier: "E3"
+      pk: ["Analysis_Block", "Case_ID"]
+      explorers: []
+      cols: [Analysis_Block, Case_ID, Control_Param, "ROV_PV2pct_Mean_{BCurr}", "ROV_PV2pct_P10_{BCurr}", "ZeroTier3_ROV_PV2pct_{BCurr}", ROV_Mean_CE_pp, ROV_Retention_Pct, "Forgone_ROV_Loss_{BCurr}", "Nonlinearity_Wedge_{BCurr}", Terminal_Debt_Mean_PctGDP, Terminal_Debt_P90_PctGDP, Terminal_Ratchet_Mean_PctGDP, Terminal_Ratchet_P90_PctGDP]
+
+    Table43_Historical_NZ_Shock_Validation:
+      pattern: "Table43_Historical_NZ_Shock_Validation_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Historical_Shock_Validation_Ledger.m"
+      tier: "E3"
+      pk: ["Event_Index", "Event_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      cols: [Event_Index, Event_ID, Year, Event_Class, Epistemic_Status, Raw_Physical_Scale_Lambda, Mean_S_Pre_SS0, Mean_S_Post_SS0, Total_Slack_Drawdown, Total_Slack_Rebuilt, Total_Slack_Unreplaced, Rebuild_Replacement_Ratio, S4_ExergyAutonomy_Pre, S5_BalanceSheet_Pre, Onshore_Fuel_Days_Cover, Direct_Slack_Gate_At_SPre, Lambda_AMBER_At_SPre, Lambda_RED_At_SPre, Telemetry_Band_At_SPre, "Empirical_Direct_Loss_{BCurr}", Empirical_Direct_Loss_PctGDP, "Empirical_Insurance_Reinsurance_{BCurr}", Empirical_Crown_Fiscal_PctGDP, Model_ZeroTier3_Fiscal_PctGDP, Model_FullTier3_Fiscal_PctGDP, Fiscal_Residual_ModelMinusEmp_PctGDP, Empirical_Peak_GDP_Hit_Pct, Model_ZeroTier3_GDP_Hit_Pct, Model_FullTier3_GDP_Hit_Pct, GDP_Hit_Residual_ModelMinusEmpMag_Pct, Model_Induced_25Yr_OCL_SS0_PctGDP, Model_Rural_GDP_Hit_SS0_Pct, "Model_{Primate}_GDP_Hit_SS0_Pct", Empirical_NetDebt_Start_PctGDP, Empirical_NetDebt_End_PctGDP, Mean_S_Pre_CF_SS2, Lambda_RED_CF_SS2, Telemetry_Band_CF_SS2, Model_FullTier3_Fiscal_CF_SS2_PctGDP, Model_Induced_25Yr_OCL_CF_SS2_PctGDP, Model_Rural_GDP_Hit_CF_SS2_Pct, "Model_{Primate}_GDP_Hit_CF_SS2_Pct", CF_SS2_Fiscal_Saved_PctGDP, CF_SS2_OCL_Saved_PctGDP, CF_SS2_Rural_Hit_Saved_Pct, CF_SS2_NetDebt_End_PctGDP, Bidirectional_Audit_Code]
+
+    Table43B_GUiNZ_Cohort_And_Mirage_Audit:
+      pattern: "Table43B_GUiNZ_Cohort_And_Mirage_Audit_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Historical_Shock_Validation_Ledger.m"
+      tier: "E3"
+      pk: ["Event_Index", "Event_ID"]
+      explorers: ["mirage"]
+      cols: [Event_Index, Event_ID, Year, GUiNZ_Cohort_Age_Yrs, Causal_In_Gate1_2014, Causal_In_Gate23_2024, Impact_Hardship_Push_SS0_pp, Retained_Hardship_2014_Gate1_pp, Retained_Phys_Hardship_2024_Gate23_pp, Retained_Total_With_AHC_2024_pp, Rural_Total_Squeeze_2024_pp, "{Primate}_Total_Squeeze_2024_pp", Launch_2029_Carry_SS0_pp, Launch_2029_Carry_CF_SS2_pp, Rebuild_YSNA_Churn_PctGDPYr, Headline_NetDebt_End_PctGDP, Sustainable_ExChurn_NetDebt_PctGDP, Debt_Denominator_Mirage_Wedge_pp, Peak_3Yr_BEFU_Debt_Mirage_Wedge_pp, National_Telemetry_Band, Max_Local_Telemetry_Band, Spatial_Pooling_Mirage_Flag, Epicentre_Region_ID, Epicentre_SubCell_Min_S1S2_Trough, M_Pool_Trough_Gate, M_Pin_5Reg_Trough_Gate, Max_Local_Trough_Gate, Jensen_5Reg_Mult, M_Pin_SubCell_Trough_Gate, SubCell_Jensen_Mult, M_Pin_LocalFiscal_Phi5_Gate, Epicentre_S1S2_Rebuild_Ratio, Mean_Spatial_Hollowing_Post, Bellman_Envelope_Divergence_Max]
+      alt_cols_variants:
+        core_cohort_mirage_19col: [Event_Index, Event_ID, Year, GUiNZ_Cohort_Age_Yrs, Causal_In_Gate1_2014, Causal_In_Gate23_2024, Impact_Hardship_Push_SS0_pp, Retained_Hardship_2014_Gate1_pp, Retained_Phys_Hardship_2024_Gate23_pp, Retained_Total_With_AHC_2024_pp, Rural_Total_Squeeze_2024_pp, "{Primate}_Total_Squeeze_2024_pp", Launch_2029_Carry_SS0_pp, Launch_2029_Carry_CF_SS2_pp, Rebuild_YSNA_Churn_PctGDPYr, Headline_NetDebt_End_PctGDP, Sustainable_ExChurn_NetDebt_PctGDP, Debt_Denominator_Mirage_Wedge_pp, Peak_3Yr_BEFU_Debt_Mirage_Wedge_pp]
+
+    Table43C_Spatial_Bellman_Exception:
+      pattern: "Table43C_Spatial_Bellman_Exception_{Anchor}.csv"
+      producer: "src/ledgers/Eval_Spatial_Bellman_Exception.m"
+      tier: "E3"
+      pk: ["Event_Index", "Event_ID"]
+      explorers: []
+      cols: [Event_Index, Event_ID, Year, Epicentre_Region_ID, Bellman_Envelope_Divergence_Max, Tail_Hazard_p_Pooled, Tail_Hazard_p_Epicentre_Pinned, Tail_Hazard_p_Epicentre_LocalFiscal, National_CE_vs_B0_Pooled_Pct, National_CE_vs_B0_Pinned_Pct, National_CE_vs_B0_LocalFiscal_Pct, Epicentre_CE_vs_B0_Pooled_Pct, Epicentre_CE_vs_B0_Pinned_Pct, Epicentre_CE_vs_B0_LocalFiscal_Pct, Epicentre_CE_PinMinusPool_Wedge_pp, Epicentre_Asset_PinVsPool_Shift_Pct, Epicentre_LowSkill_PinVsPool_pp, Epicentre_OutMigration_PinVsPool_pp, Implied_Epicentre_PopShare_Drift_pp, Kronecker_State_Ratio, Markov_RowSum_MaxErr]
+
+    Table43D_Spatial_Hysteresis_FixedPoint:
+      pattern: "Table43D_Spatial_Hysteresis_FixedPoint_{Anchor}.csv"
+      producer: "src/ledgers/Solve_Spatial_Hysteresis_FixedPoint.m"
+      tier: "E3"
+      pk: ["Event_Index", "Policy_Regime"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Event_Index, Event_ID, Year, Epicentre_Region_ID, Policy_Regime, Phi5_Fiscal_Share, Epicentre_S14_Effective, Epicentre_Firm_HighShare_Base, Epicentre_Firm_HighShare_FP, Epicentre_Wage_Mult_FP, Epicentre_TaxBase_Denom_FP, Epicentre_Ebar_Eff_FP, Epicentre_OutMigration_Pct, Epicentre_PopShare_Drift_pp, Epicentre_SkilledLabor_Drift_Pct, Epicentre_CE_vs_B0_Pct, National_CE_vs_B0_Pct, Outer_FP_Iterations, Outer_FP_MaxResid, Kronecker_State_Ratio, Markov_RowSum_MaxErr]
+
+    Table44_Wellbeing_Projection:
+      pattern: "Table44_{CC}_Wellbeing_Projection_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Wellbeing_Projection_Ledger.m"
+      tier: "E3"
+      pk: ["ID"]
+      explorers: ["sankey", "mirage"]
+      cols: [ID, Domain, Indicator, Tier, "{AgencyHasData}", Link_Fn, Unit, SS0_Baseline, Target_Projected, Delta, Higher_Is_Better, Improved_Flag, Primary_Plane, dEta_Asset, dEta_Time, dEta_Nature, dEta_Innovation, dEta_Resilience, Source_Anchor]
+
+    Table44B_Wellbeing_Regional_Rollup:
+      pattern: "Table44B_{CC}_Wellbeing_Regional_Rollup_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Wellbeing_Spatial_Rollup.m"
+      tier: "E3"
+      pk: ["ID"]
+      explorers: ["mirage"]
+      cols: [ID, Domain, Indicator, Tier, "{AgencyHasData}", Unit, SS0_National, Target_Rural_North, Target_Rural_South, Target_Small, Target_Large, "Target_{Primate}", Target_Rural, Target_Urban, Target_National, Delta_Rural, Delta_Urban, Delta_National]
+
+    Table44C_Policy_Wellbeing_Vs_Silos:
+      pattern: "Table44C_Policy_Wellbeing_Vs_Silos_{Anchor}.csv"
+      producer: "src/ledgers/Build_Policy_Wellbeing_Comparison_Ledger.m"
+      tier: "E3"
+      pk: ["Tag"]
+      explorers: ["mirage"]
+      cols: [Tag, Spec_Expr, Group, Bundle_Label, "L1_OBEGAL_4Yr_{BCurr}", L1_Rank, "L2_PV25_Asset_{BCurr}", L2_CE_Nat_Pct, L2_Debt2065_dpp, L2_Rank, TierA_Improved, TierA_Worsened, TierA_Mean_Goal_dEta, WB_TierA_Rank, TierB_Improved, TierB_Worsened, TierB_Mean_Goal_dEta, TierC_Nullspace_N, Active63_Improved, Active63_Worsened, Active63_Mean_dEta, WB_Active63_Rank, L1_Minus_TierA_Rank, L2_Minus_TierA_Rank, Mirage_Class, Dark16_Improved, Dark16_Worsened, Dark16_Mean_dEta, Sigma_Obs_Rel_Pct, Sensor_Dark_Flag, dEta_Asset, dEta_Time, dEta_Nature, dEta_Innovation, dEta_Resilience, dEta_Rural_North, dEta_Rural_South, dEta_Small, dEta_Large, "dEta_{Primate}", Spatial_Spread_dEta, Lead_Region, Lag_Region, Top_Gain_Domain, Top_Loss_Domain, Spatial_Rollup_Err]
+
+    Table45A_T2009_TwoEra_Historical_Drift_NZ_vs_FI:
+      pattern: "Table45A_T2009_TwoEra_Historical_Drift_NZ_vs_FI.csv"
+      producer: "src/ledgers/Compute_T2009_Drift_And_Cohort_HorseRace_Ledger.m"
+      tier: "E1"
+      pk: ["Jurisdiction", "Metric_ID"]
+      explorers: ["sankey"]
+      cols: [Jurisdiction, Metric_ID, Val_T0, Val_T2009, Val_SS0_2026, Delta_Pre2009, Delta_Post2009, Delta_Total, Post2009_Share_Pct]
+
+    Table45B_Dunedin_vs_GUiNZ_And_Finland_Cohort_HorseRace:
+      pattern: "Table45B_Dunedin_vs_GUiNZ_And_Finland_Cohort_HorseRace.csv"
+      producer: "src/ledgers/Compute_T2009_Drift_And_Cohort_HorseRace_Ledger.m"
+      tier: "E1"
+      pk: ["Jurisdiction", "Region"]
+      explorers: ["sankey"]
+      cols: [Jurisdiction, Region, T0_Pct, T2009_Pct, FrozenKernel_SS0, Shock_Propagator, Predicted_2026_Pct, Observed_Modern_26, Cohort_Residual_pp, Explained_Pct]
+
+    Table45A_Sector_Relative_Vs_Absolute:
+      pattern: "Table45A_Sector_Relative_Vs_Absolute_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Sector_Load_And_Synergy_Ledger.m"
+      tier: "E2"
+      pk: ["Sector_Or_Regime"]
+      on_demand_only: true
+      explorers: []
+      cols: []
+
+    Table45B_Sector_Topkis_Synergy_Wedges:
+      pattern: "Table45B_Sector_Topkis_Synergy_Wedges_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Sector_Load_And_Synergy_Ledger.m"
+      tier: "E2"
+      pk: ["Wedge_ID"]
+      on_demand_only: true
+      explorers: []
+      cols: []
+
+    Table45C_Sector_Load_And_Bottlenecks:
+      pattern: "Table45C_Sector_Load_And_Bottlenecks_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Sector_Load_And_Synergy_Ledger.m"
+      tier: "E2"
+      pk: ["Year"]
+      on_demand_only: true
+      explorers: []
+      cols: []
+
+    Table46_4Sector_FlowOfFunds_SFC:
+      pattern: "Table46_4Sector_FlowOfFunds_SFC_{Anchor}.csv"
+      producer: "src/ledgers/Compute_4Sector_FlowOfFunds_Ledger.m"
+      tier: "E2"
+      pk: ["Regime"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Regime, Terminal_Year, "Terminal_GDP_{BCurr}", "NL_Household_{BCurr}Yr", "NL_DomesticCorp_Flow_{BCurr}Yr", "NL_ConsolidatedGov_{BCurr}Yr", "NL_RestOfWorld_{BCurr}Yr", QuadrupleEntry_MaxAbsErr, "Cum_CIT_Revenue_{BCurr}", "Cum_FDI_Dividend_Leak_{BCurr}", "Cum_Onshore_Firm_CapEx_{BCurr}", "Cum_Offshore_Reinsurance_{BCurr}", Terminal_NFA_OpenLoop_PctGDP, Terminal_NFA_SFC_PctGDP, "Terminal_CorpLand_Reval_Memo_{BCurr}Yr", Unified_Theta_Comm_Share, Mean_Comm_Rates_PassThrough_ToHH, RatesCap_InfraReal_Binding_PctYr]
+
+    Table47_Fiduciary_Mandate_Scorecard:
+      pattern: "Table47_Fiduciary_Mandate_Scorecard_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Fiduciary_Mandate_Scorecard.m"
+      tier: "E4"
+      pk: ["Mandate_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Mandate_ID, Axis1_RatesCap_Camouflage_Yr30_PerHH, "Axis1_DeferredS4B_OpLoss_PV_{BCurr}", "Axis1_Cum_FDI_Dividend_Leak_{BCurr}", Axis1_DualUse_Onshore_Share_Pct, Axis2_Emergency_Phi5_Share, Axis2_Epicentre_Firm_OmegaFP, Axis2_Epicentre_Welfare_CE_Pct, Axis3_Parcel_Retreat_Prob_Ann, Axis3_Net_Collateral_Haircut_Pct, Axis3_Shocked_Debt_Yr75_PctGDP, "Axis3_Resilience_OptionValue_PV2_{BCurr}", Axis4_UsefulWork_Ratio_eN_eF, Axis4_Peak_mu_HVDC_Shadow, Axis4_Terminal_Fossil_Import_PctGDP, Axis4_Domestic_NDC_Closure_Pct, Axis5_Sensor_Noise_Shift_Pct, "Axis5_ZeroTier3_DirectFloor_PV2_{BCurr}", Axis5_QuadrupleEntry_SFC_MaxErr, E4_Assembly_Contracts_Cleared, E4_Assembly_Contracts_Total, "E4_Unilateral_Shading_Rent_{BCurr}"]
+
+    Table48_Sweden_OutOfSample_Validation_Moments:
+      pattern: "Table48_Sweden_OutOfSample_Validation_Moments.csv"
+      producer: "src/ledgers/Compute_Sweden_OutOfSample_Validation.m"
+      tier: "E1"
+      pk: ["Moment_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Moment_ID, Moment_Label, Model_Untuned_Pred, Empirical_Register_Val, Empirical_CI95_Lo, Empirical_CI95_Hi, Z_Score, Inside_95CI, Register_Source]
+
+    Table48B_ThreeTwin_DeepParam_Lock_Audit:
+      pattern: "Table48B_ThreeTwin_DeepParam_Lock_Audit.csv"
+      producer: "src/ledgers/Compute_Sweden_OutOfSample_Validation.m"
+      tier: "E1"
+      pk: ["Parameter_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Parameter_ID, Structural_Block, NZ_Dunedin1972_Val, FI_Peruskoulu1967_Val, FI_FBC1987_Val, SE_Grundskola1962_Val, SE_SCB1987_Val, Max_ThreeCountry_Abs_Diff, Exact_0ULP_Locked, Economic_Role]
+
+    Table49_ThreeTwin_Comparative_Fiduciary_Ledger:
+      pattern: "Table49_ThreeTwin_Comparative_Fiduciary_Ledger.csv"
+      producer: "src/ledgers/Compute_ThreeTwin_Comparative_Ledger.m"
+      tier: "E4"
+      pk: ["Profile_ID"]
+      explorers: ["mirage", "clearinghouse"]
+      requires_profile_outputs: ["SE_SCB1987"]
+      cols: [Profile_ID, Country_Name, Currency_ISO, Monetary_Regime, Primate_Region, Hydro_Export_Dir, Debt0_PctGDP, GERD_Base_PctGDP, tau_a_SS0_Pct, tau_b_SS0_Pct, Q_Primate_To_Rural_SS0, NFA0_PctGDP, Private_FDI_Equity_Pct, Estonian_vs_Blanket_FDISaved_PctGDP0, SFC_QuadrupleEntry_MaxRelErr, Worst_Historical_PeakGDPHit_Pct, Chokepoint_2026_ModelFiscal_PctGDP, M1_Epicentre_Firm_OmegaFP, M4_Epicentre_Firm_OmegaFP, M1_Parcel_Retreat_PctYr, M4_Parcel_Retreat_PctYr, M1_Shocked_Debt_Yr75_PctGDP, M4_Shocked_Debt_Yr75_PctGDP, M4_Terminal_Fossil_Cut_Pct, M4_Domestic_NDC_Closure_Pct, M4_E4_Contracts_Cleared, M4_E4_Contracts_Total]
+
+    LocalRates_And_InfraDividend_2023_2086:
+      pattern: "LocalRates_And_InfraDividend_2023_2086_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Local_Rates_And_Infra_Dividend_Ledger.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: ["sankey", "mirage"]
+      cols: [Year, PreCoalition2023_Backlog_Pct, SS0_Backlog_Pct, Reform_Backlog_Pct, SS0_Reactive_S4B_Share_Pct, Reform_Reactive_S4B_Share_Pct, Crown_Local_RevShare_Pct, PreCoalition2023_Rates_Per_HH_Nat_Curr, SS0_Rates_Per_HH_Nat_Curr, Reform2026_Rates_Per_HH_Nat_Curr, Reform2023_NoDelay_Rates_Per_HH_Nat_Curr, Rates_Dividend_Per_HH_Nat_Curr, Rates_Dividend_Per_HH_Rural_Curr, Rates_Dividend_Per_HH_Urban_Curr, SS0_UAGC_Q1_Burden_PctAHC, Reform_UAGC_Q1_Burden_PctAHC, Reform_deltaH_Supply_Mult]
+
+    LocalRates_Regional_Report6:
+      pattern: "LocalRates_Regional_Report6_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Local_Rates_And_Infra_Dividend_Ledger.m"
+      tier: "E2"
+      pk: ["Region_Group"]
+      explorers: ["mirage"]
+      cols: [Region_Group, Rates_2023_PreShock_Curr, Rates_2026_PostShock_Curr, Rates_SS0_2056_Curr, Rates_Reform_2056_Curr, Dividend_2056_CurrPerHH, Dividend_2086_CurrPerHH, PV_60Yr_Dividend_2pct_CurrPerHH, UAGC_Q1_Burden_2026_PctAHC, UAGC_Q1_Burden_Reform_2056_PctAHC]
+
+    LocalRates_Cap_Sidecar_2023_2086:
+      pattern: "LocalRates_Cap_Sidecar_2023_2086_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Statutory_Rates_Cap_Sidecar.m"
+      tier: "E2"
+      pk: ["Year"]
+      on_demand_only: true
+      explorers: ["mirage"]
+      cols: []
+
+    Regional_Retention_Counterfactual:
+      pattern: "Regional_Retention_Counterfactual_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Regional_Retention_Counterfactual_Ledger.m"
+      tier: "E2"
+      pk: ["phi_retain"]
+      explorers: []
+      cols: [phi_retain, National_CE_Pct, CE_Rural_North_Pct, CE_Rural_South_Pct, CE_Small_Pct, CE_Large_Pct, "CE_{Primate}_Pct", Pop_SD_CE_pp, MaxMin_Gap_CE_pp, Launch_h_Rural_North, Abroad_Emig_Pct]
+
+    Table_7D_vs_5D_SemiExo_dt3:
+      pattern: "Table_7D_vs_5D_SemiExo_{Primate}_dt3.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Regime"]
+      explorers: []
+      cols: [Regime, CE_5D_Pct, CE_7D_Pct, Diff_7D_5D_pp, YngRent_5D, YngRent_7D, YngOwn_5D, YngOwn_7D, RetAll_5D, RetRent_7D, RetOwn_7D]
+
+    Table_Coalition2024_vs_LTFM_Divergence:
+      pattern: "Table_Coalition2024_vs_LTFM_Divergence.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: ["mirage"]
+      cols: [Year, PAYE_SS0_2023_Pct, PAYE_Retrenchment_Pct, PAYE_Composed_Bundle_Pct, PAYE_SS2_Reform_Pct, Welfare_SS0_2023_CE_Pct, Welfare_Retrenchment_CE_Pct, Welfare_Composed_Bundle_CE_Pct, Welfare_SS2_Reform_CE_Pct, Cohesion_St_SS0_2023, Cohesion_St_Retrenchment, Cohesion_St_Composed, Cohesion_St_SS2_Reform, TI_CPI_SS0_2023, TI_CPI_Retrenchment, TI_CPI_Composed, TI_CPI_SS2_Reform]
+
+    Table_Defense_DualUse_Split:
+      pattern: "Table_Defense_DualUse_Split_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m"
+      tier: "E2"
+      pk: ["Architecture_Config"]
+      explorers: ["mirage", "clearinghouse"]
+      cols: [Architecture_Config, S5_Defence_PctGDP, Ring4_Bench_Phi, Onshore_Share_Pct, "Offshore_FX_Leak_{BCurr}Yr", "Onshore_Ops_{BCurr}Yr", "DualUse_RD_{BCurr}Yr", "Public_SciTelemetry_{BCurr}Yr", GERD_Sat_PctGDP, Sensor_Noise_Shift_Pct, "PV25_4Ring_{BCurr}"]
+
+    Table_Defense_NonCommutative_Paths:
+      pattern: "Table_Defense_NonCommutative_Paths_{Anchor}.csv"
+      producer: "src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: []
+      cols: [Year, OnshoreShare_OrderA_Pct, OnshoreShare_OrderB_Pct, "OffshoreLeak_OrderA_{BCurr}", "OffshoreLeak_OrderB_{BCurr}", NFA_OrderA_PctGDP, NFA_OrderB_PctGDP, SpreadShift_OrderA_bps, SpreadShift_OrderB_bps, GERD_OrderA_PctGDP, GERD_OrderB_PctGDP, "CumNetPV_OrderA_{BCurr}", "CumNetPV_OrderB_{BCurr}"]
+
+    Table_Doc1F_Assembly_Clearinghouse:
+      pattern: "Table_Doc1F_Assembly_Clearinghouse_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Governance_Regime"]
+      explorers: ["clearinghouse"]
+      cols: [Governance_Regime, Contracts_Passed, Contracts_Breached, Clearance_Rate_Pct, "Yr5_Booked_Actuarial_{BCurr}", Realized_SS2_CE_Pct, Plenary_Mandate_Status]
+
+    Table_Doc1F_Assembly_Telemetry_Roadmap:
+      pattern: "Table_Doc1F_Assembly_Telemetry_Roadmap_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Assembly"]
+      explorers: ["clearinghouse"]
+      cols: [Assembly, Own_Break_Rigid, Own_Break_Cont, Upstream_Dep_Break_Rigid, Upstream_Dep_Break_Cont, Live_Dashboard_Telemetry_KPIs]
+
+    Table_Doc1F_Clearinghouse_Core_Incentives:
+      pattern: "Table_Doc1F_Clearinghouse_Core_Incentives_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Assembly_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Assembly_ID, Focal_Contract_ID, Baseline_Slack_Units, "Vickrey_Marginal_Contribution_{BCurr}", "Core_Payoff_Share_{BCurr}", "Max_Gain_Naive_Rule_{BCurr}", "Max_Gain_Pivot_Core_Rule_{BCurr}", Optimal_Shading_Delta_Core, Blocking_Coalitions_Count_Of_30]
+
+    Table_Doc1F_Contingency_5Risk_StressTest:
+      pattern: "Table_Doc1F_Contingency_5Risk_StressTest_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Shock_Scenario"]
+      explorers: ["clearinghouse"]
+      cols: [Shock_Scenario, YGr_Yr_Fixed, YGr_Yr_Cont, SS2_Yr_Fixed, SS2_Yr_Cont, PeakDebt_Fixed_PctGDP, PeakDebt_Cont_PctGDP, Yr60Debt_Fixed_PctGDP, Yr60Debt_Cont_PctGDP, Welfare_Fixed_CE_Pct, Welfare_Cont_CE_Pct, Contingent_Resilience_Gain_pp]
+
+    Table_Doc1F_Contract_BreakingPoints:
+      pattern: "Table_Doc1F_Contract_BreakingPoints_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Contract_ID"]
+      explorers: ["clearinghouse"]
+      cols: [Contract_ID, Provider, Consumer, Assumed_Min, Assumed_Max, Baseline_Deliv, Primary_Risk_Channel, Break_Lambda_Rigid, Break_Lambda_Cont, Buffer_Expansion_dLambda, Status_At_1x_Shock, Status_At_1p5x_Shock]
+
+    Table_Doc1F_SOE_Shock_Frontiers:
+      pattern: "Table_Doc1F_SOE_Shock_Frontiers_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["SOE_Shock_Channel"]
+      explorers: ["clearinghouse"]
+      cols: [SOE_Shock_Channel, Max_All15_Safe_Rigid, Max_All15_Safe_Cont, Intact_1x_Rigid, Intact_1x_Cont, Intact_1p5x_Rigid, Intact_1p5x_Cont, Intact_2x_Rigid, Intact_2x_Cont]
+
+    Table_Doc1F_Sortition_4of5_Quarantine:
+      pattern: "Table_Doc1F_Sortition_4of5_Quarantine_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Scenario"]
+      explorers: ["clearinghouse"]
+      cols: [Scenario, Realized_CE_pp, Retained_Frontier_Share_Pct, FireSale_Blocked_Pct]
+
+    Table_Doc1F_Sortition_ByzantineBreakdown:
+      pattern: "Table_Doc1F_Sortition_ByzantineBreakdown_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Privateer_Share_Pct"]
+      explorers: ["clearinghouse"]
+      cols: [Privateer_Share_Pct, Thick_Strat100_Maj50_Pct, Thick_Strat100_Super67_Pct, Thick_Haircut30_Super67_Pct, Thick_Strat100_Super75_Pct, SmallCommittee12_Super67_Pct, Thin_Viable_Pct]
+
+    Table_Doc1F_Sortition_SelectionBias:
+      pattern: "Table_Doc1F_Sortition_SelectionBias_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E4"
+      pk: ["Volunteer_Bias_OR"]
+      explorers: ["clearinghouse"]
+      cols: [Volunteer_Bias_OR, Raw_SeatShare_Pct, Quota_SeatShare_Pct, Raw_5LaneClear_Pct, Quota_5LaneClear_Pct, Quota_Haircut30_Clear_Pct]
+
+    Table_Doc2T_BacklogHomotopy_1972to2026:
+      pattern: "Table_Doc2T_BacklogHomotopy_1972to2026_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Backlog_Multiple_Psi"]
+      explorers: []
+      cols: [Backlog_Multiple_Psi, Thin_Nominal_Pct, Thin_Viable_Pct, Thin_FoolsGold_Pct, Thick_Viable_Pct, Thick_Haircut30_Pct, Thick_Haircut50_Pct, Thin_Mean_CE_pp, Thick_Mean_CE_pp]
+
+    Table_Doc2T_FourRing_Complementarity_6x6:
+      pattern: "Table_Doc2T_FourRing_Complementarity_6x6_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Block_Element"]
+      explorers: ["mirage"]
+      cols: [Block_Element, I1_Care_STEM, I2_Land_Firms, II1_Civic_C29, II2_Cycle_C32, II3_NIWA_C31, II4_CERF_C51]
+
+    Table_Doc2T_FourRing_MirageAudit:
+      pattern: "Table_Doc2T_FourRing_MirageAudit_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Bundle_Key"]
+      explorers: ["mirage"]
+      cols: [Bundle_Key, Bundle_Description, "OBEGAL_4Yr_{BCurr}", Time_Strip_Mine_Mirage, Ecol_Liquidation_Mirage, Sensor_Darkening_Mirage, Seed_Bank_Raid_Mirage, Unmonitored_Blind_Gap]
+
+    Table_Doc2T_FourRing_NativeDashboard:
+      pattern: "Table_Doc2T_FourRing_NativeDashboard_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Bundle_Key"]
+      explorers: ["mirage"]
+      cols: [Bundle_Key, Bundle_Description, "OBEGAL_4Yr_{BCurr}", "PV25_AssetOnly_{BCurr}", "PV25_4Ring_Closed_{BCurr}", BODE3_dLE20_Yrs, Delta_EffTime_HrWk, Delta_ActCommute_HrWk, Delta_ThickBurnout_Pct, Delta_SEEA_Nature_Idx, Sensor_Noise_Shift_Pct, Delta_Innov_Flow_Pct, Implied_GERD_PctGDP]
+
+    Table_Doc2T_FourRing_Waterfall:
+      pattern: "Table_Doc2T_FourRing_Waterfall_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Bundle_Key"]
+      explorers: ["mirage"]
+      cols: [Bundle_Key, Bundle_Description, Stage0_A_PV25, Stage1_AT_PV25, "Inc_Time_{BCurr}", Stage2_ATN_PV25, "Inc_Nature_{BCurr}", Stage3_ATNI_PV25, "Inc_Innov_{BCurr}", "Total_Schur_Lift_{BCurr}"]
+
+    Table_Doc2T_Ring2_Time_And_Permeability:
+      pattern: "Table_Doc2T_Ring2_Time_And_Permeability_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Policy_Key"]
+      explorers: []
+      cols: [Policy_Key, Ch1_CommuteRelief_HrWk, Ch2_MarketWorkBound_HrWk, Ch3A_Restorative_JTau_HrWk, Ch3B_Compressive_PermLoss_HrWk, Delta_EffTime_Total_HrWk, Burnout_Thin_Pct, Burnout_Thick_Pct, Delta_Burnout_Thick_pp]
+
+    Table_Doc2T_Ring3_SEEA_4D_Anatomy:
+      pattern: "Table_Doc2T_Ring3_SEEA_4D_Anatomy_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Portfolio_Key"]
+      explorers: []
+      cols: [Portfolio_Key, Tot_Biodiv_pp, Tot_Water_pp, Tot_Canopy_pp, Tot_Soil_pp, Lin_Biodiv_pp, Lin_Water_pp, Lin_Canopy_pp, Lin_Soil_pp, CoProd_Biodiv_pp, CoProd_Water_pp, CoProd_Canopy_pp, CoProd_Soil_pp, Composite_SEEA_pp, CoProduction_Share_Pct]
+
+    Table_Doc2T_Ring3_Telemetry_Blindness:
+      pattern: "Table_Doc2T_Ring3_Telemetry_Blindness_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Policy_Key"]
+      explorers: ["mirage"]
+      cols: [Policy_Key, True_SEEA_pp, Reported_SEEA_pp, Unmonitored_BlindGap_pp, Sigma_Obs_Shift_Pct, Reg_WaterBreach_True_of4, Reg_WaterBreach_Rep_of4]
+
+    Table_Doc2T_Ring4_Innovation_And_Nameplate:
+      pattern: "Table_Doc2T_Ring4_Innovation_And_Nameplate_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Policy_Key"]
+      explorers: ["mirage"]
+      cols: [Policy_Key, Engine_AI_Shift_Pct, Absorbed_TN_Feedstock_Pct, Delta_Innov_NameplateSat_Pct, Delta_Innov_Unconstrained_Pct, Trimmed_Slack_Ghost_Pct, Nameplate_Headroom_Pct, Implied_GERD_Sat_PctGDP, Implied_GERD_Raw_PctGDP, "Spillover_Innov_Sat_{BCurr}", "Spillover_Innov_Raw_{BCurr}", "Trimmed_Fiscal_Ghost_{BCurr}", NZ_GERD_Sat_PctGDP, FI_GERD_Sat_PctGDP]
+
+    Table_Doc2T_System_And_Fiscal_Bridge:
+      pattern: "Table_Doc2T_System_And_Fiscal_Bridge_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Policy_Key"]
+      explorers: ["mirage"]
+      cols: [Policy_Key, "OBEGAL_4Yr_{BCurr}", Implied_CE_Sat_Pct, Delta_EffTime_HrWk, Delta_SEEA_Nature_pp, Delta_Innov_Unconstrained_Pct, Delta_Innov_NameplateSat_Pct, Implied_GERD_Sat_PctGDP, "Spillover_Time_{BCurr}", "Spillover_Nature_{BCurr}", "Spillover_Innov_Sat_{BCurr}", "Spillover_Innov_Raw_{BCurr}", "Total_Spillover_Sat_{BCurr}"]
+
+    Table_Doc2T_ThickVsThin_Archetypes:
+      pattern: "Table_Doc2T_ThickVsThin_Archetypes_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Archetype"]
+      explorers: []
+      cols: [Archetype, Thin_Nominal_Pct, Thin_Viable_Pct, Thin_FoolsGold_Pct, Thick_Viable_Pct, Thick_Haircut30_Viable_Pct, Thin_Mean_CE_pp, Thick_Mean_CE_pp, Thick_Haircut30_CE_pp]
+
+    Table_Doc2T_ThickVsThin_ShockSurvival:
+      pattern: "Table_Doc2T_ThickVsThin_ShockSurvival_{Anchor}.csv"
+      producer: "src/models/Project_FourRing_Tomography.m"
+      tier: "E3"
+      pk: ["Lambda_Sigma"]
+      explorers: []
+      cols: [Lambda_Sigma, Thin2026_Survive_Pct, ThinQuarterBacklog_Survive_Pct, Thick2026_Green_Pct, Thick2026_Amber_Pct, ThickHaircut30_Survive_Pct]
+
+    Table_Doc3_Accounting_Lens_Translator:
+      pattern: "Table_Doc3_Accounting_Lens_Translator_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Policy_Package"]
+      explorers: ["mirage"]
+      cols: [Policy_Package, "Scale_4Yr_{BCurr}", "Lens1_4Yr_OBEGALx_{BCurr}", "Lens2_8pct_Silo_{BCurr}", "Lens3_25pct_Silo_{BCurr}", "Lens4_25pct_IGW_GE_{BCurr}", "Lens5_Treasury_SRTP_GE_{BCurr}"]
+
+    Table_Doc3_Coalition_Negative_Additionality_Wedges:
+      pattern: "Table_Doc3_Coalition_Negative_Additionality_Wedges_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Decomposition_Step"]
+      explorers: ["mirage"]
+      cols: [Decomposition_Step, "PV_Welfare_Delta_{BCurr}"]
+
+    Table_Doc3_Coalition_ShockByShock_Mirage_Multiplier:
+      pattern: "Table_Doc3_Coalition_ShockByShock_Mirage_Multiplier_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Commitment_Or_Group"]
+      explorers: ["mirage"]
+      cols: [Commitment_Or_Group, "Scale_4Yr_{BCurr}", "PV25_Welfare_Delta_{BCurr}", Outcome_Per_Dollar]
+
+    Table_Doc3_Set_Additionality_Wedges:
+      pattern: "Table_Doc3_Set_{BundleSet}_Additionality_Wedges_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Decomposition_Step"]
+      explorers: ["mirage"]
+      cols: [Decomposition_Step, "PV_Welfare_Delta_{BCurr}"]
+
+    Table_Doc3_Set_Mirage_Multiplier:
+      pattern: "Table_Doc3_Set_{BundleSet}_Mirage_Multiplier_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Commitment_Or_Group"]
+      explorers: ["mirage"]
+      cols: [Commitment_Or_Group, "Scale_4Yr_{BCurr}", "PV25_Welfare_Delta_{BCurr}", Outcome_Per_Dollar]
+
+    Table_Phase2_5Sector_Baseline:
+      pattern: "Table_Phase2_5Sector_Baseline_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["Macro_Sector"]
+      explorers: []
+      cols: [Macro_Sector, "Annual_Spend_{BCurr}", Paid_kFTE, Volunteer_kFTE, "Capital_{BCurr}", Import_FX_Share]
+
+    Table_Phase2_Helm_Binnacle_Trajectories:
+      pattern: "Table_Phase2_Helm_Binnacle_Trajectories_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["Years"]
+      explorers: []
+      cols: [Years, t_rel, TrimTab_Seed_t, OBEGAL_Reform_t, True_Net_Flow_t, dY_Rem_Shrink_t, Radar_Reform_t, True_Heading_t, Radar_FireSale_t, True_FireSale_t, Radar_StopGo_t, True_StopGo_t, Stage1_TrimTab_Input_t, Stage2_Rudder_Torque_t, Stage3_Hull_Turn_t, BruteForce_Stall_t, TT1_JCurve_t, TT2_JCurve_t, TT3_JCurve_t, TT4_JCurve_t]
+
+    Table_Phase2_Helm_SeaState_Waterfall:
+      pattern: "Table_Phase2_Helm_SeaState_Waterfall_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["Step_ID"]
+      explorers: []
+      cols: [Step_ID, Step_Label, Step_Type, Delta_CE, Cum_After_CE]
+
+    Table_Phase2_Helm_TrimTabs:
+      pattern: "Table_Phase2_Helm_TrimTabs_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["TrimTab_ID"]
+      explorers: []
+      cols: [TrimTab_ID, TrimTab_Label, "Seed_Input_{BCurr}", "Rudder_Swing_{BCurr}", Gearing_Ratio_x, CE_Lift_Pct, Main_Rudder_Mechanism]
+
+    Table_Phase2_NDC_Exergy_Compliance:
+      pattern: "Table_Phase2_NDC_Exergy_Compliance_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["NDC_Regime"]
+      explorers: ["mirage"]
+      cols: [NDC_Regime, NDC1_Gap_MtCO2e, "PV_Offshore_2pct_{BCurr}", "PV_Offshore_8pct_{BCurr}", LTFM_Anchored_Nat_CE_Pct]
+
+    Table_Phase2_PublicAsset_Stewardship:
+      pattern: "Table_Phase2_PublicAsset_Stewardship_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["Asset_Strategy"]
+      explorers: ["mirage"]
+      cols: [Asset_Strategy, "Crown_Cash_Yr0to3_{BCurr}", "Net_Societal_PV_2pct_{BCurr}", "Net_Societal_PV_8pct_{BCurr}"]
+
+    Table_Phase2_ThreeTier_Scorecard:
+      pattern: "Table_Phase2_ThreeTier_Scorecard_{Anchor}.csv"
+      producer: "src/models/Compute_5Sector_Exergy_Equilibrium.m"
+      tier: "E2"
+      pk: ["Regime"]
+      explorers: ["mirage"]
+      cols: [Regime, "Y_SNA_2050_{BCurr}", "Y_AtkinsonWaring_2050_{BCurr}", "Unpaid_Care_Volunteer_{BCurr}", "Reactive_AntiBads_{BCurr}", S4A_Labor_Released_kFTE, "Fossil_Imports_2050_{BCurr}", NFA_Pct_YSNA_2050, Sovereign_Yield_Pct, LongRun_Welfare_CE_Pct]
+
+    Table_SDG_Transition_BODE3:
+      pattern: "Table_SDG_Transition_BODE3_{Anchor}.csv"
+      producer: "auto_scan"
+      tier: "E2"
+      pk: ["Year"]
+      explorers: ["sankey", "mirage"]
+      cols: [Year, SDG_Potential_Phi, "Health_Fiscal_Save_{BCurr}_Yr", "Prevalent_Save_{BCurr}_Yr", "LastYr_Save_{BCurr}_Yr", "Topkis_Fiscal_Wedge_{BCurr}_Yr", "Cum_Health_Fiscal_{BCurr}", "SS2_DebtSink_Health_{BCurr}_Yr", Nat_LifeExp20_Delta_Yrs, LifeExp20_Delta_Rural_Yrs, LifeExp20_Delta_Small_Yrs, LifeExp20_Delta_Large_Yrs, "LifeExp20_Delta_{Primate}_Yrs"]
+
+    Table_Trans1_Daruich_Cohort_Welfare_4Region:
+      pattern: "Table_Trans1_Daruich_Cohort_Welfare_4Region.csv"
+      producer: "auto_scan"
+      tier: "E1"
+      pk: ["Cohort_Birth_Or_Entry_Year"]
+      explorers: []
+      cols: [Cohort_Birth_Or_Entry_Year, CE_Rural_Pct, CE_Small_Pct, CE_Large_Pct, "CE_{Primate}_Pct", CE_MIT_Rural_Pct, CE_MIT_Small_Pct, CE_MIT_Large_Pct, "CE_MIT_{Primate}_Pct"]
+
+# =============================================================================
+# LAYER 3: EXPLORER JSON PAYLOAD CONTRACT (scripts/explorers/*.py & HTML JSON)
+# =============================================================================
+
+explorer_payload_layer:
+  canonical_profile_ids: [NZ_Dunedin1972, NZ_GUiNZ2009, FI_FBC1987, SE_SCB1987]
+  canonical_legacy_aliases: [Dunedin_22, MetroSqueeze_GUiNZ, Finland_2025, Sweden_2025]
+  canonical_country_codes: [NZ, FI, SE]
+  sankey_epoch_keys: [SS0, SS1, SS2, T0, T2009]
+
+  bundles:
+    profiles:
+      builder_module: "scripts/explorers/profiles_loader.py"
+      keying: "canonical_profile_ids"
+      min_keys_per_profile: 45
+      required_profile_keys: [anchor, t0_btn_label, t0_full_title, t2009_btn_label, t2009_full_title, btn_label, full_title, country_short]
+
+    sankey:
+      builder_module: "scripts/explorers/sankey_builder.py"
+      target_html: "docs/igwelfare_sankey_explorer.html"
+      embedded_script_ids: [sankey-embedded-db]
+      required_top_keys: [embedded_db, default_kpis]
+      embedded_db:
+        required_keys: [profiles, fatesNarratives, fiscalNarratives, profiles_sdg]
+        profiles_keying: "canonical_profile_ids"
+        profiles_sdg_keying: "canonical_profile_ids"
+        narratives_keys: [SS0, SS1, SS2, T0, T2009]
+      default_kpis:
+        required_keys: [kpi1Main, kpi2Main, kpi3Main, kpi4Main]
+
+    mirage:
+      builder_module: "scripts/explorers/mirage_builder.py"
+      target_html: "docs/igwelfare_policy_mirage_explorer.html"
+      embedded_script_ids: [mirage-profile-specs-data, mirage-channel-impacts-data, mirage-rates-cap-data, mirage-sdg-catalog-data, fg4-consolidated-reality-data]
+      required_top_keys: [profile_specs, sdg_catalog, channel_impacts, rates_cap_camouflage, consolidated_reality]
+      profile_specs:
+        keying: "canonical_legacy_aliases"
+        min_keys_per_entry: 16
+        required_entry_keys: [id, jur, currSym, currIso, gdpScale, ceScale, sdgScale, regions]
+        currency_field: "currIso"
+      sdg_catalog:
+        required_keys: [K, M, sdgIds, sdgCodes, blocks, unTargets, codeNums, GammaS, GammaOff, NZ, FI, SE]
+        expected_K: 16
+        expected_M: 36
+        country_block_required_keys: [shortLabels, halfLife, ageOnset, agePeak, regWeights, elastSurv, elastHC, elastOOP]
+      channel_impacts:
+        required_keys: [gates, rows]
+        required_gate_keys: [C06_C73_TaxPersist_Offset, C06_SunkDebt_BaseShare, C75_SS2_GeoRetire_Share, W2_C75_Boost_Coeff, C78_GeoRetire_PAYE_Bonus, C33_CleanExergy_FX_Shield, C33_CleanExergy_Tax_Offset, Metro_Emig_Wt_Rural]
+        row_tuple_len: 7
+        min_row_count: 170
+      rates_cap_camouflage:
+        keying: "canonical_legacy_aliases"
+        min_keys_per_entry: 30
+        required_entry_keys: [capTransitionStartYear, capBindingYear, rollingComplianceWindowYrs, capNominalFloorPctYr, capNominalCeilingPctYr, referenceCpiInflationPctYr, transitionBandPosition01, bindingBandPosition01]
+      consolidated_reality:
+        required_keys: [epistemicStamp, twinBasis, mechanismBenchmarks, profiles]
+        twin_basis_len: 3
+        mechanism_benchmarks_len: 2
+        profiles_keying: "canonical_legacy_aliases"
+
+    clearinghouse:
+      builder_module: "scripts/explorers/clearinghouse_builder.py"
+      target_html: "docs/igwelfare_clearinghouse_explorer.html"
+      embedded_script_ids: [clearinghouse-profiles-data, clearinghouse-doc-excerpts, fg4-e4-charter-meta]
+      required_top_keys: [ch_profiles, doc_excerpts, e4_charter_meta]
+      ch_profiles:
+        keying: "canonical_profile_ids"
+        min_keys_per_entry: 18
+        required_entry_keys: [anchor, t0Btn, t0Title, btnLabel, currIso, bcurr, wIso, synSumPp]
+        currency_field: "currIso"
+      doc_excerpts:
+        required_keys: [doc2t, doc2b, doc2c, doc1f]
+        required_entry_keys: [key, filename, shortDoc, pillLabel, title, themeBadge, sourceMode, toc]
+      e4_charter_meta:
+        required_keys: [epistemicBand, charterDoc, axes4Plus1, twinBasis3, mechanismBenchmarks, mandateScorecardTable, sfcFlowOfFundsTable]
+        axes_len: 5
+        twin_basis_len: 3
+        mechanism_benchmarks_len: 2
+
+  matlab_bridge_artifact:
+    optional_per_profile_json: "output/<Profile_ID>/html_explorer_payload.json"
+    producer: "src/utils/Export_HTML_Explorer_Payload.m"
