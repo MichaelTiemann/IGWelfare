@@ -14,7 +14,7 @@ setup_igw_paths(true);
 
 %% 1. Automated Literal & Zero-For-Loop Vectorization Audit (Rule 8.3 & Vectorization Skill)
 ledger_file = fullfile(repo_root, 'src', 'ledgers', 'Compute_T2009_Drift_And_Cohort_HorseRace_Ledger.m');
-plot_file   = fullfile(repo_root, 'plots', 'Plot_T2009_Drift_And_Cohort_HorseRace.m');
+plot_file   = fullfile(repo_root, 'plots', 'hero_and_sankey', 'Plot_T2009_Drift_And_Cohort_HorseRace.m');
 audit_zero_magic_literals(ledger_file);
 bpr_file    = fullfile(repo_root, 'src', 'config', 'Build_Phase_Registry.m');
 audit_zero_for_loops(ledger_file);

@@ -11,7 +11,7 @@ function test_cr4_monograph_parity()
 %      Finland 58% municipal human-capital compact, and exact solved rates/UAGC
 %      dividends) appear accurately across README, GLOSSARY, USER_GUIDE,
 %      Documents 1A-1E, Documents 2/2A/2B/2E, Finland_Twin_Validation.md, and
-%      docs/HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md.
+%      docs/handoffs/archive/HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md.
 %   3. Strict GFM / MathJax hygiene holds across all updated Markdown files
 %      (zero tabs, zero raw <sub>/<sup>, zero forbidden macros, zero unrendered
 %      MathJax in headings or blockquotes, and zero bare-$ currency glitter bombs).
@@ -86,7 +86,7 @@ anchor_map = { ...
         {'Local_Government_Overlay', 'Compute_Local_Rates_And_Infra_Dividend_Ledger.m', 'Plot_LocalRates_And_InfraDividend.m', 'test_cr1_local_rates_schema_and_parity.m'}; ...
     'Finland_Twin_Validation.md', ...
         {'Local_Government_Overlay', 'Compute_Local_Rates_And_Infra_Dividend_Ledger.m', '58.0%', '96.0%', '4,158', 'Valtionosuudet'}; ...
-    fullfile('docs', 'HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md'), ...
+    fullfile('docs', 'handoffs', 'archive', 'HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md'), ...
         {'- [x] **Wave CR1', '- [x] **Wave CR2', '- [x] **Wave CR3', '- [x] **Wave CR4', '- [x] **Wave CR5', 'Compute_Regional_Retention_Counterfactual_Ledger.m'}};
 
 for r = 1:size(anchor_map, 1)
@@ -112,7 +112,7 @@ for r = 1:size(anchor_map, 1)
     assert(isempty(regexp(txt, '(^|\n)\s*>[^\n]*(\$`|\$\$)', 'once')), ...
         sprintf('Unrendered MathJax inside blockquote in %s.', rel_f));
 
-    if ~strcmp(rel_f, fullfile('docs', 'HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md'))
+    if ~strcmp(rel_f, fullfile('docs', 'handoffs', 'archive', 'HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md'))
         lines = strsplit(txt, sprintf('\n'));
         in_fence = false;
         for ln = 1:numel(lines)

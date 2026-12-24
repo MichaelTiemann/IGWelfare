@@ -145,8 +145,8 @@ assert(isfield(Ph_FI(2).Params.Q_reg, 'HH_Helsinki') && ~isfield(Ph_FI(2).Params
 
 % Verify Sankey plotters contain zero hardcoded 'Auckland' or 'kNZD/yr' string literals
 repo_root = fileparts(fileparts(mfilename('fullpath')));
-sk_fates  = fileread(fullfile(repo_root, 'plots', 'Plot_ChildFates_SSankey.m'));
-sk_fiscal = fileread(fullfile(repo_root, 'plots', 'Plot_ChildFiscal_SSankey.m'));
+sk_fates  = fileread(fullfile(repo_root, 'plots', 'hero_and_sankey', 'Plot_ChildFates_SSankey.m'));
+sk_fiscal = fileread(fullfile(repo_root, 'plots', 'hero_and_sankey', 'Plot_ChildFiscal_SSankey.m'));
 assert(isempty(strfind(sk_fates, 'Auckland')), 'Plot_ChildFates_SSankey.m still contains hardcoded Auckland.');
 assert(isempty(strfind(sk_fiscal, 'Auckland')) && isempty(strfind(sk_fiscal, 'kNZD/yr')), ...
     'Plot_ChildFiscal_SSankey.m still contains hardcoded Auckland or kNZD/yr.');

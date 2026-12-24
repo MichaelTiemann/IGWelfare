@@ -3,7 +3,7 @@ function test_h3_plot_horizon2_hysteresis_and_camouflage()
 % File: tests/test_h3_plot_horizon2_hysteresis_and_camouflage.m
 % Verifies:
 %   1. Zero-Magic-Number Literal Audit & Zero-Defensive-Boilerplate Audit on
-%      plots/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m.
+%      plots/resilience_and_shocks/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m.
 %   2. End-to-end NZ_Dunedin1972 render into an isolated tempname() OutputDir
 %      (300-DPI PNG + CSV sidecars, zero writes into output/ or tests/output/).
 %   3. Epistemic sub-caption stamps (E1/E2/E3) and upstream Horizon-2 invariants
@@ -19,8 +19,8 @@ setup_igw_paths();
 fprintf('=== Running Track B.1 Horizon-2 Companion Figure & Literal Audit Tests ===\n');
 
 %% 1. Static Zero-Magic-Number Literal Audit & Contract Hygiene Audit
-plot_mpath = fullfile(root_dir, 'plots', 'Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m');
-assert(isfile(plot_mpath), 'Missing plots/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m');
+plot_mpath = fullfile(root_dir, 'plots', 'resilience_and_shocks', 'Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m');
+assert(isfile(plot_mpath), 'Missing plots/resilience_and_shocks/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m');
 
 bad_lits = audit_unapproved_literals_h3(plot_mpath);
 assert(isempty(bad_lits), ...

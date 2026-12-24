@@ -394,24 +394,24 @@ Across `Compute_Resilience_Slack_And_SDG_Ledger.m`, `Compute_Shock_Cascade_And_R
 
 Six publication-grade plot modules consume `Tables 37–43D` via `Resolve_IGW_OutputDir('', Profile_ID)`, `IGW_UI_Style`, `igw_smart_incanvas_legend`, and `igw_epistemic_stamp` (sans-serif `'Helvetica'`/`'Arial'` typography across MATLAB and GNU Octave):
 
-* `plots/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
-* `plots/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Resilience_Slack_And_Frontiers.m` -> `output/<Profile_ID>/Fig_Doc1G_Resilience_Slack_And_Frontiers_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m` -> `output/<Profile_ID>/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_<AnchorTag>.png`
 
 ![75-Year Decadal Debt Ratchet, Cohort Hysteresis, Unpriced Resilience Option Value, and Matched 4-Regime 1.0x Bellman Precautionary Check](output/NZ_Dunedin1972/Fig_Doc1G_Decadal_Ratchet_And_OptionValue_Dunedin_22.png)
 
-* `plots/Plot_Doc1G_Sequencing_And_Closure_Sensitivity.m` -> `output/<Profile_ID>/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Sequencing_And_Closure_Sensitivity.m` -> `output/<Profile_ID>/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_<AnchorTag>.png`
 
 ![Before-vs.-After Shock Non-Commutativity, Partial Assembly Closure Nonlinearity, and Stochastic Parliamentary Gridlock Sensitivity](output/NZ_Dunedin1972/Fig_Doc1G_Sequencing_And_Closure_Sensitivity_Dunedin_22.png)
 
-* `plots/Plot_Doc1G_Historical_Shock_Validation.m` -> `output/<Profile_ID>/Fig_Doc1G_Historical_Shock_Validation_<AnchorTag>.png` + companion standalone `output/<Profile_ID>/Fig_Doc2R_SS2_DoingMoreWithLess_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Historical_Shock_Validation.m` -> `output/<Profile_ID>/Fig_Doc1G_Historical_Shock_Validation_<AnchorTag>.png` + companion standalone `output/<Profile_ID>/Fig_Doc2R_SS2_DoingMoreWithLess_<AnchorTag>.png`
 
 ![Historical and Chokepoint NZ Shock Validation (Counter-Clockwise: A. 5-Slack Double Stack & Net Crown Debt; B. Crown Fiscal Backtest Tier-1+2 Direct + Tier-3 Cascade vs. Actual; C. Human-Capital Landing Stacked Physical + Urban AHC Squeeze vs. GUiNZ; D. Counterfactual SS0 vs. SS2 Replay & S4 Electrification Shield)](output/NZ_Dunedin1972/Fig_Doc1G_Historical_Shock_Validation_Dunedin_22.png)
 
-* `plots/Plot_Doc1G_Spatial_Pooling_Mirage.m` -> `output/<Profile_ID>/Fig_Doc1G_Spatial_Pooling_Mirage_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Spatial_Pooling_Mirage.m` -> `output/<Profile_ID>/Fig_Doc1G_Spatial_Pooling_Mirage_<AnchorTag>.png`
 
 ![Spatially Pinned 5x5 Resilience Slack Matrix, The Spatial Pooling Mirage, Phi_5(5) Emergency Fiscal Federalism, and Clone-Isolated Shadow Bellman Exception](output/NZ_Dunedin1972/Fig_Doc1G_Spatial_Pooling_Mirage_Dunedin_22.png)
 
-* `plots/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m` -> `output/<Profile_ID>/Fig_Doc1G_Horizon2_Hysteresis_And_Camouflage_<AnchorTag>.png`
+* `plots/resilience_and_shocks/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m` -> `output/<Profile_ID>/Fig_Doc1G_Horizon2_Hysteresis_And_Camouflage_<AnchorTag>.png`
 
 ![Horizon-2 Statutory Council Rates-Cap Camouflage, Cannibalized Sector 4B Preventive Renewal, Absorbing Hazard-Zone Collateral Lock-In, and Coupled Dixit-Pindyck Demographic Hysteresis](output/NZ_Dunedin1972/Fig_Doc1G_Horizon2_Hysteresis_And_Camouflage_Dunedin_22.png)
 
