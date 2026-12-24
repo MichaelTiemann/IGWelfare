@@ -16,6 +16,7 @@ Before launching MATLAB or GNU Octave, note that the repository includes **stand
    * **What It Does:** Simulates 28-round tâtonnement across five parallel Citizens' Assemblies (`A1`–`A5`) and 15 bilateral contracts (`K01`–`K15`), sweeping historical backlog severity from **1972 (`1/16x` Dunedin Baseline)** to **2026 (`1.0x LTFM`)**, testing Small-Open-Economy shocks (`S1`–`S5`), and running 1,000-trial heterogeneous Monte Carlo benchmarks with CSV export.
 3. **Interactive Lifecycle & Consolidated/Crown-Only Fiscal Sankey HTML Workbenches (`docs/igwelfare_sankey_explorer.html` & `output/<Profile_ID>/Interactive_Child*.html`):**
    * Generated via `exportSankeyToHTML.m` (`Plot_ChildFates_SSankey.m` and `Plot_ChildFiscal_SSankey.m`) and synced via `scripts/sync_html_explorers.py`, supporting 29-node ribbon inspection, `Consolidated General-Gov` vs. `Crown-Only` fiscal scope switching, and 64-year (`2023–2086`) Local Council Rates & `Sector 4B` Maintenance Dividend telemetry.
+   * Built deterministically via `scripts/build_explorers.py` from the zero-bundler 3-layer stack (`scripts/explorers/*.py` -> `web/core/*.js` -> `web/views/*`), with `scripts/sync_html_explorers.py` acting as the thin synchronization CLI.
 
 ### Repository Output Hygiene Policy (`output/<Profile_ID>/`)
 To keep Git history lean and avoid dozens of combinatorially named `Fig_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, and `Table_*` artifacts accumulating in `output/`:
@@ -50,6 +51,8 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 ## 2. Repository Directory Hierarchy
 
 * `docs/igwelfare_policy_mirage_explorer.html`, `docs/igwelfare_clearinghouse_explorer.html`, & `docs/igwelfare_sankey_explorer.html` (synced via `scripts/sync_html_explorers.py`) — Standalone, zero-install HTML5 interactive policy, additionality, N/S HVDC datacenter conditionality (`phi_DC_N`, `phi_DC_S`), Citizens' Assembly (`S3` shock-frontier), and Sankey workbenches with collapsible sidebars and built-in CSV export
+* `scripts/explorers/`, `web/core/`, `web/views/`, & `scripts/build_explorers.py` — Zero-bundler 3-layer explorer build pipeline (Layer 1 CSV/YAML/Markdown JSON builders, DOM-free Layer 2 math cores verified headless via JavaScriptCore, Layer 3 HTML/CSS/UI controllers with cross-explorer suite navigation and progressive disclosure; `scripts/sync_html_explorers.py` delegates directly with zero regex HTML patching)
+* `schemas/data_dictionary.yaml`, [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md), `scripts/validate_data_dictionary.py`, & `scripts/generate_data_dictionary_md.py` — Declarative three-layer schema registry and zero-drift validator bridging `profiles/` YAMLs (including Sovereign Capability / OECD Frascati Seam 5a anchors), `output/` ledger CSVs (`Tables 1–49`), and Layer 1 explorer JSON payloads
 * `setup_igw_paths.m` — Authoritative path, toolkit, and 3-backend bootstrap (`matlab_cuda`, `matlab_cpu`, `octave_pool`)
 * `profiles/` — Modular CSV + YAML empirical profiles, rollout schedules, `commitment_catalog.csv` (with 5-Regime `+Reform` & flow-matched `Persistence_Archetype` / `Sustained_Share` columns), `policy_bundles.yaml`, and contingency policies
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Load_Sectoral_Exergy_Spec.m`, `Load_Resilience_And_Shock_Spec.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`
@@ -171,8 +174,57 @@ The repository root includes both **`.octaverc`** (for GNU Octave) and **`startu
 2. **Do NOT set `graphics_toolkit('gnuplot')` in Octave:** Octave 11's `gnuplot` backend cannot render modern `hggroup` primitives (`xline`, translucent `fill` bands) inside legends. Leave graphics on `'qt'` or `'fltk'` as configured by `setup_igw_paths()`.
 3. **Do NOT scatter manual `OCTAVE_VERSION`, `gpuDeviceCount`, or `fltk` checks in model, config, or plotting code:** Place platform I/O helpers in `src/utils/` (`Resolve_Compute_Backend()`, `IGW_Save_Cache()`), and route figure visibility, grouped bar tick rotation, and PNG export through `IGW_UI_Style` (`'headless_vis'`, `'legend_alpha'`, `'bar_xticks'`, and `'export_png'`) so angled tick labels and wide figure aspect ratios render identically across MATLAB HG2, Octave Qt, and Octave FLTK (`test_wave4_platform_contracts` enforces this boundary automatically).
 4. **Do NOT hardcode relative paths like `run('Solve_IGW_Baseline_SteadyState.m')` when calling across subfolders:** Use `run(which('Solve_IGW_Baseline_SteadyState.m'))` so both MATLAB and GNU Octave resolve pipeline scripts cleanly from any working directory.
-5. **Do NOT invoke `run(which('run_all_tests.m'))`:** `setup_igw_paths()` intentionally excludes `tests/` from the runtime search path; invoke `run('tests/run_all_tests.m')` (full `107/107` default) or `cd tests; run_all_tests('exit', 'pr')` (`IGW_TEST_TIER` in `{'full', 'pr', 'docs'}`) from the repository root, and run `python3 scripts/audit_doc_references.py` + full `107/107` tests locally before opening or merging a PR (cloud PR VMs use `IGW_TEST_TIER=pr` or `docs` with `IGW_OCTAVE_WORKERS=4` and `IGW_CI_EXPORT_DPI=96`, while `push` to `main` and self-hosted runners execute `full`).
+5. **Do NOT invoke `run(which('run_all_tests.m'))`:** `setup_igw_paths()` intentionally excludes `tests/` from the runtime search path; invoke `run('tests/run_all_tests.m')` (full `107/107` default) or `cd tests; run_all_tests('exit', 'pr')` (`IGW_TEST_TIER` in `{'full', 'pr', 'docs'}`) from the repository root, and run `python3 scripts/audit_doc_references.py` + `python3 scripts/validate_data_dictionary.py` + full `107/107` tests locally before opening or merging a PR (cloud PR VMs use `IGW_TEST_TIER=pr` or `docs` with `IGW_OCTAVE_WORKERS=4` and `IGW_CI_EXPORT_DPI=96`, while `push` to `main` and self-hosted runners execute `full`).
 6. **Prefer reentrant `Run_IGW_Spatial_Suite(SuiteOpts)` or `Run_MATLAB_Test_And_Regen(Opts)` when looping across multiple profiles:** `Run_IGW_Spatial_Suite(SuiteOpts)` isolates workspace state and restores `IGW_OUTPUT_DIR` automatically (`test_spatial_suite_reentrancy.m`). Only clear caller state (`clear Params OutputDir Regions; if isappdata(0, 'IGW_OUTPUT_DIR'), rmappdata(0, 'IGW_OUTPUT_DIR'); end`) when manually invoking low-level step scripts (`Solve_IGW_*.m`) directly in the base workspace.
+
+### Parallel Multi-Worker Test Execution (`scripts/run_tests_parallel.py`)
+
+Running suites serially via `run_all_tests` executes inside a single interpreter process, leaving additional CPU cores idle—particularly under headless GNU Octave, where single-threaded execution across the `pr` tier typically takes 25–30 minutes.
+
+Use [scripts/run_tests_parallel.py](scripts/run_tests_parallel.py) to dispatch the canonical tiers defined in [tests/run_all_tests.m](tests/run_all_tests.m) (`pr`, `soak`, `docs`, and `full`) across isolated worker processes using **Longest-Processing-Time-first (LPT)** scheduling:
+
+* **Canonical tier parity (`tests/run_all_tests.m`):** Parses `fullOnlySoakNames` and `docsTierNames` directly from `tests/run_all_tests.m` so `--tier pr`, `--tier soak`, `--tier docs`, and `--tier full` stay locked to `test_wave4_platform_contracts.m` without duplicate test lists.
+* **LPT multi-worker dispatch (`t = 0` heavy-suite launch):** Launches the longest multi-solve 5D Bellman and spatial hysteresis suites (`test_fg3b`, `test_se2`, `test_h3`, `test_fg4`, `test_h2c`, `test_se1`, `test_mirror_hero_suite`) on dedicated workers at `t = 0` while sibling workers clear fast contract gates in parallel.
+* **Single-thread BLAS/OpenMP worker pinning:** Pins `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, and `BLIS_NUM_THREADS` (plus `maxNumCompThreads` in MATLAB) to `1` per worker by default to prevent thread-pool oversubscription.
+* **MATLAB startup amortization (`--pack-fast-below`):** Runs one process per suite on GNU Octave (`0.0s` default) and packs fast suites (`8.0s` threshold default) into balanced `matlab -batch` worker batches while keeping heavy suites isolated one-per-worker.
+* **Per-worker scratch isolation & golden-master protection:** Assigns each worker a private temporary `TMPDIR` (removed on exit) and checks `git status --porcelain -- tests/output` before and after the run so any accidental mutation of `tests/output/` golden-master fixtures fails immediately.
+* **Adaptive timing cache:** Saves measured per-suite durations to `~/.cache/igwelfare/test_timings_<runtime>.json` so subsequent runs refine LPT ordering for the local host.
+
+| Flag | Default | Purpose |
+| :--- | :--- | :--- |
+| `--runtime {octave,matlab}` | `octave` | Selects headless GNU Octave (`octave --no-gui --quiet`) or MATLAB (`matlab -batch`). |
+| `--tier {pr,soak,docs,full,all}` | `pr` | Selects PR gate (`pr`), `fullOnlySoakNames` (`soak`), `docsTierNames` (`docs`), or full inventory (`full`/`all`). |
+| `-j`, `--workers <N>` | Auto (`<=12` macOS, `<=24` Linux/Win) | Concurrent worker processes (reserves 2 cores on macOS; uses half logical SMT threads on Linux/Windows). |
+| `--threads-per-worker <T>` | `1` | BLAS/OpenMP/MATLAB compute threads allocated per worker process. |
+| `-k`, `--filter <REGEX>` | *(all in tier)* | Case-insensitive substring or regex filter on test stem names. |
+| `--pack-fast-below <SEC>` | `0.0` (Octave) / `8.0` (MATLAB) | Packs suites faster than `<SEC>` seconds into multi-test worker batches. |
+| `--timeout <SEC>` | `900` (`pr`/`docs`) / `3600` (`soak`/`full`) | Per-worker task timeout before process-group termination. |
+| `--bin <PATH>` | Auto-discovered | Explicit path to `octave` or `matlab` binary (`PATH` or `/Applications/MATLAB_R*.app`). |
+| `--fail-fast` | Off | Stops launching queued worker tasks after the first test failure. |
+| `--dry-run` | Off | Prints live tier counts and top LPT dispatch tasks without launching workers. |
+
+**Common Workstation & Compute-Node Invocations (from repository root):**
+
+```bash
+# Preview live tier counts (full / pr / soak / docs) and LPT dispatch order
+python3 scripts/run_tests_parallel.py --dry-run
+
+# Fast 2-suite documentation/monograph parity gate
+python3 scripts/run_tests_parallel.py --tier docs
+
+# Targeted parallel smoke check on specific contract suites
+python3 scripts/run_tests_parallel.py -k "cr1|spatial_slack_spec|se1|se2|se3|wave4"
+
+# Full pr-tier regression run on GNU Octave
+python3 scripts/run_tests_parallel.py --runtime octave --tier pr
+
+# Full pr-tier regression run on headless MATLAB (packs fast <8s tests into batches)
+python3 scripts/run_tests_parallel.py --runtime matlab --tier pr -j 8
+
+# Full inventory (pr + 18 soak suites) on a high-core Linux compute node (e.g. 32-core Ryzen)
+python3 scripts/run_tests_parallel.py --runtime octave --tier full -j 24
+```
+
 
 ### 5-Sector Capacity, Utilization Bottlenecks, & Topkis Synergy Audit
 - **Ledger:** `Out = Compute_Sector_Load_And_Synergy_Ledger('NZ_Dunedin1972', struct('Verbose', true));`

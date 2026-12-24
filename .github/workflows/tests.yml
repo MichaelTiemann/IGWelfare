@@ -91,16 +91,20 @@ jobs:
             xauth \
             gnuplot
 
-      - name: Run MATLAB/Octave test suite (Octave No-GPU)
+      - name: Run MATLAB/Octave test suite (Octave No-GPU, 4-worker LPT)
         working-directory: IGWelfare
         env:
           IGWELFARE_TEST_MODE: octave_nogpu
           IGW_TEST_TIER: ${{ steps.tier.outputs.name }}
-          IGW_OCTAVE_WORKERS: "4"
+          IGW_OCTAVE_WORKERS: "1"
           IGW_CI_EXPORT_DPI: "96"
         run: |
           xvfb-run -a -s "-screen 0 2560x1440x24" \
-            octave --no-gui --eval "cd tests; run_all_tests('exit');"
+            python3 scripts/run_tests_parallel.py \
+              --runtime octave \
+              --tier "${IGW_TEST_TIER}" \
+              -j 4 \
+              --threads-per-worker 1
 
   # ---------------------------------------------------------------------------
   # 2. Always-on Cloud CI: MATLAB without GPU
@@ -276,6 +280,9 @@ jobs:
             IGWELFARE_TEST_MODE=matlab_nogpu "$MATLAB_MAC" -batch "cd IGWelfare/tests; run_all_tests('exit')"
           fi
           if command -v octave >/dev/null 2>&1; then
-            echo "=== Running GNU Octave on macOS ==="
-            IGWELFARE_TEST_MODE=octave_nogpu octave --no-gui --eval "cd IGWelfare/tests; run_all_tests('exit');"
+            echo "=== Running GNU Octave on macOS (LPT Parallel) ==="
+            IGWELFARE_TEST_MODE=octave_nogpu python3 IGWelfare/scripts/run_tests_parallel.py \
+              --repo IGWelfare \
+              --runtime octave \
+              --tier full
           fi
