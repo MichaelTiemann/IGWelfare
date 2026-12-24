@@ -15,12 +15,16 @@ output/*
 !output/NZ_GUiNZ2009/
 !output/FI_FBC1987/
 !output/FI_Peruskoulu1967/
+!output/SE_SCB1987/
+!output/SE_Grundskola1962/
 output/*/*
 !output/NZ_Dunedin1972/*.png
 !output/NZ_Dunedin1972/*.csv
 !output/NZ_GUiNZ2009/*.csv
 !output/FI_FBC1987/*.csv
 !output/FI_Peruskoulu1967/*.csv
+!output/SE_SCB1987/*.csv
+!output/SE_Grundskola1962/*.csv
 output/**/*.mat
 
 # Test scratch & binary workspace artifacts

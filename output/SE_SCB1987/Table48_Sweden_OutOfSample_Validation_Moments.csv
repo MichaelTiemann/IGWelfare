@@ -1,0 +1,7 @@
+Moment_ID,Moment_Label,Model_Untuned_Pred,Empirical_Register_Val,Empirical_CI95_Lo,Empirical_CI95_Hi,Z_Score,Inside_95CI,Register_Source
+M1_Delta_IGE_Pct,"1. Grundskola Intergenerational Elasticity Drop (dIGE / IGE_0, %)",-23.3825796249401,-18.5,-30,-8,-0.869986914989332,1,"Meghir & Palme (2005, AER) / Bjorklund et al. Grundskola Register"
+M2_Delta_VarLogSkill_Pct,"2. Entry Log-Skill Variance Compression (dVar(ln h), %)",-13.2943919711897,-21,-32,-11,1.43838016537792,1,"OECD PISA / Skolverket National Assessment Dispersion"
+M3_PostReform_Struggling_Pct,"3. Post-Reform Struggling / NEET Launch Share (SCB LISA, %)",5.01100463668489,7.4,5.2,10.5,-1.76695506116891,0,"SCB LISA & MUCF Youth NEET / Gymnasiebehorighet Register"
+M4_Thriving_Launch_Lift_pp,"4. Post-Secondary / Thriving Skill Launch Lift (pp)",9.24678199590465,15.5,9.5,22.5,-1.88558573661952,0,"SCB Utbildningsregistret Post-Secondary Attainment Cohort Lift"
+M5_Public_Edu_Spend_PctGDP,"5. Public Forskola + Grundskola + Gymnasieskola Outlay (% of GDP)",5.06149231289704,5.45,4.75,6.45,-0.895853019672706,1,"OECD Education at a Glance / SCB National Accounts"
+M6_Stockholm_Rural_Housing_Q_Ratio,"6. Primate-to-Rural Housing Multiple Q_Stockholm / Q_Rural (No-LVT Wedge)",2.90816326530612,2.91,2.45,3.35,-0.00800000000000058,1,"Boverket & SCB 2025 Regional Housing Price-to-Income Ratio"
