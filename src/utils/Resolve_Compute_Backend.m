@@ -116,6 +116,13 @@ elseif is_oct && isfield(Opts, 'EnsureWorkerPool') && logical(Opts.EnsureWorkerP
     Backend.n_workers = ensure_octave_pool(req_w);
 elseif isfield(Opts, 'n_workers') && ~isempty(Opts.n_workers)
     Backend.n_workers = Opts.n_workers;
+elseif is_oct && exist('vfi_pool', 'file') ~= 0
+    pool_st = vfi_pool('status');
+    if pool_st.active
+        Backend.n_workers = max(1, pool_st.ncores);
+    else
+        Backend.n_workers = 1;
+    end
 else
     Backend.n_workers = 1;
 end
