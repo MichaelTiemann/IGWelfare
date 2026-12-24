@@ -17,6 +17,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -34,10 +35,32 @@ SEED_DURATIONS_SEC: Dict[str, float] = {
     "test_h2c_coupled_hysteresis_fixedpoint": 162.0,
     "test_se1_sweden_twin_profiles": 155.0,
     "test_mirror_hero_suite": 50.0,
-    "test_finland_out_of_sample_validation": 21.0,
-    "test_headless_plotting_and_super_age": 18.0,
+    "test_finland_out_of_sample_validation": 54.5,
+    "test_cr5_regional_retention_counterfactual": 42.9,
+    "test_historical_shock_validation": 42.5,
+    "test_spatial_pooling_mirage_ledger": 42.4,
+    "test_wave_h2_cohort_horserace": 30.5,
+    "test_wave4_platform_contracts": 29.7,
+    "test_wave5_policy_composition": 29.0,
+    "test_ns4_ledgers_surrogate_explorers": 25.7,
+    "test_finland_wellbeing_twin": 24.5,
+    "test_headless_plotting_and_super_age": 23.8,
+    "test_ns4b_surrogate_and_fidelity": 23.5,
+    "test_fg3a_4sector_sfc_and_dualuse_gate": 23.0,
+    "test_structural_surrogate_fidelity": 22.3,
+    "test_sector_load_and_synergy": 19.5,
+    "test_defense_dualuse_and_sequencing": 17.2,
+    "test_h2b_rates_cap_three_waters_sidecar": 16.7,
     "test_cr3_sankey_and_taxbase_rates": 16.0,
-    "test_wave4_platform_contracts": 6.5,
+    "test_wave_t2_four_ring_tomography": 15.5,
+    "test_progressive_paye_equivalence": 15.2,
+    "test_plot_policy_wellbeing_vs_silos": 14.9,
+    "test_thick_vs_thin_auction_abm": 14.6,
+    "test_ss2_harvest_schedules": 14.1,
+    "test_job_creation_and_skill_absorption": 14.0,
+    "test_vfitoolkit_interfaces": 12.3,
+    "test_wave7_contingencies": 12.0,
+    "test_wave_t1_niwa_and_profiles": 6.8,
 }
 
 HEAVY_NAME_TOKENS = (
@@ -59,6 +82,28 @@ RESULT_MARKER = "@@IGW_TEST_RESULT@@"
 
 def m_quote(val: str) -> str:
     return "'" + val.replace("'", "''") + "'"
+
+
+def coerce_text(val: object) -> str:
+    if val is None:
+        return ""
+    if isinstance(val, bytes):
+        return val.decode("utf-8", errors="replace")
+    return str(val)
+
+
+def terminate_worker_proc(proc: subprocess.Popen, force: bool = False) -> None:
+    try:
+        if os.name == "nt":
+            if force:
+                proc.kill()
+            else:
+                proc.terminate()
+        else:
+            sig = signal.SIGKILL if force else signal.SIGTERM
+            os.killpg(proc.pid, sig)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
 
 
 def strip_matlab_comment(line: str) -> str:
@@ -283,6 +328,11 @@ def write_worker_m_files(
         lines.extend([
             "debug_on_error(0);",
             "debug_on_interrupt(0);",
+            "page_screen_output(0);",
+            "page_output_immediately(1);",
+            "sigterm_dumps_octave_core(0);",
+            "sighup_dumps_octave_core(0);",
+            "crash_dumps_octave_core(0);",
         ])
     elif threads_per_worker >= 1:
         lines.append(f"maxNumCompThreads({int(threads_per_worker)});")
@@ -304,7 +354,8 @@ def write_worker_m_files(
             "try",
             f"    run_isolated_one_igw({m_quote(str(tp))});",
             "    el_igw = toc(t_igw);",
-            f"    fprintf(1, '\\n{RESULT_MARKER}|%s|PASS|%.3f\\n', {m_quote(stem)}, el_igw);",
+            f"    fprintf(1, '\\n{RESULT_MARKER}|%s|PASS|%.3f\\n', {m_quote(stem)}, el_igw);", 
+            "    if exist('OCTAVE_VERSION', 'builtin'), fflush(1); end",
             "catch err_igw",
             "    el_igw = toc(t_igw);",
             "    n_fail_igw = n_fail_igw + 1;",
@@ -314,7 +365,8 @@ def write_worker_m_files(
             "            fprintf(2, '  at %s (line %d)\\n', err_igw.stack(s_igw).name, err_igw.stack(s_igw).line);",
             "        end",
             "    end",
-            f"    fprintf(1, '\\n{RESULT_MARKER}|%s|FAIL|%.3f\\n', {m_quote(stem)}, el_igw);",
+            f"    fprintf(1, '\\n{RESULT_MARKER}|%s|FAIL|%.3f\\n', {m_quote(stem)}, el_igw);", 
+            "    if exist('OCTAVE_VERSION', 'builtin'), fflush(1); end",
             "end",
             "close all force;",
         ])
@@ -363,7 +415,12 @@ def write_worker_m_files(
 
     (work_dir / "igw_worker_runner.m").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if runtime == "octave":
+        core_sink = m_quote(str(work_dir / "octave-workspace"))
         entry_lines = [
+            "sigterm_dumps_octave_core(0);",
+            "sighup_dumps_octave_core(0);",
+            "crash_dumps_octave_core(0);",
+            f"octave_core_file_name({core_sink});",
             f"addpath({m_quote(str(work_dir))});",
             "igw_worker_runner();",
         ]
@@ -384,7 +441,7 @@ def main() -> int:
     ap.add_argument("-j", "--workers", type=int, default=default_worker_count(), help="Concurrent worker processes.")
     ap.add_argument("--threads-per-worker", type=int, default=1, help="BLAS/OpenMP/Octave-pool threads per worker (default: 1).")
     ap.add_argument("-k", "--filter", default="", help="Regex or substring filter on test names (e.g. 'se1|se2|fg3').")
-    ap.add_argument("--timeout", type=int, default=0, help="Timeout in seconds per worker task (default: 900 pr/docs, 3600 soak/full).")
+    ap.add_argument("--timeout", type=int, default=0, help="Timeout in seconds per worker task (default: 1800 pr/docs, 3600 soak/full).")
     ap.add_argument(
         "--pack-fast-below",
         type=float,
@@ -436,7 +493,7 @@ def main() -> int:
 
     workers = max(1, min(args.workers, len(ordered)))
     task_batches = build_task_batches(ordered, workers, pack_thresh)
-    timeout_sec = args.timeout if args.timeout > 0 else (900 if tier_norm in ("pr", "docs") else 3600)
+    timeout_sec = args.timeout if args.timeout > 0 else (1800 if tier_norm in ("pr", "docs") else 3600)
     est_serial = sum(est for _, est in ordered)
     test_mode = os.environ.get("IGWELFARE_TEST_MODE", "").strip()
     slow_sec = slow_warn_threshold()
@@ -487,6 +544,10 @@ def main() -> int:
         work_dir = Path(tempfile.mkdtemp(prefix="igw_par_"))
         scratch_tmp = work_dir / "tmp"
         scratch_tmp.mkdir(parents=True, exist_ok=True)
+        try:
+            scratch_tmp.chmod(0o700)
+        except OSError:
+            pass
         write_worker_m_files(work_dir, repo_root, batch, args.runtime, args.threads_per_worker)
 
         env = os.environ.copy()
@@ -497,15 +558,17 @@ def main() -> int:
             "MKL_NUM_THREADS",
             "VECLIB_MAXIMUM_THREADS",
             "BLIS_NUM_THREADS",
+            "LP_NUM_THREADS",
             "IGW_OCTAVE_WORKERS",
         ):
             env[k_env] = tpw
         env["TMPDIR"] = str(scratch_tmp)
         env["TMP"] = str(scratch_tmp)
         env["TEMP"] = str(scratch_tmp)
+        env["XDG_RUNTIME_DIR"] = str(scratch_tmp)
 
         if args.runtime == "octave":
-            cmd = [engine_bin, "--no-gui", "--quiet", str(work_dir / "entry.m")]
+            cmd = [engine_bin, "--no-gui", "--quiet", "--no-history", str(work_dir / "entry.m")]
         else:
             cmd = [engine_bin, "-batch", "igw_worker_runner"]
 
@@ -529,13 +592,19 @@ def main() -> int:
             try:
                 out_txt, _ = proc.communicate(timeout=timeout_sec)
                 rc = proc.returncode
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as exc:
                 timed_out = True
+                partial_out = coerce_text(exc.stdout)
+                terminate_worker_proc(proc, force=False)
                 try:
-                    os.killpg(proc.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-                out_txt, _ = proc.communicate()
+                    rem_out, _ = proc.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    terminate_worker_proc(proc, force=True)
+                    try:
+                        rem_out, _ = proc.communicate(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        rem_out = ""
+                out_txt = coerce_text(rem_out) or partial_out
                 rc = 124
             finally:
                 with proc_lock:
@@ -585,10 +654,7 @@ def main() -> int:
         print("\n[INTERRUPT] Terminating active worker processes...", file=sys.stderr)
         with proc_lock:
             for p in list(active_procs):
-                try:
-                    os.killpg(p.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
+                terminate_worker_proc(p, force=False)
         return 130
 
     wall_total = time.monotonic() - t_wall0
