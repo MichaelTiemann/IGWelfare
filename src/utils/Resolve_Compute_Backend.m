@@ -15,8 +15,10 @@ function Backend = Resolve_Compute_Backend(Opts)
 %   Backend.ToDevice     : @(x) gpuArray(x) on CUDA, @(x) x on CPU/Octave
 %   Backend.Zeros        : @(varargin) zeros(..., 'gpuArray') on CUDA, zeros(...) on CPU/Octave
 %   Backend.Ones         : @(varargin) ones(..., 'gpuArray')  on CUDA, ones(...)  on CPU/Octave
-%   Backend.Sync         : @() wait(gpuDevice) on CUDA, no-op on CPU/Octave
-%   Backend.FlushConsole : @() fflush(stdout) in Octave, no-op in MATLAB
+%   Backend.Sync              : @() wait(gpuDevice) on CUDA, no-op on CPU/Octave
+%   Backend.FlushConsole      : @() fflush(stdout) in Octave, no-op in MATLAB
+%   Backend.AvailableMemoryGB : @() live free device VRAM (CUDA) or reclaimable host RAM in GB
+%   Backend.SelectLowMemory5D : @(nd, na, nz[, is_exp]) adaptive 0/1 gate for 5D VFI slices
 
 if nargin < 1 || isempty(Opts)
     Opts = struct();
@@ -50,7 +52,7 @@ is_oct   = hw_probe.is_oct;
 has_cuda = hw_probe.has_cuda && ~force_cpu;
 dev_name = hw_probe.dev_name;
 if has_cuda
-    mem_gb = hw_probe.gpu_mem_gb;
+    mem_gb = query_cuda_available_vram_gb(hw_probe.gpu_mem_gb);
 else
     mem_gb = hw_probe.host_mem_gb;
 end
@@ -90,6 +92,14 @@ if is_oct
 else
     Backend.FlushConsole = @noop_flush;
 end
+
+if has_cuda
+    Backend.AvailableMemoryGB = @() query_cuda_available_vram_gb(mem_gb);
+else
+    Backend.AvailableMemoryGB = @() mem_gb;
+end
+Backend.SelectLowMemory5D = @(nd_vec, na_vec, nz_in, varargin) ...
+    select_lowmemory_5d_local(has_cuda, is_oct, mem_gb, nd_vec, na_vec, nz_in, varargin{:});
 
 % Optional persistent worker pool provisioning / teardown on GNU Octave:
 if is_oct && isfield(Opts, 'StopWorkerPool') && logical(Opts.StopWorkerPool)
@@ -151,6 +161,65 @@ end
 
 function sync_cuda_device()
 wait(gpuDevice);
+end
+
+function vram_gb = query_cuda_available_vram_gb(fallback_gb)
+% Queries live free CUDA GDDR memory via zero-arg gpuDevice (does not reset active device context).
+vram_gb = fallback_gb;
+try
+    ginfo   = gpuDevice;
+    live_gb = double(ginfo.AvailableMemory) / 1e9;
+    if isfinite(live_gb) && live_gb > 0
+        vram_gb = live_gb;
+    end
+catch
+end
+end
+
+function lowmem = select_lowmemory_5d_local(has_cuda, is_oct, fallback_mem_gb, nd_vec, na_vec, nz_in, varargin)
+% Adaptive 5D Case-1 / Experience-Asset lowmemory (0 vs 1) selector across CUDA, MATLAB CPU, & Octave.
+nd_prod = max(1.0, prod(double(nd_vec(:))));
+na_d    = double(na_vec(:));
+if ~isempty(varargin) && ~isempty(varargin{1})
+    is_exp = logical(varargin{1});
+else
+    is_exp = (numel(na_d) >= 3);
+end
+if is_exp && numel(na_d) >= 2
+    na1_prod = prod(na_d(1:end-1));
+    na2_prod = na_d(end);
+    slice_1z = nd_prod * (na1_prod ^ 2) * na2_prod;
+else
+    na_prod  = max(1.0, prod(na_d));
+    slice_1z = nd_prod * (na_prod ^ 2);
+end
+nz_prod    = max(1.0, prod(double(nz_in(:))));
+full_elems = slice_1z * nz_prod;
+rm_bytes_0 = 8.0 * full_elems;
+
+if has_cuda
+    avail_bytes = query_cuda_available_vram_gb(fallback_mem_gb) * 1e9;
+    if ~isfinite(avail_bytes) || avail_bytes <= 0
+        avail_bytes = 8.0e9;
+    end
+    fits_vec  = (full_elems <= 8.0e8);
+    fits_vram = ((3.0 * rm_bytes_0) <= (0.75 * avail_bytes));
+    lowmem    = double(~(fits_vec && fits_vram));
+elseif is_oct
+    avail_bytes = fallback_mem_gb * 1e9;
+    if ~isfinite(avail_bytes) || avail_bytes <= 0
+        avail_bytes = 8.0e9;
+    end
+    fits_oct = (rm_bytes_0 <= 64.0e6) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
+    lowmem   = double(~fits_oct);
+else
+    avail_bytes = fallback_mem_gb * 1e9;
+    if ~isfinite(avail_bytes) || avail_bytes <= 0
+        avail_bytes = 8.0e9;
+    end
+    fits_cpu = (rm_bytes_0 <= 2.0e9) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
+    lowmem   = double(~fits_cpu);
+end
 end
 
 function mem_gb = query_host_available_ram_gb(is_oct)

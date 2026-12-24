@@ -67,6 +67,9 @@ check(isequal(size(Z_mat), [2, 3]) && all(Z_mat(:) == 0), 'Backend.Zeros failed'
 check(isequal(size(O_mat), [2, 3]) && all(O_mat(:) == 1), 'Backend.Ones failed');
 check(isequal(B_cpu.ToDevice([1, 2]), [1, 2]), 'CPU Backend.ToDevice failed identity check');
 check(isfinite(B_cpu.MemoryGB) && B_cpu.MemoryGB > 0, 'CPU Backend.MemoryGB failed finite RAM probe');
+check(isfinite(B_nat.AvailableMemoryGB()) && B_nat.AvailableMemoryGB() > 0, 'AvailableMemoryGB failed live probe');
+check(B_nat.SelectLowMemory5D([3, 2, 3], [15, 4, 4], 7, true) == 0, 'Compact 5D grid must select lowmemory=0');
+check(B_nat.SelectLowMemory5D([4, 3, 7], [61, 7, 9], 14, true) == 1, 'Canonical 2x-Kronecker 5D grid must select lowmemory=1');
 B_cpu.Sync();
 B_cpu.FlushConsole();
 
