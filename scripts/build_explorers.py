@@ -225,7 +225,7 @@ def verify_clearinghouse_html_contracts(html_text: str) -> None:
         "clearinghouse-profiles-data",
         "clearinghouse-doc-excerpts",
         "fg4-e4-charter-meta",
-        "FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md",
+        "Document 5.md",
         "sans-serif",
         "repeat(2, minmax(0, 1fr))",
         "function syncPersonaButtonTooltips(",
