@@ -44,7 +44,9 @@ if is_canon
     h_vec      = [0.45; 0.65; 0.85; 1.00; 1.20; 1.45; 1.80];
     th_vec     = linspace(0.45, 1.75, 9)';
     a_grid_vec = [20.0 * (linspace(0.0, 1.0, 61) .^ 2.5)'; h_vec; th_vec];
-    lowmem_val = double(~Backend.UseGPU);
+    n_z_base   = double(getfield_def(Params, 'n_z_pts', Canon_Dims_4D(4)));
+    n_z_eff    = n_z_base * (1 + double(enable_haz));
+    lowmem_val = Backend.SelectLowMemory5D(nd_hh, na_hh, n_z_eff, true);
 else
     nd_hh      = [3, 2, 3];
     na_hh      = [15, 4, 4];
