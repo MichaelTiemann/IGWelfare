@@ -282,7 +282,7 @@ $$
 | **`Params` Field Name** | **Symbol** | **Calibrated Value** | **Structural Role in `Configure_TimeGrid_Params.m` & `Run_Welfare_Decomposition.m`** |
 | :--- | :---: | :---: | :--- |
 | `Params.Rollout_Mode` | — | `'TeKahuiWaka'` | Toggles `'TeKahuiWaka'` (13-Wave phased rollout), `'SingleShot'` (penalized Day-1 step shock), or `'Frictionless_Textbook'`. |
-| `Params.tau_friction_0` | $`\tau_{\mathrm{fric},0}`$ | `0.280` | Day-1 uncalibrated commissioning overhead before inter-wave PDSA learning (`Document 1B, Section 2.4.1`). |
+| `Params.tau_friction_0` | $`\tau_{\mathrm{fric},0}`$ | `0.280` | Day-1 uncalibrated commissioning overhead before inter-wave PDSA learning (`Document 1B, Section 4`). |
 | `Params.tau_friction_floor` | $`\tau_{\mathrm{fric},\min}`$ | `0.035` | Mature *Whānau Ora* / high-trust asymptotic commissioning friction floor. |
 | `Params.gamma_learning` | $`\gamma_{\mathrm{learn}}`$ | `0.450` | Arrow–Deming inter-wave learning elasticity wrt cumulative wave experience $`\mathcal{L}_m(t - 1)`$. |
 | `Params.phi_adj_bottleneck` | $`\phi_{\mathrm{adj}}`$ | `0.180` | Quadratic workforce surge penalty on $`(\Delta s_{k,m})^2`$ (`0.18` for Single-Shot $`\Delta s = 1`$ vs. `0.02` for *Te Kāhui Waka* $`\Delta s = 1/3`$, an **88.9% reduction**). |

@@ -5,7 +5,7 @@
 **Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (Empirical Answer Key)](./Document%201B.md) | [Document 1C (Executive Brief)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Mycelium)](./Document%201E.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Documents 2A](./Document%202A.md), [2B](./Document%202C.md), [2C (Unified Model Specs)](./Document%202E.md) & [2T (Thick vs. Thin Tutorial)](./Document%202T.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md)
+**Companion Suite Navigation:** [Document 1A (Master Monograph)](./Document%201A.md) | [Document 1B (2026 Policy Brief)](./Document%201B.md) | [Document 1I (Compounding Capability)](./Document%201I.md) | [Document 5 (Fiduciary Stewardship)](./Document%205.md) | [Document 1C (Executive Brief)](./Document%201C.md) | [Document 1D (Te Kāhui Waka Sequencing)](./Document%201D.md) | [Document 1E (Grassroots Civic Mycelium)](./Document%201E.md) | [Document 3 (Leaving Our Silos)](./Document%203.md) | [Documents 2A](./Document%202A.md), [2B](./Document%202C.md), [2C (Unified Model Specs)](./Document%202E.md) & [2T (Thick vs. Thin Tutorial)](./Document%202T.md) | [Document 1G (All-Hazards Resilience)](./Document%201G.md)
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise. This is the work of the author, and all errors and omissions are his alone.
 
@@ -20,7 +20,7 @@
 > **Before You Dive In (Premise & Goal — Durable Political Permission):**
 > * **What we presume you already accept:** You accept that the economic and operational blueprint works ([Documents 1A–1E](Document%201A.md))—now you need a democratic mechanism that earns durable multi-party permission and stops 3-year electoral whipsaws from dismantling 20-year investments.
 > * **What this document delivers:** A Five Contingent Citizens' Assemblies architecture paired with an open-source Economic Clearinghouse that replaces zero-sum party horse-trading with verifiable, contingent compacts.
-> * **Clear-water routing:** Need the underlying economic receipts? See [Document 1B](Document%201B.md). Need the formal mechanism-design and sortition equations? See [Document 2E §10](Document%202E.md) and [Document 2T §T6](Document%202T.md).
+> * **Clear-water routing:** Need the 10-minute 2026 policy brief and explorer guide? See [Document 1B](Document%201B.md) (and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) for schema-validated CSV receipts). Need the formal mechanism-design and sortition equations? See [Document 2E §10](Document%202E.md) and [Document 2T §T6](Document%202T.md).
 
 Aotearoa New Zealand is caught in a democratic catch-22.
 
