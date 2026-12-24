@@ -69,7 +69,14 @@ check(isequal(B_cpu.ToDevice([1, 2]), [1, 2]), 'CPU Backend.ToDevice failed iden
 check(isfinite(B_cpu.MemoryGB) && B_cpu.MemoryGB > 0, 'CPU Backend.MemoryGB failed finite RAM probe');
 check(isfinite(B_nat.AvailableMemoryGB()) && B_nat.AvailableMemoryGB() > 0, 'AvailableMemoryGB failed live probe');
 check(B_nat.SelectLowMemory5D([3, 2, 3], [15, 4, 4], 7, true) == 0, 'Compact 5D grid must select lowmemory=0');
-check(B_nat.SelectLowMemory5D([4, 3, 7], [61, 7, 9], 14, true) == 1, 'Canonical 2x-Kronecker 5D grid must select lowmemory=1');
+if exist('vfi_arrayfun_broadcast', 'file') == 2 && (~B_nat.UseGPU || B_nat.AvailableMemoryGB() >= 14.0)
+    check(B_nat.SelectLowMemory5D([4, 3, 7], [61, 7, 9], 14, true) == 0, 'Adaptive z-chunked UFHorz must route canonical 5D grid through lowmemory=0');
+    if B_nat.UseGPU
+        check(B_nat.SelectLowMemory5D([12, 6, 9], [121, 9, 11], 14, true) == 1, 'Oversized single-z 5D slice exceeding VRAM must select lowmemory=1');
+    end
+else
+    check(B_nat.SelectLowMemory5D([4, 3, 7], [61, 7, 9], 14, true) == 1, 'Canonical 2x-Kronecker 5D grid must select lowmemory=1');
+end
 B_cpu.Sync();
 B_cpu.FlushConsole();
 

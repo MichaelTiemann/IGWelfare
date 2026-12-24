@@ -214,7 +214,7 @@ if has_cuda
     end
     if has_zchunk_ufhorz
         % Setup_UFHorz auto-sizes z-chunks B_z in [1..N_z] against live free GDDR VRAM when lowmemory == 0
-        lowmem = double((3.0 * rm_bytes_1z) > (0.85 * avail_bytes));
+        lowmem = double((10.0 * rm_bytes_1z) > (0.85 * avail_bytes));
     else
         fits_vec  = (full_elems <= 8.0e8);
         fits_vram = ((3.0 * rm_bytes_0) <= (0.75 * avail_bytes));
