@@ -83,6 +83,8 @@ $$
 
 Siloed ministries evaluating one budget bid at a time miss the compounding returns created when complementary investments move together—and equally underestimate the compounding damage of simultaneous austerity cuts. In `IGWelfare`, non-market channels amplify priced assets and lifetime productivity without requiring fabricated shadow prices: pairing safe active-mobility corridors with youth and civic club passports registers `0.00 BNZD` of 4-year cash interaction, yet frees household time inside the conserved `168.0 hr/wk` weekly budget—generating `+10.88 kFTE` of non-additive civic volunteer synergy, flipping all `63/63` active wellbeing indicators strictly positive, and unlocking `+28.54 BNZD` in 25-year fiscal value. Out of sample in Finland, embedding modern multiliteracy and civic defense atop *Peruskoulu*, free school meals, and municipal early education delivers a `4.50x` wellbeing multiplier over running the same program without that foundation.
 
+---
+
 ### 2. The `1 + 3 + 1` Five-Ring Observation Operator and Epistemic Nullspace Guard
 
 $$
