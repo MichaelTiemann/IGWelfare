@@ -116,6 +116,13 @@ elseif is_oct && isfield(Opts, 'EnsureWorkerPool') && logical(Opts.EnsureWorkerP
     Backend.n_workers = ensure_octave_pool(req_w);
 elseif isfield(Opts, 'n_workers') && ~isempty(Opts.n_workers)
     Backend.n_workers = Opts.n_workers;
+elseif is_oct && exist('vfi_pool', 'file') ~= 0
+    pool_st = vfi_pool('status');
+    if pool_st.active
+        Backend.n_workers = max(1, pool_st.ncores);
+    else
+        Backend.n_workers = 1;
+    end
 else
     Backend.n_workers = 1;
 end
@@ -197,28 +204,42 @@ nz_prod    = max(1.0, prod(double(nz_in(:))));
 full_elems = slice_1z * nz_prod;
 rm_bytes_0 = 8.0 * full_elems;
 
+has_zchunk_ufhorz = (exist('vfi_arrayfun_broadcast', 'file') == 2);
+rm_bytes_1z       = 8.0 * slice_1z;
+
 if has_cuda
     avail_bytes = query_cuda_available_vram_gb(fallback_mem_gb) * 1e9;
     if ~isfinite(avail_bytes) || avail_bytes <= 0
         avail_bytes = 8.0e9;
     end
-    fits_vec  = (full_elems <= 8.0e8);
-    fits_vram = ((3.0 * rm_bytes_0) <= (0.75 * avail_bytes));
-    lowmem    = double(~(fits_vec && fits_vram));
+    if has_zchunk_ufhorz
+        % Setup_UFHorz auto-sizes z-chunks B_z in [1..N_z] against live free GDDR VRAM when lowmemory == 0
+        lowmem = double((10.0 * rm_bytes_1z) > (0.85 * avail_bytes));
+    else
+        fits_vec  = (full_elems <= 8.0e8);
+        fits_vram = ((3.0 * rm_bytes_0) <= (0.75 * avail_bytes));
+        lowmem    = double(~(fits_vec && fits_vram));
+    end
 elseif is_oct
-    avail_bytes = fallback_mem_gb * 1e9;
-    if ~isfinite(avail_bytes) || avail_bytes <= 0
-        avail_bytes = 8.0e9;
+    if has_zchunk_ufhorz
+        % UFHorz tiles (a1, z) across persistent Octave workers or <= 32 MB L2/SLC cache slabs when lowmemory == 0
+        lowmem = 0;
+    else
+        avail_bytes = fallback_mem_gb * 1e9;
+        if ~isfinite(avail_bytes) || avail_bytes <= 0; avail_bytes = 8.0e9; end
+        fits_oct = (rm_bytes_0 <= 64.0e6) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
+        lowmem   = double(~fits_oct);
     end
-    fits_oct = (rm_bytes_0 <= 64.0e6) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
-    lowmem   = double(~fits_oct);
 else
-    avail_bytes = fallback_mem_gb * 1e9;
-    if ~isfinite(avail_bytes) || avail_bytes <= 0
-        avail_bytes = 8.0e9;
+    if has_zchunk_ufhorz
+        % UFHorz tiles a1_cur in <= 32 MB L2/L3 cache slabs on host CPU when lowmemory == 0
+        lowmem = 0;
+    else
+        avail_bytes = fallback_mem_gb * 1e9;
+        if ~isfinite(avail_bytes) || avail_bytes <= 0; avail_bytes = 8.0e9; end
+        fits_cpu = (rm_bytes_0 <= 2.0e9) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
+        lowmem   = double(~fits_cpu);
     end
-    fits_cpu = (rm_bytes_0 <= 2.0e9) && ((3.0 * rm_bytes_0) <= (0.50 * avail_bytes));
-    lowmem   = double(~fits_cpu);
 end
 end
 
