@@ -1,6 +1,11 @@
 # From MONIAC to Economic Tomography
 
-In 1949, a New Zealand electrical engineer turned economist named Bill Phillips faced a problem that still haunts macroeconomics: how to make simultaneous feedback loops visible to the human eye. On paper, Keynes's national income equations looked tidy enough, yet even trained economists struggled to intuit what happened when taxes, savings, investment, interest rates, and foreign trade all moved at once—each pushing and pulling on the others in real time.
+**Author:** Michael Tiemann (`mdtiemann@gmail.com`)  
+**Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
+
+**Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise.  This is the work of the author, and all errors and omissions are his alone.
+
+**In 1949**, a New Zealand electrical engineer turned economist named Bill Phillips faced a problem that still haunts macroeconomics: how to make simultaneous feedback loops visible to the human eye. On paper, Keynes's national income equations looked tidy enough, yet even trained economists struggled to intuit what happened when taxes, savings, investment, interest rates, and foreign trade all moved at once—each pushing and pulling on the others in real time.
 
 Phillips's answer was pure engineering genius. Working in a Croydon garage with Perspex sheets, fishing line, floats, sluice valves, and the windscreen-wiper motor from a surplus Lancaster bomber, he built **MONIAC**—the Monetary National Income Analogue Computer. Rather than hiring rooms full of human calculators to iterate seven coupled differential equations, Phillips delegated the mathematics to gravity and $`\approx 10^{25}`$ molecules of colored water. Open the tax valve or tighten the money supply, and the water itself found the new simultaneous equilibrium instantly, tracing national income and interest rates on a mechanical plotter as seven interconnected tanks rose and fell together.
 
@@ -23,16 +28,6 @@ $$
 Cutting preventive capability or maintenance books a small near-term cash saving while eroding future productivity, which simultaneously reverses macro tax buoyancy in the numerator and shrinks the real-GDP denominator—pushing Debt-to-GDP *higher* than baseline over time. Joined-up investment works in reverse, accepting a bounded near-term cash trough so that avoided crisis spending, stronger tax buoyancy, interest savings, and a larger real-GDP denominator compress Debt-to-GDP from both ends.
 
 Successive editions of New Zealand Treasury's Long-Term Fiscal Model (`LTFM`, *He Tirohanga Mokopuna*) have documented the slow-motion result: even as governments work to manage the annual cash budget, the underlying structural trajectory disconnects from sound fiduciary mandates. Consistent with infrastructure audits worldwide, our holding-maintenance repeal test shows that deferring preventive renewal manufactures an enticing `+1.84%` of GDP three-year cash `OBEGAL` saving—yet triggers a `96.39%` of GDP 25-year snap-back liability (`52.4x` backfire) once reactive break-fix takes over at `2.75x` the unit cost of preventive renewal. Under that same status-quo drift, unshocked sovereign debt climbs toward `228.3%` of GDP over 75 years—and ratchets to `394.1%` once recurring decadal shocks (`10%` of GDP per decade, matching Treasury's *He Tirohanga Mokopuna 2025* benchmark) hit depleted buffers. When you steer a multi-stock system by a single flow gauge, every knob eventually moves in the wrong direction.
-
-```text
-+-----------------------------------------------+
-|                                               |
-|                                               |
-|      THIS SPACE INTENTIONALLY LEFT BLANK.     |
-|                                               |
-|                                               |
-+-----------------------------------------------+
-```
 
 ## From Seven Tanks to Seven-by-Seven Tomography
 
