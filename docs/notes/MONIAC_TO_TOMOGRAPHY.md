@@ -26,6 +26,20 @@ Successive editions of New Zealand Treasury's Long-Term Fiscal Model (`LTFM`, *H
 
 ---
 
+```text
++-----------------------------------------------+
+|                                               |
+|                                               |
+|                                               |
+|      THIS SPACE INTENTIONALLY LEFT BLANK.     |
+|                                               |
+|                                               |
+|                                               |
++-----------------------------------------------+
+```
+
+---
+
 ## From Seven Tanks to Seven-by-Seven Tomography
 
 Inspired by MONIAC's elegance and explanatory power for its time, we have sought to update it with a transparent, open-source software implementation: `IGWelfare`.
