@@ -343,7 +343,8 @@ if is_canon
     h_vec      = [0.45; 0.65; 0.85; 1.00; 1.20; 1.45; 1.80];
     th_vec     = linspace(0.45, 1.75, 9)';
     a_grid_vec = [20.0 * (linspace(0.0, 1.0, 61) .^ 2.5)'; h_vec; th_vec];
-    lowmem_val = double(~Backend.UseGPU);
+    n_z_eff    = double(getfield_def(Params, 'n_z_pts', 7));
+    lowmem_val = Backend.SelectLowMemory5D(nd_hh, na_hh, n_z_eff, true);
 else
     % Fast 5D Experience-Asset grid ([3, 2, 3] x [15, 4, 4] x 7 z, J = 27 at dt = 3):
     nd_hh      = [3, 2, 3];

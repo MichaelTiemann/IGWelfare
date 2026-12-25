@@ -38,15 +38,12 @@ end
 AgeWeightsParamNames = {'mewj'};
 
 %% 3. CONFIGURE GRIDS & ENABLE VFI TOOLKIT EXPERIENCE ASSET ACROSS 4 REGIONS
+Backend_NZ = Resolve_Compute_Backend();
 for r_idx = 1:N_reg
     hh_type   = ['HH_', Regions{r_idx}];
     firm_type = ['Firm_', Regions{r_idx}];
 
     vfoptions.experienceasset.(hh_type)    = 1;
-    Backend_NZ = Resolve_Compute_Backend();
-    if Backend_NZ.IsOctave && (~isfield(vfoptions, 'lowmemory') || ~isfield(vfoptions.lowmemory, hh_type))
-        vfoptions.lowmemory.(hh_type)      = 1;
-    end
     simoptions.experienceasset.(hh_type)   = 1;
     vfoptions.experienceasset.(firm_type)  = 0;
     simoptions.experienceasset.(firm_type) = 0;
@@ -67,6 +64,10 @@ for r_idx = 1:N_reg
 
     %% N-POINT ROUWENHORST REGIONAL LABOR PRODUCTIVITY GRIDS (Kopecky & Suen, 2010)
     n_z.(hh_type) = Params.n_z_pts;
+    if ~isfield(vfoptions, 'lowmemory') || ~isfield(vfoptions.lowmemory, hh_type)
+        vfoptions.lowmemory.(hh_type) = Backend_NZ.SelectLowMemory5D( ...
+            n_d.(hh_type), n_a.(hh_type), n_z.(hh_type), true);
+    end
 
     % VFI Toolkit experienceasset=1 requires: @(d_exp, a_exp, Params...)
     % 1st arg = ic (last decision), 2nd arg = theta_c (last endogenous state), 3rd+ args = Params fields
