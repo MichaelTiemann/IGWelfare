@@ -5,6 +5,8 @@
 
 **Disclaimer:** No people nor organizations mentioned herein have endorsed this work unless stated otherwise.  This is the work of the author, and all errors and omissions are his alone.
 
+---
+
 **In 1949**, a New Zealand electrical engineer turned economist named Bill Phillips faced a problem that still haunts macroeconomics: how to make simultaneous feedback loops visible to the human eye. On paper, Keynes's national income equations looked tidy enough, yet even trained economists struggled to intuit what happened when taxes, savings, investment, interest rates, and foreign trade all moved at once—each pushing and pulling on the others in real time.
 
 Phillips's answer was pure engineering genius. Working in a Croydon garage with Perspex sheets, fishing line, floats, sluice valves, and the windscreen-wiper motor from a surplus Lancaster bomber, he built **MONIAC**—the Monetary National Income Analogue Computer. Rather than hiring rooms full of human calculators to iterate seven coupled differential equations, Phillips delegated the mathematics to gravity and $`\approx 10^{25}`$ molecules of colored water. Open the tax valve or tighten the money supply, and the water itself found the new simultaneous equilibrium instantly, tracing national income and interest rates on a mechanical plotter as seven interconnected tanks rose and fell together.
@@ -36,6 +38,8 @@ Inspired by MONIAC's elegance and explanatory power for its time, we have sought
 Mindful to maintain the parsimony that makes a model understandable, yet careful to expose enough of the economics to serve policymakers and the public, `IGWelfare` expands MONIAC's seven scalar pipes to roughly $`7 \times 7`$ (30 to 50) coupled macro, spatial, and biophysical equations. This is not an exercise in chasing extra decimal places on GDP, but a fundamental change in imaging modality altogether.
 
 A single-fluid cash model works like an old flat X-ray: by casting high-contrast shadows, a surgeon can assess where the bullet meets the bone, yet it is frightfully limited for other diagnostic purposes. Implementing digital plumbing across five New Zealand regions (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`), five native-unit resilience slacks (`S1`–`S5`), seven orthogonal hazard channels (`H1`–`H7`), and overlapping 25-year cohort-scarring liabilities (`OCL`) turns conventional macroeconomics into **economic tomography**. Suddenly, cross-sectional detail emerges that single-mode aggregates literally cannot see: a national average that looks calm while a provincial infrastructure trunk sits millimeters from failure, or a balanced Crown budget built atop a cohort quietly slipping across an after-housing-cost hardship cliff.
+
+---
 
 ### What `IGWelfare` Delivers
 
