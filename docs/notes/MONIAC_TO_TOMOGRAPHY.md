@@ -75,6 +75,8 @@ This may all read like mathematical overkill for setting a national budget, yet 
 
 To match MONIAC's seven water tanks with a modern instrument panel, seven structural operators sit atop `IGWelfare`'s invariant plumbing and overlapping-generations core—two that expose compounding upside and non-market additionality, and five that guard against nonlinear breakdowns, mis-sequencing, and tail risk:
 
+---
+
 ### 1. Topkis Supermodularity (The Upside Complementarity Engine)
 
 $$
