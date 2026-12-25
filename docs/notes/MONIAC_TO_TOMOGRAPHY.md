@@ -1,0 +1,134 @@
+# From MONIAC to Economic Tomography
+
+In 1949, a New Zealand electrical engineer turned economist named Bill Phillips faced a problem that still haunts macroeconomics: how to make simultaneous feedback loops visible to the human eye. On paper, Keynes's national income equations looked tidy enough, yet even trained economists struggled to intuit what happened when taxes, savings, investment, interest rates, and foreign trade all moved at once—each pushing and pulling on the others in real time.
+
+Phillips's answer was pure engineering genius. Working in a Croydon garage with Perspex sheets, fishing line, floats, sluice valves, and the windscreen-wiper motor from a surplus Lancaster bomber, he built **MONIAC**—the Monetary National Income Analogue Computer. Rather than hiring rooms full of human calculators to iterate seven coupled differential equations, Phillips delegated the mathematics to gravity and $`\approx 10^{25}`$ molecules of colored water. Open the tax valve or tighten the money supply, and the water itself found the new simultaneous equilibrium instantly, tracing national income and interest rates on a mechanical plotter as seven interconnected tanks rose and fell together.
+
+Yet hidden inside MONIAC's elegance was a structural limit that no amount of extra Perspex could fix. Even though seven distinct macroeconomic channels fed the machine, **water is a single-dimensional substance**. Every drop in the system measured one homogeneous scalar: nominal dollar flow. A milliliter of red water passing through the government-spending pipe was physically indistinguishable from a milliliter in private investment or export receipts. The machine could tell you *how much* water was circulating, not whether it was building a hydroelectric dam, patching a burst sewer main for the third time, or inflating urban house prices while hollowing out provincial towns.
+
+---
+
+## Turning Off the Plumbing—and Steering by Cash Camouflage
+
+MONIAC was eventually switched off for a sensible reason and a disastrous one. The sensible reason was the arrival of digital computers, which could run larger systems of equations without leaking onto the floor of the London School of Economics. The disastrous reason was institutional: as public finance modernized, governments mistook *simplifying the dashboard* for *simplifying the economy*.
+
+Instead of watching coupled stocks and flows interact, fiscal governance collapsed onto a single thin headline dial—short-term operating cash balance (`OBEGAL`). Once a Cabinet steers primarily by three-year cash flow, the economy's control knobs quietly lose calibration. You can make the cash dial look virtuous on budget night simply by starving preventive maintenance, underinvesting in early-childhood capability, or letting household balance sheets absorb costs that disappear off the Crown's immediate ledger.
+
+Even the most watched ratio in public finance—sovereign Debt-to-GDP—quietly breaks under thin cash scoring. Parliamentary budgets treat Debt-to-GDP as a one-dimensional scalar moved by departmental cash cuts against a frozen GDP baseline. Applying blind cash-flow austerity to bring down Debt-to-GDP is like prescribing nineteenth-century leeches to lower a fever: it calms a surface reading while draining the patient's vital strength. In reality, debt $`D_t(\mathbf{u})`$ and real output $`Y_t(\mathbf{u})`$ co-evolve under any policy vector $`\mathbf{u}`$:
+
+$$
+\Delta \left( \frac{D_t}{Y_t} \right) = \frac{D_t(\mathbf{u}) - D_{0,t}}{Y_{0,t}} + D_t(\mathbf{u}) \left( \frac{1}{Y_t(\mathbf{u})} - \frac{1}{Y_{0,t}} \right)
+$$
+
+Cutting preventive capability or maintenance books a small near-term cash saving while eroding future productivity, which simultaneously reverses macro tax buoyancy in the numerator and shrinks the real-GDP denominator—pushing Debt-to-GDP *higher* than baseline over time. Joined-up investment works in reverse, accepting a bounded near-term cash trough so that avoided crisis spending, stronger tax buoyancy, interest savings, and a larger real-GDP denominator compress Debt-to-GDP from both ends.
+
+Successive editions of New Zealand Treasury's Long-Term Fiscal Model (`LTFM`, *He Tirohanga Mokopuna*) have documented the slow-motion result: even as governments work to manage the annual cash budget, the underlying structural trajectory disconnects from sound fiduciary mandates. Consistent with infrastructure audits worldwide, our holding-maintenance repeal test shows that deferring preventive renewal manufactures an enticing `+1.84%` of GDP three-year cash `OBEGAL` saving—yet triggers a `96.39%` of GDP 25-year snap-back liability (`52.4x` backfire) once reactive break-fix takes over at `2.75x` the unit cost of preventive renewal. Under that same status-quo drift, unshocked sovereign debt climbs toward `228.3%` of GDP over 75 years—and ratchets to `394.1%` once recurring decadal shocks (`10%` of GDP per decade, matching Treasury's *He Tirohanga Mokopuna 2025* benchmark) hit depleted buffers. When you steer a multi-stock system by a single flow gauge, every knob eventually moves in the wrong direction.
+
+---
+
+## From Seven Tanks to Seven-by-Seven Tomography
+
+Inspired by MONIAC's elegance and explanatory power for its time, we have sought to update it with a transparent, open-source software implementation: `IGWelfare`.
+
+Mindful to maintain the parsimony that makes a model understandable, yet careful to expose enough of the economics to serve policymakers and the public, `IGWelfare` expands MONIAC's seven scalar pipes to roughly $`7 \times 7`$ (30 to 50) coupled macro, spatial, and biophysical equations. This is not an exercise in chasing extra decimal places on GDP, but a fundamental change in imaging modality altogether.
+
+A single-fluid cash model works like an old flat X-ray: by casting high-contrast shadows, a surgeon can assess where the bullet meets the bone, yet it is frightfully limited for other diagnostic purposes. Implementing digital plumbing across five New Zealand regions (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland`), five native-unit resilience slacks (`S1`–`S5`), seven orthogonal hazard channels (`H1`–`H7`), and overlapping 25-year cohort-scarring liabilities (`OCL`) turns conventional macroeconomics into **economic tomography**. Suddenly, cross-sectional detail emerges that single-mode aggregates literally cannot see: a national average that looks calm while a provincial infrastructure trunk sits millimeters from failure, or a balanced Crown budget built atop a cohort quietly slipping across an after-housing-cost hardship cliff.
+
+### What `IGWelfare` Delivers
+
+> `IGWelfare` integrates economic tomography with economic telemetry. Calibrated across two to three past generations and benchmarked against contemporary peers, economic tomography traces the structural consequences of economic policies one to two generations ahead—showing how those underlying dynamics generate headline statistics such as debt and GDP. Economic telemetry provides immediate operational readings to maintain safe margins for error inside the economy's operating envelope while making steady speed toward long-term goals. Together, they test counterfactuals directly, identifying when mid-course alterations preserve, enhance, or quietly sacrifice long-term outcomes across competing constraints.
+>
+> `IGWelfare` is policy agnostic, yet fiscally and economically honest. Built as an overlapping-generations model rather than a single-cohort lifecycle snapshot, it is temporally sensitive at two coupled levels: inside the forward-looking decisions of living households, and across the multi-decade transition paths connecting successive cohorts. It prescribes no ideology and fabricates no black-box shortcuts, enabling transparent evaluation across economic, demographic, spatial, biophysical, and temporal dimensions. Its greatest value is helping governments test how policies reinforce or collide with one another—and pinpointing the exact horizon at which a policy changes in nature, flipping from cash-flow, GDP, or debt negative to positive (or vice versa).
+
+---
+
+## Beyond Dollars: Forward-and-Backward Evolution, not Economic Myopia
+
+Even a fifty-tank version of MONIAC, however, would still share one fatal limitation with Phillips's original machine: **water only flows forward in time**. Gravity can tell you *"what now?"*—if I tighten this valve today, where does the fluid sit five minutes later? It cannot tell you *"what if?"* in an economy inhabited by thinking people who look ahead while carrying the scars of the past.
+
+`IGWelfare` crosses that boundary by coupling its $`7 \times 7`$ macro-spatial plumbing to a two-equation **Mean Field Game** spanning 27 overlapping generations across a `[61, 7, 9, 7]` household state space (`726,327` states per region):
+
+* **Backward value propagation (the Hamilton–Jacobi–Bellman PDE):** Flows *backward* from future decades to today. A 30-year-old household alters its saving, human-capital investment, housing decisions, and emigration risk *now* based on the tax rules, infrastructure integrity, and tail hazards it expects to face twenty years from now.
+* **Forward distribution propagation (the Kolmogorov PDE):** Flows *forward* from today into future decades, pushing the actual mass of living and unborn cohorts across wealth, capability, and regions as those household choices accumulate into tomorrow's tax base, productivity, and social load.
+
+Policy no longer operates on a one-dimensional pipe of dollars; it evolves across a coupled **policy surface** of wealth, human capability, geography, and time, in the context of a multi-sector economy with sovereign authorities and responsibilities. That geometry also shines a sharp ray of light onto why myopic `OBEGAL` decisions do so much quiet damage. Cash budgeting treats time like a flat ledger where pausing a capital or capability commitment for one three-year parliamentary term—and "catching up once the books look better"—merely shifts the same line item to a later column. In reality, an economy carrying state-dependent buffers and shocks evolves as a **Dyson time-ordered propagator**:
+
+$$
+\mathbf{X}_T = \mathcal{T}\exp\left( \int_0^T \left( \alpha_{\mathrm{inst}}(t) \, \hat{\mathcal{L}}_{\mathcal{R}} + \hat{\mathcal{L}}_{\mathcal{H}}(t) \right) dt \right) \mathbf{X}_0
+$$
+
+Here $`\mathbf{X}_t`$ is the economy's full state vector, $`\hat{\mathcal{L}}_{\mathcal{R}}`$ is the resilience-and-capability generator switched on by institutional commitment $`\alpha_{\mathrm{inst}}(t) \in \lbrack 0, 1 \rbrack`$, and $`\hat{\mathcal{L}}_{\mathcal{H}}(t)`$ is the arriving shock generator. The time-ordering symbol $`\mathcal{T}`$ is the mathematical antidote to fiscal myopia: it records that *when* you act changes the state that receives every subsequent shock—while the backward Bellman wave immediately transmits a stalled term ($`\alpha_{\mathrm{inst}}(t) = 0`$) into households' expectations today. Skipping a single budget cycle to flatter `OBEGAL` does not merely delay a payoff; it bends the entire forward-backward trajectory and leaves living cohorts bracing for fragility before the next storm even arrives.
+
+This may all read like mathematical overkill for setting a national budget, yet consider two plain diagnostic facts: Treasury's *Long-Term Fiscal Statement* places the country on a structurally unsustainable fiscal trajectory, while comparing the 1972 Dunedin Multidisciplinary Health and Development Study with the 2009 *Growing Up in New Zealand* longitudinal study shows younger cohorts faring materially worse than their predecessors—breaking generations of steady progress. No credible fix exists inside the narrow aperture of one-dimensional `OBEGAL` budgeting. We need instruments capable of seeing through fiscal walls and around macroeconomic corners.
+
+---
+
+## Seven Equations That Change What a Government Can See
+
+To match MONIAC's seven water tanks with a modern instrument panel, seven structural operators sit atop `IGWelfare`'s invariant plumbing and overlapping-generations core—two that expose compounding upside and non-market additionality, and five that guard against nonlinear breakdowns, mis-sequencing, and tail risk:
+
+### 1. Topkis Supermodularity (The Upside Complementarity Engine)
+
+$$
+\Delta^{\mathrm{syn}} \Phi(\mathcal{A}, \mathcal{B}) = \Delta \Phi(\mathcal{A} + \mathcal{B}) - \Delta \Phi(\mathcal{A}) - \Delta \Phi(\mathcal{B}) > 0, \qquad \frac{\partial^2 W}{\partial u_i \, \partial u_j} > 0 \quad (i \neq j)
+$$
+
+Siloed ministries evaluating one budget bid at a time miss the compounding returns created when complementary investments move together—and equally underestimate the compounding damage of simultaneous austerity cuts. In `IGWelfare`, non-market channels amplify priced assets and lifetime productivity without requiring fabricated shadow prices: pairing safe active-mobility corridors with youth and civic club passports registers `0.00 BNZD` of 4-year cash interaction, yet frees household time inside the conserved `168.0 hr/wk` weekly budget—generating `+10.88 kFTE` of non-additive civic volunteer synergy, flipping all `63/63` active wellbeing indicators strictly positive, and unlocking `+28.54 BNZD` in 25-year fiscal value. Out of sample in Finland, embedding modern multiliteracy and civic defense atop *Peruskoulu*, free school meals, and municipal early education delivers a `4.50x` wellbeing multiplier over running the same program without that foundation.
+
+### 2. The `1 + 3 + 1` Five-Ring Observation Operator and Epistemic Nullspace Guard
+
+$$
+\Delta \eta^{\mathrm{plane}}_{76 \times 5}(\mathbf{u}) = \mathbf{P} \left( \left( \Delta \tilde{\mathbf{x}}_{\mathrm{nat}}(\mathbf{u}) \, \mathbf{1}_5^{\top} \right) \odot \mathbf{\Pi} \right), \qquad \mathbf{y}(\mathbf{u}) = g^{-1}\left( \eta_0 + \Delta \eta(\mathbf{u}) \right), \qquad \mathcal{I}_C = \ker H \mapsto \mathrm{NaN}
+$$
+
+Collapsing five orthogonal economic realities into one currency dial produces the fiscal equivalent of **gimbal lock**, throwing vital degrees of freedom into an invisible nullspace. Instead, a read-only downstream operator projects `28` native-unit physical channels across `Asset` (`1` core), `Time`, `Nature`, and `Innovation` (`+3` co-production triad), and `Resilience` (`+1` boundary absorber) onto `76` *Ngā Tūtohu Aotearoa* wellbeing indicators—while fencing off `13` unmodeled domains (`ker H = NaN`) against arbitrary shadow pricing. With loadings frozen `0-ULP` out of sample across New Zealand and Finland, this operator exposes why austerity cuts that rank `#1` through `#4` on 4-year `OBEGAL` cash sink to `#9` through `#12` on hard `Tier A` structural observables (with `87.1%` of active-transport cuts' damage landing in `Time` and `Resilience`, nearly invisible to priced-asset ledgers), while full coordinated reform flips from `#13` on 4-year cash to `#1` on both 25-year fiscal value (`+591.06 BNZD`) and `63/63` active wellbeing indicators.
+
+### 3. The Queueing-Pole Amplification Gate
+
+$$
+M_k(S_{k,t}) = \left( \frac{\epsilon_k + S_{k,t}}{\epsilon_k + S_{k,\mathrm{ref}}} \right)^{-\gamma_k}
+$$
+
+Because $`M_k^{\prime\prime}(S_{k,t}) > 0`$ is strictly convex for any $`\gamma_k > 0`$ and pole margin $`\epsilon_k > 0`$, running physical, ecological, clinical, energy, and balance-sheet buffers (`S1`–`S5`) close to zero looks deceptively cheap during calm weather—then multiplies fiscal and output damage nonlinearly the moment a shock arrives. It also explains why pre-emptive resilience is not an extra bill stacked on top of the status-quo budget, but a replacement posture that does more stabilization with *less* total Crown outlay.
+
+### 4. The Sub-Critical Cascade Resolvent
+
+$$
+\mathbf{c}_t = \left( \mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t) \right)^{-1} \mathbf{d}_t, \qquad \rho\left( \mathbf{\Gamma}(\mathbf{S}_t) \right) < 1
+$$
+
+Maps how a direct shock $`\mathbf{d}_t`$ in one domain—say, a cyclone or maritime chokepoint—ricochets into supply chains, health systems, and sovereign spreads via the state-dependent coupling matrix $`\mathbf{\Gamma}(\mathbf{S}_t)`$. Because $`(\mathbf{I}_7 - \mathbf{\Gamma})^{-1} \ge \mathbf{I}_7`$ entrywise, switching cascades completely off ($`\mathbf{\Gamma} = \mathbf{0}`$) proves a strict direct-impact lower bound (`Zero-Tier-3`) so the economic case never rests on speculative contagion assumptions.
+
+### 5. The Reverse Stress-Test Breaking Frontier
+
+$$
+\lambda^{\ast}_{\mathrm{RED}}(\mathbf{S}, \mathbf{r}) = \min \left\lbrace \lambda_{\mathrm{RED,FISCAL}}(\mathbf{S}, \mathbf{r}), \lambda_{\mathrm{RED,HARDSHIP}}(\mathbf{S}, \mathbf{r}) \right\rbrace
+$$
+
+Instead of guessing subjective probabilities for extreme polycrises, 60-step bisection along nine hazard rays (`H1`–`H9`) measures the exact shock multiple required to snap the system's operating envelope. Across both New Zealand (`NZ_Dunedin1972`) and its Finnish twin (`FI_FBC1987`), `Cohort_Hardship` is the binding wall on all nine rays—proving that vulnerable households fracture well before sovereign bond markets close.
+
+### 6. The Policy-Surface Curvature 2-Form (Wedge Sequencing Commutator)
+
+$$
+\Delta^{\mathrm{comm}} = \oint_{\partial \Sigma} \omega_{\mathrm{ROV}} = \int_{\Sigma} d\omega_{\mathrm{ROV}} = \int \int_{\Sigma} \left( \frac{\partial \Psi_{\mathcal{H}}}{\partial \alpha} - \frac{\partial \Psi_{\mathcal{R}}}{\partial h} \right) d\alpha \wedge dh > 0
+$$
+
+While Topkis supermodularity measures the symmetric upside of moving complementary policies together, the wedge curvature measures the antisymmetric cost of moving them in the wrong order. On the control plane spanned by resilience enactment $`\alpha \in \lbrack 0, 1 \rbrack`$ and shock arrival $`h \in \lbrack 0, 1 \rbrack`$, enacting reform *before* a shock versus rebuilding *after* traces opposite halves of a closed loop $`\partial \Sigma`$. By Generalized Stokes' Theorem, the permanent option-value gap equals the enclosed **curvature 2-form**: building slack beforehand pushes shocks onto the flat portion of $`M_k(S_k)`$, while rebuilding afterward pays the `2.75x` break-fix penalty against depleted buffers. By wedge antisymmetry ($`d\alpha \wedge dh = -dh \wedge d\alpha`$), reversing the order of operations literally flips the orientation of the surface—turning `NZD 169.2B` of preserved value (`NZD 645.8B` if delayed past three shocks) into permanent forgone loss. Generalized across 50 to 100 policy commitments $`(u_1, \dots, u_n)`$, the same exterior derivative yields the **policy-algebra curvature**:
+
+$$
+\mathbf{\Omega} = d\omega = \sum_{1 \le i < j \le n} \Omega_{ij} \, du_i \wedge du_j, \qquad \Omega_{ij} = \frac{\partial \omega_j}{\partial u_i} - \frac{\partial \omega_i}{\partial u_j}
+$$
+
+Wherever $`\Omega_{ij} \approx 0`$, two policy lanes are structurally separable and can be closed independently by separate ministries or citizens' assemblies. Wherever $`\Omega_{ij} \neq 0`$, the magnitude $`\vert \Omega_{ij} \vert`$ prices the exact cost of mis-sequencing, and $`\mathrm{sgn}(\Omega_{ij})`$ tells Cabinet which commitment must move first.
+
+### 7. The `1.0x` Precautionary Bellman Tail Operator
+
+$$
+\mathbf{\Pi}_z(p) = (1 - p)\,\mathbf{\Pi}_{z,0} + p\,\mathbf{D}_{\mathrm{left}}
+$$
+
+Injects regime-dependent left-tail risk directly into households' forward-looking transition kernels without adding a single extra state variable. By first-order stochastic dominance, simply living inside a fragile, low-slack regime depresses dynastic welfare, alters precautionary saving, and accelerates skilled emigration *even in the years when no disaster hits*.
+
+---
+
+Bill Phillips built MONIAC in 1949 because he knew policymakers could not govern an interconnected system they could not see, pushing the tools of his era to their limit. Nearly eighty years later, the core insight hasn't changed—the technology has. Moving from seven tanks of colored water to open-source, multi-generational tomography gives a small sovereign democracy what cash budgets stripped away: an honest instrument panel that shows not only where the money flowed yesterday, but how the order and timing of today's choices will bend the trajectory of every region and generation still to come. We follow in his footsteps with sharper tools to help build a stronger future for New Zealand.
