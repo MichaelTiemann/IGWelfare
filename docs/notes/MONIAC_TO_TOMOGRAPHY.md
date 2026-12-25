@@ -24,15 +24,11 @@ Cutting preventive capability or maintenance books a small near-term cash saving
 
 Successive editions of New Zealand Treasury's Long-Term Fiscal Model (`LTFM`, *He Tirohanga Mokopuna*) have documented the slow-motion result: even as governments work to manage the annual cash budget, the underlying structural trajectory disconnects from sound fiduciary mandates. Consistent with infrastructure audits worldwide, our holding-maintenance repeal test shows that deferring preventive renewal manufactures an enticing `+1.84%` of GDP three-year cash `OBEGAL` saving—yet triggers a `96.39%` of GDP 25-year snap-back liability (`52.4x` backfire) once reactive break-fix takes over at `2.75x` the unit cost of preventive renewal. Under that same status-quo drift, unshocked sovereign debt climbs toward `228.3%` of GDP over 75 years—and ratchets to `394.1%` once recurring decadal shocks (`10%` of GDP per decade, matching Treasury's *He Tirohanga Mokopuna 2025* benchmark) hit depleted buffers. When you steer a multi-stock system by a single flow gauge, every knob eventually moves in the wrong direction.
 
----
-
 ```text
 +-----------------------------------------------+
 |                                               |
 |                                               |
-|                                               |
 |      THIS SPACE INTENTIONALLY LEFT BLANK.     |
-|                                               |
 |                                               |
 |                                               |
 +-----------------------------------------------+
