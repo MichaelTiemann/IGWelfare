@@ -51,10 +51,10 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 ## 3. Phased Sub-Wave Roadmap
 
 ### Wave 2.0 — Baseline Diagnostic & Parity-Token Inventory
-* [ ] **Sub-wave 2.0a:** Run `~/igw_handoffs/audit_suite_voice_baseline.py` to produce `~/igw_handoffs/suite_voice_baseline.txt` (word counts, parameter-jargon density, 2-twin vs. 3-twin references, `s NN` citations, and parity-test locked tokens per file).
+* [x] **Sub-wave 2.0a:** Run `~/igw_handoffs/audit_suite_voice_baseline.py` to produce `~/igw_handoffs/suite_voice_baseline.txt` (word counts, parameter-jargon density, 2-twin vs. 3-twin references, `s NN` citations, and parity-test locked tokens per file).
 
 ### Wave 2.1 — Front Door & Master Monograph (`Document 1C.md`, `Document 1A.md`)
-* [ ] **Sub-wave 2.1a (`Document 1C.md`):** Refresh the 6-page front door to incorporate the full `1A–1I` + `3/4/5` suite map, `NZ x FI x SE` three-twin proof, 4-sector `SFC` Headline Camouflage, and browser explorer calls to action.
+* [x] **Sub-wave 2.1a (`Document 1C.md`):** Refresh the 6-page front door to incorporate the full `1A–1I` + `3/4/5` suite map, `NZ x FI x SE` three-twin proof, 4-sector `SFC` Headline Camouflage, and browser explorer calls to action.
 * [ ] **Sub-wave 2.1b (`Document 1A.md` — split into `2.1b.1` / `2.1b.2` if helpful):** Smooth narrative flow to the `1B`/`1I` practitioner standard, add Sweden Twin #3 alongside Finland, weave `Document 1I` (post-school capability) and `Document 5` (fiduciary stewardship) cleanly into the multi-audience briefings, and verify `test_cr4` / `test_ns5` anchor tokens.
 
 ### Wave 2.2 — Delivery, Civic & Deliberative Trio (`Document 1D.md`, `Document 1E.md`, `Document 1F.md`)
