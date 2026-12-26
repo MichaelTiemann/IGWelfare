@@ -67,7 +67,7 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 * [x] **Sub-wave 2.3b (`Document 1H.md`):** Polish practitioner voice on `1 + 3 + 1` Five-Ring wellbeing tomography, keeping `ker(H)` nullspace honesty clear in plain English and routing technical equations to `Document 2W.md`.
 
 ### Wave 2.4 — Agency Bridges, Practice Paradigm Field Guide & Feedback Fold-In
-* [ ] **Sub-wave 2.4a (`Document 1B.md`, `Document 1I.md`, & `Document 5.md` feedback pass):** Verify primary-source Gracefield / Callaghan Innovation / MBIE / Hutt City QV figures to replace placeholders in `1B` and `1I`, and fold in external reader feedback collected on `1B`, `1I`, and `5`.
+* [x] **Sub-wave 2.4a (`Document 1B.md`, `Document 1I.md`, & `Document 5.md` feedback pass):** Verify primary-source Gracefield / Callaghan Innovation / MBIE / Hutt City QV figures to replace placeholders in `1B` and `1I`, and fold in external reader feedback collected on `1B`, `1I`, and `5`.
 * [x] **Sub-wave 2.4b (`Document 3.md` — MBIE, MPI, Commerce Commission, NZGCP, EDNZ):** Sharpen the GDP/supermodularity bridge connecting `Document 1A`/`1B`/`1I` encouragement into `Document 2D`/`2E` rigor (incorporating `Table 46` onshore capital retention, `Table 47` `M1–M4` scorecards, `Table 49` three-twin proof, and `Document 1I` capability allies).
 * [x] **Sub-wave 2.4c (`Document 4.md` — The Treasury, Ministry of Finance, Motu, Infometrics, fiscal consultancies):** Synthesize `Document 2T` across finance, budgeting, and fiscal stewardship (`[E1 + E2]` firewall, `View F: Consolidated Reality`, `SE_SCB1987` workflows) to justify economic tomography and economic telemetry as the standard paradigm of fiscal practice.
 
