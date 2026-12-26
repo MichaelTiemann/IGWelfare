@@ -2,7 +2,7 @@
 
 * **Branch Stack:** `doc1-voice-and-suite-harmonization` stacked directly on `fiduciary-governance-suite` (do not merge either branch to `main` until the full suite reads cleanly end-to-end and passes all CI gates).
 * **Baseline Verified On `fiduciary-governance-suite`:**
-  * Live CUDA VRAM polling & centralized `Backend.SelectLowMemory5D` (`src/utils/Resolve_Compute_Backend.m`).
+  * Live CUDA VRAM polling, centralized `Backend.SelectLowMemory5D` (`src/utils/Resolve_Compute_Backend.m`), and completed VFI vectorization pass with updated wall-clock benchmark timings already synced into `Document 2F.md` (`107` automated tests).
   * Full-grid 4-twin CSVs materialized and synced across all 3 HTML explorers (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_FBC1987`, `SE_SCB1987`; `311` schema-validated CSVs in [`docs/DATA_DICTIONARY.md`](../DATA_DICTIONARY.md)).
   * Reorganized `plots/` (6 thematic subfolders) and `docs/` (`docs/fiduciary/`, `docs/notes/`, `docs/handoffs/archive/`).
   * Anchor voice exemplars already drafted and verified: **[Document 1B](../../Document%201B.md)** (*Ego / Agency Policy Brief*), **[Document 1I](../../Document%201I.md)** (*Compounding Capability*), and **[Document 5](../../Document%205.md)** (*Superego / Fiduciary Stewardship Treatise*).
@@ -23,6 +23,8 @@ Every edit on this branch follows the six-shelf audience and epistemic separatio
 | **`Document 5`** (*Superego / Kaupapa & Kaitiakitanga*) | Cabinet, Treasury/Auditor-General/Integrity Branch stewards, Institute of Directors fellows, constitutional scholars, and *Te Tiriti* co-designers. | Constitutional spine across `[E1–E4]` *(explicit `[E1+E2]` firewall)* | **Composed Institutional Register.** Unites Westminster collective responsibility, `§ 131` / IoD **Governance Equipoise** (never "Boardroom Equipoise"), and *kaupapa* / *kaitiakitanga*. Zero colloquial interjections or casual analogies (no sports metaphors, no calculus-derivative metaphors, no `"--voila!--"`). Tasteful, compact MathJax glimpses only; heavy derivations route to `Document 2`. |
 | **`Document 2` & `Document 2A–2G`** (*Scientific Core*) | Academic economists, OLG/VFI researchers, econometricians, and journal referees. | **`[E1–E2]` Academic Foundations** | **Full-Throated Scientific Engagement.** Research question, testable hypothesis, structural process, empirical register results, and complete literature references. Positions `IGWelfare` as disciplined users of established theories making credible, peer-reviewable incremental advances: our `[E1–E2]` foundations expressed in formal academic terms. |
 | **`Document 2T`, `Document 2R`, & `Document 2W`** (*Frontier Syntheses & Provocations*) | Interdisciplinary macro, risk, resilience, wellbeing, and mechanism-design scholars invited into peer review and collaboration. | **`[E3]` Syntheses & `[E4]` Experiments / Provocations** | **Bolder Multi-Front Technical Claims.** Heavily backed by theory, proofs, and rigorous open-source computation, yet moving the ball farther in more directions than a typical single-step journal paper—explicitly framing thick-number conditioning (`2T`), compound shock resolvents (`2R`), and multi-plane wellbeing observation (`2W`) as `[E3]` syntheses and `[E4]` promising experiments and provocations inviting academic review and collaboration. |
+
+* **Standalone Flagship Overture (`MONIAC_TO_TOMOGRAPHY.md`, 4-page / 3-sheet A3 print brief):** Creates demand for honest economic measurement through Bill Phillips's 1949 MONIAC lineage and seven core operators (keeping Governance & Democratic Permission in `Document 5` / `Document 1F`). Its *"What `IGWelfare` Delivers"* blockquote—framing `IGWelfare` as **an impartial proving ground, yet uncompromisingly honest about fiscal, human, and physical reality** (avoiding passive *"policy-agnostic"* wording)—serves as our canonical identity anchor across `README.md`, `Document 1C.md`, and `Document 4.md`.
 
 ### B. Shared Structural Invariants Across All Volumes
 
@@ -75,7 +77,7 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 * [ ] **Sub-wave 2.5a.3 (`Document 2W.md`):** Sync `Document 4`/`5` links, `[E3]`/`[E4]` peer-review framing, and `SE_SCB1987` telemetry context.
 
 ### Wave 2.5b — Scientific `[E1–E2]` Core & Reference Layer (`Document 2`, `2A–2G`, `GLOSSARY`, `USER_GUIDE`, `README`, `Finland_Twin_Validation`)
-* [ ] **Sub-wave 2.5b.1 (Mechanical Path & Manifest Sync):** Synchronize reorganized `plots/<subfolder>/` and `docs/notes/` paths and live `107`-test counts across `README.md`, `USER_GUIDE.md`, `Document 2.md`, and `Document 2G.md`.
+* [ ] **Sub-wave 2.5b.1 (Mechanical Path, Benchmark & Manifest Sync):** Synchronize reorganized `plots/<subfolder>/` and `docs/notes/` paths, updated VFI wall-clock benchmark timings from `Document 2F.md`, and live `107`-test counts across `README.md`, `USER_GUIDE.md`, `Document 2.md`, and `Document 2G.md`.
 * [ ] **Sub-wave 2.5b.2 (`[E1–E2]` Scientific Core & Twin #3 Alignment):** Preserve full-throated scientific literature engagement (`research -> hypothesis -> process -> results -> references`) across `Document 2A–2G`, `GLOSSARY.md`, and `Finland_Twin_Validation.md` while aligning `SE_SCB1987` (`Tables 48, 48B, 49`) and `Tables 46–47` cross-references.
 
 ### Wave 2.6 — Final Pre-Merge Verification Across Stacked Branches
