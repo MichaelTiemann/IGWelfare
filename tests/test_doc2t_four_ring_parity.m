@@ -76,9 +76,12 @@ P_FI  = Configure_Model_Params(struct('Profile_ID', 'FI_FBC1987',     'dt', 3));
 RepNZ = Build_FourRing_Tomography_Report(P_NZ);
 RepFI = Build_FourRing_Tomography_Report(P_FI);
 
-BrNZ  = Plot_FourRing_System_And_Fiscal_Bridge(P_NZ, struct('ComputeOnly', true));
-BrFI  = Plot_FourRing_System_And_Fiscal_Bridge(P_FI, struct('ComputeOnly', true));
-InNZ  = Plot_FourRing_Innovation_And_Nameplate(P_NZ, struct('ComputeOnly', true));
+tmp_out_dir = tempname();
+mkdir(tmp_out_dir);
+cleanup_tmp_out = onCleanup(@() rmdir(tmp_out_dir, 's'));
+BrNZ  = Plot_FourRing_System_And_Fiscal_Bridge(P_NZ, struct('ComputeOnly', true, 'OutputDir', tmp_out_dir));
+BrFI  = Plot_FourRing_System_And_Fiscal_Bridge(P_FI, struct('ComputeOnly', true, 'OutputDir', tmp_out_dir));
+InNZ  = Plot_FourRing_Innovation_And_Nameplate(P_NZ, struct('ComputeOnly', true, 'OutputDir', tmp_out_dir));
 
 % Bit-exact parity between System Bridge and Ring 4 Innovation Deep-Dive
 assert(abs(BrNZ.Table{'SS2_Full_Stewardship', 'Delta_Innov_NameplateSat_Pct'} - ...
