@@ -63,18 +63,18 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 * [x] **Sub-wave 2.2c (`Document 1F.md`):** Harmonize Five Contingent Citizens' Assemblies (`A1–A5`, `K01–K15`) with `Document 5` Governance Equipoise, `Table 47` (`15/15` clearing, `NZD 0.000B` shading), and `Table 49` three-twin clearinghouse parity.
 
 ### Wave 2.3 — Resilience & Wellbeing Pair (`Document 1G.md`, `Document 1H.md`)
-* [ ] **Sub-wave 2.3a (`Document 1G.md`):** Elevate narrative clarity to the `1B`/`1I` standard while keeping `[E1 + E2]` `Zero-Tier-3` (`NZD 362.3B`) strictly firewalled from `[E3]` (`NZD 1,077.3B`, `394.1% -> 16.4%` shocked debt) and syncing `Table 43D`/`47`/`49` three-twin symmetry.
-* [ ] **Sub-wave 2.3b (`Document 1H.md`):** Polish practitioner voice on `1 + 3 + 1` Five-Ring wellbeing tomography, keeping `ker(H)` nullspace honesty clear in plain English and routing technical equations to `Document 2W.md`.
+* [x] **Sub-wave 2.3a (`Document 1G.md`):** Elevate narrative clarity to the `1B`/`1I` standard while keeping `[E1 + E2]` `Zero-Tier-3` (`NZD 362.3B`) strictly firewalled from `[E3]` (`NZD 1,077.3B`, `394.1% -> 16.4%` shocked debt) and syncing `Table 43D`/`47`/`49` three-twin symmetry.
+* [x] **Sub-wave 2.3b (`Document 1H.md`):** Polish practitioner voice on `1 + 3 + 1` Five-Ring wellbeing tomography, keeping `ker(H)` nullspace honesty clear in plain English and routing technical equations to `Document 2W.md`.
 
 ### Wave 2.4 — Agency Bridges, Practice Paradigm Field Guide & Feedback Fold-In
 * [ ] **Sub-wave 2.4a (`Document 1B.md`, `Document 1I.md`, & `Document 5.md` feedback pass):** Verify primary-source Gracefield / Callaghan Innovation / MBIE / Hutt City QV figures to replace placeholders in `1B` and `1I`, and fold in external reader feedback collected on `1B`, `1I`, and `5`.
-* [ ] **Sub-wave 2.4b (`Document 3.md` — MBIE, MPI, Commerce Commission, NZGCP, EDNZ):** Sharpen the GDP/supermodularity bridge connecting `Document 1A`/`1B`/`1I` encouragement into `Document 2D`/`2E` rigor (incorporating `Table 46` onshore capital retention, `Table 47` `M1–M4` scorecards, `Table 49` three-twin proof, and `Document 1I` capability allies).
-* [ ] **Sub-wave 2.4c (`Document 4.md` — The Treasury, Ministry of Finance, Motu, Infometrics, fiscal consultancies):** Synthesize `Document 2T` across finance, budgeting, and fiscal stewardship (`[E1 + E2]` firewall, `View F: Consolidated Reality`, `SE_SCB1987` workflows) to justify economic tomography and economic telemetry as the standard paradigm of fiscal practice.
+* [x] **Sub-wave 2.4b (`Document 3.md` — MBIE, MPI, Commerce Commission, NZGCP, EDNZ):** Sharpen the GDP/supermodularity bridge connecting `Document 1A`/`1B`/`1I` encouragement into `Document 2D`/`2E` rigor (incorporating `Table 46` onshore capital retention, `Table 47` `M1–M4` scorecards, `Table 49` three-twin proof, and `Document 1I` capability allies).
+* [x] **Sub-wave 2.4c (`Document 4.md` — The Treasury, Ministry of Finance, Motu, Infometrics, fiscal consultancies):** Synthesize `Document 2T` across finance, budgeting, and fiscal stewardship (`[E1 + E2]` firewall, `View F: Consolidated Reality`, `SE_SCB1987` workflows) to justify economic tomography and economic telemetry as the standard paradigm of fiscal practice.
 
 ### Wave 2.5a — Frontier `[E3–E4]` Syntheses & Academic Provocations (`Document 2T`, `2R`, `2W`)
-* [ ] **Sub-wave 2.5a.1 (`Document 2T.md`):** Frame explicitly as a rigorously backed multi-front `[E3]`/`[E4]` synthesis inviting academic review and collaboration; align cross-links into `Document 4.md` and `Document 5.md`.
-* [ ] **Sub-wave 2.5a.2 (`Document 2R.md`):** Sync `SE_SCB1987` (`Tables 48, 48B, 49`), `Tables 46 & 47`, and frontier `[E3]`/`[E4]` positioning.
-* [ ] **Sub-wave 2.5a.3 (`Document 2W.md`):** Sync `Document 4`/`5` links, `[E3]`/`[E4]` peer-review framing, and `SE_SCB1987` telemetry context.
+* [x] **Sub-wave 2.5a.1 (`Document 2T.md`):** Frame explicitly as a rigorously backed multi-front `[E3]`/`[E4]` synthesis inviting academic review and collaboration; align cross-links into `Document 4.md` and `Document 5.md`.
+* [x] **Sub-wave 2.5a.2 (`Document 2R.md`):** Sync `SE_SCB1987` (`Tables 48, 48B, 49`), `Tables 46 & 47`, and frontier `[E3]`/`[E4]` positioning.
+* [x] **Sub-wave 2.5a.3 (`Document 2W.md`):** Sync `Document 4`/`5` links, `[E3]`/`[E4]` peer-review framing, and `SE_SCB1987` telemetry context.
 
 ### Wave 2.5b — Scientific `[E1–E2]` Core & Reference Layer (`Document 2`, `2A–2G`, `GLOSSARY`, `USER_GUIDE`, `README`, `Finland_Twin_Validation`)
 * [ ] **Sub-wave 2.5b.1 (Mechanical Path, Benchmark & Manifest Sync):** Synchronize reorganized `plots/<subfolder>/` and `docs/notes/` paths, updated VFI wall-clock benchmark timings from `Document 2F.md`, and live `107`-test counts across `README.md`, `USER_GUIDE.md`, `Document 2.md`, and `Document 2G.md`.
