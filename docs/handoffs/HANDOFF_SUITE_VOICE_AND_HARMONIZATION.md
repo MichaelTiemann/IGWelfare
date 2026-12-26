@@ -78,7 +78,7 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 
 ### Wave 2.5b — Scientific `[E1–E2]` Core & Reference Layer (`Document 2`, `2A–2G`, `GLOSSARY`, `USER_GUIDE`, `README`, `Finland_Twin_Validation`)
 * [x] **Sub-wave 2.5b.1 (Mechanical Path, Benchmark & Manifest Sync):** Synchronize reorganized `plots/<subfolder>/` and `docs/notes/` paths, updated VFI wall-clock benchmark timings from `Document 2F.md`, and live `107`-test counts across `README.md`, `USER_GUIDE.md`, `Document 2.md`, and `Document 2G.md`.
-* [ ] **Sub-wave 2.5b.2 (`[E1–E2]` Scientific Core & Twin #3 Alignment):** Preserve full-throated scientific literature engagement (`research -> hypothesis -> process -> results -> references`) across `Document 2A–2G`, `GLOSSARY.md`, and `Finland_Twin_Validation.md` while aligning `SE_SCB1987` (`Tables 48, 48B, 49`) and `Tables 46–47` cross-references.
+* [x] **Sub-wave 2.5b.2 (`[E1–E2]` Scientific Core & Twin #3 Alignment):** Preserve full-throated scientific literature engagement (`research -> hypothesis -> process -> results -> references`) across `Document 2A–2G`, `GLOSSARY.md`, and `Finland_Twin_Validation.md` while aligning `SE_SCB1987` (`Tables 48, 48B, 49`) and `Tables 46–47` cross-references.
 
 ### Wave 2.6 — Final Pre-Merge Verification Across Stacked Branches
 * [ ] **Sub-wave 2.6a:** Zero-issue pan-document audit (`python3 scripts/audit_doc_references.py`), zero-violation data-dictionary audit (`python3 scripts/validate_data_dictionary.py`), and full `107/107` regression verification on macOS Octave and Windows MATLAB CUDA (`run('tests/run_all_tests.m')`).
