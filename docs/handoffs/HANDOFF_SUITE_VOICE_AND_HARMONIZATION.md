@@ -55,7 +55,7 @@ Treat Waves `2.1`–`2.5` as **organizational containers**, not single-session q
 
 ### Wave 2.1 — Front Door & Master Monograph (`Document 1C.md`, `Document 1A.md`)
 * [x] **Sub-wave 2.1a (`Document 1C.md`):** Refresh the 6-page front door to incorporate the full `1A–1I` + `3/4/5` suite map, `NZ x FI x SE` three-twin proof, 4-sector `SFC` Headline Camouflage, and browser explorer calls to action.
-* [ ] **Sub-wave 2.1b (`Document 1A.md` — split into `2.1b.1` / `2.1b.2` if helpful):** Smooth narrative flow to the `1B`/`1I` practitioner standard, add Sweden Twin #3 alongside Finland, weave `Document 1I` (post-school capability) and `Document 5` (fiduciary stewardship) cleanly into the multi-audience briefings, and verify `test_cr4` / `test_ns5` anchor tokens.
+* [x] **Sub-wave 2.1b (`Document 1A.md` — split into `2.1b.1` / `2.1b.2` if helpful):** Smooth narrative flow to the `1B`/`1I` practitioner standard, add Sweden Twin #3 alongside Finland, weave `Document 1I` (post-school capability) and `Document 5` (fiduciary stewardship) cleanly into the multi-audience briefings, and verify `test_cr4` / `test_ns5` anchor tokens.
 
 ### Wave 2.2 — Delivery, Civic & Deliberative Trio (`Document 1D.md`, `Document 1E.md`, `Document 1F.md`)
 * [ ] **Sub-wave 2.2a (`Document 1D.md`):** Align *Te Kāhui Waka* 13-wave sequencing with `Document 5` Governance Equipoise, `Order B` `TRL 5–9` pacing, and `Table 47` (`M1–M4`); clear residual inline variable speed-bumps.
