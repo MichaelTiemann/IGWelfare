@@ -3,10 +3,10 @@ function Out = Plot_Doc4_ViewC_Tomographic_Triad(Params, Opts)
 % File: plots/tomography_and_validation/Plot_Doc4_ViewC_Tomographic_Triad.m
 % Cross-platform (MATLAB HG2 & GNU Octave) 4-panel A3_landscape publication figure
 % in counter-clockwise narrative order (NW -> SW -> SE -> NE):
-%   Panel A (NW, Before):    Archetype I   — Unfunded Giveaway (Announced C01-C11)
-%   Panel B (SW, Show Work): Archetype II  — False Austerity Mirage (Unannounced C21-C29, C31, C32, C51)
+%   Panel A (NW, Before):    Diagnosis I   — Unfunded Giveaway (Announced C01-C11)
+%   Panel B (SW, Show Work): Diagnosis II  — False Austerity Mirage (Unannounced + Env/Sci C21-C29, C31, C32, C51, NDC=0)
 %   Panel C (SE, Show Work): Policy Lever  — Sustainability Shock vs. Stewardship (C10, C11, C22, C23, C31, C32, C51)
-%   Panel D (NE, After):     Archetype III — Productive Incubation (SS1->SS2 50/50 Compact)
+%   Panel D (NE, After):     Diagnosis III — Productive Incubation (SS1->SS2 50/50 Compact)
 
 if nargin < 1 || isempty(Params)
     Params = Ensure_Workbench_Initialized();
@@ -57,12 +57,12 @@ posCCW = [
     0.555, 0.545, 0.410, 0.355];  % Slot 4: NE (Panel D)
 
 % -------------------------------------------------------------------------
-% Slots 1 (NW), 2 (SW), 4 (NE): Three-Archetype Numerator / Denominator Triad
+% Slots 1 (NW), 2 (SW), 4 (NE): Three-Diagnosis Numerator / Denominator Triad
 % -------------------------------------------------------------------------
 triadSpecs = {
-    1, V_ann, 'A. Archetype I (Before): Unfunded Giveaway (Announced C01-C11)',        c_red,  [0.98, 0.87, 0.87], [0.99, 0.93, 0.82];
-    2, V_una, 'B. Archetype II (Show Work): False Austerity Mirage (Unannounced n=12)', c_red, [0.98, 0.87, 0.87], [0.99, 0.93, 0.82];
-    4, V_ss2, 'D. Archetype III (After): Productive Incubation (SS1->SS2 50/50)',       c_teal, [0.84, 0.95, 0.91], [0.98, 0.93, 0.83]};
+    1, V_ann, 'A. Diagnosis I (Before): Unfunded Giveaway (Announced C01-C11)',        c_red,  [0.98, 0.87, 0.87], [0.99, 0.93, 0.82];
+    2, V_una, 'B. Diagnosis II (Show Work): False Austerity Mirage (Unann+Env/Sci n=12)', c_red, [0.98, 0.87, 0.87], [0.99, 0.93, 0.82];
+    4, V_ss2, 'D. Diagnosis III (After): Productive Incubation (SS1->SS2 50/50)',       c_teal, [0.84, 0.95, 0.91], [0.98, 0.93, 0.83]};
 
 for k = 1:3
     slot    = triadSpecs{k, 1};
