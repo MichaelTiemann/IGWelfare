@@ -104,7 +104,7 @@ $$
 \mathbf{c}_t = \left( \mathbf{I}_7 - \mathbf{\Gamma}(\mathbf{S}_t) \right)^{-1} \mathbf{d}_t, \qquad \rho\left( \mathbf{\Gamma}(\mathbf{S}_t) \right) < 1
 $$
 
-Maps how a direct shock $`\mathbf{d}_t`$ in one domain—say, a cyclone or maritime chokepoint—ricochets into supply chains, health systems, and sovereign spreads via the state-dependent coupling matrix $`\mathbf{\Gamma}(\mathbf{S}_t)`$. Because $`(\mathbf{I}_7 - \mathbf{\Gamma})^{-1} \ge \mathbf{I}_7`$ entrywise, switching cascades completely off ($`\mathbf{\Gamma} = \mathbf{0}`$) proves a strict direct-impact lower bound (`Zero-Tier-3`, worth `~NZD 360B` in 75-year `PV2%` direct resilience value in `Table 47` before a single contagion multiplier is turned on) so the economic case never rests on speculative cascade assumptions.
+Maps how a direct shock $`\mathbf{d}_t`$ in one domain—say, a cyclone or maritime chokepoint—ricochets into supply chains, health systems, and sovereign spreads via the state-dependent coupling matrix $`\mathbf{\Gamma}(\mathbf{S}_t)`$. Because $`(\mathbf{I}_7 - \mathbf{\Gamma})^{-1} \ge \mathbf{I}_7`$ entrywise, switching cascades completely off ($`\mathbf{\Gamma} = \mathbf{0}`$) proves a strict direct-impact lower bound (`Zero-Tier-3`—halving expected annual direct shock losses from `~1.1%` to `~0.6%` of GDP/yr in `Table 47` before a single contagion multiplier is turned on) so the economic case never rests on speculative cascade assumptions.
 
 ### 5. The Reverse Stress-Test Breaking Frontier
 
