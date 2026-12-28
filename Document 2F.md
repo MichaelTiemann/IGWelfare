@@ -2,7 +2,7 @@
 
 **Date:** December 2026 | **Code & Replication Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-**Monograph Suite Navigation:** [Document 2A](Document%202A.md) (5D Core Spatial OLG & Wedges) | [Document 2C](Document%202C.md) (Calibration, Fiscal Ledgers & GE Portfolio) | [Document 2E](Document%202E.md) (Referee Audits, 7D `[Tenure, Health]` Sufficiency & SDG/BODE3 Lattices) | **Document 2F (8D Fertility DAG & `UFHorz` Engine)** | [Document 2G](Document%202G.md) (Unified Contributions, Codebase Manifest & Master References) | [Document 2T](Document%202T.md) (Technical Tutorial)
+> **Monograph Suite Navigation:** [Document 2](Document%202.md) | [Document 2A](Document%202A.md) | [Document 2B](Document%202B.md) | [Document 2C](Document%202C.md) | [Document 2D](Document%202D.md) | [Document 2E](Document%202E.md) | **Document 2F (8D Fertility DAG & `UFHorz` Engine)** | [Document 2G](Document%202G.md) | [Document 2T](Document%202T.md) | [Document 2R](Document%202R.md) | [Document 2W](Document%202W.md)
 
 ---
 
@@ -259,7 +259,7 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 | **`NZ_GUiNZ2009` (`Auckland`)** | `79.5%` | `20.5%` | `38.9%` | `100.0%` vs. `22.1%` | `29.29 yr` (`30.1` / `28.0`) | `0.258` to `0.193` (`-25.1%`, mean `0.177`) | `0.8260` (`73.7%`) |
 | **`FI_FBC1987` (`Helsinki`)** | `79.0%` | `21.0%` | `18.6%` | `100.0%` vs. `8.9%` | `28.99 yr` (`29.2` / `28.1`) | `0.308` to `0.236` (`-23.5%`, mean `0.218`) | `0.8796` (`53.9%`) |
 
-* Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `79%–84%` ($`\Omega_{\text{childless}} \in \lbrack 16\%, 21\% \rbrack`$), `GUiNZ` Unplanned Share `36%–42%` (Nordic universal reproductive/Neuvola baseline `< 22%`), Mean Age at First Birth `28.5–30.5 yr`.
+* Empirical Target Bands (`Auckland` / `GUiNZ` & Stats NZ; `Helsinki` / THL `FBC-1987`): Cohort Parous Share `79%–84%` ($`\Omega_{\text{childless}} \in \lbrack 16\%, 21\% \rbrack`$), `GUiNZ` Unplanned Share `36%–42%` (Nordic universal reproductive/Neuvola baseline `< 22%`), Mean Age at First Birth `28.5–30.5 yr`. Out-of-sample 5D frozen-parameter register parity now extends to Sweden Twin #3 (`SE_SCB1987`, `Tables 48, 48B, & 49`), establishing the direct Nordic register anchor for extending this 8D fertility audit to floating-currency Sweden.
 
 ---
 
@@ -368,3 +368,11 @@ Four structural diagnostics emerge from the multi-backend ablation:
 * **Zero-Variance Perron--Frobenius vs. Monte Carlo Cohort Simulation:** Forward sparse Tan push-forward (`R4`) conserves cohort probability mass to $`\le 3.8 \times 10^{-15}`$ in `0.24--0.87s` per pass across all three backends, whereas a $`10^5`$-agent Monte Carlo panel requires `0.33--0.99s` per pass while retaining $`L_1`$ distribution sampling noise of `0.116--0.118` (`> 11` percentage points across age-state cells), swamping subtle Wedge-2 supermodularity cross-differences.
 * **Minimal Stock `VFIToolkit` General-Equilibrium Benchmark:** A standalone 8-PType (`4 Rolled-Up NZ Regions x 2 Skill Tiers`, `dt = 3`, $`J = 27`$; complementing the full `10-PType` 5-Region `MixHorz` core) general-equilibrium replication built strictly in unmodified Stock `VFIToolkit-matlab` (`ValueFnIter_Case1_FHorz_PType` + `StationaryDist_Case1_FHorz_PType`) independently confirms the directional superiority of an iso-budget Age-20 `YouthGrant` (`+1.22%` CEV) over the work-tested `NZFirst_KKG` Baby Bonus (`+0.34%` CEV, `55.4%` high-skill capture), while proving that amputating Age-20 Ben-Porath human-capital training ($`I_h \to h^{\prime}`$), wealth-contingent `pi_semiz_az` precarity hazards, and two-stage CES child skill $`\theta_c^{\prime}`$ understates the full 8D `YouthGrant` welfare gain (`+4.10%` Silo / `+10.64%` `SS1`) by more than three-fold.
 <!-- END_SECTION_6_5_SPEEDUP_ABLATION -->
+
+---
+
+### Navigation to Companion Volumes
+* **Back to [Document 2E (Sections 8–9)](Document%202E.md):** *Part E — Compositional Policy Algebra, Combinatorial Citizens' Assembly Clearinghouse, & 7D `[Tenure, Health]` Sufficiency Audit.*
+* **Continue to [Document 2G](Document%202G.md):** *Part G — 12 Unified Literature Contributions, `NZ x FI x SE` Three-Twin Synthesis (`Tables 32–33, 48–49`), Codebase Manifest, & Master Reference Library.*
+* **Master Index:** [Document 2](Document%202.md) | **Frontier Volumes (`[E3–E4]`):** [Document 2T (`Sections T1–T8`)](Document%202T.md) · [Document 2R (`§1–7`)](Document%202R.md) · [Document 2W (`§1–7`)](Document%202W.md) | **Practice & Constitutional Synthesis:** [Document 4](Document%204.md) · [Document 5](Document%205.md)
+

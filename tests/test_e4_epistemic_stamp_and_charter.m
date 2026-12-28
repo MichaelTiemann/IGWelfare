@@ -67,7 +67,7 @@ assert(strcmp(m_ax.Band_Code, 'E4'), 'Axis stamp metadata mismatch.');
 fprintf('  [PASS] Gate 2: Legacy E1-E3 passthrough and headless E4 axis stamping verified.\n');
 
 %% Gate 3: Fiduciary Charter, Document 4 §2.1 & Document 1F Anchors + Zero-Tab Hygiene
-charter_file = fullfile(igw_root, 'docs', 'FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md');
+charter_file = fullfile(igw_root, 'Document 5.md');
 doc4_file    = fullfile(igw_root, 'Document 4.md');
 doc1f_file   = fullfile(igw_root, 'Document 1F.md');
 stamp_file   = fullfile(igw_root, 'src', 'utils', 'igw_epistemic_stamp.m');
@@ -97,11 +97,11 @@ assert(~isempty(strfind(txt_d4, '### 2.1 How Composite Mechanisms Partition Acro
     'Document 4.md §2.1 heading missing E4.');
 assert(~isempty(strfind(txt_d4, '**`E4` — Institutional Governance & Democratic Permission**')), ...
     'Document 4.md §2.1 table missing E4 row.');
-assert(~isempty(strfind(txt_d4, 'docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md')), ...
+assert(~isempty(strfind(txt_d4, 'Document%205.md')), ...
     'Document 4.md missing link to Fiduciary Governance Charter.');
 
 txt_d1f = fileread(doc1f_file);
-assert(~isempty(strfind(txt_d1f, 'docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md')), ...
+assert(~isempty(strfind(txt_d1f, 'Document%205.md')), ...
     'Document 1F.md missing link to Fiduciary Governance Charter.');
 assert(~isempty(strfind(txt_d1f, 'Sweden')), ...
     'Document 1F.md missing locked Sweden Twin #3 reference.');

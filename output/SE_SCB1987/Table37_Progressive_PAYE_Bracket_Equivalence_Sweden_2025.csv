@@ -1,0 +1,8 @@
+Bracket_ID,Income_Band_Label,Threshold_Low_Curr,Threshold_High_Curr,SS2_Slab_TaxBase_BCurr,SS2_Slab_Share_Pct,SS0_Statutory_Rate_Pct,Arm1_Uniform_Rate_Pct,Arm1_Rate_Change_pp,Arm1_Fiscal_Relief_BCurr,Arm2_Middle_Rate_Pct,Arm2_Rate_Change_pp,Arm2_Fiscal_Relief_BCurr,Arm3_ZeroFirst_Rate_Pct,Arm3_Rate_Change_pp,Arm3_Fiscal_Relief_BCurr
+Bracket_1,kr0_to_kr220000,0,220000,1175.3804,26.825,16.5,12.75,-3.75,44.0768,10.969,-5.531,65.0127,2.521,-13.979,164.3109
+Bracket_2,kr220000_to_kr360000,220000,360000,710.8115,16.223,25.5,21.75,-3.75,26.6554,19.969,-5.531,39.3164,25.5,-0,0
+Bracket_3,kr360000_to_kr625800,360000,625800,1084.4251,24.749,32.4,28.65,-3.75,40.6659,26.869,-5.531,59.9818,32.4,-0,0
+Bracket_4,kr625800_to_kr920000,625800,920000,713.3629,16.281,52.4,48.65,-3.75,26.7511,52.4,-0,0,52.4,-0,0
+Bracket_5,kr920000_to_kr1500000,920000,1500000,518.4254,11.832,54.5,50.75,-3.75,19.441,54.5,-0,0,54.5,-0,0
+Bracket_6,kr1500000_Plus,1500000,Inf,179.2182,4.09,55.5,51.75,-3.75,6.7207,55.5,-0,0,55.5,-0,0
+AGGREGATE_TOTAL_OR_EFF_AVG,All_Taxable_Labor_Earnings,0,Inf,4381.6235,100,36.789,33.039,-3.75,164.3109,33.039,-3.75,164.3109,33.039,-3.75,164.3109

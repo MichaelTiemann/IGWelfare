@@ -425,7 +425,7 @@ ledger_csv_layer:
 
     Table4_4Region_LeeSeshadri_IGE:
       pattern: "Table4_4Region_LeeSeshadri_IGE.csv"
-      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      producer: "plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m"
       tier: "E1"
       pk: ["Row"]
       explorers: []
@@ -433,7 +433,7 @@ ledger_csv_layer:
 
     Table5_4Region_LeeSeshadri_Output_Welfare:
       pattern: "Table5_4Region_LeeSeshadri_Output_Welfare.csv"
-      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      producer: "plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m"
       tier: "E1"
       pk: ["Row"]
       explorers: []
@@ -441,7 +441,7 @@ ledger_csv_layer:
 
     Table6_4Region_LeeSeshadri_Table12_VarianceExplained:
       pattern: "Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv"
-      producer: "plots/Plot_LeeSeshadri_Counterfactuals.m"
+      producer: "plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m"
       tier: "E1"
       pk: ["Row"]
       explorers: []
@@ -449,7 +449,7 @@ ledger_csv_layer:
 
     Table7_4Region_Fertility_Bargaining_TFR:
       pattern: "Table7_4Region_Fertility_Bargaining_TFR.csv"
-      producer: "plots/Plot_FertilityBargaining.m"
+      producer: "plots/fiscal_and_distributional/Plot_FertilityBargaining.m"
       tier: "E1"
       pk: ["Row"]
       explorers: ["sankey", "mirage"]
@@ -457,7 +457,7 @@ ledger_csv_layer:
 
     Table8_4Region_Fertility_Struggling_NZSuperTax:
       pattern: "Table8_4Region_Fertility_Struggling_NZSuperTax.csv"
-      producer: "plots/Plot_FertilityBargaining.m"
+      producer: "plots/fiscal_and_distributional/Plot_FertilityBargaining.m"
       tier: "E1"
       pk: ["Row"]
       explorers: ["sankey", "mirage"]
@@ -465,7 +465,7 @@ ledger_csv_layer:
 
     Table8B_SuperAge_UCurve_60to75:
       pattern: "Table8B_SuperAge_UCurve_60to75.csv"
-      producer: "plots/Plot_FertilityBargaining.m"
+      producer: "plots/fiscal_and_distributional/Plot_FertilityBargaining.m"
       tier: "E1"
       pk: ["NZ_Super_Age"]
       explorers: ["mirage"]
@@ -489,7 +489,7 @@ ledger_csv_layer:
 
     Table11_4Region_PreEmployment_OpportunityIndex:
       pattern: "Table11_4Region_PreEmployment_OpportunityIndex.csv"
-      producer: "plots/Plot_PreEmployment_OpportunityIndex.m"
+      producer: "plots/hero_and_sankey/Plot_PreEmployment_OpportunityIndex.m"
       tier: "E1"
       pk: ["Region"]
       explorers: ["sankey"]
@@ -497,7 +497,7 @@ ledger_csv_layer:
 
     Table14_FiscalLedger_6Gate_Decomp_National:
       pattern: "Table14_FiscalLedger_6Gate_Decomp_National.csv"
-      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -507,7 +507,7 @@ ledger_csv_layer:
 
     Table14_FiscalLedger_6Gate_Decomp_Regional:
       pattern: "Table14_FiscalLedger_6Gate_Decomp_{SubnatRegion}.csv"
-      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -515,7 +515,7 @@ ledger_csv_layer:
 
     Table14_4Phase_FiscalLedger_6Gate_Decomp:
       pattern: "Table14_4Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv"
-      producer: "plots/Plot_ChildFiscal_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -531,7 +531,7 @@ ledger_csv_layer:
 
     Table15_ChildFates_5Stage_Decomp_National:
       pattern: "Table15_ChildFates_5Stage_Decomp_National.csv"
-      producer: "plots/Plot_ChildFates_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFates_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -541,7 +541,7 @@ ledger_csv_layer:
 
     Table15_ChildFates_5Stage_Decomp_Regional:
       pattern: "Table15_ChildFates_5Stage_Decomp_{SubnatRegion}.csv"
-      producer: "plots/Plot_ChildFates_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFates_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -549,7 +549,7 @@ ledger_csv_layer:
 
     Table15_4Phase_ChildFates_5Stage_Decomp:
       pattern: "Table15_4Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv"
-      producer: "plots/Plot_ChildFates_SSankey.m"
+      producer: "plots/hero_and_sankey/Plot_ChildFates_SSankey.m"
       tier: "E1"
       pk: ["Gate", "Node_Name"]
       explorers: ["sankey"]
@@ -565,7 +565,7 @@ ledger_csv_layer:
 
     Table17_Rashbrooke_10Tier_EarnOwn_Welfare:
       pattern: "Table17_Rashbrooke_10Tier_EarnOwn_Welfare_{Anchor}.csv"
-      producer: "plots/Plot_WealthBracket_GiveAndGain.m"
+      producer: "plots/fiscal_and_distributional/Plot_WealthBracket_GiveAndGain.m"
       tier: "E1"
       pk: ["Tier_Clean_Names"]
       explorers: ["mirage"]
@@ -573,7 +573,7 @@ ledger_csv_layer:
 
     Table17_Survey10Tier_EarnOwn_Welfare:
       pattern: "Table17_Survey10Tier_EarnOwn_Welfare_{Anchor}.csv"
-      producer: "plots/Plot_WealthBracket_GiveAndGain.m"
+      producer: "plots/fiscal_and_distributional/Plot_WealthBracket_GiveAndGain.m"
       tier: "E1"
       pk: ["Tier_Clean_Names"]
       explorers: []
@@ -613,7 +613,7 @@ ledger_csv_layer:
 
     Table20C_SixHeroes_OneSummit_Summary:
       pattern: "Table20C_SixHeroes_OneSummit_Summary_{Anchor}.csv"
-      producer: "plots/Plot_MirrorInvestments_HeroSuite.m"
+      producer: "plots/hero_and_sankey/Plot_MirrorInvestments_HeroSuite.m"
       tier: "E2"
       pk: ["Hero_ID"]
       explorers: ["clearinghouse"]
@@ -621,7 +621,7 @@ ledger_csv_layer:
 
     Table21_Hierarchical_Complementarity_Wedges:
       pattern: "Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv"
-      producer: "plots/Plot_Hierarchical_Complementarity_Wedges.m"
+      producer: "plots/hero_and_sankey/Plot_Hierarchical_Complementarity_Wedges.m"
       tier: "E2"
       pk: ["StepOrder", "Layer_Code"]
       explorers: []
@@ -629,7 +629,7 @@ ledger_csv_layer:
 
     Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories:
       pattern: "Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_{Anchor}.csv"
-      producer: "plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
+      producer: "plots/hero_and_sankey/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
       tier: "E2"
       pk: ["Year"]
       explorers: ["mirage"]
@@ -637,7 +637,7 @@ ledger_csv_layer:
 
     Table22_Doc1D_LaunchPlans_OrbitalComparison:
       pattern: "Table22_Doc1D_LaunchPlans_OrbitalComparison_{Anchor}.csv"
-      producer: "plots/Plot_Doc1D_LaunchPlans.m"
+      producer: "plots/sequencing_and_governance/Plot_Doc1D_LaunchPlans.m"
       tier: "E2"
       pk: ["Year"]
       explorers: []
@@ -645,7 +645,7 @@ ledger_csv_layer:
 
     Table22_Doc3_2D_Coalition_Complementarity_Matrix:
       pattern: "Table22_Doc3_2D_Coalition_Complementarity_Matrix_{Anchor}.csv"
-      producer: "plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
+      producer: "plots/hero_and_sankey/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m"
       tier: "E2"
       pk: ["Coalition_Constituency"]
       explorers: ["mirage"]
@@ -653,7 +653,7 @@ ledger_csv_layer:
 
     Table23_Doc1D_13Wave_TeKahuiWaka_Schedule:
       pattern: "Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv"
-      producer: "plots/Plot_Doc1D_TeKahuiWakaSequencing.m"
+      producer: "plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m"
       tier: "E2"
       pk: ["Wave_Year"]
       explorers: ["clearinghouse"]
@@ -661,7 +661,7 @@ ledger_csv_layer:
 
     Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory:
       pattern: "Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv"
-      producer: "plots/Plot_Doc1D_TeKahuiWakaSequencing.m"
+      producer: "plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m"
       tier: "E2"
       pk: ["Year"]
       explorers: []

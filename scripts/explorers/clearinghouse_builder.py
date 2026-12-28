@@ -358,7 +358,7 @@ def build_e4_charter_meta_payload() -> Dict[str, Any]:
     """Build the #fg4-e4-charter-meta JSON payload embedded in the Clearinghouse explorer."""
     return {
         "epistemicBand": "[E4: Institutional Governance & Democratic Permission]",
-        "charterDoc": "docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md",
+        "charterDoc": "Document 5.md",
         "axes4Plus1": [
             "Axis 1: Balance Sheet Stewardship <-> Capability Development",
             "Axis 2: Spatial Solidarity <-> Generational Integrity",

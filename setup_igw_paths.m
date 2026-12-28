@@ -4,10 +4,11 @@ function igw_root = setup_igw_paths(quiet, force_reinit)
 % Single source of truth invoked by .octaverc, startup.m, Ensure_Workbench_Initialized, and run_all_tests.
 %
 % Guarantees:
-%   1. Adds all modular IGWelfare subdirectories (src/*, pipelines, plots) to path.
+%   1. Adds all modular IGWelfare subdirectories (src/*, pipelines, plots) to path in a single batched addpath.
 %   2. Selectively mounts sibling VFIToolkit-matlab folders (skipping .git/ and unused directories).
-%   3. Registers all 5 canonical vectorized model kernels in VFIToolkit-octave:
-%      - On GNU Octave: activates VFIToolkit_Octave_Setup (shims + ufhorz/uinfhorz + Qt/Arial hygiene).
+%   3. Registers all canonical vectorized model kernels in VFIToolkit-octave:
+%      - On GNU Octave: loads Octave Forge packages and activates VFIToolkit_Octave_Setup BEFORE mounting
+%        VFIToolkit-matlab so internal PKG_ADD/addpath calls avoid O(N^2) re-stat stalls on WSL2 /mnt/c.
 %      - On MATLAB CPU-only (gpuDeviceCount == 0): activates enable_vfi_cpu_accel (ufhorz/uinfhorz only,
 %        preserving native MATLAB builtins and HG2 graphics).
 
@@ -24,13 +25,14 @@ if ~force_reinit && oct_precedence_ok && isappdata(0, 'IGW_PATHS_READY') ...
         && exist('Load_Empirical_Profile', 'file') == 2 ...
         && exist('Compute_Actuarial_Ledger', 'file') == 2 ...
         && exist('Compute_Helm_TrimTab_Ledger', 'file') == 2 ...
+        && exist('Plot_ChildFates_SSankey', 'file') == 2 ...
         && (exist('ValueFnIter_UFHorz_ExpAsset_DC', 'file') == 2 || exist(fullfile(igw_root, '..', 'VFIToolkit-octave'), 'dir') ~= 7) ...
         && (exist('vfi_vectorized_registry', 'file') == 0 || ~isempty(vfi_vectorized_registry('get'))) ...
         && (exist('jequaloneDist_PType', 'file') == 2 || exist(fullfile(igw_root, '..', 'VFIToolkit-matlab'), 'dir') ~= 7)
     return;
 end
 
-% 1. Add root and modular IGWelfare subdirectories
+% Modular IGWelfare subdirectories (batched into a single addpath call)
 rel_dirs = { ...
     '', ...
     fullfile('src', 'data'), ...
@@ -42,28 +44,21 @@ rel_dirs = { ...
     fullfile('src', 'utils'), ...
     'pipelines', ...
     'plots', ...
+    fullfile('plots', 'hero_and_sankey'), ...
+    fullfile('plots', 'fiscal_and_distributional'), ...
+    fullfile('plots', 'sequencing_and_governance'), ...
+    fullfile('plots', 'resilience_and_shocks'), ...
+    fullfile('plots', 'sectors_exergy_and_capability'), ...
+    fullfile('plots', 'tomography_and_validation'), ...
     'tests'};
-for k = 1:numel(rel_dirs)
-    d = fullfile(igw_root, rel_dirs{k});
-    if exist(d, 'dir') ~= 0
-        addpath(d);
-    end
-end
-rehash;
+igw_dirs = cellfun(@(r) fullfile(igw_root, r), rel_dirs, 'UniformOutput', false);
+igw_dirs = igw_dirs(cellfun(@(d) exist(d, 'dir') ~= 0, igw_dirs));
 
-% 2. Selectively mount sibling VFIToolkit-matlab (avoiding .git/ and unused folders)
+% Sibling toolkit paths
 vfi_mat_dir = fullfile(igw_root, '..', 'VFIToolkit-matlab');
-if exist(vfi_mat_dir, 'dir') == 7
-    if exist('ValueFnIter_Case1_FHorz', 'file') == 0 || exist('jequaloneDist_PType', 'file') == 0 ...
-            || exist('HeteroAgentStationaryEqm_MixHorz_PType', 'file') == 0
-        mount_vfitoolkit_matlab_selective(vfi_mat_dir);
-    elseif exist('ValueFnIter_MixHorz_PType', 'file') == 0
-        mix_dir = fullfile(vfi_mat_dir, 'ValueFnIter', 'MixHorz_PType');
-        if exist(mix_dir, 'dir') == 7, addpath(mix_dir); end
-    end
-end
+vfi_oct_dir = fullfile(igw_root, '..', 'VFIToolkit-octave');
 
-% 3. Canonical vectorized model kernels shared across Octave & MATLAB CPU-only backends
+% Canonical vectorized model kernels shared across Octave & MATLAB CPU-only backends
 vec_kernels = { ...
     'ReturnFn_SpatialHH', ...
     'ReturnFn_SpatialHH_HazardRetreat', ...
@@ -71,29 +66,44 @@ vec_kernels = { ...
     'ReturnFn_SpatialHH_SemiExo7D', ...
     'ReturnFn_SpatialHH_SemiExo8D', ...
     'ReturnFn_Firm', ...
-        'guvenen_firm_return_tk', ...
+    'guvenen_firm_return_tk', ...
     'HumanCapital_Lifecycle_aprimeFn'};
 
-vfi_oct_dir = fullfile(igw_root, '..', 'VFIToolkit-octave');
 if is_oct
+    % 1. Load Octave Forge packages FIRST while the load path contains only fast local directories
     oct_pkgs = {'parallel', 'statistics', 'datatypes', 'tablicious', 'struct', 'io', 'optim'};
     for ip = 1:numel(oct_pkgs)
         try pkg('load', oct_pkgs{ip}); catch, end
     end
+
+    % 2. Mount VFIToolkit-octave BEFORE VFIToolkit-matlab so internal addpath calls stay fast
     if exist('VFIToolkit_Octave_Setup', 'file') == 0 && exist(vfi_oct_dir, 'dir') == 7
         addpath(vfi_oct_dir);
     end
     if exist('VFIToolkit_Octave_Setup', 'file') ~= 0
         VFIToolkit_Octave_Setup(vec_kernels, true);
     end
-    % Keep IGWelfare/src/utils ahead of VFIToolkit-octave/shims/matlab so unified vfi_active_ax is used
+
+    % 3. Append all IGWelfare + selective VFIToolkit-matlab paths in ONE batched addpath call
+    vfi_mat_paths = collect_vfitoolkit_matlab_paths(vfi_mat_dir);
+    tail_paths = [igw_dirs, vfi_mat_paths];
+    if ~isempty(tail_paths)
+        addpath(tail_paths{:}, '-end');
+    end
+
+    % 4. Keep IGWelfare/src/utils ahead of VFIToolkit-octave/shims/matlab so unified vfi_active_ax is used
     addpath(fullfile(igw_root, 'src', 'utils'), '-begin');
-    rehash;
 
     if exist('graphics_toolkit', 'file') ~= 0
         try
-            if strcmp(graphics_toolkit(), 'fltk') && any(strcmp(available_graphics_toolkits(), 'qt'))
-                graphics_toolkit('qt');
+            avail_tk = available_graphics_toolkits();
+            if strcmp(graphics_toolkit(), 'fltk')
+                if any(strcmp(avail_tk, 'qt'))
+                    graphics_toolkit('qt');
+                elseif isunix && ~isfile('/usr/bin/gs') && ~isfile('/usr/local/bin/gs') ...
+                        && ~isfile('/opt/homebrew/bin/gs') && any(strcmp(avail_tk, 'gnuplot'))
+                    graphics_toolkit('gnuplot');
+                end
             end
         catch
         end
@@ -113,18 +123,26 @@ if is_oct
     catch
     end
 else
-    % Native MATLAB: mount UFHorz kernels on both CUDA GPU and CPU-only (never shims/matlab)
+    % Native MATLAB: batch IGWelfare + selective VFIToolkit-matlab mounts, then attach UFHorz kernels
+    vfi_mat_paths = collect_vfitoolkit_matlab_paths(vfi_mat_dir);
+    head_paths = [vfi_mat_paths, igw_dirs];
+    if ~isempty(head_paths)
+        addpath(head_paths{:});
+    end
+
     Backend = Resolve_Compute_Backend();
     if exist(vfi_oct_dir, 'dir') == 7
         if strcmp(Backend.Mode, 'matlab_cpu')
             enable_vfi_cpu_accel(vfi_oct_dir, vec_kernels);
         else
-            addpath(fullfile(vfi_oct_dir, 'uinfhorz'),           '-begin');
-            addpath(fullfile(vfi_oct_dir, 'ufhorz', 'matrices'), '-begin');
-            addpath(fullfile(vfi_oct_dir, 'ufhorz', 'solvers'),  '-begin');
-            addpath(fullfile(vfi_oct_dir, 'ufhorz'),             '-begin');
-            addpath(fullfile(vfi_oct_dir, 'shims',  'pool'),     '-begin');
-            addpath(fullfile(vfi_oct_dir, 'shims',  'vfi'),      '-begin');
+            addpath( ...
+                fullfile(vfi_oct_dir, 'shims',  'vfi'), ...
+                fullfile(vfi_oct_dir, 'shims',  'pool'), ...
+                fullfile(vfi_oct_dir, 'ufhorz'), ...
+                fullfile(vfi_oct_dir, 'ufhorz', 'solvers'), ...
+                fullfile(vfi_oct_dir, 'ufhorz', 'matrices'), ...
+                fullfile(vfi_oct_dir, 'uinfhorz'), ...
+                '-begin');
             if exist('vfi_vectorized_registry', 'file') ~= 0
                 vfi_vectorized_registry('add', vec_kernels);
             end
@@ -140,7 +158,20 @@ if ~quiet
 end
 end
 
-function mount_vfitoolkit_matlab_selective(root)
+function paths = collect_vfitoolkit_matlab_paths(root)
+paths = {};
+if exist(root, 'dir') ~= 7
+    return;
+end
+if exist('ValueFnIter_Case1_FHorz', 'file') ~= 0 && exist('jequaloneDist_PType', 'file') ~= 0 ...
+        && exist('HeteroAgentStationaryEqm_MixHorz_PType', 'file') ~= 0
+    if exist('ValueFnIter_MixHorz_PType', 'file') == 0
+        mix_dir = fullfile(root, 'ValueFnIter', 'MixHorz_PType');
+        if exist(mix_dir, 'dir') == 7, paths = {mix_dir}; end
+    end
+    return;
+end
+
 gen_dirs = { ...
     fullfile(root, 'DiscretizationMethods', 'FTsubcodes'), ...
     fullfile(root, 'Other'), ...
@@ -149,7 +180,9 @@ gen_dirs = { ...
     fullfile(root, 'HeterogeneousAgent'), ...
     fullfile(root, 'EvaluateFnOnAgentDist')};
 for i = 1:numel(gen_dirs)
-    if exist(gen_dirs{i}, 'dir') == 7, addpath(genpath(gen_dirs{i})); end
+    if exist(gen_dirs{i}, 'dir') == 7
+        paths{end+1} = genpath(gen_dirs{i}); %#ok<AGROW>
+    end
 end
 
 flat_dirs = { ...
@@ -176,7 +209,6 @@ flat_dirs = { ...
     fullfile(root, 'StationaryDist', 'FHorz', 'nProbs'), ...
     fullfile(root, 'StationaryDist', 'FHorzPType'), ...
     fullfile(root, 'StationaryDist', 'MixHorzPType')};
-for i = 1:numel(flat_dirs)
-    if exist(flat_dirs{i}, 'dir') == 7, addpath(flat_dirs{i}); end
-end
+keep_flat = cellfun(@(d) exist(d, 'dir') == 7, flat_dirs);
+paths = [paths, flat_dirs(keep_flat)];
 end

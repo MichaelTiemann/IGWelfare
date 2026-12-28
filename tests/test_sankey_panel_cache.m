@@ -35,7 +35,7 @@ OutputDir              = tmp_out;
 seq_sets = {{'SS0'}, {'SS0', 'SS1'}, {'SS0', 'SS1', 'SS2'}, {'T0', 'SS0', 'SS1', 'SS2'}};
 for s_i = 1:numel(seq_sets)
     Active_Phases = seq_sets{s_i};
-    run(fullfile(repo_root, 'plots', 'Plot_ChildFates_SSankey.m'));
+    run(fullfile(repo_root, 'plots', 'hero_and_sankey', 'Plot_ChildFates_SSankey.m'));
 end
 
 st1 = Sankey_Panel_Cache('stats');
@@ -46,7 +46,7 @@ assert(st1.misses == 4 && st1.puts == 4 && st1.hits == 6, ...
 % Mutate SS0 housing parameter -> must invalidate SS0 only while T0, SS1, SS2 still hit cache
 WorkspaceSnap.Params_SS0.Q_reg.HH_Rural = WorkspaceSnap.Params_SS0.Q_reg.HH_Rural * 1.05;
 Active_Phases = {'T0', 'SS0', 'SS1', 'SS2'};
-run(fullfile(repo_root, 'plots', 'Plot_ChildFates_SSankey.m'));
+run(fullfile(repo_root, 'plots', 'hero_and_sankey', 'Plot_ChildFates_SSankey.m'));
 
 st2 = Sankey_Panel_Cache('stats');
 assert(st2.misses == 5 && st2.hits == 9, ...

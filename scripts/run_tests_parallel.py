@@ -197,7 +197,7 @@ def resolve_engine_bin(runtime: str, explicit_bin: Optional[str]) -> str:
         return found
 
     if runtime == "octave":
-        found = shutil.which("octave")
+        found = shutil.which("octave") or shutil.which("octave-cli")
         if not found:
             raise FileNotFoundError("Could not find 'octave' on PATH.")
         return found
@@ -420,6 +420,11 @@ def write_worker_m_files(
             "sigterm_dumps_octave_core(0);",
             "sighup_dumps_octave_core(0);",
             "crash_dumps_octave_core(0);",
+            "debug_on_error(0);",
+            "debug_on_interrupt(0);",
+            "warning('off', 'Octave:shadowed-function');",
+            "warning('off', 'Octave:sparse-array-cast');",
+            "warning('off', 'Octave:sparse:double-conversion');",
             f"octave_core_file_name({core_sink});",
             f"addpath({m_quote(str(work_dir))});",
             "igw_worker_runner();",
@@ -568,7 +573,9 @@ def main() -> int:
         env["XDG_RUNTIME_DIR"] = str(scratch_tmp)
 
         if args.runtime == "octave":
-            cmd = [engine_bin, "--no-gui", "--quiet", "--no-history", str(work_dir / "entry.m")]
+            cmd = [engine_bin, "--no-init-file", "--quiet", "--no-history", str(work_dir / "entry.m")]
+            if not Path(engine_bin).name.startswith("octave-cli"):
+                cmd.insert(1, "--no-gui")
         else:
             cmd = [engine_bin, "-batch", "igw_worker_runner"]
 

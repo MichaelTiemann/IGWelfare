@@ -14,7 +14,7 @@ sync_txt = fileread(fullfile(igw_root, 'scripts', 'sync_html_explorers.py'));
 pm_txt   = fileread(fullfile(igw_root, 'docs', 'igwelfare_policy_mirage_explorer.html'));
 ch_txt   = fileread(fullfile(igw_root, 'docs', 'igwelfare_clearinghouse_explorer.html'));
 sk_txt   = fileread(fullfile(igw_root, 'docs', 'igwelfare_sankey_explorer.html'));
-doc_txt  = fileread(fullfile(igw_root, 'docs', 'FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md'));
+doc_txt  = fileread(fullfile(igw_root, 'Document 5.md'));
 
 assert(~isempty(strfind(sync_txt, 'SE_SCB1987')) && ~isempty(strfind(sync_txt, 'Sweden_2025')), ...
     'sync_html_explorers.py missing SE_SCB1987 / Sweden_2025 registration.');

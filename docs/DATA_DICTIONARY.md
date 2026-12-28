@@ -182,36 +182,36 @@ Exported ledger directory root: `output/<Profile_ID>/`.
 | `Table2_4Region_LabroussePerdereau_SpatialQuintiles` | `Table2_4Region_LabroussePerdereau_SpatialQuintiles.csv` | `E1` | `auto_scan` | `Row` | `5` | — |
 | `Table3_4Region_Kiyotaki_TenureGenerationalCleavage` | `Table3_4Region_Kiyotaki_TenureGenerationalCleavage.csv` | `E1` | `auto_scan` | `Row` | `5` | — |
 | `Table3B_4Region_Abroad_SteadyState_Summary` | `Table3B_4Region_Abroad_SteadyState_Summary.csv` | `E1` | `auto_scan` | `Row` | `8` | `sankey` |
-| `Table4_4Region_LeeSeshadri_IGE` | `Table4_4Region_LeeSeshadri_IGE.csv` | `E1` | `plots/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `9` | — |
-| `Table5_4Region_LeeSeshadri_Output_Welfare` | `Table5_4Region_LeeSeshadri_Output_Welfare.csv` | `E1` | `plots/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `13` | — |
-| `Table6_4Region_LeeSeshadri_Table12_VarianceExplained` | `Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv` | `E1` | `plots/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `13` | — |
-| `Table7_4Region_Fertility_Bargaining_TFR` | `Table7_4Region_Fertility_Bargaining_TFR.csv` | `E1` | `plots/Plot_FertilityBargaining.m` | `Row` | `9` | `sankey`, `mirage` |
-| `Table8_4Region_Fertility_Struggling_NZSuperTax` | `Table8_4Region_Fertility_Struggling_NZSuperTax.csv` | `E1` | `plots/Plot_FertilityBargaining.m` | `Row` | `7` | `sankey`, `mirage` |
-| `Table8B_SuperAge_UCurve_60to75` | `Table8B_SuperAge_UCurve_60to75.csv` | `E1` | `plots/Plot_FertilityBargaining.m` | `NZ_Super_Age` | `7` | `mirage` |
+| `Table4_4Region_LeeSeshadri_IGE` | `Table4_4Region_LeeSeshadri_IGE.csv` | `E1` | `plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `9` | — |
+| `Table5_4Region_LeeSeshadri_Output_Welfare` | `Table5_4Region_LeeSeshadri_Output_Welfare.csv` | `E1` | `plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `13` | — |
+| `Table6_4Region_LeeSeshadri_Table12_VarianceExplained` | `Table6_4Region_LeeSeshadri_Table12_VarianceExplained.csv` | `E1` | `plots/fiscal_and_distributional/Plot_LeeSeshadri_Counterfactuals.m` | `Row` | `13` | — |
+| `Table7_4Region_Fertility_Bargaining_TFR` | `Table7_4Region_Fertility_Bargaining_TFR.csv` | `E1` | `plots/fiscal_and_distributional/Plot_FertilityBargaining.m` | `Row` | `9` | `sankey`, `mirage` |
+| `Table8_4Region_Fertility_Struggling_NZSuperTax` | `Table8_4Region_Fertility_Struggling_NZSuperTax.csv` | `E1` | `plots/fiscal_and_distributional/Plot_FertilityBargaining.m` | `Row` | `7` | `sankey`, `mirage` |
+| `Table8B_SuperAge_UCurve_60to75` | `Table8B_SuperAge_UCurve_60to75.csv` | `E1` | `plots/fiscal_and_distributional/Plot_FertilityBargaining.m` | `NZ_Super_Age` | `7` | `mirage` |
 | `Table9_4Region_Dynamic_Population_Shares` | `Table9_4Region_Dynamic_Population_Shares.csv` | `E1` | `auto_scan` | `Year` | `9` | — |
 | `Table10_4Region_Abroad_BrainDrain_Cohesion` | `Table10_4Region_Abroad_BrainDrain_Cohesion.csv` | `E1` | `auto_scan` | `Year` | `7` | `mirage` |
-| `Table11_4Region_PreEmployment_OpportunityIndex` | `Table11_4Region_PreEmployment_OpportunityIndex.csv` | `E1` | `plots/Plot_PreEmployment_OpportunityIndex.m` | `Region` | `11` | `sankey` |
-| `Table14_FiscalLedger_6Gate_Decomp_National` | `Table14_FiscalLedger_6Gate_Decomp_National.csv` | `E1` | `plots/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `26` (`17`) | `sankey` |
-| `Table14_FiscalLedger_6Gate_Decomp_Regional` | `Table14_FiscalLedger_6Gate_Decomp_{SubnatRegion}.csv` | `E1` | `plots/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `26` | `sankey` |
-| `Table14_4Phase_FiscalLedger_6Gate_Decomp` | `Table14_4Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv` | `E1` | `plots/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `34` | `sankey` |
+| `Table11_4Region_PreEmployment_OpportunityIndex` | `Table11_4Region_PreEmployment_OpportunityIndex.csv` | `E1` | `plots/hero_and_sankey/Plot_PreEmployment_OpportunityIndex.m` | `Region` | `11` | `sankey` |
+| `Table14_FiscalLedger_6Gate_Decomp_National` | `Table14_FiscalLedger_6Gate_Decomp_National.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `26` (`17`) | `sankey` |
+| `Table14_FiscalLedger_6Gate_Decomp_Regional` | `Table14_FiscalLedger_6Gate_Decomp_{SubnatRegion}.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `26` | `sankey` |
+| `Table14_4Phase_FiscalLedger_6Gate_Decomp` | `Table14_4Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFiscal_SSankey.m` | `Gate`, `Node_Name` | `34` | `sankey` |
 | `Table14_5Phase_FiscalLedger_6Gate_Decomp` | `Table14_5Phase_FiscalLedger_6Gate_Decomp_{RegionScope}.csv` | `E1` | `src/utils/Export_HTML_Explorer_Payload.m` | `Gate`, `Node_Name` | `42` | `sankey` |
-| `Table15_ChildFates_5Stage_Decomp_National` | `Table15_ChildFates_5Stage_Decomp_National.csv` | `E1` | `plots/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `8` (`5`) | `sankey` |
-| `Table15_ChildFates_5Stage_Decomp_Regional` | `Table15_ChildFates_5Stage_Decomp_{SubnatRegion}.csv` | `E1` | `plots/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `8` | `sankey` |
-| `Table15_4Phase_ChildFates_5Stage_Decomp` | `Table15_4Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv` | `E1` | `plots/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `10` | `sankey` |
+| `Table15_ChildFates_5Stage_Decomp_National` | `Table15_ChildFates_5Stage_Decomp_National.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `8` (`5`) | `sankey` |
+| `Table15_ChildFates_5Stage_Decomp_Regional` | `Table15_ChildFates_5Stage_Decomp_{SubnatRegion}.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `8` | `sankey` |
+| `Table15_4Phase_ChildFates_5Stage_Decomp` | `Table15_4Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv` | `E1` | `plots/hero_and_sankey/Plot_ChildFates_SSankey.m` | `Gate`, `Node_Name` | `10` | `sankey` |
 | `Table15_5Phase_ChildFates_5Stage_Decomp` | `Table15_5Phase_ChildFates_5Stage_Decomp_{RegionScope}.csv` | `E1` | `src/utils/Export_HTML_Explorer_Payload.m` | `Gate`, `Node_Name` | `12` | `sankey` |
-| `Table17_Rashbrooke_10Tier_EarnOwn_Welfare` | `Table17_Rashbrooke_10Tier_EarnOwn_Welfare_{Anchor}.csv` | `E1` | `plots/Plot_WealthBracket_GiveAndGain.m` | `Tier_Clean_Names` | `16` | `mirage` |
-| `Table17_Survey10Tier_EarnOwn_Welfare` | `Table17_Survey10Tier_EarnOwn_Welfare_{Anchor}.csv` | `E1` | `plots/Plot_WealthBracket_GiveAndGain.m` | `Tier_Clean_Names` | `16` | — |
+| `Table17_Rashbrooke_10Tier_EarnOwn_Welfare` | `Table17_Rashbrooke_10Tier_EarnOwn_Welfare_{Anchor}.csv` | `E1` | `plots/fiscal_and_distributional/Plot_WealthBracket_GiveAndGain.m` | `Tier_Clean_Names` | `16` | `mirage` |
+| `Table17_Survey10Tier_EarnOwn_Welfare` | `Table17_Survey10Tier_EarnOwn_Welfare_{Anchor}.csv` | `E1` | `plots/fiscal_and_distributional/Plot_WealthBracket_GiveAndGain.m` | `Tier_Clean_Names` | `16` | — |
 | `Table19_Constructive_Synergy_Wedges` | `Table19_Constructive_Synergy_Wedges_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Synergy_And_Mirror_Ledger.m` | `Layer_Code` | `14` | `clearinghouse`, `mirage` |
 | `Table19E_ArtsEnabled_Synergy_Wedges` | `Table19E_ArtsEnabled_Synergy_Wedges_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Synergy_And_Mirror_Ledger.m` | `Layer_Code` | `14` | `clearinghouse` |
 | `Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare` | `Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Synergy_And_Mirror_Ledger.m` | `Year` | `26` | `clearinghouse` |
 | `Table20B_Mirror_Assist_BoxScore` | `Table20B_Mirror_Assist_BoxScore_{Anchor}.csv` | `E2` | `src/ledgers/Build_Mirror_Hero_Views.m` | `Constituency_Slot` | `7` | `clearinghouse` |
-| `Table20C_SixHeroes_OneSummit_Summary` | `Table20C_SixHeroes_OneSummit_Summary_{Anchor}.csv` | `E2` | `plots/Plot_MirrorInvestments_HeroSuite.m` | `Hero_ID` | `9` | `clearinghouse` |
-| `Table21_Hierarchical_Complementarity_Wedges` | `Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv` | `E2` | `plots/Plot_Hierarchical_Complementarity_Wedges.m` | `StepOrder`, `Layer_Code` | `6` | — |
-| `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories` | `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_{Anchor}.csv` | `E2` | `plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` | `Year` | `26` | `mirage` |
-| `Table22_Doc1D_LaunchPlans_OrbitalComparison` | `Table22_Doc1D_LaunchPlans_OrbitalComparison_{Anchor}.csv` | `E2` | `plots/Plot_Doc1D_LaunchPlans.m` | `Year` | `13` | — |
-| `Table22_Doc3_2D_Coalition_Complementarity_Matrix` | `Table22_Doc3_2D_Coalition_Complementarity_Matrix_{Anchor}.csv` | `E2` | `plots/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` | `Coalition_Constituency` | `9` | `mirage` |
-| `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule` | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv` | `E2` | `plots/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Wave_Year` | `23` | `clearinghouse` |
-| `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory` | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv` | `E2` | `plots/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Year` | `15` | — |
+| `Table20C_SixHeroes_OneSummit_Summary` | `Table20C_SixHeroes_OneSummit_Summary_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_MirrorInvestments_HeroSuite.m` | `Hero_ID` | `9` | `clearinghouse` |
+| `Table21_Hierarchical_Complementarity_Wedges` | `Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_Hierarchical_Complementarity_Wedges.m` | `StepOrder`, `Layer_Code` | `6` | — |
+| `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories` | `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` | `Year` | `26` | `mirage` |
+| `Table22_Doc1D_LaunchPlans_OrbitalComparison` | `Table22_Doc1D_LaunchPlans_OrbitalComparison_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_LaunchPlans.m` | `Year` | `13` | — |
+| `Table22_Doc3_2D_Coalition_Complementarity_Matrix` | `Table22_Doc3_2D_Coalition_Complementarity_Matrix_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` | `Coalition_Constituency` | `9` | `mirage` |
+| `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule` | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Wave_Year` | `23` | `clearinghouse` |
+| `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory` | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Year` | `15` | — |
 | `Table25_Wedge_Additionality_Audit` | `Table25_Wedge_Additionality_Audit_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Wedge_Additionality_Table.m` | `Lever_Code` | `4` | — |
 | `Table26_Teacher_Wage_Vs_FTE_Intensity` | `Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv` | `E1` | `src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m` | `Phase`, `Region_ID` | `14` | — |
 | `Table27_JobCreation_SkillAbsorption_5Regimes` | `Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `Regime_ID` | `13` | — |
