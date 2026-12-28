@@ -88,10 +88,6 @@ force_recomp_hm = get_bool_opt_h2c(Opts, 'Force_Recompute', false);
 use_cache_hm    = get_bool_opt_h2c(Opts, 'Use_Cache', true) && ~caller_passed_sl_hm;
 live_exergy_hm  = get_bool_opt_h2c(Opts, 'Enable_Live_Exergy_Chokepoint', true);
 use_memo_hm     = use_cache_hm && ~force_recomp_hm;
-eng_tag_hm      = 'matlab';
-if exist('OCTAVE_VERSION', 'builtin') ~= 0
-    eng_tag_hm = 'octave';
-end
 igw_root_hm     = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 cache_dir_hm    = fullfile(igw_root_hm, 'cache', pid_in);
 memo_key_hm     = '';
@@ -182,7 +178,6 @@ Hz_Zero   = Compute_Insurance_Retreat_Spec_And_Markov( ...
 % Baseline B0 solve & continuous skill/demographic anchor (with MD5 memory + disk cache):
 b0_sig_hm             = struct();
 b0_sig_hm.Schema      = 'H2C2_B0_v1';
-b0_sig_hm.Engine      = eng_tag_hm;
 b0_sig_hm.Profile_ID  = pid_in;
 b0_sig_hm.Digest      = DataSpec.Digest;
 b0_sig_hm.Grid_Mode   = grid_mode;
@@ -735,7 +730,7 @@ end
 end
 
 function y = gather_cache_tree_h2c(x)
-if isa(x, 'gpuArray')
+if isnumeric(x) || islogical(x)
     y = gather(x);
 elseif isstruct(x)
     fns = fieldnames(x);
@@ -760,8 +755,8 @@ function jD_out = match_jdist_device_h2c(jD_in, jD_ref, Regs)
 jD_out = jD_in;
 for r = 1:numel(Regs)
     hk = ['HH_', Regs{r}];
-    if isfield(jD_in, hk) && isfield(jD_ref, hk) && isa(jD_ref.(hk), 'gpuArray') && ~isa(jD_in.(hk), 'gpuArray')
-        jD_out.(hk) = gpuArray(jD_in.(hk));
+    if isfield(jD_in, hk) && isfield(jD_ref, hk)
+        jD_out.(hk) = 0 * jD_ref.(hk) + gather(jD_in.(hk));
     end
 end
 end
