@@ -75,6 +75,13 @@ Cascade_Coupling_Matrix:
   AMBER_To_RED_Band_Ratio: 0.620                                       # Ratio of AMBER auto-remedy threshold to RED breaking frontier
 
 SDG_NDC_And_Treaty_Anchors:
+  # Published Treasury anchors (kept distinct from OIA-20250878 micro-to-macro modeling gap):
+  #   - OIA-20250807 (2 Feb 2026; pub. 19 Feb 2026): Crown GAAP (PBE IPSAS 19) books NZD 0
+  #     financial liability for Paris NDCs, treating exposure as an off-book Specific Fiscal Risk.
+  #   - TP 26/01 & Technical Annex (11 Jun 2026): 2021-2030 NDC1 offshore mitigation gap is
+  #     85-96 MtCO2e (NZD 4.4B-5.0B central for 2030, plus up to NZD 1.6B for 2035 NDC2 point-year).
+  # Note: Retained at 84.0 Mt for 2026-2035 CSV/golden-master parity; see tracked GitHub Issue
+  # for future profile data reconciliation against TP 26/01 (85-96 MtCO2e).
   NDC_Cumulative_Gap_SS0_Mt: 84.0                       # 2026-2035 cumulative NZ NDC1/NDC2 shortfall benchmark (Treasury TP 26/01)
   NDC_Domestic_Closure_Share_SS2: 0.860                 # Share of NDC gap closed domestically via CERF, phi_DC & Taiao in SS2
   Benthic_Trawl_Exposure_SS0: 0.680                     # Demersal/shelf habitat harvest share exposed to bottom-contact trawl gear
