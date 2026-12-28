@@ -65,7 +65,7 @@ The fiscal case for rebuilding New Zealand's engine clears **entirely inside the
 
 ## 3. Apollo 13 Physics and Getting Aotearoa "Up on Foils"
 
-When the oxygen tank ruptured aboard **Apollo 13**, the crew and flight controllers in Houston faced finite oxygen, limited electrical fuel, and the unforgiving physics of gravity and orbital mechanics. Nobody argued over whether the carbon-dioxide scrubber was a "public-sector" or "private-sector" part, and nobody pretended that switching off the altimeter would slow the rate of descent. Every specialist brought their best engineering to the table to build a working system from the resources on board.
+When the oxygen tank ruptured aboard **Apollo 13**, the crew and flight controllers in Houston faced finite crew oxygen supply, limited electrical fuel, and the unforgiving physics of gravity and orbital mechanics. Nobody argued over whether the carbon-dioxide scrubber was a "public-sector" or "private-sector" part, and nobody pretended that switching off the altimeter would slow the rate of descent. Every specialist brought their best engineering to the table to build a working system from the resources on board.
 
 New Zealanders have already demonstrated how to achieve that kind of systems breakthrough inside a tight rulebook. In 2012, when **Emirates Team New Zealand** designed its catamaran for the America's Cup, international rules strictly capped how far a daggerboard could extend horizontally from the hull to keep boats slogging through the water in displacement mode. Kiwi engineers noticed what others missed: *the rules capped how wide the board could be, but said nothing about whether the board had to be straight.* By bending the daggerboard into an L-shaped hydrofoil—and coupling that **front lifting foil** with a **wing-sail power plant** and a **rear T-foil stabilizer**—they lifted the entire 72-foot hull out of the water and changed the physics of sailing.
 
@@ -145,7 +145,7 @@ Every document in this suite is anchored to a single spine—**what we measure**
 ## 6. Flying, Not Floundering: Why I Know This Works
 
 In 1987, getting a compiler to generate code for a new microprocessor architecture cost millions of dollars and took years to accomplish. I found that I could port the GNU C compiler to a new architecture in a matter of weeks (and later days, and sometimes hours), generating code that outperformed the vendor's own compiler. I was convinced that such a competitive advantage warranted commercial success, but the idea was absolutely rejected by the economic and entrepreneurial orthodoxy of the day, for two reasons:
-1. Nobody will pay money for free software.
+1. Nobody will pay money for free software (GNU software was free software).
 2. Everybody knows it's illegal to use the Internet for commerce—only research.
 
 The fact that nobody thought it would succeed (after I pitched the idea for two years) convinced me that we would have no competition—and with no competition, how could we lose? With that confidence, I recruited two co-founders who went "all-in" with me, each matching the USD 2,000 that was all the money in my checking account.

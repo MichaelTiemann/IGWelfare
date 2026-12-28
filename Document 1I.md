@@ -166,10 +166,10 @@ Every balance-sheet figure and cross-country comparison in this volume comes str
 
 | Quantitative Finding in `Document 1I` | Epistemic Band | Canonical Solved CSV (`output/...`) | Open-Source Producer / Registry |
 | :--- | :---: | :--- | :--- |
-| **1. `NZ x FI x SE` `GERD` (`1.47%` / `2.98%` / `3.51%`) & `NFA0` (`-52%` / `+17%` / `+28%`)** | `[E1 + E2]` | `SE_SCB1987/Table49_ThreeTwin_Comparative_Fiduciary_Ledger.csv` | `src/ledgers/Compute_ThreeTwin_Comparative_Ledger.m` |
-| **2. Reinvested-Earnings Expensing (`~NZD 10B/yr`; `2021–2086`: `NZD 664.4B` Retained, `+NZD 1,167.6B` CapEx)** | `[E1 + E2]` | `NZ_Dunedin1972/Table46_4Sector_FlowOfFunds_SFC_NZ_Dunedin1972.csv` | `src/ledgers/Compute_4Sector_FlowOfFunds_Ledger.m` |
-| **3. Telemetry Sensor Noise (`+73.3%` Cuts vs. `-51.8%` Protected) & Direct Floor (`NZD 362.3B`)** | `[E2]` | `NZ_Dunedin1972/Table47_Fiduciary_Mandate_Scorecard_NZ_Dunedin1972.csv` | `src/ledgers/Compute_Fiduciary_Mandate_Scorecard.m` |
+| **1. `NZ x FI x SE` `GERD` (`1.47%` / `2.98%` / `3.51%`) & `NFA0` (`-52%` / `+17%` / `+28%`)** | `[E1 + E2]` | `SE_SCB1987/Table49_` `ThreeTwin_Comparative_Fiduciary_Ledger.csv` | `src/ledgers/` `Compute_ThreeTwin_Comparative_Ledger.m` |
+| **2. Reinvested-Earnings Expensing (`~NZD 10B/yr`; `2021–2086`: `NZD 664.4B` Retained, `+NZD 1,167.6B` CapEx)** | `[E1 + E2]` | `NZ_Dunedin1972/Table46_` `4Sector_FlowOfFunds_SFC_NZ_Dunedin1972.csv` | `src/ledgers/` `Compute_4Sector_FlowOfFunds_Ledger.m` |
+| **3. Telemetry Sensor Noise (`+73.3%` Cuts vs. `-51.8%` Protected) & Direct Floor (`NZD 362.3B`)** | `[E2]` | `NZ_Dunedin1972/Table47_` `Fiduciary_Mandate_Scorecard_NZ_Dunedin1972.csv` | `src/ledgers/` `Compute_Fiduciary_Mandate_Scorecard.m` |
 | **4. Finland `5/5` & Sweden `4/6` Untuned Register Checks (`+9.25` vs. `+15.50 pp`)** | `[E2]` | `FI_FBC1987/Table32_*` & `SE_SCB1987/Table48_*` | `Compute_Finland_OutOfSample_Validation.m` & `Compute_Sweden_OutOfSample_Validation.m` |
 | **5. Seam 5a Frascati Registry & Bench Survival (`1.000` vs. `0.379` Unfunded)** | `[E3]` | `docs/DATA_DICTIONARY.md` (§3 Seam 5a) | `schemas/data_dictionary.yaml` (`sovereign_capability_and_frascati_registry`) |
-| **6. `Order A` (`20.5%` Onshore, `418.9%` Debt) vs. `Order B` (`61.6%` Onshore, `16.4%` Debt, `NZD 1,077.3B`)** | `[E3]` | `NZ_Dunedin1972/Table47_Fiduciary_Mandate_Scorecard_NZ_Dunedin1972.csv` | `src/ledgers/Compute_Defense_DualUse_And_Sequencing_Ledger.m` |
-| **7. Regional Employer Survival After Major Storm (`10.9% -> 55.4%`)** | `[E3]` | `NZ_Dunedin1972/Table43D_Spatial_Hysteresis_FixedPoint_NZ_Dunedin1972.csv` | `src/ledgers/Solve_Spatial_Hysteresis_FixedPoint.m` |
+| **6. `Order A` (`20.5%` Onshore, `418.9%` Debt) vs. `Order B` (`61.6%` Onshore, `16.4%` Debt, `NZD 1,077.3B`)** | `[E3]` | `NZ_Dunedin1972/Table47_` `Fiduciary_Mandate_Scorecard_NZ_Dunedin1972.csv` | `src/ledgers/` `Compute_Defense_DualUse_And_Sequencing_Ledger.m` |
+| **7. Regional Employer Survival After Major Storm (`10.9% -> 55.4%`)** | `[E3]` | `NZ_Dunedin1972/Table43D_` `Spatial_Hysteresis_FixedPoint_NZ_Dunedin1972.csv` | `src/ledgers/` `Solve_Spatial_Hysteresis_FixedPoint.m` |
