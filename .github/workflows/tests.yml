@@ -76,8 +76,9 @@ jobs:
 
       - name: Install GNU Octave 11.1 & prebuilt packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          APT_OPTS="-o Acquire::Retries=5 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
+          sudo apt-get $APT_OPTS update
+          sudo apt-get $APT_OPTS install -y --no-install-recommends \
             octave \
             octave-dev \
             octave-datatypes \
@@ -90,7 +91,7 @@ jobs:
             ghostscript \
             xvfb \
             xauth \
-            gnuplot
+            gnuplot-nox
 
       - name: Restore MD5-verified Octave Bellman & OOS disk cache
         uses: actions/cache@v4
