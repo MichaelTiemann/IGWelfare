@@ -92,6 +92,14 @@ jobs:
             xauth \
             gnuplot
 
+      - name: Restore MD5-verified Octave Bellman & OOS disk cache
+        uses: actions/cache@v4
+        with:
+          path: IGWelfare/cache
+          key: octave-md5-cache-${{ runner.os }}-${{ hashFiles('IGWelfare/profiles/**', 'IGWelfare/src/ledgers/Solve_Spatial_Hysteresis_FixedPoint.m', 'IGWelfare/src/ledgers/Compute_Sweden_OutOfSample_Validation.m') }}
+          restore-keys: |
+            octave-md5-cache-${{ runner.os }}-
+
       - name: Run MATLAB/Octave test suite (Octave No-GPU, 4-worker LPT)
         working-directory: IGWelfare
         env:
