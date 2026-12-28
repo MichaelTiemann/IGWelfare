@@ -96,8 +96,14 @@ if is_oct
 
     if exist('graphics_toolkit', 'file') ~= 0
         try
-            if strcmp(graphics_toolkit(), 'fltk') && any(strcmp(available_graphics_toolkits(), 'qt'))
-                graphics_toolkit('qt');
+            avail_tk = available_graphics_toolkits();
+            if strcmp(graphics_toolkit(), 'fltk')
+                if any(strcmp(avail_tk, 'qt'))
+                    graphics_toolkit('qt');
+                elseif isunix && ~isfile('/usr/bin/gs') && ~isfile('/usr/local/bin/gs') ...
+                        && ~isfile('/opt/homebrew/bin/gs') && any(strcmp(avail_tk, 'gnuplot'))
+                    graphics_toolkit('gnuplot');
+                end
             end
         catch
         end

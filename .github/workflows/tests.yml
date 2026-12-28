@@ -87,6 +87,7 @@ jobs:
             octave-optim \
             fonts-freefont-otf \
             fonts-liberation2 \
+            ghostscript \
             xvfb \
             xauth \
             gnuplot

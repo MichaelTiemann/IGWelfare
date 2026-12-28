@@ -197,7 +197,7 @@ def resolve_engine_bin(runtime: str, explicit_bin: Optional[str]) -> str:
         return found
 
     if runtime == "octave":
-        found = shutil.which("octave-cli") or shutil.which("octave")
+        found = shutil.which("octave") or shutil.which("octave-cli")
         if not found:
             raise FileNotFoundError("Could not find 'octave' on PATH.")
         return found
