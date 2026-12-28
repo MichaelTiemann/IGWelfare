@@ -83,13 +83,22 @@ if enable_haz
     P0_VFI.n_z_pts = 2 * nz_base;
 end
 
-% Canonical post-grid in-session memoization (PType-struct safe; zero double() casts on struct fields):
+% Canonical post-grid in-session & atomic disk memoization (PType-struct safe; zero double() casts on struct fields):
 force_recomp_hm = get_bool_opt_h2c(Opts, 'Force_Recompute', false);
-use_memo_hm     = ~caller_passed_sl_hm && ~force_recomp_hm;
+use_cache_hm    = get_bool_opt_h2c(Opts, 'Use_Cache', true) && ~caller_passed_sl_hm;
+live_exergy_hm  = get_bool_opt_h2c(Opts, 'Enable_Live_Exergy_Chokepoint', true);
+use_memo_hm     = use_cache_hm && ~force_recomp_hm;
+eng_tag_hm      = 'matlab';
+if exist('OCTAVE_VERSION', 'builtin') ~= 0
+    eng_tag_hm = 'octave';
+end
+igw_root_hm     = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+cache_dir_hm    = fullfile(igw_root_hm, 'cache', pid_in);
 memo_key_hm     = '';
 if use_memo_hm
     opts_rem_hm = Opts;
-    known_io_hm = {'Write_CSV', 'Verbose', 'OutputDir', 'Force_Recompute', ...
+    known_io_hm = {'Write_CSV', 'Verbose', 'OutputDir', 'Force_Recompute', 'Use_Cache', ...
+                   'Enable_Live_Exergy_Chokepoint', ...
                    'Grid_Mode', 'Exception_Scope', 'Enable_Bellman_Tail_Feedback', ...
                    'Enable_Tier3_Cascades', 'Enable_Insurance_Retreat_Overlay', ...
                    'Enable_Rates_Cap_In_Hysteresis', 'Include_PreShock_SS2_Entry', ...
@@ -123,6 +132,7 @@ if use_memo_hm
     memo_sig_hm.enable_tier3 = enable_tier3;
     memo_sig_hm.enable_haz   = enable_haz;
     memo_sig_hm.enable_rcap  = enable_rcap;
+    memo_sig_hm.live_exergy  = live_exergy_hm;
     memo_sig_hm.inc_pre_ss2  = inc_pre_ss2;
     memo_sig_hm.max_ig_it    = max_ig_it;
     memo_sig_hm.lam_fp       = lam_fp;
@@ -169,10 +179,63 @@ s_ss0_Rx5 = repmat(double(SG.S_SS0_Init_5(:)'), N_reg, 1);
 Hz_Zero   = Compute_Insurance_Retreat_Spec_And_Markov( ...
     Spec, s_ss0_Rx5, s_ss0_Rx5, ones(N_reg, 1), prob_w', q_reg_5, double(SG.Phi5_S5_National_Grant_SS1), dt_yrs);
 
-% Baseline B0 solve & continuous skill/demographic anchor:
-Sol_B0 = solve_coupled_bellman_once( ...
-    G_Base, pz0_7_c, P0_VFI, jDist_Init, Regs, pop_w, D_left, zeros(1, N_reg), ...
-    Pi_Firm0_3d, Hz_Zero, [], nz_base, enable_haz, double(CH.High_Skill_Grid_Share), max_ig_it);
+% Baseline B0 solve & continuous skill/demographic anchor (with MD5 memory + disk cache):
+b0_sig_hm             = struct();
+b0_sig_hm.Schema      = 'H2C2_B0_v1';
+b0_sig_hm.Engine      = eng_tag_hm;
+b0_sig_hm.Profile_ID  = pid_in;
+b0_sig_hm.Digest      = DataSpec.Digest;
+b0_sig_hm.Grid_Mode   = grid_mode;
+b0_sig_hm.n_d         = G_Base.n_d;
+b0_sig_hm.n_a         = G_Base.n_a;
+b0_sig_hm.n_z         = G_Base.n_z;
+b0_sig_hm.N_j         = G_Base.N_j;
+b0_sig_hm.P0_VFI      = P0_VFI;
+b0_sig_hm.CH_Spec     = CH;
+b0_sig_hm.SG_Spec     = SG;
+b0_sig_hm.P7_Spec     = P7;
+b0_sig_hm.pz0_7_c     = pz0_7_c;
+b0_sig_hm.pop_w       = pop_w;
+b0_sig_hm.D_left      = D_left;
+b0_sig_hm.Pi_Firm0_3d = Pi_Firm0_3d;
+b0_sig_hm.Hz_Zero     = Hz_Zero;
+b0_sig_hm.nz_base     = nz_base;
+b0_sig_hm.enable_haz  = enable_haz;
+b0_sig_hm.max_ig_it   = max_ig_it;
+b0_digest_hm          = IGW_MD5_Hex(sanitize_hash_tree_h2c(b0_sig_hm));
+b0_key_hm             = ['B0_', b0_digest_hm];
+b0_file_hm            = fullfile(cache_dir_hm, ['Cache_Hyst_', b0_key_hm, '.mat']);
+
+Sol_B0    = [];
+b0_hit_hm = false;
+if use_memo_hm
+    b0_map_hm = getappdata(0, 'IGW_HYST_B0_MEMO');
+    if isstruct(b0_map_hm) && isfield(b0_map_hm, b0_key_hm)
+        Sol_B0    = b0_map_hm.(b0_key_hm);
+        b0_hit_hm = true;
+    elseif isfile(b0_file_hm)
+        [b0_hit_hm, Sol_B0] = load_verified_cache_h2c(b0_file_hm, b0_digest_hm);
+        if b0_hit_hm
+            Sol_B0.jDist = match_jdist_device_h2c(Sol_B0.jDist, jDist_Init, Regs);
+            if ~isstruct(b0_map_hm), b0_map_hm = struct(); end
+            b0_map_hm.(b0_key_hm) = Sol_B0;
+            setappdata(0, 'IGW_HYST_B0_MEMO', b0_map_hm);
+        end
+    end
+end
+if ~b0_hit_hm
+    Sol_B0_Full = solve_coupled_bellman_once( ...
+        G_Base, pz0_7_c, P0_VFI, jDist_Init, Regs, pop_w, D_left, zeros(1, N_reg), ...
+        Pi_Firm0_3d, Hz_Zero, [], nz_base, enable_haz, double(CH.High_Skill_Grid_Share), max_ig_it);
+    Sol_B0 = rmfield(Sol_B0_Full, {'V', 'StatD'});
+    if use_cache_hm
+        b0_map_hm = getappdata(0, 'IGW_HYST_B0_MEMO');
+        if ~isstruct(b0_map_hm), b0_map_hm = struct(); end
+        b0_map_hm.(b0_key_hm) = Sol_B0;
+        setappdata(0, 'IGW_HYST_B0_MEMO', b0_map_hm);
+        save_atomic_cache_h2c(cache_dir_hm, b0_file_hm, b0_digest_hm, Sol_B0);
+    end
+end
 
 Pi_mig_B0    = Sol_B0.MigrationMatrix;
 w_stat_B0    = stationary_domestic_pop_vec(Pi_mig_B0, pop_w);
@@ -352,6 +415,62 @@ for kt = 1:nT
             Hz_use = Hz_Zero;
         end
 
+        % Per-(Event, Regime) MD5 cache check over exact post-packet fixed-point inputs:
+        er_sig_hm             = struct();
+        er_sig_hm.Schema      = 'H2C2_ER_v1';
+        er_sig_hm.B0_Digest   = b0_digest_hm;
+        er_sig_hm.Regime_Name = reg_name;
+        er_sig_hm.phi5_use    = phi5_use;
+        er_sig_hm.S_sub_use   = S_sub_use;
+        er_sig_hm.S_cmp_use   = S_cmp_use;
+        er_sig_hm.S_tsub_use  = S_tsub_use;
+        er_sig_hm.S_tcmp_use  = S_tcmp_use;
+        er_sig_hm.alp_use     = alp_use;
+        er_sig_hm.mun_eb_use  = mun_eb_use;
+        er_sig_hm.wat_eb_use  = wat_eb_use;
+        er_sig_hm.Stab_use    = Stab_use;
+        er_sig_hm.p_tail_5    = p_tail_5;
+        er_sig_hm.Hz_use      = Hz_use;
+        er_sig_hm.om_hist     = om_hist_init;
+        er_sig_hm.omega0_row  = omega0_row;
+        er_sig_hm.lam_fp      = lam_fp;
+        er_sig_hm.tol_fp      = tol_fp;
+        er_sig_hm.max_fp      = max_fp;
+        er_sig_hm.m_aa_keep   = m_aa_keep;
+        er_digest_hm          = IGW_MD5_Hex(sanitize_hash_tree_h2c(er_sig_hm));
+        er_key_hm             = ['ER_', er_digest_hm];
+        er_file_hm            = fullfile(cache_dir_hm, ['Cache_Hyst_', er_key_hm, '.mat']);
+
+        er_hit_hm = false;
+        ER_Hit    = [];
+        if use_memo_hm
+            er_map_hm = getappdata(0, 'IGW_HYST_ER_MEMO');
+            if isstruct(er_map_hm) && isfield(er_map_hm, er_key_hm)
+                ER_Hit    = er_map_hm.(er_key_hm);
+                er_hit_hm = true;
+            elseif isfile(er_file_hm)
+                [er_hit_hm, ER_Hit] = load_verified_cache_h2c(er_file_hm, er_digest_hm);
+                if er_hit_hm
+                    if ~isstruct(er_map_hm), er_map_hm = struct(); end
+                    er_map_hm.(er_key_hm) = ER_Hit;
+                    setappdata(0, 'IGW_HYST_ER_MEMO', er_map_hm);
+                end
+            end
+        end
+
+        if er_hit_hm
+            w_pop_cur   = ER_Hit.w_pop_cur;
+            L_skill_cur = ER_Hit.L_skill_cur;
+            omega_cur   = ER_Hit.omega_cur;
+            Step_it     = ER_Hit.Step_it;
+            fp_iters    = ER_Hit.fp_iters;
+            fp_resid    = ER_Hit.fp_resid;
+            Sol_it      = struct( ...
+                'EV_Reg',               ER_Hit.EV_Reg, ...
+                'MigrationMatrix',      ER_Hit.MigrationMatrix, ...
+                'States_Per_Region',    ER_Hit.States_Per_Region, ...
+                'Markov_RowSum_MaxErr', ER_Hit.Markov_RowSum_MaxErr);
+        else
         % Safeguarded Walker-Ni Anderson-Accelerated Outer Fixed Point over (w_pop, L_skill, omega_firm):
         w_pop_cur   = pop_w;
         L_skill_cur = L_skill_base;
@@ -454,6 +573,26 @@ for kt = 1:nT
             w_pop_cur   = w_pop_cur / max(1e-15, sum(w_pop_cur));
             L_skill_cur = max(1e-12, x_nxt((N_reg + 1):(2 * N_reg))');
             omega_cur   = min(1.0, max(0.0, x_nxt((2 * N_reg + 1):(3 * N_reg))'));
+        end
+
+        if use_cache_hm
+            ER_Save = struct( ...
+                'w_pop_cur',            w_pop_cur, ...
+                'L_skill_cur',          L_skill_cur, ...
+                'omega_cur',            omega_cur, ...
+                'Step_it',              Step_it, ...
+                'fp_iters',             fp_iters, ...
+                'fp_resid',             fp_resid, ...
+                'EV_Reg',               Sol_it.EV_Reg, ...
+                'MigrationMatrix',      Sol_it.MigrationMatrix, ...
+                'States_Per_Region',    Sol_it.States_Per_Region, ...
+                'Markov_RowSum_MaxErr', Sol_it.Markov_RowSum_MaxErr);
+            er_map_hm = getappdata(0, 'IGW_HYST_ER_MEMO');
+            if ~isstruct(er_map_hm), er_map_hm = struct(); end
+            er_map_hm.(er_key_hm) = ER_Save;
+            setappdata(0, 'IGW_HYST_ER_MEMO', er_map_hm);
+            save_atomic_cache_h2c(cache_dir_hm, er_file_hm, er_digest_hm, ER_Save);
+        end
         end
 
         ce_reg_5    = 100.0 * (((Sol_it.EV_Reg ./ Sol_B0.EV_Reg) .^ (1.0 / (1.0 - eta_c))) - 1.0);
@@ -570,6 +709,91 @@ if use_memo_hm && ~isempty(memo_key_hm)
     end
     memo_map_hm.(memo_key_hm) = Out_memo_hm;
     setappdata(0, 'IGW_HYSTERESIS_MEMO', memo_map_hm);
+end
+end
+
+function y = sanitize_hash_tree_h2c(x)
+if isa(x, 'function_handle')
+    y = func2str(x);
+elseif isstruct(x)
+    fns = fieldnames(x);
+    y   = x;
+    for k = 1:numel(fns)
+        fn = fns{k};
+        for j = 1:numel(x)
+            y(j).(fn) = sanitize_hash_tree_h2c(x(j).(fn));
+        end
+    end
+elseif iscell(x)
+    y = cell(size(x));
+    for j = 1:numel(x)
+        y{j} = sanitize_hash_tree_h2c(x{j});
+    end
+else
+    y = x;
+end
+end
+
+function y = gather_cache_tree_h2c(x)
+if isa(x, 'gpuArray')
+    y = gather(x);
+elseif isstruct(x)
+    fns = fieldnames(x);
+    y   = x;
+    for k = 1:numel(fns)
+        fn = fns{k};
+        for j = 1:numel(x)
+            y(j).(fn) = gather_cache_tree_h2c(x(j).(fn));
+        end
+    end
+elseif iscell(x)
+    y = cell(size(x));
+    for j = 1:numel(x)
+        y{j} = gather_cache_tree_h2c(x{j});
+    end
+else
+    y = x;
+end
+end
+
+function jD_out = match_jdist_device_h2c(jD_in, jD_ref, Regs)
+jD_out = jD_in;
+for r = 1:numel(Regs)
+    hk = ['HH_', Regs{r}];
+    if isfield(jD_in, hk) && isfield(jD_ref, hk) && isa(jD_ref.(hk), 'gpuArray') && ~isa(jD_in.(hk), 'gpuArray')
+        jD_out.(hk) = gpuArray(jD_in.(hk));
+    end
+end
+end
+
+function [ok, Payload] = load_verified_cache_h2c(cache_file, expected_digest)
+ok      = false;
+Payload = [];
+try
+    C_ld = load(cache_file);
+    if isfield(C_ld, 'cache_digest') && strcmp(C_ld.cache_digest, expected_digest) && isfield(C_ld, 'Cache_Payload')
+        Payload = C_ld.Cache_Payload;
+        ok      = true;
+    end
+catch
+    ok      = false;
+    Payload = [];
+end
+end
+
+function save_atomic_cache_h2c(cache_dir, cache_file, cache_digest, Raw_Payload) %#ok<INUSL>
+try
+    if ~isfolder(cache_dir)
+        mkdir(cache_dir);
+    end
+    Cache_Payload = gather_cache_tree_h2c(Raw_Payload); %#ok<NASGU>
+    tmp_mat       = [tempname(cache_dir), '.mat'];
+    save(tmp_mat, 'Cache_Payload', 'cache_digest', '-v7');
+    movefile(tmp_mat, cache_file, 'f');
+catch
+    if exist('tmp_mat', 'var') == 1 && isfile(tmp_mat)
+        delete(tmp_mat);
+    end
 end
 end
 
