@@ -12,9 +12,16 @@
 #   - 2026 boundary closure: S_Pre_5(Hormuz_Closure) == S_SS0_Init_5 = [0.40, 0.46, 0.38, 0.34, 0.42].
 # ==============================================================================
 
-Schema_Version: "1.0"
+Schema_Version: "1.1"
 Profile_ID: "NZ_Dunedin1972"
 Baseline_Anchor_Year: 2008
+
+Region_Labels_5:
+  - "Rural_North"
+  - "Rural_South"
+  - "Small"
+  - "Large"
+  - "Auckland"
 
 Slack_Labels_5:
   - "S1_HardTrunk"
@@ -45,6 +52,10 @@ Events:
     S_Drawdown_5:   [0.040, 0.060, 0.050, 0.030, 0.180]
     S_Rebuilt_5:    [0.020, 0.030, 0.030, 0.020, 0.060]
     S_Unreplaced_5: [0.020, 0.030, 0.020, 0.010, 0.120]
+    Event_Reg5_Share:          [0.102, 0.061, 0.232, 0.255, 0.350] # Diffuse national credit/housing squeeze aligned to Pop_Shares_5 + mild Auckland leverage tilt
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000] # Broad macro-financial & pastoral incidence without localized sub-cell point severance
+    Event_Reg5_Rebuild_Focus:  [0.880, 0.920, 0.900, 1.020, 1.120] # Post-GFC OCR/credit rebound favored Auckland/Large balance sheets over provincial non-bank credit
+    Spatial_Source_Anchor:     "RBNZ FSR 2008-2010, Treasury Deposit Guarantee Post-Mortem (SCF) & Stats NZ 2008 Drought GDP"
     Empirical_Direct_Loss_BNZD: 18.0
     Empirical_Crown_Fiscal_PctGDP: 4.2
     Empirical_Insurance_Reinsurance_BNZD: 0.0
@@ -74,6 +85,10 @@ Events:
     S_Drawdown_5:   [0.180, 0.040, 0.140, 0.030, 0.220]
     S_Rebuilt_5:    [0.120, 0.020, 0.080, 0.030, 0.140]
     S_Unreplaced_5: [0.060, 0.020, 0.060, 0.000, 0.080]
+    Event_Reg5_Share:          [0.010, 0.120, 0.060, 0.800, 0.010] # Greater Christchurch (Large) + Selwyn/Waimakariri (Rural_South) + Kaiapoi/Rangiora (Small)
+    Event_SubCell_Pop_Share_5: [1.000, 0.600, 0.320, 0.420, 1.000] # South Island sub-shares of Large (0.42) & Small (0.32) + Canterbury share of Rural_South (0.60)
+    Event_Reg5_Rebuild_Focus:  [0.850, 0.950, 0.880, 1.080, 1.000] # Ring-fenced SCIRT/CERA Canterbury rebuild while non-Canterbury municipal S1 renewals were deferred
+    Spatial_Source_Anchor:     "NZ Treasury WP 16/05, SCIRT Horizontal Rebuild Ledger & Toka Tu Ake EQC / ICNZ Canterbury Claims"
     Empirical_Direct_Loss_BNZD: 40.0
     Empirical_Crown_Fiscal_PctGDP: 8.8
     Empirical_Insurance_Reinsurance_BNZD: 31.0
@@ -103,6 +118,10 @@ Events:
     S_Drawdown_5:   [0.120, 0.030, 0.060, 0.100, 0.050]
     S_Rebuilt_5:    [0.090, 0.020, 0.040, 0.070, 0.050]
     S_Unreplaced_5: [0.030, 0.010, 0.020, 0.030, 0.000]
+    Event_Reg5_Share:          [0.020, 0.150, 0.250, 0.550, 0.030] # SH1/Main North Line corridor (Rural_South + Marlborough Small) & Wellington CBD/CentrePort (Large)
+    Event_SubCell_Pop_Share_5: [1.000, 0.450, 0.320, 0.580, 1.000] # Upper South Island Rural_S (0.45), South Island Small (0.32) & North Island Large incl. Wellington (0.58)
+    Event_Reg5_Rebuild_Focus:  [0.950, 1.050, 0.950, 1.020, 1.000] # NCTIR alliance SH1/rail restoration in Kaikoura/Marlborough + Wellington commercial seismic remediation
+    Spatial_Source_Anchor:     "Waka Kotahi NCTIR Post-Completion Review, MoT MERIT Freight Disruption Study & ICNZ Kaikoura Ledger"
     Empirical_Direct_Loss_BNZD: 5.5
     Empirical_Crown_Fiscal_PctGDP: 1.1
     Empirical_Insurance_Reinsurance_BNZD: 2.27
@@ -132,6 +151,10 @@ Events:
     S_Drawdown_5:   [0.070, 0.040, 0.220, 0.260, 0.280]
     S_Rebuilt_5:    [0.030, 0.020, 0.090, 0.050, 0.080]
     S_Unreplaced_5: [0.040, 0.020, 0.130, 0.210, 0.200]
+    Event_Reg5_Share:          [0.095, 0.065, 0.210, 0.260, 0.370] # National border/pandemic & 2022 refinery-exit shock with Auckland lockdown & tourism tilt
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000] # Nationwide public-health, supply-chain & refined-fuel autonomy shock across full regional cells
+    Event_Reg5_Rebuild_Focus:  [0.820, 0.860, 0.840, 1.040, 1.140] # LSAP/FLP liquidity capitalized into metro assets while provincial S3 clinical & Northland S4 refining eroded
+    Spatial_Source_Anchor:     "NZ Treasury CRRF Appropriations 2023, RBNZ Monetary Policy Review 2017-2022 & MBIE Marsden Point Assessment"
     Empirical_Direct_Loss_BNZD: 60.0
     Empirical_Crown_Fiscal_PctGDP: 18.5
     Empirical_Insurance_Reinsurance_BNZD: 0.0
@@ -161,6 +184,10 @@ Events:
     S_Drawdown_5:   [0.140, 0.150, 0.060, 0.060, 0.080]
     S_Rebuilt_5:    [0.070, 0.050, 0.030, 0.030, 0.040]
     S_Unreplaced_5: [0.070, 0.100, 0.030, 0.030, 0.040]
+    Event_Reg5_Share:          [0.420, 0.005, 0.305, 0.030, 0.240] # Tairawhiti/Wairoa/Hawke's Bay/Northland (Rural_N + Small_N) & Jan 2023 Auckland floods; Rural_S untouched
+    Event_SubCell_Pop_Share_5: [0.650, 1.000, 0.680, 1.000, 1.000] # East Coast/Northland cyclone belt in Rural_N (0.65) & North Island Small node share (0.68)
+    Event_Reg5_Rebuild_Focus:  [0.720, 1.000, 0.820, 1.040, 1.240] # Faster Auckland insured/stormwater settlement vs multi-year Tairawhiti/Wairoa SH2, bridge & slash deficit
+    Spatial_Source_Anchor:     "NZ Treasury NIWE & LTIB 2025, Ministerial Land Use Inquiry (Tairawhiti/Wairoa 2023) & ICNZ 2023-24 Claims"
     Empirical_Direct_Loss_BNZD: 14.5
     Empirical_Crown_Fiscal_PctGDP: 1.8
     Empirical_Insurance_Reinsurance_BNZD: 3.8
@@ -190,6 +217,10 @@ Events:
     S_Drawdown_5:   [0.030, 0.040, 0.040, 0.180, 0.120]
     S_Rebuilt_5:    [0.010, 0.010, 0.010, 0.060, 0.030]
     S_Unreplaced_5: [0.020, 0.030, 0.030, 0.120, 0.090]
+    Event_Reg5_Share:          [0.165, 0.115, 0.225, 0.225, 0.270] # National imported diesel/jet-fuel/urea chokepoint tilted toward diesel- & fertilizer-intensive Rural_N/Rural_S
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000] # Island-wide primary freight, harvesting & urea cost transmission across full regional cells
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.920, 0.960, 1.020, 1.060] # 93 ML Marsden Point emergency diesel reserve cushions national S4 margin while rural working-capital lags
+    Spatial_Source_Anchor:     "MFAT Iran Conflict Market Intelligence (Mar-Jun 2026) & MBIE REQ-0034222 Marsden Point Diesel Reserve (Jun 2026)"
     Empirical_Direct_Loss_BNZD: 16.5
     Empirical_Crown_Fiscal_PctGDP: 2.8
     Empirical_Insurance_Reinsurance_BNZD: 0.0

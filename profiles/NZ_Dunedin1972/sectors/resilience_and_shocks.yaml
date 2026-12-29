@@ -19,6 +19,18 @@ Slack_Gates_And_Basins:
   BottomTrawl_Benthic_S2_Drag: 0.110                    # S2 benthic nursery penalty when deferring H7 selective fisheries transition
   Taiao_And_Regen_S2_Lift: 0.240                        # S2 native sponge-catchment & marine reserve restoration gain in SS2
   Offshore_NDC_S4_S5_Drag: 0.090                        # S4/S5 BoP & fiscal buffer drag when NDC shortfall is paid via offshore FX
+  Spatial_Fungibility_Phi_5: [0.000, 0.000, 0.350, 0.700, 1.000] # Spatial pooling share phi_k in [0,1] (S1/S2 pinned; S3 hybrid; S4 grid/fuel; S5 Crown)
+  Phi5_S5_Local_StandAlone: 0.250                       # Devolved emergency fiscal regime: council debt/rates & postcode insurance stand-alone (Te Uru Kahika / RBNZ FSR 2026)
+  Phi5_S5_Hybrid_CoFunding_SS0: 0.800                   # Historical NZ CDEM/FAR/Cat-3 Crown-council emergency co-funding split (~80% Crown / ~20% local council)
+  Phi5_S5_National_Grant_SS1: 1.000                     # SS1/SS2 national taxation delivering sovereign-pooled regional emergency grants
+  Bellman_Envelope_Warn_RelDrift: 0.250                 # Persistent regional post-rebuild tail-hazard relative drift warning threshold
+  Bellman_Envelope_Recalib_RelDrift: 0.500              # Persistent regional post-rebuild tail-hazard relative drift threshold recommending Bellman outer-loop re-solve
+  Bellman_Tail_Hazard_Cap: 0.490                        # Upper bound on off-diagonal Rouwenhorst down-jump weight preserving positive diagonal persistence
+  Local_S5_Rebuild_Covenant_Exponent: 0.850             # LGFA net-debt-to-rates covenant rationing elasticity on local S1-S3 physical rebuild when Phi_5 < 1 (LGFA 2026 Covenants)
+  HalfLife_Kinetic_Scale_Elasticity: 0.550              # Hallegatte-Dumas reconstruction queueing stretch above local AMBER capacity frontier
+  HalfLife_Spend_Reluctance_Elasticity: 0.650           # Recovery half-life stretch from fiscal under-allocation / covenant-rationed rebuild share
+  Local_Emergency_Recovery_Horizon_Yrs: 16.0            # Ring-fenced municipal disaster-debt ratepayer recovery horizon (Hastings / HBRC 16-yr Cyclone Gabrielle schedule)
+  Local_Emergency_Real_Coupon_Rate: 0.035               # Real LGFA municipal recovery borrowing rate for annualized ratepayer debt-service extraction
 
 Shock_Primitives_7:
   # Ordered [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra, H5_Isolation, H6_Financial, H7_Transition]
@@ -63,6 +75,13 @@ Cascade_Coupling_Matrix:
   AMBER_To_RED_Band_Ratio: 0.620                                       # Ratio of AMBER auto-remedy threshold to RED breaking frontier
 
 SDG_NDC_And_Treaty_Anchors:
+  # Published Treasury anchors (kept distinct from OIA-20250878 micro-to-macro modeling gap):
+  #   - OIA-20250807 (2 Feb 2026; pub. 19 Feb 2026): Crown GAAP (PBE IPSAS 19) books NZD 0
+  #     financial liability for Paris NDCs, treating exposure as an off-book Specific Fiscal Risk.
+  #   - TP 26/01 & Technical Annex (11 Jun 2026): 2021-2030 NDC1 offshore mitigation gap is
+  #     85-96 MtCO2e (NZD 4.4B-5.0B central for 2030, plus up to NZD 1.6B for 2035 NDC2 point-year).
+  # Note: Retained at 84.0 Mt for 2026-2035 CSV/golden-master parity; see tracked GitHub Issue
+  # for future profile data reconciliation against TP 26/01 (85-96 MtCO2e).
   NDC_Cumulative_Gap_SS0_Mt: 84.0                       # 2026-2035 cumulative NZ NDC1/NDC2 shortfall benchmark (Treasury TP 26/01)
   NDC_Domestic_Closure_Share_SS2: 0.860                 # Share of NDC gap closed domestically via CERF, phi_DC & Taiao in SS2
   Benthic_Trawl_Exposure_SS0: 0.680                     # Demersal/shelf habitat harvest share exposed to bottom-contact trawl gear
@@ -70,3 +89,74 @@ SDG_NDC_And_Treaty_Anchors:
   Treaty_Customary_Asset_Vuln_SS0: 0.580                # Te Tiriti fisheries/forestry/whenua & marae exposure under SS0 slack
   Treaty_CoGovernance_Gain_SS2: 0.360                   # Whanau Ora, iwi/hapu Taiao & marae civil-defence resilience lift in SS2
   Bellman_Tail_DownJump_SS0: 0.065                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check
+Statutory_Rates_Cap_Overlay:
+  # Wave H2-B: Statutory Non-Water Council Rates Cap & Three-Waters CCO Carve-Out Sidecar
+  Enable_Rates_Cap_Default: false                       # Strict 0-ULP baseline invariance when false
+  Source_Anchor: "NZ Local Government (Rates Capping) Bill 2026 (2-4%/yr non-water band, 2027-2029 transition, 1 Jul 2029 binding); DIA Local Water Done Well Water CCO economic regulation; LGFA 2026 Net-Debt-to-Revenue covenants; IGWelfare Table 43B (0.613% GDP/yr S4B benchmark, 8.0:1 annual loss ratio)"
+  Cap_Transition_Start_Year: 2027                       # LTP advisory transition window start (years)
+  Cap_Binding_Year: 2029                                # Binding statutory non-water cap start (1 July 2029)
+  Rolling_Compliance_Window_Yrs: 3                      # Statutory rolling compliance horizon (years)
+  Cap_Nominal_Floor_PctYr: 2.000                        # Lower bound of statutory non-water target band (%/yr nominal per rating unit)
+  Cap_Nominal_Ceiling_PctYr: 4.000                      # Upper bound of statutory non-water target band (%/yr nominal per rating unit)
+  Reference_CPI_Inflation_PctYr: 2.000                  # RBNZ CPI target midpoint anchor for real rate deflation (%/yr)
+  Transition_Band_Position_01: 0.850                    # Relative band position in [0, 1] during 2027-2028 LTP transition
+  Binding_Band_Position_01: 0.250                       # Relative band position in [0, 1] under binding 2029+ statutory enforcement
+  Uncapped_Water_Utility_Share_S4B: 0.380               # Ring-fenced Three-Waters CCO share of council Sector 4B trunk mandate
+  CarveOut_Fee_Shift_Share: 0.550                       # Share of binding cap gap shifted onto uncapped Water CCO fees vs S4B renewal rationing
+  Max_Water_CarveOut_Surcharge_Frac: 0.650              # Economic-regulator / LGFA ceiling on extra Water CCO surcharge relative to base water bill
+  Max_Preventive_Cannibalization_Share: 0.750           # Max fraction of annual local S4B preventive renewal rationable before regulator exemption breach
+  Water_Utility_Fixed_Regressive_Share: 0.820           # Fixed + inelastic essential-volume share of Water CCO charges incident flatly on Q1 households
+  S4B_Preventive_Benchmark_PctGDPYr: 0.613              # Table 43B steady-state Sector 4B preventive renewal benchmark (% GDP/yr)
+  Backlog_Accrual_Per_CumPctGDP_Deferred: 4.200         # Physical S4B backlog jump (pp) per 1% GDP cumulative deferred preventive renewal
+  Matched_Horizon_Annual_OpLoss_Ratio: 8.000            # Table 43B matched-horizon annual operating loss ratio per unit deferred S4B preventive renewal
+  Rel_Infra_Cost_Drift_Real_Yr: 0.0135                  # Stats NZ Capital Goods Price Index (Civil Construction) minus CPI real annual drift (pi_CGPI - pi_CPI)
+  SS2_Infra_Cost_Drift_Compression_Share: 0.550         # Fraction of real civil-construction cost drift compressed by SS2 13-wave procurement standardization
+Insurance_Retreat_Overlay:
+  # Wave H2-A: Endogenous Private Insurance Retreat, Absorbing Hazard-Zone State (z_haz) & Cat-3 Buyouts
+  Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
+  Source_Anchor: "RBNZ Financial Stability Report (2025-2026 Flood & Coastal Insurance Retreat Stress Tests); MfE National Adaptation Plan Cat-2P/Cat-3 Red-Zone Buyout Framework (Auckland Council / Hastings DC Crown-Council Buyouts); ICNZ Gabrielle & Auckland Anniversary Loss Ratios"
+  Retreat_S12_Threshold: 0.330                          # Critical local mean (S1, S2) slack below which private insurer retreat activates (< S_SS0 = 0.430)
+  Parcel_Hazard_Footprint_5: [0.180, 0.120, 0.110, 0.090, 0.080] # Max residential parcel share in flood/coastal hazard sub-cell [Rural_N, Rural_S, Small, Large, Auckland] (RBNZ/NIWA 1-in-100y)
+  Physical_Parcel_Primitive_Mask_7: [1, 1, 0, 0, 0, 0, 0] # Actuarial property-peril mask [H1_Kinetic, H2_Hydro, H3..H7=0]: only physical perils trigger parcel retreat/Cat-3 buyouts
+  Retreat_Annual_Hazard_Scale: 0.220                    # Annual hazard-zone entry intensity as local S1/S2 collapses below threshold
+  Retreat_Hazard_Convexity_Gamma: 1.350                 # Convexity exponent on normalized local S1/S2 shortfall
+  Retreat_Annual_Prob_Cap: 0.350                        # Upper bound on annual regional hazard-zone transition probability
+  Haircut_Gate_Amplification_Elasticity: 0.450          # Elasticity scaling shock-ray Housing_Q_Haircut_Pct_7 by excess sub-cell S1/S2 gate stress
+  Max_Collateral_Haircut_Frac: 0.550                    # Upper bound on uncompensated regional hazard-zone property collateral haircut fraction
+  Owner_Equity_Exposure_Frac_Q: 0.500                   # Owner-occupied property collateral exposure fraction of Q_reg crystallized on exit
+  LVR_Collateral_Tightening_Mult: 0.850                 # Multiplier on net collateral haircut tightening chi_bar (reducing xi_hh mortgage LVR access)
+  Uninsured_Maint_Surcharge_Mult: 0.085                 # Multiplier on raw collateral haircut adding uninsured self-maintenance carry to mu_maint
+  Uninsured_RiskPrem_Flow_Mult: 0.030                   # Multiplier on net haircut * Q_reg adding annual uninsured risk-reserve flow to ebar_energy
+  Cat3_Buyout_Compensation_Share: 0.850                 # Crown Category-3 red-zone buyout compensation share of raw collateral haircut when Phi_5 = 1
+  Cat3_Buyout_Exit_Clearance_Share: 0.800               # Fraction of hazard-zone parcels cleared back to non-hazard status (1 -> 0) under funded buyout
+  LowEquity_LVR_Deposit_Buffer_Frac_Q: 0.200            # Replacement LVR deposit threshold fraction of Q_reg defining underwater collateral lock-in
+  Collateral_LockIn_Mobility_Penalty: 2.400             # Gumbel out-migration utility penalty per unit underwater collateral lock-in intensity
+  Offshore_Reinsurance_Share: 0.780                     # RBNZ / ICNZ Canterbury (ChCh_2011) & Gabrielle offshore reinsurance treaty share of insured losses
+  Private_Insured_Loss_Share_Direct: 0.550              # Private/EQC insured share of direct physical peril (H1/H2) catastrophe losses
+Coupled_Hysteresis_Overlay:
+  # Wave H2-C: Coupled Dixit-Pindyck Tradable Anchor Exit, Tax-Base Denominator & Gumbel Demographic Hysteresis
+  Enable_Coupled_Hysteresis_Default: false              # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
+  Source_Anchor: "Dixit & Pindyck (1994) Investment Under Uncertainty; MBIE Regional Economic Activity & Provincial Primary/Processing Plant Closures (2023-2026); Transpower Te Mauri Hiko HVDC/Industrial Exergy Reliability; NZ Defence Capability Plan & Ring-4 Clean-Exergy Dual-Use Procurement Anchors"
+  S1_Trunk_Reliability_Weight: 0.600                    # Weight on S1 trunk integrity vs (1 - w) on S4 exergy/corridor autonomy in S14_eff
+  Abandonment_S14_Threshold: 0.310                      # Incumbent plant abandonment trigger S_crit (< S14_SS0 = 0.376)
+  ReEntry_Hysteresis_Deadband: 0.055                    # Sunk-capital re-entry deadband dS_hyst > 0 (S_crit + dS_hyst = 0.365 < S14_SS0)
+  Exit_Hazard_Surge_Max: 0.380                          # Max period downgrade surge added to p_dn_0 when S14_eff collapses below S_crit
+  Exit_Hazard_Convexity_Gamma: 1.300                    # Convexity exponent on normalized S14 abandonment shortfall
+  Downgrade_Prob_Cap: 0.650                             # Upper bound on period firm downgrade probability p_dn(r)
+  Sunk_ReEntry_Suppression_Floor: 0.120                 # Fractional floor on p_up / p_up_0 inside deadband after trough anchor closure (p_up << p_dn)
+  Upgrade_Prob_Floor: 0.015                             # Strict positive lower bound on period firm upgrade probability p_up(r)
+  Upgrade_Prob_Cap: 0.480                               # Upper bound on period firm upgrade probability p_up(r)
+  Stewardship_Upgrade_Elasticity: 0.250                 # Proportional lift on p_up_0 when Dual-Use + Ring-4 raise S14_eff above S14_SS0
+  Skill_Density_Survival_Elasticity: 0.220              # Sensitivity of S14_eff to regional skilled-workforce density ratio (L_skill / L_skill_0 - 1)
+  High_Skill_Grid_Share: 0.500                          # Top fraction of adult human-capital grid h defining skilled regional workforce
+  Tradable_Anchor_Wage_PassThrough: 0.420               # Elasticity of regional wage offer w_reg wrt mean tradable firm productivity z_bar / z_bar_0
+  Regional_Wage_Floor_Ratio: 0.720                      # Lower-bound ratio on regional wage offer relative to SS0 baseline
+  Commercial_Rating_Base_Share_SS0: 0.280               # Commercial/industrial share of council rating & utility fixed-cost base at SS0
+  Fixed_Trunk_Overhead_Share_Ebar: 0.350                # Share of baseline household ebar_energy representing fixed regional trunk/network overhead
+  TaxBase_Denominator_Floor: 0.400                      # Lower bound on normalized regional tax-base denominator D_base(r)
+  DualUse_Procurement_Survival_Weight: 0.110            # Survival-index lift on S14_eff from Dual-Use local procurement & civil-engineering capability
+  Ring4_CleanExergy_Survival_Weight: 0.140              # Survival-index lift on S14_eff from Ring-4 phi_DC clean exergy & Sector 2 innovation
+  Stabilization_Eval_Horizon_Yrs: 30                    # Post-launch year offset for evaluating 5-sector Dual-Use & Ring-4 stabilization gains
+  FixedPoint_Damping_Lambda: 0.550                      # Damped outer fixed-point relaxation weight on (w_pop, omega_firm)
+  FixedPoint_Convergence_Tol: 1.0e-6                    # Sup-norm convergence tolerance on joint (w_pop, omega_firm) fixed point
+  FixedPoint_Max_Outer_Iter: 32                         # Maximum outer coupled Bellman-hysteresis iterations

@@ -1,9 +1,11 @@
 function Out = Compute_NDC_Compliance_Ledger(Params, Opts)
 %% PURE PARIS NDC1/NDC2, EXOTIC-PINE SATURATION & EXERGY ABATEMENT LEDGER (4REG & 5REG POLYMORPHIC)
 % File: src/ledgers/Compute_NDC_Compliance_Ledger.m
-% Reconciles Treasury TP 26/01 offshore mitigation liabilities, post-2050 exotic
-% pine saturation vs. native taiao sinks, and Keen-Labrousse electrification
-% across 2.0% SRTP and 8.0% hurdle discount rates (0 loops).
+% Reconciles Treasury TP 26/01 & Technical Annex (11 Jun 2026: 85-96 MtCO2e NDC1
+% offshore mitigation, NZD 4.4B-5.0B + up to NZD 1.6B NDC2) and OIA-20250807
+% (19 Feb 2026: PBE IPSAS 19 off-balance-sheet Specific Fiscal Risk treatment),
+% alongside post-2050 exotic-pine saturation vs. native taiao sinks and domestic exergy
+% abatement (Keen-Labrousse electrification across 2.0% SRTP and 8.0% hurdle discount rates; 0 loops).
 % Native '4reg' ([T x 4]) and '5reg' ([T x 5]) regional trajectories with exact 1e-12
 % national & 4-region rollup conservation via Load_Sectoral_Exergy_Spec & Aggregate_Rural_Regions.
 
@@ -116,7 +118,7 @@ SummaryTable = table(Regime_Names, ...
     'VariableNames', {'NDC_Regime', 'NDC1_Gap_MtCO2e', 'PV_Offshore_2pct_BNZD', 'PV_Offshore_8pct_BNZD', 'LTFM_Anchored_Nat_CE_Pct'});
 
 Rollup_4Reg = struct( ...
-    'Regions_4',    {{'Rural', 'Small', 'Large', 'Auckland'}}, ...
+    'Regions_4',    {Topo.Regions_4}, ...
     'Pop_Weights_4', Pop_W_4, ...
     'E_Roll_Tx4',    E_Roll_Tx4, ...
     'E_Exergy_Tx4',  E_Exergy_Tx4, ...

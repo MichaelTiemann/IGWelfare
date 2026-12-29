@@ -41,10 +41,9 @@ assert(isfield(tpl_yaml, 'PAYE_Schedule_Overlay') && isfield(tpl_yaml.PAYE_Sched
 fprintf('  [PASS] All 4 empirical profiles + TEMPLATE_Profile load PAYE_Schedule_Overlay with 0-bit DataSpec.Digest invariance.\n');
 
 %% 2. EXACT FISCAL EQUIVALENCE, NON-NEGATIVITY & PROGRESSIVITY ACROSS PROFILES
-tmp_out = fullfile(tempdir(), 'igw_paye_test_out');
-if ~isfolder(tmp_out)
-    mkdir(tmp_out);
-end
+tmp_out = tempname();
+mkdir(tmp_out);
+cleanup_paye = onCleanup(@() local_cleanup_paye(tmp_out)); %#ok<NASGU>
 
 for p_i = 1:numel(profiles)
     pid = profiles{p_i};
@@ -137,4 +136,8 @@ end
 function tf = isfile_compat(p)
 d = dir(p);
 tf = ~isempty(d) && ~d(1).isdir;
+end
+
+function local_cleanup_paye(d)
+if isfolder(d), rmdir(d, 's'); end
 end

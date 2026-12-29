@@ -11,6 +11,19 @@ if exist(filepath, 'file') ~= 2
     error('IGWelfare:MissingYAML', 'YAML file not found: %s', filepath);
 end
 
+persistent igw_yaml_keys igw_yaml_vals
+if isempty(igw_yaml_keys)
+    igw_yaml_keys = {};
+    igw_yaml_vals = {};
+end
+d_info    = dir(filepath);
+cache_key = sprintf('%s|%.12f|%d', filepath, d_info(1).datenum, d_info(1).bytes);
+hit_idx   = find(strcmp(igw_yaml_keys, cache_key), 1);
+if ~isempty(hit_idx)
+    S = igw_yaml_vals{hit_idx};
+    return;
+end
+
 raw_text = fileread(filepath);
 lines    = regexp(raw_text, '\r\n|\n|\r', 'split');
 
@@ -108,6 +121,8 @@ for ln = 1:numel(lines)
         end
     end
 end
+igw_yaml_keys{end + 1} = cache_key;
+igw_yaml_vals{end + 1} = S;
 end
 
 %% --- LOCAL HELPERS ---

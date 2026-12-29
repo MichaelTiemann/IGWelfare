@@ -1,3 +1,4 @@
+function test_cr3_sankey_and_taxbase_rates()
 %% TEST_CR3_SANKEY_AND_TAXBASE_RATES
 % Wave CR3 Verification Suite:
 %   1. Compute_Cohort_Incidence_And_TaxBase_Ledger: Crown vs. Local Council Rates decomposition,
@@ -11,10 +12,12 @@
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
 setup_igw_paths;
+old_vis = get(0, 'DefaultFigureVisible');
 set(0, 'DefaultFigureVisible', 'off');
 
-tmp_out = fullfile(tempdir, 'igw_test_cr3_out');
-if ~isfolder(tmp_out), mkdir(tmp_out); end
+tmp_out = tempname();
+mkdir(tmp_out);
+cleanup_cr3 = onCleanup(@() local_cleanup_cr3(tmp_out, old_vis)); %#ok<NASGU>
 
 fprintf('Running Wave CR3 Sankey, TaxBase Incidence & HTML5 Explorer Parity Tests...\n');
 
@@ -151,3 +154,9 @@ assert(~isempty(strfind(pm_html, 'localRatesMirageStrip')), 'Policy Mirage HTML 
 assert(~isempty(strfind(ch_html, 'chLocalRatesStrip')),     'Clearinghouse HTML explorer missing chLocalRatesStrip.');
 
 fprintf('  [PASS] test_cr3_sankey_and_taxbase_rates: Crown-Local TaxBase, 29-Node Sankey, 4-Panel Plot & 3 HTML5 Explorers verified.\n');
+end
+
+function local_cleanup_cr3(d, old_v)
+set(0, 'DefaultFigureVisible', old_v);
+if isfolder(d), rmdir(d, 's'); end
+end

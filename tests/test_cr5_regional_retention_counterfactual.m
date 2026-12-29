@@ -19,8 +19,9 @@ function test_cr5_regional_retention_counterfactual()
 
 Ensure_Workbench_Initialized;
 
-tmp_dir = fullfile(tempdir, 'igw_test_cr5');
-if ~isfolder(tmp_dir), mkdir(tmp_dir); end
+tmp_dir = tempname();
+mkdir(tmp_dir);
+cleanup_cr5 = onCleanup(@() local_cleanup_cr5(tmp_dir)); %#ok<NASGU>
 
 profs   = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987'};
 Out_Map = struct();
@@ -88,4 +89,8 @@ assert(Out_Map.NZ_Dunedin1972.Nat_Deadweight_Loss_pp > 3.50 && ...
     'Expected deadweight loss of regional nest-feathering to order: NZ_GUiNZ2009 > NZ_Dunedin1972 (>3.5 pp Nat, >8.0 pp RN) > 2x FI_FBC1987.');
 
 fprintf('[PASS] test_cr5_regional_retention_counterfactual: All NZ & FI phi in [0,1] Bellman & Visitor-Enclave invariants verified.\n');
+end
+
+function local_cleanup_cr5(d)
+if isfolder(d), rmdir(d, 's'); end
 end

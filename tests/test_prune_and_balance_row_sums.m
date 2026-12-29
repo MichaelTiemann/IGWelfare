@@ -23,7 +23,7 @@ B = [0.01  0.40  1.55  0.00  0.00  0.00;
      0.09  0.80  1.50  0.60  0.98  0.20;
      0.00  0.10  1.20  3.10 81.39  6.00];
 C = [3.5 0.04 0.5;  0.2 40.0 16.7;  0.1 0.06 38.2];
-C = bsxfun(@times, C, (sum(A, 1)') ./ sum(C, 2));
+C = C .* ((sum(A, 1)') ./ sum(C, 2));
 assert(max(abs(sum(A, 1)' - sum(C, 2))) < 1e-12, 'chain fixture construction failed');
 
 bad = {};

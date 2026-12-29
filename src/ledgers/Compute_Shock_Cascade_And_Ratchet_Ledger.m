@@ -483,41 +483,34 @@ end
 
 function [lam_amb, lam_red, lam_red_fis, lam_red_hrd] = solve_ray_frontiers_vec( ...
     Spec, S_base, Rays_9x7, red_fis, red_hard, amb_rat, eff_base, eff_cur, enable_resil, enable_tier3)
-nRays = size(Rays_9x7, 1);
+% Hoist static shock/slack primitives once and fuse the 4 monotone bisection targets
+% [red_fis, red_hard, amb_fis, amb_hard], deduplicating shared midpoints across targets
+% and vectorizing slack gate depletion across all rays simultaneously (< 1e-14 parity):
+SG         = Spec.Slack;
+P7         = Spec.Shocks;
+nRays      = size(Rays_9x7, 1);
+s_base_1x5 = double(S_base(:)');
+eps_1x5    = double(SG.Eps_Pole_5(:)');
+s_ref_1x5  = double(SG.S_Ref_Norm_5(:)');
+gam_1x5    = double(SG.Gamma_Gate_5(:)');
+fis_7      = double(P7.Fiscal_Emergency_PctGDP_7(:));
+s4b_7      = double(P7.S4B_Trunk_Damage_Pct_7(:));
+hard_7     = double(P7.Cohort_Hardship_Push_pp_7(:));
+fh_7x2     = [fis_7, hard_7];
+idx_p      = P7.Primary_Slack_Anchor_Idx_7(:);
+idx_q      = P7.Secondary_Slack_Anchor_Idx_7(:);
 
-lam_red_fis = bisect_rays(Spec, S_base, Rays_9x7, red_fis,  'FISCAL',   eff_base, eff_cur, enable_resil, enable_tier3, nRays);
-lam_red_hrd = bisect_rays(Spec, S_base, Rays_9x7, red_hard, 'HARDSHIP', eff_base, eff_cur, enable_resil, enable_tier3, nRays);
-lam_red     = min(lam_red_fis, lam_red_hrd);
+gam_col    = gam_1x5(:);
+w_pri_1x7  = (gam_col(idx_p) ./ max(1e-12, gam_col(idx_p) + gam_col(idx_q)))';
+w_sec_1x7  = 1.0 - w_pri_1x7;
 
-lam_amb_fis = bisect_rays(Spec, S_base, Rays_9x7, amb_rat * red_fis,  'FISCAL',   eff_base, eff_cur, enable_resil, enable_tier3, nRays);
-lam_amb_hrd = bisect_rays(Spec, S_base, Rays_9x7, amb_rat * red_hard, 'HARDSHIP', eff_base, eff_cur, enable_resil, enable_tier3, nRays);
-lam_amb     = min(lam_amb_fis, lam_amb_hrd);
+% Precompute [nRays x 5] capacity draw matrix (eliminating inner k = 1:5 depletion loop):
+CapDraw_7x5 = zeros(7, 5);
+cap_draw_7  = fis_7 + s4b_7;
+for j = 1:7
+    CapDraw_7x5(j, idx_p(j)) = cap_draw_7(j);
 end
-
-function lam_star = bisect_rays(Spec, S_base, Rays_9x7, target_val, metric_mode, eff_base, eff_cur, enable_resil, enable_tier3, nRays)
-lo = zeros(nRays, 1);
-hi = 30.0 * ones(nRays, 1);
-for it = 1:60
-    mid  = 0.5 * (lo + hi);
-    val  = eval_ray_severity_vec(Spec, S_base, Rays_9x7, mid, metric_mode, eff_base, eff_cur, enable_resil, enable_tier3);
-    mask = (val >= target_val);
-    hi(mask)  = mid(mask);
-    lo(~mask) = mid(~mask);
-end
-lam_star = 0.5 * (lo + hi);
-end
-
-function val_9 = eval_ray_severity_vec(Spec, S_base, Rays_9x7, lam_9, metric_mode, eff_base, eff_cur, enable_resil, enable_tier3)
-P7        = Spec.Shocks;
-eps_5     = double(Spec.Slack.Eps_Pole_5(:)');
-fis_7     = double(P7.Fiscal_Emergency_PctGDP_7(:));
-s4b_7     = double(P7.S4B_Trunk_Damage_Pct_7(:));
-hard_7    = double(P7.Cohort_Hardship_Push_pp_7(:));
-idx_p     = P7.Primary_Slack_Anchor_Idx_7(:)';
-cap_draw7 = (fis_7 + s4b_7)'; % Direct physical + fiscal capacity draw per unit shock
-
-nRays = size(Rays_9x7, 1);
-val_9 = zeros(nRays, 1);
+RayDraw_9x5 = Rays_9x7 * CapDraw_7x5;
 
 if enable_resil
     proc_ratio = eff_base / max(1e-9, eff_cur);
@@ -527,28 +520,113 @@ else
     cong_slope = 1.0 - eff_base;
 end
 
-for r = 1:nRays
-    lam = lam_9(r);
-    ray = Rays_9x7(r, :);
-    if enable_resil
-        depl_5 = zeros(1, 5);
-        for k = 1:5
-            m_k = (idx_p == k);
-            depl_5(k) = lam * sum(ray(m_k) .* cap_draw7(m_k));
-        end
-        S_eff = max(0.25 * eps_5, S_base - depl_5);
-    else
-        S_eff = S_base;
+gate_denom_1x5 = eps_1x5 + s_ref_1x5;
+s_floor_1x5    = 0.25 * eps_1x5;
+u_denom_1x5    = max(1e-6, 1.0 - s_ref_1x5);
+sr_cap         = 1.0 - min(eps_1x5);
+Gam0_7x7       = Spec.Gamma0_7x7;
+I7             = eye(7);
+
+% Columns: [1 = red_fis, 2 = red_hard, 3 = amb_fis, 4 = amb_hard]
+targets_1x4 = [red_fis, red_hard, amb_rat * red_fis, amb_rat * red_hard];
+lo_9x4      = zeros(nRays, 4);
+hi_9x4      = 30.0 * ones(nRays, 4);
+
+if ~enable_resil
+    % X_tot == I7 and S_eff == S_base independent of lambda: pure [9 x 4] matrix arithmetic
+    base_fh_9x2 = (proc_ratio * Rays_9x7) * fh_7x2; % [nRays x 2]
+    c_9x4       = [base_fh_9x2(:, 1), base_fh_9x2(:, 2), base_fh_9x2(:, 1), base_fh_9x2(:, 2)];
+    for it = 1:60
+        mid_9x4  = 0.5 * (lo_9x4 + hi_9x4);
+        val_9x4  = mid_9x4 .* (1.0 + cong_slope * max(0.0, mid_9x4 - 1.0)) .* c_9x4;
+        mask     = (val_9x4 >= targets_1x4);
+        hi_9x4(mask)  = mid_9x4(mask);
+        lo_9x4(~mask) = mid_9x4(~mask);
     end
-    [~, X_tot, ~, ~] = build_shock_propagator(Spec, S_eff, enable_resil, enable_tier3);
-    tail_env     = lam * (1.0 + cong_slope * max(0.0, lam - 1.0));
-    eff_load_1x7 = (tail_env * proc_ratio * ray) * X_tot;
-    if strcmp(metric_mode, 'FISCAL')
-        val_9(r) = eff_load_1x7 * fis_7;
-    else
-        val_9(r) = eff_load_1x7 * hard_7;
+elseif ~enable_tier3
+    % Zero-Tier-3: Res == I7, so all 9 rays x 4 targets evaluate in pure vectorized array ops (zero eig / backslash)
+    Ray_fis_9x7 = Rays_9x7 .* fis_7';
+    Ray_hrd_9x7 = Rays_9x7 .* hard_7';
+    for it = 1:60
+        mid_9x4 = 0.5 * (lo_9x4 + hi_9x4);
+        val_9x4 = zeros(nRays, 4);
+        for tc = 1:4
+            lam_9     = mid_9x4(:, tc);
+            S_eff_9x5 = max(s_floor_1x5, s_base_1x5 - lam_9 .* RayDraw_9x5);
+            M_9x5     = ((eps_1x5 + S_eff_9x5) ./ gate_denom_1x5) .^ (-gam_1x5);
+            G_9x7     = (M_9x5(:, idx_p) .^ w_pri_1x7) .* (M_9x5(:, idx_q) .^ w_sec_1x7);
+            tenv_9    = (lam_9 .* (1.0 + cong_slope * max(0.0, lam_9 - 1.0))) * proc_ratio;
+            if tc == 1 || tc == 3
+                val_9x4(:, tc) = tenv_9 .* sum(Ray_fis_9x7 .* G_9x7, 2);
+            else
+                val_9x4(:, tc) = tenv_9 .* sum(Ray_hrd_9x7 .* G_9x7, 2);
+            end
+        end
+        mask = (val_9x4 >= targets_1x4);
+        hi_9x4(mask)  = mid_9x4(mask);
+        lo_9x4(~mask) = mid_9x4(~mask);
+    end
+else
+    % Full Tier-3 cascades: vectorize gate & utilization math over all [9 x 4] states at once,
+    % and deduplicate identical midpoints per ray before solving the 7x7 resolvent:
+    N_eval = nRays * 4;
+    RayDraw_36x5 = repmat(RayDraw_9x5, 4, 1);
+    Rays_36x7    = repmat(Rays_9x7, 4, 1);
+    for it = 1:60
+        mid_9x4   = 0.5 * (lo_9x4 + hi_9x4);
+        lam_36    = mid_9x4(:);
+        S_eff_36  = max(s_floor_1x5, s_base_1x5 - lam_36 .* RayDraw_36x5);
+        M_36x5    = ((eps_1x5 + S_eff_36) ./ gate_denom_1x5) .^ (-gam_1x5);
+        G_36x7    = (M_36x5(:, idx_p) .^ w_pri_1x7) .* (M_36x5(:, idx_q) .^ w_sec_1x7);
+        S_clp_36  = min(1.0, max(0.0, S_eff_36));
+        U_rat_36  = (1.0 - S_clp_36) ./ u_denom_1x5;
+        U_gov_36  = U_rat_36(:, idx_p) .* w_pri_1x7 + U_rat_36(:, idx_q) .* w_sec_1x7;
+        tenv_36   = (lam_36 .* (1.0 + cong_slope * max(0.0, lam_36 - 1.0))) * proc_ratio;
+        RG_36x7   = (tenv_36 .* Rays_36x7) .* G_36x7;
+
+        val_9x4 = zeros(nRays, 4);
+        for r = 1:nRays
+            m_r = mid_9x4(r, :);
+            res_fh_cache = zeros(2, 4);
+            computed     = false(1, 4);
+            for tc = 1:4
+                if ~computed(tc)
+                    idx36 = r + (tc - 1) * nRays;
+                    ug    = U_gov_36(idx36, :)';
+                    Gam   = Gam0_7x7 .* sqrt(ug * ug');
+                    sr    = max(abs(eig(Gam)));
+                    if sr > sr_cap
+                        Gam = Gam * (sr_cap / sr);
+                    end
+                    Res_fh = ((I7 - Gam) \ I7) * fh_7x2; % [7 x 2]
+                    same_m = (m_r == m_r(tc));
+                    for ts = find(same_m)
+                        idx_s   = r + (ts - 1) * nRays;
+                        pair_s  = RG_36x7(idx_s, :) * Res_fh; % [1 x 2]
+                        res_fh_cache(:, ts) = pair_s';
+                        computed(ts)        = true;
+                    end
+                end
+                if tc == 1 || tc == 3
+                    val_9x4(r, tc) = res_fh_cache(1, tc);
+                else
+                    val_9x4(r, tc) = res_fh_cache(2, tc);
+                end
+            end
+        end
+        mask = (val_9x4 >= targets_1x4);
+        hi_9x4(mask)  = mid_9x4(mask);
+        lo_9x4(~mask) = mid_9x4(~mask);
     end
 end
+
+lam_star_9x4 = 0.5 * (lo_9x4 + hi_9x4);
+lam_red_fis  = lam_star_9x4(:, 1);
+lam_red_hrd  = lam_star_9x4(:, 2);
+lam_amb_fis  = lam_star_9x4(:, 3);
+lam_amb_hrd  = lam_star_9x4(:, 4);
+lam_red      = min(lam_red_fis, lam_red_hrd);
+lam_amb      = min(lam_amb_fis, lam_amb_hrd);
 end
 
 %% ========================================================================
@@ -955,15 +1033,19 @@ if enable_resil
     m_5 = double(Spec.Eval_Gate_Fn(S_vec))';
     g_7 = (m_5(idx_p) .^ w_pri_7) .* (m_5(idx_q) .^ (1.0 - w_pri_7));
 
-    s_ss0     = double(SG.S_SS0_Init_5(:));
-    s_ss2     = double(SG.S_SS2_Target_5(:));
-    s_cur     = double(S_vec(:));
-    s_gov_0   = w_pri_7 .* s_ss0(idx_p) + (1.0 - w_pri_7) .* s_ss0(idx_q);
-    s_gov_2   = w_pri_7 .* s_ss2(idx_p) + (1.0 - w_pri_7) .* s_ss2(idx_q);
-    s_gov_cur = w_pri_7 .* s_cur(idx_p) + (1.0 - w_pri_7) .* s_cur(idx_q);
-    prog_7    = (s_gov_cur - s_gov_0) ./ max(1e-6, s_gov_2 - s_gov_0);
-    hl_mult_7 = max(1.0 - k_hl, 1.0 - k_hl * min(1.0, prog_7));
-    hl_7      = hl0_7 .* hl_mult_7;
+    if nargout >= 4
+        s_ss0     = double(SG.S_SS0_Init_5(:));
+        s_ss2     = double(SG.S_SS2_Target_5(:));
+        s_cur     = double(S_vec(:));
+        s_gov_0   = w_pri_7 .* s_ss0(idx_p) + (1.0 - w_pri_7) .* s_ss0(idx_q);
+        s_gov_2   = w_pri_7 .* s_ss2(idx_p) + (1.0 - w_pri_7) .* s_ss2(idx_q);
+        s_gov_cur = w_pri_7 .* s_cur(idx_p) + (1.0 - w_pri_7) .* s_cur(idx_q);
+        prog_7    = (s_gov_cur - s_gov_0) ./ max(1e-6, s_gov_2 - s_gov_0);
+        hl_mult_7 = max(1.0 - k_hl, 1.0 - k_hl * min(1.0, prog_7));
+        hl_7      = hl0_7 .* hl_mult_7;
+    else
+        hl_7 = hl0_7;
+    end
 else
     g_7  = ones(7, 1);
     hl_7 = hl0_7;

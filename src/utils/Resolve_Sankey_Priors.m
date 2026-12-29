@@ -92,6 +92,15 @@ if strcmpi(DS.Profile_ID, 'FI_FBC1987') || strcmpi(SP.Country_Short, 'FI')
     def_emig_t0 = [0.015, 0.035, 0.065];
     def_core_t0 = [0.04, 0.82, 0.04, 0.10];
     def_thrv_t0 = [0.00, 0.16, 0.16, 0.68];
+elseif strcmpi(DS.Profile_ID, 'SE_SCB1987') || strcmpi(SP.Country_Short, 'SE')
+    def_t0_lbl  = 'T0 (1987 SCB Register Cohort Inception)';
+    def_t0_btn  = 'T0: 1987 Sweden Inception';
+    def_q_t0    = [0.90, 1.08, 1.38, 1.78];
+    def_tau_l   = 0.340; def_tau_c = 0.190; def_tau_k = 0.280; def_tau_b = 0.140;
+    def_gece_t0 = 0.092; def_kwh_m = 1.18;  def_psy_t0 = 0.170;
+    def_emig_t0 = [0.014, 0.032, 0.060];
+    def_core_t0 = [0.04, 0.81, 0.04, 0.11];
+    def_thrv_t0 = [0.00, 0.15, 0.15, 0.70];
 elseif strcmpi(DS.Profile_ID, 'NZ_GUiNZ2009')
     def_t0_lbl  = 'T0 (2009 GUiNZ Cohort Inception)';
     def_t0_btn  = 'T0: 2009 GUiNZ Inception';
@@ -157,6 +166,23 @@ if strcmpi(DS.Profile_ID, 'FI_FBC1987') || strcmpi(SP.Country_Short, 'FI')
     def_ps09_r1  = [0.18, 0.58, 0.24]; def_ps09_r2 = [0.06, 0.58, 0.36]; def_ps09_r3 = [0.03, 0.44, 0.53];
     def_core_09  = [0.04, 0.80, 0.05, 0.11];
     def_thrv_09  = [0.00, 0.15, 0.20, 0.65];
+elseif strcmpi(DS.Profile_ID, 'SE_SCB1987') || strcmpi(SP.Country_Short, 'SE')
+    def_09_lbl   = 'T2009 (2009 Maxtaxa & TFR-1.89 Peak)';
+    def_09_btn   = 'T2009: 2009 Sweden Peak';
+    def_09_src   = 'SCB 2009 TFR (1.89) & Maastricht Debt (38.0% GDP); 2002 Maxtaxa Forskola & 2008 Fastighetsavgift';
+    def_q_09     = [0.96, 1.18, 1.62, 2.28];
+    def_w_09     = [0.88, 0.93, 0.99, 1.12];
+    def_tl_09    = 0.340; def_tc_09 = 0.215; def_tk_09 = 0.263; def_ta_09 = 0.0018; def_tb_09 = 0.000;
+    def_tb_ss0   = 0.000;
+    def_gece_09  = 0.106; def_kwh_09 = 1.12; def_psy_09 = 0.260;
+    def_s1c_09   = [0.640, 0.500]; def_s2l_09 = 0.700;
+    def_hsc_09   = [0.82, 0.85];   def_loc_09 = 0.94;
+    def_debt_09  = 38.0;           def_tfr_09 = 1.89;
+    def_emig_09  = [0.014, 0.036, 0.068];
+    def_pu09_r1  = [0.46, 0.39, 0.15]; def_pu09_r2 = [0.27, 0.50, 0.23]; def_pu09_r3 = [0.13, 0.52, 0.35];
+    def_ps09_r1  = [0.17, 0.58, 0.25]; def_ps09_r2 = [0.06, 0.57, 0.37]; def_ps09_r3 = [0.03, 0.43, 0.54];
+    def_core_09  = [0.04, 0.80, 0.05, 0.11];
+    def_thrv_09  = [0.00, 0.14, 0.19, 0.67];
 else
     def_09_lbl   = 'T2009 (2009 Pre-Quake / GFC & GUiNZ Anchor)';
     def_09_btn   = 'T2009: 2009 Pre-Quake NZ';

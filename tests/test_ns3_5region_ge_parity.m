@@ -1,7 +1,7 @@
 function test_ns3_5region_ge_parity()
 %% WAVE NS3 PARITY & 5-REGION BELLMAN / 5x6 GUMBEL / GE TRANSITION SUITE
 % File: tests/test_ns3_5region_ge_parity.m
-% Verifies all Wave NS3 invariants from docs/HANDOFF_NS_ENERGY_TRANSITION.md:
+% Verifies all Wave NS3 invariants from docs/handoffs/archive/HANDOFF_NS_ENERGY_TRANSITION.md:
 %   1. 5-Region Tier A-D Config, Policy Algebra, & Solve_Spatial_GE_Loop parity (< 1e-12 symmetric rollup)
 %      plus coupled 2-node HVDC / (phi_DC_N, phi_DC_S) exergy -> GE wage sensitivity.
 %   2. 10-PType (5 HH_* + 5 Firm_*) Bellman VFI, 5x6 Gumbel IIA Build_IntergenTransitionMatrix,

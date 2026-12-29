@@ -1,0 +1,12 @@
+# Empirical Target Moments: Historical 1962 Pre-Grundskola Sweden Baseline (Meghir & Palme 2005 / SCB)
+Moment_ID,Target_Val,Weight,Description
+Struggling_Launch_Share,0.148,2.5,"Pre-Grundskola two-track youth leaving folkskola without secondary/vocational qualification"
+Zero_ChildInv_Share,0.125,1.5,"Pre-Maxtaxa share of low-income families at corner child-enrichment constraint"
+ChildInv_Q5_Q1_Ratio,2.350,1.5,"Pre-Grundskola Q5/Q1 early/academic enrichment dispersion across realskola vs folkskola tracks"
+Labor_FTE_Share,0.640,1.0,"Working-age full-time equivalent employment share (prior to 1971 individual taxation & Forskola)"
+Labor_PT_Share,0.155,1.0,"Working-age part-time employment share"
+LateCareer_Wage_Drop,-0.115,1.0,"Log mean human-capital change from age bin j=7 to j=9"
+Homeowner_Young_Share,0.380,1.5,"Young household (j=2) owner/bostadsratt entry share prior to urban price-to-income escalation"
+Homeowner_Retiree_Share,0.720,1.0,"Retiree household (j=10) owner/bostadsratt share"
+Homeowner_Agg_Share,0.610,1.5,"Aggregate household owner-occupied + bostadsratt share"
+Estate_To_GDP_Ratio,0.048,1.0,"Annual aggregate bequest flow relative to GDP"
