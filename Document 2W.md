@@ -141,7 +141,7 @@ $$
 In `Eval_Policy_Surrogate_Surface.m`, long-horizon certainty-equivalent welfare decomposes into two economically distinct reference components:
 
 $$
-\mathrm{Implied\_SS\_CE\_Pct}(\mathbf{u}) = \underbrace{\mathrm{Direct\_OLG\_CE\_Pct}(\mathbf{u})}_{\text{Static-}\mathrm{SS0}\text{ Micro-OLG Lift}} + \underbrace{\mathrm{Macro\_Debt\_Closure\_CE\_Pct}(\mathbf{u})}_{\text{Avoided Unstabilized }\mathrm{LTFM}\text{ Debt-Spiral Wedge}}
+\mathrm{Implied\_SS\_CE\_Pct}(\mathbf{u}) = \underbrace{\mathrm{Direct\_OLG\_CE\_Pct}(\mathbf{u})}_{\text{Static-SS0 Micro-OLG Lift}} + \underbrace{\mathrm{Macro\_Debt\_Closure\_CE\_Pct}(\mathbf{u})}_{\text{Avoided Unstabilized LTFM Debt-Spiral Wedge}}
 $$
 
 Across the monograph suite, three complementary `SS2` welfare benchmarks appear depending on the fiscal closure rule and counterfactual baseline:
@@ -360,6 +360,35 @@ The complete 13-regime, 46-column benchmark matrices for both twins are exported
 ![Figure 2W.3 — Silo L1/L2 vs. 1+3+1 Five-Ring Wellbeing Tomography and Supermodular Spatial Wedge (NZ_Dunedin1972)](./output/NZ_Dunedin1972/Fig44C_Policy_Wellbeing_Vs_Silos_NZ_Dunedin1972.png)
 
 *Figure 2W.3 (`output/NZ_Dunedin1972/Fig44C_Policy_Wellbeing_Vs_Silos_NZ_Dunedin1972.png`, counter-clockwise `NW -> SW -> SE -> NE`): **Panel A (NW)** Silo `L1` (4-yr `OBEGAL` cash) vs. Silo `L2` (`PV25`) vs. `Tier A` Wellbeing `asinh`-scaled bars showing all four positive-cash austerity cuts (`#1..#4` in `L1`) collapsing to `#9..#12` on `Tier A` Wellbeing. **Panel B (SW)** Exact `1 + 3 + 1` Five-Ring link attribution exposing Ring-5 resilience liquidation under `-C26` (`1D`) and `+0.22 dEta` non-additive synergy on `+C32 +C29`. **Panel C (SE)** `18 x 8` domain matrix with cool-slate `ker(H) = NaN` nullspace masking. **Panel D (NE)** 5-region spatial incidence highlighting `Rural_North` reversal on `+C26` vs. `1D` and the shaded urban supermodular surplus ribbon on `+C32 +C29`.*
+
+**Worked Audit Trace (`-C32`, `-C29`, and `+C32 +C29` in `Table 44C`):** Because every column in `Table 44C` is the unweighted mean across the `63` active indicators (`30` Tier A + `33` Tier B, excluding the `13` `ker(H) = NaN` Tier C rows), each plane's goal-signed link contribution factors into an exact linear dot product with zero residual:
+
+$$
+\mathrm{dEta}_p = \frac{1}{63} \sum_{i \in \mathrm{Active63}} h_i \, \Delta \eta_{i,p} = \sum_{c \in p} w_{\mathrm{eff}}(c) \, \Delta \tilde{x}_c^{\mathrm{Nat}}, \qquad \Delta \tilde{x}_c^{\mathrm{Nat}} = \frac{\Delta x_c^{\mathrm{Nat}}}{\mathrm{scale}_c}, \qquad w_{\mathrm{eff}}(c) = \frac{1}{63} \sum_{i \in \mathrm{Active63}} h_i P_{i,c}
+$$
+
+Here $`w_{\mathrm{eff}}(c)`$ is fixed by `nz_wellbeing_projection.yaml` and $`\Delta \tilde{x}_c^{\mathrm{Nat}}`$ is the population-weighted national shift from `Project_FourRing_Tomography.m`. Tracing the `+3` orthogonal gimbal rings (`Time`, `Nature`, `Innovation`) for `NZ_Dunedin1972` isolates the exact channel arithmetic behind the standalone cuts (`-C32`, `-C29`) and the non-additive `+0.2196` `Active63` pair synergy (`+C32 +C29` minus the sum of standalone `+C32` and `+C29`):
+
+| Plane (`+3` Rings) & Leading Channel (`scale`) | $`w_{\mathrm{eff}}(c)`$ (Dominant `P_Loadings`) | `-C32` (`1H`) | `-C29` (`5A`) | `+C32 +C29` | Pair Syn (`Joint - Sum`) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`Time` — `waring_unpaid_fte`** (`25 kFTE`) | `+0.3873` (`ECON_11` `+24.0`, `identity`) | `-0.3042` | `-0.5120` | **`+1.0080`** | **`+0.1686`** (`+10.88 kFTE`) |
+| **`Time` — `work_life_strain`** (`0.10 share`) | `-0.5452` (`SAFE_05` `-20.0`, `WORK_09` `-10.0`) | `-0.2090` | **`+0.0888`** | **`+0.1003`** | **`+0.0274`** (`-0.50 pp`) |
+| `Time` — residual (`kuia_care`, `parent_enrichment`, `leisure`) | `+0.1714`, `+0.1016`, `+0.0810` | `-0.0804` | `-0.0551` | `+0.2307` | `+0.0165` |
+| **`Time` Total (`dEta_Time`)** | | **`-0.5936`** | **`-0.4783`** | **`+1.3391`** | **`+0.2125`** *(96.8% of `Act63` syn)* |
+| **`Nature` — `fossil_import_mult`** (`0.70 mult`) | `-0.2540` (`AIR_01` `-16.0`, `identity`) | `-0.0470` | `-0.0079` | `+0.0617` | `+0.0030` |
+| **`Nature` — `exergy_clean_share`** (`0.45 share`) | `+0.1667` (`AIR_01` `+10.0`, `identity`) | `-0.0165` | `-0.0060` | `+0.0241` | `+0.0006` |
+| `Nature` — residual (`s2_basin_slack`, `h7_eco_deferral`) | `+0.0389`, `-0.0278` (bounded `logit`/`scale10`) | `-0.0123` | `-0.0092` | `+0.0230` | `+0.0014` |
+| **`Nature` Total (`dEta_Nature`)** | | **`-0.0758`** | **`-0.0231`** | **`+0.1088`** | **`+0.0051`** |
+| **`Innov` — `joiner_civic_index`** (`1.0 idx`) | `+0.0968` (`HLTH_08` `+1.20`, `CULT_01` `+0.65`, `16` inds) | `-0.0378` | `-0.0748` | `+0.1693` | **`+0.0106`** |
+| **`Innov` — `zh_builder_share`** (`0.40 share`) | `+0.1857` (`WORK_09` `+6.0`, `WORK_02` `+3.1`, `10` inds) | `-0.0256` | `-0.0233` | `+0.0740` | **`+0.0096`** |
+| `Innov` — residual (`h_thriving`, `mentoring_gate2`, `h_struggling`) | `+0.4873`, `+0.3024`, `-0.0992` | `-0.0070` | `-0.0289` | `+0.0573` | `-0.0001` |
+| **`Innovation` Total (`dEta_Innovation`)** | | **`-0.0705`** | **`-0.1271`** | **`+0.3005`** | **`+0.0201`** |
+
+Three structural mechanisms in `Project_FourRing_Tomography.m` govern those numbers:
+
+1. **Exact `168.0 hr/wk` Conservation Explains `-C29`'s Sign Split:** Under standalone `-C29` (`5A`), club closures strip `-33.05 kFTE` of voluntary civic participation (`-0.5120` on `waring_unpaid_fte`) while returning `+0.59 hr/wk` to solo `Self` time, producing the positive `+0.0888` offset on `work_life_strain` (`4+ / 59-` with `Top_Gain_Domain = Leisure`). Under standalone `+C29` (`5B`), the exact mirror occurs (`-0.1112` on `work_life_strain`).
+2. **Two Topkis Cross-Terms Drive `96.8%` of the `+0.2196` `Active63` Synergy (`+0.2125` in `Time`):** Pairing `+C32` with `+C29` activates both the civic-corridor participation term (`+0.32 * max(0, u29) * max(0, u32) * cyc_wt_R`, generating `+10.88 kFTE` or `+0.1686 dEta_Time`) and the safe school-run/club chauffeur release (`d_chauff_R = u32 * chauff_base_R * (1 + 0.35 * max(0, u29))`, freeing `+0.34 hr/wk` of parental time, cutting commute and conscripted care drag, and flipping `work_life_strain` from `-0.1112` under `+C29` alone to `+0.1003` jointly).
+3. **Why Non-R&D Corridors and Clubs Move `Nature` and `Innovation`:** `84%` of `Nature`'s `-C32` loss comes from urban car-mode reversion on `AIR_01` (`fossil_import_mult` and `exergy_clean_share`), while `100%` of `Innovation`'s `+0.0201` pair synergy flows through `joiner_civic_index` (`+0.0106`) and `zh_builder_share` (`+0.0096`) via the Hicks–Porter necessity factor (`Phi_Need`), the Mullainathan–Shafir anti-tunneling bandwidth gate (`B_Time`), and the active-commute `"Walk in the Woods"` gate (`W_Woods`).
 
 ![Figure 2W.4 — Out-of-Sample Finnish Twin Policy-to-Wellbeing vs. Fiscal Silos Audit (FI_FBC1987)](./output/FI_FBC1987/Fig44C_Policy_Wellbeing_Vs_Silos_FI_FBC1987.png)
 
