@@ -374,5 +374,5 @@ Four structural diagnostics emerge from the multi-backend ablation:
 ### Navigation to Companion Volumes
 * **Back to [Document 2E (Sections 8–9)](Document%202E.md):** *Part E — Compositional Policy Algebra, Combinatorial Citizens' Assembly Clearinghouse, & 7D `[Tenure, Health]` Sufficiency Audit.*
 * **Continue to [Document 2G](Document%202G.md):** *Part G — 12 Unified Literature Contributions, `NZ x FI x SE` Three-Twin Synthesis (`Tables 32–33, 48–49`), Codebase Manifest, & Master Reference Library.*
-* **Master Index:** [Document 2](Document%202.md) | **Frontier Volumes (`[E3–E4]`):** [Document 2T (`Sections T1–T8`)](Document%202T.md) · [Document 2R (`§1–7`)](Document%202R.md) · [Document 2W (`§1–7`)](Document%202W.md) | **Practice & Constitutional Synthesis:** [Document 4](Document%204.md) · [Document 5](Document%205.md)
+* **Front Door & Master Index:** [Document 2](Document%202.md) | **Frontier Volumes (`[E3–E4]`):** [Document 2T (`Sections T1–T8`)](Document%202T.md) · [Document 2R (`§1–7`)](Document%202R.md) · [Document 2W (`§1–7`)](Document%202W.md) | **Practice & Constitutional Synthesis:** [Document 4](Document%204.md) · [Document 5](Document%205.md)
 
