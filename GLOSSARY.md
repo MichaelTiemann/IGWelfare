@@ -5,7 +5,9 @@
 **Author:** [Michael Tiemann](https://github.com/MichaelTiemann) ([mdtiemann@gmail.com](mailto:mdtiemann@gmail.com))
 **Date:** December 2026 | **Repository:** [github.com/MichaelTiemann/IGWelfare](https://github.com/MichaelTiemann/IGWelfare)
 
-*Companion Reference to [README.md](README.md), [Document 1C](Document%201C.md) (Executive Brief), [Document 3](Document%203.md) (Coalition Synthesis), [Document 1A](Document%201A.md) (Strategic Monograph), [Document 1B](Document%201B.md) (Policy & Audit Answer Key), [Document 1D](Document%201D.md) (Sequencing & Launch Plans), [Document 1E](Document%201E.md) (Civic Capacity), [Document 1F](Document%201F.md) (Citizens' Assemblies), [Document 1G](Document%201G.md) (Resilience & Treaty Stewardship), [Document 1H](Document%201H.md) (Wellbeing Tomography), [Document 1I](Document%201I.md) (Compounding Capability), [Documents 2 / 2A–2G / 2T](Document%202.md), [Document 2R](Document%202R.md), & [Document 2W](Document%202W.md) (Technical Specifications), [Document 4](Document%204.md) (Diagnostic Field Guide), and [Document 5](Document%205.md) (Fiduciary National Stewardship)*
+* **Repository & Technical Workbench:** [README.md](README.md) · [Document 2 (From MONIAC to Economic Tomography)](Document%202.md) → [Documents 2A](Document%202A.md)–[2G](Document%202G.md) (`[E1–E2]` Core) & [2T](Document%202T.md) / [2R](Document%202R.md) / [2W](Document%202W.md) (`[E3–E4]` Frontiers)
+* **Civic & Community Leadership Shelf:** [Document 1A](Document%201A.md) (Strategic Monograph) · [1B](Document%201B.md) (Policy & Audit Answer Key) · [1C](Document%201C.md) (Executive Brief) · [1D](Document%201D.md) (Sequencing & Launch Plans) · [1E](Document%201E.md) (Civic Capacity) · [1F](Document%201F.md) (Citizens' Assemblies) · [1G](Document%201G.md) (Resilience & Treaty Stewardship) · [1H](Document%201H.md) (Wellbeing Tomography) · [1I](Document%201I.md) (Compounding Capability)
+* **Practice & Governance Bridges:** [Document 3 (Supermodularity & GDP Bridge)](Document%203.md) | [Document 4 (Diagnostic Field Guide)](Document%204.md) | [Document 5 (Fiduciary National Stewardship)](Document%205.md)
 
 ---
 
