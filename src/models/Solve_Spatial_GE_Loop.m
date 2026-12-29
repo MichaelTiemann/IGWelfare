@@ -145,7 +145,10 @@ zh_shareM_vec = 0.50 * ones(1, N_reg);
 Gamma_SS0     = struct();
 Gamma_Reform  = struct();
 
-pi_f_0 = [0.85, 0.15; 0.15, 0.85];
+pi_f_0      = [0.85, 0.15; 0.15, 0.85];
+use_tk_ge   = isfield(Opts, 'UseToolkitMixHorzGE') && logical(Opts.UseToolkitMixHorzGE);
+use_dyn_bel = use_tk_ge || (isfield(Opts, 'DynamicGuvenenBellman') && logical(Opts.DynamicGuvenenBellman));
+tk_meta     = struct('Enabled', false, 'GESolveCount', 0, 'MaxGECondn', 0.0);
 
 for k = 1:N_reg
     reg  = Regions{k};
@@ -167,17 +170,19 @@ for k = 1:N_reg
 
     % 2. Solve Baseline & Reform Infinite-Horizon Guvenen Firm Stationary Distributions:
     [Z0_k, sh0_k, Gam0_k] = solve_guvenen_firm_eq(w0_k, r_ann_0, alpha_k, lam_col_0, delta_ann, ...
-        tau_k_0, tau_a_0, dt, zf_k, pi_f_0, beta_f_an);
+        tau_k_0, tau_a_0, dt, zf_k, pi_f_0, beta_f_an, use_dyn_bel);
 
     wm_k       = w0_k;
     soe_deepen = ((r_ann_0 + delta_ann) / (r_ann_m + delta_ann)) ^ (alpha_eff / (1.0 - alpha_eff));
 
-    for fp_it = 1:8
+    max_fp_it = 8 + 22 * double(use_dyn_bel);
+    fp_tol    = 1e-7 * double(~use_dyn_bel) + 1e-10 * double(use_dyn_bel);
+    for fp_it = 1:max_fp_it
         [Zm_k, shm_k, Gamm_k] = solve_guvenen_firm_eq(wm_k, r_ann_m, alpha_k, lam_col_m, delta_ann, ...
-            tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an);
+            tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an, use_dyn_bel);
         arrow_lift = 1.0 + 0.45 * arrow_eta * s2_agglom * prog_scale * eta_deliv(k) * (1.0 + 2.0 * max(0.0, shm_k - sh0_k));
         wm_target  = w0_k * ((Zm_k / max(1e-8, Z0_k)) ^ 0.38) * soe_deepen * arrow_lift * (1.0 + infra_exergy_lift(k));
-        if abs(wm_target - wm_k) < 1e-7
+        if abs(wm_target - wm_k) < fp_tol
             wm_k = wm_target;
             break;
         end
@@ -205,6 +210,13 @@ for k = 1:N_reg
     d_mu_z_vec(k)    = monop_phase_wt * (0.34 * comp_w_k + 0.008 * eta_deliv(k) * d_proc_k * (1.0 - 0.50 * theta_land_k));
 end
 
+if use_tk_ge
+    [w_mult_vec, Z_ratio_vec, zh_shareM_vec, Gamma_Reform, tk_meta] = solve_firms_mixhorz_ptype_ge( ...
+        Params_SS0, Regions, alpha_k, alpha_eff, r_ann_0, r_ann_m, delta_ann, ...
+        lam_col_m, tau_k_m, tau_a_m, dt, beta_f_an, p_up_vec, p_dn_vec, ...
+        zh_share0_vec, Z_ratio_vec, w_mult_vec, Gamma_SS0, arrow_eta, prog_scale, eta_deliv, infra_exergy_lift);
+end
+
 % Honor explicit test overrides ONLY when Opts.AllowScheduleOverride == true:
 if isfield(Opts, 'AllowScheduleOverride') && logical(Opts.AllowScheduleOverride)
     if isfield(spec, 'w_mult_vs_SS0') && ~isempty(spec.w_mult_vs_SS0)
@@ -230,6 +242,7 @@ GE.lambda_col_firm   = lam_col_m;
 GE.Gamma_SS0         = Gamma_SS0;
 GE.Gamma_Reform      = Gamma_Reform;
 GE.Exergy_Overlay    = Exergy_GE_Snap;
+GE.Toolkit_MixHorzGE = tk_meta;
 end
 
 function c = ternary_ge_code(m_idx)
@@ -242,7 +255,7 @@ end
 
 %% ---- VECTORIZED GUVENEN FIRM BELLMAN & STATIONARY EIGENVECTOR ----
 function [Z_eff, zh_eq_share, Gamma] = solve_guvenen_firm_eq( ...
-    w_k, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt, z_pair, pi_f, beta_ann)
+    w_k, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt, z_pair, pi_f, beta_ann, use_dyn_bel)
 
 r_dt     = (1.0 + r_ann) ^ dt - 1.0;
 beta_dt  = beta_ann ^ dt;
@@ -264,17 +277,32 @@ V       = zeros(n_af, 2);
 pol_old = zeros(n_af, 2);
 I_beta_pi = eye(2) - beta_dt * pi_f;
 for it = 1:30
-    EV            = V * pi_f'; % [n_af x 2]
-    [~, pol_1]    = max(F_1 + beta_dt * EV(:, 1)', [], 1);
-    [~, pol_2]    = max(F_2 + beta_dt * EV(:, 2)', [], 1);
-    pol_idx       = [pol_1(:), pol_2(:)]; % [n_af x 2]
+    EV = V * pi_f'; % [n_af x 2]
+    if use_dyn_bel
+        [~, pol_1] = max(F_1 + beta_dt * EV(:, 1), [], 1);
+        [~, pol_2] = max(F_2 + beta_dt * EV(:, 2), [], 1);
+    else
+        [~, pol_1] = max(F_1 + beta_dt * EV(:, 1)', [], 1);
+        [~, pol_2] = max(F_2 + beta_dt * EV(:, 2)', [], 1);
+    end
+    pol_idx = [pol_1(:), pol_2(:)]; % [n_af x 2]
     if it > 1 && isequal(pol_idx, pol_old)
         break;
     end
     pol_old = pol_idx;
     u1      = F_1(sub2ind([n_af, n_af], pol_idx(:, 1), (1:n_af)'));
     u2      = F_2(sub2ind([n_af, n_af], pol_idx(:, 2), (1:n_af)'));
-    V       = [u1, u2] / I_beta_pi';
+    if use_dyn_bel
+        N_h   = 2 * n_af;
+        sf_h  = (1:N_h)';
+        iap_h = [pol_idx(:, 1); pol_idx(:, 2)];
+        P_how = zeros(N_h, N_h);
+        P_how(sub2ind([N_h, N_h], sf_h, iap_h))        = [repmat(pi_f(1, 1), n_af, 1); repmat(pi_f(2, 1), n_af, 1)];
+        P_how(sub2ind([N_h, N_h], sf_h, n_af + iap_h)) = [repmat(pi_f(1, 2), n_af, 1); repmat(pi_f(2, 2), n_af, 1)];
+        V = reshape((eye(N_h) - beta_dt * P_how) \ [u1; u2], [n_af, 2]);
+    else
+        V = [u1, u2] / I_beta_pi';
+    end
 end
 
 % Build exact 2*n_af Markov transition matrix & iterate to stationary distribution:
@@ -302,6 +330,126 @@ Gamma       = reshape(p_dist, [n_af, 2]);
 eq_by_z     = sum(a_f_grid .* Gamma, 1); % [1 x 2]
 zh_eq_share = eq_by_z(2) / max(1e-12, sum(eq_by_z));
 Z_eff       = (sum(eq_by_z .* (z_row .^ (1.0 / alpha_k))) / max(1e-12, sum(eq_by_z))) ^ alpha_k;
+end
+
+function [w_mult_out, Z_ratio_out, zh_shareM_out, Gamma_Ref_out, tk_meta] = solve_firms_mixhorz_ptype_ge( ...
+    Params_SS0, Regions, alpha_k, alpha_eff, r_ann_0, r_ann_m, delta_ann, ...
+    lam_col_m, tau_k_m, tau_a_m, dt, beta_f_an, p_up_vec, p_dn_vec, ...
+    zh_share0_vec, ~, ~, Gamma_SS0, arrow_eta, prog_scale, eta_deliv, infra_exergy_lift)
+N_reg      = numel(Regions);
+Names_Firm = cellfun(@(r) ['Firm_', r], Regions, 'UniformOutput', false);
+n_af       = 41;
+a_f_grid   = 25.0 * (linspace(0.04, 1.0, n_af)' .^ 2.0);
+soe_deepen = ((r_ann_0 + delta_ann) / (r_ann_m + delta_ann)) ^ (alpha_eff / (1.0 - alpha_eff));
+
+n_d = struct(); n_a = struct(); n_z = struct(); N_j = struct();
+d_grid = struct(); a_grid = struct(); z_grid = struct(); pi_z = struct();
+P_ge = struct();
+P_ge.FirmPTypeWeights = ones(N_reg, 1) / N_reg;
+P_ge.alpha_k          = alpha_k;
+P_ge.r_ann            = r_ann_m;
+P_ge.lam_col          = lam_col_m;
+P_ge.delta_ann        = delta_ann;
+P_ge.tau_k            = tau_k_m;
+P_ge.tau_a            = tau_a_m;
+P_ge.dt               = dt;
+P_ge.beta_firm_dt     = beta_f_an ^ dt;
+P_ge.soe_deepen       = soe_deepen;
+P_ge.arrow_eta        = arrow_eta;
+P_ge.prog_scale       = prog_scale;
+
+w0_vec = zeros(1, N_reg);
+Z0_vec = zeros(1, N_reg);
+for k = 1:N_reg
+    reg    = Regions{k};
+    ht     = ['HH_',   reg];
+    ft     = ['Firm_', reg];
+    w0_k   = scalar_from_ptype(Params_SS0, 'w_reg', ht, 1.00);
+    zf_k   = extract_firm_z_pair(Params_SS0, reg, k);
+    eq0_z  = sum(a_f_grid .* Gamma_SS0.(ft), 1);
+    Z0_k   = (sum(eq0_z .* (zf_k .^ (1.0 / alpha_k))) / max(1e-12, sum(eq0_z))) ^ alpha_k;
+    s2_agg = max(0.0, (zf_k(2) / max(0.10, zf_k(1))) - 1.50);
+
+    w0_vec(k)  = w0_k;
+    Z0_vec(k)  = Z0_k;
+    n_d.(ft)   = 0;        d_grid.(ft) = [];
+    n_a.(ft)   = n_af;     a_grid.(ft) = a_f_grid;
+    n_z.(ft)   = 2;        z_grid.(ft) = zf_k(:);
+    N_j.(ft)   = Inf;
+    pi_z.(ft)  = [1.0 - p_up_vec(k), p_up_vec(k); p_dn_vec(k), 1.0 - p_dn_vec(k)];
+
+    P_ge.w_reg.(ft)     = w0_k;
+    P_ge.w0_reg.(ft)    = w0_k;
+    P_ge.Z0_reg.(ft)    = Z0_k;
+    P_ge.sh0_reg.(ft)   = zh_share0_vec(k);
+    P_ge.z_mid.(ft)     = 0.5 * (zf_k(1) + zf_k(2));
+    P_ge.s2_agglom.(ft) = s2_agg;
+    P_ge.eta_deliv.(ft) = eta_deliv(k);
+    P_ge.infra_lift.(ft)= infra_exergy_lift(k);
+end
+
+ReturnFn_ge = @(aprime, a, z, w_reg, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt) ...
+    guvenen_firm_return_tk(aprime, a, z, w_reg, r_ann, alpha_k, lam_col, delta_ann, tau_k, tau_a, dt);
+
+FnsToEval = struct();
+FnsToEval.Eq_Zpow = @(aprime, a, z, alpha_k) a .* (z .^ (1.0 ./ alpha_k));
+FnsToEval.Eq_Tot  = @(aprime, a, z) a;
+FnsToEval.Eq_Zh   = @(aprime, a, z, z_mid) a .* double(z > z_mid);
+
+GeneralEqmEqns = struct();
+GeneralEqmEqns.MPL_Wage_Clear = @(w_reg, Eq_Zpow, Eq_Tot, Eq_Zh, w0_reg, Z0_reg, sh0_reg, ...
+    alpha_k, soe_deepen, arrow_eta, s2_agglom, prog_scale, eta_deliv, infra_lift) ...
+    w0_reg .* ((((Eq_Zpow ./ max(1e-12, Eq_Tot)) .^ alpha_k) ./ max(1e-8, Z0_reg)) .^ 0.38) ...
+    .* soe_deepen .* (1.0 + 0.45 .* arrow_eta .* s2_agglom .* prog_scale .* eta_deliv ...
+    .* (1.0 + 2.0 .* max(0.0, (Eq_Zh ./ max(1e-12, Eq_Tot)) - sh0_reg))) .* (1.0 + infra_lift) - w_reg;
+
+ha_opts = struct();
+ha_opts.fminalgo          = 9;
+ha_opts.fminalgo9.howtoupdate = {'MPL_Wage_Clear', 'w_reg', 1, 0.50};
+ha_opts.GEptype           = {'MPL_Wage_Clear'};
+ha_opts.toleranceGEprices = 1e-9;
+ha_opts.toleranceGEcondns = 1e-8;
+ha_opts.maxiter           = 50;
+ha_opts.anderson          = struct('maxiter', 50, 'memory', 4, 'safeguard', 1);
+ha_opts.verbose           = 0;
+ha_opts.countGEsolves     = 1;
+
+vfi_vectorized_registry('add', {'guvenen_firm_return_tk'});
+vfo_ge   = struct('verbose', 0, 'tolerance', 1e-10, 'howards', 80, 'maxiter', 250, 'parallel', 1);
+sim_ge   = struct('verbose', 0, 'parallel', 1);
+
+[p_eqm, GE_condns] = HeteroAgentStationaryEqm_MixHorz_PType( ...
+    n_d, n_a, n_z, N_j, Names_Firm, 0, pi_z, d_grid, a_grid, z_grid, struct(), ...
+    ReturnFn_ge, FnsToEval, GeneralEqmEqns, P_ge, {'beta_firm_dt'}, {'mewj'}, ...
+    {'FirmPTypeWeights'}, {'w_reg'}, ha_opts, sim_ge, vfo_ge);
+
+n_solves = StationaryGeneralEqm_subcode_GEsolvecounter('get');
+P_ge.w_reg = p_eqm.w_reg;
+[~, Pol_eq] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, N_j, Names_Firm, ...
+    d_grid, a_grid, z_grid, pi_z, ReturnFn_ge, P_ge, {'beta_firm_dt'}, vfo_ge);
+SD_eq = StationaryDist_MixHorz_PType(struct(), {'mewj'}, {'FirmPTypeWeights'}, ...
+    Pol_eq, n_d, n_a, n_z, N_j, Names_Firm, pi_z, P_ge, sim_ge);
+
+w_mult_out    = ones(1, N_reg);
+Z_ratio_out   = ones(1, N_reg);
+zh_shareM_out = 0.50 * ones(1, N_reg);
+Gamma_Ref_out = struct();
+for k = 1:N_reg
+    ft     = Names_Firm{k};
+    zf_k   = extract_firm_z_pair(Params_SS0, Regions{k}, k);
+    Gam_k  = reshape(double(gather(SD_eq.(ft))), [n_af, 2]);
+    eq_byz = sum(a_f_grid .* Gam_k, 1);
+    shm_k  = eq_byz(2) / max(1e-12, sum(eq_byz));
+    Zm_k   = (sum(eq_byz .* (zf_k .^ (1.0 / alpha_k))) / max(1e-12, sum(eq_byz))) ^ alpha_k;
+    wm_k   = double(gather(p_eqm.w_reg.(ft)));
+
+    w_mult_out(k)     = wm_k / w0_vec(k);
+    Z_ratio_out(k)    = Zm_k / max(1e-8, Z0_vec(k));
+    zh_shareM_out(k)  = shm_k;
+    Gamma_Ref_out.(ft)= Gam_k;
+end
+tk_meta = struct('Enabled', true, 'GESolveCount', n_solves, ...
+    'MaxGECondn', max(abs(double(gather(GE_condns.MPL_Wage_Clear(:))))));
 end
 
 function F_mat = build_firm_ret_slice(R_z, a_row, ap_col)

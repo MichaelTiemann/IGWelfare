@@ -1,0 +1,6 @@
+# Canonical 4x5 Gumbel Migration Utility Matrix u_target_4x5 [Origin x (Rural, Small, Large, Stockholm, Abroad)]
+Origin_ID,To_Rural,To_Small,To_Large,To_Stockholm,To_External
+Rural,2.46,1.08,0.88,0.76,0.48
+Small,0.44,2.36,1.08,0.82,0.54
+Large,-0.28,0.42,2.34,1.06,0.78
+Stockholm,-0.56,0.12,0.68,2.66,0.42

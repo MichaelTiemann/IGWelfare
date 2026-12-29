@@ -268,6 +268,7 @@ n_d_vec   = [numel(d_l), numel(d_Ih), numel(d_ic)];
 
 enable_vfi_cpu_accel();
 Backend   = Resolve_Compute_Backend();
+lowmem_hh = Backend.SelectLowMemory5D(n_d_vec, n_a_vec, P.n_z_pts, true);
 vfoptions = struct('verbose', 0);
 simoptions= struct('verbose', 0);
 
@@ -282,9 +283,7 @@ for r_i = 1:N_reg
     simoptions.experienceasset.(ht) = 1;
     vfoptions.experienceasset.(ft)  = 0;
     simoptions.experienceasset.(ft) = 0;
-    if Backend.IsOctave
-        vfoptions.lowmemory.(ht) = 1;
-    end
+    vfoptions.lowmemory.(ht)        = lowmem_hh;
 
     n_d.(ht)    = n_d_vec;
     d_grid.(ht) = [d_l; d_Ih; d_ic];

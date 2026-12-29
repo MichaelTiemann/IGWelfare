@@ -1,0 +1,240 @@
+# ==============================================================================
+# IGWelfare Historical & Chokepoint Finnish Twin Shock Validation Ledger (1991-2026)
+# File: profiles/FI_FBC1987/sectors/historical_shock_events.yaml
+#
+# Conventions & Conservation Identities:
+#   - Slack vector order S = [S1_HardTrunk, S2_BiophysicalBasin, S3_SoftCivicSurge,
+#                             S4_ExergyTradeAutonomy, S5_BalanceSheetHeadroom] in [0, 1]^5.
+#   - Hazard basis H = [H1_Kinetic, H2_Drought, H3_BioOneHealth, H4_SoftInfra,
+#                       H5_Isolation, H6_Financial, H7_Transition], sum(w_7) == 1.0.
+#   - Within-event balance: S_Unreplaced_5 == S_Drawdown_5 - S_Rebuilt_5.
+#   - Sequential carryover: S_Pre_5(e+1) == S_Pre_5(e) - S_Drawdown_5(e) + S_Rebuilt_5(e).
+#   - 2026 boundary closure: S_Pre_5(Baltic_Chokepoint_2026) == S_SS0_Init_5
+#                            = [0.675, 0.540, 0.620, 0.580, 0.490].
+# ==============================================================================
+
+Schema_Version: "1.1"
+Profile_ID: "FI_FBC1987"
+Baseline_Anchor_Year: 1991
+
+Region_Labels_5:
+  - "Rural_North"
+  - "Rural_South"
+  - "Small"
+  - "Large"
+  - "Helsinki"
+
+Slack_Labels_5:
+  - "S1_HardTrunk"
+  - "S2_BiophysicalBasin"
+  - "S3_SoftCivicSurge"
+  - "S4_ExergyTradeAutonomy"
+  - "S5_BalanceSheetHeadroom"
+
+Hazard_Labels_7:
+  - "H1_Kinetic_Physical"
+  - "H2_Hydrometeorological_Drought"
+  - "H3_Biological_OneHealth"
+  - "H4_SoftInfra_Service_Collapse"
+  - "H5_Oceanic_Isolation"
+  - "H6_Financial_BalanceSheet"
+  - "H7_Treaty_Tech_Transition"
+
+Events:
+  - Event_ID: "Lama_1991"
+    Year: 1991
+    Event_Label: "1991-1993 Finnish Banking Crisis (Lama) & Soviet Bilateral Trade Collapse"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 89.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.15, 0.30, 0.50, 0.05]
+    Raw_Physical_Scale_Lambda: 2.10
+    S_Pre_5:        [0.835, 0.710, 0.800, 0.760, 0.860]
+    S_Drawdown_5:   [0.070, 0.050, 0.110, 0.090, 0.240]
+    S_Rebuilt_5:    [0.040, 0.020, 0.060, 0.060, 0.150]
+    S_Unreplaced_5: [0.030, 0.030, 0.050, 0.030, 0.090]
+    Event_Reg5_Share:          [0.110, 0.130, 0.220, 0.250, 0.290]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.840, 0.880, 0.920, 1.060, 1.160]
+    Spatial_Source_Anchor:     "Bank of Finland Lama Post-Mortem, Kiander & Vartia (2011) & THL FBC1987 Cohort Register"
+    Empirical_Direct_Loss_BCurr: 14.5
+    Empirical_Crown_Fiscal_PctGDP: 9.8
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 14.0
+    Empirical_NetDebt_End_PctGDP: 55.6
+    Empirical_Peak_GDP_Hit_Pct: -10.5
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_NeuvolaPeruskouluShield|B_FXCreditDeregulation|C_FBC1987_CohortBuffering|D_NokiaRDRecovery"
+    Tomography_ExAnte_Signal: "Confirms deep starting S5 sovereign headroom (14.0% EDP debt) and S3 Neuvola/Peruskoulu universal human-capital buffers; flags unhedged foreign-currency corporate/savings-bank credit expansion after 1980s financial deregulation and concentrated Soviet bilateral trade exposure."
+    Actual_Action: "Markka devaluation and float (1991-1992), Government Guarantee Fund bank recapitalization (~8-10% GDP net fiscal cost), preservation of universal Peruskoulu and Tekes R&D funding alongside municipal Valtionosuus cost restraint."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Protecting universal Peruskoulu schooling and expanding Tekes R&D during severe fiscal consolidation shielded the FBC1987 birth cohort and seeded the late-1990s ICT export boom. Cell B Repudiated: Pre-1991 unhedged FX credit liberalization and pro-cyclical municipal service cuts left persistent long-term unemployment scars in provincial mill towns."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: High initial S3 and S5 buffers explain why THL FBC1987 cohort NEET/struggling rates remained bounded (7.2% register benchmark) despite a -10.5% cumulative GDP depression. Cell D Blind Spot: Rapid markka float plus global GSM standardization accelerated Sector 2 ICT export recovery faster than static post-banking-crisis half-lives predict."
+    Primary_Sources:
+      - "Kiander & Vartia (2011) Lessons from the Crisis in Finland & Sweden in the 1990s (European Economy Economic Papers 449)"
+      - "THL 1987 Finnish Birth Cohort (Paananen et al. 2012; Gissler et al.) Longitudinal Welfare & Psychiatric Register Studies"
+      - "Bank of Finland & Statistics Finland National Accounts 1990-1996 (EDP debt 14.0% to 55.6% GDP)"
+
+  - Event_ID: "GFC_Nokia_2008"
+    Year: 2008
+    Event_Label: "2008-2012 Global Financial Crisis, Paper Restructuring & Nokia ICT Shock"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 194.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.10, 0.15, 0.40, 0.35]
+    Raw_Physical_Scale_Lambda: 1.55
+    S_Pre_5:        [0.805, 0.680, 0.750, 0.730, 0.770]
+    S_Drawdown_5:   [0.060, 0.050, 0.060, 0.060, 0.170]
+    S_Rebuilt_5:    [0.030, 0.020, 0.030, 0.030, 0.060]
+    S_Unreplaced_5: [0.030, 0.030, 0.030, 0.030, 0.110]
+    Event_Reg5_Share:          [0.135, 0.145, 0.230, 0.260, 0.230]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.850, 0.880, 0.920, 1.050, 1.150]
+    Spatial_Source_Anchor:     "Statistics Finland 2009 GDP (-8.1%), ETLA Nokia/Forestry Restructuring & VM Fiscal Reports"
+    Empirical_Direct_Loss_BCurr: 16.0
+    Empirical_Crown_Fiscal_PctGDP: 4.6
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 32.6
+    Empirical_NetDebt_End_PctGDP: 53.9
+    Empirical_Peak_GDP_Hit_Pct: -8.1
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_AutomaticStabilizers_Bridge|B_EuroRER_Rigidity_RDTrim|C_DualSector_H6xH7_Drag|D_StartupEcosystemRecycle"
+    Tomography_ExAnte_Signal: "Flags high single-firm Sector 2 export concentration (Nokia handset cluster) paired with structural paper-demand decline (H7) inside a fixed Eurozone nominal exchange rate without markka devaluation cushion."
+    Actual_Action: "Automatic fiscal stabilizers and temporary stimulus widened general-government debt from 32.6% (2008) to 53.9% (2012), followed by Competitiveness Pact (KiKy) internal wage moderation and partial public R&D cuts in 2015."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Strong automatic stabilizers and active retraining cushioned household disposable income during an -8.1% single-year real GDP contraction. Cell B Repudiated: Trimming public R&D/Tekes appropriations during the mid-2010s consolidation slowed GERD recovery toward the 4% GDP target."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Coupled H6 financial + H7 industrial-transition shock inside Eurozone RER rigidity reproduces Finland's protracted post-2009 Debt/GDP denominator stagnation. Cell D Blind Spot: Former Nokia engineers recycled talent into gaming, deep-tech, and Aalto startup spinouts faster than homogeneous firm-exit models assume."
+    Primary_Sources:
+      - "Statistics Finland Annual National Accounts 2008-2013 (-8.1% real GDP in 2009) & Eurostat EDP Debt Series"
+      - "Bank of Finland Aino 2.0 Macro Evaluations (Kilponen et al. 2016) & ETLA Nokia Cluster Restructuring Studies"
+      - "Ministry of Finance (VM) Economic Surveys & Competitiveness Pact Assessments"
+
+  - Event_ID: "Tapani_Storm_2011"
+    Year: 2011
+    Event_Label: "2011 Cyclone Dagmar (Tapani-myrsky) Grid Blackouts & River-Basin Surge"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 197.0
+    Shock_Mix_Weights_7: [0.45, 0.25, 0.00, 0.10, 0.10, 0.10, 0.00]
+    Raw_Physical_Scale_Lambda: 0.42
+    S_Pre_5:        [0.775, 0.650, 0.720, 0.700, 0.660]
+    S_Drawdown_5:   [0.085, 0.060, 0.040, 0.060, 0.070]
+    S_Rebuilt_5:    [0.060, 0.030, 0.020, 0.040, 0.030]
+    S_Unreplaced_5: [0.025, 0.030, 0.020, 0.020, 0.040]
+    Event_Reg5_Share:          [0.160, 0.280, 0.240, 0.180, 0.140]
+    Event_SubCell_Pop_Share_5: [0.750, 0.650, 0.750, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.880, 0.940, 0.980, 1.050, 1.100]
+    Spatial_Source_Anchor:     "Energiavirasto Tapani/Hannu Blackout Inquiry (570k HHs), Luke Windthrow Ledger & SYKE Flood Maps"
+    Empirical_Direct_Loss_BCurr: 1.4
+    Empirical_Crown_Fiscal_PctGDP: 0.8
+    Empirical_Insurance_Reinsurance_BCurr: 0.5
+    Empirical_NetDebt_Start_PctGDP: 48.5
+    Empirical_NetDebt_End_PctGDP: 53.9
+    Empirical_Peak_GDP_Hit_Pct: -1.4
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_2013_UndergroundCablingAct|B_DistributionTariffPassThrough|C_RuralOverheadGrid_Vulnerability|D_FingridTrunkContinuity"
+    Tomography_ExAnte_Signal: "Identifies rural overhead medium-voltage distribution vulnerability through boreal forest corridors (S1 x S2) while confirming high Fingrid 400 kV national trunk resilience."
+    Actual_Action: "Emergency power restoration across 570,000+ disconnected households, ~3.5M m3 timber salvage, insurance payouts, and enactment of the 2013 Electricity Market Act weatherproofing (6-hr urban / 36-hr rural outage caps)."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Statutory 2013 underground-cabling and corridor-hardening mandate materially lifted rural distribution resilience over the following decade. Cell B Repudiated: Permitted regulated monopoly return formulas allowed private DSOs to pass steep distribution tariff hikes onto rural households."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Concentrates physical H1/H2 infrastructure disruption in forested Rural_South and Small municipalities while Helsinki underground networks remain insulated. Cell D Blind Spot: High household wood-stove backup heating damped winter residential morbidity relative to pure grid-outage duration."
+    Primary_Sources:
+      - "Energy Authority (Energiavirasto) Post-Mortem on December 2011 Tapani & Hannu Storms & Electricity Market Act (588/2013)"
+      - "Finance Finland (Finanssiala FA) Storm & Forest Insurance Claims Statistics 2011-2012"
+      - "Natural Resources Institute Finland (Luke) Storm Windthrow & Bark-Beetle Risk Assessments"
+
+  - Event_ID: "COVID_2020"
+    Year: 2020
+    Event_Label: "2020-2021 COVID-19 Pandemic, Supply Disruption & Pre-SOTE Care Backlog"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 238.0
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.45, 0.30, 0.15, 0.10, 0.00]
+    Raw_Physical_Scale_Lambda: 0.95
+    S_Pre_5:        [0.750, 0.620, 0.700, 0.680, 0.620]
+    S_Drawdown_5:   [0.030, 0.030, 0.110, 0.050, 0.110]
+    S_Rebuilt_5:    [0.015, 0.010, 0.060, 0.030, 0.040]
+    S_Unreplaced_5: [0.015, 0.020, 0.050, 0.020, 0.070]
+    Event_Reg5_Share:          [0.105, 0.125, 0.215, 0.245, 0.310]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.940, 0.980, 1.020, 1.080]
+    Spatial_Source_Anchor:     "THL COVID-19 & HILMO Care-Debt Registers, NESA Stockpile Audit & Statistics Finland 2020-2021"
+    Empirical_Direct_Loss_BCurr: 9.5
+    Empirical_Crown_Fiscal_PctGDP: 5.2
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 64.9
+    Empirical_NetDebt_End_PctGDP: 72.6
+    Empirical_Peak_GDP_Hit_Pct: -2.4
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_NESA_THL_LowMortality|B_AdolescentHILMO_SOTEQueue|C_MildGDP_S3S5_Drawdown|D_RemoteDigitalKnowledgeContinuity"
+    Tomography_ExAnte_Signal: "Confirms high NESA (Huoltovarmuuskeskus) strategic reserve autonomy and S3 public-health trust; warns of secondary youth mental-health (HILMO/Kela Nuotti) and elective-care backlog accumulation."
+    Actual_Action: "Targeted Emergency Powers Act Uusimaa cordon, Business Finland/ELY enterprise grants, municipal Valtionosuus pandemic compensation (~5.2% GDP fiscal impulse), and rapid hybrid-school restoration."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: High institutional trust, early school reopening, and NESA logistics kept Finnish excess mortality and GDP loss (-2.4%) among the mildest in Europe. Cell B Repudiated: Unresolved SOTE nursing shortages and youth psychiatric waitlists carried unreplaced S3 care drag into 2023."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Captures bounded real-GDP contraction alongside permanent +7.7 pp EDP debt step-up and S3 care-workforce fatigue. Cell D Blind Spot: High digital Sector 2 remote-work readiness in Helsinki/Tampere buffered output more smoothly than physical contact weights imply."
+    Primary_Sources:
+      - "Statistics Finland & Eurostat General Government EDP Debt 2019-2021 (64.9% to 72.6% GDP; -2.4% 2020 real GDP)"
+      - "THL HILMO & Kela Nuotti Youth Psychiatric & Care-Backlog Monitoring Reports 2020-2024"
+      - "National Emergency Supply Agency (NESA / Huoltovarmuuskeskus) Pandemic Security-of-Supply Reviews"
+
+  - Event_ID: "Eastern_StormFlood_2023"
+    Year: 2023
+    Event_Label: "2022-2024 Eastern Corridor Decoupling, Energy Spike & Northern/Ostrobothnia Flood-Storm Stress"
+    Event_Class: "Historical_Empirical"
+    Epistemic_Status: "Calibration_Anchor"
+    Nominal_GDP_Anchor_BCurr: 274.0
+    Shock_Mix_Weights_7: [0.25, 0.25, 0.00, 0.05, 0.30, 0.05, 0.10]
+    Raw_Physical_Scale_Lambda: 0.72
+    S_Pre_5:        [0.735, 0.600, 0.650, 0.660, 0.550]
+    S_Drawdown_5:   [0.110, 0.100, 0.060, 0.140, 0.100]
+    S_Rebuilt_5:    [0.050, 0.040, 0.030, 0.060, 0.040]
+    S_Unreplaced_5: [0.060, 0.060, 0.030, 0.080, 0.060]
+    Event_Reg5_Share:          [0.350, 0.210, 0.200, 0.130, 0.110]
+    Event_SubCell_Pop_Share_5: [0.850, 0.800, 0.880, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.740, 0.860, 0.960, 1.080, 1.220]
+    Spatial_Source_Anchor:     "TEM Eastern Finland Programme, Fingrid Olkiluoto-3/Inkoo LNG Commissioning & SYKE 2023-2024 River Floods"
+    Empirical_Direct_Loss_BCurr: 8.2
+    Empirical_Crown_Fiscal_PctGDP: 2.6
+    Empirical_Insurance_Reinsurance_BCurr: 1.1
+    Empirical_NetDebt_Start_PctGDP: 73.5
+    Empirical_NetDebt_End_PctGDP: 82.1
+    Empirical_Peak_GDP_Hit_Pct: -1.2
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_OL3_InkooLNG_NATO|B_EasternMillClosure_LULUCFSink|C_NorthernEastern_Hysteresis_Flood|D_WindDistrictHeatSurge"
+    Tomography_ExAnte_Signal: "Flags acute compounding in Rural_North and Eastern Rural_South/Small municipalities: simultaneous severance of Russian timber/electricity/border trade (H5), high timber-harvest pressure eroding S2 LULUCF forest sinks (+9.44 Mt source), variable-rate mortgage squeeze, and Kemijoki/Ostrobothnia spring-autumn flood inundation."
+    Actual_Action: "Rapid severance of Russian gas/power imports offset by Olkiluoto 3 (1.6 GW) nuclear commissioning, Inkoo FSRU LNG terminal, NATO accession (2023), ~2.9% GDP defence ramp, and initial Eastern Finland vitality/security measures amid tight SOTE/VM deficit brakes."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Fast clean-baseload (OL3) + onshore wind + Inkoo FSRU deployment compressed wholesale electricity prices to among the lowest in Europe by 2024. Cell B Repudiated: Uncompensated roundwood/border loss in Eastern & Northern municipalities accelerated provincial mill exits, Kuntalaki Arviointimenettely municipal squeezes, and boreal clear-cut LULUCF sink deficits."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Calibration anchor for Wave H2-A/B/C on FI_FBC1987: reproduces localized Rural_North industrial-demographic hysteresis and floodplain collateral stress alongside rising national EDP debt (~82% GDP). Cell D Blind Spot: Rapid electrification of municipal district heating via large heat pumps and electric boilers reduced fossil import bills faster than historical fuel elasticities."
+    Primary_Sources:
+      - "Ministry of Economic Affairs & Employment (TEM) Eastern Finland Programme & Border-Closure Impact Assessments (2023-2025)"
+      - "Fingrid & Statistics Finland Energy Statistics 2022-2025 (Olkiluoto 3, wind expansion, 26 gCO2/kWh grid intensity)"
+      - "SYKE (Finnish Environment Institute) & Tulvakeskus 2023-2024 Kemijoki / Ostrobothnia Flood & LULUCF Sink Reports"
+
+  - Event_ID: "Baltic_Chokepoint_2026"
+    Year: 2026
+    Event_Label: "2026 Baltic Subsea Corridor Disruption & Global Hormuz Energy Spillover"
+    Event_Class: "Chokepoint_Stress_Or_Live"
+    Epistemic_Status: "Out_Of_Sample"
+    Nominal_GDP_Anchor_BCurr: 288.5
+    Shock_Mix_Weights_7: [0.00, 0.00, 0.00, 0.10, 0.55, 0.25, 0.10]
+    Raw_Physical_Scale_Lambda: 0.52
+    S_Pre_5:        [0.675, 0.540, 0.620, 0.580, 0.490]
+    S_Drawdown_5:   [0.030, 0.030, 0.040, 0.150, 0.090]
+    S_Rebuilt_5:    [0.015, 0.010, 0.020, 0.060, 0.030]
+    S_Unreplaced_5: [0.015, 0.020, 0.020, 0.090, 0.060]
+    Event_Reg5_Share:          [0.150, 0.160, 0.220, 0.220, 0.250]
+    Event_SubCell_Pop_Share_5: [1.000, 1.000, 1.000, 1.000, 1.000]
+    Event_Reg5_Rebuild_Focus:  [0.920, 0.940, 0.980, 1.020, 1.060]
+    Spatial_Source_Anchor:     "NESA (Huoltovarmuuskeskus) 5-Month Fuel Stockpile, Fingrid EstLink/Aurora Corridor & VM 2026 EDP Debt"
+    Empirical_Direct_Loss_BCurr: 6.4
+    Empirical_Crown_Fiscal_PctGDP: 1.9
+    Empirical_Insurance_Reinsurance_BCurr: 0.0
+    Empirical_NetDebt_Start_PctGDP: 84.5
+    Empirical_NetDebt_End_PctGDP: 86.4
+    Empirical_Peak_GDP_Hit_Pct: -1.3
+    Onshore_Fuel_Days_Cover: 150.0
+    Audit_Code: "A_NESA_150DayStockpile_AuroraLine|B_HighEDPDebt_UnconditionedDC|C_BalticMaritime_EuroSpread|D_NordPoolSwedenHydroCoupling"
+    Tomography_ExAnte_Signal: "Enters at exact S_SS0_Init_5 ([0.675, 0.540, 0.620, 0.580, 0.490], 84.5% EDP debt, 32.5% korjausvelka trunk backlog, and 150-day NESA fuel cover). Contrasts high S4 physical energy security (90%+ clean electricity + 5-month reserves) against tight S5 EU Excessive Deficit Procedure fiscal headroom and Baltic maritime freight insurance surcharges (~90% sea-lane trade share)."
+    Actual_Action: "NESA maritime/fuel buffer readiness, Fingrid-Svenska kraftnat Aurora Line 400 kV North-South cross-border transmission reinforcement, Baltic subsea infrastructure surveillance, and Order-B domestic dual-use defence R&D procurement."
+    Action_Confirmed_Or_Repudiated: "Cell A Confirmed: Pre-funded 150-day NESA physical stockpiles and clean nuclear/wind/heat electrification hold Finland's energy-chokepoint GDP hit to less than half of post-Marsden-Point New Zealand's exposure. Cell B Repudiated: Allowing unconditioned hyperscale datacenter loads (phi_DC = 0) onto southern grid nodes without waste-heat/firming conditionality tightens North-South 400 kV congestion during winter peaks."
+    Model_Confirmed_Or_BlindSpot: "Cell C Confirmed: Validates out-of-sample Axis 3 and Axis 4 symmetry: NESA S4 autonomy (0.580 vs NZ 0.340) damps direct fuel-spike losses, while elevated starting debt (S5 = 0.490, 84.5% GDP) concentrates vulnerability in EU SGP spread and municipal Valtionosuus squeeze channels. Cell D Blind Spot: Synchronized Nord Pool hydro-transmission coupling with Northern Sweden (SE1) provides additional dry/peak-hour balancing beyond domestic 2-node capacity."
+    Primary_Sources:
+      - "National Emergency Supply Agency (NESA / Huoltovarmuuskeskus) Statutory 5-Month Imported Fuel & Maritime Stockpile Mandates"
+      - "Fingrid Oyj Main Grid Development Plan 2026-2035 (Aurora Line SE1-FI & EstLink Subsea Redundancy)"
+      - "Ministry of Finance (VM) 2026 Budget & EU Excessive Deficit Procedure / SGP Medium-Term Structural Plan"

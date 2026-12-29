@@ -11,11 +11,12 @@ Before launching MATLAB or GNU Octave, note that the repository includes **stand
 1. **`docs/igwelfare_policy_mirage_explorer.html` — Atomic Policy Mirage, 5-Regime Reform Mirrors, N/S Datacenter Conditionality, LTFM Migration & Additionality Explorer (`C01`–`C90`):**
    * **What It Does:** Evaluates any subset of the **atomic institutional commitments** (`C01`–`C12` Announced Manifesto, `C21`–`C34` Unannounced/Urgency & Defence Shocks incl. Callaghan `C21`, Marsden `C22`, *Ka Ora, Ka Ako* School Lunches `C26`, & Kāinga Ora Freeze `C27`, `C41` Hyperbolic Maintenance, `C51` Paris `NDC`, and `C71`–`C78` Constructive `SS1`/`SS2` Pillars) across **4 Portfolio Lanes**, **8 Public-Finance, `SDG`/`BODE3` & ACC Actuarial Lenses**, **4 Profiles** (`NZ_Dunedin1972`, `NZ_GUiNZ2009`, `FI_Peruskoulu1967`, `FI_FBC1987`), live **`LTFM` Net Migration (`+/- %` & `k/yr`)**, and dual **North/South Datacenter Conditionality Sliders (`phi_DC_N`, `phi_DC_S` in `[0%, 100%]`)**.
    * **Preset Baselines & Signed Set Grammar:** Compare `2026 Coalition (All)` (`coalition_2026`), `Announced (C01–11)`, `Unannounced (C21–29)`, `Lunch Cut (-c26)`, `Road Not Taken` (`road_not_taken` — inverted 2026 counterfactual), `SS1`/`SS2` on the clean 2023 base (`+c71..c78`), or `SS1`/`SS2` atop the 2026 hole (`hole_2026_ss1`, `hole_2026_ss2`).
-   * **Five Live Views + CSV & CLI Export:** Switch across **View A** (Groupings & Multipliers), **View B** (Dynamic Waterfall Bridge & exact `2^m` Shapley Attribution), **View C** (2023–2065 `LTFM` Debt Crossover & Annual Flows), **View D** (7-Lens Accounting Translator), and **View E** (Regional & National ACC Actuarial & `WideGDP` Curves), plus **Tab 2** (MathJax `README`).
+   * **Five Live Views + Accrual Stock-Flow Separation:** Switch across **View A** (Groupings, Annual Welfare/`OBEGAL` Flows `/yr`, & Matched-Horizon Ratios), **View B** (Dynamic Waterfall Bridge & exact `2^m` Shapley Attribution), **View C** (2023–2065 `LTFM` Debt/GDP Levels, Annual Flow vs. Debt Service, & Cumulative `OBEGAL` Debt Reduction vs. Net Debt Stock—separating balance-sheet debt positions from discounted `CBAx` welfare-flow PVs), **View D** (8-Lens Accounting Translator), and **View E** (Regional & National ACC Actuarial & `WideGDP` Curves), plus **Tab 2** (MathJax `README`).
 2. **`igwelfare_clearinghouse_explorer.html` — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse (`K01`–`K15`):**
    * **What It Does:** Simulates 28-round tâtonnement across five parallel Citizens' Assemblies (`A1`–`A5`) and 15 bilateral contracts (`K01`–`K15`), sweeping historical backlog severity from **1972 (`1/16x` Dunedin Baseline)** to **2026 (`1.0x LTFM`)**, testing Small-Open-Economy shocks (`S1`–`S5`), and running 1,000-trial heterogeneous Monte Carlo benchmarks with CSV export.
 3. **Interactive Lifecycle & Consolidated/Crown-Only Fiscal Sankey HTML Workbenches (`docs/igwelfare_sankey_explorer.html` & `output/<Profile_ID>/Interactive_Child*.html`):**
    * Generated via `exportSankeyToHTML.m` (`Plot_ChildFates_SSankey.m` and `Plot_ChildFiscal_SSankey.m`) and synced via `scripts/sync_html_explorers.py`, supporting 29-node ribbon inspection, `Consolidated General-Gov` vs. `Crown-Only` fiscal scope switching, and 64-year (`2023–2086`) Local Council Rates & `Sector 4B` Maintenance Dividend telemetry.
+   * Built deterministically via `scripts/build_explorers.py` from the zero-bundler 3-layer stack (`scripts/explorers/*.py` -> `web/core/*.js` -> `web/views/*`), with `scripts/sync_html_explorers.py` acting as the thin synchronization CLI.
 
 ### Repository Output Hygiene Policy (`output/<Profile_ID>/`)
 To keep Git history lean and avoid dozens of combinatorially named `Fig_LTFM_SingleShock_*`, `Fig_Doc3_Set_*`, and `Table_*` artifacts accumulating in `output/`:
@@ -50,18 +51,21 @@ The `IGWelfare` repository separates empirical grounding, rollout staging, gover
 ## 2. Repository Directory Hierarchy
 
 * `docs/igwelfare_policy_mirage_explorer.html`, `docs/igwelfare_clearinghouse_explorer.html`, & `docs/igwelfare_sankey_explorer.html` (synced via `scripts/sync_html_explorers.py`) — Standalone, zero-install HTML5 interactive policy, additionality, N/S HVDC datacenter conditionality (`phi_DC_N`, `phi_DC_S`), Citizens' Assembly (`S3` shock-frontier), and Sankey workbenches with collapsible sidebars and built-in CSV export
+* `scripts/explorers/`, `web/core/`, `web/views/`, & `scripts/build_explorers.py` — Zero-bundler 3-layer explorer build pipeline (Layer 1 CSV/YAML/Markdown JSON builders, DOM-free Layer 2 math cores verified headless via JavaScriptCore, Layer 3 HTML/CSS/UI controllers with cross-explorer suite navigation and progressive disclosure; `scripts/sync_html_explorers.py` delegates directly with zero regex HTML patching)
+* `schemas/data_dictionary.yaml`, [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md), `scripts/validate_data_dictionary.py`, & `scripts/generate_data_dictionary_md.py` — Declarative three-layer schema registry and zero-drift validator bridging `profiles/` YAMLs (including Sovereign Capability / OECD Frascati Seam 5a anchors), `311` schema-validated `output/` ledger CSVs (`Tables 1–49`), and Layer 1 explorer JSON payloads
+* `docs/fiduciary/`, `docs/notes/`, & `docs/handoffs/archive/` — Fiduciary governance annexes, technical research notes (including [`MONIAC_TO_TOMOGRAPHY.md`](docs/notes/MONIAC_TO_TOMOGRAPHY.md)), and archived wave handoffs
 * `setup_igw_paths.m` — Authoritative path, toolkit, and 3-backend bootstrap (`matlab_cuda`, `matlab_cpu`, `octave_pool`)
 * `profiles/` — Modular CSV + YAML empirical profiles, rollout schedules, `commitment_catalog.csv` (with 5-Regime `+Reform` & flow-matched `Persistence_Archetype` / `Sustained_Share` columns), `policy_bundles.yaml`, and contingency policies
 * `src/data/` — `Load_Empirical_Profile.m`, `Load_Rollout_Schedule.m`, `Load_Contingency_Policy.m`, `Evaluate_Contingency_Gates.m`, `Load_Commitment_Catalog.m`, `Load_Sectoral_Exergy_Spec.m`, `Load_Resilience_And_Shock_Spec.m`, `Read_IGW_YAML.m`, `Read_IGW_CSV.m`
 * `src/config/` — 4-tier epistemic parameter pipeline (`Configure_Model_Params.m`, `Apply_Empirical_Data.m`, `Apply_Calibrated_Params.m`, `Apply_Policy_Regime.m`, `Configure_Grid_And_Prefs.m`, `Describe_Params_Provenance.m`, `Configure_TimeGrid_Params.m`), spatial topology & canonical 5-to-4 region rollup contracts (`Resolve_Region_Topology.m`, `Aggregate_Rural_Regions.m`), `Compose_Policy_Bundle.m`, `Ensure_Workbench_Initialized.m`, `Build_Phase_Registry.m`, `Default_Reform_Phase_Specs.m`, `Get_ModelConfigHash.m`, `Validate_CacheConfig.m`
 * `src/models/` — Pure, side-effect-free Bellman kernels (`ReturnFn_SpatialHH.m`, `ReturnFn_Firm.m`, `HumanCapital_Lifecycle_aprimeFn.m`) and general-equilibrium counterfactual/composition solvers (`Solve_Spatial_GE_Loop.m`, `Compute_Policy_Composition_Batch.m`, `Compute_FiscalSolvency_And_Fertility.m`, `Compute_LeeSeshadri_Counterfactuals.m`, `Compute_Spatial_Welfare_Decomposition.m`, `Compute_Spatial_Transition_Path.m`, `Eval_SOE_TaylorRule_Impulse.m`)
-* `src/ledgers/` — Pure, headless accounting, attribution, & referee-defense ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_Local_Rates_And_Infra_Dividend_Ledger.m`, `Compute_Regional_Retention_Counterfactual_Ledger.m`, `Compute_NDC_Compliance_Ledger.m` [opt-in via `Enable_NDC = true`], `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`, `Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Compute_Referee_Macro_StressTests.m`, `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Compute_Finland_OutOfSample_Validation.m`, `Eval_Policy_Surrogate_Surface.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`, `Compute_Thirlwall_BoP_Ledger.m`, and opt-in resilience/stress-tomography ledgers `Compute_Resilience_Slack_And_SDG_Ledger.m`, `Compute_Shock_Cascade_And_Ratchet_Ledger.m`, `Eval_Resilience_Bellman_Tail_Check.m` [opt-in via `Enable_Resilience = true`])
+* `src/ledgers/` — Pure, headless accounting, attribution, & referee-defense ledgers (`Compute_Actuarial_Ledger.m`, `Compute_Synergy_And_Mirror_Ledger.m`, `Compute_Wedge_Additionality_Table.m`, `Compute_Teacher_Wage_Intensity_Ledger.m`, `Compute_Helm_TrimTab_Ledger.m`, `Compute_Civic_Gearing_Ledger.m`, `Compute_Divergence_Trajectory_Ledger.m`, `Compute_ThreeTier_NationalAccounts_Ledger.m`, `Compute_Public_Asset_Stewardship_Ledger.m`, `Compute_Local_Rates_And_Infra_Dividend_Ledger.m`, `Compute_Regional_Retention_Counterfactual_Ledger.m`, `Compute_NDC_Compliance_Ledger.m` [opt-in via `Enable_NDC = true`], `Compute_Assembly_Clearinghouse_Ledger.m`, `Compute_Contract_Shock_Sensitivity_Ledger.m`, `Compute_JobCreation_And_SkillAbsorption_Ledger.m`, `Compute_Referee_Macro_StressTests.m`, `Compute_Cohort_Incidence_And_TaxBase_Ledger.m`, `Compute_Finland_OutOfSample_Validation.m`, `Eval_Policy_Surrogate_Surface.m`, `Solve_Dynamic_Surplus_Portfolio_GE.m`, `Compute_Thirlwall_BoP_Ledger.m`, and opt-in resilience/stress-tomography & Horizon-2 spatial hysteresis ledgers `Compute_Resilience_Slack_And_SDG_Ledger.m`, `Compute_Shock_Cascade_And_Ratchet_Ledger.m`, `Eval_Resilience_Bellman_Tail_Check.m`, `Compute_Spatial_Slack_And_Mirage_Ledger.m`, `Eval_Spatial_Bellman_Exception.m`, `Compute_Statutory_Rates_Cap_Sidecar.m`, `Eval_Insurance_Retreat_Bellman_Overlay.m`, `Solve_Spatial_Hysteresis_FixedPoint.m` [opt-in; `0-ULP` baseline isolation when disabled])
 * `src/solvers/` — `Solve_VFI_PhaseSplit.m`, `Precompute_HH_StationaryCache.m`, `PushForward_HH_Dist.m`, `Build_IntergenTransitionMatrix.m` (converged under $`L_1`$ total variation from zero-asset newborn initialization)
 * `src/calibration/` — `Calibrate_Profile_Moments.m`
-* `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m`, `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
+* `src/utils/` — Single-source platform, cache I/O, & UI contracts (`Resolve_Compute_Backend.m` [live CUDA VRAM polling & `Backend.SelectLowMemory5D`], `IGW_Save_Cache.m`, `IGW_UI_Style.m`, `IGW_MD5_Hex.m`, `IGW_Restore_Tables.m`, `vfi_active_ax.m`, `enable_vfi_cpu_accel.m`, `IGW_Log.m`, `Resolve_IGW_OutputDir.m`)
 * `pipelines/` — Reentrant top-level function drivers (`Run_IGW_Spatial_Suite.m`, `Run_MATLAB_Test_And_Regen.m`), modular step orchestrators (`Solve_IGW_Baseline_SteadyState.m`, `Run_LeeSeshadri_Counterfactuals.m`, `FertilityBargaining_Module.m`, `Run_Welfare_Decomposition.m`, `Solve_IGW_Transition_Path.m`), and post-simulation sensitivity engines (`Audit_GUiNZ_vs_Dunedin_4Region.m`, `Run_WealthTax_Exemption_Sensitivity.m`)
-* `plots/` — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), set-algebraic policy mirage (`Plot_LTFM_Coalition_Shock_Mirage.m`), local council rates & `Sector 4B` dividend (`Plot_LocalRates_And_InfraDividend.m`), and referee-defense dashboard modules (`Plot_JobCreation_And_SkillAbsorption.m`, `Plot_Referee_Macro_StressTests.m`, `Plot_TransitionCohort_Welfare_ByAge.m`, `Plot_Finland_OutOfSample_Validation.m`, `Plot_Structural_Vs_Surrogate_Fidelity.m`, `Plot_Dynamic_Surplus_Portfolio_GE.m`, `Plot_Doc1G_Resilience_Slack_And_Frontiers.m`, `Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`, `Plot_Wellbeing_Tomography_Summary.m`, `Plot_NZ_Wellbeing_Tomography_Summary.m`, `Plot_Policy_Wellbeing_Vs_Silos.m`)
-* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + `92` contract tests, including `test_cr1_local_rates_schema_and_parity.m`, `test_cr2_infra_backlog_and_rates_dividend.m`, `test_cr3_sankey_and_taxbase_rates.m`, `test_cr4_monograph_parity.m`, `test_cr5_regional_retention_counterfactual.m`, `test_ns1_profile_schema_and_rollup.m`, `test_ns2_hvdc_exergy_parity.m`, `test_ns3_5region_ge_parity.m`, `test_ns4_ledgers_surrogate_explorers.m`, `test_spatial_suite_reentrancy.m`, `test_spec_doc_parity.m`, `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_thirlwall_bop_ledger.m`, `test_resilience_shock_spec.m`, `test_resilience_ledgers.m`, `test_resilience_suite_and_plots.m`, `test_wellbeing_projection_spec.m`, `test_wellbeing_projection_ledger.m`, `test_wellbeing_spatial_rollup.m`, `test_policy_wellbeing_bridge.m`, `test_policy_wellbeing_comparison_ledger.m`, `test_plot_policy_wellbeing_vs_silos.m`, and `test_finland_wellbeing_twin.m`)
+* `plots/` (6 thematic subfolders) — Publication figure, HTML5/SVG Sankey (`exportSankeyToHTML.m`), set-algebraic policy mirage (`plots/fiscal_and_distributional/Plot_LTFM_Coalition_Shock_Mirage.m`), local council rates & `Sector 4B` dividend (`plots/fiscal_and_distributional/Plot_LocalRates_And_InfraDividend.m`), and referee-defense dashboard modules (`plots/sectors_exergy_and_capability/Plot_JobCreation_And_SkillAbsorption.m`, `plots/tomography_and_validation/Plot_Referee_Macro_StressTests.m`, `plots/fiscal_and_distributional/Plot_TransitionCohort_Welfare_ByAge.m`, `plots/tomography_and_validation/Plot_Finland_OutOfSample_Validation.m`, `plots/tomography_and_validation/Plot_Structural_Vs_Surrogate_Fidelity.m`, `plots/fiscal_and_distributional/Plot_Dynamic_Surplus_Portfolio_GE.m`, `plots/resilience_and_shocks/Plot_Doc1G_Resilience_Slack_And_Frontiers.m`, `plots/resilience_and_shocks/Plot_Doc1G_Decadal_Ratchet_And_OptionValue.m`, `plots/tomography_and_validation/Plot_Wellbeing_Tomography_Summary.m`, `plots/tomography_and_validation/Plot_NZ_Wellbeing_Tomography_Summary.m`, `plots/tomography_and_validation/Plot_Policy_Wellbeing_Vs_Silos.m`)
+* `tests/` — Automated cross-platform verification suite (`run_all_tests.m` + `107` contract tests, including `test_cr1_local_rates_schema_and_parity.m`, `test_cr2_infra_backlog_and_rates_dividend.m`, `test_cr3_sankey_and_taxbase_rates.m`, `test_cr4_monograph_parity.m`, `test_cr5_regional_retention_counterfactual.m`, `test_ns1_profile_schema_and_rollup.m`, `test_ns2_hvdc_exergy_parity.m`, `test_ns3_5region_ge_parity.m`, `test_ns4_ledgers_surrogate_explorers.m`, `test_spatial_suite_reentrancy.m`, `test_spec_doc_parity.m`, `test_finland_profiles.m`, `test_endogenous_spatial_ge.m`, `test_wave4_platform_contracts.m`, `test_thirlwall_bop_ledger.m`, `test_resilience_shock_spec.m`, `test_resilience_ledgers.m`, `test_resilience_suite_and_plots.m`, `test_wellbeing_projection_spec.m`, `test_wellbeing_projection_ledger.m`, `test_wellbeing_spatial_rollup.m`, `test_policy_wellbeing_bridge.m`, `test_policy_wellbeing_comparison_ledger.m`, `test_plot_policy_wellbeing_vs_silos.m`, and `test_finland_wellbeing_twin.m`)
 
 ---
 
@@ -136,7 +140,7 @@ Every ongoing institutional commitment in `profiles/<Profile_ID>/policies/commit
         'Enable_Bellman_Tail_Feedback', false, ... % Set true to export Table 41 1.0x VFI precautionary tail check
         'Headless_Batch',               true));
 
-    % Canonical two-stage verification (86/86 tests) + multi-profile referee ledger regeneration:
+    % Canonical two-stage verification (107/107 tests) + multi-profile referee ledger regeneration:
     Summary = Run_MATLAB_Test_And_Regen();
     Summary = Run_MATLAB_Test_And_Regen(struct('SkipSpatialSuite', true)); % Fast tests + Tables 27-36 plots
 
@@ -171,10 +175,102 @@ The repository root includes both **`.octaverc`** (for GNU Octave) and **`startu
 2. **Do NOT set `graphics_toolkit('gnuplot')` in Octave:** Octave 11's `gnuplot` backend cannot render modern `hggroup` primitives (`xline`, translucent `fill` bands) inside legends. Leave graphics on `'qt'` or `'fltk'` as configured by `setup_igw_paths()`.
 3. **Do NOT scatter manual `OCTAVE_VERSION`, `gpuDeviceCount`, or `fltk` checks in model, config, or plotting code:** Place platform I/O helpers in `src/utils/` (`Resolve_Compute_Backend()`, `IGW_Save_Cache()`), and route figure visibility, grouped bar tick rotation, and PNG export through `IGW_UI_Style` (`'headless_vis'`, `'legend_alpha'`, `'bar_xticks'`, and `'export_png'`) so angled tick labels and wide figure aspect ratios render identically across MATLAB HG2, Octave Qt, and Octave FLTK (`test_wave4_platform_contracts` enforces this boundary automatically).
 4. **Do NOT hardcode relative paths like `run('Solve_IGW_Baseline_SteadyState.m')` when calling across subfolders:** Use `run(which('Solve_IGW_Baseline_SteadyState.m'))` so both MATLAB and GNU Octave resolve pipeline scripts cleanly from any working directory.
-5. **Do NOT invoke `run(which('run_all_tests.m'))`:** `setup_igw_paths()` intentionally excludes `tests/` from the runtime search path; invoke `run('tests/run_all_tests.m')` (full `92/92` default) or `cd tests; run_all_tests('exit', 'pr')` (`IGW_TEST_TIER` in `{'full', 'pr', 'docs'}`) from the repository root, and run `python3 scripts/audit_doc_references.py` + full `92/92` tests locally before opening or merging a PR (cloud PR VMs use `IGW_TEST_TIER=pr` or `docs` with `IGW_OCTAVE_WORKERS=4` and `IGW_CI_EXPORT_DPI=96`, while `push` to `main` and self-hosted runners execute `full`).
+5. **Do NOT invoke `run(which('run_all_tests.m'))`:** `setup_igw_paths()` intentionally excludes `tests/` from the runtime search path; invoke `run('tests/run_all_tests.m')` (full `107/107` default) or `cd tests; run_all_tests('exit', 'pr')` (`IGW_TEST_TIER` in `{'full', 'pr', 'docs'}`) from the repository root, and run `python3 scripts/audit_doc_references.py` + `python3 scripts/validate_data_dictionary.py` + full `107/107` tests locally before opening or merging a PR (cloud PR VMs use `IGW_TEST_TIER=pr` or `docs` with `IGW_OCTAVE_WORKERS=4` and `IGW_CI_EXPORT_DPI=96`, while `push` to `main` and self-hosted runners execute `full`).
 6. **Prefer reentrant `Run_IGW_Spatial_Suite(SuiteOpts)` or `Run_MATLAB_Test_And_Regen(Opts)` when looping across multiple profiles:** `Run_IGW_Spatial_Suite(SuiteOpts)` isolates workspace state and restores `IGW_OUTPUT_DIR` automatically (`test_spatial_suite_reentrancy.m`). Only clear caller state (`clear Params OutputDir Regions; if isappdata(0, 'IGW_OUTPUT_DIR'), rmappdata(0, 'IGW_OUTPUT_DIR'); end`) when manually invoking low-level step scripts (`Solve_IGW_*.m`) directly in the base workspace.
+
+### Parallel Multi-Worker Test Execution (`scripts/run_tests_parallel.py`)
+
+Running suites serially via `run_all_tests` executes inside a single interpreter process, leaving additional CPU cores idle—particularly under headless GNU Octave, where single-threaded execution across the `pr` tier typically takes 25–30 minutes.
+
+Use [scripts/run_tests_parallel.py](scripts/run_tests_parallel.py) to dispatch the canonical tiers defined in [tests/run_all_tests.m](tests/run_all_tests.m) (`pr`, `soak`, `docs`, and `full`) across isolated worker processes using **Longest-Processing-Time-first (LPT)** scheduling:
+
+* **Canonical tier parity (`tests/run_all_tests.m`):** Parses `fullOnlySoakNames` and `docsTierNames` directly from `tests/run_all_tests.m` so `--tier pr`, `--tier soak`, `--tier docs`, and `--tier full` stay locked to `test_wave4_platform_contracts.m` without duplicate test lists.
+* **LPT multi-worker dispatch (`t = 0` heavy-suite launch):** Launches the longest multi-solve 5D Bellman and spatial hysteresis suites (`test_fg3b`, `test_se2`, `test_h3`, `test_fg4`, `test_h2c`, `test_se1`, `test_mirror_hero_suite`) on dedicated workers at `t = 0` while sibling workers clear fast contract gates in parallel.
+* **Single-thread BLAS/OpenMP worker pinning:** Pins `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, and `BLIS_NUM_THREADS` (plus `maxNumCompThreads` in MATLAB) to `1` per worker by default to prevent thread-pool oversubscription.
+* **MATLAB startup amortization (`--pack-fast-below`):** Runs one process per suite on GNU Octave (`0.0s` default) and packs fast suites (`8.0s` threshold default) into balanced `matlab -batch` worker batches while keeping heavy suites isolated one-per-worker.
+* **Per-worker scratch isolation & golden-master protection:** Assigns each worker a private temporary `TMPDIR` (removed on exit) and checks `git status --porcelain -- tests/output` before and after the run so any accidental mutation of `tests/output/` golden-master fixtures fails immediately.
+* **Adaptive timing cache:** Saves measured per-suite durations to `~/.cache/igwelfare/test_timings_<runtime>.json` so subsequent runs refine LPT ordering for the local host.
+
+| Flag | Default | Purpose |
+| :--- | :--- | :--- |
+| `--runtime {octave,matlab}` | `octave` | Selects headless GNU Octave (`octave --no-gui --quiet`) or MATLAB (`matlab -batch`). |
+| `--tier {pr,soak,docs,full,all}` | `pr` | Selects PR gate (`pr`), `fullOnlySoakNames` (`soak`), `docsTierNames` (`docs`), or full inventory (`full`/`all`). |
+| `-j`, `--workers <N>` | Auto (`<=12` macOS, `<=24` Linux/Win) | Concurrent worker processes (reserves 2 cores on macOS; uses half logical SMT threads on Linux/Windows). |
+| `--threads-per-worker <T>` | `1` | BLAS/OpenMP/MATLAB compute threads allocated per worker process. |
+| `-k`, `--filter <REGEX>` | *(all in tier)* | Case-insensitive substring or regex filter on test stem names. |
+| `--pack-fast-below <SEC>` | `0.0` (Octave) / `8.0` (MATLAB) | Packs suites faster than `<SEC>` seconds into multi-test worker batches. |
+| `--timeout <SEC>` | `900` (`pr`/`docs`) / `3600` (`soak`/`full`) | Per-worker task timeout before process-group termination. |
+| `--bin <PATH>` | Auto-discovered | Explicit path to `octave` or `matlab` binary (`PATH` or `/Applications/MATLAB_R*.app`). |
+| `--fail-fast` | Off | Stops launching queued worker tasks after the first test failure. |
+| `--dry-run` | Off | Prints live tier counts and top LPT dispatch tasks without launching workers. |
+
+**Common Workstation & Compute-Node Invocations (from repository root):**
+
+```bash
+# Preview live tier counts (full / pr / soak / docs) and LPT dispatch order
+python3 scripts/run_tests_parallel.py --dry-run
+
+# Fast 2-suite documentation/monograph parity gate
+python3 scripts/run_tests_parallel.py --tier docs
+
+# Targeted parallel smoke check on specific contract suites
+python3 scripts/run_tests_parallel.py -k "cr1|spatial_slack_spec|se1|se2|se3|wave4"
+
+# Full pr-tier regression run on GNU Octave
+python3 scripts/run_tests_parallel.py --runtime octave --tier pr
+
+# Full pr-tier regression run on headless MATLAB (packs fast <8s tests into batches)
+python3 scripts/run_tests_parallel.py --runtime matlab --tier pr -j 8
+
+# Full inventory (pr + 18 soak suites) on a high-core Linux compute node (e.g. 32-core Ryzen)
+python3 scripts/run_tests_parallel.py --runtime octave --tier full -j 24
+```
+
 
 ### 5-Sector Capacity, Utilization Bottlenecks, & Topkis Synergy Audit
 - **Ledger:** `Out = Compute_Sector_Load_And_Synergy_Ledger('NZ_Dunedin1972', struct('Verbose', true));`
 - **Figure:** `P = Plot_Sector_Load_And_Synergy('NZ_Dunedin1972');` (exports `Fig_Sector_Load_And_Synergy_*.png`)
 - **Unit Test:** `octave --no-gui --eval "addpath('tests'); test_sector_load_and_synergy;"`
+
+### Spatially Pinned 5x5 Resilience Slack & Shadow Bellman Exception (`Tables 43B–43C`)
+
+The spatially pinned `5x5` slack matrix (`Rural_North`, `Rural_South`, `Small`, `Large`, `Auckland` x `S1`–`S5`) runs automatically inside `Compute_Historical_Shock_Validation_Ledger` (`Table 43B`), while the clone-isolated 5D Bellman exception overlay (`Table 43C`) stays `'off'` by default so mainstream steady states and caches remain `0-ULP` untouched:
+
+```matlab
+% 1. Default fast run (Tables 43 & 43B with Mirage 3 + Phi_5(5) fiscal-federalism sweep; zero VFI cost):
+Out = Compute_Historical_Shock_Validation_Ledger('NZ_Dunedin1972', ...
+    struct('Spatial_Mode', '5reg', 'Write_CSV', true));
+
+% 2. Test devolved stand-alone local fiscal regime (Phi_5 = 0.25) vs SS1 national grants (Phi_5 = 1.00):
+SL_Loc = Compute_Spatial_Slack_And_Mirage_Ledger('NZ_Dunedin1972', ...
+    struct('Spatial_Mode', '5reg', 'Phi5_S5_Mode', 'Local_StandAlone'));
+
+% 3. Opt-in clone-isolated 5D Bellman exception on envelope-breaching events (Table 43C):
+Out_Exc = Compute_Historical_Shock_Validation_Ledger('NZ_Dunedin1972', ...
+    struct('Spatial_Mode', '5reg', 'Bellman_Exception_Mode', 'on_breach', 'Write_CSV', true));
+
+% 4. Render 4-panel A3 Spatial Pooling Mirage dashboard (Fig_Doc1G_Spatial_Pooling_Mirage_*.png):
+Plot_Doc1G_Spatial_Pooling_Mirage('NZ_Dunedin1972');
+```
+
+### Horizon-2 Opt-In Spatial Feedbacks & Epistemic Content Stamps (`Waves H2-B, H2-A, & H2-C`; `Table 43D`)
+
+All three Horizon-2 feedback channels default to `false` (`0-ULP` baseline invariance across `Tables 1–43C` and `1.0x` `[61, 7, 9, 7]` Kronecker preservation) and attach an `Epistemic_Content` struct (`E1` / `E2` / `E3`) for downstream plot/explorer badges:
+
+```matlab
+% 1. Wave H2-B: Statutory non-water council rates cap & Three-Waters / Vesihuolto carve-out sidecar (0 VFI cost):
+L_Cap = Compute_Local_Rates_And_Infra_Dividend_Ledger('NZ_Dunedin1972', ...
+    struct('Spatial_Mode', '5reg', 'Enable_Rates_Cap_Sidecar', true, 'Emergency_Phi5_Mode', 'Local_StandAlone'));
+disp(L_Cap.Rates_Cap_Sidecar.Epistemic_Content);
+
+% 2. Wave H2-A: Absorbing hazard-zone collateral Markov factor z_haz in {0, 1} (2.0x Kronecker overlay):
+Out_H2A = Eval_Spatial_Bellman_Exception('NZ_Dunedin1972', ...
+    struct('Grid_Mode', 'compact', 'Exception_Scope', 'on_breach', 'Enable_Insurance_Retreat_Overlay', true));
+disp(Out_H2A.Insurance_Retreat_Overlay.Table43C_Insurance_Retreat);
+
+% 3. Wave H2-C: Coupled Dixit-Pindyck firm exit & Gumbel demographic hysteresis fixed point (Table 43D):
+Out_H2C = Eval_Spatial_Bellman_Exception('NZ_Dunedin1972', ...
+    struct('Grid_Mode', 'compact', 'Exception_Scope', 'on_breach', 'Enable_Coupled_Hysteresis', true));
+disp(Out_H2C.Coupled_Hysteresis.Table43D);
+disp(Out_H2C.Coupled_Hysteresis.Epistemic_Content);
+```

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGWelfare — Thick vs. Thin Citizens' Assembly Clearinghouse Explorer (1972–2026)</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+{{INJECT_CSS_CLEARINGHOUSE}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="igw-suite-nav" aria-label="IGWelfare Explorer Suite">
+    <span class="igw-suite-kicker">Explorer Suite:</span>
+    <a href="igwelfare_sankey_explorer.html" class="igw-suite-link">1. Lifecycle Sankey</a>
+    <a href="igwelfare_policy_mirage_explorer.html" class="igw-suite-link">2. Policy Mirage</a>
+    <a href="igwelfare_clearinghouse_explorer.html" class="igw-suite-link active" aria-current="page">3. Clearinghouse</a>
+  </nav>
+  <div class="kp-hdr-row">
+    <h1>IGWelfare — "Thick" vs. "Thin" Citizens' Assembly Combinatorial Clearinghouse Explorer</h1>
+    <div class="kp-hdr-btns">
+      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+      <button type="button" class="auction-pill-btn" id="btnAuctionGuide" title="Explain Posture (alpha), Silo/Hawk/Coop simplex weights, and Thin vs. Thick equilibrium bids">&#x2696;&#xFE0F; Auction Process (&alpha;, Postures &amp; Thin/Thick)</button>
+    </div>
+  </div>
+  <p>Compare 3-year cash rationing (&ldquo;Thin&rdquo;) against 25-year combinatorial clearing (&ldquo;Thick&rdquo;) across Five Parallel Citizens&rsquo; Assemblies (<code>K01</code>&ndash;<code>K15</code>) from <strong>1972 (1/16x Dunedin)</strong> to <strong>2026 (1.0x LTFM)</strong>.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- COLLAPSIBLE AUCTION PROCESS & SLIDER EXPLAINER DRAWER -->
+    <div class="auction-guide-drawer" id="auctionGuideDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0c4a6e;">Auction Process Guide &mdash; Reading Posture (&alpha;), Simplex Weights, and Thin vs. Thick Bids</strong>
+        <button type="button" id="btnCloseAuctionGuide" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="auction-guide-grid">
+        <div class="auction-guide-card">
+          <h4>1. Posture (&alpha; &isin; [&minus;0.20, +1.00])</h4>
+          <p style="margin:0;">Sets each assembly&rsquo;s starting reform ambition before the 28-round t&acirc;tonnement auction begins:</p>
+          <ul>
+            <li><strong>&alpha; &lt; 0 (&minus;0.20):</strong> Active retrenchment / upfront spending cuts.</li>
+            <li><strong>&alpha; &approx; 0.00:</strong> Status-quo caution (<em>Custodians</em>).</li>
+            <li><strong>&alpha; &rarr; +1.00:</strong> Full generational reform ambition across all five lanes.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>2. Silo / Hawk / Coop Simplex (Sum = 100%)</h4>
+          <p style="margin:0;">Blends three behavioural reaction functions inside each assembly:</p>
+          <ul>
+            <li><strong>Silo (Mandate):</strong> Bids its own lane aggressively; hits Yr-2 OBEGAL/FX walls in <em>Thin</em> mode, but locks in Topkis synergies (<code>H_SYN</code>) in <em>Thick</em> mode.</li>
+            <li><strong>Hawk (Fiscal Guardian):</strong> Slashes upfront social lanes (<code>A1</code>&ndash;<code>A3</code>) under 3-yr <em>Thin</em> cash rules, then <strong>flips to enabler</strong> once 25-yr <code>V_ACTUARIAL</code> harvests clear.</li>
+            <li><strong>Coop (Steward):</strong> Internalizes cross-assembly compacts (<code>K01</code>&ndash;<code>K15</code>) and 13-wave pacing.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>3. What <code>Thin: x | Thick: y</code> Means</h4>
+          <p style="margin:0;">Not a min/max slider range&mdash;these are the <strong>converged equilibrium bids</strong> (<code>u_m* &isin; [&minus;0.30, +1.00]</code>) produced by the exact same citizens under two accounting ledgers:</p>
+          <ul>
+            <li><strong>Thin (3-Yr Cash OBEGAL):</strong> Sees only 3-year departmental cash flows; omits 25-year deferred liabilities and cross-lane savings.</li>
+            <li><strong>Thick (25-Yr Vickrey-Nearest-Core):</strong> Prices 25-year actuarial returns, cross-sector relief, and <code>K01</code>&ndash;<code>K15</code> compacts simultaneously.</li>
+          </ul>
+        </div>
+        <div class="auction-guide-card">
+          <h4>4. Yr-6 Attainment vs. Thin Outturn (Panel C)</h4>
+          <ul>
+            <li><strong>Thick Attainment (0&ndash;100%):</strong> Realized 6-year delivery bounded at <code>100%</code> when all five assemblies clear their critical closure threshold (<code>uCrit</code>).</li>
+            <li><strong>Thin Outturn:</strong> Realized 6-year performance after omitted-liability erosion (<em>Mode 1 Cash Squeeze</em>) or Yr-2 fiscal fracture (<em>Mode 2 Unbuffered Silo</em>)&mdash;diverging sharply from the dashed <em>Nominal Cash Mirage</em> line.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+    <div class="kaupapa-drawer" id="kaupapaDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Which Controls Matter Most for Your <em>Kaupapa</em></strong>
+        <button type="button" id="btnCloseKaupapa" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="kaupapa-tabs" id="kaupapaTabs">
+        <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+        <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+        <button type="button" class="kaupapa-tab" data-kp="policy">3. Policy-Makers &amp; Treasury (&psi; Homotopy)</button>
+        <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+        <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+      </div>
+      <div class="kaupapa-body">
+        <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+          <button type="button" class="kaupapa-apply-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+          <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+        </div>
+      </div>
+    </div>
+
+  <!-- COLLAPSIBLE ASSEMBLY & ALGEBRAIC README -->
+  <details class="card readme-card" id="assemblyReadmeCard">
+    <summary>
+      <span class="readme-sum-left">
+        <span>Assembly &amp; Clearinghouse Guide — Characters, Simplex Weights, Protocols &amp; Consequences</span>
+        <span class="readme-doc-pills">
+          <button type="button" class="readme-doc-pill" data-doc="doc2t" title="Open Document 2T sections on 26,901-state Thick Numbers, Topkis supermodularity &amp; homotopy">{{INJECT_CH_PILL_DOC2T}} &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc2b" title="Open Document 2D sections on Combinatorial Auction Theory &amp; Vickrey-Nearest-Core Mechanism Design">{{INJECT_CH_PILL_DOC2B}} &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc2c" title="Open Document 2E sections on the Five-Assembly Charter, K01–K15 Compacts &amp; SDG/BODE³">{{INJECT_CH_PILL_DOC2C}} &#8599;</button>
+          <button type="button" class="readme-doc-pill" data-doc="doc1f" title="Open Document 1F sections on Citizens&#39; Assemblies, Deliberative Sortition &amp; 13-Wave Bridging">{{INJECT_CH_PILL_DOC1F}} &#8599;</button>
+        </span>
+      </span>
+      <span class="readme-toggle-hint">
+        <span class="hint-open">Show Guide &#9662;</span>
+        <span class="hint-close">Hide Guide &#9652;</span>
+      </span>
+    </summary>
+    <div class="readme-body">
+      <div class="readme-grid">
+
+        <div class="readme-sec">
+          <h3>1. Characters: Five Parallel Assemblies &amp; Citizen Personas</h3>
+          <p>Deliberation is partitioned across five domain Citizens' Assemblies whose physical outcomes are coupled by 15 bilateral compacts (<code>K01</code>–<code>K15</code>):</p>
+          <ul>
+            <li><strong><code>A1</code> Early Potential &amp; Mentoring:</strong> First-2,000-days ECE (Gate 1) and Tuakana-Teina teen mentoring (Gate 2); supplies thriving age-20 cohorts to <code>A2</code>/<code>A4</code> and exits hardship for <code>A5</code>.</li>
+            <li><strong><code>A2</code> Housing, Whānau &amp; Super-64:</strong> LVR/rent cooling, age-20 seed Grant E, regional transfer step-downs, and Super-64/65 alloparental care time for <code>A1</code> kaiako and <code>A3</code> clubs.</li>
+            <li><strong><code>A3</code> Civic Mycelium &amp; Joiner Passport:</strong> Universal club/arts capitation and peppercorn leases that compress youth truancy/CAMHS demand and pull fiscal breakeven forward by 1.4 years.</li>
+            <li><strong><code>A4</code> Enterprise Tax Shift &amp; <code>z_h</code> Jobs:</strong> Revenue-neutral LVT-to-corporate tax rotation, food-hub multipliers, and regional high-skill job absorption.</li>
+            <li><strong><code>A5</code> Sovereign Stewardship &amp; 50/50 Rule:</strong> 13-wave early-adopter pacing, anti-stop-go multi-term shields, and post-breakeven 50/50 infrastructure-and-debt sinking.</li>
+          </ul>
+          <p style="margin-top:6px;"><strong>Sortition Personas (Card 2):</strong> Presets test whether closure requires saintly citizens. <em>Custodians</em> start near status quo (<code>α ≈ 0.04</code>); <em>Mandate Advocates</em> &amp; <em>CoL Populists</em> load heavily on <code>Silo</code>; <em>Cash-Rule Hawks</em>, <em>Supply-Side Deregulators</em>, &amp; <em>Compound Cuts (u &lt; 0)</em> load on <code>Hawk</code>; <em>Polycentric Stewards</em> &amp; <em>Balanced Sortition</em> weight <code>Coop</code>.</p>
+        </div>
+
+        <div class="readme-sec">
+          <h3>2. Characteristics: Posture (<code>α</code>) &amp; The <code>Silo / Hawk / Coop</code> Simplex</h3>
+          <p>Each assembly holds a baseline reform posture <code>α ∈ [−0.20, 1.00]</code> (retrenchment to full ambition) and blends three reaction functions (<code>silo + hawk + coop = 100%</code>) across 28 tâtonnement rounds:</p>
+          <table class="readme-mini-tbl">
+            <thead>
+              <tr>
+                <th>Weight</th>
+                <th>Thin Cash Spreadsheet (3-Yr <code>OBEGAL</code>)</th>
+                <th>Thick Clearinghouse (25-Yr + <code>K01</code>–<code>K15</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>Silo</code></strong><br><span style="color:#52606d;">Mandate</span></td>
+                <td>Bids own mission aggressively (<code>0.72α + 0.34</code>), clashing with cash caps in oscillatory cycles or unbacked spending surges.</td>
+                <td>Sees cross-assembly welfare complementarity (<code>+0.44 · H_SYN</code>), locking in mutually reinforcing high bids.</td>
+              </tr>
+              <tr>
+                <td><strong><code>Hawk</code></strong><br><span style="color:#52606d;">Guardian</span></td>
+                <td><strong>Austerity brake:</strong> slashes negative Yr-3 cash gates (<code>A1 = −3.4B</code>, <code>A2 = −2.9B</code>), creating "Fool's Gold" rationing.</td>
+                <td><strong>Flips to enabler:</strong> bids <em>up</em> once 25-yr harvests (<code>V_ACTUARIAL</code>), cross-sector relief (<code>+0.50 · C_HELP</code>), and wave pacing clear.</td>
+              </tr>
+              <tr>
+                <td><strong><code>Coop</code></strong><br><span style="color:#52606d;">Steward</span></td>
+                <td>Backs high-return isolated gates (<code>W_ISO</code>) but is still rationed down when aggregate 3-yr cash drain binds.</td>
+                <td>Primary engine of <strong>Topkis upward contagion</strong> (<code>+0.55 · H_SYN + 0.24 · C_HELP</code>), pulling all 5 assemblies to the Pareto core.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="readme-sec">
+          <h3>3. Considerations: Homotopy (<code>ψ</code>), Protocols &amp; Shock Buffers (<code>λ</code>)</h3>
+          <ul>
+            <li><strong>1972 → 2026 Backlog Homotopy (<code>ψ</code>):</strong> At <code>ψ = 1/16x</code> (1972 Dunedin baseline), low housing multiples and zero deferred maintenance leave households on the smooth interior where flat spreadsheets clear ~82% of deals. At <code>ψ = 1.0x</code> (2026 LTFM), 20% LVR cliffs, 25.8% <code>i_c = 0</code> birth corners, and a 10.6-yr cash payback lag collapse Thin viable closure to 0%.</li>
+            <li><strong>Simultaneous vs. Sequential (<code>A1→A5</code>):</strong> Simultaneous clearing prices all 15 bilateral contracts as a combinatorial package; sequential horse-trading introduces upstream hold-up drag when early movers cannot verify downstream tax/pacing cover.</li>
+            <li><strong>13-Wave Bridge, Fire-Sales &amp; <code>CBAx</code> Haircuts:</strong> Disabling the <em>13-Wave Early-Adopter Bridge</em> exposes an unbridged cohort gap if <code>A2</code>/<code>A4</code> scale faster than <code>A1</code> graduates mature. Enabling <em>Thin Asset Fire-Sale</em> manufactures a Yr-3 cash mirage at severe 25-yr solvency cost. The <code>−30%</code> and <code>−50%</code> <code>CBAx</code> haircuts test whether Thick clearing survives steep Treasury attribution discounts.</li>
+            <li><strong>SOE Shocks (<code>S1</code>–<code>S5</code>, <code>λ</code>):</strong> Tracks <strong>Green</strong> self-clearing capacity, <strong>Amber</strong> surgical Two-Key auto-remedies (e.g., <code>K15</code> deferring Phase-2 <code>PAYE</code> cuts while preserving 50% pipe pools), and <strong>Red</strong> 30-delegate Citizen Plenary recall circuit-breakers.</li>
+          </ul>
+        </div>
+
+        <div class="readme-sec">
+          <h3>4. Consequences &amp; Canonical Document Trail</h3>
+          <p><strong>Three Thin Failure Modes in Panel C (Two-Term Clock, Yr 0 → Yr 6):</strong></p>
+          <ul>
+            <li><strong style="color:#d68812;">"Fool's Gold" Cash Mirage:</strong> Passes nominal Yr-3 <code>OBEGAL</code> (~100% dotted forecast) while failing physical <code>K01</code>–<code>K15</code> gates and eroding 25-yr actuarial solvency.</li>
+            <li><strong style="color:#c7332e;">Mode 1 Omitted-Liability Erosion (Hawks / Deregulators / <code>u &lt; 0</code>):</strong> Cash retrenchment compounds ER, truancy, infrastructure, and SME arrears down to <code>−35</code> to <code>−65</code> attainment by Years 3–6.</li>
+            <li><strong style="color:#7c3aed;">Mode 2 Unbuffered Silo Fracture (Mandate Advocates / CoL Populists):</strong> Front-loaded relief spikes Year-1 attainment (~88%) before hitting the Year-2 <code>OBEGAL</code>/FX wall without <code>A4</code> LVT rotation or <code>A5</code> pacing.</li>
+          </ul>
+          <p style="margin-top:6px;"><strong>Repository References:</strong></p>
+          <ul>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2t">Document 2T (26,901-State Lattice &amp; Telemetry)</button>: Formal Topkis supermodular matrices (<code>H_SYN</code>, <code>C_HELP</code>), <code>Compute_ThickVsThin_Auction_ABM.m</code> solver equations, <code>ψ</code> backlog homotopy, and 1,000-trial Monte Carlo benchmarks.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2b">Document 2D (Auction Theory &amp; Vickrey-Nearest-Core)</button>: Mechanism-design proof (<code>[2B-Prop-Core1]</code>) showing why combinatorial package clearing resolves Myerson–Satterthwaite and Nash-in-Nash holdout failures, plus cotangent Drèze–Stern blind-spot pricing.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc2c">Document 2E (Citizens&#39; Assembly Charter &amp; K01–K15)</button>: Constitutional charter for the five parallel Citizens&#39; Assemblies, bilateral compact schedules <code>K01</code>–<code>K15</code>, Two-Key fiscal/actuarial stabilizers, and Plenary recall rules.</li>
+            <li><button type="button" class="doc-ref-link" data-doc="doc1f">Document 1F (Deliberative Sortition &amp; Bridging)</button>: Deliberative sortition archetypes, Te Tiriti co-governance anchoring, citizen coalition bargaining, and 13-wave early-adopter bridging mechanics.</li>
+            <li><strong>UN SDG &amp; BODE³ Dual Ledger (Doc 2E &amp; Doc 2T):</strong> Projects assembly bids onto the <code>K = 16</code> capability lattice via the negative-definite Stieltjes M-matrix (<code>sdg_topkis_gamma.csv</code>), locking in <code>+43.29 BNZD</code> (NZ) / <code>+31.72 BEUR</code> (FI) in 60-yr preventative Crown health &amp; ACC savings (<code>+0.69y</code> adult <code>LE₂₀</code>; <code>C71 × C72 = +0.0249</code> supermodular lift vs. <code>-2.44 BNZD</code> austerity multimorbidity drag) with zero linear VFI double-counting.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </details>
+
+  <!-- TOP 3 CONTROL CARDS -->
+  <div class="top-controls">
+    <!-- Card 1: Historical Backlog Homotopy Slider (1972 -> 2026) -->
+    <div class="card">
+      <h2>
+        <span>1. Historical Backlog Homotopy (ψ: 1972 → 2026)</span>
+        <span class="badge badge-era" id="eraBadge">1.00x (2026 LTFM)</span>
+      </h2>
+      <div class="era-btns" id="chProfileBtns" style="margin-bottom:7px;">
+        <button type="button" class="ch-prof-btn active" data-prof="NZ_Dunedin1972">NZ: Dunedin_22 (+17.99% CE)</button>
+        <button type="button" class="ch-prof-btn" data-prof="NZ_GUiNZ2009">NZ: MetroSqueeze (+19.45% CE)</button>
+        <button type="button" class="ch-prof-btn" data-prof="FI_FBC1987">FI: Finland Twin (+12.66% CE)</button>
+        <button type="button" class="ch-prof-btn" data-prof="SE_SCB1987">SE: Sweden Twin (+13.85% CE)</button>
+      </div>
+      <div class="slider-row">
+        <label for="psiSlider">Backlog Severity (ψ):</label>
+        <input type="range" id="psiSlider" min="-4" max="0" step="0.05" value="0">
+        <span class="slider-val" id="psiValTxt">1.000x</span>
+      </div>
+      <!-- Single-cell CSS grid stack guarantees constant height across all slider positions -->
+      <div class="era-desc-stack" id="eraDescStack">
+        <div class="era-desc-item" data-era="0">
+          <strong>1972 Dunedin Baseline (1/16x):</strong> Full employment, ~3x house-price-to-income ratios (minimal LVR cliff), brand-new pipes &amp; hydro, and low public debt. Households sit on the smooth interior so both Thin &amp; Thick clear.
+        </div>
+        <div class="era-desc-item" data-era="1">
+          <strong>Early-1980s Drift (1/8x):</strong> Modest energy &amp; fiscal shocks; most whānau remain above subsistence corners so flat scalar spreadsheets still close ~55%–70% of compacts without immediate Year-2 fractures.
+        </div>
+        <div class="era-desc-item" data-era="2">
+          <strong>Mid-1990s Gaps (1/4x):</strong> Child hardship and deferred municipal/grid maintenance widen; Thin viable closure falls below ~30% as unbuffered deals decay under mild SOE shocks while 'Fool's Gold' austerity mirages spread.
+        </div>
+        <div class="era-desc-item" data-era="3">
+          <strong>~2010 Metropolitan Squeeze (1/2x):</strong> Rising urban land multiples and strict 3-year cash OBEGAL rationing starve cross-assembly synergies; Thin auctions stall below K-gates while Thick supermodularity holds 15/15 closure.
+        </div>
+        <div class="era-desc-item active" data-era="4" id="eraDesc">
+          <strong>2026 LTFM Status Quo (1.0x):</strong> Primate housing Q_k = 3.10 (20% LVR cliff), 25.8% i_c = 0 birth corner, and 185%–200% GDP LTFM debt drift. Thin spreadsheets collapse into 0% viable ('Fool's Gold' mirages); Thick locks 15/15 closure.
+        </div>
+      </div>
+      <div class="era-btns">
+        <button type="button" data-logpsi="-4" class="era-btn">1/16x (1972 Dunedin)</button>
+        <button type="button" data-logpsi="-3" class="era-btn">1/8x (~1982)</button>
+        <button type="button" data-logpsi="-2" class="era-btn">1/4x (~1995)</button>
+        <button type="button" data-logpsi="-1" class="era-btn">1/2x (~2010)</button>
+        <button type="button" data-logpsi="0"  class="era-btn active">1.0x (2026 LTFM)</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Assembly Cohort Presets, Auction Protocol & CBAx Haircut -->
+    <div class="card">
+      <h2>
+        <span style="white-space:nowrap;">2. Citizen Sortition Persona, Protocol &amp; CBAx Stress</span>
+        <span class="badge badge-thick" id="protoBadge">Simultaneous A1–A5</span>
+      </h2>
+      <div class="preset-btns" style="margin-top:0;">
+        <button type="button" class="preset-btn active" data-preset="sortition" title="Representative Citizens' Assembly draw across A1–A5: balanced Silo / Hawk / Coop weights; stalls under 3-yr Thin cash caps at 2026 backlogs but self-clears under 25-yr Thick K01–K15 compacts.">Balanced Sortition</button>
+        <button type="button" class="preset-btn" data-preset="laggards" title="1. Status-Quo Custodians (α ≈ +0.04): cautious incrementalists who anchor near baseline settings unless 25-yr actuarial returns and cross-assembly risk shields are visible.">1. Custodians</button>
+        <button type="button" class="preset-btn" data-preset="silo" title="2. Domain Mandate Advocates (high Silo weight): bid each assembly's own mission aggressively; collide with 3-yr OBEGAL caps in Thin mode but lock in Topkis H_SYN complementarities in Thick mode.">2. Mandate Advocates</button>
+        <button type="button" class="preset-btn" data-preset="hawks" title="3. Cash-Rule Fiscal Hawks (high Hawk weight): slash upfront A1/A2 investments under 3-yr Thin cash rules ('Fool's Gold' rationing), but flip to enablers once 25-yr V_ACTUARIAL solvency is priced.">3. Cash-Rule Hawks</button>
+        <button type="button" class="preset-btn" data-preset="dereg" title="4. Supply-Side Deregulators (Hawk + Dereg focus): prioritize enterprise/tax rotation (A4) while rationing social capital under Thin cash rules; close cleanly when paired with Thick human-capital supply compacts.">4. Supply-Side Dereg.</button>
+        <button type="button" class="preset-btn" data-preset="populists" title="5. Cost-of-Living Populists (Silo + immediate relief focus): push unbuffered Yr-1 transfer/spend surges that fracture at Yr 2 under Thin OBEGAL/FX walls unless paced by Thick 13-wave &amp; K01–K15 rules.">5. CoL Populists</button>
+        <button type="button" class="preset-btn" data-preset="innovators" title="6. Polycentric Stewards (high Coop weight): internalize cross-assembly K01–K15 externalities and 13-wave capacity pacing, achieving benchmark core closure.">6. Polycentric Stewards</button>
+        <button type="button" class="preset-btn" data-preset="wellington" title="Compound Retrenchment Stress-Test (u &lt; 0): across-the-board short-term cash cuts that book nominal Yr-3 OBEGAL savings while compounding omitted liabilities and backlog erosion.">Compound Cuts (u &lt; 0)</button>
+      </div>
+      <details class="ux-disclosure" id="chProtocolStressDetails">
+        <summary><span>Protocol, 13-Wave Bridge, SDG &amp; CBAx Stress Controls</span></summary>
+        <div style="margin-top:5px;">
+      <div class="toggle-row">
+        <label><input type="radio" name="seqMode" value="sim" checked> Simultaneous Clearinghouse</label>
+        <label><input type="radio" name="seqMode" value="seq"> Sequential Horse-Trade (A1→A5)</label>
+      </div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="chkWaveBridge" checked> 13-Wave Early-Adopter Bridge</label>
+        <label><input type="checkbox" id="chkAllowFireSale"> Thin Asset Fire-Sale (+Cash Mirage)</label>
+      </div>
+      <div class="toggle-row">
+        <label title="Enable_SDG_Feedback: Couples non-overlapping BODE³ working-age morbidity/OOP welfare lift and 60-yr preventative Crown health/ACC solvency into the 5-Assembly auction"><input type="checkbox" id="chkSdgFeedback"> UN SDG &amp; BODE³ Feedback (+Morbidity &amp; Health/ACC)</label>
+      </div>
+      <div class="haircut-bar">
+        <span class="hc-lbl">CBAx Synergy Haircut:</span>
+        <div class="haircut-btns" style="margin-top:0;">
+          <button type="button" class="haircut-btn active" data-hc="0.00">0% Canonical</button>
+          <button type="button" class="haircut-btn" data-hc="0.30">-30% CBAx Stress</button>
+          <button type="button" class="haircut-btn" data-hc="0.50">-50% Severe Haircut</button>
+        </div>
+      </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Card 3: Correlated SOE Shock Telemetry -->
+    <div class="card">
+      <h2>
+        <span style="white-space:nowrap;" title="Correlated Small-Open-Economy (SOE) shock stress-test across scenarios S1–S5 and severity λ ∈ [0.00σ, 2.50σ] — coupled live to Panels A, B, C &amp; K01–K15.">3. Small-Open-Economy Shock Stress-Test</span>
+        <span class="badge" id="shockZoneBadge" style="white-space:nowrap;background:var(--green-bg);color:var(--green);">THICK: GREEN</span>
+      </h2>
+      <div style="margin-bottom:7px;">
+        <select id="shockSelect">
+          <option value="0">S1: Global Export Demand Slump (Floating FX &amp; r* Cushion)</option>
+          <option value="1">S2: Imported Oil / Exergy Spike (2.93x CERF Electrification)</option>
+          <option value="2">S3: Trans-Tasman Kaiako &amp; Clinical Poaching Surge</option>
+          <option value="3">S4: Cohort Stock-Formation Lag &amp; Dry-Year Hydro Squeeze</option>
+          <option value="4">S5: 3.0% GDP Geopolitical Defence Uplift + Polycrisis</option>
+        </select>
+      </div>
+      <div class="slider-row">
+        <label for="lamSlider">Shock Severity (λ):</label>
+        <input type="range" id="lamSlider" min="0" max="2.5" step="0.05" value="0.60">
+        <span class="slider-val" id="lamValTxt">0.60 σ</span>
+      </div>
+      <details class="ux-disclosure" id="chCrossLedgerDetails">
+        <summary><span>2-Node DC PPA (&phi;<sub>N</sub>/&phi;<sub>S</sub>), Council Rates &amp; K15 PAYE</span></summary>
+        <div style="margin-top:5px;">
+      <div class="slider-row" style="margin-top:4px;" title="North &amp; South Node Datacenter PPA Renewable Firming Additionality &amp; Dry-Year Interruptibility (phi_DC_N, phi_DC_S in [0, 1]^2)">
+        <label for="phiDcNSlider" style="min-width:110px;">DC PPA (&phi;<sub>N</sub> / &phi;<sub>S</sub>):</label>
+        <input type="range" id="phiDcNSlider" min="0" max="1" step="0.05" value="0.00" style="flex:1;">
+        <span class="slider-val" id="phiDcNValTxt" style="min-width:34px;">0.00</span>
+        <input type="range" id="phiDcSSlider" min="0" max="1" step="0.05" value="0.00" style="flex:1;">
+        <span class="slider-val" id="phiDcSValTxt" style="min-width:34px;">0.00</span>
+      </div>
+      <div id="dcS3DiagStrip" style="font-size:10.9px; color:#0f293a; background:#f0fdf9; border:1px solid #cbd5e1; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>2-Node HVDC &amp; DC Wedge:</strong> &phi;<sub>N</sub>=0.00, &phi;<sub>S</sub>=0.00 &rarr; Unbacked S3/Hydro Amp: +0.38x
+      </div>
+      <div id="chLocalRatesStrip" style="font-size:10.9px; color:#0f293a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>Crown–Local Compact (A2&times;A5):</strong> Sector 4B Rates Dividend: —
+      </div>
+      <div id="chPayeEquivStrip" style="font-size:10.85px; color:#2e1065; background:#faf5ff; border:1px solid #e9d5ff; border-radius:5px; padding:3px 7px; margin:3px 0 5px 0; font-variant-numeric:tabular-nums;">
+        <strong>K15 Two-Key PAYE Harvest (Tables 37–38):</strong> —
+      </div>
+        </div>
+      </details>
+      <div style="font-size:11.2px; color:var(--muted); line-height:1.35; margin-top:5px;" id="shockNote">
+        Drag &lambda; across 0.00&sigma;&ndash;2.50&sigma; or switch S1&ndash;S5 to test Green self-clearing, Two-Key Amber auto-remedies, and Thin Year-2 fractures.
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI COMPARISON STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-box thin-kpi">
+      <div class="kpi-title">Thin Spreadsheet &amp; Yr-6 Outturn</div>
+      <div class="kpi-main" id="kpiThinStatus" style="color:var(--red);">FAILED: CASH MIRAGE</div>
+      <div class="kpi-sub" id="kpiThinSub">Nominal Yr-3 Cash OK, Fails K-Thresholds</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Thick 26,901-State Clearinghouse</div>
+      <div class="kpi-main" id="kpiThickStatus" style="color:var(--thick);">VIABLE (15/15 Clear)</div>
+      <div class="kpi-sub" id="kpiThickSub">Topkis Upward Pull Locks Fixed Point</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Realized Cohort Welfare (CE%)</div>
+      <div class="kpi-main" id="kpiCECompare">+2.1% Thin → +17.9% Thick</div>
+      <div class="kpi-sub" id="kpiCESub">Includes +5.71 pp Topkis Synergy (Table 19E) &amp; BCH Check</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">25-Yr Actuarial &amp; FX Solvency</div>
+      <div class="kpi-main" id="kpiSolvCompare">-2.8B Thin vs +36.8B Thick</div>
+      <div class="kpi-sub" id="kpiSolvSub">Net Harvest &amp; BODE³ Health/ACC Solvency (+43.29 BNZD 60y, +0.69y LE₂₀)</div>
+    </div>
+  </div>
+
+  <!-- MAIN INTERACTIVE WORKBENCH: LEFT = 5 ASSEMBLIES, RIGHT = 2x2 DOC 2T CANVASES -->
+  <div class="main-grid">
+    <div class="card">
+      <h2>
+        <span>Five Parallel Citizens' Assemblies (Individual Agent Sliders)</span>
+      </h2>
+      <div class="asm-subhead">α = Posture (−0.20 to 1.00) &nbsp;|&nbsp; Silo / Hawk / Coop Simplex Weights</div>
+      <div class="asm-fold-bar" id="chAsmFoldBar">
+        <span style="font-weight:700; color:#334155;">Minimize Blocks:</span>
+        <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+          <button type="button" id="btnExpandAllAsm" style="padding:2px 6px; font-size:10.5px;">Expand A1–A5</button>
+          <button type="button" id="btnFocusGridAsm" style="padding:2px 7px; font-size:10.5px;" title="Minimize A1–A3 (Child/Youth, Housing &amp; Civic) to bring A4–A5 (Enterprise/Exergy &amp; Stewardship) flush with the charts">Focus A4–A5</button>
+          <button type="button" id="btnCollapseAllAsm" style="padding:2px 6px; font-size:10.5px;">Collapse All</button>
+        </span>
+      </div>
+      <div id="assembliesContainer"></div>
+      <div class="persona-diag-box" id="personaDiagBox"></div>
+    </div>
+
+    <div class="charts-col">
+      <div class="charts-2x2">
+        <div class="card chart-card">
+          <h2>
+            <span>A. 1972 → 2026 Bifurcation &amp; Haircut Stress</span>
+            <span class="chart-sub" id="subPanelA">Cohort Closure % at Active Settings</span>
+          </h2>
+          <canvas id="canvasHomotopy" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <h2>
+            <span>B. SOE Shock Resilience: Green + Amber vs Thin</span>
+            <span class="chart-sub" id="subPanelB">S1–S5 Survival Across λ ∈ [0, 2.5σ]</span>
+          </h2>
+          <canvas id="canvasShock" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <h2>
+            <span>C. Stated Ambition vs Two-Term Outturn (Yr 0→6)</span>
+            <span class="chart-sub" id="subPanelC">Doc 2T Panel D: Cash Mirage vs Realized</span>
+          </h2>
+          <canvas id="canvasOutturn" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <h2>
+            <span>D. 28-Round Tâtonnement &amp; A1–A5 Spread</span>
+            <span class="chart-sub" id="subPanelD">Commitment u(r) vs Active K-Threshold</span>
+          </h2>
+          <canvas id="canvasRounds" class="telemetry-canvas" width="520" height="248"></canvas>
+        </div>
+      </div>
+
+      <!-- K01-K15 Live Contract Telemetry Board -->
+      <div class="card">
+        <h2>
+          <span>Live Clearinghouse Telemetry Across All 15 Bilateral Assembly Contracts (<code>K01</code>–<code>K15</code>)</span>
+          <span style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:12px; cursor:pointer;"><input type="radio" name="kViewMode" value="thick" checked> View Thick Clearinghouse</label>
+            <label style="font-size:12px; cursor:pointer;"><input type="radio" name="kViewMode" value="thin"> View Thin Spreadsheet</label>
+          </span>
+        </h2>
+        <div class="k-grid" id="kGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTE CARLO POPULATION BENCHMARK CARD -->
+  <div class="card">
+    <h2>
+      <span>Population Monte Carlo Benchmark (N = 1,000 Heterogeneous 5-Assembly Draws at Active Controls)</span>
+      <span style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="primary-btn" id="btnRunMC">Re-Seed 1,000-Trial Monte Carlo</button>
+        <button type="button" id="btnExportCSV">Download Homotopy &amp; Archetype CSV</button>
+      </span>
+    </h2>
+    <table id="mcTable">
+      <thead>
+        <tr>
+          <th>Dominant Assembly Cohort Archetype (Active ψ, Protocol &amp; Haircut)</th>
+          <th>Trials</th>
+          <th>Thin Nominal %</th>
+          <th>Thin Viable %</th>
+          <th>Thin "Fool's Gold" Mirage %</th>
+          <th>Thick Viable % (Active Haircut)</th>
+          <th>Thin Mean CE (pp)</th>
+          <th>Thick Mean CE (pp)</th>
+          <th>Thick Survives Active Shock λ (Green+Amber %)</th>
+        </tr>
+      </thead>
+      <tbody id="mcTbody"></tbody>
+    </table>
+    <div class="footnote">
+      <strong>Mathematical Anchor:</strong> Mirrors <code>src/ledgers/Compute_ThickVsThin_Auction_ABM.m</code> (Documents 2T Sec. 5–6, 2B Sec. 7.4 &amp; 7.7.4, and 1F Part V). Every control in Cards 1–3 (Empirical Profile, Backlog ψ, Sortition Persona, Simultaneous vs Sequential Protocol, 13-Wave Bridge, Thin Asset Fire-Sale, CBAx Synergy Haircut, and SOE Shock S1–S5 / λ) couples directly into Panels A–D, the <code>K01</code>–<code>K15</code> contract board, and the 1,000-trial Monte Carlo table.
+    </div>
+  </div>
+
+  <!-- MONOGRAPH SECTION READER MODAL (Doc 2T, Doc 2B, Doc 2C, Doc 1F) -->
+  <div class="doc-modal-backdrop" id="docModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="doc-modal-win">
+      <div class="doc-modal-hdr">
+        <div>
+          <h3 id="docModalTitle">Monograph Reference Reader</h3>
+          <div style="font-size:11.3px; color:#d6ece6; margin-top:2px;" id="docModalSourceSub">Synced Monograph Sections</div>
+        </div>
+        <button type="button" id="docModalCloseBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.35); padding:4px 10px; font-size:12px;">Close &times;</button>
+      </div>
+      <div class="doc-modal-tabs">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="docModalTabBtns">
+          <button type="button" class="doc-tab-btn active" data-doc="doc2t">Doc 2T: Thick Numbers &amp; Topkis</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2b">Doc 2B: Vickrey-Core Auctions</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc2c">Doc 2C: Assembly Charter &amp; K01–15</button>
+          <button type="button" class="doc-tab-btn" data-doc="doc1f">Doc 1F: Citizens' Assemblies</button>
+        </div>
+        <a id="docModalRawLink" href="Document%202T.md" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--thick); text-decoration:none;">Pop Out Fresh Tab &#8599;</a>
+      </div>
+      <div class="doc-modal-body">
+        <div class="doc-modal-toc">
+          <h4>Matched Sections &amp; Outline</h4>
+          <div id="docModalTocList"></div>
+        </div>
+        <div class="doc-modal-content" id="docModalContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script id="clearinghouse-profiles-data" type="application/json">{{INJECT_JSON_CH_PROFILES}}</script>
+<script id="clearinghouse-doc-excerpts" type="application/json">{{INJECT_JSON_CH_DOC_EXCERPTS}}</script>
+<script>
+{{INJECT_JS_CLEARINGHOUSE_CORE}}
+</script>
+<script>
+{{INJECT_JS_CLEARINGHOUSE_UI}}
+</script>
+<!-- BEGIN_FG4_E4_CHARTER_META -->
+<script id="fg4-e4-charter-meta" type="application/json">{{INJECT_JSON_CH_E4_CHARTER_META}}</script>
+<!-- END_FG4_E4_CHARTER_META -->
+</body>
+</html>

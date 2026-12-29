@@ -40,12 +40,17 @@ assert(all(Q.FireSale_Blocked_Pct(2:end) == 100.0), ...
     'Expected PBE IFRS 17 solvency gate to block 100%% of distressed fire-sales.');
 
 % 5. Smoke-test figure & CSV generation in isolated tempdir with zero figure leaks
-tmp_dir = fullfile(tempdir(), 'igw_test_sortition');
-if ~exist(tmp_dir, 'dir'), mkdir(tmp_dir); end
+tmp_dir = tempname();
+mkdir(tmp_dir);
+cleanup_sort = onCleanup(@() local_cleanup_sortition(tmp_dir)); %#ok<NASGU>
 PlotOut = Plot_Doc1F_Sortition_Resilience(Params, struct('OutputDir', tmp_dir));
 figs_after = numel(findall(0, 'Type', 'figure'));
 assert(figs_after == figs_before, 'Figure leak detected in Plot_Doc1F_Sortition_Resilience.');
 assert(exist(PlotOut.FigurePNG, 'file') == 2, 'Expected Sortition Resilience PNG missing.');
 
 fprintf('[PASS] test_sortition_breakdown_ledger passed Byzantine, Stratification, Bias, and 4-of-5 Quarantine checks.\n');
+end
+
+function local_cleanup_sortition(d)
+if isfolder(d), rmdir(d, 's'); end
 end

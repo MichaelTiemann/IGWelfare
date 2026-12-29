@@ -3,7 +3,7 @@ function Regen_Sankey_CSVs_Isolated(ProfileList, RenderFigures)
 % File: src/utils/Regen_Sankey_CSVs_Isolated.m
 Ensure_Workbench_Initialized;
 if nargin < 1 || isempty(ProfileList)
-    ProfileList = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987'};
+    ProfileList = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987', 'SE_SCB1987'};
 end
 if nargin < 2 || isempty(RenderFigures)
     RenderFigures = false;

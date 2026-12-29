@@ -643,6 +643,9 @@ function [pr0_val, prg_val] = extract_primate_spatial_pair(m, yaml_path, line_no
     elseif isfield(m, 'he0') && isfield(m, 'heg')
         pr0_val = m.he0;
         prg_val = m.heg;
+    elseif isfield(m, 'st0') && isfield(m, 'stg')
+        pr0_val = m.st0;
+        prg_val = m.stg;
     elseif isfield(m, 'pr0') && isfield(m, 'prg')
         pr0_val = m.pr0;
         prg_val = m.prg;

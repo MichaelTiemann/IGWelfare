@@ -24,9 +24,26 @@ if nargin < 2 || isempty(Opts)
     Opts = struct();
 end
 
-en_NDC  = isfield(Opts, 'Enable_NDC') && logical(Opts.Enable_NDC);
-DataSpec= Load_Empirical_Profile(Params.Profile_ID);
-SecSpec = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
+en_NDC   = isfield(Opts, 'Enable_NDC') && logical(Opts.Enable_NDC);
+act_only = isfield(Opts, 'ActiveOnly') && logical(Opts.ActiveOnly);
+DataSpec = Load_Empirical_Profile(Params.Profile_ID);
+SecSpec  = Load_Sectoral_Exergy_Spec(Params.Profile_ID);
+ret_fn   = @(phi_b) compute_absorptive_retention(phi_b, SecSpec.SOE.Defence_Import_Share);
+
+if act_only
+    Split_Active = eval_profile_split(Params, DataSpec, SecSpec, en_NDC);
+    Comm_Active  = struct();
+    if isfield(Opts, 'IncludeComm') && logical(Opts.IncludeComm)
+        Comm_Active = eval_noncommutative_paths(Params, DataSpec, SecSpec, Split_Active);
+    end
+    Out = struct( ...
+        'Profile_ID',                   Params.Profile_ID, ...
+        'Currency_ISO',                 SecSpec.Currency_ISO, ...
+        'Split_Active',                 Split_Active, ...
+        'Comm_Active',                  Comm_Active, ...
+        'Eval_Absorptive_Retention_Fn', ret_fn);
+    return;
+end
 
 P_NZ   = Configure_Model_Params(struct('Profile_ID', 'NZ_Dunedin1972', 'dt', Params.dt));
 P_FI   = Configure_Model_Params(struct('Profile_ID', 'FI_FBC1987',     'dt', Params.dt));
@@ -88,7 +105,8 @@ Out.Retention_Curve = RetCurve;
 Out.Comm_Active     = Comm_Active;
 Out.Comm_NZ         = Comm_NZ;
 Out.Comm_FI         = Comm_FI;
-Out.CSVPaths        = csv_paths;
+Out.CSVPaths                     = csv_paths;
+Out.Eval_Absorptive_Retention_Fn = ret_fn;
 end
 
 %% ========================================================================

@@ -1,3 +1,4 @@
+function test_cr1_local_rates_schema_and_parity()
 %% WAVE CR1 REGRESSION GATE: LOCAL GOVERNMENT OVERLAY SCHEMA & ISO-BELLMAN PARITY
 % File: tests/test_cr1_local_rates_schema_and_parity.m
 % Verifies:
@@ -23,7 +24,7 @@ req_lgo = {'Local_Tax_Label', 'Local_Mandate_Label', 'Local_Rev_PctGDP_SS0', ...
            'Local_PropTax_Share_Of_tau_a_SS0', 'UAGC_Fixed_Share_SS0', ...
            'Local_HumanCap_Mandate_Share', 'Reactive_BreakFix_Cost_Mult', ...
            'Backlog_SteadyState_Target_Pct', 'Crown_Local_RevShare_Sched', ...
-           'Regional_Rates_Intensity_5x1'};
+           'Regional_Rates_Intensity_5x1', 'Commercial_Rates_Share_5x1'};
 
 %% 1. TEMPLATE_Profile & 4 Empirical Profiles 1-to-1 Key Symmetry
 tpl_yaml = Read_IGW_YAML(fullfile(root, 'profiles', 'TEMPLATE_Profile', 'profile.yaml'));
@@ -31,7 +32,7 @@ assert(isfield(tpl_yaml, 'Local_Government_Overlay'), ...
     'TEMPLATE_Profile/profile.yaml missing Local_Government_Overlay section.');
 tpl_fn = sort(fieldnames(tpl_yaml.Local_Government_Overlay));
 assert(isequal(tpl_fn(:)', sort(req_lgo)), ...
-    'TEMPLATE_Profile Local_Government_Overlay keys do not match canonical 10-key contract.');
+    'TEMPLATE_Profile Local_Government_Overlay keys do not match canonical 11-key contract.');
 
 pre_cr1_exclude = {'Profile_Dir', 'Parent_Profile_Dir', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
     'Local_Government_Overlay', 'PAYE_Schedule_Overlay', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', ...
@@ -54,7 +55,7 @@ for p_i = 1:numel(profiles)
     assert(strcmp(DS4.Digest, ref_digest_4) && strcmp(DS5.Digest, ref_digest_5), ...
         sprintf('[%s] DataSpec.Digest drifted from pre-CR1 Bellman payload hash.', pid));
 
-    % Exact 10-key symmetry
+    % Exact 11-key symmetry
     lgo_fn = sort(fieldnames(DS4.Local_Government_Overlay));
     assert(isequal(lgo_fn(:)', sort(req_lgo)), ...
         sprintf('[%s] Local_Government_Overlay key set mismatch.', pid));
@@ -204,3 +205,4 @@ assert(P_nz.Crown_Local_RevShare_Sched(1) == 0.0 && P_fi.Crown_Local_RevShare_Sc
     'Expected NZ SS0 Crown-Local revenue sharing == 0 vs Finland Valtionosuudet >= 25%.');
 
 fprintf('[PASS] test_cr1_local_rates_schema_and_parity: All 4 profiles + TEMPLATE_Profile (4reg & 5reg) verified to 1e-12.\n');
+end

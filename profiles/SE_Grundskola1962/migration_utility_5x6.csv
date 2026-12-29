@@ -1,0 +1,7 @@
+# Canonical 5x6 Gumbel Migration Utility Matrix (SE_Grundskola1962: exact IIA preservation of Rural aggregate)
+Origin_ID,To_Rural_North,To_Rural_South,To_Small,To_Large,To_Stockholm,To_External
+Rural_North,2.4372584732875,-0.629232578505387,1.08,0.88,0.76,0.48
+Rural_South,-1.19303266330411,2.4483606719378,1.08,0.88,0.76,0.48
+Small,-0.47698821216614,0.0868118726325839,2.36,1.08,0.82,0.54
+Large,-1.19698821216614,-0.633188127367416,0.42,2.34,1.06,0.78
+Stockholm,-1.47698821216614,-0.913188127367416,0.12,0.68,2.66,0.42

@@ -1,0 +1,265 @@
+# Empirical Data & Country Profile Contract: Sweden (1962 Grundskola Reform Baseline -> 2025 Steady State)
+Profile_ID: SE_Grundskola1962
+Legacy_Alias: Sweden_62
+Cohort_Label: "1962 Swedish Grundskola Comprehensive-School Cohort Baseline (Meghir & Palme 2005 AER / SCB Register)"
+Country_Name: "Sweden"
+External_Dest_Label: "Abroad"
+Primate_Region_ID: "Stockholm"
+Representative_Urban_ID: "Large"
+
+Monetary:
+  Currency_ISO: "SEK"
+  Currency_Symbol: "kr"
+  Currency_Unit_Billions: "SEK (Billions, Real 2025 SEK)"
+  Base_Year: 2025
+  Currency_Base_Scale: 680.0
+  CE_Monetary_Scale_Nat: 66.5
+  GDP_Base_Billions: 6650.75
+
+Institutions:
+  tau_l: 0.265
+  tau_c: 0.064
+  tau_k: 0.320
+  tau_a: 0.0035
+  tau_b: 0.140
+  p_super: 0.165
+  p_super_whanau_ref: 0.185
+  s_sub: 0.080
+  Super_Age_Base: 65.0
+  Super_Age_SS1: 65.0
+  Super_Age_SS2: 64.0
+  Dep_Ratio_Anchor: 24.50
+  Estate_Exemption: 1.25
+  Target_NetMig_Rate: 0.0065
+  w_External: 1.20
+  Q_External: 1.90
+  Pension_Label: "Inkomstpension & Garantipension"
+  Tax_Labor_Label: "Kommunal- & Statlig Inkomstskatt"
+  Reform_Brand_Label: "Grundskola-Forskola Stewardship Compact"
+
+Fiscal_Baseline:
+  # Historical 1962 Swedish general-government debt baseline & post-war demographic drift
+  Debt0_PctGDP: 18.5
+  Debt60_Delta_PctGDP: 54.0
+  Debt_Curvature: 1.24
+  Fiscal_Baseline_Label: "Finanspolitiska ramverket"
+  Actuarial_Framework_Label: "ESV / Konjunkturinstitutet Actuarial"
+  Joiner_Passport_Label: "SEK 4,000/yr Fritidskortet"
+
+Infrastructure_Baseline:
+  Public_Capital_Stock_PctGDP: 78.0
+  Deferred_Maint_Share: 0.36
+  Hist_Infra_Spend_PctGDP: 5.5
+  Sustainable_Envelope_Max_PctGDP: 6.8
+  Unconstrained_WishList_PctGDP: 8.8
+  Delivery_Efficiency_Base: 0.81
+  Delivery_Efficiency_Reform: 0.95
+  eta_G_pub_capital: 0.10
+  # Post-war Vattenfall hydro trunk & Miljonprogrammet water/rail buildout (low initial underhallsskuld)
+  Renewal_Backlog_Pct: 16.0
+  Asset_Book_PctGDP: 12.4000
+  Grid_Governance_Model: "Svenska_Kraftnat_Vattenfall_And_Kommunal_VA"
+  Backlog_Source_Label: "Historical Vattenfall / Statens Jarnvagar (SJ) post-war network"
+
+Headline_Targets:
+  SS1_PE_Reg: [1.44, 1.20, 0.96, 0.86]
+  SS1_Target_Reg: [13.100, 14.520, 15.480, 16.620]
+  SS2_PE_Reg: [4.48, 4.25, 3.96, 3.74]
+  SS2_Target_Reg: [22.400, 24.180, 25.420, 27.100]
+  TFR_SS0_Reg: [2.46, 2.32, 2.12, 1.94]
+  TFR_SS1_Reg: [2.34, 2.24, 2.08, 1.96]
+  TFR_SS2_Reg: [2.32, 2.23, 2.10, 1.98]
+  DiffFert_SS0_Reg: [0.30, 0.27, 0.25, 0.23]
+  DiffFert_SS1_Reg: [0.16, 0.15, 0.15, 0.13]
+  DepRatio_6x1: [24.50, 31.80, 23.40, 22.10, 27.90, 22.80]
+  ReqTax_6x1: [25.60, 27.90, 23.60, 22.90, 26.80, 20.80]
+
+Regime_Schedules:
+  # Wave 0 (Barnavardscentral BVC + Free School Meals 1946) lifts baseline;
+  # SS1 = 1962 Grundskola + 1974/2002 Maxtaxa universal Forskola;
+  # SS2 = Housing/LVT rotation + Fritidskortet civic reach + Estonian-style z_h builder expensing.
+  G_ece1_sched: [0.056, 0.110, 0.136]
+  G_ece2_sched: [0.060, 0.102, 0.116]
+  YouthGrant_sched: [0.028, 0.044, 0.082]
+
+Actuarial:
+  Sav_Multiplier: 1.42
+  GDP_Wave_Multiplier: 1.20
+  H_Window_Yrs: 25
+  Attribution_Haircut: 0.30
+  Real_Cost_Growth: 0.015
+  Discount_Central: 0.020
+  Discount_Sensitivity: 0.080
+
+Sankey_Priors:
+  Country_Short: "SE"
+  Kin_Network_Label: "Familj / BVC"
+  Mentoring_Short_Label: "Elevhalsa / Fritidshem"
+  Crisis_Psych_Label: "Psychosocial BUP &
+       Forsta Linjen"
+  Exit1_Short_Label: "Out-of-Home Care (HVB / LVU)"
+  Exit4_Short_Label: "Forsorjningsstod & Sjukersattning"
+  Cohort_Births_Thousands: 107.0
+  Adult_Stock_Millions: 5.45
+  Log_H_Intercept: -0.028
+  Log_H_Corner_Rent_Slope: 0.12
+  Base_S1_Cushion: [0.220, 0.180]
+  Base_S2_ECE_Lift: 0.180
+  Lift_S1_Rates: [0.770, 0.690]
+  Lift_S2_Rate: 0.810
+  Psy_Share_SS0_SS1: [0.300, 0.500]
+  P_Unemp_SS0_Row1: [0.74, 0.22, 0.04]
+  P_Unemp_SS0_Row2: [0.46, 0.43, 0.11]
+  P_Unemp_SS0_Row3: [0.22, 0.57, 0.21]
+  P_Stabl_SS0_Row1: [0.28, 0.62, 0.10]
+  P_Stabl_SS0_Row2: [0.09, 0.68, 0.23]
+  P_Stabl_SS0_Row3: [0.04, 0.53, 0.43]
+  P_Unemp_Ref_Row1: [0.32, 0.37, 0.31]
+  P_Unemp_Ref_Row2: [0.13, 0.36, 0.51]
+  P_Unemp_Ref_Row3: [0.06, 0.29, 0.65]
+  P_Stabl_Ref_Row1: [0.11, 0.46, 0.43]
+  P_Stabl_Ref_Row2: [0.04, 0.35, 0.61]
+  P_Stabl_Ref_Row3: [0.02, 0.23, 0.75]
+  Thriving_Career_SS0: [0.01, 0.13, 0.45, 0.41]
+  Thriving_Career_SS1: [0.00, 0.09, 0.13, 0.78]
+  Thriving_Career_SS2: [0.00, 0.06, 0.06, 0.88]
+  Core_Career_SS0: [0.07, 0.75, 0.10, 0.08]
+  Core_Career_SS1: [0.04, 0.77, 0.04, 0.15]
+  Core_Career_SS2: [0.02, 0.76, 0.02, 0.20]
+
+Files:
+  Regions_CSV: "regions.csv"
+  Demography_CSV: "demography_5yr.csv"
+  Migration_CSV: "migration_utility.csv"
+  Moments_CSV: "target_moments.csv"
+  Trans_Sorting_CSV: "transition_sorting.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
+  Migration_5Reg_CSV: "migration_utility_5x6.csv"
+  Trans_Sorting_5Reg_CSV: "transition_sorting_5x5.csv"
+
+Time_Ledger_Baseline:
+  Source_Survey_Label: "SCB Tidsanvandningsundersokningen & Allemansratten Baseline"
+  Sleep_Personal_Maint_HrWk: 67.0
+  Paid_Work_Ref_HrWk: [35.5, 35.2, 34.8, 35.4]
+  Commute_Subsistence_Drag_HrWk: [5.2, 4.9, 5.6, 6.6]
+  Tau_Others_Base_HrWk: [17.2, 16.6, 15.6, 14.8]
+  Tau_Self_Base_HrWk: [14.8, 15.0, 14.5, 13.9]
+  Tau_Civic_Base_HrWk: [3.9, 4.1, 4.2, 4.0]
+  Tau_Nature_Base_HrWk: [3.9, 3.5, 2.7, 2.3]
+  Burnout_Floor_Self_HrWk: 9.5
+  Care_Squeeze_Threshold_HrWk: 22.0
+  Joint_Prod_Elast_7x1: [0.24, 0.16, 0.36, 0.74, 0.22, 0.52, 0.28]
+  Active_Commute_Share_Base_4x1: [0.12, 0.19, 0.27, 0.26]
+  Active_Commute_Health_Yield: 0.82
+  Congestion_Time_Relief_Elast: 0.20
+  School_Run_Chauffeur_Relief_HrWk: [0.35, 0.55, 0.88, 0.84]
+
+Nature_Ledger_Baseline:
+  Source_Ecology_Label: "Naturvardsverket / SLU Riksskogstaxeringen, Mire/Fjall & Baltic-Lake SEEA-EA Condition [0,1]"
+  E_Biodiv_Base_4x1: [0.67, 0.64, 0.60, 0.55]
+  E_Water_Base_4x1: [0.72, 0.71, 0.70, 0.66]
+  E_Canopy_Base_4x1: [0.79, 0.74, 0.66, 0.59]
+  E_Soil_Base_4x1: [0.58, 0.60, 0.63, 0.64]
+  Swimmable_Water_Floor: 0.52
+  Canopy_Heat_Shield_Floor: 0.35
+  Percolation_Topkis_Elast: 0.26
+  Hydro_Soil_Topkis_Elast: 0.25
+
+Innovation_Ledger_Baseline:
+  Source_Innovation_Label: "SCB FoU-statistik, Vetenskapsradet/Vinnova & SMHI/SLU Open Telemetry"
+  GERD_Base_PctGDP: 2.25
+  Public_Telemetry_Share: 0.40
+  Idea_Flow_Base_4x1: [0.80, 0.94, 1.28, 1.44]
+  Anti_Tunneling_Bandwidth_Elast: 0.32
+  Nature_Walk_Insight_Elast: 0.24
+  Biomimetic_Library_Elast: 0.18
+  Telemetry_Obs_Noise_Base: 0.06
+
+Energy_Grid_Overlay:
+  # 2-Node (Northern Hydro-Wind SE1/SE2 Lulealven-Indalsalven vs Southern Load/Nuclear SE3/SE4) Svenska kraftnat Snitt 2 Overlay
+  Grid_Node_Labels: ["North_SE1_SE2", "South_SE3_SE4"]
+  Primary_Hydro_Export_Direction: "N2S"
+  Rural_North_Pop_Split: 0.340
+  Rural_North_Firm_Split: 0.360
+  Large_North_Energy_Share: 0.140
+  HVDC_Cap_S2N_Share: 0.360
+  HVDC_Cap_N2S_Share: 0.400
+  HVDC_Loss_Quad: 0.026
+  DC_Load_Sched_N: [0.000, 0.020, 0.055]
+  DC_Load_Sched_S: [0.000, 0.020, 0.050]
+  phi_DC_N: 0.000
+  phi_DC_S: 0.000
+
+Local_Government_Overlay:
+  # SKR (Sveriges Kommuner och Regioner) / SCB Municipal Finance & Kostnadsutjamning Equalization Anchor
+  Local_Tax_Label: "Kommunalskatt & Fastighetsavgift"
+  Local_Mandate_Label: "Forskola, Grundskola, Aldreomsorg & Kommunal VA/Fjarrvarme"
+  Local_Rev_PctGDP_SS0: 11.20
+  Local_PropTax_Share_Of_tau_a_SS0: 0.550
+  UAGC_Fixed_Share_SS0: 0.120
+  Local_HumanCap_Mandate_Share: 0.560
+  Reactive_BreakFix_Cost_Mult: 2.30
+  Backlog_SteadyState_Target_Pct: 12.0
+  Crown_Local_RevShare_Sched: [0.240, 0.330, 0.400]
+  Regional_Rates_Intensity_5x1: [1.130, 1.060, 1.010, 0.960, 0.865]
+  Commercial_Rates_Share_5x1: [0.300, 0.280, 0.240, 0.235, 0.255]
+
+PAYE_Schedule_Overlay:
+  # Historical Swedish Combined Municipal + State Progressive Earned-Income Schedule (Real 2025 SEK)
+  Schedule_Label: "Sweden Historical Kommunalskatt + Statlig Inkomstskatt (1962 Anchor, Real 2025 SEK)"
+  Authority_Label: "Skatteverket & Kommunalskatt (Real 2025 SEK)"
+  Taxable_Labor_Share_GDP: 0.500
+  Bracket_Thresholds_Curr: [0.0, 160000.0, 310000.0, 495000.0, 680000.0, 1100000.0]
+  Bracket_Marginal_Rates: [0.160, 0.245, 0.315, 0.385, 0.465, 0.515]
+  Pre2024_Thresholds_Curr: [0.0, 160000.0, 310000.0, 495000.0, 680000.0, 1100000.0]
+  Middle_Target_Max_Bracket_Idx: 3
+  Earner_Levy_Rate: 0.0700
+  Earner_Levy_Cap_Curr: 650000.0
+  Benchmark_Incomes_Curr: [240000.0, 360000.0, 480000.0, 640000.0, 920000.0, 1450000.0]
+
+# --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+Historical_T2009:
+  # 2009 Post-Maxtaxa / Post-Kronkrisen Surplus-Framework & TFR-1.89 Peak Checkpoint:
+  Anchor_Year: 2009
+  T0_Reference_Year: 1962
+  Cohort_Birth_Year: 1962
+  Cohort_Age_In_2009: 47.0
+  Cohort_Age_In_2026: 64.0
+  Source_Anchor: "SCB 2009 TFR (1.89, 111.8k births) & Maastricht Debt (38.0% GDP); 2002 Maxtaxa Forskola & 2008 Fastighetsavgift Reform"
+  T2009_Label: "T2009 (2009 Maxtaxa & TFR-1.89 Peak)"
+  T2009_Button_Label: "T2009: 2009 Sweden Peak"
+  NetDebt_T0_PctGDP: 18.5
+  NetDebt_PctGDP: 38.0
+  TFR_T0_Nat: 2.30
+  TFR_T2009_Nat: 1.89
+  TFR_SS0_Observed_Nat: 1.42
+  Cohort_Births_Thousands_T2009: 111.8
+  Q_T2009_Vec: [0.96, 1.18, 1.62, 2.28]
+  w_T2009_Vec: [0.88, 0.93, 0.99, 1.12]
+  Reg_Pop_Share_T2009_4: [0.242, 0.244, 0.290, 0.224]
+  Reg_Struggle_Pct_T0_4: [26.0, 20.5, 16.4, 12.8]
+  Reg_Struggle_Pct_T2009_4: [7.4, 8.1, 6.2, 5.8]
+  tau_l_T2009: 0.340
+  tau_c_T2009: 0.215
+  tau_k_T2009: 0.263
+  tau_a_T2009: 0.0018
+  tau_b_T2009: 0.000
+  tau_b_Statutory_SS0: 0.000
+  G_ece_T2009: 0.106
+  K_whanau_T2009_Mult: 1.12
+  Base_S1_Cushion_T2009: [0.640, 0.500]
+  Base_S2_ECE_Lift_T2009: 0.700
+  Hardship_Scale_T2009: [0.82, 0.85]
+  Psy_Share_T2009: 0.260
+  Local_OwnRev_T2009_Mult: 0.94
+  Renewal_Backlog_Pct_T2009: 21.0
+  Slack_5_T2009: [0.790, 0.645, 0.710, 0.735, 0.810]
+  Emig_T2009_3: [0.014, 0.036, 0.068]
+  P_Unemp_T2009_Row1: [0.46, 0.39, 0.15]
+  P_Unemp_T2009_Row2: [0.27, 0.50, 0.23]
+  P_Unemp_T2009_Row3: [0.13, 0.52, 0.35]
+  P_Stabl_T2009_Row1: [0.17, 0.58, 0.25]
+  P_Stabl_T2009_Row2: [0.06, 0.57, 0.37]
+  P_Stabl_T2009_Row3: [0.03, 0.43, 0.54]
+  Core_Career_T2009: [0.04, 0.80, 0.05, 0.11]
+  Thriving_Career_T2009: [0.00, 0.14, 0.19, 0.67]

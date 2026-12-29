@@ -1,4 +1,11 @@
 function test_mirror_hero_suite()
+igw_hero_had_appdata = isappdata(0, 'IGW_OUTPUT_DIR');
+igw_hero_prev_outdir = '';
+if igw_hero_had_appdata, igw_hero_prev_outdir = getappdata(0, 'IGW_OUTPUT_DIR'); end
+igw_hero_tmp_out = tempname();
+mkdir(igw_hero_tmp_out);
+setappdata(0, 'IGW_OUTPUT_DIR', igw_hero_tmp_out);
+igw_hero_cleanup_obj = onCleanup(@() local_cleanup_hero_tmp(igw_hero_tmp_out, igw_hero_had_appdata, igw_hero_prev_outdir));
 %% TEST_MIRROR_HERO_SUITE
 % Verifies Build_Mirror_Hero_Views and Plot_MirrorInvestments_HeroSuite:
 %   1) Automated literal audit on Build_Mirror_Hero_Views.m (zero magic floating-point numbers).
@@ -70,4 +77,15 @@ function test_mirror_hero_suite()
     disp('=== NZ_Dunedin1972 Table20C Six Heroes, One Summit Summary ===');
     disp(Out.Table20C_Summary);
     fprintf('[PASS] test_mirror_hero_suite (6 A3 Hero PNGs + 1 A1 Poster rendered & conserved < 1e-14).\n');
+end
+
+function local_cleanup_hero_tmp(tmp_d, had_app, prev_d)
+if had_app
+    setappdata(0, 'IGW_OUTPUT_DIR', prev_d);
+elseif isappdata(0, 'IGW_OUTPUT_DIR')
+    rmappdata(0, 'IGW_OUTPUT_DIR');
+end
+if isfolder(tmp_d)
+    rmdir(tmp_d, 's');
+end
 end

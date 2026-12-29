@@ -157,7 +157,7 @@ fprintf('  -> Exported multi-profile HTML explorer payload (%d profiles) to: %s\
 end
 
 function profs = discover_solved_profiles()
-candidates = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987'};
+candidates = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987', 'SE_SCB1987'};
 profs = {};
 for k = 1:numel(candidates)
     repo_root = fileparts(fileparts(fileparts(mfilename('fullpath'))));

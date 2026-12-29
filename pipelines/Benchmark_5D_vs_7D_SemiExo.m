@@ -481,7 +481,8 @@ V_next_2d = [];
 
 if ~isempty(j_p4)
     len4 = numel(j_p4); P4 = slice_j_5d_local(P_reg, j_p4, J);
-    vfo4 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', 0);
+    lm4  = Backend.SelectLowMemory5D([1,1,1], [n_a1,n_h], n_z_vec, false);
+    vfo4 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', lm4);
     [Vp4, Pp4] = ValueFnIter_Case1_FHorz([1,1,1], [n_a1,n_h], n_z_vec, len4, [0;0;0], a_2d, z_g, pi_z, ReturnFn_2d, P4, Disc, [], vfo4);
     V_out(:,:,:,:,j_p4) = repmat(reshape(Vp4, [n_a1,n_h,1,N_z,len4]), [1,1,n_th,1,1]);
     Pol_out(4:5,:,:,:,:,j_p4) = repmat(reshape(Pp4(4:5,:,:,:,:), [2,n_a1,n_h,1,N_z,len4]), [1,1,1,n_th,1,1]);
@@ -489,7 +490,8 @@ if ~isempty(j_p4)
 end
 if ~isempty(j_p3)
     len3 = numel(j_p3); P3 = slice_j_5d_local(P_reg, j_p3, J);
-    vfo3 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', 0);
+    lm3  = Backend.SelectLowMemory5D([n_d_full(1:2),1], [n_a1,n_h], n_z_vec, false);
+    vfo3 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', lm3);
     if ~isempty(V_next_2d), vfo3.V_Jplus1 = V_next_2d; end
     [Vp3, Pp3] = ValueFnIter_Case1_FHorz([n_d_full(1:2),1], [n_a1,n_h], n_z_vec, len3, d_pre, a_2d, z_g, pi_z, ReturnFn_2d, P3, Disc, [], vfo3);
     V_out(:,:,:,:,j_p3) = repmat(reshape(Vp3, [n_a1,n_h,1,N_z,len3]), [1,1,n_th,1,1]);
@@ -499,7 +501,8 @@ end
 V_next_3d = repmat(reshape(V_next_2d, [n_a1, n_h, 1, N_z]), [1, 1, n_th, 1]);
 
 len2 = numel(j_p2); P2 = slice_j_5d_local(P_reg, j_p2, J);
-vfo2 = struct('verbose', 0, 'experienceasset', 1, 'aprimeFn', apFn, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', 0, 'V_Jplus1', V_next_3d);
+lm2  = Backend.SelectLowMemory5D(n_d_full, n_a_full, n_z_vec, true);
+vfo2 = struct('verbose', 0, 'experienceasset', 1, 'aprimeFn', apFn, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', lm2, 'V_Jplus1', V_next_3d);
 [Vp2, Pp2] = ValueFnIter_Case1_FHorz(n_d_full, n_a_full, n_z_vec, len2, d_all, a_all, z_g, pi_z, G5.ReturnFn.(hh_type), P2, Disc, [], vfo2);
 V_out(:,:,:,:,j_p2) = reshape(Vp2, [n_a1,n_h,n_th,N_z,len2]);
 Pol_out(:,:,:,:,:,j_p2) = reshape(Pp2, [5,n_a1,n_h,n_th,N_z,len2]);
@@ -507,7 +510,8 @@ V_next_3d = reshape(V_out(:,:,:,:,j_p2(1)), [n_a1, n_h, n_th, N_z]);
 
 if ~isempty(j_p1)
     len1 = numel(j_p1); P1 = slice_j_5d_local(P_reg, j_p1, J);
-    vfo1 = struct('verbose', 0, 'experienceasset', 1, 'aprimeFn', apFn, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', 0, 'V_Jplus1', V_next_3d);
+    lm1  = Backend.SelectLowMemory5D([n_d_full(1:2),1], n_a_full, n_z_vec, true);
+    vfo1 = struct('verbose', 0, 'experienceasset', 1, 'aprimeFn', apFn, 'vectorized', 1, 'parallel', par_mode, 'lowmemory', lm1, 'V_Jplus1', V_next_3d);
     [Vp1, Pp1] = ValueFnIter_Case1_FHorz([n_d_full(1:2),1], n_a_full, n_z_vec, len1, d_pre, a_all, z_g, pi_z, G5.ReturnFn.(hh_type), P1, Disc, [], vfo1);
     V_out(:,:,:,:,j_p1) = reshape(Vp1, [n_a1,n_h,n_th,N_z,len1]);
     Pol_out(:,:,:,:,:,j_p1) = reshape(Pp1, [5,n_a1,n_h,n_th,N_z,len1]);

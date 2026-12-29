@@ -18,6 +18,7 @@ if iscell(Source)
     large_n_share    = 0.58;
     rur_n_pop_split  = 0.625;
     rur_n_firm_split = 0.620;
+    hydro_dir_in     = '';
 elseif isstruct(Source)
     if isfield(Source, 'Regions')
         Regions = Source.Regions(:)';
@@ -39,11 +40,15 @@ elseif isstruct(Source)
     else
         Firm_Shares = Pop_Shares;
     end
+    hydro_dir_in = '';
     if isfield(Source, 'Energy_Grid_Overlay') && isstruct(Source.Energy_Grid_Overlay)
         eg               = Source.Energy_Grid_Overlay;
         large_n_share    = eg.Large_North_Energy_Share;
         rur_n_pop_split  = eg.Rural_North_Pop_Split;
         rur_n_firm_split = eg.Rural_North_Firm_Split;
+        if isfield(eg, 'Primary_Hydro_Export_Direction') && ~isempty(eg.Primary_Hydro_Export_Direction)
+            hydro_dir_in = char(eg.Primary_Hydro_Export_Direction);
+        end
     else
         if isfield(Source, 'Large_North_Energy_Share')
             large_n_share = Source.Large_North_Energy_Share;
@@ -59,6 +64,9 @@ elseif isstruct(Source)
             rur_n_firm_split = Source.Rural_North_Firm_Split;
         else
             rur_n_firm_split = 0.620;
+        end
+        if isfield(Source, 'Primary_Hydro_Export_Direction') && ~isempty(Source.Primary_Hydro_Export_Direction)
+            hydro_dir_in = char(Source.Primary_Hydro_Export_Direction);
         end
     end
 else
@@ -118,7 +126,8 @@ P_pop_Report6 = (S_to_Report6 .* Pop_Shares) ./ max(1e-15, pop_rep6(:));
 % 2-Node (North=1, South=2) energy demand incidence weights per domestic region [2 x N_reg]:
 %   - NZ: Primate (Auckland) = North (1.0), Small = North-tilted provincial (0.65 N / 0.35 S in NZ; 0.25 N / 0.75 S in FI),
 %     Large = Large_North_Energy_Share (e.g., 0.58 NZ, 0.18 FI), Rural_North = 1.0 N, Rural_South = 1.0 S.
-is_south_primate = strcmpi(primate_id, 'Helsinki');
+is_south_primate = strcmpi(hydro_dir_in, 'N2S') || ...
+                   strcmpi(primate_id, 'Helsinki') || strcmpi(primate_id, 'Stockholm');
 if is_south_primate
     primate_n_sh = 0.00; % Greater Helsinki sits on Southern Finland Fingrid node
     small_n_sh   = 0.28; % Finnish Small mill towns sit ~28% North/Ostrobothnia-Kainuu, ~72% South/Central

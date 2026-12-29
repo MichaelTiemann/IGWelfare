@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+{{INJECT_CSS_MIRAGE}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="hdr-top">
+    <nav class="igw-suite-nav" aria-label="IGWelfare Explorer Suite">
+      <span class="igw-suite-kicker">Explorer Suite:</span>
+      <a href="igwelfare_sankey_explorer.html" class="igw-suite-link">1. Lifecycle Sankey</a>
+      <a href="igwelfare_policy_mirage_explorer.html" class="igw-suite-link active" aria-current="page">2. Policy Mirage</a>
+      <a href="igwelfare_clearinghouse_explorer.html" class="igw-suite-link">3. Clearinghouse</a>
+    </nav>
+    <div class="kp-hdr-row">
+      <h1>IGWelfare — Policy Mirage, Symmetric Investments &amp; Additionality Explorer (2023–2065)</h1>
+      <button type="button" class="kaupapa-pill-btn" id="btnKaupapaGuide" title="Open audience-specific guide matched to Document 1A Part I">&#x1F9ED; Guide by Kaupapa (5 Lenses)</button>
+    </div>
+    <p>Compare 4-year operating cash budgets against 42-year general-equilibrium welfare, debt trajectories, and 8 accounting frameworks (incl. UN SDG &amp; BODE³ Lifetable and live <code>LTFM</code> migration) across NZ, Finland, and Sweden twins.</p>
+  </div>
+  <div class="nav-tabs">
+    <button type="button" class="nav-tab active" data-tab="workbenchPane">1. Interactive Policy &amp; Wedge Explorer</button>
+    <button type="button" class="nav-tab" data-tab="readmePane">2. Algebraic, Shapley &amp; Accounting README</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: INTERACTIVE POLICY SET, MIRAGE & ADDITIONALITY WORKBENCH       -->
+  <!-- ===================================================================== -->
+  <div id="workbenchPane" class="tab-pane active">
+
+    <!-- COLLAPSIBLE 5-LENS KAUPAPA ORIENTATION DRAWER (MATCHED TO DOCUMENT 1A PART I) -->
+    <div class="kaupapa-drawer" id="kaupapaDrawer">
+      <div class="kaupapa-hdr">
+        <strong style="font-size:13px; color:#0d3b33;">Document 1A Audience Guide — Which Controls Matter Most for Your <em>Kaupapa</em></strong>
+        <button type="button" id="btnCloseKaupapa" style="cursor:pointer; padding:3px 9px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">&times; Hide Guide</button>
+      </div>
+      <div class="kaupapa-tabs" id="kaupapaTabs">
+        <button type="button" class="kaupapa-tab active" data-kp="philanthropy">1. Philanthropy, Iwi &amp; Community</button>
+        <button type="button" class="kaupapa-tab" data-kp="venture">2. Directors, Founders &amp; Venture</button>
+        <button type="button" class="kaupapa-tab" data-kp="policy">3. Policy-Makers &amp; Treasury (OBEGAL Mirage)</button>
+        <button type="button" class="kaupapa-tab" data-kp="economists">4. Economists &amp; Researchers</button>
+        <button type="button" class="kaupapa-tab" data-kp="creatives">5. Creatives &amp; Civic Builders</button>
+      </div>
+      <div class="kaupapa-body">
+        <div id="kaupapaNarrative" style="flex:1; min-width:280px;"></div>
+        <div style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+          <button type="button" class="kaupapa-apply-btn" id="btnApplyKaupapaPreset">Apply Preset &amp; Spotlight Controls</button>
+          <span style="font-size:10.8px; color:#52606d; text-align:center;" id="kaupapaDeepLinkHint">Deep-link: <code>?kaupapa=philanthropy</code></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP 3 CONTROL CARDS -->
+    <div class="top-controls">
+
+      <!-- Card 1: Preset Bundles & Signed Set Expression Parser -->
+      <div class="card" id="pmCard1">
+        <div>
+        <h2>
+          <span>1. Policy Bundle Presets &amp; Signed Set Expression</span>
+          <span class="badge badge-plum" id="setCardBadge">21 Active</span>
+        </h2>
+        <div class="btn-row">
+          <button type="button" class="preset-set-btn neg-btn active" data-expr="coalition_2026" title="Complete 2024–2026 Coalition Vector (Announced C01..C11 + Unannounced C21..C29 incl. School Lunches & KO Freeze + C51 NDC)">2026 Coalition (All)</button>
+          <button type="button" class="preset-set-btn" data-expr="ss0" title="Reset to Clean 2023 SS0 LTFM Baseline (All Shocks & Reforms Off)">SS0 (2023 Base)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="road_not_taken" title="Inverted 2026 Baseline ('What Could Have Been'): Flips all 2024–2026 shocks to symmetric positive investments">★ Road Not Taken</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="ss1" title="Phase 1 Incubation Only on Clean 2023 Base (+C71..C76: 100% of primary &amp; growth-buoyancy surplus sinks debt; no 2044 PAYE cut)">★ SS1 Only (100% Debt-Sink)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="ss2" title="Sequential SS1 Incubation (2024+) → SS2 Two-Key 50/50 Harvest (2044+): +C71..C78 (Table 21 Debt Trajectory: ~29.7% @ 2065 &rarr; 22.0% @ Yr 60 + ~30% Real GDP Growth)">★ SS1→SS2 (50/50 · Table 21)</button>
+          <button type="button" class="preset-set-btn pos-btn" data-expr="hole_2026_ss2" title="Sequential SS1→SS2 (+C71..C78, 50/50 Two-Key) Enacted Atop Full 2026 Coalition Hole">⛏ SS1→SS2 on 2026 Hole</button>
+        </div>
+        <details class="ux-disclosure" id="pmMorePresetsDetails">
+          <summary><span>More Bundles &amp; Single-Commitment Spotlights (12)</span></summary>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" class="preset-set-btn neg-btn" data-expr="announced" title="Campaign Manifesto Commitments Only (C01..C11)">Announced (C01–11)</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="unannounced" title="Unannounced Mid-Term Urgency & Operational Shocks Only (C21..C29: Callaghan, Marsden, iReX, Hospitals, Pay Equity, School Lunches, KO, KiwiSaver, Civic)">Unannounced (C21–29)</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="-c21, -c22" title="Dual Science Pipeline Kill: Callaghan Commercialization (C21) + Marsden/Endeavour Discovery (C22)">Callaghan+Marsden</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="-c26" title="Ka Ora, Ka Ako $3 Multinational School Lunch Outsourcing & Local Food Hub Cut Alone">Lunch Cut (C26)</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="-c31" title="NIWA / Earth Sciences NZ Restructuring & Environmental Telemetry Cuts Alone (C31 = -1)">NIWA Cut (-C31)</button>
+            <button type="button" class="preset-set-btn pos-btn" data-expr="+c32" title="Paneke Poneke Protected Cycleways, Safe School Routes & Active Mobility Alone (C32 = +1)">Paneke Pōneke (+C32)</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="-c12" title="NZ First $5,000/yr Work-Tested Kiwi Kids Grant Baby Bonus ($400M/yr = $1.60B 4-yr; 91% homeowner windfall, excludes l=0 Stage-1 mothers)">Kiwi Kids $5k (-C12)</button>
+            <button type="button" class="preset-set-btn pos-btn" data-expr="+c12" title="Iso-Budget ($400M/yr = $1.60B 4-yr) Ex-Ante Age-20 Youth Launch Grant (9.5x–11.4x Dynasty CEV vs Kiwi Kids Grant)">Iso-YouthGrant (+C12)</button>
+            <button type="button" class="preset-set-btn neg-btn" data-expr="-c34" title="Budget 2026 $100,000 Donation Tax Credit Cap (Bill 344-1: +$19M/yr static saving, destroys ~$30M/yr major domestic gifts)">$100k Gift Cap (-C34)</button>
+            <button type="button" class="preset-set-btn pos-btn" data-expr="+c34" title="Bloomsbury 50% Donation Tax Credit + 5-Yr Carry-Forward (-$414M/yr credit investment, unlocks +$512M/yr new living gifts)">50% Gift Credit (+C34)</button>
+            <button type="button" class="preset-set-btn pos-btn" data-expr="hole_2026_ss1" title="SS1 (+C71..C76) Enacted Atop Full 2026 Coalition Hole">⛏ SS1 on 2026 Hole</button>
+            <button type="button" class="preset-set-btn pos-btn" data-expr="inverted_ss1" title="SS1 (+C71..C76) Enacted Atop Inverted 2026 Counterfactual">★ SS1 + Inverted 2026</button>
+          </div>
+        </details>
+        <div class="expr-row">
+          <input type="text" id="setExprInput" value="coalition_2026" placeholder="e.g. announced  or  unannounced  or  -c26  or  ss2  or  +c71, +c72">
+          <button type="button" id="btnApplyExpr" style="background:#134e5e;color:#fff;border-color:#134e5e;">Apply Set</button>
+          <button type="button" id="btnInvertSigns" title="Flip every active shock to +Reform and vice versa">Flip ± Signs</button>
+        </div>
+        <div class="pm-regime-strip" style="margin-top:8px;">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl" style="min-width:auto;">SDG / BODE³:</span>
+            <button type="button" class="sdg-fb-btn active" data-sdgfb="off" title="Canonical 4-Lane Floor (Enable_SDG_Feedback = false): Lenses 1–7 match strict zero-overlap baseline" style="padding:2px 7px; font-size:11px;">4-Lane Floor</button>
+            <button type="button" class="sdg-fb-btn pos-btn" data-sdgfb="on" title="Enable_SDG_Feedback = true: Couples residual BODE³ health/ACC savings, IDI morbidity/OOP relief, and Stieltjes congestion into Lenses 1–7" style="padding:2px 7px; font-size:11px;">+SDG Coupled</button>
+          </div>
+          <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>
+        </div>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+          Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
+        </div>
+      </div>
+
+      <!-- Card 2: Public-Finance & Actuarial Accounting Lens Switcher (7 Frameworks) -->
+      <div class="card">
+        <h2>
+          <span>2. Accounting Lens (8 Frameworks) &amp; Profile</span>
+          <span class="badge badge-neg" id="lensTagBadge">Lens 4: 2.5% GE</span>
+        </h2>
+        <div style="margin-bottom:6px;">
+          <select id="lensSelect">
+            <option value="lens1">Lens 1: 4-Yr OBEGALx Crown Cash (BEFU/PREFU, Zero Weight &gt;Yr 4)</option>
+            <option value="lens2">Lens 2: 8.0% Commercial Hurdle — Siloed CBA (71% Tail Discount)</option>
+            <option value="lens3">Lens 3: 2.5% Social Rate — Siloed CBAx (Zero Cross-Lane Wedges)</option>
+            <option value="lens4" selected>Lens 4: 2.5% Full General-Equilibrium IGWelfare (+Synergy Wedges)</option>
+            <option value="lens5">Lens 5: 2.0%/1.5% Official NZ Treasury SRTP — Full GE</option>
+            <option value="lens6">Lens 6: ACC Actuarial Crown Fiscal (2.0% Real, 30% Attribution Haircut)</option>
+            <option value="lens7">Lens 7: ACC Economy-Wide GDP Prize (WideGDP, 2.0% Real, 30% Haircut)</option>
+            <option value="lens8">Lens 8: UN SDG &amp; BODE³ Lifetable (K=16 Cohort Health/ACC + Topkis)</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:6px; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; font-weight:700; color:#334155;">Profile:</span>
+            <button type="button" class="prof-lens-btn active" data-prof="Dunedin_22" style="padding:2px 7px; font-size:11px;">NZ: Dunedin_22</button>
+            <button type="button" class="prof-lens-btn" data-prof="MetroSqueeze_GUiNZ" style="padding:2px 7px; font-size:11px;">NZ: MetroSqueeze</button>
+            <button type="button" class="prof-lens-btn" data-prof="Finland_2025" style="padding:2px 7px; font-size:11px;">FI: FBC1987</button>
+            <button type="button" class="prof-lens-btn" data-prof="Sweden_2025" style="padding:2px 7px; font-size:11px;">SE: SCB1987</button>
+          </div>
+          <div id="horizonCtrlWrap" style="display:flex; gap:4px; align-items:center;" title="Evaluation horizon for Lenses 2–8 and Views A–E">
+            <span id="horizonCtrlLbl" style="font-size:11px; font-weight:700; color:#334155;">PV Horizon:</span>
+            <button type="button" class="audit-yr-btn" data-idx="5" style="padding:2px 6px; font-size:11px;">Yr 5 (2028)</button>
+            <button type="button" class="audit-yr-btn" data-idx="15" style="padding:2px 6px; font-size:11px;">Yr 15 (2038)</button>
+            <button type="button" class="audit-yr-btn active" data-idx="42" style="padding:2px 6px; font-size:11px;">2065 Full</button>
+            <span id="horizonFixedBadge" style="display:none; font-size:10.8px; font-weight:700; color:#9a3412; background:#ffedd5; border:1px solid #fdba74; padding:1px 7px; border-radius:999px;">Fixed FY2024–27 Window</span>
+          </div>
+        </div>
+        <div style="font-size:11.3px; color:var(--muted);" id="lensDescTxt">
+          <strong>Lens 4 (Canonical IGWelfare GE):</strong> Evaluates 42-year Present Value (2024–2065 at 2.5% real) including endogenous human capital, Kaiako rent pass-through, Gumbel migration, and convex Debt²/PAYE² closure.
+        </div>
+      </div>
+
+      <!-- Card 3: Active Visualization View & Export -->
+      <div class="card">
+        <h2>
+          <span>3. Analytical View &amp; Data Export</span>
+          <span class="badge badge-pos" id="activeLanesBadge">4 Active Lanes</span>
+        </h2>
+        <div class="btn-row" id="viewBtnsRow">
+          <button type="button" class="view-btn active" data-view="multipliers">View A: Groupings &amp; Multipliers</button>
+          <button type="button" class="view-btn" data-view="wedges">View B: Additionality &amp; Shapley</button>
+          <button type="button" class="view-btn" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
+          <button type="button" class="view-btn" data-view="lenses">View D: 8-Lens Translator</button>
+          <button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>
+          <button type="button" class="view-btn" data-view="consolidated" title="Horizon-3 Headline Camouflage vs. Consolidated 4-Sector SFC Reality &amp; 4+1+E4 Fiduciary Mandate Scorecard (Tables 46–47)">View F: Consolidated Reality &amp; E4</button>
+        </div>
+        <div class="btn-row" style="margin-top:9px;">
+          <button type="button" id="btnExportCSV">Download Active View CSV</button>
+          <button type="button" id="btnCopyCLI">Copy MATLAB/Octave CLI Call</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:5px;" id="cliPreviewTxt">
+          CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('c01..c16')</code>
+        </div>
+      </div>
+
+      <!-- Card 4: SS2 Schedule, Persistence & SDG / BODE3 Coupling (Spans Under Cards 2 & 3) -->
+      <div class="card" id="pmCard4">
+        <div class="pm-regime-strip">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl">SS2 Schedule:</span>
+            <button type="button" class="harv-sched-btn" data-yrs="15" title="Schedule A (Aggressive): Enact C77+C78 at Year 15 (2039)" style="padding:2px 8px; font-size:11px;">A: 15y (2039)</button>
+            <button type="button" class="harv-sched-btn active" data-yrs="20" title="Schedule B (Balanced): Enact C77+C78 at Year 20 (2044 Adult Cohort Launch)" style="padding:2px 8px; font-size:11px;">B: 20y (2044)</button>
+            <button type="button" class="harv-sched-btn" data-yrs="25" title="Schedule C (Conservative): Enact C77+C78 at Year 25 (2049 Barnardos Gate)" style="padding:2px 8px; font-size:11px;">C: 25y (2049)</button>
+          </div>
+          <span id="ss2BackingBadge" class="badge badge-plum" style="font-size:10.5px;">SS2 Off (2044 Gate)</span>
+        </div>
+        <div class="pm-regime-strip">
+          <div class="pm-regime-left">
+            <span class="pm-regime-lbl">Persistence:</span>
+            <button type="button" class="persist-mode-btn active" data-pmode="sustained" title="Sustained Baseline: Ongoing OPEX/O&amp;M paid across 2024–2065 (true lifetime PV cost)" style="padding:2px 8px; font-size:11px;">Sustained (2024–65)</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot6" title="2-Term Reversal (2030): Pull +Reform funding (or repeal Shock cuts, leaving permanent brain-drain/cohort scars) after 6 years" style="padding:2px 8px; font-size:11px;">6-Yr (2-Term) Reversal</button>
+            <button type="button" class="persist-mode-btn" data-pmode="pilot3" title="1-Term Reversal (2027): Pull +Reform funding (or repeal Shock cuts, leaving hysteresis scars) after 3 years" style="padding:2px 8px; font-size:11px;">3-Yr (1-Term) Reversal</button>
+          </div>
+          <span id="persistBadge" class="badge badge-pos" style="font-size:10.5px;">Flow-Matched Baseline</span>
+        </div>
+        <div class="pm-regime-strip" id="pmDcStrip">
+          <div class="pm-regime-left" style="flex-wrap:wrap; gap:6px 10px;">
+            <span class="pm-regime-lbl">2-Node DC Grid:</span>
+            <label style="font-size:11px; font-weight:700; color:#0f293a; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Couple 2-node HVDC &amp; hyperscale datacenter load schedule into surrogate state wedges">
+              <input type="checkbox" id="chkPmDcCouple"> Couple HVDC/DC
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="North Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_N in [0, 1])">
+              <span>&phi;<sub>DC,N</sub>:</span>
+              <input type="range" id="pmPhiDcNSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcNTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+            <label style="font-size:11px; color:#334155; display:inline-flex; align-items:center; gap:4px;" title="South Node Datacenter PPA Renewable Additionality &amp; Dry-Year Interruptibility (phi_DC_S in [0, 1])">
+              <span>&phi;<sub>DC,S</sub>:</span>
+              <input type="range" id="pmPhiDcSSlider" min="0" max="1" step="0.05" value="0.00" style="width:74px; height:13px; accent-color:#0f705c;">
+              <strong id="pmPhiDcSTxt" style="min-width:28px; font-variant-numeric:tabular-nums;">0.00</strong>
+            </label>
+            <label style="font-size:11px; font-weight:700; color:#9a3412; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Opt-in Wave H2-B inspection: compare headline capped council rates against consolidated water/utility carve-out &amp; backlog drag"><input type="checkbox" id="chkRatesCapCamouflage"> Rates-Cap &amp; Camouflage</label>
+          </div>
+          <span id="pmDcTelemetryBadge" class="badge badge-plum" style="font-size:10.3px;">Y_SNA vs Y_ExDC: Uncoupled Floor</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 4-CARD KPI SUMMARY STRIP -->
+    <div class="kpi-grid">
+      <div class="kpi-box" id="kpiBox1">
+        <div class="kpi-title">4-Yr OBEGALx Crown Cash (FY24–27)</div>
+        <div class="kpi-main" id="kpiObegalMain">-NZ$11.85B</div>
+        <div class="kpi-sub" id="kpiObegalSub">4-Yr Policy Scale: NZ$35.60B</div>
+      </div>
+      <div class="kpi-box" id="kpiBox2">
+        <div class="kpi-title">Siloed Social CBA PV (Zero Cross-Coupling)</div>
+        <div class="kpi-main" id="kpiSiloMain">-NZ$225.61B</div>
+        <div class="kpi-sub" id="kpiSiloSub">-NZ$6.34 per $1 scale (Partial Eq.)</div>
+      </div>
+      <div class="kpi-box" id="kpiBox3">
+        <div class="kpi-title">Annual Welfare Flow &amp; Social CBA PV</div>
+        <div class="kpi-main" id="kpiGeMain">-NZ$294.67B</div>
+        <div class="kpi-sub" id="kpiGeSub">-NZ$8.28 per $1 scale (Lens 4 GE)</div>
+      </div>
+      <div class="kpi-box" id="kpiBox4">
+        <div class="kpi-title">Cross-Gate Additionality &amp; 2065 / Yr-60 Debt</div>
+        <div class="kpi-main" id="kpiWedgeMain">-NZ$69.06B (+30.6%)</div>
+        <div class="kpi-sub" id="kpiWedgeSub">2065 Net Debt: 127.3% GDP (Table 21 SS0) · Yr 60: 185.0%</div>
+      </div>
+      <div class="kpi-box" id="kpiBox5">
+        <div class="kpi-title">Net Migration vs. LTFM Baseline</div>
+        <div class="kpi-main" id="kpiMigMain">-120.8% vs LTFM</div>
+        <div class="kpi-sub" id="kpiMigSub">Skilled Flow: -36.8k/yr (Base 30.5k/yr)</div>
+      </div>
+    </div>
+
+    <details class="ux-disclosure ux-telemetry-drawer" id="pmSatelliteTelemetryDrawer">
+      <summary><span>Satellite Ledgers &amp; Statutory Translators (Lens 8 UN SDG/BODE³ &middot; Council Rates &amp; S4B &middot; 3-Arm PAYE)</span></summary>
+      <div class="ux-telemetry-stack">
+    <!-- WAVE H7: UN SDG & BODE3 LIFETABLE + DREZE-STERN BLIND-SPOT TELEMETRY STRIP -->
+    <div id="sdgTelemetryStrip" style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #0f705c; border-radius:9px; padding:8px 13px; margin:-4px 0 14px 0; font-size:11.6px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;">
+        <span class="badge badge-pos" style="font-size:10.6px;">Lens 8: UN SDG &amp; BODE³ (K=16)</span>
+        <span id="sdgKpiPvTxt"><strong>Health/ACC PV (2.5%):</strong> —</span>
+        <span id="sdgKpiSplitTxt" style="color:var(--muted);">Prevalent vs. Last-Yr: —</span>
+        <span id="sdgKpiTopkisTxt"><strong>Topkis Multimorbidity:</strong> —</span>
+        <span id="sdgKpiLeTxt"><strong>Adult \(\Delta e_{20}\):</strong> —</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="sdgBlindSpotTxt">
+        <span><strong>Drèze–Stern Blind Spots:</strong> —</span>
+      </div>
+    </div>
+
+    <!-- WAVE CR3: LOCAL COUNCIL RATES, VERTICAL FISCAL MANDATE & SECTOR 4B DIVIDEND STRIP -->
+    <div id="localRatesMirageStrip" style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #1d4ed8; border-radius:9px; padding:7px 13px; margin:-6px 0 14px 0; font-size:11.4px; font-variant-numeric:tabular-nums;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px 13px; align-items:center;" id="lrMirageLeftTxt">
+        <span class="badge badge-pos" style="font-size:10.5px;">Crown–Local Compact &amp; Sector 4B</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#334155;" id="lrMirageRightTxt"></div>
+    </div>
+
+    <!-- WAVE PAYE-2A: ISO-BELLMAN STATUTORY PROGRESSIVE PAYE EQUIVALENCE STRIP (TABLES 37 & 38) -->
+    <div id="payeEquivMirageStrip" style="display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; background:#ffffff; border:1px solid var(--line); border-left:4px solid #7c3aed; border-radius:9px; padding:7px 13px; margin:-6px 0 14px 0; font-size:11.35px; font-variant-numeric:tabular-nums;">
+      <div style="display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center;">
+        <span class="badge badge-plum" style="font-size:10.4px;">SS2 Statutory PAYE Equivalence (Tables 37–38)</span>
+        <button type="button" class="paye-arm-btn" data-arm="1" style="padding:2px 7px; font-size:10.7px;" title="Arm 1: Uniform statutory percentage-point reduction across all PAYE brackets">Arm 1: Uniform Cut</button>
+        <button type="button" class="paye-arm-btn active" data-arm="2" style="padding:2px 7px; font-size:10.7px;" title="Arm 2: Concentrate 100% of labor-tax dividend on working &amp; middle brackets (top brackets held fixed)">Arm 2: Working/Middle Shield</button>
+        <button type="button" class="paye-arm-btn" data-arm="3" style="padding:2px 7px; font-size:10.7px;" title="Arm 3: Eliminate bottom-bracket tax (0% tax-free threshold) and apply residual dividend to middle brackets">Arm 3: 0% First Bracket</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#1e293b;" id="payeMirageDetailTxt"></div>
+    </div>
+      </div>
+    </details>
+
+    <!-- MAIN 2-COLUMN WORKBENCH: LEFT = 18 COMMITMENTS BY LANE, RIGHT = CANVAS + TABLE -->
+    <div class="main-grid">
+
+      <!-- Left Sidebar: 4 Portfolio Lanes x Tri-State Toggles -->
+      <div class="card">
+        <h2>
+          <span>Atomic Commitments by Lane (<code>C01–11</code>, <code>C21–31</code>, <code>C41</code>, <code>C51</code> &amp; <code>C71–78</code>)</span>
+          <span style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
+        </h2>
+        <div class="sidebar-fold-bar" id="pmLaneFoldBar">
+          <span style="font-weight:700; color:#334155;">Minimize Lanes:</span>
+          <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" id="btnExpandAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Expand all 4 portfolio lanes">Expand All</button>
+            <button type="button" id="btnFocusEnergyLanes" class="pos-btn" style="padding:2px 7px; font-size:10.5px;" title="Minimize Lanes 1 &amp; 2 (Child/Youth &amp; Housing/Wellbeing) to bring Lane 3 (Exergy/Sci/NDC) &amp; Lane 4 next to the charts">Focus Energy/Sci (L3–L4)</button>
+            <button type="button" id="btnCollapseAllLanes" style="padding:2px 6px; font-size:10.5px;" title="Minimize all 4 portfolio lanes to header bars">Collapse All</button>
+          </span>
+        </div>
+        <div id="lanesSidebarContainer"></div>
+      </div>
+
+      <!-- Right Column: High-DPI Canvas + Live Ledger Table -->
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="view-bar">
+            <h2 style="margin:0;" id="canvasHeaderTitle">View A — Shock-by-Shock &amp; Logical Group Multipliers</h2>
+            <span style="font-size:11.5px; color:var(--muted);" id="canvasHeaderSub">Evaluated under Lens 4: 2.5% Real Full General-Equilibrium IGWelfare</span>
+          </div>
+          <!-- TRAJ_SUBBAR_OPTB_START -->
+          <div id="trajectorySubBar" style="display:none; margin-bottom:10px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px;">
+            <div style="display:flex; flex-wrap:nowrap; gap:5px; align-items:center; overflow-x:auto;">
+              <strong style="font-size:11.3px; color:#0f293a; white-space:nowrap;">Debt &amp; Fiscal Display:</strong>
+              <button type="button" class="traj-ref-btn active" data-tmode="level" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Plot Table 21 Sovereign Debt-to-GDP Levels (% of GDP): SS0 LTFM Drift vs. Fixed-GDP Numerator (D_t / Y_0) vs. Full Endogenous Option B (D_t(u) / Y_t(u)), plus Double-Entry Fiscal &amp; Real-GDP Decomposition">1. Debt / Real GDP (% GDP)</button>
+              <button type="button" class="traj-ref-btn" data-tmode="zero" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Compare Net Debt-to-GDP Wedge (Delta pp GDP vs. SS0 / Counterfactual) alongside Annual OBEGAL, Welfare Flow, and Active Lens Trajectory">2. Net Debt Wedge (&Delta; pp GDP)</button>
+              <button type="button" class="traj-ref-btn pos-btn" data-tmode="service" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Compare annual policy gain/loss ($B/yr) against both SS0 LTFM and Active Policy annual sovereign debt-service costs ($B/yr)">3. Flow vs. Debt Service ($B/yr)</button>
+              <button type="button" class="traj-ref-btn pos-btn" data-tmode="stock" style="padding:3px 8px; font-size:11.1px; white-space:nowrap;" title="Accrual Balance-Sheet Comparison: Cumulative OBEGAL Debt Reduction ($B) against SS0 and Active Policy Net Sovereign Debt Stock ($B)">4. Debt Reduction vs. Net Debt ($B)</button>
+            </div>
+            <div id="trajCoverSummaryTxt" style="margin-top:6px; font-size:11.2px; color:#1e293b; font-variant-numeric:tabular-nums;"></div>
+            <div id="trajExtrapBanner" style="display:none; margin-top:6px; padding:6px 10px; border-radius:5px; font-size:11.1px; line-height:1.42;"></div>
+            <div style="margin-top:5px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; font-size:10.5px; color:#475569;">
+              <span><strong>Double&ndash;Entry Identity (<code>Table 21</code> &amp; <code>Ring 4</code>):</strong> <code>&Delta;Debt Stock &equiv; &minus;&sum; &Delta;OBEGAL</code> (Direct Primary Cash + Tax Buoyancy <code>&tau;_net &middot; &Delta;Y_t</code> + Sovereign Interest Saved).</span>
+              <button type="button" id="trajGuideToggleBtn" style="font-size:10.8px; font-weight:600; color:#0f293a; background:#e2e8f0; border:1px solid #94a3b8; border-radius:5px; padding:2px 8px; cursor:pointer; white-space:nowrap;" title="Expand plain-English explanation of all symbols, double-entry channels, and model extrapolation boundaries">&#128214; Explain Ledger &amp; Shorthand &#9662;</button>
+            </div>
+            <div id="trajPlainGuideDrawer" style="display:none; margin-top:9px; padding:11px 13px; background:#ffffff; border:1px solid #94a3b8; border-left:4px solid #0f705c; border-radius:6px; font-size:11.4px; line-height:1.5; color:#1e293b;"></div>
+          </div>
+          <!-- TRAJ_SUBBAR_OPTB_END -->
+          <div id="actuarialSubBar" style="display:none; margin-bottom:10px; padding:7px 11px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:7px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+                <strong style="font-size:11.5px; color:#0f293a;">Spatial Scope:</strong>
+                <button type="button" class="act-reg-btn active" data-reg="National">National (NZ)</button>
+                <button type="button" class="act-reg-btn" data-reg="Auckland">Auckland (34.1%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Large">Large Cities (25.9%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Small">Small Towns (24.0%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Rural">Rural (16.0%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Rural_North">Rural_North (10.0%)</button>
+                <button type="button" class="act-reg-btn" data-reg="Rural_South">Rural_South (6.0%)</button>
+                <button type="button" class="act-reg-btn pos-btn" data-reg="All4Grid">4-Region Horizon Grid (2&times;2)</button>
+                <button type="button" class="act-reg-btn pos-btn" data-reg="AuditBars">Audit-Yr Regional Bars</button>
+              </div>
+              <span style="font-size:11px; color:#475569;">Uses active <strong>Profile</strong> &amp; <strong>Audit Horizon</strong> from Card 2</span>
+            </div>
+          </div>
+          <canvas id="mainVizCanvas" class="viz-canvas" width="1020" height="620"></canvas>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span id="tableHeaderTitle">Active Set Ledger &amp; Decomposition Table</span>
+            <span style="font-size:11.5px; color:var(--muted);" id="tableHeaderSub">All figures in Real 2026 NZD Billions</span>
+          </h2>
+          <div style="overflow-x:auto;">
+            <table class="data-tbl" id="ledgerTable">
+              <thead id="ledgerThead"></thead>
+              <tbody id="ledgerTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: ALGEBRAIC, SHAPLEY & PUBLIC-FINANCE ACCOUNTING README          -->
+  <!-- ===================================================================== -->
+  <div id="readmePane" class="tab-pane">
+    <div class="readme-doc" id="readmeContent">
+      <h1 style="margin-top:0; font-size:23px; color:#0d3b33;">Algebraic, Game-Theoretic &amp; Public-Finance Accounting Architecture</h1>
+      <p style="color:#52606d; font-size:13.8px; margin-top:-4px;">
+        <strong>Technical Reference Guide (README)</strong> — Companion to <code>Compose_Policy_Bundle.m</code>, <code>Load_Commitment_Catalog.m</code>, and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in the <code>IGWelfare</code> 4-Region Overlapping-Generations (OLG) Workbench.
+      </p>
+
+      <h2>1. Purpose: Connecting 4-Year Cash Budgets to 42-Year Intergenerational Welfare</h2>
+      <p>
+        Daily fiscal debate in Aotearoa New Zealand scores policy packages almost exclusively inside a 4-year operating cash window (<code>OBEGALx</code> in <code>BEFU</code>/<code>PREFU</code>), whereas demographic, health, infrastructure, and human-capital dynamics unfold across a 40-to-60-year generational horizon (the New Zealand Treasury's <em>He Tirohanga Mokopuna</em> Long-Term Fiscal Model, <code>LTFM</code>, spanning 2023–2065).
+      </p>
+      <p>
+        This explorer evaluates any combination of 18 ongoing institutional commitments (<code>C01</code>–<code>C11</code> Announced, <code>C21</code>–<code>C31</code> Unannounced, <code>C41</code> Behavioral, <code>C51</code> NDC &amp; <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) simultaneously as:
+      </p>
+      <ul>
+        <li><strong>Short-Term Fiscal Mirages vs. Trim-Tab Seeds:</strong> How retrenching early-years, clinical, R&amp;D, civic, or Smokefree commitments books small positive 4-year cash reliefs (+NZ$7.69B across the 12 public cuts) at the cost of compounding multi-decade welfare and solvency sinkholes (-NZ$186.77B in general equilibrium)—and conversely, how modest upfront 4-year seed outlays unlock supermodular long-run dividends when flipped to <code>+Reform</code>.</li>
+        <li><strong>Siloed Partial Equilibrium vs. Coupled General Equilibrium:</strong> How evaluating policies one ministry at a time misses cross-portfolio feedbacks across housing rents, educator purchasing power, skilled youth migration, hospital congestion, and sovereign debt-service curvature.</li>
+      </ul>
+
+      <h2>2. Convention-2 Institutional Commitment Algebra</h2>
+      <p>
+        Every policy configuration is represented by a sparse signed institutional commitment vector \(\mathbf{u} \in \mathbb{R}^{N}\) over the atomic catalog (<code>C01</code>–<code>C11</code> Announced, <code>C21</code>–<code>C31</code> Unannounced, <code>C41</code> Behavioral, <code>C51</code> Climate/NDC, and <code>C71</code>–<code>C78</code> <code>SS1</code>/<code>SS2</code> Pillars) anchored to the pre-shock 2023 economy (<code>SS0_2023</code> at \(\mathbf{u} = \mathbf{0}\)):
+      </p>
+      <ul>
+        <li><strong>Public Capability, Tenure-Neutrality, Civic &amp; Exergy Commitments (<code>C01</code>–<code>C05</code>, <code>C09</code>–<code>C11</code>, <code>C21</code>–<code>C30</code>, <code>C41</code>, <code>C51</code>):</strong> Oriented so \(u_i > 0\) strengthens institutional capacity or tax neutrality (<code>+Reform</code>) and \(u_i < 0\) enacts the calibrated 2024–2026 retrenchment, deferral, outsourcing, privatization, or leveraged-landlord tax restoration (<code>Shock</code>).</li>
+        <li><strong>Tax-Relief, Investor-Visa, Asset-Expensing &amp; Defence Levers (<code>C06</code>–<code>C08</code>, <code>C31</code>):</strong> Oriented so \(u_i > 0\) enacts the 2024–2026 statutory tax cut, visa inflow, immediate expensing, or unfunded 3.0%-of-GDP defence uplift, while \(u_i < 0\) tightens or offsets that schedule.</li>
+      </ul>
+
+      <div class="math-box">
+        <strong>Additive Vector Composition &amp; Pass-Through Scaling:</strong> Composing any two policy bundles \(A\) and \(B\) sums their underlying commitment vectors \(\mathbf{u} = \mathbf{u}_A + \mathbf{u}_B\) before resolving non-linear general-equilibrium couplings in a single pass:
+        \[
+          u_i^{\text{eff}} = \begin{cases}
+            s_{\text{core13}} \, u_i & \text{for } i \in \{1,\dots,13\} \quad (s_{\text{core13}} = 0.5915 \text{ macro announcement pass-through}), \\[4pt]
+            s_{\text{direct}} \, u_i & \text{for } i \in \{14,\dots,18\} \quad (s_{\text{direct}} = 1.0000 \text{ direct statutory / balance-sheet wedges}).
+          \end{cases}
+        \]
+      </div>
+
+      <h3>Endogenous Cross-Gate Couplings Resolved in <code>Compose_Policy_Bundle</code></h3>
+      <p>
+        Across the four spatial regions \(k \in \lbrace 1, 2, 3, 4 \rbrace\) — Rural (16.0%), Small Towns (24.0%), Large Cities (25.9%), and Auckland (34.1%) — commitments interact multiplicatively rather than additively:
+      </p>
+      <ol>
+        <li><strong>Kaiako Housing-Cost Deflator:</strong> Restoring landlord interest deductibility (<code>C01</code>) or passive luxury land inflows (<code>C10</code>) bids up regional house-price-to-income multiples \(Q_k\) relative to \(Q_{\text{base},k}\), eroding real educator retention and effective early-childhood quality:
+          \[
+            \kappa_k^{\text{kaiako}} = \left(\frac{Q_{\text{base},k}}{Q_k}\right)^{\nu_{\text{kaiako}}}, \qquad \nu_{\text{kaiako}} = 0.350, \qquad G_{\text{ECE},m,\text{eff},k} = G_{\text{ECE},m} \cdot \kappa_k^{\text{kaiako}} \quad (m \in \{1,2\}).
+          \]
+        </li>
+        <li><strong>General-Equilibrium Wage &amp; Productivity Pass-Through:</strong> Regional operating-firm TFP ceilings \(z_{h,k}\) (shifted by <code>C02</code> R&amp;D, <code>C10</code> capital, <code>C15</code> creative IP, <code>C16</code> clean-green market access, and <code>C17</code> network markups), corporate tax \(\tau_k\), collateral \(\lambda_{\text{col}}\), and sovereign spreads \(r_{\text{spread}}\) feed directly into marginal-product wages:
+          \[
+            w_{\text{GE},k} = w_k \left(1 - 0.28\,\Delta\tau_k + 0.08\,\Delta\lambda_{\text{col}} - 1.20\,r_{\text{spread}} + 0.45\,\frac{z_{h,k} - z_{h,\text{ref},k}}{z_{h,\text{ref},k}}\right).
+          \]
+        </li>
+        <li><strong>Cohort Struggle, 4&times;5 Gumbel Skilled Emigration &amp; Social Cohesion:</strong> Effective ECE scaffolding, housing multiples \(Q_k\), Age-20 launch endowments (<code>YouthGrant</code>), and foreign skill-premium wedges jointly shift regional material struggle \(\Delta\text{Strug}_k\), skilled youth emigration \(\Delta\text{Emig}_k\), and social cohesion \(S_{t,k}\).</li>
+      </ol>
+
+      <h2>3. Set-Algebraic Subset Grammar, Logical Groupings &amp; Dynamic Pruning</h2>
+      <p>
+        Any user selection or expression string (such as <code>c01, c02, c02</code> or <code>ret10, +c06, +c15, +c16</code>) is normalized into a canonical ordered set \(S \subseteq \lbrace 1,\dots,90 \rbrace\) paired with a sign map \(\sigma: S \to \lbrace -1, +1 \rbrace\). Duplicate tokens collapse idempotently (\(A \cup A = A\)).
+      </p>
+      <p>
+        Commitments partition into the four Document 3 portfolio lanes:
+      </p>
+      <ul>
+        <li><strong>Lane 1 (Children, Lunches, Health &amp; Education):</strong> Announced <code>C03</code>–<code>C05</code>, <code>C09</code> &amp; Unannounced <code>C24</code>–<code>C26</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C71</code> (First-2,000-Days Universal ECE &amp; Farm-to-ECE) and <code>C72</code> (<em>Tuakana-Teina</em>, Montessori &amp; FYI Mentoring — unlocking <strong>Wedge 1</strong>)</li>
+        <li><strong>Lane 2 (Housing, Kainga Ora, Water &amp; Civic Commons):</strong> Announced <code>C01</code>, <code>C10</code>, Unannounced <code>C27</code>–<code>C30</code> &amp; Behavioral <code>C41</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillars: <code>C73</code> (1.5% Land &amp; 25% Estate Rebalance), <code>C74</code> (Age-20 Youth Capital Grant), and <code>C75</code> (Income &times; Geography Bridge, 85% retired in <code>SS2</code> — unlocking <strong>Wedge 2</strong>)</li>
+        <li><strong>Lane 3 (Science, Ferries, State Capacity &amp; Climate/NDC):</strong> Announced <code>C02</code>, <code>C07</code>, <code>C08</code>, <code>C11</code>, Unannounced <code>C21</code>–<code>C23</code> &amp; Climate <code>C51</code> &nbsp;|&nbsp; Constructive <code>SS1</code> Pillar: <code>C76</code> (Productive \(z_l \to z_h\) Firm Tax Shift &amp; Food-Hub Procurement — unlocking <strong>Wedge 3</strong>)</li>
+        <li><strong>Lane 4 (Working-Age Tax, Defence &amp; Scheduled Solvency Harvest):</strong> Announced <code>C06</code> &amp; Unannounced <code>C31</code> &nbsp;|&nbsp; Constructive <code>SS2</code> Pillars: <code>C77</code> (Scheduled 50/50 Sovereign Debt-Sinking &amp; 1.65x Infra Pool) and <code>C78</code> (<code>-3.75 pp</code> PAYE Cut to <code>18.25%</code> &amp; Super Age-64 <em>Kuia</em> Care Dividend — unlocking <strong>Wedge 4</strong>)</li>
+        <li><strong>Reserved Sparse Code Blocks:</strong> <code>C12</code>–<code>C20</code> (Manifesto extensions), <code>C32</code>–<code>C40</code> (Operational shocks), <code>C42</code>–<code>C50</code> (Behavioral/hyperbolic wedges), <code>C52</code>–<code>C70</code> (Forestry ETS, Dairy/Ag Emissions &amp; Clean Exergy), and <code>C79</code>–<code>C90</code> (<code>SS1</code>/<code>SS2</code> extensions).</li>
+      </ul>
+      <p>
+        For any active set \(S\), let \(S_k = S \cap L_k\) and let \(\mathcal{L}_{\text{act}}(S) = \{k \in \{1,2,3,4\} : |S_k| \ge 1\}\) with \(m = |\mathcal{L}_{\text{act}}(S)|\) active lanes:
+      </p>
+      <ul>
+        <li><strong>Logical Sub-Groupings (View A):</strong> A lane sub-group bar is generated if and only if \(2 \le |S_k| < |S|\) (singleton lanes are never duplicated as redundant group bars). When \(S = \{1,\dots,16\}\) in the 2024 shock direction, the grouping rules reproduce the exact <code>Retrenchment + Landlord 10</code>, <code>Full 15 Domestic</code>, and <code>Full 16 Vector</code> bars.</li>
+        <li><strong>Dynamic Wedge Pruning (View B):</strong> Empty lanes (\(S_k = \emptyset\)) are pruned automatically. <code>Wedge 1: Intra-Lane</code> is included if and only if \(\max_{k} |S_k| \ge 2\) (for instance, when <code>C05</code> hospital deferrals and <code>C08</code> Smokefree repeal co-occur inside Lane 1). Cross-lane wedges are constructed strictly across the \(m\) active lanes \(k_1 < k_2 < \dots < k_m\).</li>
+      </ul>
+
+      <h2>4. Sequential Additionality Wedges vs. Order-Invariant Shapley Attribution</h2>
+      <p>
+        Let \(V(A)\) denote the Present-Value social welfare valuation of any subset of commitments \(A \subseteq S\). For the 2024–2026 Full-16 vector (\(S = \{1,\dots,16\}\)), the siloed partial-equilibrium sum is \(\sum_{i=1}^{16} V(\lbrace i \rbrace)\) = -NZD 225.61B, whereas the coupled general-equilibrium valuation is \(V(S)\) = -NZD 294.40B—a <strong>-NZ$69.06B (+30.6%)</strong> negative additionality gap (consisting of <strong>-NZ$7.42B</strong> intra-lane and <strong>-NZ$61.64B</strong> cross-lane interference).
+      </p>
+      <p>
+        View B presents two complementary, mathematically exact decompositions of that gap:
+      </p>
+
+      <div class="math-box">
+        <strong>1. Sequential Stack Cascade (View B, Left Waterfall):</strong> Stacks active lanes in canonical order \(k_1 < k_2 < \dots < k_m\):
+        \[
+          V(S) = \underbrace{\sum_{r=1}^{m} \sum_{i \in S_{k_r}} V(\{i\})}_{\text{Siloed Sum}}
+               + \underbrace{\sum_{r=1}^{m} \Big(V(S_{k_r}) - \sum_{i \in S_{k_r}} V(\{i\})\Big)}_{\text{Wedge 1: Intra-Lane}}
+               + \sum_{r=2}^{m} \underbrace{\Big[V\!\Big(\bigcup_{j=1}^{r} S_{k_j}\Big) - V\!\Big(\bigcup_{j=1}^{r-1} S_{k_j}\Big) - V(S_{k_r})\Big]}_{\text{Sequential Cross-Lane Wedge } r}.
+        \]
+      </div>
+
+      <div class="math-box">
+        <strong>2. Order-Invariant \(2^m\) Shapley-Owen Attribution (View B, Right Bars):</strong> Averages each lane's marginal impact across all \(m!\) entry orders—equivalently dividing every Harsanyi synergy dividend \(m(T) = \sum_{R \subseteq T} (-1)^{|T|-|R|} V\!\big(\bigcup_{r \in R} S_r\big)\) equally among the \(|T|\) participating lanes:
+        \[
+          \phi_r(V) = \sum_{Q \subseteq \mathcal{L}_{\text{act}} \setminus \{r\}} \frac{|Q|!\,(m - |Q| - 1)!}{m!} \Big[ V(Q \cup \{r\}) - V(Q) \Big]
+                    = V(S_r) + \sum_{\substack{T \subseteq \mathcal{L}_{\text{act}} \\ r \in T,\, |T| \ge 2}} \frac{m(T)}{|T|}, \qquad \sum_{r=1}^{m} \phi_r(V) = V(S).
+        \]
+      </div>
+
+      <h3>Why the Two Decompositions Differ Numerically</h3>
+      <ul>
+        <li><strong>Eliminating First-Mover Asymmetry:</strong> In the sequential waterfall (<code>L1 &rarr; L2 &rarr; L3 &rarr; L4</code>), Lane 1 enters onto an empty stage and receives <strong>NZ$0.00B</strong> of cross-lane wedge while Lane 2 absorbs 100% of their bilateral <code>Rent &times; ECE</code> collision (-NZ$21.21B). Shapley splits every bilateral interaction 50/50 and every 3-way interaction 1/3 each, revealing that <strong>Lane 1 (Children, Health &amp; Education)</strong> actually carries the largest proportional cross-economy amplification (+51.0%, from -NZ$47.57B siloed to -NZ$71.81B in GE).</li>
+        <li><strong>Splitting the Quadratic Sovereign Debt Cross-Term:</strong> Along Document 3's macroeconomic welfare surface, sovereign debt crowding-out above 42% of GDP and distortionary PAYE closure above 22% are strictly convex:
+          \[
+            \Delta\text{CE}_{\text{Surf}}(D_t, \tau_{l,t}) = -0.045\,\max(0, D_t - 42) - 0.00032\,\max(0, D_t - 42)^2 - 0.920\,(\tau_{l,t} - 22) - 0.038\,\max(0, \tau_{l,t} - 22)^2.
+          \]
+          Because \((\Delta D_{\text{retrench}} + \Delta D_{\text{tax}})^2 = \Delta D_{\text{retrench}}^2 + \Delta D_{\text{tax}}^2 + 2\,\Delta D_{\text{retrench}}\Delta D_{\text{tax}}\), stacking <code>C09</code> tax cuts last (<code>Wedge 4</code> = -NZ$17.34B) bills 100% of that quadratic cross-term to Lane 4, whereas Shapley (-NZ$10.73B on Lane 4) attributes half of the cross-term back to Lanes 1–3 for eroding the fiscal base simultaneously.</li>
+      </ul>
+
+      <h2>5. Snowball Debt Dynamics &amp; The 7 Public-Finance &amp; ACC Actuarial Accounting Lenses</h2>
+      <p>
+        Annual Crown operating balance deltas \(\Delta\text{OBEGAL}_t\) map onto Net Core Crown Debt (% of GDP) over \(t \in \{2023,\dots,2065\}\) via the lower-triangular compounding operator \(\mathbf{C}\) (at \(r - g = 0.0165\text{ yr}^{-1}\), i.e. 1.65%/yr) atop the 200.0%-of-GDP 2065 <code>LTFM</code> baseline:
+      </p>
+      <div class="math-box">
+        \[
+          D_t = D_t^{\text{LTFM}} + \sum_{s=2023}^{t} (1.0165)^{t - s} \left( -\frac{100 \cdot \Delta\text{OBEGAL}_s}{\text{GDP}_s} \right), \qquad
+          \text{PV}_r = \int_{2024}^{2065} \beta_r(t)\,\Delta W_t\,dt.
+        \]
+      </div>
+
+      <p>
+        Over the 42-year window (2024–2065 at 2.5% real), the Present Value of New Zealand's real GDP is <strong>NZD 15,869B</strong> (and PV household consumption is <strong>NZD 9,204B</strong>). Thus the Full-16 general-equilibrium sinkhole represents <strong>1.86% of 42-year PV GDP</strong> (or <strong>3.20% of PV household consumption</strong>). Switching across all <strong>7 Frameworks</strong> in Card 2 demonstrates why orthodox cash-window reporting misses both retrenchment sinkholes and generational investment returns:
+      </p>
+
+      <table class="data-tbl" style="margin-bottom:20px;">
+        <thead>
+          <tr>
+            <th>Public-Finance / Actuarial Framework</th>
+            <th>Horizon</th>
+            <th>Real Discount Rate</th>
+            <th>Cross-Lane Coupling?</th>
+            <th>12 Public Cuts (NZD 11.9B)</th>
+            <th>Full 16 Shocks (NZD 35.6B)</th>
+            <th>Clean <code>SS1&rarr;SS2</code> Compact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lens 1: Budget <code>OBEGALx</code> Cash</strong> (<code>BEFU</code>/<code>PREFU</code>)</td>
+            <td>4 Yrs (FY24–27)</td>
+            <td>Nominal cash</td>
+            <td>No (excludes ACC &amp; &gt;Yr 4)</td>
+            <td class="pos-txt">+NZD 7.69B</td>
+            <td class="neg-txt">-NZD 11.84B</td>
+            <td class="mir-txt">-NZD 5.30B (Seed)</td>
+          </tr>
+          <tr>
+            <td><strong>Lens 2: Commercial Hurdle CBA</strong></td>
+            <td>42 Yrs (to 2065)</td>
+            <td>8.0% flat</td>
+            <td>No (Partial Eq. Silos)</td>
+            <td class="neg-txt">-NZD 48.2B</td>
+            <td class="neg-txt">-NZD 65.2B</td>
+            <td class="pos-txt">+NZD 61.4B</td>
+          </tr>
+          <tr>
+            <td><strong>Lens 3: Agency Social <code>CBAx</code></strong></td>
+            <td>42 Yrs (to 2065)</td>
+            <td>2.5% flat</td>
+            <td>No (Partial Eq. Silos)</td>
+            <td class="neg-txt">-NZD 144.8B</td>
+            <td class="neg-txt">-NZD 225.4B</td>
+            <td class="pos-txt">+NZD 260.4B</td>
+          </tr>
+          <tr style="background:#f8fafc; font-weight:700;">
+            <td><strong>Lens 4: <code>IGWelfare</code> Canonical GE</strong></td>
+            <td>42 Yrs (to 2065)</td>
+            <td>2.5% flat</td>
+            <td><strong>Yes (+30.6% Shock / +46.4% SS2 Wedges; ~NZD 40B/yr SS2 Harvest)</strong></td>
+            <td class="neg-txt">-NZD 186.5B</td>
+            <td class="neg-txt">-NZD 294.4B</td>
+            <td class="pos-txt">+NZD 441.5B</td>
+          </tr>
+          <tr>
+            <td><strong>Lens 5: Official NZ Treasury SRTP GE</strong></td>
+            <td>42 Yrs (to 2065)</td>
+            <td>2.0% (Yrs 1–30), 1.5% (31+)</td>
+            <td><strong>Yes (Full GE Coupling)</strong></td>
+            <td class="neg-txt">-NZD 213.0B</td>
+            <td class="neg-txt">-NZD 339.4B</td>
+            <td class="pos-txt">+NZD 502.8B</td>
+          </tr>
+          <tr>
+            <td><strong>Lens 6: ACC Actuarial Crown Fiscal</strong> (Circular 2024/15)</td>
+            <td>Rolling \(H = 25\text{ yr}\)</td>
+            <td>2.0% real (30% Haircut)</td>
+            <td><strong>Yes (Tax + Remediation Continuation)</strong></td>
+            <td class="neg-txt">Yr 5: -NZD 22.8B</td>
+            <td class="neg-txt">Yr 5: -NZD 47.4B</td>
+            <td class="pos-txt">Yr 5: +NZD 38.6B</td>
+          </tr>
+          <tr>
+            <td><strong>Lens 7: ACC Economy-Wide <code>WideGDP</code></strong></td>
+            <td>Rolling \(H = 25\text{ yr}\)</td>
+            <td>2.0% real (30% Haircut)</td>
+            <td><strong>Yes (Output Continuation Prize)</strong></td>
+            <td class="neg-txt">Yr 5: -NZD 54.1B</td>
+            <td class="neg-txt">Yr 5: -NZD 86.2B</td>
+            <td class="pos-txt">Yr 5: +NZD 84.6B</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>6. Mathematical Care in Mixed Counterfactuals: Commutativity, Two-Channel Coupling &amp; Statutory Fiscal Closure</h2>
+      <p>
+        When evaluating mixed counterfactuals—such as enacting the constructive Generational Compact (<code>SS1</code>: <code>+C71..C76</code>, or <code>SS2</code>: <code>+C71..C78</code>) <em>atop</em> the 2024–2026 Coalition Shocks (<code>hole_2026_ss1</code> / <code>hole_2026_ss2</code>, "digging out of a hole")—naive sequential or single-scalar approximations introduce three subtle mathematical distortions. This engine eliminates all three by construction:
+      </p>
+
+      <ol>
+        <li>
+          <strong>Strict Operator Commutativity (Zero "Last-Through-the-Door" Order Dependence):</strong>
+          In naive sequential scripts, mixing multiplicative scalings and additive shifts with intermediate clamping causes the result to depend on commitment evaluation order—for example, applying an additive clinical overhead shift \(\Delta\bar{e}_k\) <em>before</em> versus <em>after</em> a multiplicative network cost shock \(m_k\), or clamping council-rate wedges mid-loop. Here, <code>composePolicyBundle</code> accumulates all multiplicative operators in a commutative product group and all additive wedges in a separate vector sum, applying domain bounds once at closure:
+          <div class="math-box">
+            \[
+              \bar{e}_k(\mathbf{u}) = \max\!\left(0.004,\; \bar{e}_{0,k} \prod_{i \in S} m_{i,k}(u_i) + \sum_{i \in S} \delta_{i,k}(u_i)\right), \qquad
+              s_j(\mathbf{u}) = \mathrm{clip}\!\left(s_{0,j} \prod_{i \in S} \gamma_{i,j}(u_i),\; 0.05,\; 0.995\right).
+            \]
+          </div>
+          Permuting the order in which active commitments enter \(\mathbf{u}\) alters the resulting macroeconomic state by identically zero (\(0.00 \times 10^{-16}\)).
+        </li>
+
+        <li>
+          <strong>Two-Channel Shock/Reform Decomposition (Eliminating Majority-Dollar Tug-of-War):</strong>
+          Suppose an active vector \(\mathbf{u} = \mathbf{u}_{\mathrm{shk}} + \mathbf{u}_{\mathrm{ref}}\) contains both negative retrenchment/deficit shocks (\(\mathbf{u}_{\mathrm{shk}}\), with fast cash-window onset \(\tau_{\mathrm{shk}} \approx 4.6\text{ yr}\) and cross-lane interference \(1 + \chi_{\mathrm{neg}}\)) and constructive multi-decade investments (\(\mathbf{u}_{\mathrm{ref}}\), with human-capital gestation \(\tau_{\mathrm{ref}} \approx 10.1\text{ yr}\) and Topkis supermodular synergy \(1 + \chi_{\mathrm{pos}}\)). Pooling both into a single net-dollar ratio \(\vert W_{\mathrm{shk}} - W_{\mathrm{ref}} \vert / (W_{\mathrm{shk}} + W_{\mathrm{ref}})\) would artificially erase <code>SS1</code>'s cross-lane synergy whenever a large 4-year tax shock (such as <code>C09</code>, NZD 14.70B) has comparable headline dollar volume. Instead, we decompose the exact coupled state vector \(R(\mathbf{u})\) into the shock channel plus the exact coupled reform residual:
+          <div class="math-box">
+            \[
+              \Delta Y_{\mathrm{tail}}(t;\mathbf{u}) = (1 + \chi_{\mathrm{neg}})\,R(\mathbf{u}_{\mathrm{shk}})\,\Omega(t;\tau_{\mathrm{shk}})
+              + (1 + \chi_{\mathrm{pos}})\,\Big[R(\mathbf{u}_{\mathrm{shk}} + \mathbf{u}_{\mathrm{ref}}) - R(\mathbf{u}_{\mathrm{shk}})\Big]\,\Omega(t;\tau_{\mathrm{ref}}),
+            \]
+          </div>
+          where \(\Omega(t;\tau) = 1 - \exp(-(t - 2024)/\tau)\). Notice three exact properties: (i) when \(\mathbf{u}_{\mathrm{ref}} = \mathbf{0}\), it reduces identically to the pure shock model; (ii) when \(\mathbf{u}_{\mathrm{shk}} = \mathbf{0}\), it reduces identically to the pure constructive model; and (iii) when both are active, <code>SS1</code> retains 100% of its Topkis synergy while the bracketed difference captures all genuine physical cross-terms (such as <code>C01</code> landlord rent inflation deflating <code>C21</code> <em>Kaiako</em> purchasing power until <code>C23</code> cools \(Q_k\)).
+        </li>
+
+        <li>
+          <strong>Statutory <code>SS1</code> Fiscal Rebalance (<code>C23</code>) &amp; Root-Perturbation Grazing Sensitivity:</strong>
+          In Document 3, Phase 1 (<code>SS1</code>) is a ring-fenced statutory fiscal compact: enacting <code>C73</code> (the 1.5% Land &amp; 25% Estate Tax Rebalance) re-anchors the working-age revenue floor at \(\tau_l = 0.220\) from 2027 onward. Consequently, when <code>SS1</code> is enacted atop the 2024–2026 shocks (<code>hole_2026_ss1</code>), <code>C06</code>'s FY2024–2026 borrowing remains on the books as genuine <em>sunk sovereign debt</em>, but <code>C73</code> statutorily terminates <code>C06</code>'s post-2026 structural deficit bleed. Dynamically, this keeps the post-incubation debt-reduction slope \(\vert \dot{\Delta D}(t^{\ast}) \vert\) steep (\(\approx 1.8\text{ pp GDP/yr}\)). By first-order root-perturbation calculus, the horizontal shift in the debt-crossover year \(t^{\ast}\) caused by any secondary fiscal drag \(\delta D\) (such as <code>C51</code>'s offshore Paris NDC liability) obeys:
+          <div class="math-box">
+            \[
+              \Delta t^{\ast} \approx \frac{\delta D(t^{\ast})}{\left\vert \frac{d(\Delta D)}{dt}\big\vert_{t = t^{\ast}} \right\vert}.
+            \]
+          </div>
+          Without statutory base closure, an uncounteracted permanent tax bleed flattens \(\vert d(\Delta D)/dt \vert\) toward zero (a shallow grazing intersection), artificially magnifying a modest 2.5 pp NDC drag into a 7-year crossover delay; with statutory <code>SS1</code> base closure, both <code>C06</code>'s sunk 2024–2026 debt (~3–4 years) and <code>C51</code>'s NDC drag (~1–2 years) register with proportional, physically transparent timing shifts.
+        </li>
+      </ol>
+
+      <h2>7. Option B Double-Entry <code>SS2</code> Fiscal Closure &amp; The Three Harvest Schedules (<code>15y</code> / <code>20y</code> / <code>25y</code>)</h2>
+      <p>
+        Phase-2 commitments <code>+C77</code> (the <code>50/50</code> sovereign debt-sinking &amp; <code>1.65x</code> public infrastructure pool) and <code>+C78</code> (the <code>-3.75 pp</code> working-age PAYE cut to <code>18.25%</code> and Age-64 NZ Super <em>Kuia</em> care dividend) allocate the generational surplus generated by Phase-1 investments (<code>+C71</code>–<code>C76</code>). To ensure double-entry intertemporal budget closure across <em>all</em> \(2^N\) commitment subsets—including standalone Lane-4 coalitions \(V(\{L_4\})\) inside View B's \(2^m\) Shapley-Owen attribution—the engine evaluates a three-channel decomposition \(\mathbf{u} = \mathbf{u}_{\mathrm{shk}} + \mathbf{u}_{\mathrm{ref1}} + \mathbf{u}_{\mathrm{ss2}}\) gated at harvest horizon \(y_{\mathrm{harv}} = 2024 + T_{\mathrm{harv}}\):
+      </p>
+      <ul>
+        <li><strong>Schedule A — Aggressive (<code>harv15</code>, \(T_{\mathrm{harv}} = 15\text{ yr} \Rightarrow 2039\)):</strong> Launches statutory <code>SS2</code> infrastructure outlays and PAYE relief as the first early-years cohorts enter secondary/apprenticeship tracks. Maximizes household PV on a clean 2023 base, but incurs partial-backing strain if enacted prematurely atop the 2024–2026 deficit hole (<code>hole_2026_ss2, harv15</code>).</li>
+        <li><strong>Schedule B — Balanced Default (<code>harv20</code>, \(T_{\mathrm{harv}} = 20\text{ yr} \Rightarrow 2044\)):</strong> Synchronizes <code>SS2</code> activation with Age-20 adult cohort labour-market entry and full cash-flow breakeven of the <code>SS1</code> human-capital engine.</li>
+        <li><strong>Schedule C — Conservative (<code>harv25</code>, \(T_{\mathrm{harv}} = 25\text{ yr} \Rightarrow 2049\)):</strong> Holds 100% of <code>SS1</code> primary surpluses in sovereign debt retirement through the 2049 Barnardos horizon before opening the <code>50/50</code> dividend gate, achieving the deepest 2065 net-debt reduction.</li>
+      </ul>
+      <div class="math-box">
+        <strong>Double-Entry Backing &amp; Endogenous Spread Rule (\(y \ge y_{\mathrm{harv}}\)):</strong> Prior to \(y_{\mathrm{harv}}\), \(\Gamma_{\mathrm{stat}}(y) = 0\) (zero pre-harvest cash or welfare leakage). For \(y \ge y_{\mathrm{harv}}\), statutory outlays \(\mathrm{Draw}_{\mathrm{SS2},t}\) debit <code>OBEGAL</code> directly while sovereign spread compression \(\Delta r_{\mathrm{sink},t}\) is earned strictly from realized debt reduction \(\Delta D_{t-1} = D_{t-1} - D_{t-1}^{\mathrm{LTFM}} < 0\):
+        \[
+          \Delta r_{\mathrm{sink},t} = -0.0065\,u_{77}^+\,\Gamma_{\mathrm{stat}}(y)\,\min\!\left(1,\; \max\!\left(0,\; -\frac{\Delta D_{t-1}}{40}\right)\right), \qquad
+          \theta_{\mathrm{fund},t} = \min\!\left(1,\; \frac{\max(0,\,\Delta\mathrm{OBEGAL}_{\mathrm{pre},t})}{\mathrm{NetReq}_{\mathrm{SS2},t}}\right).
+        \]
+        When <code>SS1</code> precedes <code>SS2</code>, \(\theta_{\mathrm{fund},t} = 1\) (<strong>Earned Harvest</strong>). Conversely, enacting <code>+C77, +C78</code> on <code>SS0</code> without <code>SS1</code> yields \(\theta_{\mathrm{fund},t} = 0\) (<strong>Unfunded Giveaway</strong>): unfunded borrowing widens sovereign spreads, triggers convex debt/tax closure penalties, drives 2065 debt above 230%–260% of GDP (\(D_{15\mathrm{y}} > D_{20\mathrm{y}} > D_{25\mathrm{y}} > D_{\mathrm{LTFM}}\)), and assigns \(V(\{L_4\}) < 0\) so View B credits the <code>SS2</code> harvest to cross-lane <code>SS1 &times; SS2</code> synergy.
+      </div>
+
+            <p style="background:#faf5ff; border-left:4px solid #7c3aed; padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.3px;">
+        <strong>Iso-Bellman Progressive PAYE Statutory Translation (<code>Compute_Progressive_PAYE_Equivalence_Ledger.m</code>, Tables 37–38):</strong>
+        Holding the solved <code>SS2</code> micro-earnings distribution fixed (zero behavioral distortion / 0-ULP Bellman invariance), <code>+C78</code>'s <code>&minus;3.75 pp</code> labor-tax harvest (<code>10.56 BNZD/yr</code> on the <code>281.60 BNZD</code> <code>SS2</code> wage base; <code>&minus;3.11 pp</code> / <code>8.76 BNZD/yr</code> standalone) translates apples-to-apples into three exact revenue-neutral IRD statutory reforms:
+        <strong>(Arm 1)</strong> <code>&minus;3.75 pp</code> off all 5 statutory brackets (<code>[6.75%, 13.75%, 26.25%, 29.25%, 35.25%]</code>);
+        <strong>(Arm 2)</strong> <code>&minus;6.04 pp</code> off all working/middle brackets <code>&le; NZ$78,100</code> (<code>[4.46%, 11.46%, 23.96%, 33.0%, 39.0%]</code>, lifting take-home pay by <code>+6.88%</code> to <code>+7.28%</code> or <code>+NZ$3,926/yr</code> at <code>NZ$65k</code>); or
+        <strong>(Arm 3)</strong> a full <strong><code>0.00%</code> tax-free threshold up to <code>NZ$15,600</code></strong> plus a <code>&minus;4.79 pp</code> middle-bracket cut (<code>[0.00%, 12.71%, 25.21%, 33.0%, 39.0%]</code>, lifting a <code>NZ$25k</code> worker's take-home pay by <code>+9.51%</code> / <code>+NZ$2,088/yr</code>).
+      </p>
+
+      <h2>8. Flow-Matched Sustaining Appropriations vs. &ldquo;Pilot &amp; Pull&rdquo; Sunset Hysteresis (<code>sustained</code> / <code>pilot6</code> / <code>pilot3</code>)</h2>
+      <p>
+        A classic public-finance pitfall is charging an ongoing operating program (such as Callaghan <code>C21</code>, Marsden <code>C22</code>, <em>Ka Ora, Ka Ako</em> school meals <code>C26</code>, or <code>SS1</code> early-years wraparound <code>C71</code>–<code>C72</code>) as a 4-year transient cash pulse while crediting 42 years of compounding steady-state output—inflating apparent per-dollar multipliers by \(4.71\times\) (7.56 vs. 35.57 discounted GDP-indexed years). Conversely, New Zealand political cycles frequently exhibit <strong>&ldquo;pilotitis&rdquo;</strong>: funding an effective intervention for one or two parliamentary terms, declaring victory, pulling the sustaining appropriation, and watching human, scientific, and civic capital decay back toward <code>SS0</code>.
+      </p>
+      <ul>
+        <li><strong>Four Physical Persistence Archetypes (<code>commitment_catalog.csv</code>):</strong> Every commitment carries a steady-state sustaining share \(\phi_{\mathrm{sust},i} \in [0, 1]\) and post-sunset decay rate \(\delta_{\mathrm{rev},i}\): (1) <code>OPEX</code> (\(\phi_{\mathrm{sust}} = 1.00\): permanent GDP-indexed baseline stream across 2024–2065; for <code>+C21</code>/<code>+C22</code>, one-time 4-yr CRI laboratory buildout capex is separated cleanly from ongoing R&amp;D OPEX); (2) <code>EXCISE</code> (\(\phi_{\mathrm{sust}} = 0.45\): Smokefree border/cessation maintenance); (3) <code>CAPEX_OM</code> (\(\phi_{\mathrm{sust}} \in [0.22, 0.55]\): 5-yr build hump transitioning to permanent O&amp;M/clinical staffing); and (4) <code>STAT_TAX</code> / <code>SS2_SCHED</code> (statutory tax/transfer wedges and Option B scheduled <code>SS2</code>).</li>
+        <li><strong>Dual Scale Denominators (4-Yr Cabinet Window vs. 42-Yr Lifetime PV Scale):</strong> Lens 1 reports outcomes per dollar of 4-Year <code>OBEGALx</code> Window Scale (<code>FY24–27</code>), whereas Lenses 2–7 normalize per dollar of <strong>42-Year Present-Value Program Scale</strong> (\(\mathrm{PV}_{25}\text{ Outlay}\)), yielding empirically grounded lifetime social returns (e.g., \(+1.65\times\) net PV surplus = \(2.65\times\) gross BCR on sustained <code>+C21, +C22</code>).</li>
+        <li><strong>Boom-Bust Sunset Regimes (<code>pilot6</code> = 2-Term / 2030 Pull; <code>pilot3</code> = 1-Term / 2027 Pull):</strong> When sustaining funding is pulled at \(y_{\mathrm{sun}} = 2024 + T_{\mathrm{pilot}}\), direct program appropriations wind down while accumulated capability decays with brain-drain hysteresis scarring \(\eta_i > 1\):
+          <div class="math-box">
+            \[
+              \Omega_{\mathrm{pilot}}(t) = \Big(1 - e^{-T_{\mathrm{pilot}}/\tau_{\mathrm{ref}}}\Big) e^{-\delta_{\mathrm{rev}}(t - y_{\mathrm{sun}} + 0.5)} - 0.06\,(\eta_{\mathrm{hyst}} - 1)\Big(1 - e^{-\delta_{\mathrm{rev}}(t - y_{\mathrm{sun}} + 0.5)}\Big), \qquad t \ge y_{\mathrm{sun}}.
+            \]
+          </div>
+          Pulling long-gestation R&amp;D or early-childhood programs at Year 6 pays the upfront incubation cost while destroying over 85%–95% of the generational dividend.
+        </li>
+      </ul>
+
+      <p style="font-size:12.8px; color:#52606d; margin-bottom:4px;">
+        <strong>Reproducibility &amp; CLI Equivalence:</strong> Every view in this standalone HTML explorer uses the exact parameter vectors of <code>profiles/NZ_Dunedin1972/policies/commitment_catalog.csv</code> and <code>policy_bundles.yaml</code>, matching <code>Compose_Policy_Bundle.m</code> and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in MATLAB and GNU Octave 11.x.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+
+<script id="mirage-profile-specs-data" type="application/json">{{INJECT_JSON_PM_PROFILE_SPECS}}</script>
+<script id="mirage-channel-impacts-data" type="application/json">{{INJECT_JSON_PM_CHANNEL_IMPACTS}}</script>
+<script id="mirage-rates-cap-data" type="application/json">{{INJECT_JSON_PM_RATES_CAP}}</script>
+<script id="mirage-sdg-catalog-data" type="application/json">{{INJECT_JSON_PM_SDG_CATALOG}}</script>
+<!-- BEGIN_FG4_CONSOLIDATED_DATA -->
+<script id="fg4-consolidated-reality-data" type="application/json">{{INJECT_JSON_PM_CONSOLIDATED_REALITY}}</script>
+<!-- END_FG4_CONSOLIDATED_DATA -->
+<script>
+(function() {
+  "use strict";
+  const SDG_CATALOG = {{INJECT_JSON_PM_SDG_CATALOG}};
+  globalThis.__IGW_SDG_CATALOG = SDG_CATALOG;
+})();
+</script>
+<script>
+{{INJECT_JS_MIRAGE_CORE}}
+</script>
+<script>
+{{INJECT_JS_MIRAGE_UI}}
+</script>
+</body>
+</html>
