@@ -274,3 +274,52 @@ Out_H2C = Eval_Spatial_Bellman_Exception('NZ_Dunedin1972', ...
 disp(Out_H2C.Coupled_Hysteresis.Table43D);
 disp(Out_H2C.Coupled_Hysteresis.Epistemic_Content);
 ```
+
+---
+
+## 5. Master Enable-Flag Reference (Defaults, Combinations, and Cache Scope)
+
+All `Enable_*` switches follow the repository's **Epistemic Tier Isolation** contract: downstream tomography, satellite ledgers, and Horizon-2 exception feedbacks default to `false` (or read-only) so baseline `SS0` solutions and `Tables 1–43C` remain `0-ULP` invariant unless explicitly opted in.
+
+### 5.1 Four-Ring Tomography (`1 + 3 + 1`) & `SDG` Feedback Flags
+
+| Flag | Default | Primary Entrypoint(s) | Behavior & Cache-Hash Scope (`Get_ModelConfigHash.m`) |
+| :--- | :---: | :--- | :--- |
+| **`Enable_Time`** / **`Enable_Nature`** / **`Enable_Innovation`** | `true` *(fallback: `Params.Enable_*_Ledger`)* | `Project_FourRing_Tomography`, `Project_Policy_To_Wellbeing`, `Compose_Policy_Bundle` | Toggle read-only downstream Ring 2 (`Time`), Ring 3 (`Nature`), and Ring 4 (`Innovation`) projections. Setting a ring `false` masks its channels and cross-ring co-production terms (e.g., `H_TN = 0` when `Enable_Time = false`). |
+| **`Enable_Tomography_Feedback`** | `false` | `Compose_Policy_Bundle`, `Project_FourRing_Tomography`, `Project_Policy_To_Wellbeing` | **Master umbrella** promoting Rings 2–4 from read-only downstream telemetry into active VFI/GE feedback. `SS0_*` cache hash stays invariant; `SSReform_*` and `Trans_*` hashes separate `false` vs. `true`. |
+| **`Enable_Time_Feedback`** / **`Enable_Nature_Feedback`** / **`Enable_Innovation_Feedback`** | Inherits `Enable_Tomography_Feedback` (`false`) | `Compose_Policy_Bundle`, `Project_FourRing_Tomography` | Per-ring active GE feedback gates. Each can override `Enable_Tomography_Feedback` independently. Invariant on `SS0_*`; separates `SSReform_*` and `Trans_*` cache hashes. |
+| **`Enable_SDG_Feedback`** | `false` | `Apply_Policy_Regime`, `Compose_Policy_Bundle`, `Project_Policy_To_Wellbeing` | Activates `UN SDG` / `BODE3` capability feedback inside `Apply_Policy_Regime` (e.g., lowering working-age `delta_hc` with strict zero-double-counting on standalone `-C05`/`-C24`). Invariant on `SS0_*`; separates `SSReform_*` and `Trans_*` hashes. |
+
+### 5.2 Core Policy Regime, Sectoral, & External-Closure Flags
+
+| Flag | Default | Primary Entrypoint(s) | Behavior & Isolation Contract |
+| :--- | :---: | :--- | :--- |
+| **`Enable_SS2_Phase`** | `false` | `Default_Reform_Phase_Specs`, `Compute_Spatial_Welfare_Decomposition` | Appends the `SS2` Phase-2 generational harvest regime to `Reform_Phase_Specs` alongside `SS0 -> SS1`. |
+| **`Enable_Arts_Civic`** | `false` *(set `true` by civic bundles)* | `Apply_Policy_Regime`, `Compose_Policy_Bundle`, `Compute_Synergy_And_Mirror_Ledger` | Activates Document 1E Arts & Civic (`6` Pro-Social Pillars / *Joiner Passport*) gearing (`u_civic = 1.0`). |
+| **`Enable_Duopoly_Kai`** | `false` | `Apply_Policy_Regime`, `Describe_Params_Provenance` | Activates grocery duopoly / *Ka Ora, Ka Ako* (`C26`) wedge in `Apply_Policy_Regime`. |
+| **`Enable_Exergy_Cap`** | `true` *(when unset in `Compute_Synergy_And_Mirror_Ledger`)* | `Compute_Synergy_And_Mirror_Ledger` | Toggles the biophysical Hatched Exergy Cap wedge (`false` zeroes `Pos_Exergy_Hatched_Kh_CE`). |
+| **`Enable_NDC`** | `false` | `Compute_5Sector_Exergy_Equilibrium`, `Compose_Policy_Bundle`, `Compute_Spatial_Transition_Path`, `Compute_Helm_TrimTab_Ledger`, `Compute_Thirlwall_BoP_Ledger`, `Project_FourRing_Tomography`, `Project_Policy_To_Wellbeing` | Opt-in Paris `NDC1`/`NDC2` offshore mitigation & `CBAM` ledger (`C51`). Default `false` keeps `C11` (EV feebate) and baseline electrification focused on domestic exergy and fossil-FX resilience. |
+| **`Enable_Thirlwall_Closure`** | `false` | `Compute_5Sector_Exergy_Equilibrium`, `Compute_Thirlwall_BoP_Ledger`, `Compute_Sector_Load_And_Synergy_Ledger` | Switches the 5-sector SOE solver from open-loop trade accounting (`0-ULP` baseline parity) to closed-loop Harrod–Thirlwall BoP growth-ceiling closure (`g_B`, `RER`, `NFA`, `r_Sovereign`). |
+| **`Enable_Contingent_Stabilizers`** | `false` | `Compute_5Sector_Exergy_Equilibrium`, `Compute_Contract_Shock_Sensitivity_Ledger` | Activates Citizens' Assembly (`K01`–`K15`) `AMBER` state-contingent stabilizers under exogenous SOE shocks (`ExogShocks`). |
+| **`Enable_E3_MNE_ProfitShifting`** | `false` | `Compute_4Sector_FlowOfFunds_Ledger` | Opt-in `[E3]` multinational profit-shifting sensitivity overlay inside the quadruple-entry 4-sector `SFC` ledger (`Table 46`). |
+
+### 5.3 Resilience, Shock Cascades, & Horizon-2 Spatial Feedback Flags (`Tables 37–43D`)
+
+| Flag | Default | Primary Entrypoint(s) | Behavior & Schema Guard |
+| :--- | :---: | :--- | :--- |
+| **`Enable_Resilience`** | `false` (`Run_IGW_Spatial_Suite`); `true` (standalone resilience ledgers) | `Run_IGW_Spatial_Suite`, `Compute_Resilience_Slack_And_SDG_Ledger`, `Compute_Shock_Cascade_And_Ratchet_Ledger`, `Compute_Historical_Shock_Validation_Ledger`, `Compute_Spatial_Slack_And_Mirage_Ledger` | Master resilience slack-gate switch. When `false`, queueing-pole gates lock to `M_k = 1.0`, cascade spectral radius `Gamma = 0`, and Bellman drift `= 0` at `0-ULP`. YAML schema requires `Enable_Resilience_Default`. |
+| **`Enable_Tier3_Cascades`** | `true` *(when resilience is active)* | `Run_IGW_Spatial_Suite`, all resilience & spatial hysteresis ledgers | Toggles Tier-3 cross-stock cascade propagation (`Gamma`). Setting `false` isolates the **`Zero-Tier-3`** (`E1+E2`) direct slack-gated evidentiary floor. YAML schema requires `Enable_Tier3_Cascades_Default`. |
+| **`Enable_Bellman_Tail_Feedback`** | `false` (`Run_IGW_Spatial_Suite`); `true` (standalone tail/exception solvers) | `Run_IGW_Spatial_Suite`, `Eval_Resilience_Bellman_Tail_Check`, `Eval_Spatial_Bellman_Exception`, `Solve_Spatial_Hysteresis_FixedPoint` | Ex-ante `1.0x`-Kronecker (`[61, 7, 9, 7]`) 5D Bellman left-tail hazard overlay (`Tables 41, 43C, 43D`). Setting `false` forces `p = 0` (`Pi_z(0) == Pi_z0`, `0-ULP` wedges). |
+| **`Enable_Live_Exergy_Chokepoint`** | `false` (`Historical`/`Spatial_Slack`); `true` (`Hysteresis`/`Mandate_Scorecard`) | `Compute_Historical_Shock_Validation_Ledger`, `Compute_Spatial_Slack_And_Mirage_Ledger`, `Solve_Spatial_Hysteresis_FixedPoint`, `Compute_Fiduciary_Mandate_Scorecard` | Couples live 2-node HVDC / datacenter exergy chokepoint pressure (`phi_DC_N`, `phi_DC_S`; Seam 5b) into shock validation and spatial hysteresis. Default `false` preserves `0-ULP` `Table 43` invariance. |
+| **`Enable_Rates_Cap_Sidecar`** *(Wave H2-B)* | `false` *(YAML guard: `Enable_Rates_Cap_Default = false`)* | `Compute_Local_Rates_And_Infra_Dividend_Ledger` | Activates statutory non-water council rates cap & uncapped Three-Waters / *Vesihuolto* fee carve-out sidecar (`0-ULP` invariance on base `LocalRates_*`). |
+| **`Enable_TwoPrice_CGPI_Wedge`** | `false` (`Rates_Cap_Sidecar`); `true` (`Fiduciary_Mandate_Scorecard`) | `Compute_Statutory_Rates_Cap_Sidecar`, `Compute_Fiduciary_Mandate_Scorecard` | Opt-in two-price civil-construction (`CGPI`) vs. `CPI` wedge inside the Wave H2-B rates-cap sidecar (`0-ULP` parity with Wave H2-B when `false`). |
+| **`Enable_Insurance_Retreat_Overlay`** *(Wave H2-A)* | `false` *(YAML guard: `Enable_Insurance_Retreat_Default = false`)* | `Build_Resilience_VFI_Grids5D`, `Eval_Spatial_Bellman_Exception`, `Solve_Spatial_Hysteresis_FixedPoint` | Augments exogenous `z` with an absorbing hazard-zone collateral state `z_haz in {0, 1}` (`2.0x` Kronecker grid, `Pi_haz(2,1) = 0`). |
+| **`Enable_Coupled_Hysteresis`** *(Wave H2-C)* | `false` *(YAML guard: `Enable_Coupled_Hysteresis_Default = false`)* | `Eval_Spatial_Bellman_Exception` | Activates Anderson-accelerated coupled Dixit–Pindyck firm exit + commercial tax-base denominator `1/D_base` + `5x6` Gumbel demographic hollowing fixed point (`Table 43D`). |
+| **`Enable_Rates_Cap_In_Hysteresis`** | `true` *(inside `Solve_Spatial_Hysteresis_FixedPoint`)* | `Solve_Spatial_Hysteresis_FixedPoint` | Couples the Wave H2-B rates-cap sidecar inside the Wave H2-C hysteresis fixed-point loop; set `false` for pure ablation. |
+
+### 5.4 Combination & Precedence Rules
+
+1. **Tomography Umbrella & Auto-Activation (`Compose_Policy_Bundle.m`):** `Opts` overrides `Params`, which overrides the default. Setting `Enable_Tomography_Feedback = true` sets the default of `Enable_Time_Feedback`, `Enable_Nature_Feedback`, and `Enable_Innovation_Feedback` to `true`, though any individual ring feedback flag can still be explicitly set `false` to run partial-ring feedback. Turning any `Enable_<Ring>_Feedback = true` automatically forces its read-only ring projection `Enable_<Ring>` to `true` (`en_ring = Enable_<Ring> || fb_ring`).
+2. **Resilience Master Gate (`Enable_Resilience` -> `Enable_Tier3_Cascades` & `Enable_Bellman_Tail_Feedback`):** Setting `Enable_Resilience = false` overrides downstream resilience effects—locking `M_k = 1.0`, zeroing `Gamma`, and suppressing `ResilienceOut` in `Run_IGW_Spatial_Suite`. To audit the `Zero-Tier-3` (`E1+E2`) direct floor, pass `Enable_Resilience = true, Enable_Tier3_Cascades = false`.
+3. **Joint Horizon-2 (`H2-A + H2-B + H2-C`):** Passing `Enable_Coupled_Hysteresis = true` to `Eval_Spatial_Bellman_Exception` runs Wave H2-C coupled with Wave H2-B (`Enable_Rates_Cap_In_Hysteresis = true` by default) on the `1.0x` Kronecker grid; adding `Enable_Insurance_Retreat_Overlay = true` promotes the same coupled fixed point onto the `2.0x` absorbing `z_haz` Kronecker grid.
+4. **Orthogonal Satellites:** `Enable_NDC`, `Enable_Thirlwall_Closure`, `Enable_SDG_Feedback`, `Enable_Tomography_Feedback`, and `Enable_E3_MNE_ProfitShifting` are mutually orthogonal—any subset can be combined without cross-mutating `SS0_*` baseline caches (`Get_ModelConfigHash.m`).
