@@ -295,10 +295,12 @@ def snapshot_tree(root_dir: Path, prefix: str) -> Dict[str, Tuple[int, int]]:
     if not root_dir.is_dir():
         return snap
     for p in sorted(root_dir.rglob("*")):
+        rel = f"{prefix}/{p.relative_to(root_dir).as_posix()}"
         if p.is_file():
             st = p.stat()
-            rel = f"{prefix}/{p.relative_to(root_dir).as_posix()}"
             snap[rel] = (int(st.st_size), int(st.st_mtime_ns))
+        elif p.is_dir():
+            snap[rel + "/"] = (-1, 0)
     return snap
 
 

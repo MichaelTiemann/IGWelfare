@@ -44,10 +44,15 @@ elseif ~isempty(getappdata(0, 'IGW_OUTPUT_DIR')) && is_compatible_override(getap
     OutputDir = char(getappdata(0, 'IGW_OUTPUT_DIR'));
 elseif ~isempty(base_out)
     OutputDir = base_out;
-elseif exist(fullfile(pwd, 'output'), 'dir') == 7 && ~strcmp(pwd, igw_root)
-    OutputDir = fullfile(pwd, 'output', char(Profile_ID));
 else
-    OutputDir = fullfile(igw_root, 'output', char(Profile_ID));
+    pwd_clean   = regexprep(pwd, '[\\/]+$', '');
+    root_clean  = regexprep(char(igw_root), '[\\/]+$', '');
+    tests_clean = regexprep(fullfile(root_clean, 'tests'), '[\\/]+$', '');
+    if exist(fullfile(pwd, 'output'), 'dir') == 7 && ~strcmpi(pwd_clean, root_clean) && ~strcmpi(pwd_clean, tests_clean)
+        OutputDir = fullfile(pwd, 'output', char(Profile_ID));
+    else
+        OutputDir = fullfile(igw_root, 'output', char(Profile_ID));
+    end
 end
 
 if ~exist(OutputDir, 'dir')
