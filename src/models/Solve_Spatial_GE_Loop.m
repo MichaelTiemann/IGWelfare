@@ -147,7 +147,7 @@ Gamma_Reform  = struct();
 
 pi_f_0      = [0.85, 0.15; 0.15, 0.85];
 use_tk_ge   = isfield(Opts, 'UseToolkitMixHorzGE') && logical(Opts.UseToolkitMixHorzGE);
-use_dyn_bel = use_tk_ge || (isfield(Opts, 'DynamicGuvenenBellman') && logical(Opts.DynamicGuvenenBellman));
+use_dyn_bel = use_tk_ge || (isfield(Opts, 'Use41RungFirmBellman') && logical(Opts.Use41RungFirmBellman));
 tk_meta     = struct('Enabled', false, 'GESolveCount', 0, 'MaxGECondn', 0.0);
 
 for k = 1:N_reg

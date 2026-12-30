@@ -23,12 +23,6 @@ if exist('Phase2_Announcement_Mode', 'var'), tp_opts.Phase2_Announcement_Mode = 
 if isfield(Params, 'Enable_SDG_Feedback') && logical(Params.Enable_SDG_Feedback)
     tp_opts.Enable_SDG_Feedback = true;
 end
-if isfield(Params, 'Enable_Dynamic_Spatial_GE') && ~isempty(Params.Enable_Dynamic_Spatial_GE)
-    tp_opts.Enable_Dynamic_Spatial_GE = logical(Params.Enable_Dynamic_Spatial_GE);
-end
-if exist('Enable_Dynamic_Spatial_GE', 'var') && ~isempty(Enable_Dynamic_Spatial_GE)
-    tp_opts.Enable_Dynamic_Spatial_GE = logical(Enable_Dynamic_Spatial_GE);
-end
 if exist('Couple_Demog_MPL', 'var') && ~isempty(Couple_Demog_MPL)
     tp_opts.Couple_Demog_MPL = logical(Couple_Demog_MPL);
 end
@@ -76,7 +70,6 @@ E_net_dom_path           = TransOut.E_net_dom_path;
 S_pine_path              = TransOut.S_pine_path;
 S_native_path            = TransOut.S_native_path;
 r_bond_path              = TransOut.r_bond_path;
-Enable_Dynamic_Spatial_GE= TransOut.Enable_Dynamic_Spatial_GE;
 w_mult_path              = TransOut.w_mult_path;
 Q_mult_GE_path           = TransOut.Q_mult_GE_path;
 Z_tfp_ratio_path         = TransOut.Z_tfp_ratio_path;

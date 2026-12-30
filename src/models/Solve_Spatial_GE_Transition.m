@@ -30,11 +30,8 @@ N_reg   = numel(Regions);
 dt      = double(Params_SS0.dt);
 T_pts   = numel(spec_path);
 
-% Default DynamicGuvenenBellman = true so constrained z_h firms accumulate equity over time:
-use_dyn_bel = true;
-if isfield(Opts, 'DynamicGuvenenBellman') && ~isempty(Opts.DynamicGuvenenBellman)
-    use_dyn_bel = logical(Opts.DynamicGuvenenBellman);
-end
+% 41-rung Guvenen firm Bellman + forward Kolmogorov push-forward is unconditional in transition:
+use_dyn_bel    = true;
 anticipate_ss2 = isfield(Opts, 'Anticipate_SS2') && logical(Opts.Anticipate_SS2);
 do_qs_audit    = isfield(Opts, 'IncludeQuasiStaticAudit') && logical(Opts.IncludeQuasiStaticAudit);
 
@@ -153,7 +150,6 @@ GE_Path.s_SS1_t            = Sched.s1_t;
 GE_Path.s_SS2_t            = Sched.s2_t;
 GE_Path.SS2_BranchIdx      = t_branch;
 GE_Path.Anticipate_SS2     = anticipate_ss2;
-GE_Path.DynamicGuvenen     = use_dyn_bel;
 GE_Path.Gamma_SS0          = Gamma_SS0_str;
 GE_Path.Gamma_End          = Gamma_End_str;
 GE_Path.Gamma_Hist_Cell    = Out.Gamma_hist;

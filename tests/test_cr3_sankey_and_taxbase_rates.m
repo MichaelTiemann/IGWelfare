@@ -86,14 +86,18 @@ ic_v = linspace(0.0, 0.45, 5)';
 
 Dist_S = struct(); Pol_S = struct(); n_d = struct(); n_a = struct(); n_z = struct();
 d_grid = struct(); a_grid = struct(); z_grid = struct();
-raw_d  = exp(-((1:n_a1)' / 18.0)) .* reshape(exp(-(((1:n_h) - 4).^2)/4.0), [1, n_h]) ...
-       .* reshape(exp(-(((1:n_z1) - 4).^2)/4.0), [1, 1, n_z1]) .* ones(1, 1, 1, J_sk);
+% Realistic log-normal wealth & skill density on cubic a_v grid (median a ~ 1.4, ~22-28% SS0 struggling):
+da_v   = [a_v(2) - a_v(1); diff(a_v)];
+w_a_sk = exp(-((log(a_v + 0.18) - log(1.45)) ./ 0.85) .^ 2) .* da_v;
+raw_d  = w_a_sk .* reshape(exp(-(((1:n_h) - 4.8).^2)/2.6), [1, n_h]) ...
+       .* reshape(exp(-(((1:n_z1) - 4.2).^2)/3.2), [1, 1, n_z1]) .* ones(1, 1, 1, J_sk);
 raw_d  = raw_d / sum(raw_d(:));
 pol_4d = ones(3, n_a1, n_h, n_z1, J_sk);
 pol_4d(1, :, :, :, :) = 4;
 pol_4d(2, :, :, :, :) = 2;
-pol_4d(3, 1:12, :, :, :)  = 1;
-pol_4d(3, 13:end, :, :, :) = 3;
+m_ic0_sk = (a_v < 0.18);
+pol_4d(3, m_ic0_sk,  :, :, :) = 1;
+pol_4d(3, ~m_ic0_sk, :, :, :) = 3;
 
 for r_i = 1:4
     hk = ['HH_', P_sk.Regions{r_i}];
@@ -138,6 +142,9 @@ assert(FL_Crn.National.SS2.S6_Fiscal_kNZD(5) < FL_Con.National.SS2.S6_Fiscal_kNZ
        FL_Crn.National.SS2.S6_Fiscal_kNZD(6) < FL_Con.National.SS2.S6_Fiscal_kNZD(6), ...
     'CrownOnly scope failed to strip Local Sector 4B trunks (Node 26) and Local Property Rates (Node 27).');
 assert(height(FL_Con.National.Table14_Decomp) == 29, 'Table 14 must preserve exact 29 canonical nodes.');
+ss0_strug_pct = FL_Con.National.Table14_Decomp.SS0_Pop_Pct(14);
+assert(ss0_strug_pct > 5.0 && ss0_strug_pct < 40.0, ...
+    sprintf('Synthetic SS0 Gate-4 Struggling share out of realistic bounds: %.2f%%.', ss0_strug_pct));
 
 %% 4. PLOT_LOCALRATES_AND_INFRADIVIDEND & SYNCED HTML5 EXPLORERS
 Out_Plt = Plot_LocalRates_And_InfraDividend( ...

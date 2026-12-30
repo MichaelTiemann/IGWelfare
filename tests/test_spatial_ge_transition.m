@@ -15,7 +15,7 @@ enable_vfi_cpu_accel();
 N_reg = numel(Regions);
 dt0   = double(P0.dt);
 
-Opts_dyn = struct('DynamicGuvenenBellman', true, 'Anticipate_SS2', false, 'IncludeQuasiStaticAudit', true);
+Opts_dyn = struct('Anticipate_SS2', false, 'IncludeQuasiStaticAudit', true);
 
 fprintf('\n=== [test_spatial_ge_transition] Regions: [%s] | N_reg = %d | dt = %g ===\n', ...
     strjoin(Regions, ', '), N_reg, dt0);
@@ -37,34 +37,24 @@ assert(err_mu < 1e-14, 'SS0 flat Rouwenhorst drift non-zero: %.3e', err_mu);
 assert(err_G0 < 1e-11, 'SS0 flat Gamma stationary distribution drifted: %.3e', err_G0);
 fprintf('[PASS] Gate 1 (SS0 Zero-Perturbation): max |dw|=%.2e, |dQ|=%.2e, |dGamma|=%.2e\n', err_w0, err_Q0, err_G0);
 
-%% 2. Gate 2: Long-Horizon Ergodic Convergence to Solve_Spatial_GE_Loop (SS1 & SS2)
-% 2A: Canonical Markov mode (DynamicGuvenenBellman = false).
-% Solve_Spatial_GE_Loop runs max_fp_it = 8 damped steps (1 - 2^-8 = 255/256 of step).
-hor_erg_can    = 250.0 * dt0;
-[sp_e1_can, ~] = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'SS1_Only', 'Horizon_Yrs', hor_erg_can));
-GE_e1_can      = Solve_Spatial_GE_Transition(P0, sp_e1_can, struct('DynamicGuvenenBellman', false, 'IncludeQuasiStaticAudit', false));
-GE_s1_can      = Solve_Spatial_GE_Loop(P0, sp_e1_can(end), struct('PhaseIdx', 1, 'DynamicGuvenenBellman', false));
-
-w_can_8step   = 1.0 + (1.0 - 2.0^(-8)) * (GE_e1_can.w_mult_TxN(end, :) - 1.0);
-dZ_can        = max(abs(GE_e1_can.Z_tfp_ratio_TxN(end, :) - GE_s1_can.Z_tfp_ratio_vec));
-dw_can_exact8 = max(abs(w_can_8step - GE_s1_can.w_mult_vec));
-dw_can_raw8   = max(abs(GE_e1_can.w_mult_TxN(end, :) - GE_s1_can.w_mult_vec));
-assert(dZ_can        < 1e-10, 'Canonical SS1 ergodic TFP mismatch: %.3e', dZ_can);
-assert(dw_can_exact8 < 1e-10, 'Canonical SS1 8-step wage operator mismatch: %.3e', dw_can_exact8);
-assert(max(abs(GE_e1_can.Q_mult_TxN(end, :) - GE_s1_can.Q_mult_vec)) < 1e-12, 'Canonical SS1 ergodic Q mismatch');
-
-% 2B: Dynamic 41-rung Bellman mode (DynamicGuvenenBellman = true, max_fp_it = 30 in Loop)
+%% 2. Gate 2: Long-Horizon Ergodic Convergence to Solve_Spatial_GE_Loop (SS1 & SS2, 41-Rung Bellman)
 hor_erg_dyn    = 600.0 * dt0;
-[spec_erg2, ~] = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'B', 'Horizon_Yrs', hor_erg_dyn));
-GE_erg2        = Solve_Spatial_GE_Transition(P0, spec_erg2, struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false));
-GE_stat2       = Solve_Spatial_GE_Loop(P0, spec_erg2(end), struct('PhaseIdx', 2, 'DynamicGuvenenBellman', true));
+[sp_erg1, ~]   = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'SS1_Only', 'Horizon_Yrs', hor_erg_dyn));
+GE_erg1        = Solve_Spatial_GE_Transition(P0, sp_erg1, struct('IncludeQuasiStaticAudit', false));
+GE_stat1       = Solve_Spatial_GE_Loop(P0, sp_erg1(end), struct('PhaseIdx', 1, 'Use41RungFirmBellman', true));
 
+[spec_erg2, ~] = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'B', 'Horizon_Yrs', hor_erg_dyn));
+GE_erg2        = Solve_Spatial_GE_Transition(P0, spec_erg2, struct('IncludeQuasiStaticAudit', false));
+GE_stat2       = Solve_Spatial_GE_Loop(P0, spec_erg2(end), struct('PhaseIdx', 2, 'Use41RungFirmBellman', true));
+
+dw_erg1    = max(abs(GE_erg1.w_mult_TxN(end, :) - GE_stat1.w_mult_vec));
+dQ_erg1    = max(abs(GE_erg1.Q_mult_TxN(end, :) - GE_stat1.Q_mult_vec));
 dw_erg_dyn = max(abs(GE_erg2.w_mult_TxN(end, :) - GE_stat2.w_mult_vec));
 dQ_erg_dyn = max(abs(GE_erg2.Q_mult_TxN(end, :) - GE_stat2.Q_mult_vec));
-assert(dQ_erg_dyn < 1e-12, 'Dynamic SS2 ergodic Q mismatch: %.3e', dQ_erg_dyn);
-assert(dw_erg_dyn < 5e-3,  'Dynamic SS2 ergodic wage mismatch too large: %.4e', dw_erg_dyn);
-fprintf('[PASS] Gate 2 (Ergodic Parity): canonical 8-step |dw|=%.2e (Loop 8-it gap=%.2e), dynamic |dw_SS2|=%.2e, |dQ_SS2|=%.2e\n', ...
-    dw_can_exact8, dw_can_raw8, dw_erg_dyn, dQ_erg_dyn);
+assert(dQ_erg1 < 1e-12 && dQ_erg_dyn < 1e-12, 'Dynamic ergodic Q mismatch: %.3e / %.3e', dQ_erg1, dQ_erg_dyn);
+assert(dw_erg1 < 5e-3  && dw_erg_dyn < 5e-3,  'Dynamic ergodic wage mismatch too large: %.4e / %.4e', dw_erg1, dw_erg_dyn);
+fprintf('[PASS] Gate 2 (41-Rung Ergodic Parity): |dw_SS1|=%.2e, |dQ_SS1|=%.2e, |dw_SS2|=%.2e, |dQ_SS2|=%.2e\n', ...
+    dw_erg1, dQ_erg1, dw_erg_dyn, dQ_erg_dyn);
 
 %% 3. Gate 3: Continuous-Time dt = 3 vs. dt = 5 Grid Consistency
 P_dt3 = P0; P_dt3.dt = 3;
@@ -87,8 +77,8 @@ end
 
 [sp_3, M_3] = Build_Spatial_GE_SpecPath(P_dt3, struct(), struct('LaunchPlan', 'B', 'Horizon_Yrs', 60.0));
 [sp_5, M_5] = Build_Spatial_GE_SpecPath(P_dt5, struct(), struct('LaunchPlan', 'B', 'Horizon_Yrs', 60.0));
-GE_3        = Solve_Spatial_GE_Transition(P_dt3, sp_3, struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false));
-GE_5        = Solve_Spatial_GE_Transition(P_dt5, sp_5, struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false));
+GE_3        = Solve_Spatial_GE_Transition(P_dt3, sp_3, struct('IncludeQuasiStaticAudit', false));
+GE_5        = Solve_Spatial_GE_Transition(P_dt5, sp_5, struct('IncludeQuasiStaticAudit', false));
 
 idx_3_15 = 1 + (0:15:60) / 3;
 idx_5_15 = 1 + (0:15:60) / 5;
@@ -105,10 +95,10 @@ fprintf('[PASS] Gate 3 (dt=3 vs dt=5 Consistency): LVT integral diff=%.2e, max |
 [spec_B,   Meta_B] = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'B',        'Horizon_Yrs', 60.0));
 [spec_SS1, ~]      = Build_Spatial_GE_SpecPath(P0, struct(), struct('LaunchPlan', 'SS1_Only', 'Horizon_Yrs', 60.0));
 
-Opts_prod = struct('DynamicGuvenenBellman', true, 'Anticipate_SS2', false);
+Opts_prod = struct('Anticipate_SS2', false);
 t_prod    = tic;
 GE_B_fast = Solve_Spatial_GE_Transition(P0, spec_B, Opts_prod);
-GE_B_Ant  = Solve_Spatial_GE_Transition(P0, spec_B, struct('DynamicGuvenenBellman', true, 'Anticipate_SS2', true));
+GE_B_Ant  = Solve_Spatial_GE_Transition(P0, spec_B, struct('Anticipate_SS2', true));
 prod_ms   = 1000.0 * toc(t_prod) / 2.0;
 
 t_aud    = tic;
@@ -147,13 +137,13 @@ end
 
 %% 5. Gate 5: Turn-1 Three-Way Midpoint & Terminal Comparison
 t_mid           = max(2, round(0.5 * 13.0 / dt0) + 1);
-GE_mid_raw_loop = Solve_Spatial_GE_Loop(P0, spec_SS1(t_mid), struct('PhaseIdx', 1, 'DynamicGuvenenBellman', true));
-GE_SS1_end_loop = Solve_Spatial_GE_Loop(P0, spec_SS1(end),   struct('PhaseIdx', 1, 'DynamicGuvenenBellman', true));
+GE_mid_raw_loop = Solve_Spatial_GE_Loop(P0, spec_SS1(t_mid), struct('PhaseIdx', 1, 'Use41RungFirmBellman', true));
+GE_SS1_end_loop = Solve_Spatial_GE_Loop(P0, spec_SS1(end),   struct('PhaseIdx', 1, 'Use41RungFirmBellman', true));
 
 GE_mid_smooth = Solve_Spatial_GE_Transition(P0, repmat(spec_SS1(t_mid), 1, 250), ...
-    struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false));
+    struct('IncludeQuasiStaticAudit', false));
 GE_mid_corr   = Solve_Spatial_GE_Transition(P0, spec_SS1(t_mid:end), ...
-    struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false, 'Gamma_Init', GE_mid_smooth.Gamma_End));
+    struct('IncludeQuasiStaticAudit', false, 'Gamma_Init', GE_mid_smooth.Gamma_End));
 
 mid_dyn_vs_qs_w         = GE_SS1.w_mult_TxN(t_mid, :) - GE_SS1.QuasiStatic.w_mult_TxN(t_mid, :);
 mid_dyn_vs_loop_w       = GE_SS1.w_mult_TxN(t_mid, :) - GE_mid_raw_loop.w_mult_vec;
@@ -178,7 +168,7 @@ for k = 1:N_reg
 end
 P_reanchor.w_reg = w_reg_re;
 P_reanchor.tau_a = spec_SS1(end).tau_a_firm;
-GE_reanchored    = Solve_Spatial_GE_Loop(P_reanchor, spec_SS1(end), struct('PhaseIdx', 1, 'DynamicGuvenenBellman', true));
+GE_reanchored    = Solve_Spatial_GE_Loop(P_reanchor, spec_SS1(end), struct('PhaseIdx', 1, 'Use41RungFirmBellman', true));
 
 fprintf('\n--- Turn-1 Midpoint & Terminal Audit (SS1 Only, t_mid = Yr %g, T = Yr %g) ---\n', ...
     spec_SS1(t_mid).t_yr_start, spec_SS1(end).t_yr_start);
@@ -194,11 +184,11 @@ fprintf('3C. Re-anchored Q_mult at tau_a_end (confirms base-relative Q/Q_0)     
 %% 6. Gate 6: Cleanup #3 Transitional FactorPath Scaling & Default Parity
 T_b      = numel(spec_B);
 FP_unit  = struct('L_rel_TxN', ones(T_b, N_reg), 'K_pub_rel_TxN', ones(T_b, N_reg));
-GE_B_fp1 = Solve_Spatial_GE_Transition(P0, spec_B, struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false), FP_unit);
+GE_B_fp1 = Solve_Spatial_GE_Transition(P0, spec_B, struct('IncludeQuasiStaticAudit', false), FP_unit);
 assert(max(abs(GE_B_fp1.w_mult_TxN(:) - GE_B_MIT.w_mult_TxN(:))) == 0.0, 'Unit FactorPath broke 0-ULP parity');
 
 FP_swell = struct('L_rel_TxN', 1.05 * ones(T_b, N_reg), 'K_pub_rel_TxN', ones(T_b, N_reg));
-GE_B_fps = Solve_Spatial_GE_Transition(P0, spec_B, struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', false), FP_swell);
+GE_B_fps = Solve_Spatial_GE_Transition(P0, spec_B, struct('IncludeQuasiStaticAudit', false), FP_swell);
 assert(all(GE_B_fps.w_mult_TxN(end, :) < GE_B_MIT.w_mult_TxN(end, :)), 'Labor swell failed to dilute MPL wage');
 fprintf('[PASS] Gate 6 (Cleanup #3 FactorPath): unit parity diff=0.00e+00, +5%% L_rel wage dilution=%.2f%%\n\n', ...
     100.0 * mean(GE_B_fps.w_mult_TxN(end, :) - GE_B_MIT.w_mult_TxN(end, :)));

@@ -108,36 +108,13 @@ Emig_0    = Params.Trans_Emig_0;
 Emig_SS1  = Params.Trans_Emig_SS1;
 Emig_SS2  = Params.Trans_Emig_SS2;
 
-% Evaluate legacy exponential benchmark (< 0.05 ms; used directly when Enable_Dynamic_Spatial_GE == false):
-Legacy_Benchmark = eval_legacy_transition_curves( ...
-    Cohort_Years, Trans_Years, T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, ...
-    is_kahui_mode, t_kahui_lag, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg);
-
-enable_dyn_ge = true;
-if isfield(Opts, 'Enable_Dynamic_Spatial_GE') && ~isempty(Opts.Enable_Dynamic_Spatial_GE)
-    enable_dyn_ge = logical(Opts.Enable_Dynamic_Spatial_GE);
-elseif isfield(Params, 'Enable_Dynamic_Spatial_GE') && ~isempty(Params.Enable_Dynamic_Spatial_GE)
-    enable_dyn_ge = logical(Params.Enable_Dynamic_Spatial_GE);
-end
-
-if ~enable_dyn_ge
-    CE_Cohort        = Legacy_Benchmark.CE_Cohort;
-    CE_Cohort_MIT    = Legacy_Benchmark.CE_Cohort_MIT;
-    Q_path           = Legacy_Benchmark.Q_path;
-    Emig_Rate_Path   = Legacy_Benchmark.Emig_Rate_Path;
-    w_mult_path      = ones(T_trans, N_reg);
-    Q_mult_GE_path   = Q_path ./ max(1e-12, Q_init);
-    Z_tfp_ratio_path = ones(T_trans, N_reg);
-    d_mu_z_path      = zeros(T_trans, N_reg);
-    Spatial_GE       = struct('Enabled', false);
-else
-    [CE_Cohort, CE_Cohort_MIT, Q_path, Emig_Rate_Path, ...
-     w_mult_path, Q_mult_GE_path, Z_tfp_ratio_path, d_mu_z_path, Spatial_GE] = ...
-        eval_dynamic_ge_transition_curves( ...
-            Params, Regions, Opts, WelfareResults, Cohort_Years, Trans_Years, T_years, T_trans, dt, ...
-            T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, is_kahui_mode, t_kahui_lag, ...
-            s_HH_path, s_HH_0, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg);
-end
+% Endogenous Forward-Guvenen & Backward-Hirano-Toda Spatial GE Transition:
+[CE_Cohort, CE_Cohort_MIT, Q_path, Emig_Rate_Path, ...
+ w_mult_path, Q_mult_GE_path, Z_tfp_ratio_path, d_mu_z_path, Spatial_GE] = ...
+    eval_dynamic_ge_transition_curves( ...
+        Params, Regions, Opts, WelfareResults, Cohort_Years, Trans_Years, T_years, T_trans, dt, ...
+        T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, is_kahui_mode, t_kahui_lag, ...
+        s_HH_path, s_HH_0, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg);
 
 if ~has_SS2
     Cohesion_Index = 100 + 22 * (1 ./ (1 + exp(-(Trans_Years - 20) / 6)));
@@ -186,13 +163,11 @@ TransOut.CE_Cohort                = CE_Cohort;
 TransOut.CE_Cohort_MIT            = CE_Cohort_MIT;
 TransOut.Q_path                   = Q_path;
 TransOut.Emig_Rate_Path           = Emig_Rate_Path;
-TransOut.Enable_Dynamic_Spatial_GE= enable_dyn_ge;
 TransOut.w_mult_path              = w_mult_path;
 TransOut.Q_mult_GE_path           = Q_mult_GE_path;
 TransOut.Z_tfp_ratio_path         = Z_tfp_ratio_path;
 TransOut.d_mu_z_path              = d_mu_z_path;
 TransOut.Spatial_GE               = Spatial_GE;
-TransOut.Legacy_Benchmark         = Legacy_Benchmark;
 TransOut.Emig_path                = Emig_path;
 TransOut.Nat_Emig_path            = Nat_Emig_path;
 TransOut.Cohesion_Index           = Cohesion_Index;
@@ -336,103 +311,6 @@ end
 
 end
 
-%% ---- HELPER 1: LEGACY ANALYTICAL EXPONENTIAL TRANSITION CURVES (0-ULP FALLBACK & AUDIT) ----
-function LegOut = eval_legacy_transition_curves( ...
-    Cohort_Years, Trans_Years, T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, ...
-    is_kahui_mode, t_kahui_lag, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg)
-
-N_coh         = numel(Cohort_Years);
-T_trans       = numel(Trans_Years);
-CE_Cohort     = zeros(N_coh, N_reg);
-CE_Cohort_MIT = zeros(N_coh, N_reg);
-
-for r_idx = 1:N_reg
-    pe_1 = T1_SS1{1, r_idx};
-    ge_1 = T1_SS1{2, r_idx};
-    ig_1 = T1_SS1{3, r_idx};
-
-    ge_2 = T1_SS2{2, r_idx};
-    ig_2 = T1_SS2{3, r_idx};
-
-    d_ss2_ge = max(0, ge_2 - ge_1);
-    d_ss2_ig = max(0, ig_2 - ig_1);
-
-    for c_i = 1:N_coh
-        yr = Cohort_Years(c_i);
-        if yr < 0
-            ce_base = 0.25 * pe_1 * exp(yr / 15);
-        elseif yr < 20
-            if is_kahui_mode
-                yr_eff = max(0.0, yr - 0.35 * t_kahui_lag(r_idx));
-                w_ge   = (1 - exp(-yr_eff / 9.2)) * (0.88 + 0.12 * (1 - exp(-yr / 5.5)));
-            else
-                w_ge   = 1 - exp(-yr / 10);
-            end
-            ce_base = pe_1 + min(1.0, w_ge) * (ge_1 - pe_1);
-        else
-            w_ig    = 1 - exp(-(yr - 20) / 12);
-            ce_base = ge_1 + w_ig * (ig_1 - ge_1);
-        end
-
-        if ~has_SS2
-            CE_Cohort(c_i, r_idx)     = ce_base;
-            CE_Cohort_MIT(c_i, r_idx) = ce_base;
-        else
-            if yr < T_phase2_yr
-                ce_mit = ce_base;
-            else
-                w_p2   = 1 - exp(-(yr - T_phase2_yr) / 10);
-                ce_mit = ce_base + w_p2 * d_ss2_ig;
-            end
-            CE_Cohort_MIT(c_i, r_idx) = ce_mit;
-
-            if yr < 0
-                ce_ann = ce_base;
-            elseif yr < T_phase2_yr
-                rem_career_share = max(0, 1 - (T_phase2_yr - yr) / 35);
-                if strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
-                    lam_c = 1.0;
-                elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
-                    lam_c = 0.25 + 0.75 * (yr / T_phase2_yr)^1.5;
-                else
-                    lam_c = 0.0;
-                end
-                ce_ann = ce_base + lam_c * 0.55 * rem_career_share * d_ss2_ge;
-            else
-                w_p2   = 1 - exp(-(yr - T_phase2_yr) / 9);
-                ce_ann = ce_base + 0.55 * d_ss2_ge + w_p2 * (d_ss2_ig - 0.55 * d_ss2_ge);
-            end
-            CE_Cohort(c_i, r_idx) = ce_ann;
-        end
-    end
-end
-
-Q_path         = zeros(T_trans, N_reg);
-Emig_Rate_Path = zeros(T_trans, N_reg);
-for t = 1:T_trans
-    yr   = Trans_Years(t);
-    w_q1 = 1 - exp(-yr / 14);
-    w_e1 = 1 / (1 + exp(-(yr - 18) / 6));
-    q_t  = Q_init + w_q1 * (Q_end_SS1 - Q_init);
-    e_t  = Emig_0 + w_e1 * (Emig_SS1  - Emig_0);
-    if has_SS2
-        if yr >= T_phase2_yr
-            w_q2 = 1 - exp(-(yr - T_phase2_yr) / 12);
-            w_e2 = 1 - exp(-(yr - T_phase2_yr) / 8);
-            q_t  = q_t + w_q2 * (Q_end_SS2 - Q_end_SS1);
-            e_t  = e_t + w_e2 * (Emig_SS2  - Emig_SS1);
-        elseif strcmpi(Phase2_Announcement_Mode, 'PreAnnounced') && yr > 0
-            w_ant = 0.35 * (yr / T_phase2_yr);
-            e_t   = e_t + w_ant * (Emig_SS2 - Emig_SS1);
-        end
-    end
-    Q_path(t, :)         = q_t;
-    Emig_Rate_Path(t, :) = e_t;
-end
-
-LegOut = struct('CE_Cohort', CE_Cohort, 'CE_Cohort_MIT', CE_Cohort_MIT, ...
-    'Q_path', Q_path, 'Emig_Rate_Path', Emig_Rate_Path);
-end
 
 %% ---- HELPER 2: ENDOGENOUS FORWARD-GUVENEN & BACKWARD-HIRANO-TODA TRANSITION COUPLING ----
 function [CE_Cohort, CE_Cohort_MIT, Q_path, Emig_Rate_Path, ...
@@ -469,10 +347,7 @@ elseif isfield(Params, 'Spatial_GE_Mode') && ~isempty(Params.Spatial_GE_Mode)
 end
 use_qs_mode = strcmpi(ge_mode, 'QuasiStatic');
 
-ge_opts_base = struct('DynamicGuvenenBellman', true, 'IncludeQuasiStaticAudit', use_qs_mode);
-if isfield(Opts, 'DynamicGuvenenBellman') && ~isempty(Opts.DynamicGuvenenBellman)
-    ge_opts_base.DynamicGuvenenBellman = logical(Opts.DynamicGuvenenBellman);
-end
+ge_opts_base = struct('IncludeQuasiStaticAudit', use_qs_mode);
 if (isfield(Opts, 'CoupleExergyOverlay') && logical(Opts.CoupleExergyOverlay)) || ...
    (isfield(Params, 'CoupleExergyOverlay') && logical(Params.CoupleExergyOverlay))
     ge_opts_base.CoupleExergyOverlay = true;
