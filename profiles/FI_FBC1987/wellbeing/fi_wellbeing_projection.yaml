@@ -661,6 +661,37 @@ Policy_Bridge_Config:
   - {key: "mirage_min_active_moved", val: 5.0, source: "Minimum moved Tier A/B indicators required to evaluate Silo-vs-Wellbeing reversal"}
   - {key: "mirage_improve_share_hi", val: 0.65, source: "Share of moved indicators improving under negative L1 cash to flag investment blind-spot"}
   - {key: "mirage_improve_share_lo", val: 0.40, source: "Maximum share of moved indicators improving under positive L1 cash to flag austerity mirage"}
+  - {key: "enable_gender_gap_satellite_default", val: 0.0, source: "Read-only default toggle for gender pay gap satellite on legacy 76-indicator calls"}
+  - {key: "enable_pareto_wealth_satellite_default", val: 0.0, source: "Read-only default toggle for top-1% Pareto wealth satellite on legacy 76-indicator calls"}
+  - {key: "enable_transit_250m_satellite_default", val: 0.0, source: "Read-only default toggle for 250m frequent-transit satellite on legacy 76-indicator calls"}
+  - {key: "gpg_occ_c25_coeff", val: 0.026, source: "Sote C25 nurse & early-educator parity vs export-model cap compression of gender earnings gap"}
+  - {key: "gpg_occ_c09_coeff", val: 0.012, source: "Peruskoulu C09 master-teacher wage competitiveness compression of gender earnings gap"}
+  - {key: "gpg_s3_retention_coeff", val: 0.012, source: "Endogenous S3 clinical/care workforce retention compression of occupational gap"}
+  - {key: "gpg_gate1_ece_coeff", val: 0.165, source: "Kotihoidontuki C03 repeal & <3y municipal ECEC parity compression of motherhood penalty"}
+  - {key: "gpg_conscript_care_coeff", val: 0.085, source: "Ajankaytto conscripted unpaid care FTE-share spill-over into earnings penalty"}
+  - {key: "gpg_kuia_relief_coeff", val: 0.060, source: "Age-64 grandparental care dividend relief on peak-childbearing career continuity"}
+  - {key: "gpg_gini_structure_coeff", val: 0.180, source: "Blau-Kahn overall disposable wage-dispersion pass-through into gender pay gap"}
+  - {key: "pareto_top10_share_ss0", val: 0.518, source: "Tilastokeskus Kotitalouksien varallisuus 2023 top-10% net-wealth share anchor"}
+  - {key: "pareto_land_prop_share_top1", val: 0.420, source: "Tilastokeskus / HFCS top-decile real-estate & site-land portfolio weight"}
+  - {key: "pareto_trust_shield_leakage", val: 0.120, source: "Holding-company / unlisted-equity base-erosion leakage fraction on top-tail levies"}
+  - {key: "pareto_ygrant_top10_compress", val: 0.085, source: "Universal Age-20 ASP/YouthGrant denominator compression of top-10% wealth share"}
+  - {key: "pareto_gini_top10_weight", val: 0.350, source: "28-stratum Lorenz disposable Gini pass-through into top-10% accumulation share"}
+  - {key: "pareto_q_top10_weight", val: 0.110, source: "Hirano-Toda regional housing/land Q capitalization pass-through into top-10% share"}
+  - {key: "pareto_tau_ab_alpha_gain", val: 18.0, source: "Benhabib-Bisin-Zhu Pareto alpha sensitivity to effective site-LVT & inheritance rate"}
+  - {key: "pareto_q_alpha_gain", val: 0.850, source: "Land-price cooling compression of leveraged top-tail capital-gain drift"}
+  - {key: "pareto_tau_k_cut_alpha_drag", val: 1.20, source: "Unpaired corporate/capital tax-cut drift reduction on Pareto tail exponent alpha"}
+  - {key: "pareto_alpha_floor", val: 1.25, source: "Finite-mean Pareto Type-I stability lower bound (alpha > 1)"}
+  - {key: "transit_morph_rural", val: 0.22, source: "Sparse boreal/archipelago rural settlement envelope on 250m frequent-transit catchment"}
+  - {key: "transit_morph_small", val: 0.75, source: "Regional town morphology factor on 250m frequent-transit & winter Baana catchment"}
+  - {key: "transit_morph_large", val: 1.30, source: "Tampere/Turku/Oulu tram & winter-cycling morphology factor on 250m catchment"}
+  - {key: "transit_morph_primate", val: 1.50, source: "Helsinki HSL rail/metro/tram & Baana morphology factor on 250m catchment"}
+  - {key: "transit_act_corridor_gain", val: 0.55, source: "C32 Oulu/Helsinki Baana & Nollavisio active-corridor share gain on 250m catchment"}
+  - {key: "transit_s1_trunk_gain", val: 0.12, source: "S1 hard-trunk Suomi-rata/municipal corridor integrity gain on 250m catchment"}
+  - {key: "transit_ebar_freq_elast", val: 0.14, source: "Clean transport & fare/energy affordability elasticity of frequent-service headway"}
+  - {key: "transit_mun_rates_freq_drag", val: 1.80, source: "Post-SOTE municipal squeeze drag on operational PT frequency (anti-ghost-stop)"}
+  - {key: "transit_q_infill_gain", val: 0.22, source: "Site-value LVT infill shift moving households inside existing SYKE YKR 250m stops"}
+  - {key: "transit_tod_synergy_gain", val: 0.65, source: "Topkis supermodular TOD infill x Baana/PT corridor gain on 250m catchment"}
+  - {key: "commute_workdays_per_wk", val: 5.0, source: "Standard workdays/wk converting 168-hr weekly commute drag to daily CITY_02 minutes"}
 
 Policy_Shorthand_Aliases:
   - {alias: "1D", target: "school_lunch_outsource_alone", note: "1948 Kouluruokailu municipal school-meal ration squeeze (-C26)"}
@@ -691,3 +722,8 @@ Comparison_Benchmark_Suite:
   - {spec: "fi_remove_kotihoidontuki_unlock", tag: "FI_CF2_Repeal_Kotihoidontuki", group: "Counterfactual_Unlock", pair_synergy: false}
   - {spec: "fi25_unlock_missing_aspect23_ss2", tag: "FI25_Unlock_Aspect23_SS2", group: "Compact_Target", pair_synergy: false}
   - {spec: "fi_full_ss2_aspect123_compact", tag: "FI_SS2_Full_Compact", group: "Compact_Target", pair_synergy: false}
+
+Downstream_Satellites_3:
+  - {key: "sat_gender_pay_gap", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_gap", higher_is_better: false, scale: 0.040, self_loading: 0.42, ss0_baseline: 0.156, ss1_dx: -0.52, ss2_dx: -0.95, official_has_data: true, rn0: 0.24, rs0: 0.28, sm0: 0.34, lg0: -0.24, he0: -0.28, rng: 1.04, rsg: 1.02, smg: 1.08, lgg: 0.97, heg: 0.94, source: "Tilastokeskus Ansiotasoindeksi monthly earnings gap (15.6%) & Sote C25 / Kotihoidontuki C03 decomposition"}
+  - {key: "sat_pareto_top1_wealth", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_net_worth", higher_is_better: false, scale: 0.035, self_loading: 0.30, ss0_baseline: 0.148, ss1_dx: -0.46, ss2_dx: -0.84, official_has_data: false, rn0: -0.74, rs0: -0.46, sm0: -0.60, lg0: 0.06, he0: 1.06, rng: 0.88, rsg: 0.90, smg: 0.92, lgg: 1.00, heg: 1.14, source: "Tilastokeskus Varallisuustutkimus 2023 (top-10% 51.8%) & ECB HFCS / WID top-1% Pareto right-tail"}
+  - {key: "sat_transit_250m_share", plane: "Time", ss2_dir: 1, link_fn: "logit", unit: "share_pop_250m", higher_is_better: true, scale: 0.120, self_loading: 0.54, ss0_baseline: 0.465, ss1_dx: 0.55, ss2_dx: 1.00, official_has_data: true, rn0: -3.05, rs0: -2.68, sm0: -0.46, lg0: 1.02, he0: 2.12, rng: 0.40, rsg: 0.45, smg: 0.88, lgg: 1.18, heg: 1.38, source: "SYKE YKR 250m GIS & Traficom / HSL / Baana effective 250m frequent-transit & corridor catchment"}

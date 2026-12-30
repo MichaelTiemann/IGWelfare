@@ -1,0 +1,224 @@
+# UN Beyond GDP "Counting What Counts" 31-Indicator Projection Specification
+# Maps IGWelfare 28 canonical 5-Ring channels + 3 opt-in downstream satellites
+# onto the 4 UN High-Level Expert Group pillars (5 + 14 + 6 + 6 = 31 indicators)
+# with 0-ULP frozen loadings across country twins and hard ker(H) = NaN guards.
+
+Schema_Version: "1.0"
+Framework: "UN_Counting_What_Counts_31"
+Reference_Report: "UN HLEG Beyond GDP (May 2026) Counting What Counts"
+Default_Enable_Satellites: true
+
+Transition_Config:
+  - {key: "base_calendar_yr", val: 2026, source: "Contemporaneous UN Beyond GDP 2026 anchor year"}
+  - {key: "horizon_yr", val: 60, source: "Two-generation SS1 + SS2 reference evaluation envelope (2026-2086)"}
+  - {key: "ltfm_span_yr", val: 40, source: "Treasury He Tirohanga Mokopuna / EU S2 40-year debt-drift benchmark window"}
+  - {key: "ss1_ramp_yr", val: 15, source: "Generation-1 SS1 statutory & physical buildout ramp (Years 0-15)"}
+  - {key: "ss2_launch_yr", val: 21, source: "Two-Key Plan B earned-sovereign-option SS2 launch knot (dt=3 aligned)"}
+  - {key: "ss2_ramp_yr", val: 15, source: "Generation-2 SS2 reference-option statutory ramp span"}
+  - {key: "nz_ss1_bundle", val: "ss1_clean_base", source: "NZ Phase-1 SS1 foundation bundle in policy_bundles.yaml"}
+  - {key: "nz_ss2_bundle", val: "ss2_clean_base", source: "NZ Phase-2 SS2 reference compact bundle in policy_bundles.yaml"}
+  - {key: "fi_ss1_bundle", val: "fi25_aspect2_land_youth_housing_only", source: "FI incremental 2025 Phase-1 Aspect-2 LVT & YouthGrant bundle"}
+  - {key: "fi_ss2_bundle", val: "fi25_unlock_missing_aspect23_ss2", source: "FI incremental 2025 -> SS2 Aspect 2+3 unlock (no Peruskoulu double-count)"}
+  - {key: "nz_debt_init_share", val: 0.420, source: "NZ Treasury BEFU / LTFM 2025 baseline net Crown debt share of GDP"}
+  - {key: "fi_debt_init_share", val: 0.845, source: "Tilastokeskus / Eurostat EDP 2025 general-government debt share of GDP"}
+
+Pillars_4:
+  - {id: "FP", name: "Foundational Principles", expected_count: 5}
+  - {id: "CW", name: "Current Well-being", expected_count: 14}
+  - {id: "EQ", name: "Equity and Inclusion", expected_count: 6}
+  - {id: "SR", name: "Sustainability and Resilience", expected_count: 6}
+
+Indicators:
+  # Pillar 1: Foundational Principles (5)
+  - id: "UN_FP_01"
+    pillar: "Foundational Principles"
+    name: "Armed conflict deaths"
+    spec: {tier: "C", satellite_gate: "none", link_fn: "identity", unit: "deaths_per_100k", higher_is_better: false, primary_plane: "Nullspace", tau_clock_yr: 0, nz_ss0: null, fi_ss0: null, nz_has_data: true, fi_has_data: true}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (UN SDG 16.1.2; outside peacetime macro-OLG manifold)"
+  - id: "UN_FP_02"
+    pillar: "Foundational Principles"
+    name: "Experience of discrimination and harassment"
+    spec: {tier: "C", satellite_gate: "none", link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Nullspace", tau_clock_yr: 0, nz_ss0: null, fi_ss0: null, nz_has_data: true, fi_has_data: true}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (UN SDG 10.3.1 / SAFE_01; normative civic rights telemetry)"
+  - id: "UN_FP_03"
+    pillar: "Foundational Principles"
+    name: "Gender-based violence prevalence"
+    spec: {tier: "C", satellite_gate: "none", link_fn: "logit", unit: "share", higher_is_better: false, primary_plane: "Nullspace", tau_clock_yr: 0, nz_ss0: null, fi_ss0: null, nz_has_data: true, fi_has_data: true}
+    loadings: {}
+    source_anchor: "ker_H_nullspace (UN SDG 5.2.1; criminal-justice & survey telemetry)"
+  - id: "UN_FP_04"
+    pillar: "Foundational Principles"
+    name: "Net greenhouse gas emissions per capita"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "tCO2e_per_cap", higher_is_better: false, primary_plane: "Nature", tau_clock_yr: 10, nz_ss0: 13.2, fi_ss0: 7.4, nz_has_data: true, fi_has_data: true}
+    loadings: {exergy_clean_share: -2.40, fossil_import_mult: 3.10, h7_eco_deferral: 1.20}
+    source_anchor: "UNFCCC NIR / MfE & Tilastokeskus GHG inventory mapped to Ring-3 exergy"
+  - id: "UN_FP_05"
+    pillar: "Foundational Principles"
+    name: "Biodiversity and ecosystem intactness"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "intactness_share", higher_is_better: true, primary_plane: "Nature", tau_clock_yr: 25, nz_ss0: 0.710, fi_ss0: 0.765, nz_has_data: true, fi_has_data: true}
+    loadings: {s2_basin_slack: 0.65, h7_eco_deferral: -0.40, exergy_clean_share: 0.15}
+    source_anchor: "UN SEEA-EA Biodiversity Intactness Index / Ring-3 S2 natural basin condition"
+
+  # Pillar 2: Current Well-being (14)
+  - id: "UN_CW_01"
+    pillar: "Current Well-being"
+    name: "Median household real disposable income"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "kCurr_hh_disp", higher_is_better: true, primary_plane: "Asset", tau_clock_yr: 3, nz_ss0: 98.5, fi_ss0: 46.2, nz_has_data: true, fi_has_data: true}
+    loadings: {y_hh_median_real: 28.0, h_thriving_share: 8.0}
+    source_anchor: "UN SNA / Stats NZ HES & Tilastokeskus Tulonjakotilasto (ECON_05 parity)"
+  - id: "UN_CW_02"
+    pillar: "Current Well-being"
+    name: "Labour underutilisation rate"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "logit", unit: "share_ext_lf", higher_is_better: false, primary_plane: "Innovation", tau_clock_yr: 5, nz_ss0: 0.112, fi_ss0: 0.134, nz_has_data: true, fi_has_data: true}
+    loadings: {h_struggling_share: 0.50, zh_builder_share: -0.40, ece_gate1_yield: -0.20}
+    source_anchor: "ILO LU4 / Stats NZ HLFS & Tilastokeskus Tyovoimatutkimus (WORK_06 parity)"
+  - id: "UN_CW_03"
+    pillar: "Current Well-being"
+    name: "Unpaid care and voluntary work bandwidth"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "kFTE_vol_care", higher_is_better: true, primary_plane: "Time", tau_clock_yr: 3, nz_ss0: 79.0, fi_ss0: 92.0, nz_has_data: false, fi_has_data: true}
+    loadings: {waring_unpaid_fte: 24.0, kuia_care_dividend: 8.1, parent_enrichment_hrs: 6.0}
+    source_anchor: "UN ICATUS / Atkinson-Waring 168-hr ledger & Ajankayttotutkimus (ECON_11 parity)"
+  - id: "UN_CW_04"
+    pillar: "Current Well-being"
+    name: "Healthy life expectancy at birth"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "years_hale", higher_is_better: true, primary_plane: "Resilience", tau_clock_yr: 25, nz_ss0: 69.8, fi_ss0: 70.4, nz_has_data: true, fi_has_data: true}
+    loadings: {s3_clinical_slack: 1.45, exit4_acc_ocl_rate: -0.85, dep17_hardship_share: -0.65, exergy_clean_share: 0.35}
+    source_anchor: "WHO HALE / Otago BODE3 & THL Sotkanet preventive lifetable projection"
+  - id: "UN_CW_05"
+    pillar: "Current Well-being"
+    name: "Early-childhood and perinatal developmental vulnerability"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_vulnerable", higher_is_better: false, primary_plane: "Resilience", tau_clock_yr: 5, nz_ss0: 0.064, fi_ss0: 0.042, nz_has_data: true, fi_has_data: true}
+    loadings: {ece_gate1_yield: -0.55, dep17_hardship_share: 0.45, exit12_child_distress: 0.40, s2_basin_slack: -0.20}
+    source_anchor: "WHO perinatal / GUiNZ Gate-1 & THL Neuvola early developmental readiness"
+  - id: "UN_CW_06"
+    pillar: "Current Well-being"
+    name: "Foundational educational attainment and competency"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "pisa_pts", higher_is_better: true, primary_plane: "Innovation", tau_clock_yr: 15, nz_ss0: 492.0, fi_ss0: 504.0, nz_has_data: true, fi_has_data: true}
+    loadings: {ece_gate1_yield: 14.0, mentoring_gate2_yield: 16.0, h_struggling_share: -10.0}
+    source_anchor: "OECD PISA / Dual-Gate Cunha-Heckman skill formation (KNOW_05 anchor)"
+  - id: "UN_CW_07"
+    pillar: "Current Well-being"
+    name: "Digital, multiliteracy, and adaptive skills"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "logit", unit: "share_proficient", higher_is_better: true, primary_plane: "Innovation", tau_clock_yr: 12, nz_ss0: 0.680, fi_ss0: 0.790, nz_has_data: false, fi_has_data: true}
+    loadings: {zh_builder_share: 0.45, h_thriving_share: 0.35, joiner_civic_index: 0.25}
+    source_anchor: "ITU / PIAAC & EDUFI Monilukutaito adult problem-solving and digital proficiency"
+  - id: "UN_CW_08"
+    pillar: "Current Well-being"
+    name: "Serious injury and physical harm incidence"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "claims_per_1k", higher_is_better: false, primary_plane: "Resilience", tau_clock_yr: 5, nz_ss0: 94.0, fi_ss0: 62.0, nz_has_data: true, fi_has_data: true}
+    loadings: {exit4_acc_ocl_rate: 22.0, work_life_strain: 10.0, zh_builder_share: -6.0}
+    source_anchor: "ACC & TVK serious injury claims per 1,000 FTE (WORK_09 parity)"
+  - id: "UN_CW_09"
+    pillar: "Current Well-being"
+    name: "Perceived personal and community safety"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "logit", unit: "share_safe", higher_is_better: true, primary_plane: "Resilience", tau_clock_yr: 5, nz_ss0: 0.640, fi_ss0: 0.840, nz_has_data: true, fi_has_data: true}
+    loadings: {exit12_child_distress: -0.40, joiner_civic_index: 0.35, h_struggling_share: -0.30}
+    source_anchor: "UN SDG 16.1.4 / Stats NZ GSS & Tilastokeskus Turvallisuustutkimus"
+  - id: "UN_CW_10"
+    pillar: "Current Well-being"
+    name: "Subjective life satisfaction"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Asset", tau_clock_yr: 5, nz_ss0: 7.60, fi_ss0: 7.80, nz_has_data: true, fi_has_data: true}
+    loadings: {ce_welfare_pct: 0.35, dep17_hardship_share: -0.30, joiner_civic_index: 0.20, s5_balance_headroom: 0.20}
+    source_anchor: "Cantril / Stats NZ GSS & Tilastokeskus EU-SILC (SUBJ_05 parity)"
+  - id: "UN_CW_11"
+    pillar: "Current Well-being"
+    name: "Social isolation and loneliness prevalence"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "logit", unit: "share_lonely", higher_is_better: false, primary_plane: "Time", tau_clock_yr: 5, nz_ss0: 0.165, fi_ss0: 0.128, nz_has_data: true, fi_has_data: true}
+    loadings: {joiner_civic_index: -0.45, work_life_strain: 0.35, leisure_hrs_wk: -0.25, exit12_child_distress: 0.25}
+    source_anchor: "WHO Social Connection / Stats NZ GSS & THL Terve Suomi loneliness series"
+  - id: "UN_CW_12"
+    pillar: "Current Well-being"
+    name: "Unmet primary healthcare and public service need"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_unmet_need", higher_is_better: false, primary_plane: "Resilience", tau_clock_yr: 5, nz_ss0: 0.145, fi_ss0: 0.088, nz_has_data: true, fi_has_data: true}
+    loadings: {s3_clinical_slack: -0.65, ahc_squeeze_share: 0.25, exit12_child_distress: 0.25}
+    source_anchor: "NZ Health Survey & THL Sotkanet unmet primary care / Sector 4A S3 slack"
+  - id: "UN_CW_13"
+    pillar: "Current Well-being"
+    name: "Ambient air pollution health burden"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "hosp_per_100k", higher_is_better: false, primary_plane: "Nature", tau_clock_yr: 8, nz_ss0: 42.0, fi_ss0: 21.0, nz_has_data: true, fi_has_data: true}
+    loadings: {fossil_import_mult: 16.0, exergy_clean_share: -10.0}
+    source_anchor: "WHO PM2.5 / HAPINZ 3.0 & THL air-quality respiratory burden (AIR_01 anchor)"
+  - id: "UN_CW_14"
+    pillar: "Current Well-being"
+    name: "Safely managed drinking-water compliance"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_compliant", higher_is_better: true, primary_plane: "Resilience", tau_clock_yr: 15, nz_ss0: 0.785, fi_ss0: 0.965, nz_has_data: true, fi_has_data: true}
+    loadings: {s1_trunk_integrity: 0.75, s2_basin_slack: 0.45, uagc_q1_ahc_share: -0.20}
+    source_anchor: "UN SDG 6.1.1 / Taumata Arowai & THL Talousvesi compliance (WATR_01 anchor)"
+
+  # Pillar 3: Equity and Inclusion (6)
+  - id: "UN_EQ_01"
+    pillar: "Equity and Inclusion"
+    name: "Disposable income inequality (Gini)"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "gini_index", higher_is_better: false, primary_plane: "Asset", tau_clock_yr: 5, nz_ss0: 0.325, fi_ss0: 0.268, nz_has_data: true, fi_has_data: true}
+    loadings: {gini_disp: 0.045, ahc_squeeze_share: 0.010}
+    source_anchor: "Stats NZ HES & Tilastokeskus 28-stratum discrete Lorenz Gini"
+  - id: "UN_EQ_02"
+    pillar: "Equity and Inclusion"
+    name: "Top-1% household net-wealth share"
+    spec: {tier: "B", satellite_gate: "sat_pareto_top1_wealth", link_fn: "logit", unit: "share_net_worth", higher_is_better: false, primary_plane: "Asset", tau_clock_yr: 15, nz_ss0: 0.141, fi_ss0: 0.148, nz_has_data: true, fi_has_data: false}
+    loadings: {sat_pareto_top1_wealth: 0.30}
+    source_anchor: "Stats NZ Net Worth & Tilastokeskus / HFCS spliced Pareto right-tail satellite"
+  - id: "UN_EQ_03"
+    pillar: "Equity and Inclusion"
+    name: "After-housing-cost poverty rate"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_ahc_poor", higher_is_better: false, primary_plane: "Asset", tau_clock_yr: 3, nz_ss0: 0.158, fi_ss0: 0.076, nz_has_data: true, fi_has_data: true}
+    loadings: {ahc_squeeze_share: 0.55, q_housing_to_inc: 0.40, uagc_q1_ahc_share: 0.25}
+    source_anchor: "Stats NZ HES AHC-50 & Tilastokeskus EU-SILC housing-adjusted poverty"
+  - id: "UN_EQ_04"
+    pillar: "Equity and Inclusion"
+    name: "Multidimensional child material deprivation"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_dep17", higher_is_better: false, primary_plane: "Asset", tau_clock_yr: 5, nz_ss0: 0.095, fi_ss0: 0.038, nz_has_data: true, fi_has_data: true}
+    loadings: {dep17_hardship_share: 1.00, ahc_squeeze_share: 0.25}
+    source_anchor: "Stats NZ DEP-17 & THL / EU-SILC child deprivation (ECON_03 parity)"
+  - id: "UN_EQ_05"
+    pillar: "Equity and Inclusion"
+    name: "Intra-urban 250m frequent-transit and corridor connectivity"
+    spec: {tier: "B", satellite_gate: "sat_transit_250m_share", link_fn: "logit", unit: "share_pop_250m", higher_is_better: true, primary_plane: "Time", tau_clock_yr: 10, nz_ss0: 0.285, fi_ss0: 0.465, nz_has_data: false, fi_has_data: true}
+    loadings: {sat_transit_250m_share: 0.54}
+    source_anchor: "UN SDG 11.2.1 / NZTA & SYKE YKR 250m GIS effective frequent-transit satellite"
+  - id: "UN_EQ_06"
+    pillar: "Equity and Inclusion"
+    name: "Gender pay and career-continuity gap"
+    spec: {tier: "B", satellite_gate: "sat_gender_pay_gap", link_fn: "logit", unit: "share_gap", higher_is_better: false, primary_plane: "Asset", tau_clock_yr: 8, nz_ss0: 0.082, fi_ss0: 0.156, nz_has_data: true, fi_has_data: true}
+    loadings: {sat_gender_pay_gap: 0.42}
+    source_anchor: "Stats NZ HLFS & Tilastokeskus Oaxaca-Blinder C25 / Waring care satellite"
+
+  # Pillar 4: Sustainability and Resilience (6)
+  - id: "UN_SR_01"
+    pillar: "Sustainability and Resilience"
+    name: "Produced critical-infrastructure renewal integrity"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_renewed", higher_is_better: true, primary_plane: "Resilience", tau_clock_yr: 20, nz_ss0: 0.580, fi_ss0: 0.720, nz_has_data: false, fi_has_data: true}
+    loadings: {s1_trunk_integrity: 0.85, s5_balance_headroom: 0.25, net_worth_median: 0.15}
+    source_anchor: "Infrastructure NZ & ROTI / Sector 4B S1 trunk preventive renewal stock"
+  - id: "UN_SR_02"
+    pillar: "Sustainability and Resilience"
+    name: "Youth not in employment, education, or training (NEET)"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "share_15_24", higher_is_better: false, primary_plane: "Innovation", tau_clock_yr: 15, nz_ss0: 0.124, fi_ss0: 0.086, nz_has_data: true, fi_has_data: true}
+    loadings: {h_struggling_share: 0.75, mentoring_gate2_yield: -0.45, zh_builder_share: -0.25}
+    source_anchor: "UN SDG 8.6.1 / Stats NZ HLFS & Tilastokeskus NEET 15-24 (WORK_05 parity)"
+  - id: "UN_SR_03"
+    pillar: "Sustainability and Resilience"
+    name: "Potential years of life lost and cohort scarring (PYLL)"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "identity", unit: "pyll_per_100k", higher_is_better: false, primary_plane: "Resilience", tau_clock_yr: 20, nz_ss0: 3650.0, fi_ss0: 3280.0, nz_has_data: true, fi_has_data: true}
+    loadings: {exit4_acc_ocl_rate: 420.0, exit12_child_distress: 310.0, s3_clinical_slack: -280.0}
+    source_anchor: "OECD Health / BODE3 & THL Sotkanet avoidable premature mortality per 100k"
+  - id: "UN_SR_04"
+    pillar: "Sustainability and Resilience"
+    name: "Social trust and civic cohesion"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Innovation", tau_clock_yr: 10, nz_ss0: 6.75, fi_ss0: 7.45, nz_has_data: true, fi_has_data: true}
+    loadings: {joiner_civic_index: 0.45, gini_disp: -0.25, waring_unpaid_fte: 0.20}
+    source_anchor: "Stats NZ GSS & Tilastokeskus Kansalaisluottamus interpersonal trust"
+  - id: "UN_SR_05"
+    pillar: "Sustainability and Resilience"
+    name: "Institutional trust and fiscal stewardship credibility"
+    spec: {tier: "B", satellite_gate: "none", link_fn: "scale10", unit: "score_0_10", higher_is_better: true, primary_plane: "Resilience", tau_clock_yr: 15, nz_ss0: 5.95, fi_ss0: 6.85, nz_has_data: true, fi_has_data: true}
+    loadings: {s5_balance_headroom: 0.45, s1_trunk_integrity: 0.30, h7_eco_deferral: -0.25}
+    source_anchor: "OECD Trust Survey / Stats NZ GSS & Tilastokeskus public-institution trust"
+  - id: "UN_SR_06"
+    pillar: "Sustainability and Resilience"
+    name: "Environmental assets and watershed condition (SEEA-EA)"
+    spec: {tier: "A", satellite_gate: "none", link_fn: "logit", unit: "seea_condition", higher_is_better: true, primary_plane: "Nature", tau_clock_yr: 25, nz_ss0: 0.560, fi_ss0: 0.690, nz_has_data: false, fi_has_data: true}
+    loadings: {s2_basin_slack: 0.80, h7_eco_deferral: -0.35}
+    source_anchor: "UN SEEA-EA ecosystem asset condition / NIWA & SYKE catchment accounts"
