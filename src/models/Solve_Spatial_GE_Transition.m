@@ -91,6 +91,22 @@ else
     end
 end
 
+% Opt-in Wave B1 (Transit 250m) & Wave B2 (Gender-Gap Care/Spread) Spatial GE feedback (default false = 0-ULP parity):
+en_tr_ge  = isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback);
+en_gpg_ge = isfield(Opts, 'Enable_GenderGap_GE_Feedback')   && logical(Opts.Enable_GenderGap_GE_Feedback);
+en_sat_ge = en_tr_ge || en_gpg_ge;
+yr_ge_col = ((0:(T_pts - 1))') * dt;
+if isfield(spec_path, 't_yr_start')
+    yr_cand = reshape([spec_path.t_yr_start], [], 1);
+    if numel(yr_cand) == T_pts
+        yr_ge_col = double(yr_cand);
+    end
+end
+L_eff_TxN = L_rel_TxN;
+K_eff_TxN = K_pub_rel_TxN;
+TrFB_Out  = struct('Active', false);
+GpgFB_Out = struct('Active', false);
+
 % Execute Single-Foresight or Two-Key MIT-Branched Dynamic Transition:
 if ~anticipate_ss2 && ~isempty(t_branch)
     if isfield(Opts, 'Precomputed_SS1') && isstruct(Opts.Precomputed_SS1) ...
@@ -101,11 +117,22 @@ if ~anticipate_ss2 && ~isempty(t_branch)
             'Z_ratio_TxN', Pre1.Z_tfp_ratio_TxN, 'zh_share_TxN', Pre1.zh_eq_share_TxN, ...
             'Gamma_hist', {Pre1.Gamma_Hist_Cell}, 'max_iter_used', Pre1.MaxWageIterUsed, ...
             'max_fp_err', Pre1.MaxWageFixedPtErr);
+        if en_sat_ge
+            spec_ss1_cf = strip_ss2_from_spec_path(spec_path, t_branch);
+            Sched_SS1   = unpack_transition_schedule(Params_SS0, spec_ss1_cf, Opts, Base, Regions, N_reg, dt, T_pts);
+            [~, L_ss1_TxN, K_ss1_TxN, TrFB_1, GpgFB_1] = apply_satellite_ge_schedule(Params_SS0, Sched_SS1, L_rel_TxN, K_pub_rel_TxN, yr_ge_col, Opts);
+        end
     else
         spec_ss1_cf = strip_ss2_from_spec_path(spec_path, t_branch);
         Sched_SS1   = unpack_transition_schedule(Params_SS0, spec_ss1_cf, Opts, Base, Regions, N_reg, dt, T_pts);
+        if en_sat_ge
+            [Sched_SS1, L_ss1_TxN, K_ss1_TxN, TrFB_1, GpgFB_1] = apply_satellite_ge_schedule(Params_SS0, Sched_SS1, L_rel_TxN, K_pub_rel_TxN, yr_ge_col, Opts);
+        else
+            L_ss1_TxN = L_rel_TxN;
+            K_ss1_TxN = K_pub_rel_TxN;
+        end
         Leg1        = solve_transition_leg(Sched_SS1, 1:T_pts, Gamma_init_run, Base, Opts, ...
-                                           L_rel_TxN, K_pub_rel_TxN);
+                                           L_ss1_TxN, K_ss1_TxN);
     end
 
     % Extract actual accumulated firm distribution entering t_branch (zero teleportation):
@@ -116,13 +143,24 @@ if ~anticipate_ss2 && ~isempty(t_branch)
 
     % Leg 2: Unlock SS2 at t_branch..T_pts from actual Gamma_branch_cell
     sub_2 = t_branch:T_pts;
+    if en_sat_ge
+        [Sched, L_s2_TxN, K_s2_TxN, TrFB_2, GpgFB_2] = apply_satellite_ge_schedule(Params_SS0, Sched, L_rel_TxN, K_pub_rel_TxN, yr_ge_col, Opts);
+        pre_1     = 1:(t_branch - 1);
+        L_eff_TxN = [L_ss1_TxN(pre_1, :); L_s2_TxN(sub_2, :)];
+        K_eff_TxN = [K_ss1_TxN(pre_1, :); K_s2_TxN(sub_2, :)];
+        if TrFB_2.Active,  TrFB_Out  = splice_transit_fb(TrFB_1, TrFB_2, pre_1, sub_2); end
+        if GpgFB_2.Active, GpgFB_Out = splice_gpg_fb(GpgFB_1, GpgFB_2, pre_1, sub_2);   end
+    end
     Leg2  = solve_transition_leg(Sched, sub_2, Gamma_branch_cell, Base, Opts, ...
-                                 L_rel_TxN(sub_2, :), K_pub_rel_TxN(sub_2, :));
+                                 L_eff_TxN(sub_2, :), K_eff_TxN(sub_2, :));
 
     Out = splice_transition_legs(Leg1, Leg2, t_branch, T_pts, N_reg);
 else
+    if en_sat_ge
+        [Sched, L_eff_TxN, K_eff_TxN, TrFB_Out, GpgFB_Out] = apply_satellite_ge_schedule(Params_SS0, Sched, L_rel_TxN, K_pub_rel_TxN, yr_ge_col, Opts);
+    end
     Out = solve_transition_leg(Sched, 1:T_pts, Gamma_init_run, Base, Opts, ...
-                               L_rel_TxN, K_pub_rel_TxN);
+                               L_eff_TxN, K_eff_TxN);
 end
 
 Gamma_End_str = struct();
@@ -153,12 +191,17 @@ GE_Path.Anticipate_SS2     = anticipate_ss2;
 GE_Path.Gamma_SS0          = Gamma_SS0_str;
 GE_Path.Gamma_End          = Gamma_End_str;
 GE_Path.Gamma_Hist_Cell    = Out.Gamma_hist;
-GE_Path.MaxWageIterUsed    = Out.max_iter_used;
-GE_Path.MaxWageFixedPtErr  = Out.max_fp_err;
+GE_Path.MaxWageIterUsed        = Out.max_iter_used;
+GE_Path.MaxWageFixedPtErr      = Out.max_fp_err;
+GE_Path.L_rel_eff_TxN          = L_eff_TxN;
+GE_Path.K_pub_rel_eff_TxN      = K_eff_TxN;
+GE_Path.Effective_Earn_Mult_TxN= Out.w_mult_TxN .* L_eff_TxN;
+GE_Path.Transit250m_GE         = TrFB_Out;
+GE_Path.GenderGap_GE           = GpgFB_Out;
 
 % Optional Quasi-Static vs. Dynamic Compounding Audit:
 if do_qs_audit
-    QS = eval_quasistatic_path(Sched, Base, L_rel_TxN, K_pub_rel_TxN, T_pts, N_reg);
+    QS = eval_quasistatic_path(Sched, Base, L_eff_TxN, K_eff_TxN, T_pts, N_reg);
     GE_Path.QuasiStatic = QS;
     Audit = struct();
     Audit.Day0_Q_Jump_Delta_1xN       = Out.Q_mult_TxN(1, :) - QS.Q_mult_TxN(1, :);
@@ -189,6 +232,9 @@ w_damp   = get_val(Opts, 'WageDamp', 0.50);
 % 1. Fix #1: Hirano-Toda dt-invariant backward housing Euler recursion
 r_cap_sub  = Sched.r_cap_TxN(idx_col, :);                             % [T_sub x N_reg]
 Q_stat_sub = (Base.r_cap_0 ./ r_cap_sub) .^ Base.chi_land_1xN;        % [T_sub x N_reg]
+if isfield(Sched, 'Q_supply_div_TxN')
+    Q_stat_sub = Q_stat_sub ./ Sched.Q_supply_div_TxN(idx_col, :);
+end
 d_flow_sub = r_cap_sub .* Q_stat_sub;                                 % Annual service dividend
 gross_dt   = (1.0 + r_cap_sub) .^ dt;                                 % [T_sub x N_reg]
 phi_dt     = (gross_dt - 1.0) ./ r_cap_sub;                           % Exact dt annuity factor
@@ -408,6 +454,9 @@ w_qs  = ones(T_pts, N_reg);
 Z_qs  = ones(T_pts, N_reg);
 sh_qs = zeros(T_pts, N_reg);
 Q_qs  = (Base.r_cap_0 ./ Sched.r_cap_TxN) .^ Base.chi_land_1xN;
+if isfield(Sched, 'Q_supply_div_TxN')
+    Q_qs = Q_qs ./ Sched.Q_supply_div_TxN;
+end
 for k = 1:N_reg
     wm_prev = Base.w0_vec(k);
     Vm_prev = Base.V0_cell{k};
@@ -854,4 +903,43 @@ if isstruct(S) && isfield(S, fld) && ~isempty(S.(fld)) && isnumeric(S.(fld)) && 
 else
     v = defv;
 end
+end
+
+function [Sched_Out, L_out, K_out, TrFB, GpgFB] = apply_satellite_ge_schedule(Params_SS0, Sched_In, L_in, K_in, yr_col, Opts)
+TrFB      = Resolve_Transit250m_Spatial_GE_Feedback(Params_SS0, Sched_In.s1_t, Sched_In.s2_t, Opts);
+GpgFB     = Resolve_GenderGap_Spatial_GE_Feedback(Params_SS0, Sched_In.s1_t, Sched_In.s2_t, yr_col, Opts);
+Sched_Out = Sched_In;
+if TrFB.Active
+    Sched_Out.Q_supply_div_TxN = TrFB.Q_supply_div_TxN;
+end
+if GpgFB.Active
+    rspr_col            = GpgFB.r_sov_spread_add_T(:);
+    Sched_Out.r_ann_t   = max(1e-4, Sched_Out.r_ann_t   + rspr_col);
+    Sched_Out.r_cap_TxN = max(1e-4, Sched_Out.r_cap_TxN + rspr_col);
+end
+L_out = L_in .* TrFB.L_rel_mult_TxN .* GpgFB.L_rel_mult_TxN;
+K_out = K_in .* TrFB.K_pub_rel_mult_TxN;
+end
+
+function Gpg_Sp = splice_gpg_fb(G1, G2, pre_1, sub_2)
+Gpg_Sp = G2;
+Gpg_Sp.Care_Comp_TxN       = [G1.Care_Comp_TxN(pre_1, :);       G2.Care_Comp_TxN(sub_2, :)];
+Gpg_Sp.Occ_Comp_TxN        = [G1.Occ_Comp_TxN(pre_1, :);        G2.Occ_Comp_TxN(sub_2, :)];
+Gpg_Sp.L_rel_mult_TxN      = [G1.L_rel_mult_TxN(pre_1, :);      G2.L_rel_mult_TxN(sub_2, :)];
+Gpg_Sp.Emig_Rate_Delta_TxN = [G1.Emig_Rate_Delta_TxN(pre_1, :); G2.Emig_Rate_Delta_TxN(sub_2, :)];
+Gpg_Sp.S3_Slack_Add_TxN    = [G1.S3_Slack_Add_TxN(pre_1, :);    G2.S3_Slack_Add_TxN(sub_2, :)];
+Gpg_Sp.OPEX_GDP_Flow_T     = [G1.OPEX_GDP_Flow_T(pre_1);        G2.OPEX_GDP_Flow_T(sub_2)];
+Gpg_Sp.Net_Debt_Add_GDP_T  = [G1.Net_Debt_Add_GDP_T(pre_1);     G2.Net_Debt_Add_GDP_T(sub_2)];
+Gpg_Sp.r_sov_spread_add_T  = [G1.r_sov_spread_add_T(pre_1);     G2.r_sov_spread_add_T(sub_2)];
+end
+
+function TrFB_Sp = splice_transit_fb(TrFB_1, TrFB_2, pre_1, sub_2)
+TrFB_Sp = TrFB_2;
+TrFB_Sp.dA_250m_TxN          = [TrFB_1.dA_250m_TxN(pre_1, :);          TrFB_2.dA_250m_TxN(sub_2, :)];
+TrFB_Sp.Freed_Comm_FTE_TxN   = [TrFB_1.Freed_Comm_FTE_TxN(pre_1, :);   TrFB_2.Freed_Comm_FTE_TxN(sub_2, :)];
+TrFB_Sp.Q_supply_div_TxN     = [TrFB_1.Q_supply_div_TxN(pre_1, :);     TrFB_2.Q_supply_div_TxN(sub_2, :)];
+TrFB_Sp.L_rel_mult_TxN       = [TrFB_1.L_rel_mult_TxN(pre_1, :);       TrFB_2.L_rel_mult_TxN(sub_2, :)];
+TrFB_Sp.K_pub_rel_mult_TxN   = [TrFB_1.K_pub_rel_mult_TxN(pre_1, :);   TrFB_2.K_pub_rel_mult_TxN(sub_2, :)];
+TrFB_Sp.Ebar_Mult_TxN        = [TrFB_1.Ebar_Mult_TxN(pre_1, :);        TrFB_2.Ebar_Mult_TxN(sub_2, :)];
+TrFB_Sp.Imported_Fuel_Mult_T = [TrFB_1.Imported_Fuel_Mult_T(pre_1, :); TrFB_2.Imported_Fuel_Mult_T(sub_2, :)];
 end

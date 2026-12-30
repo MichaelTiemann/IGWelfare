@@ -49,6 +49,46 @@ function test_wellbeing_satellite_spec()
     end
     assert(threw_bad, 'Expected IGWelfare:InvalidSatelliteSpec on negative satellite scale.');
 
+    % Wave B1a: Declarative Spatial_GE_Feedback_Config & Wave A satellite key preservation
+    bc_nz_keys = fieldnames(Spec_NZ.Bridge_Config);
+    bc_fi_keys = fieldnames(Spec_FI.Bridge_Config);
+    sat_bc_nz  = sort(bc_nz_keys(strncmp(bc_nz_keys, 'gpg_', 4) | strncmp(bc_nz_keys, 'pareto_', 7) | ...
+                                 strncmp(bc_nz_keys, 'transit_', 8) | strcmp(bc_nz_keys, 'commute_workdays_per_wk')));
+    sat_bc_fi  = sort(bc_fi_keys(strncmp(bc_fi_keys, 'gpg_', 4) | strncmp(bc_fi_keys, 'pareto_', 7) | ...
+                                 strncmp(bc_fi_keys, 'transit_', 8) | strcmp(bc_fi_keys, 'commute_workdays_per_wk')));
+    assert(numel(sat_bc_nz) >= 28 && isequal(sat_bc_nz, sat_bc_fi), ...
+        'Wave A satellite Policy_Bridge_Config keys must match across NZ and FI.');
+    assert(isequal(Spec_NZ.GE_Feedback.Keys, Spec_FI.GE_Feedback.Keys), ...
+        'Spatial_GE_Feedback_Config key order must match across NZ and FI.');
+    assert(isempty(intersect(bc_nz_keys, Spec_NZ.GE_Feedback.Keys)) && ...
+           isempty(intersect(bc_fi_keys, Spec_FI.GE_Feedback.Keys)), ...
+        'Spatial_GE_Feedback_Config keys must remain disjoint from Policy_Bridge_Config.');
+    GEFB_NZ = Spec_NZ.GE_Feedback;
+    GEFB_FI = Spec_FI.GE_Feedback;
+    assert(GEFB_NZ.N_Params == 16 && GEFB_FI.N_Params == 16, 'Expected 16 Spatial_GE_Feedback_Config keys.');
+    assert(~GEFB_NZ.Gate_Defaults.Enable_Transit250m_GE_Feedback && ...
+           ~GEFB_NZ.Gate_Defaults.Enable_GenderGap_GE_Feedback && ...
+           ~GEFB_NZ.Gate_Defaults.Enable_ParetoTaxBase_Audit, ...
+        'All Wave B Spatial GE feedback gates must default to false.');
+    assert(isequaln(GEFB_NZ, Spec_G.GE_Feedback),    'GUiNZ GE_Feedback inheritance mismatch.');
+    assert(isequaln(GEFB_FI, Spec_FI67.GE_Feedback), 'FI_Peruskoulu1967 GE_Feedback inheritance mismatch.');
+
+    tmp_ge_yaml = [tempname(), '.yaml'];
+    CleanupGE   = onCleanup(@() delete_if_exists(tmp_ge_yaml));
+    bad_ge_txt  = strrep(fileread(Spec_NZ.YAML_Path), ...
+        'key: "transit_ge_ebar_min_ratio", val: 0.550', ...
+        'key: "transit_ge_ebar_min_ratio", val: 1.250');
+    fid_ge = fopen(tmp_ge_yaml, 'w');
+    fwrite(fid_ge, bad_ge_txt);
+    fclose(fid_ge);
+    threw_ge = false;
+    try
+        Load_Wellbeing_Projection_Spec(tmp_ge_yaml);
+    catch ME_ge
+        threw_ge = strcmp(ME_ge.identifier, 'IGWelfare:InvalidGEFeedbackSpec');
+    end
+    assert(threw_ge, 'Expected IGWelfare:InvalidGEFeedbackSpec on out-of-bounds ebar_min_ratio.');
+
     fprintf('[PASS] test_wellbeing_satellite_spec: 3 satellites, 0-ULP NZ/FI scales, <1e-14 rollup, and Pareto alpha verified.\n');
 end
 

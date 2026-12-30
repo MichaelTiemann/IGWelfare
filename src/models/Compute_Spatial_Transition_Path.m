@@ -306,6 +306,7 @@ if N_reg == 5
         'CE_Cohort_MIT_4reg',   Aggregate_Rural_Regions(CE_Cohort_MIT,    src_tp0, 'mean4', 2), ...
         'w_mult_path_4reg',     [w_rn_t .* w_mult_path(:, i_rn) + w_rs_t .* w_mult_path(:, i_rs), w_mult_path(:, i_oth)], ...
         'Z_tfp_ratio_4reg',     [w_rn_t .* Z_tfp_ratio_path(:, i_rn) + w_rs_t .* Z_tfp_ratio_path(:, i_rs), Z_tfp_ratio_path(:, i_oth)], ...
+        'S3_Slack_Add_4reg',    [w_rn_t .* Spatial_GE.S3_Slack_Add_Path(:, i_rn) + w_rs_t .* Spatial_GE.S3_Slack_Add_Path(:, i_rs), Spatial_GE.S3_Slack_Add_Path(:, i_oth)], ...
         'LifeExp20_Delta_4reg', L4_path);
 end
 
@@ -351,6 +352,14 @@ ge_opts_base = struct('IncludeQuasiStaticAudit', use_qs_mode);
 if (isfield(Opts, 'CoupleExergyOverlay') && logical(Opts.CoupleExergyOverlay)) || ...
    (isfield(Params, 'CoupleExergyOverlay') && logical(Params.CoupleExergyOverlay))
     ge_opts_base.CoupleExergyOverlay = true;
+end
+if (isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback)) || ...
+   (isfield(Params, 'Enable_Transit250m_GE_Feedback') && logical(Params.Enable_Transit250m_GE_Feedback))
+    ge_opts_base.Enable_Transit250m_GE_Feedback = true;
+end
+if (isfield(Opts, 'Enable_GenderGap_GE_Feedback') && logical(Opts.Enable_GenderGap_GE_Feedback)) || ...
+   (isfield(Params, 'Enable_GenderGap_GE_Feedback') && logical(Params.Enable_GenderGap_GE_Feedback))
+    ge_opts_base.Enable_GenderGap_GE_Feedback = true;
 end
 
 % 1. Solve Phase-1-Only dynamic GE baseline across [0, T_years]:
@@ -564,7 +573,30 @@ if has_active_ss2
     Emig_Rate_Path = Emig_Rate_Path + w_e2_t .* (Emig_SS2 - Emig_SS1);
 end
 
+s3_slack_add_path = zeros(T_trans, N_reg);
+if isfield(ge_opts_base, 'Enable_GenderGap_GE_Feedback') && ge_opts_base.Enable_GenderGap_GE_Feedback
+    if ~has_active_ss2
+        emig_d_act = GE_SS1_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_SS1_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    elseif strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
+        emig_d_act = GE_Pre_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_Pre_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
+        lam_sub    = lam_t(1:T_trans);
+        emig_d_act = (1.0 - lam_sub) .* GE_MIT_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :) ...
+                   + lam_sub         .* GE_Pre_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = (1.0 - lam_sub) .* GE_MIT_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :) ...
+                   + lam_sub         .* GE_Pre_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    else
+        emig_d_act = GE_MIT_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_MIT_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    end
+    Emig_Rate_Path    = max(1e-4, Emig_Rate_Path + emig_d_act);
+    s3_slack_add_path = s3_add_act;
+end
+
 Spatial_GE = struct( ...
+    'S3_Slack_Add_Path', s3_slack_add_path, ...
     'Enabled',          true, ...
     'Mode',             ge_mode, ...
     'GE_SS1',           GE_SS1, ...

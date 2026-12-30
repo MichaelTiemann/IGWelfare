@@ -65,3 +65,12 @@ git status -sb
 sed -n '66,185p' src/models/Solve_Spatial_GE_Transition.m
 grep -nE "L_rel_TxN|K_pub_rel_TxN|Q_mult|ebar" src/models/Solve_Spatial_GE_Loop.m src/models/Compute_Spatial_Transition_Path.m
 ~~~
+
+---
+
+## Wave B Completion & Verification Record (`feat/satellite-spatial-ge-feedback`)
+
+* **Sub-Wave B0 (`Spatial_GE_Feedback_Config`):** Declarative YAML parameters, inheritance across `NZ` and `FI` twins, and fail-fast schema bounds verified (`tests/test_wave_b0_ge_feedback_spec.m`).
+* **Sub-Waves B1b & B1c (`Enable_Transit250m_GE_Feedback`):** Hirano–Toda accessible-land `Q_stat` moderation, Ring-2 freed commute/chauffeur `L_rel`, agglomeration `K_pub_rel`, household `Params.ebar_energy` compression, `H5` (`Hormuz_Closure`) imported-fuel relief, and `UN-31` trajectory coupling verified (`tests/test_wave_b1b_transit_spatial_ge.m`, `tests/test_wave_b1c_transit_ebar_and_s4.m`).
+* **Sub-Waves B2a & B2b (`Enable_GenderGap_GE_Feedback`):** Care-bandwidth female `L_rel`, occupational/`S3` `Emig_Rate_Path` retention and `S3` clinical slack, directional `C25`/`C09` `OPEX -> Debt -> r_sov_spread` routing, Two-Key `MIT` `0.00e+00` pre-unlock causality, and joint `B1+B2` `% CE` superposition verified (`tests/test_wave_b2a_gendergap_spatial_ge.m`, `tests/test_wave_b2b_retention_ce_and_un31.m`).
+* **Sub-Waves B3a & B3b (`Enable_ParetoTaxBase_Audit` & Monograph Sync):** `0-ULP` isolation of newborn `% CE`, `Table 30` approval, and `Table 31` `Omega_reinv`; top-1% trust-leakage & Guvenen `a_f_grid` `z_h` equity-rotation audit; 3-twin `Table 45` comparison ledger (`tests/test_wave_b3a_pareto_audit_and_comparison.m`); and `Document 2W.md`, `Document 2R.md`, `USER_GUIDE.md`, and `GLOSSARY.md` synchronized at `0` cross-reference issues (`scripts/audit_doc_references.py`).

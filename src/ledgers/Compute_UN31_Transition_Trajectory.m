@@ -52,6 +52,8 @@ function Traj = Compute_UN31_Transition_Trajectory(Params, Opts)
     anticipate_s2 = logical(get_opt_bool(Opts, 'Anticipate_SS2', false));
     enable_tau    = logical(get_opt_bool(Opts, 'Enable_Tau_Lag', true));
     write_csv     = logical(get_opt_bool(Opts, 'Write_CSV',      false));
+    en_tr_ge      = logical(get_opt_bool(Opts, 'Enable_Transit250m_GE_Feedback', false));
+    en_gpg_ge     = logical(get_opt_bool(Opts, 'Enable_GenderGap_GE_Feedback',   false));
 
     T_steps = round(horizon_yr / dt);
     T_pts   = T_steps + 1;
@@ -84,6 +86,14 @@ function Traj = Compute_UN31_Transition_Trajectory(Params, Opts)
     % 2. Build continuous statutory ramps & run dynamic Spatial GE solver (SS1-only vs Two-Key SS1->SS2)
     [spec_ss1, spec_ss12] = build_ge_spec_paths(Years_T, ss1_ramp_yr, ss2_launch_yr, ss2_ramp_yr);
     ge_opts = struct('Anticipate_SS2', anticipate_s2);
+    if en_tr_ge || en_gpg_ge
+        ge_opts.Enable_Transit250m_GE_Feedback = en_tr_ge;
+        ge_opts.Enable_GenderGap_GE_Feedback   = en_gpg_ge;
+        ge_opts.SS1_Bundle                     = ss1_bundle;
+        ge_opts.SS2_Bundle                     = ss2_bundle;
+        ge_opts.Precomputed_Transit_Anchors    = struct( ...
+            'Out0', Anchor0.OutWB, 'Out1', Anchor1.OutWB, 'Out2', Anchor2.OutWB);
+    end
     GE_SS1  = Solve_Spatial_GE_Transition(Anchor0.P_State, spec_ss1,  ge_opts);
     GE_SS12 = Solve_Spatial_GE_Transition(Anchor0.P_State, spec_ss12, ge_opts);
 
@@ -248,13 +258,22 @@ function Path = evaluate_reform_trajectory(UNSpec, WBSpec, Catalog, Anchor0, Anc
     ups0_row = ptype_row_u31(P0.upsilon_h_reg, HH_Names);
     tgeo0    = opt_ptype_u31(P0, 'Transfer_Geo', HH_Names, zeros(1, R));
 
+    use_tr_fb   = isfield(GE_Run, 'Transit250m_GE') && isstruct(GE_Run.Transit250m_GE) && GE_Run.Transit250m_GE.Active;
+    use_gpg_fb  = isfield(GE_Run, 'GenderGap_GE')   && isstruct(GE_Run.GenderGap_GE)   && GE_Run.GenderGap_GE.Active;
+    use_sat_earn= use_tr_fb || use_gpg_fb;
     Q_end1   = GE_Ref1.Q_stat_end_1xN;
     w_end1   = GE_Ref1.w_stat_end_1xN;
+    if use_sat_earn
+        w_end1 = w_end1 .* GE_Ref1.L_rel_eff_TxN(end, :);
+    end
     zh_ss0   = max(1e-9, GE_Run.zh_eq_share_SS0);
     zh_end1  = GE_Ref1.zh_eq_share_TxN(end, :) ./ zh_ss0;
 
     Q_end2   = GE_Ref12.Q_stat_end_1xN;
     w_end2   = GE_Ref12.w_stat_end_1xN;
+    if use_sat_earn
+        w_end2 = w_end2 .* GE_Ref12.L_rel_eff_TxN(end, :);
+    end
     zh_end2  = GE_Ref12.zh_eq_share_TxN(end, :) ./ zh_ss0;
 
     DX1_28x4   = Anchor1.DX_Core_28x4;
@@ -268,6 +287,9 @@ function Path = evaluate_reform_trajectory(UNSpec, WBSpec, Catalog, Anchor0, Anc
 
         Q_dyn  = GE_Run.Q_mult_TxN(t, :);
         w_dyn  = GE_Run.w_mult_TxN(t, :);
+        if use_sat_earn
+            w_dyn = GE_Run.Effective_Earn_Mult_TxN(t, :);
+        end
         zh_dyn = GE_Run.zh_eq_share_TxN(t, :) ./ zh_ss0;
 
         Q_lin  = 1.0 + s1 * (Q_end1  - 1.0) + s2 * (Q_end2  - Q_end1);
@@ -290,9 +312,17 @@ function Path = evaluate_reform_trajectory(UNSpec, WBSpec, Catalog, Anchor0, Anc
         dx_core_t(6,  :) = dx_core_t(6,  :) + ((BC.ahc_density_at_threshold * (((mu_t + ups0_row) .* Q0_row .* wed_Q) ./ y_net_lin_t)) / Sc28(6));
         dx_core_t(7,  :) = dx_core_t(7,  :) + ((BC.qw_to_price_inc_mult * (Q0_row ./ max(1e-6, w0_row)) .* ((Q_dyn ./ max(1e-6, w_dyn)) - (Q_lin ./ max(1e-6, w_lin)))) / Sc28(7));
         dx_core_t(22, :) = dx_core_t(22, :) + ((BC.zh_firm_to_builder_gain * wed_zh) / Sc28(22));
+        if use_gpg_fb
+            dx_core_t(25, :) = dx_core_t(25, :) + (GE_Run.GenderGap_GE.S3_Slack_Add_TxN(t, :) / Sc28(25));
+            dx_core_t(26, :) = dx_core_t(26, :) - (GE_Run.GenderGap_GE.Net_Debt_Add_GDP_T(t) / Sc28(26));
+        end
 
         % Evaluate downstream satellites at step t with exact dynamic Q_dyn and Guvenen zh_dyn
-        Ctx_t         = blend_step_context(Anchor0, Anchor1, Anchor2, s1, s2, dx_core_t, Sc28, HH_Names);
+        eb_mult_t     = ones(1, R);
+        if use_tr_fb
+            eb_mult_t = GE_Run.Transit250m_GE.Ebar_Mult_TxN(t, :);
+        end
+        Ctx_t         = blend_step_context(Anchor0, Anchor1, Anchor2, s1, s2, dx_core_t, Sc28, HH_Names, eb_mult_t);
         step_sat_opts = sat_opts;
         step_sat_opts.Q_Mult_Override_1x4   = Q_dyn;
         step_sat_opts.zh_Share_Override_1x4 = zh_dyn;
@@ -304,7 +334,7 @@ function Path = evaluate_reform_trajectory(UNSpec, WBSpec, Catalog, Anchor0, Anc
     Path = project_augmented_tensor_to_un31(UNSpec, DX_31x4xT, dt, enable_tau);
 end
 
-function Ctx_t = blend_step_context(A0, A1, A2, s1, s2, dx_core_t, Sc28, HH_Names)
+function Ctx_t = blend_step_context(A0, A1, A2, s1, s2, dx_core_t, Sc28, HH_Names, eb_mult_row)
     P0   = A0.P_State;
     P1   = A1.P_State;
     P2   = A2.P_State;
@@ -317,7 +347,7 @@ function Ctx_t = blend_step_context(A0, A1, A2, s1, s2, dx_core_t, Sc28, HH_Name
     P_t.tau_b        = blend_scalar(rate_u31(P0, 'tau_b', hh1), rate_u31(P1, 'tau_b', hh1), rate_u31(P2, 'tau_b', hh1), s1, s2);
 
     eb_t = blend_row(ptype_row_u31(P0.ebar_energy, HH_Names), ptype_row_u31(P1.ebar_energy, HH_Names), ...
-                     ptype_row_u31(P2.ebar_energy, HH_Names), s1, s2);
+                     ptype_row_u31(P2.ebar_energy, HH_Names), s1, s2) .* eb_mult_row;
     mu_t = blend_row(ptype_row_u31(P0.mu_maint, HH_Names), ptype_row_u31(P1.mu_maint, HH_Names), ...
                      ptype_row_u31(P2.mu_maint, HH_Names), s1, s2);
     for r = 1:numel(HH_Names)

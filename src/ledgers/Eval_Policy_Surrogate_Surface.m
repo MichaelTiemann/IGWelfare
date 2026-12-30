@@ -416,6 +416,26 @@ if ~isReanchor
         zhRegMult    = zhRegMult .* TR.Innov_Zh_Mult_4x1(:);
         vAbrSkillAdd = vAbrSkillAdd + TR.Innov_SkillEmig_Add;
     end
+
+    % Optional Wave B Closed-Loop Satellite Spatial GE Feedback (0-ULP unless Opts.Satellite_GE_Feedback supplied)
+    if isfield(Opts, 'Satellite_GE_Feedback') && isstruct(Opts.Satellite_GE_Feedback)
+        SGF = Opts.Satellite_GE_Feedback;
+        if isfield(SGF, 'Q_Mult_4x1') && ~isempty(SGF.Q_Mult_4x1)
+            QMult = QMult .* SGF.Q_Mult_4x1(:);
+        end
+        if isfield(SGF, 'W_Earn_Mult_4x1') && ~isempty(SGF.W_Earn_Mult_4x1)
+            wMult = wMult .* SGF.W_Earn_Mult_4x1(:);
+        end
+        if isfield(SGF, 'Ebar_Mult_4x1') && ~isempty(SGF.Ebar_Mult_4x1)
+            ebarMult = ebarMult .* SGF.Ebar_Mult_4x1(:);
+        end
+        if isfield(SGF, 'Emig_Reg_Add_4x1') && ~isempty(SGF.Emig_Reg_Add_4x1)
+            vAbrRegAdd = vAbrRegAdd + SGF.Emig_Reg_Add_4x1(:);
+        end
+        if isfield(SGF, 'Sov_Spread_Add') && ~isempty(SGF.Sov_Spread_Add)
+            rsprAdd = rsprAdd + double(SGF.Sov_Spread_Add);
+        end
+    end
 end
 
 % Optional Wave NS4 2-Node HVDC & Datacenter Conditionality Wedge (phi_DC_N, phi_DC_S in [0, 1]^2):

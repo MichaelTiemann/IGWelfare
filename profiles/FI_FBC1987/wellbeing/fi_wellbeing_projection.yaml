@@ -727,3 +727,20 @@ Downstream_Satellites_3:
   - {key: "sat_gender_pay_gap", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_gap", higher_is_better: false, scale: 0.040, self_loading: 0.42, ss0_baseline: 0.156, ss1_dx: -0.52, ss2_dx: -0.95, official_has_data: true, rn0: 0.24, rs0: 0.28, sm0: 0.34, lg0: -0.24, he0: -0.28, rng: 1.04, rsg: 1.02, smg: 1.08, lgg: 0.97, heg: 0.94, source: "Tilastokeskus Ansiotasoindeksi monthly earnings gap (15.6%) & Sote C25 / Kotihoidontuki C03 decomposition"}
   - {key: "sat_pareto_top1_wealth", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_net_worth", higher_is_better: false, scale: 0.035, self_loading: 0.30, ss0_baseline: 0.148, ss1_dx: -0.46, ss2_dx: -0.84, official_has_data: false, rn0: -0.74, rs0: -0.46, sm0: -0.60, lg0: 0.06, he0: 1.06, rng: 0.88, rsg: 0.90, smg: 0.92, lgg: 1.00, heg: 1.14, source: "Tilastokeskus Varallisuustutkimus 2023 (top-10% 51.8%) & ECB HFCS / WID top-1% Pareto right-tail"}
   - {key: "sat_transit_250m_share", plane: "Time", ss2_dir: 1, link_fn: "logit", unit: "share_pop_250m", higher_is_better: true, scale: 0.120, self_loading: 0.54, ss0_baseline: 0.465, ss1_dx: 0.55, ss2_dx: 1.00, official_has_data: true, rn0: -3.05, rs0: -2.68, sm0: -0.46, lg0: 1.02, he0: 2.12, rng: 0.40, rsg: 0.45, smg: 0.88, lgg: 1.18, heg: 1.38, source: "SYKE YKR 250m GIS & Traficom / HSL / Baana effective 250m frequent-transit & corridor catchment"}
+Spatial_GE_Feedback_Config:
+  - {key: "fte_hours_per_wk", val: 40.0, source: "Tilastokeskus Tyovoimatutkimus standard full-time equivalent weekly hours denominator"}
+  - {key: "transit_ge_land_supply_elast", val: 0.200, source: "MAL-sopimus / HSL rail-corridor & YKR 250m catchment infill land-supply elasticity"}
+  - {key: "transit_ge_commute_l_elast", val: 0.340, source: "Ring-2 freed commute & chauffeur hours pass-through into effective regional L_rel"}
+  - {key: "transit_ge_agglom_kpub_elast", val: 0.140, source: "Effective metropolitan matching-density lift on K_pub_rel from YKR 250m transit catchment"}
+  - {key: "transit_ge_ebar_compression_elast", val: 0.170, source: "Tilastokeskus Kulutustutkimus second-car & motor-fuel compression elasticity on ebar_energy"}
+  - {key: "transit_ge_ebar_min_ratio", val: 0.550, source: "District-heating & non-transport base exergy floor ratio on ebar_energy / ebar_SS0"}
+  - {key: "transit_ge_imported_fuel_relief_elast", val: 0.280, source: "HVK / NES imported liquid-fuel exposure reduction per unit YKR 250m transit expansion"}
+  - {key: "gpg_ge_care_l_elast", val: 0.480, source: "Kotihoidontuki <3y home-care trap repeal & municipal ECEC elasticity into female L_rel hours"}
+  - {key: "gpg_ge_occ_emig_relief_elast", val: 0.220, source: "Sote C25 clinical & C09 teacher pay-parity compression of Nordic skilled emigration"}
+  - {key: "gpg_ge_s3_slack_gain", val: 0.580, source: "Hyvinvointialue S3 clinical staffing slack gain from Sote occupational gap compression"}
+  - {key: "gpg_ge_opex_gdp_c25_full", val: 0.0055, source: "Full-rollout Sote C25 clinical wage-harmonization upfront general-government OPEX share of GDP"}
+  - {key: "gpg_ge_opex_gdp_c09_full", val: 0.0020, source: "Full-rollout C09 municipal educator pay-parity upfront general-government OPEX share of GDP"}
+  - {key: "gpg_ge_sov_spread_bps_per_debt_pct", val: 0.0090, source: "Finnish sovereign Euro-area spread sensitivity (annual rate per +1.00 net-debt-to-GDP ratio)"}
+  - {key: "gpg_ge_debt_payback_tau_yrs", val: 14.0, source: "Characteristic fiscal payback time constant (yrs) from female L_rel & ECEC cohort expansion"}
+  - {key: "pareto_audit_fin_eq_share_top1", val: 0.520, source: "Tilastokeskus Varallisuustutkimus / ECB HFCS top-1% productive unlisted & listed equity share"}
+  - {key: "pareto_audit_trust_enforcement_recover", val: 0.800, source: "Holding-company look-through recovery fraction on unlisted dividend & estate tax-base leakage"}
