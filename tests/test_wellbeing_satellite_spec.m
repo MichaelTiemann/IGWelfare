@@ -34,7 +34,7 @@ function test_wellbeing_satellite_spec()
     assert(abs(s1_nz_chk - Sat_NZ.SS0_Baseline_3(2)) < 1e-15, 'NZ Pareto alpha round-trip failed.');
     assert(abs(s1_fi_chk - Sat_FI.SS0_Baseline_3(2)) < 1e-15, 'FI Pareto alpha round-trip failed.');
 
-    % Negative test in tempname(): tampering with satellite scale triggers InvalidSatelliteSpec
+    % Negative test in tempname: tampering with satellite scale triggers InvalidSatelliteSpec
     tmp_yaml = [tempname(), '.yaml'];
     Cleanup  = onCleanup(@() delete_if_exists(tmp_yaml));
     bad_txt  = strrep(fileread(Spec_NZ.YAML_Path), 'scale: 0.040, self_loading: 0.42', 'scale: -0.040, self_loading: 0.42');
@@ -49,7 +49,7 @@ function test_wellbeing_satellite_spec()
     end
     assert(threw_bad, 'Expected IGWelfare:InvalidSatelliteSpec on negative satellite scale.');
 
-    % Wave B1a: Declarative Spatial_GE_Feedback_Config & Wave A satellite key preservation
+    % Declarative Spatial_GE_Feedback_Config & satellite key preservation
     bc_nz_keys = fieldnames(Spec_NZ.Bridge_Config);
     bc_fi_keys = fieldnames(Spec_FI.Bridge_Config);
     sat_bc_nz  = sort(bc_nz_keys(strncmp(bc_nz_keys, 'gpg_', 4) | strncmp(bc_nz_keys, 'pareto_', 7) | ...

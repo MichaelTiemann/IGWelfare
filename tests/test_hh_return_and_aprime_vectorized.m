@@ -1,6 +1,6 @@
 function test_hh_return_and_aprime_vectorized()
 %TEST_HH_RETURN_AND_APRIME_VECTORIZED Verify scalar, CPU broadcast, and GPU parity
-%   for HumanCapital_Lifecycle_aprimeFn and ReturnFn_SpatialHH (incl. continuous fractional Jr).
+% for HumanCapital_Lifecycle_aprimeFn and ReturnFn_SpatialHH (incl. continuous fractional Jr).
 
 Backend = Resolve_Compute_Backend();
 hasGpu  = Backend.UseGPU;

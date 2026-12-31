@@ -2,11 +2,11 @@ function test_ns1_profile_schema_and_rollup()
 %% WAVE NS1 PARITY & SCHEMA GATE: 2-NODE HVDC/DC OVERLAY, 5-REGION DISAGGREGATION & RURAL ROLLUP
 % File: tests/test_ns1_profile_schema_and_rollup.m
 % Verifies across all NZ & Finnish empirical profiles (plus TEMPLATE_Profile):
-%   1. Strict 1-to-1 Energy_Grid_Overlay schema symmetry & baseline phi_DC_N = phi_DC_S = 0.
-%   2. Machine-precision (1e-12) conservation of Rural = Rural_North + Rural_South and
-%      Urban = Small + Large + Primate across Pop_Shares, Firm_Shares, regional anchors,
-%      5x5 Markov lumpability, and 5x6 Gumbel IIA migration utility rollup.
-%   3. Strict VFI Toolkit PType-only struct invariant on Params in both '4reg' and '5reg' modes.
+% 1. Strict 1-to-1 Energy_Grid_Overlay schema symmetry & baseline phi_DC_N = phi_DC_S = 0.
+% 2. Machine-precision (1e-12) conservation of Rural = Rural_North + Rural_South and
+%    Urban = Small + Large + Primate across Pop_Shares, Firm_Shares, regional anchors,
+%    5x5 Markov lumpability, and 5x6 Gumbel IIA migration utility rollup.
+% 3. Strict VFI Toolkit PType-only struct invariant on Params in both '4reg' and '5reg' modes.
 
 Ensure_Workbench_Initialized;
 

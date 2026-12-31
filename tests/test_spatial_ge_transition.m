@@ -2,12 +2,12 @@ function test_spatial_ge_transition()
 %% UNIT & DIAGNOSTIC AUDIT: SOLVE_SPATIAL_GE_TRANSITION VS. QUASI-STATIC & MIDPOINT GE
 % File: tests/test_spatial_ge_transition.m
 % Pure in-memory verification (zero writes to tests/output/ golden masters):
-%   Gate 1: Zero-perturbation SS0 flat-path identity
-%   Gate 2: Long-horizon ergodic convergence to Solve_Spatial_GE_Loop (SS1 & SS2)
-%   Gate 3: Continuous-time dt = 3 vs. dt = 5 discretization consistency
-%   Gate 4: Two-Key Plan B causality (0-ULP pre-branch isolation) + Error #1/#2 directionality
-%   Gate 5: Midpoint GE vs. transition, midpoint-corrected Yr-60 evolution, & terminal re-anchor
-%   Gate 6: Transitional (L_rel, K_pub_rel) MPL factor-ratio scaling & 0-ULP default parity
+% Gate 1: Zero-perturbation SS0 flat-path identity
+% Gate 2: Long-horizon ergodic convergence to Solve_Spatial_GE_Loop (SS1 & SS2)
+% Gate 3: Continuous-time dt = 3 vs. dt = 5 discretization consistency
+% Gate 4: Two-Key Plan B causality (0-ULP pre-branch isolation) + Error #1/#2 directionality
+% Gate 5: Midpoint GE vs. transition, midpoint-corrected Yr-60 evolution, & terminal re-anchor
+% Gate 6: Transitional (L_rel, K_pub_rel) MPL factor-ratio scaling & 0-ULP default parity
 
 [P0, Regions] = Ensure_Workbench_Initialized(struct(), struct());
 enable_vfi_cpu_accel();

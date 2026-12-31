@@ -1,5 +1,5 @@
-function test_wave_b1c_transit_ebar_and_s4()
-% TEST_WAVE_B1C_TRANSIT_EBAR_AND_S4 Verifies 0-ULP OFF parity, literal audit, VFI Params
+function test_transit250m_ebar_and_s4()
+% TEST_TRANSIT250M_EBAR_AND_S4 Verifies 0-ULP OFF parity, literal audit, VFI Params
 % ebar_energy compression (with unchanged [61, 7, 9, 7] grid sizes), positive SS1/SS2 CE%
 % lift, H5 / Hormuz_Closure S4 imported-fuel relief, and UN-31 trajectory coupling.
 
@@ -63,7 +63,7 @@ function test_wave_b1c_transit_ebar_and_s4()
     assert(~isequaln(T_On.SS1_to_SS2_Ref.Y_Nat_31xT, T_Off.SS1_to_SS2_Ref.Y_Nat_31xT), ...
         'Enabling Transit250m GE feedback must shift dynamic UN-31 trajectories.');
 
-    fprintf('[PASS] test_wave_b1c_transit_ebar_and_s4: ebar/CE%% lift, H5/Hormuz S4 relief, & UN-31 coupling verified.\n');
+    fprintf('[PASS] test_transit250m_ebar_and_s4: ebar/CE%% lift, H5/Hormuz S4 relief, & UN-31 coupling verified.\n');
 end
 
 function audit_no_magic_floats(rel_path)

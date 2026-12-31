@@ -1,10 +1,10 @@
 function test_wellbeing_satellites()
 % TEST_WELLBEING_SATELLITES Verifies Compute_Wellbeing_Satellites.m across NZ & FI twins:
-%   1. Zero-magic-number float-literal hygiene audit
-%   2. 0-ULP caller immutability, ker(H) = NaN disabled default, & exact SS0 zero identity
-%   3. Gender Pay Gap: NZ C25 Pay Equity polarity & FI Kotihoidontuki care-penalty compression
-%   4. Pareto Top-1% Wealth: Day-0 Hirano-Toda Q capitalization & SS1 LVT/estate tail compression
-%   5. 250m Transit Connectivity: Topkis TOD supermodularity (+C32 +C73) & <1e-14 5->8 rollup
+% 1. Zero-magic-number float-literal hygiene audit
+% 2. 0-ULP caller immutability, ker(H) = NaN disabled default, & exact SS0 zero identity
+% 3. Gender Pay Gap: NZ C25 Pay Equity polarity & FI Kotihoidontuki care-penalty compression
+% 4. Pareto Top-1% Wealth: Day-0 Hirano-Toda Q capitalization & SS1 LVT/estate tail compression
+% 5. 250m Transit Connectivity: Topkis TOD supermodularity (+C32 +C73) & <1e-14 5->8 rollup
 
     % 1. Comment-stripped float-literal hygiene audit (ignoring struct.field names like P0.r)
     allowed_floats = {'0.0', '1.0', '10.0', '100.0', '1e-6', '1e-9', '1e-12', '1e-14', '1e-15'};

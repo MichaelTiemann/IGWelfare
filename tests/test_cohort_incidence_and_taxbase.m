@@ -1,16 +1,16 @@
 function test_cohort_incidence_and_taxbase()
 %% PROMPT 9 GATE: TRANSITION-COHORT WELFARE BY AGE, POST-CAP TAX-BASE VERIFIER, & LTFS DUAL-TRACK
 % Verifies:
-%   1. Strict post-capitalization tax-base ceiling: Booked_TauA_Rev <= tau_a * Net_PostCap_Taxable_Base + 1e-12
-%      (zero pre-capitalization double-counting on Omega_reinv across NZ_Dunedin1972 and FI_FBC1987).
-%   2. Transition-cohort protection: Phased_10Yr_Ramp_With_Homestead_Exemption strictly dominates
-%      Unphased_Day1_WealthShock for leveraged recent buyers (Ages 30-44) and pre-retirees (Ages 50-64),
-%      achieving > 75% aggregate voting-age electorate approval (CE_rem >= 0).
-%   3. Plug-in hook contract (Opts.Price_And_Base_Override): higher K_pub_amenity_4x1 and w_mult_4x1
-%      strictly lift provincial CE_rem and Verified_Net_Fiscal_Balance (ready for Prompt 7).
-%   4. Dual-track LTFS / VM S2 separation: Track_0A holds tau_l(t) == tau_l_base_ss0 while debt rises;
-%      Track_0B caps debt near Debt0_PctGDP while tau_l(60) > tau_l_base_ss0 + 6.0 pp.
-%   5. Headless 4-panel dashboard + Plot_Doc3 dual-track export inside isolated tempdir (zero output/ dirt).
+% 1. Strict post-capitalization tax-base ceiling: Booked_TauA_Rev <= tau_a * Net_PostCap_Taxable_Base + 1e-12
+%    (zero pre-capitalization double-counting on Omega_reinv across NZ_Dunedin1972 and FI_FBC1987).
+% 2. Transition-cohort protection: Phased_10Yr_Ramp_With_Homestead_Exemption strictly dominates
+%    Unphased_Day1_WealthShock for leveraged recent buyers (Ages 30-44) and pre-retirees (Ages 50-64),
+%    achieving > 75% aggregate voting-age electorate approval (CE_rem >= 0).
+% 3. Plug-in hook contract (Opts.Price_And_Base_Override): higher K_pub_amenity_4x1 and w_mult_4x1
+%    strictly lift provincial CE_rem and Verified_Net_Fiscal_Balance (ready for ).
+% 4. Dual-track LTFS / VM S2 separation: Track_0A holds tau_l(t) == tau_l_base_ss0 while debt rises;
+%    Track_0B caps debt near Debt0_PctGDP while tau_l(60) > tau_l_base_ss0 + 6.0 pp.
+% 5. Headless 4-panel dashboard + Plot_Doc3 dual-track export inside isolated tempdir (zero output/ dirt).
 
 tmp_root = tempname;
 mkdir(tmp_root);
@@ -61,7 +61,7 @@ assert(C_NZ.Approve_Phased_Nat_Pct > C_NZ.Approve_UnmitEuler_Nat_Pct + 4.0, ...
 assert(C_NZ.Approve_Phased_Nat_Pct > C_NZ.Approve_Day1_Nat_Pct + 35.0, ...
     'Phased compact must achieve strictly higher voter approval than unphased Day-1 shock.');
 
-% Assertion 3: Prompt 7 Plug-In Hook (Opts.Price_And_Base_Override monotonicity)
+% Assertion 3: Plug-In Hook (Opts.Price_And_Base_Override monotonicity)
 ov_spring = struct( ...
     'Q_mult_4x1',        C_NZ.Q_Eff_SS1_Reg + [0.015, 0.012, 0.005, 0.000], ...
     'w_mult_4x1',        [1.10, 1.09, 1.08, 1.08], ...

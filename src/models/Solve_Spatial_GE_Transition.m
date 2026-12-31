@@ -91,7 +91,7 @@ else
     end
 end
 
-% Opt-in Wave B1 (Transit 250m) & Wave B2 (Gender-Gap Care/Spread) Spatial GE feedback (default false = 0-ULP parity):
+% Opt-in Closed-Loop Satellite Spatial GE feedback (Transit 250m & Gender-Gap Care/Spread; default false = 0-ULP parity):
 en_tr_ge  = isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback);
 en_gpg_ge = isfield(Opts, 'Enable_GenderGap_GE_Feedback')   && logical(Opts.Enable_GenderGap_GE_Feedback);
 en_sat_ge = en_tr_ge || en_gpg_ge;

@@ -11,7 +11,7 @@ function Out = Compute_Cohort_Incidence_And_TaxBase_Ledger(Params, Sol_Struct, O
 %   Part C: Dual-track Status Quo separation:
 %             - Track 0A (Pure Debt Drift at fixed statutory tau_l == tau_l_base_ss0)
 %             - Track 0B (Tax-Stabilized Debt Cap via endogenous working-age tau_l hikes & Laffer drag).
-%   Plug-In Hook for Prompt 7:
+%   General-Equilibrium Price & Tax-Base Override Hook:
 %     Accepts Opts.Price_And_Base_Override = struct('Q_mult_4x1', ..., 'w_mult_4x1', ...,
 %         'K_pub_amenity_4x1', ..., 'Corp_zh_Base_Mult', ...) with zero circular dependency.
 
@@ -64,7 +64,7 @@ else
 end
 corp_zh_mult = mean(GE_SS1.Z_tfp_ratio_vec);
 
-% Apply optional Prompt 7 Price_And_Base_Override hook cleanly:
+% Apply optional Price_And_Base_Override hook cleanly:
 if isfield(Opts, 'Price_And_Base_Override') && isstruct(Opts.Price_And_Base_Override)
     ov = Opts.Price_And_Base_Override;
     if isfield(ov, 'Q_mult_4x1') && ~isempty(ov.Q_mult_4x1)
@@ -788,7 +788,7 @@ Verified_Net_Annual_Fiscal_B = Booked_TauA_Annual_B + PostCap_Estate_Ann_B + Cor
 Verified_Omega_Reinv_Wave_B  = 0.50 * (3.0 * Verified_Net_Annual_Fiscal_B); % 50% of 3-yr wave surplus allocated to Omega_reinv
 Verified_Omega_Debt_Wave_B   = 0.50 * (3.0 * Verified_Net_Annual_Fiscal_B); % 50% of 3-yr wave surplus allocated to Omega_debt
 
-% Wave CR3: Iso-Bellman Crown vs. Local Council Rates Decomposition & Sector 4B Maintenance Dividend MEMO lines
+% Iso-Bellman Crown vs. Local Council Rates Decomposition & Sector 4B Maintenance Dividend MEMO lines
 % (Strictly additive memo rows 13..18 in Table 31; rows 1..12 and Omega_reinv remain 1e-12 invariant!)
 i26  = LR.Idx_2026;
 iy30 = LR.Idx_Yr30_PostLaunch;

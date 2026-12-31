@@ -2,9 +2,9 @@ function test_compute_spatial_transition_ge()
 %% END-TO-END INTEGRATION AUDIT: COMPUTE_SPATIAL_TRANSITION_PATH + SOLVE_SPATIAL_GE_TRANSITION
 % File: tests/test_compute_spatial_transition_ge.m
 % Verifies dynamic spatial GE coupling inside Compute_Spatial_Transition_Path.m (zero legacy shims):
-%   Gate 1: Fix #1 — Day-0 Hirano-Toda announcement jump on Q_path(1, :) (< Trans_Q_init)
-%   Gate 2: Fix #2 — QuasiStatic vs. Dynamic on identical policy schedule isolates SS1 & SS2 CE% overstatement
-%   Gate 3: Two-Key pre-branch causality (0.00e+00 pre-unlock leak across Plans A & B) & credibility ordering
+% Gate 1: Fix #1 — Day-0 Hirano-Toda announcement jump on Q_path(1, :) (< Trans_Q_init)
+% Gate 2: Fix #2 — QuasiStatic vs. Dynamic on identical policy schedule isolates SS1 & SS2 CE% overstatement
+% Gate 3: Two-Key pre-branch causality (0.00e+00 pre-unlock leak across Plans A & B) & credibility ordering
 
 [P0, Regions] = Ensure_Workbench_Initialized(struct(), struct());
 enable_vfi_cpu_accel();

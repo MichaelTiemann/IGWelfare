@@ -2,12 +2,12 @@ function test_thirlwall_bop_ledger()
 %% REGRESSION & PARITY SUITE FOR THIRLWALL BoP LEDGER & CLOSED-LOOP SOE TRADE BLOCK
 % File: tests/test_thirlwall_bop_ledger.m
 % Verifies across NZ_Dunedin1972 and FI_FBC1987:
-%   1) Exact 0-ULP open-loop parity (Enable_Thirlwall_Closure = false)
-%   2) YAML contract presence & distinct NZ vs. FI trade-elasticity calibrations
-%   3) Zero NaN/Inf values across all numeric summary & decomposition columns
-%   4) Exact 5-channel additive import identity on Paths arrays (tol < 1e-10)
-%   5) Closed-loop Harrod-Thirlwall sign consistency, RER direction, DC conditionality,
-%      and NDC sensitivity.
+% 1) Exact 0-ULP open-loop parity (Enable_Thirlwall_Closure = false)
+% 2) YAML contract presence & distinct NZ vs. FI trade-elasticity calibrations
+% 3) Zero NaN/Inf values across all numeric summary & decomposition columns
+% 4) Exact 5-channel additive import identity on Paths arrays (tol < 1e-10)
+% 5) Closed-loop Harrod-Thirlwall sign consistency, RER direction, DC conditionality,
+%    and NDC sensitivity.
 
 P_nz = Configure_Model_Params(struct('dt', 3));
 P_fi = Configure_Model_Params(struct('dt', 3, 'Profile_ID', 'FI_FBC1987'));

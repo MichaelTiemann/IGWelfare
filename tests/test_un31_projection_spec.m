@@ -57,7 +57,7 @@ function test_un31_projection_spec()
            all(all(isnan(UN_NoSat.Spatial.Y_SS0_8(UN_NoSat.Tier_C_Mask, :)))), ...
         'Disabled satellite UN-31 rows must collapse strictly to ker(H) = NaN.');
 
-    % 6. Negative test in tempname(): sneaking a baseline onto UN_FP_02 raises ShadowPriceViolation
+    % 6. Negative test in tempname: sneaking a baseline onto UN_FP_02 raises ShadowPriceViolation
     tmp_yaml = [tempname(), '.yaml'];
     Cleanup  = onCleanup(@() delete_if_exists(tmp_yaml));
     bad_txt  = strrep(fileread(UN_NZ.YAML_Path), 'id: "UN_FP_02"', 'id: "UN_FP_02_BAD"');

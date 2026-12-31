@@ -9,8 +9,8 @@ for r = 1:numel(Params.Regions)
 end
 
 % 1. Stationary Compose_Policy_Bundle guard:
-%    - Unbacked {+C77, +C78} alone must NOT receive free debt or sovereign spread cuts.
-%    - Full SS2 ('ss2_clean_base') retains 100% of its SS1-backed stationary spread/debt terms.
+%  - Unbacked {+C77, +C78} alone must NOT receive free debt or sovereign spread cuts.
+%  - Full SS2 ('ss2_clean_base') retains 100% of its SS1-backed stationary spread/debt terms.
 [P0, pi_b] = Compose_Policy_Bundle(Params, pi0, 'baseline_2023');
 [P_Unbk, ~] = Compose_Policy_Bundle(P0, pi_b, '+c77, +c78');
 [P_SS2,  ~] = Compose_Policy_Bundle(P0, pi_b, 'ss2_clean_base');

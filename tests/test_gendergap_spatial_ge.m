@@ -1,5 +1,5 @@
-function test_wave_b2a_gendergap_spatial_ge()
-% TEST_WAVE_B2A_GENDERGAP_SPATIAL_GE Verifies 0-ULP OFF parity, comment-stripped float
+function test_gendergap_spatial_ge()
+% TEST_GENDERGAP_SPATIAL_GE Verifies 0-ULP OFF parity, comment-stripped float
 % literal audit, care-bandwidth L_rel lift, C25/C09 retention & S3 slack shifters,
 % directional C25/C09 OPEX -> Crown debt -> r_sov_spread -> Hirano-Toda Q capitalization,
 % and Two-Key MIT pre-unlock causality across NZ and FI twins.
@@ -114,7 +114,7 @@ function test_wave_b2a_gendergap_spatial_ge()
            all(FI_Pre_On.Q_mult_TxN(1, :) < FI_Pre_Off.Q_mult_TxN(1, :)), ...
         'Finnish Sote C25 harmonization in SS2 must route r_sov_spread into Hirano-Toda Q capitalization.');
 
-    fprintf('[PASS] test_wave_b2a_gendergap_spatial_ge: 0-ULP OFF parity, literal audit, directional OPEX->spread->Q, & MIT causality verified.\n');
+    fprintf('[PASS] test_gendergap_spatial_ge: 0-ULP OFF parity, literal audit, directional OPEX->spread->Q, & MIT causality verified.\n');
 end
 
 function audit_no_magic_floats(rel_path)

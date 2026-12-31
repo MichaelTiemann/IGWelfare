@@ -11,7 +11,7 @@ if ~isempty(saved_app_od)
     restore_app_od = onCleanup(@() setappdata(0, 'IGW_OUTPUT_DIR', saved_app_od));
 end
 %TEST_HEADLESS_PLOTTING_AND_SUPER_AGE Sanity-check eval_super_age_point and headless
-%   Plot_ActuarialContinuationValuation under both calibration anchors in a temp workspace.
+% Plot_ActuarialContinuationValuation under both calibration anchors in a temp workspace.
 
 origDir = pwd();
 tmpDir  = tempname();

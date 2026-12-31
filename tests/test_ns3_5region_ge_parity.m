@@ -1,13 +1,13 @@
 function test_ns3_5region_ge_parity()
 %% WAVE NS3 PARITY & 5-REGION BELLMAN / 5x6 GUMBEL / GE TRANSITION SUITE
 % File: tests/test_ns3_5region_ge_parity.m
-% Verifies all Wave NS3 invariants from docs/handoffs/archive/HANDOFF_NS_ENERGY_TRANSITION.md:
-%   1. 5-Region Tier A-D Config, Policy Algebra, & Solve_Spatial_GE_Loop parity (< 1e-12 symmetric rollup)
-%      plus coupled 2-node HVDC / (phi_DC_N, phi_DC_S) exergy -> GE wage sensitivity.
-%   2. 10-PType (5 HH_* + 5 Firm_*) Bellman VFI, 5x6 Gumbel IIA Build_IntergenTransitionMatrix,
-%      and Multiphase Compute_Spatial_Welfare_Decomposition (SS0 -> SS1 -> SS2) (< 1e-12 symmetric rollup).
-%   3. 60-Year Compute_Spatial_Transition_Path (5-region T_NDC_Path, T_SDG_Path, Rollup_4Reg)
-%      and Solve_Dynamic_Surplus_Portfolio_GE invariance across NZ and Finland profiles.
+% Verifies all invariants from docs/handoffs/archive/HANDOFF_NS_ENERGY_TRANSITION.md:
+% 1. 5-Region Tier A-D Config, Policy Algebra, & Solve_Spatial_GE_Loop parity (< 1e-12 symmetric rollup)
+%    plus coupled 2-node HVDC / (phi_DC_N, phi_DC_S) exergy -> GE wage sensitivity.
+% 2. 10-PType (5 HH_* + 5 Firm_*) Bellman VFI, 5x6 Gumbel IIA Build_IntergenTransitionMatrix,
+%    and Multiphase Compute_Spatial_Welfare_Decomposition (SS0 -> SS1 -> SS2) (< 1e-12 symmetric rollup).
+% 3. 60-Year Compute_Spatial_Transition_Path (5-region T_NDC_Path, T_SDG_Path, Rollup_4Reg)
+%    and Solve_Dynamic_Surplus_Portfolio_GE invariance across NZ and Finland profiles.
 
 Ensure_Workbench_Initialized;
 fprintf('=== Running test_ns3_5region_ge_parity ===\n');
@@ -118,7 +118,7 @@ fprintf('[PASS] test_ns3_5region_ge_parity: All Wave NS3 5-region Bellman, 5x6 G
 end
 
 %% ========================================================================
-%  LOCAL TEST HELPERS
+%LOCAL TEST HELPERS
 %% ========================================================================
 function P5s = make_symmetric_5reg_from_4reg_local(P4, P5_template)
 % Clones P4 intensive regional parameters identically onto [Rural_North, Rural_South] while keeping

@@ -28,7 +28,7 @@ if nargin < 2 || isempty(Opts)
     Opts = struct();
 end
 
-% WAVE_T3C_FIDELITY_AUDIT_CACHE: Memoize invariant NZ/FI sub-audits across Audit + Plotter calls
+% Memoize invariant NZ/FI sub-audits across Audit + Plotter calls
 persistent CountryAuditCache;
 if isempty(CountryAuditCache)
     CountryAuditCache = struct();

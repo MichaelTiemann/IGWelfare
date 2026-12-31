@@ -1,12 +1,12 @@
 function test_wave_h2_cohort_horserace()
 %% TEST_WAVE_H2_COHORT_HORSERACE
-% Verifies Wave H2 pure-upstream ledger, literal audit, exact additivity, and headless A3 plot:
-%   1. Zero unapproved magic floating-point literals in Compute_T2009_Drift_And_Cohort_HorseRace_Ledger.m.
-%   2. Exact (< 1e-12) 4-way additive conservation of Dunedin 1972 -> T2009 -> SS0 + Shocks -> GUiNZ 2026
-%      and Finland 1967 -> T2009 -> FBC1987 2026 across all 4 regions + National.
-%   3. Economic findings: high spatial correlation r > 0.90 on NZ 4-region struggle, positive metro GUiNZ
-%      cohort residual in Auckland/Large, and > 90% of Finland's Gate 1-2 struggle compression banked by 2009.
-%   4. Headless ISO A3_landscape figure & CSV export in isolated tempname() directory.
+% Verifies pure-upstream ledger, literal audit, exact additivity, and headless A3 plot:
+% 1. Zero unapproved magic floating-point literals in Compute_T2009_Drift_And_Cohort_HorseRace_Ledger.m.
+% 2. Exact (< 1e-12) 4-way additive conservation of Dunedin 1972 -> T2009 -> SS0 + Shocks -> GUiNZ 2026
+%    and Finland 1967 -> T2009 -> FBC1987 2026 across all 4 regions + National.
+% 3. Economic findings: high spatial correlation r > 0.90 on NZ 4-region struggle, positive metro GUiNZ
+%    cohort residual in Auckland/Large, and > 90% of Finland's Gate 1-2 struggle compression banked by 2009.
+% 4. Headless ISO A3_landscape figure & CSV export in isolated tempname directory.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

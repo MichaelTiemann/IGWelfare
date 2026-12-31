@@ -3,21 +3,21 @@ function test_cr2_infra_backlog_and_rates_dividend()
 % File: tests/test_cr2_infra_backlog_and_rates_dividend.m
 % Verifies across all 4 empirical profiles (NZ_Dunedin1972, NZ_GUiNZ2009,
 % FI_Peruskoulu1967, FI_FBC1987) and both '4reg' / '5reg' spatial topologies:
-%   1. Exact T0 = 2023..2086 (64-year) grid & 2023 -> 2026 pre- vs. post-coalition shock bridge:
-%      - Year 2023 starts at a lower pre-shock backlog & council rates bill than post-shock Year 2026.
-%      - Year 2026 post-coalition SS0 & Reform_2026 hit profile.yaml's exact 2026 empirical anchors:
-%          Backlog_Pct_t(Idx_2026)            == Renewal_Backlog_Pct (< 1e-11)
-%          Delivery_Efficiency_t(Idx_2026)    == Delivery_Efficiency_Base (< 1e-12)
-%          Local_Rates_Bill_BCurr_t(Idx_2026) == (Local_Rev_PctGDP_SS0 / 100) * GDP_Base_Billions (< 1e-11)
-%      - Post-shock 2026 rates & backlog strictly exceed the unshocked PreCoalition_2023 track at 2026,
-%        and delaying reform from 2023 to 2026 carries a strictly positive 2026 rates cost vs Reform_From_2023.
-%   2. Exact Sector 4B additive SNA conservation in Compute_5Sector_Exergy_Equilibrium (< 1e-13)
-%      and default Start_Year = 2026 [61 x 1] backward compatibility for all legacy Wave 6 / NS2 callers.
-%   3. Exact 5-Region -> 4-Region & Report6 Spatial Commutation via Aggregate_Rural_Regions (< 1e-10).
-%   4. Excess Backlog Compression above Backlog_SteadyState_Target_Pct (works cleanly for both 60% NZ
-%      and lower-backlog historical FI_Peruskoulu1967 / modern FI_FBC1987!), reactive break-fix savings,
-%      UAGC regressivity relief, delta_H housing supply unlock, and positive $/yr/HH & PV2/PV8 dividend.
-%   5. Cross-Jurisdiction NZ vs. Finland Fiscal Compact Contrast & CSV Export Contract.
+% 1. Exact T0 = 2023..2086 (64-year) grid & 2023 -> 2026 pre- vs. post-coalition shock bridge:
+%    - Year 2023 starts at a lower pre-shock backlog & council rates bill than post-shock Year 2026.
+%    - Year 2026 post-coalition SS0 & Reform_2026 hit profile.yaml's exact 2026 empirical anchors:
+%        Backlog_Pct_t(Idx_2026)            == Renewal_Backlog_Pct (< 1e-11)
+%        Delivery_Efficiency_t(Idx_2026)    == Delivery_Efficiency_Base (< 1e-12)
+%        Local_Rates_Bill_BCurr_t(Idx_2026) == (Local_Rev_PctGDP_SS0 / 100) * GDP_Base_Billions (< 1e-11)
+%    - Post-shock 2026 rates & backlog strictly exceed the unshocked PreCoalition_2023 track at 2026,
+%      and delaying reform from 2023 to 2026 carries a strictly positive 2026 rates cost vs Reform_From_2023.
+% 2. Exact Sector 4B additive SNA conservation in Compute_5Sector_Exergy_Equilibrium (< 1e-13)
+%    and default Start_Year = 2026 [61 x 1] backward compatibility for all legacy / NS2 callers.
+% 3. Exact 5-Region -> 4-Region & Report6 Spatial Commutation via Aggregate_Rural_Regions (< 1e-10).
+% 4. Excess Backlog Compression above Backlog_SteadyState_Target_Pct (works cleanly for both 60% NZ
+%    and lower-backlog historical FI_Peruskoulu1967 / modern FI_FBC1987!), reactive break-fix savings,
+%    UAGC regressivity relief, delta_H housing supply unlock, and positive $/yr/HH & PV2/PV8 dividend.
+% 5. Cross-Jurisdiction NZ vs. Finland Fiscal Compact Contrast & CSV Export Contract.
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
@@ -36,7 +36,7 @@ for p_i = 1:numel(profiles)
     assert(numel(Eq_Def61.Years) == 61 && Eq_Def61.Years(1) == 2026 && Eq_Def61.Years(end) == 2086, ...
         sprintf('[%s] Default Compute_5Sector_Exergy_Equilibrium must remain 2026..2086 [61x1].', pid));
 
-    % Wave CR2 Ledger default T0 = 2023 -> 2026 (Reform launch) -> 2086 ([64 x 1])
+    % Ledger default T0 = 2023 -> 2026 (Reform launch) -> 2086 ([64 x 1])
     L4 = Compute_Local_Rates_And_Infra_Dividend_Ledger(P4, struct('Write_CSV', false));
     L5 = Compute_Local_Rates_And_Infra_Dividend_Ledger(P5, struct('Write_CSV', false));
     Led5_Map.(pid) = L5;

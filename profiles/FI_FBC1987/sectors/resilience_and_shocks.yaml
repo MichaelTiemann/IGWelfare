@@ -82,7 +82,7 @@ SDG_NDC_And_Treaty_Anchors:
   Treaty_CoGovernance_Gain_SS2: 0.280                   # Polycentric municipal/regional co-governance resilience lift in SS2
   Bellman_Tail_DownJump_SS0: 0.050                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check
 Statutory_Rates_Cap_Overlay:
-  # Wave H2-B: Post-SOTE Valtionosuus Index-Brake, Municipal Tax Restraint & Vesihuolto Ring-Fence Sidecar
+  # Post-SOTE Valtionosuus Index-Brake, Municipal Tax Restraint & Vesihuolto Ring-Fence Sidecar
   Enable_Rates_Cap_Default: false                       # Strict 0-ULP baseline invariance when false
   Source_Anchor: "Finnish Local Government Act (Kuntalaki 410/2015 s.110/118 Arviointimenettely deficit assessment); VM Post-SOTE Valtionosuus index-brake & municipal tax restraint (2027-2029); Water Services Act (Vesihuoltolaki 119/2001 s.18-19 ring-fenced utility full cost recovery); Kuntarahoitus covenant discipline"
   Cap_Transition_Start_Year: 2027                       # Post-SOTE municipal grant/tax transition window start (years)
@@ -104,7 +104,7 @@ Statutory_Rates_Cap_Overlay:
   Rel_Infra_Cost_Drift_Real_Yr: 0.0095                  # Statistics Finland Civil Engineering Cost Index minus HICP real annual drift (pi_CGPI - pi_CPI)
   SS2_Infra_Cost_Drift_Compression_Share: 0.500         # Fraction of real civil-construction cost drift compressed by SS2 multi-year procurement pipeline
 Insurance_Retreat_Overlay:
-  # Wave H2-A: Endogenous Flood/Climate Collateral Retreat, Absorbing Hazard-Zone State (z_haz) & Rezoning Buyouts
+  # Endogenous Flood/Climate Collateral Retreat, Absorbing Hazard-Zone State (z_haz) & Rezoning Buyouts
   Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "FIN-FSA (Finanssivalvonta) Climate & Flood Collateral Stress Framework; Finnish Flood Centre (Tulvakeskus / SYKE) Significant Flood Risk Areas; MMM Flood Damage Compensation & Municipal Land-Use Rezoning Framework"
   Retreat_S12_Threshold: 0.480                          # Critical local mean (S1, S2) slack below which flood/hazard retreat activates (< S_SS0 = 0.6075)
@@ -126,7 +126,7 @@ Insurance_Retreat_Overlay:
   Offshore_Reinsurance_Share: 0.650                     # FIN-FSA Nordic/European catastrophe treaty share of private insured physical disaster claims
   Private_Insured_Loss_Share_Direct: 0.480              # Private/statutory insured share of direct physical peril (H1/H2) losses
 Coupled_Hysteresis_Overlay:
-  # Wave H2-C: Coupled Dixit-Pindyck Regional Forestry/Industrial Exit, Municipal Tax-Base & Demographic Hysteresis
+  # Coupled Dixit-Pindyck Regional Forestry/Industrial Exit, Municipal Tax-Base & Demographic Hysteresis
   Enable_Coupled_Hysteresis_Default: false              # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "Dixit & Pindyck (1994) Investment Under Uncertainty; TEM (Ministry of Economic Affairs & Employment) Regional Industrial Restructuring & Eastern/Northern Mill Closures; Fingrid Clean-Heat/HVDC Corridor Reliability; Finnish Dual-Use Huoltovarmuuskeskus (NESA) & Business Finland Ring-4 R&D Anchors"
   S1_Trunk_Reliability_Weight: 0.600                    # Weight on S1 trunk integrity vs (1 - w) on S4 exergy/corridor autonomy in S14_eff

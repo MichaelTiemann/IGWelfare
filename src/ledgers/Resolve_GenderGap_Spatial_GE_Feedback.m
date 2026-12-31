@@ -1,7 +1,7 @@
 function GpgFB = Resolve_GenderGap_Spatial_GE_Feedback(Params_SS0, s1_vec, s2_vec, yr_vec, Opts)
 % RESOLVE_GENDERGAP_SPATIAL_GE_FEEDBACK Opt-in Tier-2 Spatial GE shifter adapter for
 % sat_gender_pay_gap care-bandwidth L_rel, Sector 4A C25/C09 retention & S3 slack,
-% and honest upfront OPEX -> Crown net debt -> r_sov_spread routing (Sub-Wave B2).
+% and honest upfront OPEX -> Crown net debt -> r_sov_spread routing.
 %
 % Invariants:
 %   - Default OFF (0-ULP identity when Opts.Enable_GenderGap_GE_Feedback is false/omitted).

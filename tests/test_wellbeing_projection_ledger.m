@@ -1,5 +1,5 @@
 function test_wellbeing_projection_ledger()
-% TEST_WELLBEING_PROJECTION_LEDGER Unit test for Wave 2 wellbeing projection operator.
+% TEST_WELLBEING_PROJECTION_LEDGER Unit test for wellbeing projection operator.
 
     repo_root = fileparts(fileparts(mfilename('fullpath')));
     addpath(repo_root);

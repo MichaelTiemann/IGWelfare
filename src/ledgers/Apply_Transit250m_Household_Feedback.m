@@ -1,6 +1,6 @@
 function Out = Apply_Transit250m_Household_Feedback(Params_SS0, Opts)
-% APPLY_TRANSIT250M_HOUSEHOLD_FEEDBACK Applies opt-in Wave B1 (250m frequent-transit
-% household ebar_energy compression) and/or Wave B2 (gender-gap care L_rel, Sector 4A
+% APPLY_TRANSIT250M_HOUSEHOLD_FEEDBACK Applies opt-in 250m frequent-transit
+% household ebar_energy compression and/or gender-gap (care L_rel, Sector 4A
 % retention, and C25/C09 r_sov_spread) shifters and evaluates closed-loop SS1 / SS2 CE%.
 %
 % Invariants:

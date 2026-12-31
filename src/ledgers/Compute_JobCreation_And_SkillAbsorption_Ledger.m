@@ -10,8 +10,8 @@ function Out = Compute_JobCreation_And_SkillAbsorption_Ledger(Params, Opts)
 %              Unreformed_Concrete_Boom, Demand_Only_Capital_And_Infra, Synchronized_FDR_Springboard)
 %              + 60-Year Dynamic Hand-Off (Engine 1 Stewardship/Electrification -> Engine 2 Private z_h).
 %   - Block 3: Infrastructure Capacity & Diminishing-Returns Frontier (I_pub/Y in 3.5%..10.0% GDP).
-%   - Stage C: Cross-Gauge Verification via Eval_SOE_TaylorRule_Impulse (Prompt 8) and
-%              Compute_Cohort_Incidence_And_TaxBase_Ledger (Prompt 9).
+%   - Stage C: Cross-Gauge Verification via Eval_SOE_TaylorRule_Impulse and
+%              Compute_Cohort_Incidence_And_TaxBase_Ledger.
 
 if nargin < 1 || isempty(Params)
     Params = Configure_Model_Params(struct('dt', 3));
@@ -274,7 +274,7 @@ Table28B_Frontier = table(I_grid, round(CE_StopGo_Front, 3), round(CE_PDSA_Front
 %% =========================================================================
 %  STAGE C: CROSS-GAUGE VERIFICATION (PROMPT 8 TAYLOR OCR + PROMPT 9 COHORT/TAX)
 %% =========================================================================
-% 1. Prompt 8 Central-Bank Taylor-Rule Gauge on Unreformed_Concrete_Boom (9.6% GDP) vs Synchronized_FDR_Springboard:
+% 1. Central-Bank Taylor-Rule Gauge on Unreformed_Concrete_Boom (9.6% GDP) vs Synchronized_FDR_Springboard:
 Spec_Concrete_TR = struct( ...
     'Label',                        sprintf('Unreformed_Concrete_Boom_%.1fPct', wish_max_pct), ...
     'Spend_NT_HumanCap_PctGDP',     0.35 * (1.0 - exp(-Years_TR / 2.0)), ...
@@ -299,7 +299,7 @@ Spec_Spring_TR = struct( ...
 Taylor_Concrete = Eval_SOE_TaylorRule_Impulse(Years_TR, Spec_Concrete_TR, Params);
 Taylor_Spring   = Eval_SOE_TaylorRule_Impulse(Years_TR, Spec_Spring_TR,   Params);
 
-% 2. Prompt 9 Cohort-Incidence & Post-Capitalization Tax-Base Gauge via Opts.Price_And_Base_Override:
+% 2. Cohort-Incidence & Post-Capitalization Tax-Base Gauge via Opts.Price_And_Base_Override:
 R_Spr      = Regime_Results.Synchronized_FDR_Springboard;
 kpub_reg_4 = [0.042, 0.035, 0.018, 0.012]; % Dispersed Rural/Small electrification & water renewal amenity lift
 ov_p9 = struct( ...

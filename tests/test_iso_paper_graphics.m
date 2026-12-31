@@ -1,12 +1,12 @@
 function test_iso_paper_graphics()
 %% ISO 216 PHYSICAL PAPER GRAPHICS CONTRACT GATE (A4 / A3 / A1)
 % Verifies:
-%   1. sqrt(2) aspect ratio & exact even-integer pixel dimensions across A4_landscape,
-%      A4_portrait, A3_landscape, A3_portrait, and A1_portrait presets.
-%   2. Deterministic [H_px x W_px x 3] PNG dimensions exported by IGW_UI_Style('export_png', ...)
-%      regardless of tick-label length or +/- 1 px tight-crop glyph jitter, with IGW_CI_EXPORT_DPI
-%      temporarily cleared (and restored on exit) so full ISO 150/300-DPI fidelity is always tested.
-%   3. Opt-in IGW_CI_EXPORT_DPI override downsamples raster exports deterministically in headless CI.
+% 1. sqrt(2) aspect ratio & exact even-integer pixel dimensions across A4_landscape,
+%    A4_portrait, A3_landscape, A3_portrait, and A1_portrait presets.
+% 2. Deterministic [H_px x W_px x 3] PNG dimensions exported by IGW_UI_Style('export_png', ...)
+%    regardless of tick-label length or +/- 1 px tight-crop glyph jitter, with IGW_CI_EXPORT_DPI
+%    temporarily cleared (and restored on exit) so full ISO 150/300-DPI fidelity is always tested.
+% 3. Opt-in IGW_CI_EXPORT_DPI override downsamples raster exports deterministically in headless CI.
 
 root_dir = fileparts(fileparts(mfilename('fullpath')));
 if exist('setup_igw_paths', 'file') ~= 2

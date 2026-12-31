@@ -1,24 +1,24 @@
-function test_wave_b3a_pareto_audit_and_comparison()
-% TEST_WAVE_B3A_PARETO_AUDIT_AND_COMPARISON Verifies zero-magic-float compliance,
+function test_pareto_taxbase_audit_and_ge_comparison()
+% TEST_PARETO_TAXBASE_AUDIT_AND_GE_COMPARISON Verifies zero-magic-float compliance,
 % 0-ULP isolation of newborn CE% and canonical Tables 30/31 Omega_reinv under
 % Opts.Enable_ParetoTaxBase_Audit, land-vs.-Guvenen a_f_grid equity rotation, and
-% 3-twin x 3-mode Table 45 CSV export inside a disposable tempname() directory.
+% 3-twin x 3-mode Table 45 CSV export inside a disposable tempname directory.
 
-    audit_no_magic_floats('src/ledgers/Compute_WaveB_Spatial_GE_Comparison_Ledger.m');
+    audit_no_magic_floats('src/ledgers/Compute_Satellite_Spatial_GE_Comparison_Ledger.m');
 
     tmp_dir = tempname();
     mkdir(tmp_dir);
     Cleanup = onCleanup(@() cleanup_temp_dir(tmp_dir));
 
-    Out_Off = Compute_WaveB_Spatial_GE_Comparison_Ledger(struct( ...
+    Out_Off = Compute_Satellite_Spatial_GE_Comparison_Ledger(struct( ...
         'Enable_ParetoTaxBase_Audit', false, 'Write_CSV', false));
-    Out_On  = Compute_WaveB_Spatial_GE_Comparison_Ledger(struct( ...
+    Out_On  = Compute_Satellite_Spatial_GE_Comparison_Ledger(struct( ...
         'Enable_ParetoTaxBase_Audit', true,  'Write_CSV', true, 'Output_Dir', tmp_dir));
 
     T_Off = Out_Off.SummaryTable;
     T_On  = Out_On.SummaryTable;
 
-    assert(height(T_On) == 9, 'Expected 9 rows (3 twins x 3 modes) in Wave B comparison table.');
+    assert(height(T_On) == 9, 'Expected 9 rows (3 twins x 3 modes) in Satellite Spatial GE comparison table.');
     assert(isfile(Out_On.CSV_Path), 'Expected Table45 CSV in disposable tempname() directory.');
 
     % 1. 0-ULP newborn CE%, Table 30 approval, and Table 31 Omega_reinv invariance wrt Pareto audit
@@ -49,10 +49,10 @@ function test_wave_b3a_pareto_audit_and_comparison()
         assert(T_On.Delta_CE_SS2_Pct(r_base) == 0.0 && ...
                T_On.Delta_CE_SS2_Pct(r_b1)   >  0.0 && ...
                T_On.Delta_CE_SS2_Pct(r_b12)  >  T_On.Delta_CE_SS2_Pct(r_b1), ...
-            sprintf('%s: Expected monotonic SS2 CE%% lift across OFF -> B1 -> Joint B1+B2.', pid));
+            sprintf('%s: Expected monotonic SS2 CE%% lift across OFF -> Transit250m -> Joint Satellite GE.', pid));
     end
 
-    fprintf('[PASS] test_wave_b3a_pareto_audit_and_comparison: 0-ULP Table 30/31 invariance, Pareto/Guvenen audit, & 3-twin CSV verified.\n');
+    fprintf('[PASS] test_pareto_taxbase_audit_and_ge_comparison: 0-ULP Table 30/31 invariance, Pareto/Guvenen audit, & 3-twin CSV verified.\n');
     disp(T_On(:, {'Profile_ID', 'Feedback_Mode', 'CE_SS1_Pct', 'Delta_CE_SS1_Pct', ...
                   'CE_SS2_Pct', 'Delta_CE_SS2_Pct', 'Term_Q_Mult_Primate', ...
                   'Term_L_Rel_Nat', 'Term_Emig_Delta_Nat_PP', 'Table30_Approve_Phased_Pct', ...

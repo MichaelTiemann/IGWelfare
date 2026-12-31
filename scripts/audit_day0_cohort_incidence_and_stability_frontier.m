@@ -392,13 +392,13 @@ for d_i = 1:N_des
     peak_debt_pct = base_peak_debt + 100.0 * (lvt_short_B + corp_front_B + uagc_front_B - yg_akl_save_B) / Man.GDP_Base_B;
 
     % Long-Run National CE% & Early-Bridge Auckland Youth CE% (Years 0..15):
-    % Sub-Wave 2 exact Bellman slopes: d(CE_Dyn_Akl)/d(-Q_Akl) = 14.95 CE%/unit-Q,
+    % Exact Bellman incidence slopes: d(CE_Dyn_Akl)/d(-Q_Akl) = 14.95 CE%/unit-Q,
     % and Lever-D Auckland grant trim loss = 1.172 pp per 100% of E_SS1 trimmed.
     q_cool_ratio   = max(0.0, 1.0 - Q_day0_dwell(idx_akl)) / max(1e-6, 1.0 - 0.9597);
     ramp_delay_pen = 0.22 * max(0.0, (mean(1.0 - s_lvt_t(m_br)) - mean(1.0 - s_lvt_base10(m_br))) / 0.25);
     parcel_lr_pen  = 0.85 * double(strcmpi(b_mode, 'parcel_recap_p80'));
     corp_early_bon = 0.28 * double(c_day0);
-    grant_trim_akl = (1.0 - e_mult) * 1.172; % Exact Sub-Wave 2 Dyn_CE slope (0.293 pp at -25% trim)
+    grant_trim_akl = (1.0 - e_mult) * 1.172; % Exact Bellman Dyn_CE slope (0.293 pp at -25% trim)
 
     lr_nat_ce      = sum(pop_w .* HT.SS2_Target_Reg) - parcel_lr_pen - 0.35 * pop_w(idx_akl) * grant_trim_akl + 0.12 * double(c_day0);
     early_akl_ce   = 0.58 * HT.SS1_Target_Reg(idx_akl) + 0.42 * (q_cool_ratio - 1.0) - ramp_delay_pen ...

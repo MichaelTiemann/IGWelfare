@@ -90,7 +90,7 @@ SDG_NDC_And_Treaty_Anchors:
   Treaty_CoGovernance_Gain_SS2: 0.360                   # Whanau Ora, iwi/hapu Taiao & marae civil-defence resilience lift in SS2
   Bellman_Tail_DownJump_SS0: 0.065                      # Off-diagonal left-tail h/z down-jump hazard weight for Bellman referee check
 Statutory_Rates_Cap_Overlay:
-  # Wave H2-B: Statutory Non-Water Council Rates Cap & Three-Waters CCO Carve-Out Sidecar
+  # Statutory Non-Water Council Rates Cap & Three-Waters CCO Carve-Out Sidecar
   Enable_Rates_Cap_Default: false                       # Strict 0-ULP baseline invariance when false
   Source_Anchor: "NZ Local Government (Rates Capping) Bill 2026 (2-4%/yr non-water band, 2027-2029 transition, 1 Jul 2029 binding); DIA Local Water Done Well Water CCO economic regulation; LGFA 2026 Net-Debt-to-Revenue covenants; IGWelfare Table 43B (0.613% GDP/yr S4B benchmark, 8.0:1 annual loss ratio)"
   Cap_Transition_Start_Year: 2027                       # LTP advisory transition window start (years)
@@ -112,7 +112,7 @@ Statutory_Rates_Cap_Overlay:
   Rel_Infra_Cost_Drift_Real_Yr: 0.0135                  # Stats NZ Capital Goods Price Index (Civil Construction) minus CPI real annual drift (pi_CGPI - pi_CPI)
   SS2_Infra_Cost_Drift_Compression_Share: 0.550         # Fraction of real civil-construction cost drift compressed by SS2 13-wave procurement standardization
 Insurance_Retreat_Overlay:
-  # Wave H2-A: Endogenous Private Insurance Retreat, Absorbing Hazard-Zone State (z_haz) & Cat-3 Buyouts
+  # Endogenous Private Insurance Retreat, Absorbing Hazard-Zone State (z_haz) & Cat-3 Buyouts
   Enable_Insurance_Retreat_Default: false               # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "RBNZ Financial Stability Report (2025-2026 Flood & Coastal Insurance Retreat Stress Tests); MfE National Adaptation Plan Cat-2P/Cat-3 Red-Zone Buyout Framework (Auckland Council / Hastings DC Crown-Council Buyouts); ICNZ Gabrielle & Auckland Anniversary Loss Ratios"
   Retreat_S12_Threshold: 0.330                          # Critical local mean (S1, S2) slack below which private insurer retreat activates (< S_SS0 = 0.430)
@@ -134,7 +134,7 @@ Insurance_Retreat_Overlay:
   Offshore_Reinsurance_Share: 0.780                     # RBNZ / ICNZ Canterbury (ChCh_2011) & Gabrielle offshore reinsurance treaty share of insured losses
   Private_Insured_Loss_Share_Direct: 0.550              # Private/EQC insured share of direct physical peril (H1/H2) catastrophe losses
 Coupled_Hysteresis_Overlay:
-  # Wave H2-C: Coupled Dixit-Pindyck Tradable Anchor Exit, Tax-Base Denominator & Gumbel Demographic Hysteresis
+  # Coupled Dixit-Pindyck Tradable Anchor Exit, Tax-Base Denominator & Gumbel Demographic Hysteresis
   Enable_Coupled_Hysteresis_Default: false              # Strict 0-ULP & 1.0x [61, 7, 9, 7] baseline invariance when false
   Source_Anchor: "Dixit & Pindyck (1994) Investment Under Uncertainty; MBIE Regional Economic Activity & Provincial Primary/Processing Plant Closures (2023-2026); Transpower Te Mauri Hiko HVDC/Industrial Exergy Reliability; NZ Defence Capability Plan & Ring-4 Clean-Exergy Dual-Use Procurement Anchors"
   S1_Trunk_Reliability_Weight: 0.600                    # Weight on S1 trunk integrity vs (1 - w) on S4 exergy/corridor autonomy in S14_eff

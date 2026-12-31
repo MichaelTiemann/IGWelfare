@@ -3,14 +3,14 @@ if nargin < 1 || isempty(Opts), Opts = struct(); end
 %% TEST_SPEEDUP_ABLATION_PARITY (WAVE 2A GATE-0 VERIFICATION SUITE)
 % File: tests/test_speedup_ablation_parity.m
 % Verifies all mathematical, architectural, and platform mandates of Benchmark_HH_8D_Ablation_Runner:
-%   1. Wave 4 static & runtime platform boundary contract (test_wave4_platform_contracts).
-%   2. Registry restoration invariance (vfi_vectorized_registry unchanged before/after R0..R4).
-%   3. End-to-End Mode-0 Machine-Precision Parity across ALL 5 rungs (R0, R1, R2, R3, R4):
-%      max|V_Rk(f_det) - V_R4(f_det)| < 1e-13 and max|mu_Rk - mu_R4| < 1e-13 with RunFullR0 = true.
-%   4. End-to-End Mode-1 Machine-Precision Parity across R2, R3, R4, and Solve_HH_8D_Fertility_DAG:
-%      max|V - V_prod| < 1e-13 and max|mu - mu_prod| < 1e-13 across 3-iteration dynasty fixed point.
-%   5. Monte Carlo Panel Audit O(N_sim^{-1/2}) error decay vs. exact R4 (< 1e-14 conservation).
-%   6. Sub-Manifold Policy Monotonicity Audit & Exploratory R5_RetireDC 0-error check on full [61,7,9] dt=3.
+% 1. static & runtime platform boundary contract (test_wave4_platform_contracts).
+% 2. Registry restoration invariance (vfi_vectorized_registry unchanged before/after R0..R4).
+% 3. End-to-End Mode-0 Machine-Precision Parity across ALL 5 rungs (R0, R1, R2, R3, R4):
+%    max|V_Rk(f_det) - V_R4(f_det)| < 1e-13 and max|mu_Rk - mu_R4| < 1e-13 with RunFullR0 = true.
+% 4. End-to-End Mode-1 Machine-Precision Parity across R2, R3, R4, and Solve_HH_8D_Fertility_DAG:
+%    max|V - V_prod| < 1e-13 and max|mu - mu_prod| < 1e-13 across 3-iteration dynasty fixed point.
+% 5. Monte Carlo Panel Audit O(N_sim^{-1/2}) error decay vs. exact R4 (< 1e-14 conservation).
+% 6. Sub-Manifold Policy Monotonicity Audit & Exploratory R5_RetireDC 0-error check on full [61,7,9] dt=3.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

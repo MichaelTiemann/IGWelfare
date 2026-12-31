@@ -1,6 +1,6 @@
 function test_vfitoolkit_interfaces()
 %TEST_VFITOOLKIT_INTERFACES Contract test for all 8 public & internal VFIToolkit
-%   interfaces used across IGWelfare (solvers, ledgers, calibration, and Precompute_HH_StationaryCache).
+% interfaces used across IGWelfare (solvers, ledgers, calibration, and Precompute_HH_StationaryCache).
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -35,7 +35,7 @@ for k = 1:numel(required_fns)
 end
 
 %% 1. Contract: discretizeAR1_Rouwenhorst(mew, rho, sigma, znum)
-%   Used in pipelines/Solve_IGW_Baseline_SteadyState.m & src/ledgers/Compute_Finland_OutOfSample_Validation.m
+% Used in pipelines/Solve_IGW_Baseline_SteadyState.m & src/ledgers/Compute_Finland_OutOfSample_Validation.m
 rho_z   = 0.85;
 mu_logz = 0.12;
 sig_z   = 0.20;
@@ -52,8 +52,8 @@ check(abs(stat_z' * z_log - mu_logz) < 1e-10, ...
     'discretizeAR1_Rouwenhorst unconditional mean drifted from mu_logz');
 
 %% 2. Contract: Internal SubCodes Used by Precompute_HH_StationaryCache.m
-%   - getAnonymousFnInputNames(apFn)
-%   - CreateVectorFromParams(Params_reg, apParamNames, jj)
+% - getAnonymousFnInputNames(apFn)
+% - CreateVectorFromParams(Params_reg, apParamNames, jj)
 apFn = @(ic, theta_c, agej, phi1_ces, gamma1_self, gamma1_inv, gamma1_par, G_ece_stage1, ...
     phi2_ces, gamma2_self, gamma2_inv, gamma2_par, G_ece_stage2, gbar_ece, h_par_mean, ...
     j_s1_start, j_s1_end, j_s2_start, j_s2_end, n_stage1_steps, n_stage2_steps, ...
@@ -178,8 +178,8 @@ for k = 1:numel(Names_All)
     check(v_diff < 1e-10, sprintf('ValueFnIter_MixHorz_PType vs Solve_VFI_PhaseSplit mismatch on %s: %.3e', nm, v_diff));
 end
 
-%% 5. Contract: StationaryDist_MixHorz_PType on InfHorz Firms with empty struct() jequaloneDist
-%   Exercises exact call pattern at pipelines/Solve_IGW_Baseline_SteadyState.m:205
+%% 5. Contract: StationaryDist_MixHorz_PType on InfHorz Firms with empty struct jequaloneDist
+% Exercises exact call pattern at pipelines/Solve_IGW_Baseline_SteadyState.m:205
 Params_Firm = Params;
 Params_Firm.PTypeWeights = [0.35; 0.65];
 StatDist_Firm = StationaryDist_MixHorz_PType(struct(), {'mewj'}, {'PTypeWeights'}, ...
@@ -193,7 +193,7 @@ end
 check(isfield(StatDist_Firm, 'ptweights'), 'StationaryDist_MixHorz_PType missing .ptweights field');
 
 %% 6. Contract: StationaryDist_Case1_FHorz_PType vs Precompute_HH_StationaryCache Parity
-%   Exercises exact call pattern in src/calibration/Calibrate_Profile_Moments.m
+% Exercises exact call pattern in src/calibration/Calibrate_Profile_Moments.m
 Params_HH = Params;
 Params_HH.PTypeWeights = [0.40; 0.60];
 StatDist_VFI = StationaryDist_Case1_FHorz_PType(jequaloneDist, {'mewj'}, {'PTypeWeights'}, ...

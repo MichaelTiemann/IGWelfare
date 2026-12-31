@@ -1,12 +1,12 @@
 function test_wave3_model_boundaries()
 %% TEST_WAVE3_MODEL_BOUNDARIES
-% Verifies Wave 3 Script-vs-Function architectural contracts:
-%   1. Static purity audit: zero evalin / assignin / figure / exportgraphics / writetable inside src/models/ and src/solvers/.
-%   2. Ensure_Workbench_Initialized idempotency and region/share resolution.
-%   3. Build_Phase_Registry explicit WorkspaceSnap mode (zero base-workspace dependence).
-%   4. Compute_FiscalSolvency_And_Fertility purity + O(1) Step 6 T1 re-anchoring + Default_Reform_Phase_Specs sync.
-%   5. Compute_Spatial_Transition_Path pure multiphase transition & MIT credibility wedge.
-%   6. Compute_Spatial_Welfare_Decomposition pure 3-stage solver on a miniature 5D grid (zero base-workspace pollution).
+% Verifies Script-vs-Function architectural contracts:
+% 1. Static purity audit: zero evalin / assignin / figure / exportgraphics / writetable inside src/models/ and src/solvers/.
+% 2. Ensure_Workbench_Initialized idempotency and region/share resolution.
+% 3. Build_Phase_Registry explicit WorkspaceSnap mode (zero base-workspace dependence).
+% 4. Compute_FiscalSolvency_And_Fertility purity + O(1) Step 6 T1 re-anchoring + Default_Reform_Phase_Specs sync.
+% 5. Compute_Spatial_Transition_Path pure multiphase transition & MIT credibility wedge.
+% 6. Compute_Spatial_Welfare_Decomposition pure 3-stage solver on a miniature 5D grid (zero base-workspace pollution).
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

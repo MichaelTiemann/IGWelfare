@@ -1,10 +1,10 @@
 function test_ns4_ledgers_surrogate_explorers()
 %% WAVE NS4 MASTER PARITY & VERIFICATION GATE (LEDGERS, S3 FRONTIER, SURROGATE & HTML5 EXPLORERS)
 % Executes:
-%   1. test_ns4a_ledgers_and_s3_frontier  (Three-Tier Y_SNA vs Y_ExDC, 4reg/5reg NDC, S3 2x2 Frontier)
-%   2. test_ns4b_surrogate_and_fidelity   (Surrogate (phi_DC_N, phi_DC_S), 5reg rollup, Fidelity Audit)
-%   3. HTML5 Explorer & Sync Verification (verifies dual phi_DC_N / phi_DC_S sliders, Y_ExDC diagnostics,
-%      Rural_North / Rural_South scopes, and balanced <script> blocks across docs/igwelfare_*_explorer.html)
+% 1. test_ns4a_ledgers_and_s3_frontier  (Three-Tier Y_SNA vs Y_ExDC, 4reg/5reg NDC, S3 2x2 Frontier)
+% 2. test_ns4b_surrogate_and_fidelity   (Surrogate (phi_DC_N, phi_DC_S), 5reg rollup, Fidelity Audit)
+% 3. HTML5 Explorer & Sync Verification (verifies dual phi_DC_N / phi_DC_S sliders, Y_ExDC diagnostics,
+%    Rural_North / Rural_South scopes, and balanced <script> blocks across docs/igwelfare_*_explorer.html)
 
 root_dir = fileparts(fileparts(mfilename('fullpath')));
 run(fullfile(root_dir, 'setup_igw_paths.m'));

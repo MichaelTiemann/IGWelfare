@@ -1,13 +1,13 @@
 function test_referee_macro_stresstests()
 %% PROMPT 8 GATE: PURE SOE WORLD RATE (dr=0), REUSABLE TAYLOR-RULE OCR, & QUEBEC 50% ECE ATTENUATION
 % Verifies:
-%   1. Pure_SOE_ZeroSpread (r_delta = 0 in SS1 & SS2) delivers > +18% National SS2 CE on NZ_Dunedin1972
-%      and net SS2 fiscal solvency (tau_l_SS2 < tau_l_base_ss0) across NZ and Finland.
-%   2. Eval_SOE_TaylorRule_Impulse strict monotonicity wrt uncompensated Spend_NT_Infra_PctGDP,
-%      and neutral |Delta_OCR| < 25 bps (< 0.20x Unfunded_BigBang_Day1) under Synchronized_13Wave_Compact.
-%   3. Scale-up attenuation breakeven psi_breakeven_2pct < 0.35 across both NZ_Dunedin1972 and FI_FBC1987,
-%      plus positive survival margins in Combined Hostile Worst-Case (r_delta=0 + psi=0.50 + 8% rate).
-%   4. Clean headless 4-panel PNG + Table 29 CSV export inside isolated tempdir (zero output/ dirt).
+% 1. Pure_SOE_ZeroSpread (r_delta = 0 in SS1 & SS2) delivers > +18% National SS2 CE on NZ_Dunedin1972
+%    and net SS2 fiscal solvency (tau_l_SS2 < tau_l_base_ss0) across NZ and Finland.
+% 2. Eval_SOE_TaylorRule_Impulse strict monotonicity wrt uncompensated Spend_NT_Infra_PctGDP,
+%    and neutral |Delta_OCR| < 25 bps (< 0.20x Unfunded_BigBang_Day1) under Synchronized_13Wave_Compact.
+% 3. Scale-up attenuation breakeven psi_breakeven_2pct < 0.35 across both NZ_Dunedin1972 and FI_FBC1987,
+%    plus positive survival margins in Combined Hostile Worst-Case (r_delta=0 + psi=0.50 + 8% rate).
+% 4. Clean headless 4-panel PNG + Table 29 CSV export inside isolated tempdir (zero output/ dirt).
 
 tmp_root = tempname;
 mkdir(tmp_root);

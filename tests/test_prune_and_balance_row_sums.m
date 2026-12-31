@@ -1,18 +1,18 @@
 function test_prune_and_balance_row_sums()
 %TEST_PRUNE_AND_BALANCE_ROW_SUMS Row sums and node balance of pruneAndBalanceFlowMatrix.
-%   Adopted from the handoff test written on another branch; calls wrapped in evalc so a success run prints nothing.
-%   Assumes the function iterates RAS sweeps to a tolerance (<= ~1e-9 relative) under a
-%   sweep cap, ends every sweep on a column sweep, and when the cap is hit calls
-%   IGW_Log('IGW:NoConvergence', ...) (a warning plus a log line). Against main's fixed-6-sweep version R1/R2 FAIL
-%   (fixture B row drift 0.00709, fixture C 0.0228, chain imbalance 0.0228).
-%     R1  feasible fixtures A (3x3), B (3x6), C (3x3): row sums preserved, ROW_TOL
-%     R2  chain A -> C (rowsum(C) == colsum(A) beforehand): colsum(G_A) == rowsum(G_C)
-%     R3  columns stay exact (COL_TOL, relative to the matrix total)
-%     R4  a matrix whose pruned support cannot satisfy both margins
-%         ([2.09 0 0.11; 0.13 2.26 0; 85.06 0 77.31], threshold 0.15) must not fail
-%         silently: it must raise warning id IGW:NoConvergence
-%     R5  feasible inputs must NOT warn
-%   ROW_TOL = 1e-6 pp (tolerance 1e-9 inside the function leaves ample margin).
+% Adopted from the handoff test written on another branch; calls wrapped in evalc so a success run prints nothing.
+% Assumes the function iterates RAS sweeps to a tolerance (<= ~1e-9 relative) under a
+% sweep cap, ends every sweep on a column sweep, and when the cap is hit calls
+% IGW_Log('IGW:NoConvergence', ...) (a warning plus a log line). Against main's fixed-6-sweep version R1/R2 FAIL
+% (fixture B row drift 0.00709, fixture C 0.0228, chain imbalance 0.0228).
+%   R1  feasible fixtures A (3x3), B (3x6), C (3x3): row sums preserved, ROW_TOL
+%   R2  chain A -> C (rowsum(C) == colsum(A) beforehand): colsum(G_A) == rowsum(G_C)
+%   R3  columns stay exact (COL_TOL, relative to the matrix total)
+%   R4  a matrix whose pruned support cannot satisfy both margins
+%       ([2.09 0 0.11; 0.13 2.26 0; 85.06 0 77.31], threshold 0.15) must not fail
+%       silently: it must raise warning id IGW:NoConvergence
+%   R5  feasible inputs must NOT warn
+% ROW_TOL = 1e-6 pp (tolerance 1e-9 inside the function leaves ample margin).
 addpath(fileparts(fileparts(mfilename('fullpath'))));
 ROW_TOL = 1e-6;
 COL_TOL = 1e-9;

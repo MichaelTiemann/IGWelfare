@@ -11,7 +11,7 @@ function PolicyCatalog = Load_Commitment_Catalog(DataSpec, ForceReload)
 %   - PolicyCatalog.Code_Nums   : [nC x 1] integer code numbers (1..90)
 %   - PolicyCatalog.Code_To_Pos : [maxCode x 1] O(1) lookup mapping cnum -> row pos (0 if reserved)
 
-% WAVE_T3C_CATALOG_CACHE: O(1) persistent memoization with ForceReload bypass
+% O(1) persistent catalog memoization with ForceReload bypass
 persistent CacheMap;
 if isempty(CacheMap)
     CacheMap = struct();

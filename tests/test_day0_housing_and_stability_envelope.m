@@ -2,16 +2,16 @@ function test_day0_housing_and_stability_envelope()
 %% HERMETIC REGRESSION GATE: DAY-0 EULER HOUSING INCIDENCE, YOUTH GRANT SYNERGY & ENVELOPE WIDENING
 % File: tests/test_day0_housing_and_stability_envelope.m
 % Verifies:
-%   1. Flag-retirement cleanliness: retired transition fallback fields are absent.
-%   2. Day-0 Hirano-Toda Euler capitalization & Two-Key MIT equity protection in Table 30 across
-%      NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987.
-%   3. Genuine stability-envelope widening: Decoupled Crown-Local Compact (Day-0 Sector 4B UAGC/rates
-%      relief + 3-yr z_h corporate rotation + Senior 65+ estate-settlement lien + Hi-LVR shield)
-%      widens voter approval (> 75%) relative to unmitigated Day-0 Euler capitalization (~67%)
-%      without diluting Day-0 primate entry-price cooling.
-%   4. Wedge-2 micro-complementarity: ReturnFn_SpatialHH Age-20 certainty-equivalent composite
-%      consumption u_comp(E, Q) exhibits positive cross-partial d^2 u_comp / (dE d(-Q_Akl)) > 0
-%      for marginal deposit-constrained entrants.
+% 1. Flag-retirement cleanliness: retired transition fallback fields are absent.
+% 2. Day-0 Hirano-Toda Euler capitalization & Two-Key MIT equity protection in Table 30 across
+%    NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987.
+% 3. Genuine stability-envelope widening: Decoupled Crown-Local Compact (Day-0 Sector 4B UAGC/rates
+%    relief + 3-yr z_h corporate rotation + Senior 65+ estate-settlement lien + Hi-LVR shield)
+%    widens voter approval (> 75%) relative to unmitigated Day-0 Euler capitalization (~67%)
+%    without diluting Day-0 primate entry-price cooling.
+% 4. Wedge-2 micro-complementarity: ReturnFn_SpatialHH Age-20 certainty-equivalent composite
+%    consumption u_comp(E, Q) exhibits positive cross-partial d^2 u_comp / (dE d(-Q_Akl)) > 0
+%    for marginal deposit-constrained entrants.
 
 [P_NZ, Regs_NZ] = Ensure_Workbench_Initialized(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3), struct('ForceConfigure', true));
 [P_GU, ~]       = Ensure_Workbench_Initialized(struct('Profile_Name', 'NZ_GUiNZ2009',   'dt', 3), struct('ForceConfigure', true));

@@ -1,5 +1,5 @@
 function test_wellbeing_spatial_rollup()
-% TEST_WELLBEING_SPATIAL_ROLLUP Unit test for Wave 3 regional projection & conservation rollups.
+% TEST_WELLBEING_SPATIAL_ROLLUP Unit test for regional projection & conservation rollups.
 
     repo_root = fileparts(fileparts(mfilename('fullpath')));
     addpath(repo_root);

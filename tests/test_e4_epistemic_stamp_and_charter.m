@@ -2,13 +2,13 @@ function test_e4_epistemic_stamp_and_charter()
 %% WAVE FG2 CONTRACT TEST: LAYER E4 EPISTEMIC STAMP & FIDUCIARY GOVERNANCE CHARTER
 % File: tests/test_e4_epistemic_stamp_and_charter.m
 % Verifies:
-%   1. Canonical E1-E4 shorthand expansion, bracketed token support, struct lookup,
-%      and 3rd-output metadata struct in igw_epistemic_stamp.m.
-%   2. Strict 0-diff backward-compatible passthrough on custom descriptive badges,
-%      empty inputs, and headless invisible axis sub-caption stamping.
-%   3. Presence, zero-tab hygiene, and structural anchors across
-%      docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md, Document 4.md (§2.1 E4),
-%      and Document 1F.md (Sweden Twin #3, Estonia/Denmark benchmarks, Mandates M1-M4).
+% 1. Canonical E1-E4 shorthand expansion, bracketed token support, struct lookup,
+%    and 3rd-output metadata struct in igw_epistemic_stamp.m.
+% 2. Strict 0-diff backward-compatible passthrough on custom descriptive badges,
+%    empty inputs, and headless invisible axis sub-caption stamping.
+% 3. Presence, zero-tab hygiene, and structural anchors across
+%    docs/FIDUCIARY_GOVERNANCE_AND_ASSEMBLY_CHARTER.md, Document 4.md (§2.1 E4),
+%    and Document 1F.md (Sweden Twin #3, Estonia/Denmark benchmarks, Mandates M1-M4).
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');

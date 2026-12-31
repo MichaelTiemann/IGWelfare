@@ -1,6 +1,6 @@
 function TrFB = Resolve_Transit250m_Spatial_GE_Feedback(Params_SS0, s1_vec, s2_vec, Opts)
 % RESOLVE_TRANSIT250M_SPATIAL_GE_FEEDBACK Opt-in Tier-2 Spatial GE shifter adapter for
-% sat_transit_250m_share and Ring-2 freed commute/chauffeur hours (Sub-Wave B1).
+% sat_transit_250m_share and Ring-2 freed commute/chauffeur hours.
 %
 % Invariants:
 %   - Default OFF (0-ULP identity when Opts.Enable_Transit250m_GE_Feedback is false/omitted).

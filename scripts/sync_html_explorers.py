@@ -56,7 +56,7 @@ def main() -> None:
     verify_zero_stale_anchors(args.docs_dir)
 
     print(
-        "Synchronized all 3 interactive HTML explorers in docs/ (including Wave H7 K=16 UN SDG & BODE3 Lens 8) "
+        "Synchronized all 3 interactive HTML explorers in docs/ (including K=16 UN SDG & BODE3 Lens 8) "
         "across NZ_Dunedin1972, NZ_GUiNZ2009, FI_FBC1987, and SE_SCB1987."
     )
 

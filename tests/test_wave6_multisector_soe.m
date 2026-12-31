@@ -1,12 +1,12 @@
 function test_wave6_multisector_soe()
 %% TEST_WAVE6_MULTISECTOR_SOE
-% Regression gate for Wave 6 (Unified 5-Sector SOE, Exergy, Waring,
+% Regression gate for (Unified 5-Sector SOE, Exergy, Waring,
 % Paris NDC, and Public-Asset Stewardship):
-%   1. 5-Sector + Exergy/NDC profile schema, anti-double-counting & inheritance.
-%   2. Outer-loop 5-sector exergy activation, internal S4A reactive->capacitating release & BoP NFA/Y.
-%   3. Three-Tier Scorecard (Y_SNA vs Atkinson-Waring Y_AW with 79k FTE volunteers & -Y_rem anti-bads).
-%   4. Public-Asset Stewardship Ledger (Crown cash mirage vs negative 2%/8% societal PV & buyback cliff).
-%   5. Vectorized T_NDC_Path in Compute_Spatial_Transition_Path & headless dashboard export.
+% 1. 5-Sector + Exergy/NDC profile schema, anti-double-counting & inheritance.
+% 2. Outer-loop 5-sector exergy activation, internal S4A reactive->capacitating release & BoP NFA/Y.
+% 3. Three-Tier Scorecard (Y_SNA vs Atkinson-Waring Y_AW with 79k FTE volunteers & -Y_rem anti-bads).
+% 4. Public-Asset Stewardship Ledger (Crown cash mirage vs negative 2%/8% societal PV & buyback cliff).
+% 5. Vectorized T_NDC_Path in Compute_Spatial_Transition_Path & headless dashboard export.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

@@ -1,11 +1,11 @@
 function [nFailed, selectedNames] = run_all_tests(forceExit, tierArg)
 %RUN_ALL_TESTS Discover and run tests/test_*.m across MATLAB CUDA, MATLAB CPU, and GNU Octave.
-%   run_all_tests()                -> runs 'full' (or getenv('IGW_TEST_TIER') if set)
-%   run_all_tests('pr')            -> runs fast PR gate tier interactively
-%   run_all_tests('docs')          -> runs Markdown/monograph parity tier interactively
-%   run_all_tests('exit')          -> runs getenv('IGW_TEST_TIER') (default 'full') and exits
-%   run_all_tests('exit', 'pr')    -> runs 'pr' tier and exits with status 0/1
-%   [~, names] = run_all_tests('list', 'pr') -> returns resolved tier test list without executing
+% run_all_tests                -> runs 'full' (or getenv('IGW_TEST_TIER') if set)
+% run_all_tests('pr')            -> runs fast PR gate tier interactively
+% run_all_tests('docs')          -> runs Markdown/monograph parity tier interactively
+% run_all_tests('exit')          -> runs getenv('IGW_TEST_TIER') (default 'full') and exits
+% run_all_tests('exit', 'pr')    -> runs 'pr' tier and exits with status 0/1
+% [~, names] = run_all_tests('list', 'pr') -> returns resolved tier test list without executing
 if nargin < 1, forceExit = ''; end
 if nargin < 2, tierArg = ''; end
 

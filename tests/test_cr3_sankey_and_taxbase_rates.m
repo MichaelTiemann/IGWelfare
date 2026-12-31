@@ -1,13 +1,13 @@
 function test_cr3_sankey_and_taxbase_rates()
 %% TEST_CR3_SANKEY_AND_TAXBASE_RATES
-% Wave CR3 Verification Suite:
-%   1. Compute_Cohort_Incidence_And_TaxBase_Ledger: Crown vs. Local Council Rates decomposition,
-%      1e-12 invariance of Table 31 lines 1..12 & Omega_reinv, and exact 5reg <-> 4reg commutation.
-%   2. getFiscalRibbonNarratives: Exact Gate-6 NODE_22..29 indexing (NODE_24 = Exit 3, NODE_25 = Exit 4,
-%      NODE_26 = Sector 4B Trunks/Infra/Pension, NODE_27 = GST/VAT + Local Rates/LVT, NODE_28 = PAYE/Muni)
-%      and jurisdiction-symmetric vertical fiscal mismatch (96% S4B NZ vs 58% HC FI).
-%   3. Consolidated General-Government vs. Crown-Only Fiscal Sankey (Plot_ChildFiscal_SSankey) & Table 14 29-Node Parity.
-%   4. Plot_LocalRates_And_InfraDividend headless 4-panel dashboard & synced HTML5 explorer verification.
+% Verification Suite:
+% 1. Compute_Cohort_Incidence_And_TaxBase_Ledger: Crown vs. Local Council Rates decomposition,
+%    1e-12 invariance of Table 31 lines 1..12 & Omega_reinv, and exact 5reg <-> 4reg commutation.
+% 2. getFiscalRibbonNarratives: Exact Gate-6 NODE_22..29 indexing (NODE_24 = Exit 3, NODE_25 = Exit 4,
+%    NODE_26 = Sector 4B Trunks/Infra/Pension, NODE_27 = GST/VAT + Local Rates/LVT, NODE_28 = PAYE/Muni)
+%    and jurisdiction-symmetric vertical fiscal mismatch (96% S4B NZ vs 58% HC FI).
+% 3. Consolidated General-Government vs. Crown-Only Fiscal Sankey (Plot_ChildFiscal_SSankey) & Table 14 29-Node Parity.
+% 4. Plot_LocalRates_And_InfraDividend headless 4-panel dashboard & synced HTML5 explorer verification.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

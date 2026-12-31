@@ -1,15 +1,15 @@
 function test_finland_profiles()
 % TEST_FINLAND_PROFILES  Contract & invariance suite for TEMPLATE_Profile, FI_Peruskoulu1967, and FI_FBC1987.
-%   Verifies:
-%     1. TEMPLATE_Profile self-containment across Layer 1, Layer 2, Layer 3, and sectors/.
-%     2. FI_Peruskoulu1967 (t0 = 1967) & FI_FBC1987 (2025 observed) simplex, fertility,
-%        dynamic Primate ('Helsinki'), and row-stochastic transition invariants.
-%     3. Compose_Policy_Bundle profile-awareness (no NZ baseline overwrite on non-NZ profiles,
-%        dynamic z_f_Helsinki updates, epistemic Peruskoulu x Disinfo complementarity,
-%        Kotihoidontuki drag/unlock sign, and physical [0.5%, 100] bounds).
-%     4. Phase II 5-Sector, Exergy, LULUCF (kappa_pine = 0 in 2025), Caruna vs Ostrom EUR
-%        asset stewardship, and 1967 vs 2025 NATO 3% GDP sovereign-yield insulation.
-%     5. Sankey flow-conservation laws on tests/output/FI_Peruskoulu1967/ Table 14 & Table 15.
+% Verifies:
+%   1. TEMPLATE_Profile self-containment across Layer 1, Layer 2, Layer 3, and sectors/.
+%   2. FI_Peruskoulu1967 (t0 = 1967) & FI_FBC1987 (2025 observed) simplex, fertility,
+%      dynamic Primate ('Helsinki'), and row-stochastic transition invariants.
+%   3. Compose_Policy_Bundle profile-awareness (no NZ baseline overwrite on non-NZ profiles,
+%      dynamic z_f_Helsinki updates, epistemic Peruskoulu x Disinfo complementarity,
+%      Kotihoidontuki drag/unlock sign, and physical [0.5%, 100] bounds).
+%   4. Phase II 5-Sector, Exergy, LULUCF (kappa_pine = 0 in 2025), Caruna vs Ostrom EUR
+%      asset stewardship, and 1967 vs 2025 NATO 3% GDP sovereign-yield insulation.
+%   5. Sankey flow-conservation laws on tests/output/FI_Peruskoulu1967/ Table 14 & Table 15.
 
     setup_igw_paths(true);
     igw_root = fileparts(fileparts(mfilename('fullpath')));

@@ -102,7 +102,7 @@ Spec_Cont  = Load_Contingency_Policy(Params.Profile_ID, 'contingent_armada');
 if ~isfield(Opts, 'Debt0_PctGDP') || isempty(Opts.Debt0_PctGDP)
     Opts.Debt0_PctGDP = Params.Debt0_PctGDP;
 end
-% Resolve optional 2-node HVDC & Datacenter S3 dry-year tightening wedge (Wave NS4):
+% Resolve optional 2-node HVDC & Datacenter S3 dry-year tightening wedge:
 % Exact 0-ULP parity with legacy analytical stress-test when Couple_DC_Exergy is false (default unless
 % phi_DC_N/phi_DC_S/DC_Load_Sched_*/Couple_DC_Exergy is passed) OR under Zero-Wedge (DC_Load = 0, HVDC = Inf).
 DC_Exergy_Ctx = resolve_clearinghouse_dc_wedge(Params, Opts);

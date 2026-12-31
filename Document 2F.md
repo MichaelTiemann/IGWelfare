@@ -99,7 +99,7 @@ $$
 p_{\text{fec}}(j) = 1 - \exp\big(-\Delta t \cdot h_{\text{fec}}(\text{age}(j))\big)
 $$
 
-Under Wave F2 calibrated demographic parameters ($`\bar{\lambda}_{\text{fec}} = 0.42\,\text{yr}^{-1}`$, $`\text{age}_{\text{cliff}} = 35.8`$, $`\tau_{\text{fec}} = 2.6\,\text{yr}`$ at $`\Delta t = 3`$, paired with renter family-space crowding $`\psi_{\text{rent,fam}} = 0.26`$, pre-26 career/tenure readiness $`\psi_{\text{early}} = 0.090`$, and mature dynastic fulfillment $`\vartheta_{\text{child}} = 0.1125`$ in NZ / $`0.1195`$ in Finland), intended triennial birth probability sits in $`p_{\text{fec}} \in \lbrack 0.64, 0.71 \rbrack`$ across ages 20–32, declines across age 35 (`0.52`) and age 38 (`0.32`), falls to `0.14` at age 41, and hits zero at age 44 (`j >= 9`). Consequently, housing-induced tenure delays into the late 30s map directly into cumulative involuntary childlessness (**tempo-to-quantum erosion**).
+Under calibrated endogenous-fertility demographic parameters ($`\bar{\lambda}_{\text{fec}} = 0.42\,\text{yr}^{-1}`$, $`\text{age}_{\text{cliff}} = 35.8`$, $`\tau_{\text{fec}} = 2.6\,\text{yr}`$ at $`\Delta t = 3`$, paired with renter family-space crowding $`\psi_{\text{rent,fam}} = 0.26`$, pre-26 career/tenure readiness $`\psi_{\text{early}} = 0.090`$, and mature dynastic fulfillment $`\vartheta_{\text{child}} = 0.1125`$ in NZ / $`0.1195`$ in Finland), intended triennial birth probability sits in $`p_{\text{fec}} \in \lbrack 0.64, 0.71 \rbrack`$ across ages 20–32, declines across age 35 (`0.52`) and age 38 (`0.32`), falls to `0.14` at age 41, and hits zero at age 44 (`j >= 9`). Consequently, housing-induced tenure delays into the late 30s map directly into cumulative involuntary childlessness (**tempo-to-quantum erosion**).
 
 ### 3.3 State- and Policy-Contingent Unplanned Hazard `p_unplan(s; u)` (`d_fert = 0`)
 
@@ -240,7 +240,7 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 
 ### 6.2 Gate-0 Parity Verification & Empirical Calibration Ledgers
 
-#### Table 2D.1: Wave F1 Gate-0 Mode-0 Parity & Three-Backend Runtime Audit (`8D (j, f)` DAG vs. `7D [Tenure, Health]`)
+#### Table 2D.1: Gate-0 Mode-0 Parity & Three-Backend Runtime Audit (`8D (j, f)` DAG vs. `7D [Tenure, Health]`)
 
 | Cohort Profile & Resolution | Backend (`UFHorz` Engine) | 7D VFI Time | 8D DAG VFI Time | $`\max \vert V_{8\text{D}} - V_{7\text{D}} \vert`$ | $`\max \vert \mu_{8\text{D}} - \mu_{7\text{D}} \vert`$ | Age Mass Error $`\max_j \vert \sum \mu_j - 1 \vert`$ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -251,7 +251,7 @@ To eliminate divergence between stock `VFIToolkit-matlab` (`VFHorz`) and CPU shi
 | **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, `J = 16`)** | MATLAB Host CPU (`ForceCPU`) | — | `3.12 s` | `7.105e-15` *(vs GPU)* | `3.253e-19` | `6.661e-16` |
 | **`NZ_Dunedin1972` (`Auckland`, `dt = 5`, `J = 16`)** | GNU Octave (`16` Ryzen workers) | `40.08 s` | `46.34 s` | `0.000e+00` | `1.897e-18` | `5.218e-15` |
 
-#### Table 2D.2: Wave F2 Mode-1 Endogenous Demographic & `K_whanau` Calibration Audit (`dt = 3`, `J = 27`)
+#### Table 2D.2: Mode-1 Endogenous Demographic & `K_whanau` Calibration Audit (`dt = 3`, `J = 27`)
 
 | Cohort Profile & Primate Metro | Parous Share ($`1 - \Omega_{\text{childless}}`$) | Childless at 44+ ($`\Omega_{\text{childless}}`$) | Unplanned Birth Share ($`\Omega_{\text{unplan}}`$) | Stratified Unplanned (`h1-h2` Renter vs. `h5-h7` Owner) | Mean Age at 1st Birth (Plan / Unplan) | `K_whanau` (`Age 26` to `Age 38`, Active Mean) | Gen-2 Launch $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -271,7 +271,7 @@ Promoting fertility phase $`f \in \lbrace 0, 1, 2, 3 \rbrace`$ to an explicit en
 1. **LVR-Clearance x Fertility Tempo (`W2c - (W2a + W2b) > 0`):** Cooling `Q_reg` via `LVT` lowers the LVR entry hurdle while age-20 `YouthGrant` (`Params.YouthGrant_sched(2)`) capitalizes liquid equity *prior* to early-20s precarity exposure, generating `+0.013 pp` to `+0.016 pp` Partial-GE synergy and **`+0.042 pp` (`NZ_Dunedin1972`), `+0.037 pp` (`NZ_GUiNZ2009`), and `+0.018 pp` (`FI_FBC1987`)** Dynasty CEV supermodularity.
 2. **Two-Generation Compression of Mistimed Births (`Joint_W2_Cohesion`):** Pairing `W2c` with adolescent agency, reproductive access, and civic cohesion (`u_C72 = u_C29 = u_S03 = u_QH = 1.0`) compresses Auckland unplanned births $`\Omega_{\text{unplan}}`$ from `36.4%` to `17.4%` (`-19.1 pp`) in `NZ_Dunedin1972` and from `38.9%` to `18.7%` (`-20.2 pp`) in `NZ_GUiNZ2009`—converging New Zealand onto the Nordic baseline (`18.6%`) while raising Generation-2 mean launch skill $`\bar{\theta}_c^{\prime}`$ by `+0.0232` to `+0.0235` and cutting the low-skill launch tail (`<= 0.80`) by `-8.9 pp` to `-9.0 pp`.
 
-#### Table 2D.3: Wave F3 Wedge-2 (`LVT x Grant E`) & Social Cohesion (`C72 + C29 + S03`) Supermodularity Audit (`dt = 3`, `J = 27`)
+#### Table 2D.3: Wedge-2 (`LVT x Grant E`) & Social Cohesion (`C72 + C29 + S03`) Supermodularity Audit (`dt = 3`, `J = 27`)
 
 | Cohort Profile & Regime | PE Newborn CEV | Dynasty CEV (`MaxIG=5`) | Young Renter CEV (`h1-h2`) | Unplanned Share $`\Omega_{\text{unplan}}`$ ($`\Delta`$ pp) | Childless $`\Omega_{\text{childless}}`$ | Mean Age 1st Birth | Gen-2 $`\bar{\theta}_c^{\prime}`$ (Low-Tail `<= 0.80`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

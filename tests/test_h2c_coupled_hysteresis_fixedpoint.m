@@ -2,18 +2,18 @@ function test_h2c_coupled_hysteresis_fixedpoint()
 %% WAVE H2-C VERIFICATION: COUPLED DIXIT-PINDYCK & GUMBEL HYSTERESIS FIXED POINT + LITERAL AUDIT
 % File: tests/test_h2c_coupled_hysteresis_fixedpoint.m
 % Verifies:
-%   1. Twin YAML Schema, Inheritance (NZ_Dunedin1972/NZ_GUiNZ2009 & FI_FBC1987/FI_Peruskoulu1967),
-%      and 0-ULP unperturbed SS0 Survival-Basin Invariance.
-%   2. Dixit-Pindyck Sunk-Cost Deadband Path Asymmetry & Commercial Tax-Base Amplification
-%      across both NZ and FI twins.
-%   3. Eval_Spatial_Bellman_Exception 0-ULP Table 43C baseline invariance when
-%      Enable_Coupled_Hysteresis = false vs true, Anderson convergence (< 1e-6), 1.0x Kronecker
-%      preservation, three-regime Table 43D ordering, and isolated tempname() CSV export.
-%   4. End-to-end Coupled Bellman Fixed Point on FI_FBC1987 (Eastern/Northern corridor deadband
-%      shock) AND Joint Horizon-2 (H2-A z_haz + H2-B Rates Cap + H2-C Hysteresis, 2.0x Kronecker)
-%      on NZ_Dunedin1972.
-%   5. Pan-Horizon-2 Zero-Magic-Number Literal Audit & Redundant-isstruct Contract Hygiene Audit
-%      across all 7 new Horizon-2 modules.
+% 1. Twin YAML Schema, Inheritance (NZ_Dunedin1972/NZ_GUiNZ2009 & FI_FBC1987/FI_Peruskoulu1967),
+%    and 0-ULP unperturbed SS0 Survival-Basin Invariance.
+% 2. Dixit-Pindyck Sunk-Cost Deadband Path Asymmetry & Commercial Tax-Base Amplification
+%    across both NZ and FI twins.
+% 3. Eval_Spatial_Bellman_Exception 0-ULP Table 43C baseline invariance when
+%    Enable_Coupled_Hysteresis = false vs true, Anderson convergence (< 1e-6), 1.0x Kronecker
+%    preservation, three-regime Table 43D ordering, and isolated tempname CSV export.
+% 4. End-to-end Coupled Bellman Fixed Point on FI_FBC1987 (Eastern/Northern corridor deadband
+%    shock) AND Joint Horizon-2 (H2-A z_haz + H2-B Rates Cap + H2-C Hysteresis, 2.0x Kronecker)
+%    on NZ_Dunedin1972.
+% 5. Pan-Horizon-2 Zero-Magic-Number Literal Audit & Redundant-isstruct Contract Hygiene Audit
+%    across all 7 new Horizon-2 modules.
 
 this_dir = fileparts(mfilename('fullpath'));
 root_dir = fileparts(this_dir);

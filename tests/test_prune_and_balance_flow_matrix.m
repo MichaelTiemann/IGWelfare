@@ -1,22 +1,22 @@
 function test_prune_and_balance_flow_matrix()
 %TEST_PRUNE_AND_BALANCE_FLOW_MATRIX Structural properties of pruneAndBalanceFlowMatrix.m.
-%   Asserted (all promised by the function's header/body):
-%     P1  output has the input's size, is real double and >= 0; input is not modified
-%     P2  zero stays zero (pruning never creates a ribbon where there was none)
-%     P3  no non-zero row/column is orphaned, none is created
-%     P4  a sub-threshold entry survives only as the documented "keep the largest
-%         outflow/inflow" rescue (it must be the row-max or column-max of the input),
-%         and at least one sub-threshold entry per fixture really is removed
-%     P5  target-block column sums are preserved (the last RAS sweep is a column
-%         sweep): relative to the matrix total, COL_TOL
-%     P8  nothing to prune => returned unchanged (also for minRibbonVal = 0)
-%     P9  idempotent: prune(prune(F)) == prune(F) (second pass takes the first
-%         pass's margins as targets)
-%   Row-sum preservation is deliberately not asserted here: with the function's fixed
-%   number of RAS sweeps it is only approximate on some inputs (see the companion
-%   fix PR, which tests it).
-%   Fixtures are Fates-shaped percent-of-cohort matrices: 3x3 (marginals of Table15
-%   National SS1 Gate1->Gate2) and 3x6 (Gate4->Gate5), each with sub-0.15 ribbons.
+% Asserted (all promised by the function's header/body):
+%   P1  output has the input's size, is real double and >= 0; input is not modified
+%   P2  zero stays zero (pruning never creates a ribbon where there was none)
+%   P3  no non-zero row/column is orphaned, none is created
+%   P4  a sub-threshold entry survives only as the documented "keep the largest
+%       outflow/inflow" rescue (it must be the row-max or column-max of the input),
+%       and at least one sub-threshold entry per fixture really is removed
+%   P5  target-block column sums are preserved (the last RAS sweep is a column
+%       sweep): relative to the matrix total, COL_TOL
+%   P8  nothing to prune => returned unchanged (also for minRibbonVal = 0)
+%   P9  idempotent: prune(prune(F)) == prune(F) (second pass takes the first
+%       pass's margins as targets)
+% Row-sum preservation is deliberately not asserted here: with the function's fixed
+% number of RAS sweeps it is only approximate on some inputs (see the companion
+% fix PR, which tests it).
+% Fixtures are Fates-shaped percent-of-cohort matrices: 3x3 (marginals of Table15
+% National SS1 Gate1->Gate2) and 3x6 (Gate4->Gate5), each with sub-0.15 ribbons.
 addpath(fileparts(fileparts(mfilename('fullpath'))));
 COL_TOL = 1e-9;     % relative to the matrix total
 THR     = 0.15;     % the Fates call site uses minFatesRibbon_Pct = 0.15

@@ -1,11 +1,11 @@
 function test_wave5_policy_composition()
 %% TEST_WAVE5_POLICY_COMPOSITION
-% Regression gate for Wave 5 Compositional Policy Algebra & Pure Ledgers:
-%   1. Catalog schema & profile inheritance (NZ_Dunedin1972 -> NZ_GUiNZ2009).
-%   2. Commutativity & exact equivalence of composed bundles ({A, B} == {B, A} == named composite).
-%   3. Non-linear cross-commitment coupling (C01 x C10 Q_Auckland -> Kaiako_Deflator) & two-sided C15 symmetry.
-%   4. Pure headless ledgers (Actuarial, Synergy/Mirror Table19+19E, Civic Gearing, Divergence).
-%   5. Fast solved 5D general-equilibrium + endogenous-IG batch verifying PE -> IG reversal & interaction wedges.
+% Regression gate for Compositional Policy Algebra & Pure Ledgers:
+% 1. Catalog schema & profile inheritance (NZ_Dunedin1972 -> NZ_GUiNZ2009).
+% 2. Commutativity & exact equivalence of composed bundles ({A, B} == {B, A} == named composite).
+% 3. Non-linear cross-commitment coupling (C01 x C10 Q_Auckland -> Kaiako_Deflator) & two-sided C15 symmetry.
+% 4. Pure headless ledgers (Actuarial, Synergy/Mirror Table19+19E, Civic Gearing, Divergence).
+% 5. Fast solved 5D general-equilibrium + endogenous-IG batch verifying PE -> IG reversal & interaction wedges.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

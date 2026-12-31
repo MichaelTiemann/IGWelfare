@@ -1,18 +1,18 @@
 function test_structural_surrogate_fidelity()
 %% PROMPT 11 (WAVE K) GATE: EPISTEMIC BOUNDARY AUDIT, CBAX STACK-1 SEPARATION & FI DIMINISHING RETURNS
 % Verifies:
-%   1. Surrogate vs. Structural 5D GE manifold fidelity across 24 regimes (12 NZ_Dunedin1972 + 12 FI_FBC1987):
-%      RMSE < 0.75 pp CE, R^2 > 0.985, Sign Agreement == 100%, and Regional Kendall tau == 1.00 on SS1/SS2.
-%   2. Exact sovereign debt stock-flow accounting identity B_{t+1} == (1 + r_t) B_t + G_t - Rev_t (< 1e-12)
-%      and bounded dynamic transition spline discrepancy across Years 0..60.
-%   3. Pure Stack-1 Human-Capital CBAx separation (eng_A == 0):
-%      - 0-ULP invariance on Compute_Actuarial_Ledger default Parliamentary Audit table,
-%      - NZ Pure Stack-1 BCR_2pct in [1.75, 2.45], BCR_8pct in [0.82, 1.18],
-%      - Survives psi = 0.50 Quebec haircut with BCR_2pct > 1.20,
-%      - Pure Stack-1 psi_breakeven_2pct in [0.20, 0.38].
-%   4. Cunha-Heckman Stage-1 diminishing returns & Phase-2 twin convergence in post-HSZ FI_FBC1987 (50/50 SS2 Rule):
-%      CE_SS1(FI)/CE_SS1(NZ) in [0.80, 0.98] (+10.30% vs +11.25%) and CE_SS2(NZ), CE_SS2(FI) in [18.5%, 22.0%] (ratio in [0.90, 1.10]).
-%   5. Machine-readable Table 34 & Table 35 CSV exports + headless 4-panel PNG inside isolated tempdir.
+% 1. Surrogate vs. Structural 5D GE manifold fidelity across 24 regimes (12 NZ_Dunedin1972 + 12 FI_FBC1987):
+%    RMSE < 0.75 pp CE, R^2 > 0.985, Sign Agreement == 100%, and Regional Kendall tau == 1.00 on SS1/SS2.
+% 2. Exact sovereign debt stock-flow accounting identity B_{t+1} == (1 + r_t) B_t + G_t - Rev_t (< 1e-12)
+%    and bounded dynamic transition spline discrepancy across Years 0..60.
+% 3. Pure Stack-1 Human-Capital CBAx separation (eng_A == 0):
+%    - 0-ULP invariance on Compute_Actuarial_Ledger default Parliamentary Audit table,
+%    - NZ Pure Stack-1 BCR_2pct in [1.75, 2.45], BCR_8pct in [0.82, 1.18],
+%    - Survives psi = 0.50 Quebec haircut with BCR_2pct > 1.20,
+%    - Pure Stack-1 psi_breakeven_2pct in [0.20, 0.38].
+% 4. Cunha-Heckman Stage-1 diminishing returns & Phase-2 twin convergence in post-HSZ FI_FBC1987 (50/50 SS2 Rule):
+%    CE_SS1(FI)/CE_SS1(NZ) in [0.80, 0.98] (+10.30% vs +11.25%) and CE_SS2(NZ), CE_SS2(FI) in [18.5%, 22.0%] (ratio in [0.90, 1.10]).
+% 5. Machine-readable Table 34 & Table 35 CSV exports + headless 4-panel PNG inside isolated tempdir.
 
 tmp_root = tempname;
 mkdir(tmp_root);

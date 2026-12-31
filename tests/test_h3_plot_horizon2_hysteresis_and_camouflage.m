@@ -2,14 +2,14 @@ function test_h3_plot_horizon2_hysteresis_and_camouflage()
 %% TRACK B.1 VERIFICATION: HORIZON-2 4-PANEL A3 FIGURE, LITERAL AUDIT & SCRATCH ISOLATION
 % File: tests/test_h3_plot_horizon2_hysteresis_and_camouflage.m
 % Verifies:
-%   1. Zero-Magic-Number Literal Audit & Zero-Defensive-Boilerplate Audit on
-%      plots/resilience_and_shocks/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m.
-%   2. End-to-end NZ_Dunedin1972 render into an isolated tempname() OutputDir
-%      (300-DPI PNG + CSV sidecars, zero writes into output/ or tests/output/).
-%   3. Epistemic sub-caption stamps (E1/E2/E3) and upstream Horizon-2 invariants
-%      including live FI_FBC1987 Vesihuolto twin sidecar routing.
-%   4. Joint H2-A+B+C (2.0x absorbing z_haz Kronecker grid) render into isolated
-%      scratch OutputDir reusing upstream ledgers without write leakage.
+% 1. Zero-Magic-Number Literal Audit & Zero-Defensive-Boilerplate Audit on
+%    plots/resilience_and_shocks/Plot_Doc1G_Horizon2_Hysteresis_And_Camouflage.m.
+% 2. End-to-end NZ_Dunedin1972 render into an isolated tempname OutputDir
+%    (300-DPI PNG + CSV sidecars, zero writes into output/ or tests/output/).
+% 3. Epistemic sub-caption stamps (E1/E2/E3) and upstream Horizon-2 invariants
+%    including live FI_FBC1987 Vesihuolto twin sidecar routing.
+% 4. Joint H2-A+B+C (2.0x absorbing z_haz Kronecker grid) render into isolated
+%    scratch OutputDir reusing upstream ledgers without write leakage.
 
 this_dir = fileparts(mfilename('fullpath'));
 root_dir = fileparts(this_dir);

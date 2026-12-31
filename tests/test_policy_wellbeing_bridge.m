@@ -1,13 +1,13 @@
 function test_policy_wellbeing_bridge()
 %% TEST_POLICY_WELLBEING_BRIDGE (WAVE 1B UNIT & HYGIENE SUITE)
 % Verifies across MATLAB R2026b and GNU Octave:
-%   1. Static Zero-Magic-Number Literal Audit on Project_Policy_To_Wellbeing.m & Ledger
-%   2. SS0_2023 Zero-Perturbation Identity (< 1e-14) & 0-ULP Caller Params Immutability
-%   3. Exact 4-Region -> 5-Region -> 8-Column Spatial Rollup Conservation (< 1e-14) & Tier C NaN Mask
-%   4. C26 School Lunches ('-C26' / Outsource vs '+C26' / Local Hot Kai): Silo L1 Mirage & Rural Tilt
-%   5. C29 Civic/Arts ('5A' / '-C29' vs '5B' / '+C29'): vfi_only Activation & Asymmetric Hysteresis
-%   6. Supermodular Pair ('+C32 +C29'): Zero L1 Cash Synergy vs Strictly Positive Time/Civic/Wellbeing Synergy
-%   7. Macro Compact ('ss2_clean_base') & NZ_GUiNZ2009 Inherits_From Twin Parity.
+% 1. Static Zero-Magic-Number Literal Audit on Project_Policy_To_Wellbeing.m & Ledger
+% 2. SS0_2023 Zero-Perturbation Identity (< 1e-14) & 0-ULP Caller Params Immutability
+% 3. Exact 4-Region -> 5-Region -> 8-Column Spatial Rollup Conservation (< 1e-14) & Tier C NaN Mask
+% 4. C26 School Lunches ('-C26' / Outsource vs '+C26' / Local Hot Kai): Silo L1 Mirage & Rural Tilt
+% 5. C29 Civic/Arts ('5A' / '-C29' vs '5B' / '+C29'): vfi_only Activation & Asymmetric Hysteresis
+% 6. Supermodular Pair ('+C32 +C29'): Zero L1 Cash Synergy vs Strictly Positive Time/Civic/Wellbeing Synergy
+% 7. Macro Compact ('ss2_clean_base') & NZ_GUiNZ2009 Inherits_From Twin Parity.
 
     Params = Ensure_Workbench_Initialized();
     Params_Snap = Params;

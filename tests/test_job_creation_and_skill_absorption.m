@@ -1,19 +1,19 @@
 function test_job_creation_and_skill_absorption()
 %% PROMPT 7 (WAVE G) GATE: INFRASTRUCTURE SPRINGBOARD, z_l->z_h FIRM ENTRY & SKILL ABSORPTION
 % Verifies across both NZ_Dunedin1972 and FI_FBC1987:
-%   1. Heckman-Lochner-Taber Brain-Drain Law:
-%      Emig_Share(Supply_Only_HC) > Emig_Share(Synchronized_FDR_Springboard) and w_Thriving dilution without z_h.
-%   2. Te Waihanga Paradox:
-%      Unit_Delivery_Yield(Unreformed_Concrete_Boom) < Unit_Delivery_Yield(Synchronized_FDR_Springboard),
-%      strictly higher import/inflation leakage, and severe central-bank OCR hike via Eval_SOE_TaylorRule_Impulse.
-%   3. Non-Infinite Concave Capacity Frontier:
-%      d2(Net_CE) / d(I_pub_PctGDP)^2 < 0 past K_pub*, proving diminishing returns above the Golden Corridor.
-%   4. Dynamic 60-Yr FDR Hand-Off:
-%      Share_Private_Tradable_zh(Yr 45) > Share_Private_Tradable_zh(Yr 10) while
-%      Backlog_Maint_Deficit(Yr 30) < 0.25 * Backlog_Maint_Deficit(Yr 0).
-%   5. Stage C Cross-Gauge Verification (Prompt 8 + Prompt 9):
-%      Synchronized_FDR_Springboard stays inside neutral OCR corridor (< 25 bps), books zero unbacked
-%      pre-cap tax overstatement, and achieves > 75% voting-age electorate approval.
+% 1. Heckman-Lochner-Taber Brain-Drain Law:
+%    Emig_Share(Supply_Only_HC) > Emig_Share(Synchronized_FDR_Springboard) and w_Thriving dilution without z_h.
+% 2. Te Waihanga Paradox:
+%    Unit_Delivery_Yield(Unreformed_Concrete_Boom) < Unit_Delivery_Yield(Synchronized_FDR_Springboard),
+%    strictly higher import/inflation leakage, and severe central-bank OCR hike via Eval_SOE_TaylorRule_Impulse.
+% 3. Non-Infinite Concave Capacity Frontier:
+%    d2(Net_CE) / d(I_pub_PctGDP)^2 < 0 past K_pub*, proving diminishing returns above the Golden Corridor.
+% 4. Dynamic 60-Yr FDR Hand-Off:
+%    Share_Private_Tradable_zh(Yr 45) > Share_Private_Tradable_zh(Yr 10) while
+%    Backlog_Maint_Deficit(Yr 30) < 0.25 * Backlog_Maint_Deficit(Yr 0).
+% 5. Stage C Cross-Gauge Verification (+ ):
+%    Synchronized_FDR_Springboard stays inside neutral OCR corridor (< 25 bps), books zero unbacked
+%    pre-cap tax overstatement, and achieves > 75% voting-age electorate approval.
 
 tmp_root = tempname;
 mkdir(tmp_root);
@@ -73,7 +73,7 @@ for J_cell = {J_NZ, J_FI}
         sprintf('[%s] Backlog deficit at Yr 30 (%.2f%%) exceeded 25%% of Yr 0 backlog (%.2f%%).', ...
         J.Profile_ID, T28.Deferred_Maint_Deficit_Pct(idx_30), T28.Deferred_Maint_Deficit_Pct(idx_0)));
 
-    % 5. Stage C Cross-Gauge Verification (Prompt 8 Taylor OCR + Prompt 9 Post-Cap Tax & Cohort Approval)
+    % 5. Stage C Cross-Gauge Verification (Taylor OCR + Post-Cap Tax & Cohort Approval)
     CG = J.CrossGauge_Summary;
     assert(CG.Springboard_Peak_Abs_OCR_bps < 25.0 && CG.ConcreteBoom_Peak_OCR_bps > 150.0, ...
         sprintf('[%s] Cross-gauge Taylor OCR check failed (Springboard |dOCR|=%.1f bps, Concrete=%.1f bps).', ...

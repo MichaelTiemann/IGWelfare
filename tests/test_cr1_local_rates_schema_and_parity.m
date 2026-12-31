@@ -2,18 +2,18 @@ function test_cr1_local_rates_schema_and_parity()
 %% WAVE CR1 REGRESSION GATE: LOCAL GOVERNMENT OVERLAY SCHEMA & ISO-BELLMAN PARITY
 % File: tests/test_cr1_local_rates_schema_and_parity.m
 % Verifies:
-%   1. 1-to-1 Local_Government_Overlay schema symmetry across NZ_Dunedin1972, NZ_GUiNZ2009,
-%      FI_Peruskoulu1967, FI_FBC1987, and TEMPLATE_Profile.
-%   2. Deterministic DataSpec.Digest cache invariance: Local_Government_Overlay is excluded
-%      from Bellman cache hashing (zero SS0 cache invalidation vs. pre-CR1 main), while '4reg'
-%      and '5reg' spatial topologies maintain distinct non-colliding digests.
-%   3. VFI Toolkit PType-only struct purity on Params in both '4reg' and '5reg' spatial modes.
-%   4. Exact 1e-12 SS0 iso-Bellman decomposition:
-%        tau_a_crown_reg.(HH_r)    + tau_rates_prop_reg.(HH_r) == Params.tau_a
-%        ebar_non_rates_reg.(HH_r) + ebar_UAGC_reg.(HH_r)      == Params.ebar_energy.(HH_r)
-%      with zero drift in baseline Params.tau_a, Params.ebar_energy, or ReturnFn_SpatialHH output.
-%   5. Exact 5-region -> 4-region Aggregate_Rural_Regions commutation for normalized rates
-%      intensity and property-rate decomposition, plus NZ vs. Finland fiscal compact contrast.
+% 1. 1-to-1 Local_Government_Overlay schema symmetry across NZ_Dunedin1972, NZ_GUiNZ2009,
+%    FI_Peruskoulu1967, FI_FBC1987, and TEMPLATE_Profile.
+% 2. Deterministic DataSpec.Digest cache invariance: Local_Government_Overlay is excluded
+%    from Bellman cache hashing (zero SS0 cache invalidation vs. pre-CR1 main), while '4reg'
+%    and '5reg' spatial topologies maintain distinct non-colliding digests.
+% 3. VFI Toolkit PType-only struct purity on Params in both '4reg' and '5reg' spatial modes.
+% 4. Exact 1e-12 SS0 iso-Bellman decomposition:
+%      tau_a_crown_reg.(HH_r)    + tau_rates_prop_reg.(HH_r) == Params.tau_a
+%      ebar_non_rates_reg.(HH_r) + ebar_UAGC_reg.(HH_r)      == Params.ebar_energy.(HH_r)
+%    with zero drift in baseline Params.tau_a, Params.ebar_energy, or ReturnFn_SpatialHH output.
+% 5. Exact 5-region -> 4-region Aggregate_Rural_Regions commutation for normalized rates
+%    intensity and property-rate decomposition, plus NZ vs. Finland fiscal compact contrast.
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);

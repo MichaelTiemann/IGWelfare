@@ -1,13 +1,13 @@
 function test_sdg_wave_h8_suite_feedback()
 %% WAVE H8 CONTRACT TEST: APPLY_POLICY_REGIME VFI FEEDBACK & CACHE HASH SEPARATION
 % Verifies:
-%   1. Exact bit-for-bit invariance of Apply_Policy_Regime when Enable_SDG_Feedback == false.
-%   2. Fixed-annuity Bellman survival invariance (P.sj unchanged, avoiding negative-CRRA u<0
-%      longevity penalties) while recording P.sj_reg_mat & BODE3_LifeExp20_Delta_Yrs > 0.
-%   3. Strictly positive working-age human-capital retention (delta_hc_on < delta_hc_off)
-%      and household OOP subsistence relief (ebar_on < ebar_off) across SS1 and SS2 (PE & GE),
-%      with Rural relief exceeding Auckland relief.
-%   4. Tiered Get_ModelConfigHash invariance on SS0_* and separation on SSReform_* / Trans_*.
+% 1. Exact bit-for-bit invariance of Apply_Policy_Regime when Enable_SDG_Feedback == false.
+% 2. Fixed-annuity Bellman survival invariance (P.sj unchanged, avoiding negative-CRRA u<0
+%    longevity penalties) while recording P.sj_reg_mat & BODE3_LifeExp20_Delta_Yrs > 0.
+% 3. Strictly positive working-age human-capital retention (delta_hc_on < delta_hc_off)
+%    and household OOP subsistence relief (ebar_on < ebar_off) across SS1 and SS2 (PE & GE),
+%    with Rural relief exceeding Auckland relief.
+% 4. Tiered Get_ModelConfigHash invariance on SS0_* and separation on SSReform_* / Trans_*.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(fullfile(repo_root, 'src')));

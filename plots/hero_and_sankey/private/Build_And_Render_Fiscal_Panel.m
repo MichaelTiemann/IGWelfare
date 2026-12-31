@@ -641,7 +641,7 @@ for iter_ras = 1:10
 end
 
 %% COMPUTE MACRO PUBLIC RESIDUAL (OMEGA), CROWN VS LOCAL COUNCIL SPLIT & 2050 50/50 SURPLUS SPLIT AT GATE 6
-% Wave CR3: Iso-Bellman Crown vs. Local Council Attribution (Consolidated default = 0-ULP Table 14 invariance!)
+% Iso-Bellman Crown vs. Local Council Attribution (Consolidated default = 0-ULP Table 14 invariance!)
 gov_scope_sk = getfield_def(P_Sim, 'Fiscal_Gov_Scope', 'Consolidated');
 is_crown_only_sk = strcmpi(gov_scope_sk, 'CrownOnly');
 

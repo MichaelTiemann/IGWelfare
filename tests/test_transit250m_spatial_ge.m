@@ -1,5 +1,5 @@
-function test_wave_b1b_transit_spatial_ge()
-% TEST_WAVE_B1B_TRANSIT_SPATIAL_GE Verifies 0-ULP OFF-parity, zero-magic-number literal
+function test_transit250m_spatial_ge()
+% TEST_TRANSIT250M_SPATIAL_GE Verifies 0-ULP OFF-parity, zero-magic-number literal
 % audit, Hirano-Toda accessible-land Q moderation, L_rel/K_pub_rel lift, and Two-Key MIT
 % pre-unlock causality for Opts.Enable_Transit250m_GE_Feedback across NZ and FI twins.
 
@@ -69,7 +69,7 @@ function test_wave_b1b_transit_spatial_ge()
             sprintf('%s: Transit GE feedback must compress ebar_energy and imported fuel exposure.', pid));
     end
 
-    fprintf('[PASS] test_wave_b1b_transit_spatial_ge: 0-ULP OFF parity, literal audit, Q moderation, & MIT causality verified.\n');
+    fprintf('[PASS] test_transit250m_spatial_ge: 0-ULP OFF parity, literal audit, Q moderation, & MIT causality verified.\n');
 end
 
 function audit_no_magic_floats(rel_path)

@@ -2,13 +2,13 @@ function test_defense_dualuse_and_sequencing()
 %% STRUCTURAL & SEQUENCING COMMUTATOR TEST: 5-SECTOR S5 <-> RING 4 DUAL-USE LEDGER
 % File: tests/test_defense_dualuse_and_sequencing.m
 % Verifies against unmodified Project_FourRing_Tomography & Compute_5Sector_Exergy_Equilibrium:
-%   1. Exact S5 outlay conservation (Offshore_FX_Leak + Onshore_Ops + DualUse_RD == S5_Tot).
-%   2. Cohen-Levinthal bench gate: Coupled Bench + Dual-Use (P6) retains strictly higher
-%      onshore share, lower FX leakage, higher GERD, and higher PV25 than Unbacked Dual-Use (P5)
-%      and Offshore Surge (P3) across both NZ_Dunedin1972 and FI_FBC1987.
-%   3. Strict Non-Commutativity ([D_C33, S_C21_22_31] ~= 0): Order B (Bench First -> Dual-Use)
-%      strictly dominates Order A (Hardware First -> Science Later) to the same target.
-%   4. Clean 4-up PNG and CSV exports across NZ_Dunedin1972 and FI_FBC1987.
+% 1. Exact S5 outlay conservation (Offshore_FX_Leak + Onshore_Ops + DualUse_RD == S5_Tot).
+% 2. Cohen-Levinthal bench gate: Coupled Bench + Dual-Use (P6) retains strictly higher
+%    onshore share, lower FX leakage, higher GERD, and higher PV25 than Unbacked Dual-Use (P5)
+%    and Offshore Surge (P3) across both NZ_Dunedin1972 and FI_FBC1987.
+% 3. Strict Non-Commutativity ([D_C33, S_C21_22_31] ~= 0): Order B (Bench First -> Dual-Use)
+%    strictly dominates Order A (Hardware First -> Science Later) to the same target.
+% 4. Clean 4-up PNG and CSV exports across NZ_Dunedin1972 and FI_FBC1987.
 
 Ensure_Workbench_Initialized();
 

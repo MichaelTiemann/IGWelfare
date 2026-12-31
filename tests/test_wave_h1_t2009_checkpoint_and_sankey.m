@@ -1,14 +1,14 @@
 function test_wave_h1_t2009_checkpoint_and_sankey()
 %% TEST_WAVE_H1_T2009_CHECKPOINT_AND_SANKEY
-% Verifies Wave H1 contracts across MATLAB and GNU Octave in an isolated tempname() dir:
-%   1. 0-bit DataSpec.Digest invariance across all 4 profiles (4reg & 5reg) + TEMPLATE_Profile.
-%   2. Root-inheritance asymmetry & historical shock boundary closure (NZ 1992 Estate Duty repeal,
-%      12.5% pre-2010 GST, 9.5% Crown debt, GFC->ChCh Slack_5 closure; FI 1.86 TFR peak, 41.7% EDP debt,
-%      pre-surge 0.280 HILMO share, banked Peruskoulu Gate 1-2 cushions).
-%   3. Build_Phase_Registry supports {'T0', 'T2009', 'SS0', 'SS1', 'SS2'} with Intensity = -0.5 on T2009
-%      and never touches Opts.T1 regional welfare table naming.
-%   4. 3-Epoch Sankey Drift Decomposition ({'T0', 'T2009', 'SS0'}) additivity & two-era economic signs,
-%      plus exact 0-ULP orthogonal invariance of T0/SS0/SS1/SS2 when T2009 is inserted into 5-phase runs.
+% Verifies contracts across MATLAB and GNU Octave in an isolated tempname dir:
+% 1. 0-bit DataSpec.Digest invariance across all 4 profiles (4reg & 5reg) + TEMPLATE_Profile.
+% 2. Root-inheritance asymmetry & historical shock boundary closure (NZ 1992 Estate Duty repeal,
+%    12.5% pre-2010 GST, 9.5% Crown debt, GFC->ChCh Slack_5 closure; FI 1.86 TFR peak, 41.7% EDP debt,
+%    pre-surge 0.280 HILMO share, banked Peruskoulu Gate 1-2 cushions).
+% 3. Build_Phase_Registry supports {'T0', 'T2009', 'SS0', 'SS1', 'SS2'} with Intensity = -0.5 on T2009
+%    and never touches Opts.T1 regional welfare table naming.
+% 4. 3-Epoch Sankey Drift Decomposition ({'T0', 'T2009', 'SS0'}) additivity & two-era economic signs,
+%    plus exact 0-ULP orthogonal invariance of T0/SS0/SS1/SS2 when T2009 is inserted into 5-phase runs.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -92,7 +92,7 @@ check(abs(Ph5(2).Params.tau_c - 0.125) < 1e-12 && abs(Ph5(2).Params.tau_b - 0.00
     'T2009 phase tax parameters not routed from SP');
 check(abs(Ph5(2).Params.Q_reg.HH_Auckland - 2.32) < 1e-12, 'T2009 Auckland Q_reg expected 2.32');
 
-%% 4. 3-Epoch Sankey Drift Decomposition (T0 -> T2009 -> SS0) & 5-vs-4-Phase Invariance in Isolated tempname()
+%% 4. 3-Epoch Sankey Drift Decomposition (T0 -> T2009 -> SS0) & 5-vs-4-Phase Invariance in Isolated tempname
 tmp_root = tempname();
 mkdir(tmp_root);
 orig_vis = get(0, 'DefaultFigureVisible');

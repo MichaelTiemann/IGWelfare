@@ -15,7 +15,7 @@ function Out = Compute_5Sector_Exergy_Equilibrium(Params, RegimeCode, Opts)
 %   - 5-Sector output & labor allocation (S1 Primary, S2 Weightless z_h, S3 Market Non-Tradable & Grid,
 %     S4A Capacitating vs Reactive Civic Co-Production, S4B Waters/Roads Capital, S5 Sovereign Defence)
 %   - Balance of Payments, Real Exchange Rate (p_N_rel), & Schmitt-Grohe/Uribe debt-elastic spread r_t.
-%   - Sub-Wave 7C Exogenous Shock & Contingent Stabilizer Coupling:
+%   - Exogenous Shock & Contingent Stabilizer Coupling:
 %       Opts.ExogShocks = struct('HC_Realization_Lag', 0, 'S4A_Poaching_Shock', 0, ...
 %           'World_Fossil_Spike', 0, 'Dry_Hydro_Shock', 0, 'Export_ToT_Hit', 0, 'World_Rate_Shock_bps', 0)
 %       Opts.Enable_Contingent_Stabilizers (logical, default false when unshocked; attenuates shocks via K01..K15 remedies)
@@ -48,7 +48,7 @@ else
     Topo = Resolve_Region_Topology(DataSpec_Ref);
 end
 
-% Parse optional exogenous shocks (all 0.0 by default -> exact Wave 6 baseline when DC wedge = 0 & HVDC = Inf):
+% Parse optional exogenous shocks (all 0.0 by default -> exact 1-node multisector baseline when DC wedge = 0 & HVDC = Inf):
 Shk      = get_substruct(Opts, 'ExogShocks');
 s_hc     = max(0.0, get_val(Shk, 'HC_Realization_Lag',   0.0)); % 1.0 = 35% slower cohort skill exit
 s_staff  = max(0.0, get_val(Shk, 'S4A_Poaching_Shock',   0.0)); % 1.0 = severe trans-Tasman S4A staffing raid
@@ -89,7 +89,7 @@ rate_pulse  = (eff_rbps / 10000.0) * (0.50 + 0.50 * exp(-((t_col - 12.0) / 6.5) 
 [ref_s, clean_s, civic_s, def_s, priv_s, aust_s] = resolve_regime_dials(RegimeCode, Params, Opts);
 
 % Smooth transition S-curves [T x 1]:
-% When launch_yr == start_yr (default 2026), t_ref_col == t_col identically (zero drift vs Wave 6/NS2!).
+% When launch_yr == start_yr (default 2026), t_ref_col == t_col identically (zero baseline clock drift!).
 % When start_yr == 2023 and launch_yr == 2026, reform S-curves stay 0 during 2023..2025 while pre-2026
 % coalition austerity/stop-go shocks (Opts.PreLaunch_Coalition_Shock) accumulate into the 2026 starting state.
 tau_p1     = 11.0 * (1.0 + 0.35 * eff_hc + 0.25 * eff_staff);
@@ -254,7 +254,7 @@ psi_hvdc_shadow = 0.85;
 mu_HVDC_t       = psi_hvdc_shadow * cong_excess_t .* (1.0 + 0.65 * hydro_pulse);
 
 % Activate HVDC / DC congestion wedges strictly in proportion to realized congestion excess or active DC load
-% so that DC_Load_Sched = 0 & Cap = Inf recovers the 1-node Wave 6 trajectory to exact machine zero (0.00e+00)!
+% so that DC_Load_Sched = 0 & Cap = Inf recovers the unconstrained 1-node trajectory to exact machine zero (0.00e+00)!
 dc_active_flag = double(any(DC_Share_Tot_t > 0));
 Nodal_Deficit_N_t = cong_S2N_t + DC_Unbacked_N_t .* (1.0 + 0.80 * hydro_pulse) + 0.5 * dc_active_flag * HVDC_Loss_t;
 Nodal_Deficit_S_t = cong_N2S_t + DC_Unbacked_S_t .* (1.0 + 0.80 * hydro_pulse) + 0.5 * dc_active_flag * HVDC_Loss_t;
@@ -408,7 +408,7 @@ ostrom_mult_t = (SOE.Ostrom_Omega_Paid + (1.0 - SOE.Ostrom_Omega_Paid) * ...
 Y_S4A_Cap_Outcome_t = (Y_S4A_cap_SNA * sna_scale) .* ostrom_mult_t .* (1.0 + 0.22 * w_ref + 0.12 * max(0, civic_s) * w_p1);
 Y_S4A_Rem_Regret_t  = (Y_S4A_rem_SNA * sna_scale);
 
-% Wave CR2 Sector 4B Preventive Stewardship vs. Reactive Break-Fix Decomposition
+% Sector 4B Preventive Stewardship vs. Reactive Break-Fix Decomposition
 % (strictly additive partitioning of Y_Sector_SNA_Tx6(:, 5); zero mutation of macro SNA/BoP paths):
 ib_ds        = DataSpec_Ref.Infrastructure_Baseline;
 lg_ds        = DataSpec_Ref.Local_Government_Overlay;

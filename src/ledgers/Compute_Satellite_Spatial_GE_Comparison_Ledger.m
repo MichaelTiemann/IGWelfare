@@ -1,6 +1,6 @@
-function Out = Compute_WaveB_Spatial_GE_Comparison_Ledger(Opts)
-% COMPUTE_WAVEB_SPATIAL_GE_COMPARISON_LEDGER Evaluates Wave B closed-loop Spatial GE
-% feedback across [Baseline_OFF, B1_Transit_ON, B1_B2_Joint_ON] and profiles
+function Out = Compute_Satellite_Spatial_GE_Comparison_Ledger(Opts)
+% COMPUTE_SATELLITE_SPATIAL_GE_COMPARISON_LEDGER Evaluates closed-loop satellite Spatial GE
+% feedback across [Baseline_OFF, Transit250m_ON, Joint_Satellite_GE_ON] and profiles
 % [NZ_Dunedin1972, NZ_GUiNZ2009, FI_FBC1987], plus the opt-in sat_pareto_top1_wealth
 % trust-leakage & land-vs.-Guvenen-equity (a_f_grid) audit against Tables 30 & 31.
 %
@@ -23,7 +23,7 @@ function Out = Compute_WaveB_Spatial_GE_Comparison_Ledger(Opts)
     en_pareto = isfield(Opts, 'Enable_ParetoTaxBase_Audit') && logical(Opts.Enable_ParetoTaxBase_Audit);
     write_csv = isfield(Opts, 'Write_CSV') && logical(Opts.Write_CSV);
 
-    Mode_Tags = {'Baseline_OFF'; 'B1_Transit_ON'; 'B1_B2_Joint_ON'};
+    Mode_Tags = {'Baseline_OFF'; 'Transit250m_ON'; 'Joint_Satellite_GE_ON'};
     Mode_B1   = [false; true; true];
     Mode_B2   = [false; false; true];
 
@@ -131,7 +131,7 @@ function Out = Compute_WaveB_Spatial_GE_Comparison_Ledger(Opts)
         else
             out_dir = Resolve_IGW_OutputDir('', char(Profiles{1}));
         end
-        csv_path = fullfile(out_dir, 'Table45_WaveB_Spatial_GE_Feedback_Comparison.csv');
+        csv_path = fullfile(out_dir, 'Table45_Satellite_Spatial_GE_Feedback_Comparison.csv');
         writetable(SummaryTable, csv_path);
     end
 

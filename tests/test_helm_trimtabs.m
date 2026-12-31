@@ -18,8 +18,8 @@ assert(exist(OutH.FigurePath, 'file') == 2 && exist(Out5.Fig_Path, 'file') == 2,
     'test_helm_trimtabs: Dashboard PNGs not exported');
 
 % 1. Verify ALL 8 Legends (4 in Helm Dashboard + 4 in 5-Sector Dashboard) are:
-%    (a) 100% strictly INSIDE their parent graph canvas (never escaping to cover titles!)
-%    (b) <= 5% interference within the 6x line-width / marker-height clearance halo!
+%  (a) 100% strictly INSIDE their parent graph canvas (never escaping to cover titles!)
+%  (b) <= 5% interference within the 6x line-width / marker-height clearance halo!
 all_meta = [OutH.LegendMeta(:); Out5.LegendMeta(:)];
 assert(numel(all_meta) == 8, 'test_helm_trimtabs: Expected 8 smart legend metadata structs');
 for k = 1:numel(all_meta)

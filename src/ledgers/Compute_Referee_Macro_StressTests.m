@@ -205,7 +205,7 @@ Taylor_Suite = struct( ...
     'Unprioritized_9p6Pct_Infra_Surge',TR_Concrete9p6, ...
     'Synchronized_13Wave_Compact',     TR_Sync13Wave);
 
-% Support optional caller-supplied extra impulse specs (for Prompt 7 infrastructure trajectories!)
+% Support optional caller-supplied extra impulse specs (for custom infrastructure trajectories)
 if isfield(Opts, 'Extra_Impulse_Specs') && ~isempty(Opts.Extra_Impulse_Specs)
     extra_in = Opts.Extra_Impulse_Specs;
     if isstruct(extra_in), extra_in = num2cell(extra_in); end

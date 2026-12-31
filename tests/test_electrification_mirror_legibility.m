@@ -2,11 +2,11 @@ function test_electrification_mirror_legibility()
 %% TEST_ELECTRIFICATION_MIRROR_LEGIBILITY
 % Verifies zero-double-counting electrification attribution in Compute_Synergy_And_Mirror_Ledger
 % and Plot_Counterfactuals_And_MirrorInvestments across NZ_Dunedin1972 and FI_FBC1987:
-%   1) Inv 4a + Inv 4b == Neg_4Inv_Kahui_CE(:,4) to < 1e-14 (zero outlay drift).
-%   2) Pos_6a + Pos_6b + Pos_8_Net == Pos_6 + Pos_8 to < 1e-14 (0-ULP Default Bar invariance).
-%   3) Solid 6b + L09 BoP Assist + Hatched Fuel-Bill Cap == Net Exergy Dividend (zero double-counting).
-%   4) NZ Year-14 (2040) Net Exergy Dividend aligns with ~$10B+/yr benchmark while FI scales down honestly.
-%   5) Exergy_Commitment_Scale = 0 collapses Hatched Exergy Cap cleanly to zero.
+% 1) Inv 4a + Inv 4b == Neg_4Inv_Kahui_CE(:,4) to < 1e-14 (zero outlay drift).
+% 2) Pos_6a + Pos_6b + Pos_8_Net == Pos_6 + Pos_8 to < 1e-14 (0-ULP Default Bar invariance).
+% 3) Solid 6b + L09 BoP Assist + Hatched Fuel-Bill Cap == Net Exergy Dividend (zero double-counting).
+% 4) NZ Year-14 (2040) Net Exergy Dividend aligns with ~$10B+/yr benchmark while FI scales down honestly.
+% 5) Exergy_Commitment_Scale = 0 collapses Hatched Exergy Cap cleanly to zero.
 
     Ensure_Workbench_Initialized();
     fprintf('[TEST] Running test_electrification_mirror_legibility...\n');

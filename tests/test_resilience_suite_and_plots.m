@@ -2,15 +2,15 @@ function test_resilience_suite_and_plots()
 %% WAVE R3 UNIT TEST: SUITEOPTS 0-ULP ISOLATION, ZERO-TIER-3 FLOOR, & DOC 1G PLOTS
 % File: tests/test_resilience_suite_and_plots.m
 % Verifies:
-%   1. Default SuiteOpts (Enable_Resilience omitted -> false) executes zero resilience
-%      satellites, writes zero Table 37-41 / Fig_Doc1G_* artifacts, and leaves Params
-%      0-ULP identical to explicit Enable_Resilience = false.
-%   2. Opt-in SuiteOpts (Enable_Resilience = true, Enable_Bellman_Tail_Feedback = true)
-%      exports Tables 37-41 and both 300-DPI Fig_Doc1G_* PNGs while preserving figure
-%      handle cleanup and DefaultFigureVisible reentrancy.
-%   3. Enable_Tier3_Cascades = false inside SuiteOpts zeroes cascade spectral radius
-%      and isolates the Zero-Tier-3 evidentiary floor.
-%   4. Standalone Plot_Doc1G_* parity on FI_FBC1987.
+% 1. Default SuiteOpts (Enable_Resilience omitted -> false) executes zero resilience
+%    satellites, writes zero Table 37-41 / Fig_Doc1G_* artifacts, and leaves Params
+%    0-ULP identical to explicit Enable_Resilience = false.
+% 2. Opt-in SuiteOpts (Enable_Resilience = true, Enable_Bellman_Tail_Feedback = true)
+%    exports Tables 37-41 and both 300-DPI Fig_Doc1G_* PNGs while preserving figure
+%    handle cleanup and DefaultFigureVisible reentrancy.
+% 3. Enable_Tier3_Cascades = false inside SuiteOpts zeroes cascade spectral radius
+%    and isolates the Zero-Tier-3 evidentiary floor.
+% 4. Standalone Plot_Doc1G_* parity on FI_FBC1987.
 
 setup_igw_paths();
 

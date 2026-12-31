@@ -2,12 +2,12 @@ function test_clearinghouse_incentive_core()
 %% UNIT TEST: CITIZENS' ASSEMBLY 15/15 CLEARING CORE & SEC 7.7.6 MINIMAX-IC CORE PIVOT RULE
 % File: tests/test_clearinghouse_incentive_core.m
 % Verifies in < 0.05s (pure vectorized CPU algebra):
-%   1) Unified 5-Assembly Compact clears 15/15 ranged contracts while partisan/cherry-picked splits fail.
-%   2) 2^5 = 32 coalitional characteristic function v(C) has a strictly non-empty Core (0/30 blocking coalitions)
-%      and efficient grand-coalition allocation sum(x_core) == +38.10 BNZD.
-%   3) Naive Split-Slack Bargaining is vulnerable to strategic input-floor shading (Max_Gain_Naive > 0),
-%      whereas the Vickrey-Nearest-Core Pivot Rule (Day & Milgrom, 2008; Day & Cramton, 2012)
-%      eliminates unilateral floor-shading gains (delta* = 0) on the 15-contract lattice.
+% 1) Unified 5-Assembly Compact clears 15/15 ranged contracts while partisan/cherry-picked splits fail.
+% 2) 2^5 = 32 coalitional characteristic function v(C) has a strictly non-empty Core (0/30 blocking coalitions)
+%    and efficient grand-coalition allocation sum(x_core) == +38.10 BNZD.
+% 3) Naive Split-Slack Bargaining is vulnerable to strategic input-floor shading (Max_Gain_Naive > 0),
+%    whereas the Vickrey-Nearest-Core Pivot Rule (Day & Milgrom, 2008; Day & Cramton, 2012)
+%    eliminates unilateral floor-shading gains (delta* = 0) on the 15-contract lattice.
 
 Ensure_Workbench_Initialized;
 P0  = Configure_Model_Params(struct('Profile_Name', 'NZ_Dunedin1972', 'dt', 3));

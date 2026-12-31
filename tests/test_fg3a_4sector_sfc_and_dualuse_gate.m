@@ -2,17 +2,17 @@ function test_fg3a_4sector_sfc_and_dualuse_gate()
 %% WAVE FG3a CONTRACT TEST: 4-SECTOR SFC LEDGER (TABLE 46), TWO-PRICE CGPI & SEAM 5a DUAL-USE GATE
 % File: tests/test_fg3a_4sector_sfc_and_dualuse_gate.m
 % Verifies:
-%   1. Exact UN SNA quadruple-entry row and column conservation (< 1e-12) across NZ_Dunedin1972
-%      and FI_FBC1987 in both 4reg and 5reg modes, plus 5reg <-> 4reg theta_comm_r commutation.
-%   2. Corporate tax counterfactual dominance: Estonian 0%-retained / 22%-distributed regime
-%      reduces cumulative foreign FDI dividend leakage, raises onshore corporate CapEx, and
-%      improves terminal NFA_SFC_PctGDP relative to a blanket 12% CIT cut.
-%   3. Offshore catastrophe reinsurance closure (ChCh_2011 31.0 BNZD * 0.78 = 24.18 BNZD) and
-%      Two-Price civil-construction (pi_CGPI - pi_CPI) real rates-cap purchasing-power erosion.
-%   4. Seam 5a Dual-Use R&D bench gate: exact 0-ULP parity on full SS2 ('Integrated_Stewardship_Floor')
-%      and strict survival-lift gating (< 1.0) on unfunded R&D benches ('Unbacked_DualUse_NoBench').
-%   5. Isolated tempname() CSV export + teardown and zero unapproved numeric literals across
-%      Compute_4Sector_FlowOfFunds_Ledger.m and Build_Hysteresis_Stabilization_Floor.m.
+% 1. Exact UN SNA quadruple-entry row and column conservation (< 1e-12) across NZ_Dunedin1972
+%    and FI_FBC1987 in both 4reg and 5reg modes, plus 5reg <-> 4reg theta_comm_r commutation.
+% 2. Corporate tax counterfactual dominance: Estonian 0%-retained / 22%-distributed regime
+%    reduces cumulative foreign FDI dividend leakage, raises onshore corporate CapEx, and
+%    improves terminal NFA_SFC_PctGDP relative to a blanket 12% CIT cut.
+% 3. Offshore catastrophe reinsurance closure (ChCh_2011 31.0 BNZD * 0.78 = 24.18 BNZD) and
+%    Two-Price civil-construction (pi_CGPI - pi_CPI) real rates-cap purchasing-power erosion.
+% 4. Seam 5a Dual-Use R&D bench gate: exact 0-ULP parity on full SS2 ('Integrated_Stewardship_Floor')
+%    and strict survival-lift gating (< 1.0) on unfunded R&D benches ('Unbacked_DualUse_NoBench').
+% 5. Isolated tempname CSV export + teardown and zero unapproved numeric literals across
+%    Compute_4Sector_FlowOfFunds_Ledger.m and Build_Hysteresis_Stabilization_Floor.m.
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');
@@ -64,7 +64,7 @@ for kp = 1:numel(profs)
 end
 fprintf('  [PASS] Gates 1-3: Quadruple-entry SFC (< 1e-12), Estonian vs Blanket CIT, and Two-Price CGPI verified on NZ & FI.\n');
 
-%% Gate 4: Historical Offshore Reinsurance Closure (ChCh_2011) & Isolated tempname() Table 46 CSV
+%% Gate 4: Historical Offshore Reinsurance Closure (ChCh_2011) & Isolated tempname Table 46 CSV
 tmp_dir = tempname();
 mkdir(tmp_dir);
 cleanup_tmp = onCleanup(@() rmdir(tmp_dir, 's'));

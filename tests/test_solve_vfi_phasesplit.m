@@ -1,7 +1,7 @@
 function test_solve_vfi_phasesplit()
 %TEST_SOLVE_VFI_PHASESPLIT Timed Bellman VFI sanity check across GPU, MATLAB No-GPU, and Octave.
-%   Times raw MATLAB No-GPU on a miniature 2-region 4-phase problem and tests automatic
-%   bailout to VFIToolkit-octave CPU-vectorized solvers when raw CPU is slow or unsupported.
+% Times raw MATLAB No-GPU on a miniature 2-region 4-phase problem and tests automatic
+% bailout to VFIToolkit-octave CPU-vectorized solvers when raw CPU is slow or unsupported.
 
 if exist('ValueFnIter_MixHorz_PType', 'file') == 0
     mode = strtrim(getenv('IGWELFARE_TEST_MODE'));
@@ -146,8 +146,8 @@ catch err
 end
 
 % 2. Watchdog Bailout for MATLAB No-GPU:
-%    If raw MATLAB CPU failed OR exceeded 1.0s on a tiny 24-state problem (which projects
-%    to hours on full 61x7x9 grids), bail out to VFIToolkit-octave vectorized CPU layer!
+%  If raw MATLAB CPU failed OR exceeded 1.0s on a tiny 24-state problem (which projects
+%  to hours on full 61x7x9 grids), bail out to VFIToolkit-octave vectorized CPU layer!
 bail_threshold_s = 1.0;
 if ~isOctave && ~hasGpu && (raw_failed || dt_primary > bail_threshold_s || exist('enable_vfi_cpu_accel', 'file') ~= 0)
     origPath = path();

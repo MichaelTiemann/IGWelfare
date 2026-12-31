@@ -13,7 +13,7 @@ function S = Eval_Policy_Surrogate_Surface(u_in, Opts)
 %   - [26 x 1] or [18 x 1] legacy vector (auto-mapped losslessly onto the 32 atomic commitments)
 %   - struct with fields 'C01'..'C78' or expression string ('full16', 'coalition_2026', 'ss2', 'hole_ss2', '+c71, +c72')
 
-% WAVE_T3C_SURROGATE_STATIC_CTX: Cache invariant 34-bill catalog, 43x43 Comp_Mat & P0 anchor
+% Cache invariant 34-bill catalog, 43x43 Comp_Mat & P0 anchor
 persistent StaticCtx;
 if isempty(StaticCtx)
     StaticCtx = build_static_surrogate_ctx();
@@ -417,7 +417,7 @@ if ~isReanchor
         vAbrSkillAdd = vAbrSkillAdd + TR.Innov_SkillEmig_Add;
     end
 
-    % Optional Wave B Closed-Loop Satellite Spatial GE Feedback (0-ULP unless Opts.Satellite_GE_Feedback supplied)
+    % Optional Closed-Loop Satellite Spatial GE Feedback (0-ULP unless Opts.Satellite_GE_Feedback supplied)
     if isfield(Opts, 'Satellite_GE_Feedback') && isstruct(Opts.Satellite_GE_Feedback)
         SGF = Opts.Satellite_GE_Feedback;
         if isfield(SGF, 'Q_Mult_4x1') && ~isempty(SGF.Q_Mult_4x1)
@@ -438,7 +438,7 @@ if ~isReanchor
     end
 end
 
-% Optional Wave NS4 2-Node HVDC & Datacenter Conditionality Wedge (phi_DC_N, phi_DC_S in [0, 1]^2):
+% Optional 2-Node HVDC & Datacenter Conditionality Wedge (phi_DC_N, phi_DC_S in [0, 1]^2):
 % Inactive by default (0-ULP change when Couple_DC_Exergy is omitted/false and phi_DC_* not passed).
 % When active, unbacked DC load ((1 - phi_DC)*DC_SS2) raises nodal subsistence energy burden (ebarAdd),
 % crowds out S4B municipal/grid infrastructure (muRatesAdd), and widens external fossil/FX spread (rsprAdd),

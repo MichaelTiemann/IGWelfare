@@ -1,7 +1,7 @@
-function test_wave_b2b_retention_ce_and_un31()
-% TEST_WAVE_B2B_RETENTION_CE_AND_UN31 Verifies 0-ULP OFF parity, Emig_Rate_Path
+function test_gendergap_retention_ce_and_un31()
+% TEST_GENDERGAP_RETENTION_CE_AND_UN31 Verifies 0-ULP OFF parity, Emig_Rate_Path
 % retention compression & S3 clinical slack in Compute_Spatial_Transition_Path,
-% closed-loop B2 & Joint B1+B2 SS1/SS2 CE% shifts, and UN-31 MIT pre-unlock
+% closed-loop GenderGap & Joint Satellite GE SS1/SS2 CE% shifts, and UN-31 MIT pre-unlock
 % causality + <1e-14 spatial conservation.
 
     audit_no_magic_floats('src/ledgers/Apply_Transit250m_Household_Feedback.m');
@@ -53,7 +53,7 @@ function test_wave_b2b_retention_ce_and_un31()
                any(Tr_B2.Spatial_GE.S3_Slack_Add_Path(end, :) >  0.0), ...
             sprintf('%s: Occupational/S3 parity must lift S3_Slack_Add_Path.', pid));
 
-        % 2. Closed-loop Surrogate CE%: OFF vs B1 vs B2 vs Joint B1+B2
+        % 2. Closed-loop Surrogate CE%: OFF vs Transit250m vs GenderGap vs Joint Satellite GE
         FB_0   = Apply_Transit250m_Household_Feedback(P0, struct());
         FB_B1  = Apply_Transit250m_Household_Feedback(P0, struct('Enable_Transit250m_GE_Feedback', true));
         FB_B2  = Apply_Transit250m_Household_Feedback(P0, struct('Enable_GenderGap_GE_Feedback',   true));
@@ -61,14 +61,14 @@ function test_wave_b2b_retention_ce_and_un31()
                      'Enable_Transit250m_GE_Feedback', true, 'Enable_GenderGap_GE_Feedback', true));
 
         assert(FB_0.Delta_CE_SS1_Pct == 0.0 && FB_0.Delta_CE_SS2_Pct == 0.0, ...
-            sprintf('%s: Expected 0.00e+00 CE%% delta when both B1 and B2 gates are false.', pid));
+            sprintf('%s: Expected 0.00e+00 CE%% delta when both satellite GE gates are false.', pid));
         assert(isequaln(FB_B2.Params_SS2_Ebar, P0), ...
-            sprintf('%s: B2-only gate must leave Params.ebar_energy 0-ULP untouched.', pid));
+            sprintf('%s: GenderGap-only gate must leave Params.ebar_energy 0-ULP untouched.', pid));
         assert(FB_B2.Delta_CE_SS2_Pct > 0.0 && FB_B12.Delta_CE_SS2_Pct > FB_B1.Delta_CE_SS2_Pct, ...
-            sprintf('%s: Care-bandwidth L_rel + retention must yield positive SS2 CE%% lift and superpose cleanly with B1.', pid));
+            sprintf('%s: Care-bandwidth L_rel + retention must yield positive SS2 CE%% lift and superpose cleanly with Transit250m.', pid));
     end
 
-    % 3. UN-31 Transition Trajectory under B2 & Joint B1+B2 (NZ and FI)
+    % 3. UN-31 Transition Trajectory under GenderGap & Joint Satellite GE (NZ and FI)
     un_twins = {'NZ_Dunedin1972', 'FI_FBC1987'};
     for p = 1:numel(un_twins)
         pid = un_twins{p};
@@ -85,12 +85,12 @@ function test_wave_b2b_retention_ce_and_un31()
         assert(U_B12.Pre_Unlock_MaxDiff == 0.0 && ...
                U_B12.Max_Plane_Closure_Err < 1e-14 && ...
                U_B12.Max_Spatial_Rollup_Err < 1e-14, ...
-            sprintf('%s: UN-31 MIT causality or <1e-14 conservation failed under Joint B1+B2.', pid));
+            sprintf('%s: UN-31 MIT causality or <1e-14 conservation failed under Joint Satellite GE.', pid));
         assert(~isequaln(U_B12.SS1_to_SS2_Ref.Y_Nat_31xT, U_Off.SS1_to_SS2_Ref.Y_Nat_31xT), ...
-            sprintf('%s: Joint B1+B2 feedback must shift dynamic UN-31 trajectories.', pid));
+            sprintf('%s: Joint Satellite GE feedback must shift dynamic UN-31 trajectories.', pid));
     end
 
-    fprintf('[PASS] test_wave_b2b_retention_ce_and_un31: Emig_Rate_Path, S3 slack, Joint B1+B2 CE%%, & UN-31 verified.\n');
+    fprintf('[PASS] test_gendergap_retention_ce_and_un31: Emig_Rate_Path, S3 slack, Joint Satellite GE CE%%, & UN-31 verified.\n');
 end
 
 function audit_no_magic_floats(rel_path)

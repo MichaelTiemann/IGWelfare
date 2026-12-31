@@ -1,10 +1,10 @@
 function test_un31_transition_trajectory()
 % TEST_UN31_TRANSITION_TRAJECTORY Verifies Compute_UN31_Transition_Trajectory.m:
-%   1. Comment-stripped zero-magic-number float literal audit
-%   2. 0-ULP caller Params immutability, <1e-14 5-plane & 5->8 spatial conservation at all knots
-%   3. Day-0 Hirano-Toda capitalization jump on UN_EQ_02 (top-1% wealth) & UN_EQ_03 (AHC poverty)
-%   4. 0.00e+00 pre-unlock Two-Key MIT causality vs. PreAnnounced (Anticipate_SS2 = true)
-%   5. Contemporaneous 2026 Finland catch-up milestones, currency hygiene, & tempname() CSV export
+% 1. Comment-stripped zero-magic-number float literal audit
+% 2. 0-ULP caller Params immutability, <1e-14 5-plane & 5->8 spatial conservation at all knots
+% 3. Day-0 Hirano-Toda capitalization jump on UN_EQ_02 (top-1% wealth) & UN_EQ_03 (AHC poverty)
+% 4. 0.00e+00 pre-unlock Two-Key MIT causality vs. PreAnnounced (Anticipate_SS2 = true)
+% 5. Contemporaneous 2026 Finland catch-up milestones, currency hygiene, & tempname CSV export
 
     % 1. Comment-stripped float-literal hygiene audit
     allowed_floats = {'0.0', '1.0', '10.0', '100.0', '1e-6', '1e-9', '1e-12', '1e-14', '1e-15'};
@@ -29,7 +29,7 @@ function test_un31_transition_trajectory()
     P_NZ   = Configure_Model_Params(struct('Profile_ID', 'NZ_Dunedin1972'));
     P_Snap = P_NZ;
 
-    % 2. Default MIT causal run with tempname() CSV export
+    % 2. Default MIT causal run with tempname CSV export
     Traj_NZ = Compute_UN31_Transition_Trajectory(P_NZ, struct('Write_CSV', true, 'OutputDir', tmp_dir));
     assert(isequaln(P_NZ, P_Snap), 'Caller Params mutated by Compute_UN31_Transition_Trajectory.');
     assert(Traj_NZ.T_Pts == 21 && Traj_NZ.Calendar_Years_T(1) == 2026 && Traj_NZ.Calendar_Years_T(end) == 2086);

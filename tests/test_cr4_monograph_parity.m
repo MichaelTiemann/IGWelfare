@@ -2,19 +2,19 @@ function test_cr4_monograph_parity()
 %% WAVE CR4 AUTOMATED MONOGRAPH, GLOSSARY & GFM/MATHJAX PARITY GATE
 % File: tests/test_cr4_monograph_parity.m
 % Verifies across the monograph & reference suite that:
-%   1. Live test_*.m count (>= 72) is strictly synchronized across README.md,
-%      USER_GUIDE.md, Document 2.md, and Document 2E.md.
-%   2. All Wave CR1-CR4 architectural, empirical, and code-to-doc tokens
-%      (Local_Government_Overlay, Compute_Local_Rates_And_Infra_Dividend_Ledger.m,
-%      Plot_LocalRates_And_InfraDividend.m, 18-line Table 31 Crown-Local split,
-%      Consolidated General-Gov vs. CrownOnly Sankey scope, NZ 96% Sector 4B vs.
-%      Finland 58% municipal human-capital compact, and exact solved rates/UAGC
-%      dividends) appear accurately across README, GLOSSARY, USER_GUIDE,
-%      Documents 1A-1E, Documents 2/2A/2B/2E, Finland_Twin_Validation.md, and
-%      docs/handoffs/archive/HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md.
-%   3. Strict GFM / MathJax hygiene holds across all updated Markdown files
-%      (zero tabs, zero raw <sub>/<sup>, zero forbidden macros, zero unrendered
-%      MathJax in headings or blockquotes, and zero bare-$ currency glitter bombs).
+% 1. Live test_*.m count (>= 72) is strictly synchronized across README.md,
+%    USER_GUIDE.md, Document 2.md, and Document 2E.md.
+% 2. All CR4 architectural, empirical, and code-to-doc tokens
+%    (Local_Government_Overlay, Compute_Local_Rates_And_Infra_Dividend_Ledger.m,
+%    Plot_LocalRates_And_InfraDividend.m, 18-line Table 31 Crown-Local split,
+%    Consolidated General-Gov vs. CrownOnly Sankey scope, NZ 96% Sector 4B vs.
+%    Finland 58% municipal human-capital compact, and exact solved rates/UAGC
+%    dividends) appear accurately across README, GLOSSARY, USER_GUIDE,
+%    Documents 1A-1E, Documents 2/2A/2B/2E, Finland_Twin_Validation.md, and
+%    docs/handoffs/archive/HANDOFF_COUNCIL_RATES_AND_INFRA_DIVIDEND.md.
+% 3. Strict GFM / MathJax hygiene holds across all updated Markdown files
+%    (zero tabs, zero raw <sub>/<sup>, zero forbidden macros, zero unrendered
+%    MathJax in headings or blockquotes, and zero bare-$ currency glitter bombs).
 
 Ensure_Workbench_Initialized;
 
