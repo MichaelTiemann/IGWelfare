@@ -89,6 +89,19 @@ function test_wellbeing_satellite_spec()
     end
     assert(threw_ge, 'Expected IGWelfare:InvalidGEFeedbackSpec on out-of-bounds ebar_min_ratio.');
 
+
+    % Verify 6-profile (NZ x FI x SE) Spatial_GE_Feedback_Config parity & default-OFF gates
+    all_twins = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'FI_FBC1987', 'FI_Peruskoulu1967', 'SE_SCB1987', 'SE_Grundskola1962'};
+    for k_tw = 1:numel(all_twins)
+        S_tw = Load_Wellbeing_Projection_Spec(all_twins{k_tw});
+        assert(isfield(S_tw, 'GE_Feedback') && S_tw.GE_Feedback.N_Params == 16, ...
+            sprintf('%s: expected 16 validated Spatial_GE_Feedback_Config keys.', all_twins{k_tw}));
+        assert(~S_tw.GE_Feedback.Gate_Defaults.Enable_Transit250m_GE_Feedback && ...
+               ~S_tw.GE_Feedback.Gate_Defaults.Enable_GenderGap_GE_Feedback && ...
+               ~S_tw.GE_Feedback.Gate_Defaults.Enable_ParetoTaxBase_Audit, ...
+            sprintf('%s: expected default-OFF Spatial GE feedback gates.', all_twins{k_tw}));
+    end
+
     fprintf('[PASS] test_wellbeing_satellite_spec: 3 satellites, 0-ULP NZ/FI scales, <1e-14 rollup, and Pareto alpha verified.\n');
 end
 
