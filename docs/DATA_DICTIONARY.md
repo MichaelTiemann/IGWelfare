@@ -174,7 +174,7 @@ Exported ledger directory root: `output/<Profile_ID>/`.
 | `{KinTime}` | `WhanauTime`, `KinTime` |
 | `{AgencyHasData}` | `StatsNZ_HasData`, `Official_HasData` |
 
-### Canonical Tables Registry (`115` Registered Schemas)
+### Canonical Tables Registry (`118` Registered Schemas)
 
 | Registry ID | Filename Pattern | Tier | Producer `.m` Module | Primary Key(s) |Cols| Explorer Consumers |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
@@ -206,6 +206,9 @@ Exported ledger directory root: `output/<Profile_ID>/`.
 | `Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare` | `Table20_Annual_MirrorInvestments_Vs_7SegmentWelfare_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Synergy_And_Mirror_Ledger.m` | `Year` | `26` | `clearinghouse` |
 | `Table20B_Mirror_Assist_BoxScore` | `Table20B_Mirror_Assist_BoxScore_{Anchor}.csv` | `E2` | `src/ledgers/Build_Mirror_Hero_Views.m` | `Constituency_Slot` | `7` | `clearinghouse` |
 | `Table20C_SixHeroes_OneSummit_Summary` | `Table20C_SixHeroes_OneSummit_Summary_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_MirrorInvestments_HeroSuite.m` | `Hero_ID` | `9` | `clearinghouse` |
+| `Table20D_AbandonedHeroes_Counterfactual_Summary` | `Table20D_AbandonedHeroes_Counterfactual_Summary_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_AbandonedHeroes_CounterfactualSuite.m` | `Hero_ID` | `18` | — |
+| `Table20E_HeroCombos_PluggedLeaks_Summary` | `Table20E_HeroCombos_PluggedLeaks_Summary_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_HeroCombos_CounterfactualSuite.m` | `Combo_ID` | `19` | — |
+| `Table20F_HeroCombos_WithRewiring_Summary` | `Table20F_HeroCombos_WithRewiring_Summary_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_HeroCombos_CounterfactualSuite.m` | `Combo_ID` | `19` | — |
 | `Table21_Hierarchical_Complementarity_Wedges` | `Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_Hierarchical_Complementarity_Wedges.m` | `StepOrder`, `Layer_Code` | `6` | — |
 | `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories` | `Table21_Doc3_LTFM_Sinkhole_Defense_Trajectories_{Anchor}.csv` | `E2` | `plots/hero_and_sankey/Plot_Doc3_CoalitionSynergies_And_LTFMSinkhole.m` | `Year` | `26` | `mirage` |
 | `Table22_Doc1D_LaunchPlans_OrbitalComparison` | `Table22_Doc1D_LaunchPlans_OrbitalComparison_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_LaunchPlans.m` | `Year` | `13` | — |
