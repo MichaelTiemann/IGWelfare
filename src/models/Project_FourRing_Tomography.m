@@ -43,7 +43,7 @@ M       = SDGCat.M;
 Regions = Params.Regions;
 R       = numel(Regions);
 
-% WAVE_T3C_TOMOGRAPHY_ANCHOR_AND_BATCH: Persistent SS0 anchor + multi-mask [K x 3] batch evaluation
+% Persistent SS0 anchor + multi-mask [K x 3] batch evaluation
 persistent AnchorCache;
 if isempty(AnchorCache)
     AnchorCache = struct();

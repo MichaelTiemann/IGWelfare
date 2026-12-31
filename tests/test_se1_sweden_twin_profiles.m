@@ -2,17 +2,17 @@ function test_se1_sweden_twin_profiles()
 %% WAVE SE1 CONTRACT TEST: SWEDEN 5REG OUT-OF-SAMPLE TWIN #3 (SE_Grundskola1962 -> SE_SCB1987)
 % File: tests/test_se1_sweden_twin_profiles.m
 % Verifies:
-%   1. Profile loading, inheritance (SE_Grundskola1962 -> SE_SCB1987), Stockholm South-node N2S
-%      topology, 5reg <-> 4reg linear rollup (< 1e-12), universal daruich_mult parity, and exact
-%      0-ULP invariance across all 19 Table 33 deep structural parameters vs NZ & Finland.
-%   2. Floating-SEK 5-Sector Exergy & 2-Node Snitt-2 (SE1/SE2 -> SE3/SE4) HVDC equilibrium,
-%      Paris NDC compliance (Stockholm 4reg), SDG capability catalog (SE), and 76-indicator
-%      se_wellbeing_projection.yaml across 5 Swedish regions.
-%   3. 6-event Swedish historical & chokepoint shock ledger (1991-2026: Kronkrisen_1991 to
-%      Baltic_Hormuz_2026), < 1e-12 sequential carryover, 2026 S_SS0_Init_5 closure, Table 43,
-%      Tables 43B-43C, and 4-regime Coupled Hysteresis (Table 43D PreShock_SS2_Entry zero retreat).
-%   4. Tier-2 4-Sector Flow-of-Funds SFC ledger (Table 46 < 1e-12 quadruple-entry closure in SEK)
-%      and Fiduciary Mandate Scorecard (Table 47 live Historical_Bellman_Table43D & Twin_Basis_3).
+% 1. Profile loading, inheritance (SE_Grundskola1962 -> SE_SCB1987), Stockholm South-node N2S
+%    topology, 5reg <-> 4reg linear rollup (< 1e-12), universal daruich_mult parity, and exact
+%    0-ULP invariance across all 19 Table 33 deep structural parameters vs NZ & Finland.
+% 2. Floating-SEK 5-Sector Exergy & 2-Node Snitt-2 (SE1/SE2 -> SE3/SE4) HVDC equilibrium,
+%    Paris NDC compliance (Stockholm 4reg), SDG capability catalog (SE), and 76-indicator
+%    se_wellbeing_projection.yaml across 5 Swedish regions.
+% 3. 6-event Swedish historical & chokepoint shock ledger (1991-2026: Kronkrisen_1991 to
+%    Baltic_Hormuz_2026), < 1e-12 sequential carryover, 2026 S_SS0_Init_5 closure, Table 43,
+%    Tables 43B-43C, and 4-regime Coupled Hysteresis (Table 43D PreShock_SS2_Entry zero retreat).
+% 4. Tier-2 4-Sector Flow-of-Funds SFC ledger (Table 46 < 1e-12 quadruple-entry closure in SEK)
+%    and Fiduciary Mandate Scorecard (Table 47 live Historical_Bellman_Table43D & Twin_Basis_3).
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');

@@ -1,14 +1,14 @@
 function test_profile_baseline_isolation()
 %% WAVE E REGRESSION & PROFILE ISOLATION SUITE
 % Verifies:
-%   1) NZ_Dunedin1972 numerical outputs are 100% bit-for-bit identical across
-%      Apply_Empirical_Data, Default_Reform_Phase_Specs, Apply_Policy_Regime
-%      (P0_Early_0to5, P1P2_Late_6to17, BN_FrontLoad, SS1, SS2), and
-%      Compute_Synergy_And_Mirror_Ledger (Table 19, Table 19E, Table 20).
-%   2) FI_FBC1987 and FI_Peruskoulu1967 use their own baseline labor tax
-%      (32.5% and 23.5%), VM general-government debt trajectory, EUR currency,
-%      budget-matched Step 2 increments, and institutional labels with zero
-%      stray "NZD", "17.9%", "PAYE", "NZ Super", or "Te Kahui Waka" bleed.
+% 1) NZ_Dunedin1972 numerical outputs are 100% bit-for-bit identical across
+%    Apply_Empirical_Data, Default_Reform_Phase_Specs, Apply_Policy_Regime
+%    (P0_Early_0to5, P1P2_Late_6to17, BN_FrontLoad, SS1, SS2), and
+%    Compute_Synergy_And_Mirror_Ledger (Table 19, Table 19E, Table 20).
+% 2) FI_FBC1987 and FI_Peruskoulu1967 use their own baseline labor tax
+%    (32.5% and 23.5%), VM general-government debt trajectory, EUR currency,
+%    budget-matched Step 2 increments, and institutional labels with zero
+%    stray "NZD", "17.9%", "PAYE", "NZ Super", or "Te Kahui Waka" bleed.
 
 setup_igw_paths;
 clear Load_Empirical_Profile; % Flush persistent profile cache after YAML schema updates
@@ -65,7 +65,7 @@ assert(L_FI87.req_tax_pct > 28.0 && L_FI87.req_tax_pct < 30.0, ...
 assert(abs(L_FI87.Debt_LTFM_Stock_Fine(abs(L_FI87.Yr_Fine) < 1e-12) - 84.5) < 1e-12, ...
     'FI_FBC1987 Yr-0 debt stock must start at 84.5%% of GDP, not NZ 42.0%%.');
 
-% Sub-Wave E2 checks: Clearinghouse & Divergence ledgers respect profile Debt0_PctGDP and tau_l_base_ss0
+% checks: Clearinghouse & Divergence ledgers respect profile Debt0_PctGDP and tau_l_base_ss0
 CL_NZ   = Compute_Assembly_Clearinghouse_Ledger(P_NZ);
 CL_FI87 = Compute_Assembly_Clearinghouse_Ledger(P_FI87);
 assert(abs(CL_NZ.Paths.S0_Baseline_OnTrack.Macro_Cont.Debt_PctGDP_t(1) - 42.0) == 0, ...

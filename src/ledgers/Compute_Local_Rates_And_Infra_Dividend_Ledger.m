@@ -352,7 +352,7 @@ Out.Exergy_SS0                         = Eq_SS0;
 Out.Exergy_Reform                      = Eq_Ref26;
 Out.Exergy_Reform_From_2023            = Eq_Ref23;
 
-% Primary Wave CR2 household dividend & regressivity metrics:
+% Primary local-rates household dividend & regressivity metrics:
 Out.Rates_Per_HH_Pre2023_Nat_t         = Sim_Pre23.Rates_Per_HH_Nat_t;
 Out.Rates_Per_HH_SS0_Reg_TxN           = Sim_SS0.Rates_Per_HH_Reg_TxN;
 Out.Rates_Per_HH_Reform_Reg_TxN        = Sim_Ref.Rates_Per_HH_Reg_TxN;

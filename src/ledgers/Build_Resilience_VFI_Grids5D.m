@@ -4,7 +4,7 @@ function [Grids5D, jDist_Init, Params, Canon_Meta] = Build_Resilience_VFI_Grids5
 % Constructs the exact 5D Experience-Asset household & firm VFI Toolkit grids used by
 % Eval_Resilience_Bellman_Tail_Check (Table 41) and Eval_Spatial_Bellman_Exception (Table 43C)
 % without mutating caller Params or solved steady-state caches.
-% Optional Wave H2-A Haz_Opts.Enable_Insurance_Retreat_Overlay = true augments exogenous z
+% Optional Haz_Opts.Enable_Insurance_Retreat_Overlay = true augments exogenous z
 % with the absorbing binary hazard-zone collateral factor z_haz in {0, 1} (2.0x Kronecker).
 
 if nargin < 2 || isempty(Grid_Mode)

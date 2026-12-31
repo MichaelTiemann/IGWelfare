@@ -5,10 +5,10 @@ function Out = Solve_Spatial_Hysteresis_FixedPoint(Params, Spatial_Ledger, Opts)
 % safeguarded Walker-Ni Anderson Acceleration, coupling:
 %   1. Dixit-Pindyck Sunk-Cost Asymmetric Regional Firm Exit/Re-Entry (Firm_r Markov Pi_z).
 %   2. Shared Commercial + Residential Fixed-Cost Denominator D_base(w_pop, omega_firm)
-%      concentrating trunk overhead, municipal recovery debt service, and Wave H2-B uncapped
+%      concentrating trunk overhead, municipal recovery debt service, and statutory rates-cap uncapped
 %      water utility carve-out surcharges onto remaining regional households.
 %   3. Endogenous 5x6 Gumbel Migration & Skilled Cohort Hollowing (L_skill = w_skill_dom * s_skill),
-%      optionally paired with Wave H2-A absorbing z_haz collateral lock-in when
+%      optionally paired with absorbing z_haz hazard-zone collateral lock-in when
 %      Opts.Enable_Insurance_Retreat_Overlay = true.
 %   4. Upstream Dual-Use Procurement & Ring-4 Clean-Exergy (phi_DC = 1, Sector 2) Stabilization
 %      Floor keeping provincial tradable anchors inside their survival basin.

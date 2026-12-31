@@ -1,14 +1,14 @@
 function test_wave4_platform_contracts()
 %% TEST_WAVE4_PLATFORM_CONTRACTS
-% Enforces Wave 4 platform rationalization & single-source abstraction contracts:
-%   1. Static zero-scatter audit: forbids raw OCTAVE_VERSION, gpuDeviceCount, gpuArray(,
-%      vfi_restore_tables(, fflush(, and .BoxFace outside setup_igw_paths.m and src/utils/.
-%   2. Resolve_Compute_Backend contract (native vs ForceCPU, ToDevice, Zeros, Ones, FlushConsole).
-%   3. IGW_MD5_Hex RFC 1321 test vectors & struct determinism.
-%   4. IGW_Restore_Tables multi-output passthrough.
-%   5. IGW_UI_Style & unified vfi_active_ax dual-axis (yyaxis) peer resolution.
-%   6. run_all_tests tier partition contract ('full', 'pr', 'docs') & zero stale names.
-%   7. Test suite scratch-isolation & tests/output/ golden-master protection contract.
+% Enforces platform rationalization & single-source abstraction contracts:
+% 1. Static zero-scatter audit: forbids raw OCTAVE_VERSION, gpuDeviceCount, gpuArray(,
+%    vfi_restore_tables(, fflush(, and .BoxFace outside setup_igw_paths.m and src/utils/.
+% 2. Resolve_Compute_Backend contract (native vs ForceCPU, ToDevice, Zeros, Ones, FlushConsole).
+% 3. IGW_MD5_Hex RFC 1321 test vectors & struct determinism.
+% 4. IGW_Restore_Tables multi-output passthrough.
+% 5. IGW_UI_Style & unified vfi_active_ax dual-axis (yyaxis) peer resolution.
+% 6. run_all_tests tier partition contract ('full', 'pr', 'docs') & zero stale names.
+% 7. Test suite scratch-isolation & tests/output/ golden-master protection contract.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

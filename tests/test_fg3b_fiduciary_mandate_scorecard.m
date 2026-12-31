@@ -2,19 +2,19 @@ function test_fg3b_fiduciary_mandate_scorecard()
 %% WAVE FG3b CONTRACT TEST: TWO-PRICE CGPI CAP, SEAMS 4 & 5b, & TABLE 47 FIDUCIARY SCORECARD
 % File: tests/test_fg3b_fiduciary_mandate_scorecard.m
 % Verifies:
-%   1. Opt-in Enable_TwoPrice_CGPI_Wedge in Compute_Statutory_Rates_Cap_Sidecar.m:
-%      exact 0-ULP parity when false; tighter real civil-construction cap, higher preventive
-%      cannibalization on SS0 when true, and exact budget conservation (< 1e-11).
-%   2. Seam 4 (Include_PreShock_SS2_Entry in Solve_Spatial_Hysteresis_FixedPoint.m):
-%      exact 3-regime parity when false; 4-regime Table 43D when true showing PreShock_SS2_Entry
-%      achieves p_Retreat == 0.0, Net_Collateral_Haircut == 0.0 (zero trough breach & zero Cat-3
-%      buyout liability on Gabrielle_2023), and preserves Rural_North omega_FP > 0.50.
-%   3. Seam 5b (Enable_Live_Exergy_Chokepoint in Historical & Spatial Slack ledgers):
-%      exact 0-ULP parity when false; unconditioned (phi_DC = 0) amplifies Hormuz_Closure
-%      drawdown and fiscal cost relative to conditioned (phi_DC = 1) with exact mass conservation.
-%   4. Compute_Fiduciary_Mandate_Scorecard.m (Table 47) across NZ_Dunedin1972 and FI_FBC1987:
-%      M4 dominance across all 4+1+E4 axes, [E4] stamp metadata, and isolated tempname() CSV export.
-%   5. Automated numeric-literal and zero-tab audit across new FG3b modules.
+% 1. Opt-in Enable_TwoPrice_CGPI_Wedge in Compute_Statutory_Rates_Cap_Sidecar.m:
+%    exact 0-ULP parity when false; tighter real civil-construction cap, higher preventive
+%    cannibalization on SS0 when true, and exact budget conservation (< 1e-11).
+% 2. Seam 4 (Include_PreShock_SS2_Entry in Solve_Spatial_Hysteresis_FixedPoint.m):
+%    exact 3-regime parity when false; 4-regime Table 43D when true showing PreShock_SS2_Entry
+%    achieves p_Retreat == 0.0, Net_Collateral_Haircut == 0.0 (zero trough breach & zero Cat-3
+%    buyout liability on Gabrielle_2023), and preserves Rural_North omega_FP > 0.50.
+% 3. Seam 5b (Enable_Live_Exergy_Chokepoint in Historical & Spatial Slack ledgers):
+%    exact 0-ULP parity when false; unconditioned (phi_DC = 0) amplifies Hormuz_Closure
+%    drawdown and fiscal cost relative to conditioned (phi_DC = 1) with exact mass conservation.
+% 4. Compute_Fiduciary_Mandate_Scorecard.m (Table 47) across NZ_Dunedin1972 and FI_FBC1987:
+%    M4 dominance across all 4+1+E4 axes, [E4] stamp metadata, and isolated tempname CSV export.
+% 5. Automated numeric-literal and zero-tab audit across new FG3b modules.
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');
@@ -98,7 +98,7 @@ assert(SL_DC0.Live_Exergy_Chokepoint.Grid_Stress_Amp_SS0 > SL_DC1.Live_Exergy_Ch
 fprintf('  [PASS] Gate 3: Seam 5b live Hormuz_Closure HVDC/phi_DC coupling (%.2f%% GDP at phi_DC=0 vs %.2f%% at phi_DC=1) verified.\n', ...
     fis_dc0_6(6), fis_dc1_6(6));
 
-%% Gate 4: Collision-Free Table 47 Fiduciary Mandate Scorecard (NZ & FI + tempname() Sandbox)
+%% Gate 4: Collision-Free Table 47 Fiduciary Mandate Scorecard (NZ & FI + tempname Sandbox)
 tmp_dir = tempname();
 mkdir(tmp_dir);
 cleanup_tmp = onCleanup(@() rmdir(tmp_dir, 's'));

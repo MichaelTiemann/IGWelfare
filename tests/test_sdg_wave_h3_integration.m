@@ -2,12 +2,12 @@ function test_sdg_wave_h3_integration()
 %% INTEGRATION & REGRESSION TEST: WAVE H3 COMPOSE_POLICY_BUNDLE & TRANSITION PATH
 % File: tests/test_sdg_wave_h3_integration.m
 % Verifies:
-%   1. Zero-regression bit-for-bit Params invariance when Enable_SDG_Feedback == false (default)
-%   2. Automatic BundleMeta.SDG_Ledger & scalar BODE3/Dreze-Stern attachment across NZ & FI
-%   3. Zero-double-counting under Enable_SDG_Feedback == true on standalone -C05 and -C24
-%   4. Active residual BODE3 lifetable feedback on +C10, +C26, SS2, & Coalition_2026 + ReturnFn check
-%   5. 60-year Compute_Spatial_Transition_Path T_SDG_Path, NDC clean-air/water coupling, & SS2 sink
-%   6. Finnish twin (FI_FBC1987) 60-year transition path parity.
+% 1. Zero-regression bit-for-bit Params invariance when Enable_SDG_Feedback == false (default)
+% 2. Automatic BundleMeta.SDG_Ledger & scalar BODE3/Dreze-Stern attachment across NZ & FI
+% 3. Zero-double-counting under Enable_SDG_Feedback == true on standalone -C05 and -C24
+% 4. Active residual BODE3 lifetable feedback on +C10, +C26, SS2, & Coalition_2026 + ReturnFn check
+% 5. 60-year Compute_Spatial_Transition_Path T_SDG_Path, NDC clean-air/water coupling, & SS2 sink
+% 6. Finnish twin (FI_FBC1987) 60-year transition path parity.
 
 Ensure_Workbench_Initialized;
 

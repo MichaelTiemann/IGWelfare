@@ -1,15 +1,15 @@
 function test_finland_out_of_sample_validation()
 %% WAVE J GATE: OUT-OF-SAMPLE FINLAND OVER-IDENTIFICATION & ZERO SILENT NZ FALLBACKS
 % Verifies:
-%   1. Exact 0-ULP deep-parameter lock across NZ_Dunedin1972, FI_Peruskoulu1967, and FI_FBC1987.
-%   2. Untuned structural transition (FI_Peruskoulu1967 -> FI_FBC1987 institutions) predicts
-%      Delta IGE strictly inside Pekkarinen, Uusitalo & Kerr (2009, JPubE) 95% CI [-34%, -12%]
-%      and satisfies all 5 empirical register moment bands with zero country-specific residuals.
-%   3. Zero silent NZ welfare target bleed ([11.945, 13.739, 14.888, 17.515]) on FI_FBC1987 or
-%      FI_Peruskoulu1967 in Resolve_Profile_Headline_Targets & Compute_Synergy_And_Mirror_Ledger,
-%      while preserving exact 0-ULP values on NZ_Dunedin1972.
-%   4. Korjausvelka Infrastructure_Baseline bound cleanly on FI_FBC1987 & NZ_Dunedin1972.
-%   5. Headless 3-panel plot & CSV export isolated cleanly inside tempdir (zero output/ dirt).
+% 1. Exact 0-ULP deep-parameter lock across NZ_Dunedin1972, FI_Peruskoulu1967, and FI_FBC1987.
+% 2. Untuned structural transition (FI_Peruskoulu1967 -> FI_FBC1987 institutions) predicts
+%    Delta IGE strictly inside Pekkarinen, Uusitalo & Kerr (2009, JPubE) 95% CI [-34%, -12%]
+%    and satisfies all 5 empirical register moment bands with zero country-specific residuals.
+% 3. Zero silent NZ welfare target bleed ([11.945, 13.739, 14.888, 17.515]) on FI_FBC1987 or
+%    FI_Peruskoulu1967 in Resolve_Profile_Headline_Targets & Compute_Synergy_And_Mirror_Ledger,
+%    while preserving exact 0-ULP values on NZ_Dunedin1972.
+% 4. Korjausvelka Infrastructure_Baseline bound cleanly on FI_FBC1987 & NZ_Dunedin1972.
+% 5. Headless 3-panel plot & CSV export isolated cleanly inside tempdir (zero output/ dirt).
 
 tmp_root = tempname;
 mkdir(tmp_root);

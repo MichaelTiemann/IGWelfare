@@ -23,6 +23,12 @@ if exist('Phase2_Announcement_Mode', 'var'), tp_opts.Phase2_Announcement_Mode = 
 if isfield(Params, 'Enable_SDG_Feedback') && logical(Params.Enable_SDG_Feedback)
     tp_opts.Enable_SDG_Feedback = true;
 end
+if exist('Couple_Demog_MPL', 'var') && ~isempty(Couple_Demog_MPL)
+    tp_opts.Couple_Demog_MPL = logical(Couple_Demog_MPL);
+end
+if exist('GE_FactorPath', 'var') && isstruct(GE_FactorPath)
+    tp_opts.FactorPath = GE_FactorPath;
+end
 
 if exist('WelfareResults', 'var'), wr_in = WelfareResults; else, wr_in = struct(); end
 if exist('T1', 'var'),             t1_in = T1;             else, t1_in = [];       end
@@ -64,6 +70,11 @@ E_net_dom_path           = TransOut.E_net_dom_path;
 S_pine_path              = TransOut.S_pine_path;
 S_native_path            = TransOut.S_native_path;
 r_bond_path              = TransOut.r_bond_path;
+w_mult_path              = TransOut.w_mult_path;
+Q_mult_GE_path           = TransOut.Q_mult_GE_path;
+Z_tfp_ratio_path         = TransOut.Z_tfp_ratio_path;
+d_mu_z_path              = TransOut.d_mu_z_path;
+Spatial_GE               = TransOut.Spatial_GE;
 
 %% 2. PLOT TRANSITION FIGURES (FIGURES 1, 2, AND 3)
 if N_reg == 5

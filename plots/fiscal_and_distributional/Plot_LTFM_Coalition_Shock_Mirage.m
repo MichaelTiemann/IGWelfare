@@ -20,7 +20,7 @@ if nargin < 2 || isempty(Params) || ~isfield(Params, 'Profile_ID')
 end
 if nargin < 3 || isempty(Opts), Opts = struct(); end
 
-% WAVE_T3C_MIRAGE_COMPUTE_ONLY: Opt-in ComputeOnly / SkipFigureExport bypass for headless math tests
+% Opt-in ComputeOnly / SkipFigureExport bypass for headless math tests
 compute_only = isfield(Opts, 'ComputeOnly') && logical(Opts.ComputeOnly);
 skip_fig_exp = compute_only ...
             || (isfield(Opts, 'SkipFigureExport') && logical(Opts.SkipFigureExport)) ...

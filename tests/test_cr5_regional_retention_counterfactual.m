@@ -2,20 +2,20 @@ function test_cr5_regional_retention_counterfactual()
 %% WAVE CR5 REGRESSION GATE: NATIONAL EQUALIZATION (phi=0) vs. REGIONAL NEST-FEATHERING (phi=1)
 % File: tests/test_cr5_regional_retention_counterfactual.m
 % Verifies across NZ_Dunedin1972, NZ_GUiNZ2009, and FI_FBC1987 that:
-%   1. Iso-fiscal regional post-shield tax capacity kappa_r conserves the national budget
-%      identically across every phi in linspace(0, 1, 5) (< 1e-12), with high-Q primate/enclave
-%      capacity strictly exceeding Rural_North capacity (kappa_Primate > 1 > kappa_Rural_North).
-%   2. National Equalization (phi = 0, Piketty / Valtionosuus) strictly dominates pure Origin-Retained
-%      Nest-Feathering (phi = 1) on population-weighted National 5D Bellman CE% welfare (> 1.20 pp
-%      across all profiles; > 3.50 pp in NZ), Rural_North CE% welfare (> 3.00 pp across all profiles;
-%      > 8.00 pp in NZ), Rural_North youth launch skill h_bar, and lower Abroad brain drain.
-%   3. Pure Regional Retention (phi = 1) widens inter-regional CE% dispersion (Pop_SD_CE_pp and
-%      MaxMin_Gap_pp) and induces Tiebout land-price capitalization that leaves even the Primate
-%      metro strictly below its interior peak.
-%   4. In the High-Amenity Visitor Enclave (Queenstown-Lakes / Levi-Lapland) vs. Rural_North audit,
-%      pairing phi = 0 National Progressive Pooling with a Visitor Peak-Load Levy delivers lower
-%      Year-30 resident council rates in BOTH Rural_North and the Visitor Enclave while cooling
-%      enclave house prices rather than bidding them up.
+% 1. Iso-fiscal regional post-shield tax capacity kappa_r conserves the national budget
+%    identically across every phi in linspace(0, 1, 5) (< 1e-12), with high-Q primate/enclave
+%    capacity strictly exceeding Rural_North capacity (kappa_Primate > 1 > kappa_Rural_North).
+% 2. National Equalization (phi = 0, Piketty / Valtionosuus) strictly dominates pure Origin-Retained
+%    Nest-Feathering (phi = 1) on population-weighted National 5D Bellman CE% welfare (> 1.20 pp
+%    across all profiles; > 3.50 pp in NZ), Rural_North CE% welfare (> 3.00 pp across all profiles;
+%    > 8.00 pp in NZ), Rural_North youth launch skill h_bar, and lower Abroad brain drain.
+% 3. Pure Regional Retention (phi = 1) widens inter-regional CE% dispersion (Pop_SD_CE_pp and
+%    MaxMin_Gap_pp) and induces Tiebout land-price capitalization that leaves even the Primate
+%    metro strictly below its interior peak.
+% 4. In the High-Amenity Visitor Enclave (Queenstown-Lakes / Levi-Lapland) vs. Rural_North audit,
+%    pairing phi = 0 National Progressive Pooling with a Visitor Peak-Load Levy delivers lower
+%    Year-30 resident council rates in BOTH Rural_North and the Visitor Enclave while cooling
+%    enclave house prices rather than bidding them up.
 
 Ensure_Workbench_Initialized;
 

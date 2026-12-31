@@ -1,17 +1,17 @@
 function test_cohort_weight_identity()
 %TEST_COHORT_WEIGHT_IDENTITY Document 2B s5.1: Flow = p x c_cond, checked on Table14.
-%   Document 2B.md, section 5.1 item 1 ("Cohort-Weighted Ribbon Width Identity"):
-%       Flow_{g,i}^cohort = p_{g,i} * c_{g,i}^cond
-%   i.e. for every node i and scenario, <SS>_CohortFlow_kNZD must equal
-%   <SS>_Pop_Pct/100 * <SS>_CondPerChild_kNZD in the exported
-%   Table14_FiscalLedger_6Gate_Decomp_<Region>.csv (3 scenarios x 29 nodes x 6 regions).
-%   Tolerance TOL = 0.015 kNZD, derived from the 2-decimal rounding in the CSV:
-%   flow +-0.005, cond +-0.005 x p (p<=1), pop +-0.00005 x cond (cond<=~70) => <=0.0134.
-%   The tolerance is NOT widened to fit the data: where the identity fails the test
-%   fails and lists the rows. Build_Custom_Table14_Fiscal_CSV computes
-%   Cond = Flow ./ max(0.01, Pop_29/100) with Pop_29 in percent, so the 0.01 floor is a
-%   1% population share, not a numerical guard; nodes below 1% get CondPerChild that
-%   is too low by a factor pop/1%.
+% Document 2B.md, section 5.1 item 1 ("Cohort-Weighted Ribbon Width Identity"):
+%     Flow_{g,i}^cohort = p_{g,i} * c_{g,i}^cond
+% i.e. for every node i and scenario, <SS>_CohortFlow_kNZD must equal
+% <SS>_Pop_Pct/100 * <SS>_CondPerChild_kNZD in the exported
+% Table14_FiscalLedger_6Gate_Decomp_<Region>.csv (3 scenarios x 29 nodes x 6 regions).
+% Tolerance TOL = 0.015 kNZD, derived from the 2-decimal rounding in the CSV:
+% flow +-0.005, cond +-0.005 x p (p<=1), pop +-0.00005 x cond (cond<=~70) => <=0.0134.
+% The tolerance is NOT widened to fit the data: where the identity fails the test
+% fails and lists the rows. Build_Custom_Table14_Fiscal_CSV computes
+% Cond = Flow ./ max(0.01, Pop_29/100) with Pop_29 in percent, so the 0.01 floor is a
+% 1% population share, not a numerical guard; nodes below 1% get CondPerChild that
+% is too low by a factor pop/1%.
 testsDir = fileparts(mfilename('fullpath'));
 addpath(testsDir);
 outDir = fullfile(testsDir, 'output', 'NZ_Dunedin1972');

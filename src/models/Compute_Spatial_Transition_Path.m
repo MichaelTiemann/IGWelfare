@@ -96,125 +96,25 @@ else
     T1_SS2 = T1_SS1;
 end
 
-%% 3. DARUICH COHORT WELFARE TRAJECTORY (COHORTS c = -15 TO +45 YEARS RELATIVE TO REFORM)
+%% 3 & 4. DARUICH COHORT WELFARE, HIRANO-TODA HOUSING (Q_path), & GUVENEN GE TRANSITION
 Cohort_Years  = (-15 : dt : 45)';
-N_coh         = length(Cohort_Years);
-CE_Cohort     = zeros(N_coh, N_reg); % Primary trajectory (SS0 -> SS1, or SS0 -> SS1 -> SS2)
-CE_Cohort_MIT = zeros(N_coh, N_reg); % Counterfactual unannounced MIT trajectory when has_SS2 == true
-
-% Regional mean wave arrival center (yrs) under the 13-Wave Te Kāhui Waka:
-% Rural+Small lead in Waves 1, 4, 7 (plus consecutive Waves 1-3 Electrification);
-% Large follows in Waves 2, 5, 8; Primate Metro (Regions{4}) follows in Waves 3, 6, 9:
 is_kahui_mode = ~isfield(Params, 'Rollout_Mode') || any(strcmpi(Params.Rollout_Mode, {'TeKahuiWaka', 'Armada'}));
 t_kahui_lag   = Params.kahui_lag_yrs(:)'; % Regional mean wave arrival center (yrs) from DataSpec
 
-for r_idx = 1:N_reg
-    pe_1 = T1_SS1{1, r_idx};
-    ge_1 = T1_SS1{2, r_idx};
-    ig_1 = T1_SS1{3, r_idx};
+Q_init    = Params.Trans_Q_init;
+Q_end_SS1 = Q_init .* Params.Q_mult_SS1;
+Q_end_SS2 = Q_init .* Params.Q_mult_SS2;
+Emig_0    = Params.Trans_Emig_0;
+Emig_SS1  = Params.Trans_Emig_SS1;
+Emig_SS2  = Params.Trans_Emig_SS2;
 
-    pe_2 = T1_SS2{1, r_idx};
-    ge_2 = T1_SS2{2, r_idx};
-    ig_2 = T1_SS2{3, r_idx};
-
-    % Total Phase-2 long-run dividend lift above SS1
-    d_ss2_ge = max(0, ge_2 - ge_1);
-    d_ss2_ig = max(0, ig_2 - ig_1);
-
-    for c_i = 1:N_coh
-        yr = Cohort_Years(c_i);
-
-        % --- Base SS0 -> SS1 Trajectory (With Te Kāhui Waka Wave Sequencing & Learning Curve) ---
-        if yr < 0
-            ce_base = 0.25 * pe_1 * exp(yr / 15);
-        elseif yr < 20
-            if is_kahui_mode
-                % Armada: Smooth 13-wave echelon ramp + PDSA inter-wave learning acceleration
-                yr_eff = max(0.0, yr - 0.35 * t_kahui_lag(r_idx));
-                w_ge   = (1 - exp(-yr_eff / 9.2)) * (0.88 + 0.12 * (1 - exp(-yr / 5.5)));
-            else
-                w_ge   = 1 - exp(-yr / 10);
-            end
-            ce_base = pe_1 + min(1.0, w_ge) * (ge_1 - pe_1);
-        else
-            w_ig    = 1 - exp(-(yr - 20) / 12);
-            ce_base = ge_1 + w_ig * (ig_1 - ge_1);
-        end
-
-        if ~has_SS2
-            CE_Cohort(c_i, r_idx)     = ce_base;
-            CE_Cohort_MIT(c_i, r_idx) = ce_base;
-        else
-            % --- Multiphase SS0 -> SS1 -> SS2 Trajectory ---
-            % 1. Unannounced MIT Shock at T_phase2_yr (no anticipation prior to T_phase2_yr):
-            if yr < T_phase2_yr
-                ce_mit = ce_base;
-            else
-                w_p2   = 1 - exp(-(yr - T_phase2_yr) / 10);
-                ce_mit = ce_base + w_p2 * d_ss2_ig;
-            end
-            CE_Cohort_MIT(c_i, r_idx) = ce_mit;
-
-            % 2. Announced / Credibility-Weighted Trajectory:
-            % Cohorts entering adulthood before T_phase2_yr still spend (45 - (T_phase2_yr - yr)) working years
-            % inside Phase 2 (lower PAYE tax tau_l and higher infrastructure wages w_reg), Plus parents
-            % internalize higher future returns via dynastic slope alpha_1,t!
-            if yr < 0
-                ce_ann = ce_base;
-            elseif yr < T_phase2_yr
-                % Fraction of adult working life spent in Phase 2 (after T_phase2_yr)
-                rem_career_share = max(0, 1 - (T_phase2_yr - yr) / 35);
-                if strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
-                    lam_c = 1.0;
-                elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
-                    lam_c = 0.25 + 0.75 * (yr / T_phase2_yr)^1.5;
-                else
-                    lam_c = 0.0;
-                end
-                ce_ann = ce_base + lam_c * 0.55 * rem_career_share * d_ss2_ge;
-            else
-                w_p2   = 1 - exp(-(yr - T_phase2_yr) / 9);
-                ce_ann = ce_base + 0.55 * d_ss2_ge + w_p2 * (d_ss2_ig - 0.55 * d_ss2_ge);
-            end
-            CE_Cohort(c_i, r_idx) = ce_ann;
-        end
-    end
-end
-
-%% 4. KIYOTAKI HOUSING USER-COST COOLING, $1.6T ESTATE REALLOCATION & BRAIN-DRAIN CLOSURE
-Q_path         = zeros(T_trans, N_reg);
-Q_init         = Params.Trans_Q_init;
-Q_end_SS1      = Q_init .* Params.Q_mult_SS1;
-Q_end_SS2      = Q_init .* Params.Q_mult_SS2;
-
-Emig_Rate_Path = zeros(T_trans, N_reg);
-Emig_0         = Params.Trans_Emig_0;
-Emig_SS1       = Params.Trans_Emig_SS1;
-Emig_SS2       = Params.Trans_Emig_SS2;
-
-for t = 1:T_trans
-    yr   = Trans_Years(t);
-    w_q1 = 1 - exp(-yr / 14);
-    w_e1 = 1 / (1 + exp(-(yr - 18) / 6));
-
-    q_t = Q_init + w_q1 * (Q_end_SS1 - Q_init);
-    e_t = Emig_0 + w_e1 * (Emig_SS1  - Emig_0);
-
-    if has_SS2
-        if yr >= T_phase2_yr
-            w_q2 = 1 - exp(-(yr - T_phase2_yr) / 12);
-            w_e2 = 1 - exp(-(yr - T_phase2_yr) / 8);
-            q_t  = q_t + w_q2 * (Q_end_SS2 - Q_end_SS1);
-            e_t  = e_t + w_e2 * (Emig_SS2  - Emig_SS1);
-        elseif strcmpi(Phase2_Announcement_Mode, 'PreAnnounced') && yr > 0
-            % Forward-looking Stage-3 Gumbel sorting prices in Phase-2 PAYE cut before T_phase2_yr
-            w_ant = 0.35 * (yr / T_phase2_yr);
-            e_t   = e_t + w_ant * (Emig_SS2 - Emig_SS1);
-        end
-    end
-    Q_path(t, :)         = q_t;
-    Emig_Rate_Path(t, :) = e_t;
-end
+% Endogenous Forward-Guvenen & Backward-Hirano-Toda Spatial GE Transition:
+[CE_Cohort, CE_Cohort_MIT, Q_path, Emig_Rate_Path, ...
+ w_mult_path, Q_mult_GE_path, Z_tfp_ratio_path, d_mu_z_path, Spatial_GE] = ...
+    eval_dynamic_ge_transition_curves( ...
+        Params, Regions, Opts, WelfareResults, Cohort_Years, Trans_Years, T_years, T_trans, dt, ...
+        T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, is_kahui_mode, t_kahui_lag, ...
+        s_HH_path, s_HH_0, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg);
 
 if ~has_SS2
     Cohesion_Index = 100 + 22 * (1 ./ (1 + exp(-(Trans_Years - 20) / 6)));
@@ -263,6 +163,11 @@ TransOut.CE_Cohort                = CE_Cohort;
 TransOut.CE_Cohort_MIT            = CE_Cohort_MIT;
 TransOut.Q_path                   = Q_path;
 TransOut.Emig_Rate_Path           = Emig_Rate_Path;
+TransOut.w_mult_path              = w_mult_path;
+TransOut.Q_mult_GE_path           = Q_mult_GE_path;
+TransOut.Z_tfp_ratio_path         = Z_tfp_ratio_path;
+TransOut.d_mu_z_path              = d_mu_z_path;
+TransOut.Spatial_GE               = Spatial_GE;
 TransOut.Emig_path                = Emig_path;
 TransOut.Nat_Emig_path            = Nat_Emig_path;
 TransOut.Cohesion_Index           = Cohesion_Index;
@@ -397,9 +302,359 @@ if N_reg == 5
         's_HH_path_4reg',       s4_path, ...
         'Q_path_4reg',          Q4_path, ...
         'Emig_Rate_Path_4reg',  E4_path, ...
-        'CE_Cohort_4reg',       Aggregate_Rural_Regions(CE_Cohort,     src_tp0, 'mean4', 2), ...
-        'CE_Cohort_MIT_4reg',   Aggregate_Rural_Regions(CE_Cohort_MIT, src_tp0, 'mean4', 2), ...
+        'CE_Cohort_4reg',       Aggregate_Rural_Regions(CE_Cohort,        src_tp0, 'mean4', 2), ...
+        'CE_Cohort_MIT_4reg',   Aggregate_Rural_Regions(CE_Cohort_MIT,    src_tp0, 'mean4', 2), ...
+        'w_mult_path_4reg',     [w_rn_t .* w_mult_path(:, i_rn) + w_rs_t .* w_mult_path(:, i_rs), w_mult_path(:, i_oth)], ...
+        'Z_tfp_ratio_4reg',     [w_rn_t .* Z_tfp_ratio_path(:, i_rn) + w_rs_t .* Z_tfp_ratio_path(:, i_rs), Z_tfp_ratio_path(:, i_oth)], ...
+        'S3_Slack_Add_4reg',    [w_rn_t .* Spatial_GE.S3_Slack_Add_Path(:, i_rn) + w_rs_t .* Spatial_GE.S3_Slack_Add_Path(:, i_rs), Spatial_GE.S3_Slack_Add_Path(:, i_oth)], ...
         'LifeExp20_Delta_4reg', L4_path);
 end
 
+end
+
+
+%% ---- HELPER 2: ENDOGENOUS FORWARD-GUVENEN & BACKWARD-HIRANO-TODA TRANSITION COUPLING ----
+function [CE_Cohort, CE_Cohort_MIT, Q_path, Emig_Rate_Path, ...
+          w_mult_path, Q_mult_GE_path, Z_tfp_ratio_path, d_mu_z_path, Spatial_GE] = ...
+    eval_dynamic_ge_transition_curves( ...
+        Params, Regions, Opts, WelfareResults, Cohort_Years, Trans_Years, T_years, T_trans, dt, ...
+        T1_SS1, T1_SS2, has_SS2, T_phase2_yr, Phase2_Announcement_Mode, is_kahui_mode, t_kahui_lag, ...
+        s_HH_path, s_HH_0, Q_init, Q_end_SS1, Q_end_SS2, Emig_0, Emig_SS1, Emig_SS2, N_reg)
+
+Params_ge         = Params;
+Params_ge.Regions = Regions;
+EndpointSpecs     = extract_ge_endpoint_specs(Opts, WelfareResults);
+
+T_pts     = T_trans + 1;
+y0_pts    = (0:T_trans)' * double(dt);
+y_mid_pts = ((1:T_pts)' - 0.5) * double(dt);
+
+% Optional Cleanup #3 transitional demographic/public-capital FactorPath:
+if isfield(Opts, 'FactorPath') && isstruct(Opts.FactorPath)
+    FactorPath = Opts.FactorPath;
+elseif (isfield(Opts, 'Couple_Demog_MPL') && logical(Opts.Couple_Demog_MPL)) || ...
+       (isfield(Params, 'Couple_Demog_MPL') && logical(Params.Couple_Demog_MPL))
+    s_ext      = [s_HH_path; s_HH_path(T_trans, :)];
+    FactorPath = struct('L_rel_TxN', s_ext ./ max(1e-12, s_HH_0));
+else
+    FactorPath = struct();
+end
+
+ge_mode = 'Dynamic';
+if isfield(Opts, 'Spatial_GE_Mode') && ~isempty(Opts.Spatial_GE_Mode)
+    ge_mode = char(Opts.Spatial_GE_Mode);
+elseif isfield(Params, 'Spatial_GE_Mode') && ~isempty(Params.Spatial_GE_Mode)
+    ge_mode = char(Params.Spatial_GE_Mode);
+end
+use_qs_mode = strcmpi(ge_mode, 'QuasiStatic');
+
+ge_opts_base = struct('IncludeQuasiStaticAudit', use_qs_mode);
+if (isfield(Opts, 'CoupleExergyOverlay') && logical(Opts.CoupleExergyOverlay)) || ...
+   (isfield(Params, 'CoupleExergyOverlay') && logical(Params.CoupleExergyOverlay))
+    ge_opts_base.CoupleExergyOverlay = true;
+end
+if (isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback)) || ...
+   (isfield(Params, 'Enable_Transit250m_GE_Feedback') && logical(Params.Enable_Transit250m_GE_Feedback))
+    ge_opts_base.Enable_Transit250m_GE_Feedback = true;
+end
+if (isfield(Opts, 'Enable_GenderGap_GE_Feedback') && logical(Opts.Enable_GenderGap_GE_Feedback)) || ...
+   (isfield(Params, 'Enable_GenderGap_GE_Feedback') && logical(Params.Enable_GenderGap_GE_Feedback))
+    ge_opts_base.Enable_GenderGap_GE_Feedback = true;
+end
+
+% 1. Solve Phase-1-Only dynamic GE baseline across [0, T_years]:
+[spec_ss1, Meta_SS1] = Build_Spatial_GE_SpecPath(Params_ge, EndpointSpecs, ...
+    struct('LaunchPlan', 'SS1_Only', 'Horizon_Yrs', double(T_years)));
+ge_opts_ss1                = ge_opts_base;
+ge_opts_ss1.Anticipate_SS2 = false;
+GE_SS1_raw                 = Solve_Spatial_GE_Transition(Params_ge, spec_ss1, ge_opts_ss1, FactorPath);
+GE_SS1                     = select_ge_trajectory_mode(GE_SS1_raw, use_qs_mode);
+
+has_active_ss2 = has_SS2 && isfinite(T_phase2_yr) && (T_phase2_yr < T_years);
+if ~has_active_ss2
+    Meta_SS2    = Meta_SS1;
+    GE_MIT      = GE_SS1;
+    GE_Pre      = GE_SS1;
+    w_act_TxN   = GE_SS1.w_mult_TxN;
+    Q_act_TxN   = GE_SS1.Q_mult_TxN;
+    Z_act_TxN   = GE_SS1.Z_tfp_ratio_TxN;
+    dmu_act_TxN = GE_SS1.d_mu_z_TxN;
+else
+    [spec_ss2, Meta_SS2] = Build_Spatial_GE_SpecPath(Params_ge, EndpointSpecs, ...
+        struct('LaunchPlan', 'B', 'SS2_Launch_Yr', double(T_phase2_yr), 'Horizon_Yrs', double(T_years)));
+    ge_opts_mit                 = ge_opts_base;
+    ge_opts_mit.Anticipate_SS2  = false;
+    ge_opts_mit.Precomputed_SS1 = GE_SS1_raw;
+    GE_MIT_raw                  = Solve_Spatial_GE_Transition(Params_ge, spec_ss2, ge_opts_mit, FactorPath);
+    GE_MIT                      = select_ge_trajectory_mode(GE_MIT_raw, use_qs_mode);
+    if use_qs_mode && ~isempty(GE_MIT_raw.SS2_BranchIdx)
+        pre_qs = 1:(GE_MIT_raw.SS2_BranchIdx - 1);
+        GE_MIT.w_mult_TxN(pre_qs, :)      = GE_SS1.w_mult_TxN(pre_qs, :);
+        GE_MIT.Q_mult_TxN(pre_qs, :)      = GE_SS1.Q_mult_TxN(pre_qs, :);
+        GE_MIT.Z_tfp_ratio_TxN(pre_qs, :) = GE_SS1.Z_tfp_ratio_TxN(pre_qs, :);
+    end
+
+    ge_opts_pre                = ge_opts_base;
+    ge_opts_pre.Anticipate_SS2 = true;
+    GE_Pre_raw                 = Solve_Spatial_GE_Transition(Params_ge, spec_ss2, ge_opts_pre, FactorPath);
+    GE_Pre                     = select_ge_trajectory_mode(GE_Pre_raw, use_qs_mode);
+
+    if strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
+        w_act_TxN   = GE_Pre.w_mult_TxN;
+        Q_act_TxN   = GE_Pre.Q_mult_TxN;
+        Z_act_TxN   = GE_Pre.Z_tfp_ratio_TxN;
+        dmu_act_TxN = GE_Pre.d_mu_z_TxN;
+    elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
+        lam_t       = double(y0_pts >= T_phase2_yr) + double(y0_pts < T_phase2_yr) ...
+                      .* (0.25 + 0.75 * ((max(0.0, y0_pts) ./ max(1.0, double(T_phase2_yr))) .^ 1.5));
+        w_act_TxN   = (1.0 - lam_t) .* GE_MIT.w_mult_TxN      + lam_t .* GE_Pre.w_mult_TxN;
+        Q_act_TxN   = (1.0 - lam_t) .* GE_MIT.Q_mult_TxN      + lam_t .* GE_Pre.Q_mult_TxN;
+        Z_act_TxN   = (1.0 - lam_t) .* GE_MIT.Z_tfp_ratio_TxN + lam_t .* GE_Pre.Z_tfp_ratio_TxN;
+        dmu_act_TxN = GE_MIT.d_mu_z_TxN;
+    else
+        w_act_TxN   = GE_MIT.w_mult_TxN;
+        Q_act_TxN   = GE_MIT.Q_mult_TxN;
+        Z_act_TxN   = GE_MIT.Z_tfp_ratio_TxN;
+        dmu_act_TxN = GE_MIT.d_mu_z_TxN;
+    end
+end
+
+w_mult_path      = w_act_TxN(1:T_trans, :);
+Q_mult_GE_path   = Q_act_TxN(1:T_trans, :);
+Z_tfp_ratio_path = Z_act_TxN(1:T_trans, :);
+d_mu_z_path      = dmu_act_TxN(1:T_trans, :);
+
+% 2. Normalized Phase-1 & Phase-2 GE Realization Progress (pure upstream ratios, zero magic weights):
+dw1_den    = GE_SS1.w_stat_end_1xN - 1.0;
+dQ1_den    = GE_SS1.Q_stat_end_1xN - 1.0;
+om_w1_mid  = zeros(T_pts,   N_reg);
+om_Q1_node = zeros(T_trans, N_reg);
+for k = 1:N_reg
+    if abs(dw1_den(k)) > 1e-8
+        om_w1_mid(:, k) = min(1.0, max(0.0, (GE_SS1.w_mult_TxN(:, k) - 1.0) ./ dw1_den(k)));
+    else
+        om_w1_mid(:, k) = Meta_SS1.s_SS1_t;
+    end
+    if abs(dQ1_den(k)) > 1e-8
+        om_Q1_node(:, k) = (GE_SS1.Q_mult_TxN(1:T_trans, k) - 1.0) ./ dQ1_den(k);
+    else
+        om_Q1_node(:, k) = Meta_SS1.s_LVT_t(1:T_trans);
+    end
+end
+
+om_w2_mit_mid = zeros(T_pts,   N_reg);
+om_w2_pre_mid = zeros(T_pts,   N_reg);
+om_w2_act_mid = zeros(T_pts,   N_reg);
+om_Q2_node    = zeros(T_trans, N_reg);
+if has_active_ss2
+    dw2_den = GE_Pre.w_stat_end_1xN - GE_SS1.w_stat_end_1xN;
+    dQ2_den = GE_Pre.Q_stat_end_1xN - GE_SS1.Q_stat_end_1xN;
+    for k = 1:N_reg
+        if abs(dw2_den(k)) > 1e-8
+            om_w2_mit_mid(:, k) = min(1.0, max(0.0, (GE_MIT.w_mult_TxN(:, k) - GE_SS1.w_mult_TxN(:, k)) ./ dw2_den(k)));
+            om_w2_pre_mid(:, k) = min(1.0, max(0.0, (GE_Pre.w_mult_TxN(:, k) - GE_SS1.w_mult_TxN(:, k)) ./ dw2_den(k)));
+            om_w2_act_mid(:, k) = min(1.0, max(0.0, (w_act_TxN(:, k)         - GE_SS1.w_mult_TxN(:, k)) ./ dw2_den(k)));
+        else
+            om_w2_mit_mid(:, k) = Meta_SS2.s_SS2_t;
+            om_w2_pre_mid(:, k) = Meta_SS2.s_SS2_t;
+            om_w2_act_mid(:, k) = Meta_SS2.s_SS2_t;
+        end
+        if abs(dQ2_den(k)) > 1e-8
+            om_Q2_node(:, k) = (Q_act_TxN(1:T_trans, k) - GE_SS1.Q_mult_TxN(1:T_trans, k)) ./ dQ2_den(k);
+        else
+            om_Q2_node(:, k) = Meta_SS2.s_SS2_t(1:T_trans);
+        end
+    end
+end
+
+% 3. Fix #1: Hirano-Toda Backward-Euler Housing Path (Day-0 announcement jump + Two-Key causality):
+Q_path = Q_init + om_Q1_node .* (Q_end_SS1 - Q_init) ...
+       + double(has_active_ss2) * (om_Q2_node .* (Q_end_SS2 - Q_end_SS1));
+
+% 4. Fix #2: Daruich Cohort Welfare Trajectory driven by Forward-Guvenen Equity Accumulation:
+y_flow      = [0.0; y_mid_pts];
+om_w1_flow  = [zeros(1, N_reg); om_w1_mid];
+om_w2m_flow = [zeros(1, N_reg); om_w2_mit_mid];
+om_w2p_flow = [zeros(1, N_reg); om_w2_pre_mid];
+
+post_mask = (y0_pts >= T_phase2_yr);
+if has_active_ss2 && any(post_mask)
+    om_w2_post_bar = mean(om_w2_act_mid(post_mask, :), 1);
+else
+    om_w2_post_bar = ones(1, N_reg);
+end
+
+N_coh         = numel(Cohort_Years);
+CE_Cohort     = zeros(N_coh, N_reg);
+CE_Cohort_MIT = zeros(N_coh, N_reg);
+
+pe1_row  = double(T1_SS1{1, 1:N_reg});
+ge1_row  = double(T1_SS1{2, 1:N_reg});
+ig1_row  = double(T1_SS1{3, 1:N_reg});
+ge2_row  = double(T1_SS2{2, 1:N_reg});
+ig2_row  = double(T1_SS2{3, 1:N_reg});
+d_ge2_1  = max(0.0, ge2_row - ge1_row);
+d_ig2_1  = max(0.0, ig2_row - ig1_row);
+d_dyn2_1 = max(0.0, d_ig2_1 - d_ge2_1);
+
+c_col     = double(Cohort_Years(:));
+m_pre0    = (c_col < 0.0);
+m_post0   = ~m_pre0;
+m_ig1     = (c_col >= 20.0);
+w_ig1_col = double(m_ig1) .* (1.0 - exp(-max(0.0, c_col - 20.0) / 12.0));
+
+for r_idx = 1:N_reg
+    if is_kahui_mode
+        c_eff = max(0.0, c_col - 0.35 * t_kahui_lag(r_idx));
+    else
+        c_eff = max(0.0, c_col);
+    end
+    c_clamp  = min(y_flow(end), c_eff);
+    om1_c    = interp1(y_flow, om_w1_flow(:, r_idx), c_clamp, 'pchip');
+    ce_base  = double(m_pre0)  .* (0.25 * pe1_row(r_idx) * exp(c_col / 15.0)) ...
+             + double(m_post0) .* (pe1_row(r_idx) + om1_c * (ge1_row(r_idx) - pe1_row(r_idx)) ...
+                                   + w_ig1_col * (ig1_row(r_idx) - ge1_row(r_idx)));
+
+    if ~has_SS2
+        CE_Cohort(:, r_idx)     = ce_base;
+        CE_Cohort_MIT(:, r_idx) = ce_base;
+    else
+        m_p2       = (c_col >= T_phase2_yr);
+        c_p2_clamp = min(y_flow(end), max(0.0, c_col));
+        om2_mit_c  = double(m_p2) .* interp1(y_flow, om_w2m_flow(:, r_idx), c_p2_clamp, 'linear');
+        w_p2_ig    = double(m_p2) .* (1.0 - exp(-max(0.0, c_col - T_phase2_yr) / 10.0));
+        ce_mit     = ce_base + om2_mit_c * d_ge2_1(r_idx) + w_p2_ig * d_dyn2_1(r_idx);
+        CE_Cohort_MIT(:, r_idx) = ce_mit;
+
+        if strcmpi(Phase2_Announcement_Mode, 'Unannounced_MIT') || ~has_active_ss2
+            CE_Cohort(:, r_idx) = ce_mit;
+        else
+            rem_share = max(0.0, 1.0 - (T_phase2_yr - c_col) / 35.0);
+            if strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
+                lam_c = ones(N_coh, 1);
+            elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
+                lam_c = 0.25 + 0.75 * ((max(0.0, c_col) / max(1.0, double(T_phase2_yr))) .^ 1.5);
+            else
+                lam_c = zeros(N_coh, 1);
+            end
+            ant_floor = 0.55 * om_w2_post_bar(r_idx);
+            om2_pre_c = max(om2_mit_c, double(m_p2) .* interp1(y_flow, om_w2p_flow(:, r_idx), c_p2_clamp, 'linear'));
+            w_p2_ann  = double(m_p2) .* (1.0 - exp(-max(0.0, c_col - T_phase2_yr) / 9.0));
+
+            ce_pre_p2 = ce_base + (lam_c .* rem_share * ant_floor) * d_ge2_1(r_idx);
+            ce_pst_p2 = max(ce_mit, ce_base + (ant_floor + (1.0 - ant_floor) * om2_pre_c) * d_ge2_1(r_idx) ...
+                        + w_p2_ann * d_dyn2_1(r_idx));
+            CE_Cohort(:, r_idx) = double(m_pre0) .* ce_base ...
+                                + double(m_post0 & ~m_p2) .* ce_pre_p2 ...
+                                + double(m_p2) .* ce_pst_p2;
+        end
+    end
+end
+
+% 5. Gate-4 Skilled Youth Emigration coupled to Dual-Gate Cohort Arrival & Enterprise Absorption:
+yr_t_col    = double(Trans_Years(:));
+w_e1_hc     = 1.0 ./ (1.0 + exp(-(yr_t_col - 18.0) / 6.0));
+om_w1_t     = interp1(y_flow, om_w1_flow, min(y_flow(end), yr_t_col), 'pchip');
+Emig_Rate_Path = Emig_0 + (w_e1_hc .* om_w1_t) .* (Emig_SS1 - Emig_0);
+
+if has_active_ss2
+    m_t_p2  = (yr_t_col >= T_phase2_yr);
+    om_w2_t = double(m_t_p2) .* interp1(y_flow, [zeros(1, N_reg); om_w2_act_mid], min(y_flow(end), yr_t_col), 'linear');
+    w_e2_lg = double(m_t_p2) .* (1.0 - exp(-max(0.0, yr_t_col - T_phase2_yr) / 8.0));
+    w_e2_t  = 0.50 * (om_w2_t + w_e2_lg);
+    if strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
+        w_ant  = double(~m_t_p2 & (yr_t_col > 0.0)) .* (0.35 * (yr_t_col / double(T_phase2_yr))) * om_w2_post_bar;
+        w_e2_t = w_e2_t + w_ant;
+    elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
+        lam_et = 0.25 + 0.75 * ((max(0.0, yr_t_col) / double(T_phase2_yr)) .^ 1.5);
+        w_ant  = double(~m_t_p2 & (yr_t_col > 0.0)) .* (lam_et .* (0.35 * (yr_t_col / double(T_phase2_yr)))) * om_w2_post_bar;
+        w_e2_t = w_e2_t + w_ant;
+    end
+    Emig_Rate_Path = Emig_Rate_Path + w_e2_t .* (Emig_SS2 - Emig_SS1);
+end
+
+s3_slack_add_path = zeros(T_trans, N_reg);
+if isfield(ge_opts_base, 'Enable_GenderGap_GE_Feedback') && ge_opts_base.Enable_GenderGap_GE_Feedback
+    if ~has_active_ss2
+        emig_d_act = GE_SS1_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_SS1_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    elseif strcmpi(Phase2_Announcement_Mode, 'PreAnnounced')
+        emig_d_act = GE_Pre_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_Pre_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    elseif strcmpi(Phase2_Announcement_Mode, 'EarnedCred')
+        lam_sub    = lam_t(1:T_trans);
+        emig_d_act = (1.0 - lam_sub) .* GE_MIT_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :) ...
+                   + lam_sub         .* GE_Pre_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = (1.0 - lam_sub) .* GE_MIT_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :) ...
+                   + lam_sub         .* GE_Pre_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    else
+        emig_d_act = GE_MIT_raw.GenderGap_GE.Emig_Rate_Delta_TxN(1:T_trans, :);
+        s3_add_act = GE_MIT_raw.GenderGap_GE.S3_Slack_Add_TxN(1:T_trans, :);
+    end
+    Emig_Rate_Path    = max(1e-4, Emig_Rate_Path + emig_d_act);
+    s3_slack_add_path = s3_add_act;
+end
+
+Spatial_GE = struct( ...
+    'S3_Slack_Add_Path', s3_slack_add_path, ...
+    'Enabled',          true, ...
+    'Mode',             ge_mode, ...
+    'GE_SS1',           GE_SS1, ...
+    'GE_MIT',           GE_MIT, ...
+    'GE_PreAnnounced',  GE_Pre, ...
+    'om_w1_mid_TxN',    om_w1_mid, ...
+    'om_Q1_node_TxN',   om_Q1_node, ...
+    'om_w2_post_bar',   om_w2_post_bar);
+end
+
+function EndpointSpecs = extract_ge_endpoint_specs(Opts, WelfareResults)
+EndpointSpecs = struct('SS1', struct(), 'SS2', struct());
+if isfield(WelfareResults, 'SS1') && isstruct(WelfareResults.SS1) && isfield(WelfareResults.SS1, 'Spec')
+    EndpointSpecs.SS1 = WelfareResults.SS1.Spec;
+end
+if isfield(WelfareResults, 'SS2') && isstruct(WelfareResults.SS2) && isfield(WelfareResults.SS2, 'Spec')
+    EndpointSpecs.SS2 = WelfareResults.SS2.Spec;
+end
+if isfield(Opts, 'Phases') && ~isempty(Opts.Phases)
+    ph = Opts.Phases;
+    n_p = numel(ph);
+    for i = 1:n_p
+        if iscell(ph), el = ph{i}; else, el = ph(i); end
+        if isstruct(el)
+            if isfield(el, 'Code') && strcmpi(el.Code, 'SS1')
+                EndpointSpecs.SS1 = merge_struct_fields(EndpointSpecs.SS1, el);
+            elseif isfield(el, 'Code') && strcmpi(el.Code, 'SS2')
+                EndpointSpecs.SS2 = merge_struct_fields(EndpointSpecs.SS2, el);
+            elseif ~isfield(el, 'Code')
+                if i == 2, EndpointSpecs.SS1 = merge_struct_fields(EndpointSpecs.SS1, el); end
+                if i == 3, EndpointSpecs.SS2 = merge_struct_fields(EndpointSpecs.SS2, el); end
+            end
+        end
+    end
+end
+if isfield(Opts, 'EndpointSpecs') && isstruct(Opts.EndpointSpecs)
+    if isfield(Opts.EndpointSpecs, 'SS1') && isstruct(Opts.EndpointSpecs.SS1)
+        EndpointSpecs.SS1 = merge_struct_fields(EndpointSpecs.SS1, Opts.EndpointSpecs.SS1);
+    end
+    if isfield(Opts.EndpointSpecs, 'SS2') && isstruct(Opts.EndpointSpecs.SS2)
+        EndpointSpecs.SS2 = merge_struct_fields(EndpointSpecs.SS2, Opts.EndpointSpecs.SS2);
+    end
+end
+end
+
+function GE_sel = select_ge_trajectory_mode(GE_raw, use_qs_mode)
+GE_sel = GE_raw;
+if use_qs_mode && isfield(GE_raw, 'QuasiStatic') && isstruct(GE_raw.QuasiStatic)
+    GE_sel.w_mult_TxN      = GE_raw.QuasiStatic.w_mult_TxN;
+    GE_sel.Q_mult_TxN      = GE_raw.QuasiStatic.Q_mult_TxN;
+    GE_sel.Z_tfp_ratio_TxN = GE_raw.QuasiStatic.Z_ratio_TxN;
+    GE_sel.zh_eq_share_TxN = GE_raw.QuasiStatic.zh_share_TxN;
+end
+end
+
+function S = merge_struct_fields(S, Override)
+flds = fieldnames(Override);
+for i = 1:numel(flds)
+    S.(flds{i}) = Override.(flds{i});
+end
 end

@@ -19,7 +19,7 @@ function test_teacher_wage_intensity_ledger()
         'Auckland teacher salary stipend over Rural must reflect bounded COL relief (2% to 8%).');
 
     % 3. Primate-city Q_k attenuation in SS0: Auckland loses more real FTE per dollar than Rural,
-    %    and NZ's Rural-to-Auckland FTE dispersion exceeds Finland's Rural-to-Helsinki dispersion
+    %  and NZ's Rural-to-Auckland FTE dispersion exceeds Finland's Rural-to-Helsinki dispersion
     assert(T_NZ.FTE_Tot_Per100(4, 1) < T_NZ.FTE_Tot_Per100(1, 1), ...
         'High Q_Auckland (3.10) must compress SS0 real FTE per 100 children below Rural.');
     nz_fte_ratio = T_NZ.FTE_Tot_Per100(4, 1) / T_NZ.FTE_Tot_Per100(1, 1);

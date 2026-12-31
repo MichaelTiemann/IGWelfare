@@ -1,16 +1,16 @@
 function test_dynamic_surplus_portfolio_ge()
 %% OPTION A GATE: VECTORIZED N-D FOC PUBLIC-PORTFOLIO ARBITRAGE GE AUDIT
 % Verifies:
-%   1. Branchless 10-step Newton FOC kernel achieves < 1e-14 interior residual simultaneously
-%      across all 31 x 25 x 21 = 16,275 3D balance-sheet state nodes AND 60-yr transition paths.
-%   2. NZ_Dunedin1972 (42% debt, 60% renewal backlog, 7.0% delivery wall):
-%      - Phase-2 dynamic infra share in [45%, 62%] (microfounding NZ's statutory 50/50 constitutional rule),
-%      - Peak I_pub* <= 7.0% Sustainable_Envelope_Max_PctGDP (zero capacity-wall breach),
-%      - Welfare discrepancy vs Statutory 50/50 < 0.15 pp CE (<1% of SS2 CE), while beating Congested Wish-List by > 0.25 pp CE.
-%   3. FI_FBC1987 (84.5% EDP debt, 32.5% korjausvelka, 32.5% marginal labor-tax wedge):
-%      - Phase-2 dynamic debt-sinking share > 70% (s_infra* < 30%),
-%      - Cuts Year-60 EDP debt by > 8.0% of GDP relative to forcing NZ's 50/50 split onto Finland.
-%   4. Headless Table 36 CSV + 3-panel PNG export inside isolated tempdir with zero figure leaks.
+% 1. Branchless 10-step Newton FOC kernel achieves < 1e-14 interior residual simultaneously
+%    across all 31 x 25 x 21 = 16,275 3D balance-sheet state nodes AND 60-yr transition paths.
+% 2. NZ_Dunedin1972 (42% debt, 60% renewal backlog, 7.0% delivery wall):
+%    - Phase-2 dynamic infra share in [45%, 62%] (microfounding NZ's statutory 50/50 constitutional rule),
+%    - Peak I_pub* <= 7.0% Sustainable_Envelope_Max_PctGDP (zero capacity-wall breach),
+%    - Welfare discrepancy vs Statutory 50/50 < 0.15 pp CE (<1% of SS2 CE), while beating Congested Wish-List by > 0.25 pp CE.
+% 3. FI_FBC1987 (84.5% EDP debt, 32.5% korjausvelka, 32.5% marginal labor-tax wedge):
+%    - Phase-2 dynamic debt-sinking share > 70% (s_infra* < 30%),
+%    - Cuts Year-60 EDP debt by > 8.0% of GDP relative to forcing NZ's 50/50 split onto Finland.
+% 4. Headless Table 36 CSV + 3-panel PNG export inside isolated tempdir with zero figure leaks.
 
 tmp_root = tempname;
 mkdir(tmp_root);

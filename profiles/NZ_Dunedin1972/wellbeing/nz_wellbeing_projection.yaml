@@ -654,6 +654,37 @@ Policy_Bridge_Config:
   - {key: "mirage_min_active_moved", val: 5.0, source: "Minimum moved Tier A/B indicators required to evaluate Silo-vs-Wellbeing reversal"}
   - {key: "mirage_improve_share_hi", val: 0.65, source: "Share of moved indicators improving under negative L1 cash to flag investment blind-spot"}
   - {key: "mirage_improve_share_lo", val: 0.40, source: "Maximum share of moved indicators improving under positive L1 cash to flag austerity mirage"}
+  - {key: "enable_gender_gap_satellite_default", val: 0.0, source: "Read-only default toggle for gender pay gap satellite on legacy 76-indicator calls"}
+  - {key: "enable_pareto_wealth_satellite_default", val: 0.0, source: "Read-only default toggle for top-1% Pareto wealth satellite on legacy 76-indicator calls"}
+  - {key: "enable_transit_250m_satellite_default", val: 0.0, source: "Read-only default toggle for 250m frequent-transit satellite on legacy 76-indicator calls"}
+  - {key: "gpg_occ_c25_coeff", val: 0.022, source: "Sector 4A C25 Pay Equity 33-claim settlement compression of gender wage gap"}
+  - {key: "gpg_occ_c09_coeff", val: 0.010, source: "C09 teacher & Kaiako trans-Tasman pay parity compression of gender wage gap"}
+  - {key: "gpg_s3_retention_coeff", val: 0.012, source: "Endogenous S3 clinical/care workforce retention compression of occupational gap"}
+  - {key: "gpg_gate1_ece_coeff", val: 0.140, source: "First-2000-Days G_ECE_1 accessibility compression of motherhood career penalty"}
+  - {key: "gpg_conscript_care_coeff", val: 0.085, source: "Waring conscripted unpaid care FTE-share spill-over into part-time earnings penalty"}
+  - {key: "gpg_kuia_relief_coeff", val: 0.060, source: "Super-64 kuia/whanau caregiving relief on peak-childbearing career continuity"}
+  - {key: "gpg_gini_structure_coeff", val: 0.180, source: "Blau-Kahn overall disposable wage-dispersion pass-through into gender pay gap"}
+  - {key: "pareto_top10_share_ss0", val: 0.485, source: "Stats NZ Household Net Worth top-10% wealth share anchor"}
+  - {key: "pareto_land_prop_share_top1", val: 0.560, source: "Stats NZ top-decile residential/land & property-backed trust asset weight"}
+  - {key: "pareto_trust_shield_leakage", val: 0.220, source: "NZD 408B family-trust base-erosion leakage fraction on top-tail statutory levies"}
+  - {key: "pareto_ygrant_top10_compress", val: 0.085, source: "Universal Age-20 YouthGrant denominator compression of top-10% wealth share"}
+  - {key: "pareto_gini_top10_weight", val: 0.350, source: "28-stratum Lorenz disposable Gini pass-through into top-10% accumulation share"}
+  - {key: "pareto_q_top10_weight", val: 0.110, source: "Hirano-Toda regional housing/land Q capitalization pass-through into top-10% share"}
+  - {key: "pareto_tau_ab_alpha_gain", val: 18.0, source: "Benhabib-Bisin-Zhu Pareto alpha sensitivity to effective LVT & annualized estate rate"}
+  - {key: "pareto_q_alpha_gain", val: 0.850, source: "Land-price cooling compression of leveraged top-tail capital-gain drift"}
+  - {key: "pareto_tau_k_cut_alpha_drag", val: 1.20, source: "Unpaired corporate/capital tax-cut drift reduction on Pareto tail exponent alpha"}
+  - {key: "pareto_alpha_floor", val: 1.25, source: "Finite-mean Pareto Type-I stability lower bound (alpha > 1)"}
+  - {key: "transit_morph_rural", val: 0.18, source: "Sparse rural settlement morphology envelope on 250m frequent-transit catchment"}
+  - {key: "transit_morph_small", val: 0.65, source: "Regional town morphology factor on 250m frequent-transit & cycleway catchment"}
+  - {key: "transit_morph_large", val: 1.25, source: "Large metro (Wellington/Christchurch) corridor morphology factor on 250m catchment"}
+  - {key: "transit_morph_primate", val: 1.45, source: "Auckland rapid-transit & busway morphology factor on 250m catchment"}
+  - {key: "transit_act_corridor_gain", val: 0.55, source: "C32 Paneke Poneke / multimodal active-corridor share gain on 250m catchment"}
+  - {key: "transit_s1_trunk_gain", val: 0.12, source: "S1 hard-trunk rail/ferry/busway integrity gain on effective 250m catchment"}
+  - {key: "transit_ebar_freq_elast", val: 0.14, source: "Clean transport & fare/energy affordability elasticity of frequent-service headway"}
+  - {key: "transit_mun_rates_freq_drag", val: 1.80, source: "Municipal fiscal squeeze drag on operational PT service frequency (anti-ghost-stop)"}
+  - {key: "transit_q_infill_gain", val: 0.22, source: "LVT & Kainga Ora upzoning infill shift moving households inside existing 250m stops"}
+  - {key: "transit_tod_synergy_gain", val: 0.65, source: "Topkis supermodular TOD infill x active/PT corridor gain on 250m catchment"}
+  - {key: "commute_workdays_per_wk", val: 5.0, source: "Standard workdays/wk converting 168-hr weekly commute drag to daily CITY_02 minutes"}
 
 Policy_Shorthand_Aliases:
   - {alias: "1D", target: "school_lunch_outsource_alone", note: "Doc 1D Track 1D Ka Ora Ka Ako $3 school lunch outsourcing (-C26)"}
@@ -676,3 +707,25 @@ Comparison_Benchmark_Suite:
   - {spec: "inverted_2026_road_not_taken", tag: "Inverted_2026_RoadNotTaken", group: "Macro_Bundle", pair_synergy: false}
   - {spec: "ss1_clean_base", tag: "SS1_Phase1_Foundation", group: "Compact_Target", pair_synergy: false}
   - {spec: "ss2_clean_base", tag: "SS2_Full_Compact", group: "Compact_Target", pair_synergy: false}
+
+Downstream_Satellites_3:
+  - {key: "sat_gender_pay_gap", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_gap", higher_is_better: false, scale: 0.040, self_loading: 0.42, ss0_baseline: 0.082, ss1_dx: -0.45, ss2_dx: -0.82, official_has_data: true, rn0: 0.34, rs0: 0.42, sm0: 0.18, lg0: -0.38, ak0: -0.10, rng: 1.06, rsg: 1.02, smg: 1.05, lgg: 0.98, akg: 0.95, source: "Stats NZ HLFS median hourly gap (8.2%) & Sector 4A C25 Pay Equity / Waring care decomposition"}
+  - {key: "sat_pareto_top1_wealth", plane: "Asset", ss2_dir: -1, link_fn: "logit", unit: "share_net_worth", higher_is_better: false, scale: 0.035, self_loading: 0.30, ss0_baseline: 0.141, ss1_dx: -0.48, ss2_dx: -0.88, official_has_data: true, rn0: -0.40, rs0: 0.20, sm0: -0.60, lg0: -0.14, ak0: 0.74, rng: 0.92, rsg: 0.94, smg: 0.90, lgg: 0.98, akg: 1.12, source: "Stats NZ Household Net Worth top-1% share (14.1%, top-10% 48.5%) spliced Pareto right-tail"}
+  - {key: "sat_transit_250m_share", plane: "Time", ss2_dir: 1, link_fn: "logit", unit: "share_pop_250m", higher_is_better: true, scale: 0.120, self_loading: 0.54, ss0_baseline: 0.285, ss1_dx: 0.58, ss2_dx: 1.05, official_has_data: false, rn0: -3.42, rs0: -3.60, sm0: -0.84, lg0: 0.96, ak0: 1.52, rng: 0.35, rsg: 0.30, smg: 0.82, lgg: 1.22, akg: 1.28, source: "NZTA / SDG 11.2.1 effective 250m frequent-transit & Paneke Poneke corridor catchment"}
+Spatial_GE_Feedback_Config:
+  - {key: "fte_hours_per_wk", val: 40.0, source: "Stats NZ HLFS standard full-time equivalent weekly hours denominator"}
+  - {key: "transit_ge_land_supply_elast", val: 0.240, source: "NZTA / MRCagney rapid-transit 250m catchment upzoning & job-accessible land-supply elasticity"}
+  - {key: "transit_ge_commute_l_elast", val: 0.380, source: "Ring-2 freed commute & household chauffeur hours pass-through into effective regional L_rel"}
+  - {key: "transit_ge_agglom_kpub_elast", val: 0.160, source: "Effective urban matching-density lift on K_pub_rel from 250m frequent-transit catchment"}
+  - {key: "transit_ge_ebar_compression_elast", val: 0.220, source: "Stats NZ HES second-vehicle & petrol outlay compression elasticity on household ebar_energy"}
+  - {key: "transit_ge_ebar_min_ratio", val: 0.550, source: "Physical base-thermal & non-transport exergy floor ratio on ebar_energy / ebar_SS0"}
+  - {key: "transit_ge_imported_fuel_relief_elast", val: 0.350, source: "Doc 2R H5 / Hormuz imported liquid-fuel exposure reduction per unit 250m transit expansion"}
+  - {key: "gpg_ge_care_l_elast", val: 0.420, source: "First-2000-Days Gate-1 ECE & kuia care-penalty compression elasticity into female L_rel hours"}
+  - {key: "gpg_ge_occ_emig_relief_elast", val: 0.280, source: "Sector 4A C25 Pay Equity & C09 Kaiako parity compression of trans-Tasman skilled emigration"}
+  - {key: "gpg_ge_s3_slack_gain", val: 0.650, source: "Endogenous S3 clinical/educator workforce slack gain from occupational wage-gap closure"}
+  - {key: "gpg_ge_opex_gdp_c25_full", val: 0.0048, source: "Full-rollout C25 Pay Equity 33-claim settlement upfront Crown OPEX share of GDP"}
+  - {key: "gpg_ge_opex_gdp_c09_full", val: 0.0024, source: "Full-rollout C09 educator trans-Tasman pay-parity upfront Crown OPEX share of GDP"}
+  - {key: "gpg_ge_sov_spread_bps_per_debt_pct", val: 0.0120, source: "NZ sovereign borrowing spread sensitivity (annual rate per +1.00 net-debt-to-GDP ratio)"}
+  - {key: "gpg_ge_debt_payback_tau_yrs", val: 15.0, source: "Characteristic fiscal payback time constant (yrs) as Gate-1 capability & L_rel expand tax base"}
+  - {key: "pareto_audit_fin_eq_share_top1", val: 0.440, source: "Stats NZ Household Net Worth top-1% productive entrepreneurial/corporate equity share (1 - land/trust)"}
+  - {key: "pareto_audit_trust_enforcement_recover", val: 0.750, source: "Beneficial-ownership look-through recovery fraction on NZD 408B family-trust tax-base leakage"}

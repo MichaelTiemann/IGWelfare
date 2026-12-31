@@ -2,17 +2,17 @@ function test_ns2_hvdc_exergy_parity()
 %% WAVE NS2 PARITY, COMPLEMENTARY SLACKNESS & REGIONALIZED PHI_DC GATE
 % File: tests/test_ns2_hvdc_exergy_parity.m
 % Verifies for Compute_5Sector_Exergy_Equilibrium & Load_Sectoral_Exergy_Spec:
-%   1. Exact 1e-12 Zero-Wedge & Unbinding-HVDC 1-Node Recovery across all 5 profiles
-%      (NZ_Dunedin1972, NZ_GUiNZ2009, FI_Peruskoulu1967, FI_FBC1987, TEMPLATE_Profile)
-%      and across unshocked, defence, NDC-enabled, and shocked+stabilizer regimes.
-%   2. Exact 1e-12 4-Region ('4reg') vs 5-Region ('5reg') Macro & Nodal Invariance,
-%      4-region MD5 SecSpec.Digest preservation, and Aggregate_Rural_Regions('mean4')
-%      rollup consistency on M_Olig_Reg_TxN, Exergy_Gain_Reg_TxN, and Pi_Trade_TxN.
-%   3. Jurisdiction-symmetric primary hydro flow direction ('S2N' in NZ vs 'N2S' in FI)
-%      and KKT complementary slackness on capacity-constrained HVDC transfer & mu_HVDC_t.
-%   4. SS0 Datacenter Wedge legibility (Y_SNA vs Y_ExDC divergence, S4B grid crowd-out,
-%      dry-year thermal firming) and independent regional slider comparative statics
-%      for (phi_DC_N, phi_DC_S) in [0, 1]^2.
+% 1. Exact 1e-12 Zero-Wedge & Unbinding-HVDC 1-Node Recovery across all 5 profiles
+%    (NZ_Dunedin1972, NZ_GUiNZ2009, FI_Peruskoulu1967, FI_FBC1987, TEMPLATE_Profile)
+%    and across unshocked, defence, NDC-enabled, and shocked+stabilizer regimes.
+% 2. Exact 1e-12 4-Region ('4reg') vs 5-Region ('5reg') Macro & Nodal Invariance,
+%    4-region MD5 SecSpec.Digest preservation, and Aggregate_Rural_Regions('mean4')
+%    rollup consistency on M_Olig_Reg_TxN, Exergy_Gain_Reg_TxN, and Pi_Trade_TxN.
+% 3. Jurisdiction-symmetric primary hydro flow direction ('S2N' in NZ vs 'N2S' in FI)
+%    and KKT complementary slackness on capacity-constrained HVDC transfer & mu_HVDC_t.
+% 4. SS0 Datacenter Wedge legibility (Y_SNA vs Y_ExDC divergence, S4B grid crowd-out,
+%    dry-year thermal firming) and independent regional slider comparative statics
+%    for (phi_DC_N, phi_DC_S) in [0, 1]^2.
 
 Ensure_Workbench_Initialized();
 
@@ -84,7 +84,7 @@ for kp = 1:numel(profiles)
     assert(numel(S5.Exergy.gamma_h_reg) == 5 && abs(sum(S5.NDC.MtCO2e_2025_reg) - sum(S4.NDC.MtCO2e_2025_reg)) < 1e-12, ...
         sprintf('5reg MtCO2e_2025_reg conservation failed for %s.', pid));
 
-    % Construct P4 and P5 through Layer-1 Apply_Empirical_Data (Apply_Policy_Regime 1x4 -> 1x5 upgrades in Wave NS3):
+    % Construct P4 and P5 through Layer-1 Apply_Empirical_Data (Apply_Policy_Regime 1x4 -> 1x5 upgrades in ):
     P4 = Apply_Empirical_Data(Configure_Grid_And_Prefs(struct('Profile_ID', pid, 'dt', 3, 'Spatial_Mode', '4reg')), D4);
     P5 = Apply_Empirical_Data(Configure_Grid_And_Prefs(struct('Profile_ID', pid, 'dt', 3, 'Spatial_Mode', '5reg')), D5);
 

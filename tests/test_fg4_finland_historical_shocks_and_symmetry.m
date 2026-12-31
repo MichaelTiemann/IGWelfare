@@ -2,17 +2,17 @@ function test_fg4_finland_historical_shocks_and_symmetry()
 %% WAVE FG4 CONTRACT TEST: FINNISH HISTORICAL SHOCK SYMMETRY, TRACK B.3 & BELLMAN TABLE 47
 % File: tests/test_fg4_finland_historical_shocks_and_symmetry.m
 % Verifies:
-%   1. Load_Historical_Shock_Events('FI_FBC1987') and sibling inheritance ('FI_Peruskoulu1967'):
-%      exact 6-event chronological schema, Helsinki 5-region topology alignment, sequential
-%      carryover (< 1e-12), _BCurr <-> _BNZD aliasing, and 2026 S_Pre == S_SS0_Init_5 closure.
-%   2. Full Finnish historical & spatial shock pipeline:
-%      Compute_Historical_Shock_Validation_Ledger (Table 43), Compute_Spatial_Slack_And_Mirage_Ledger
-%      (Tables 43B-43C + live Baltic chokepoint coupling), and 4-regime Solve_Spatial_Hysteresis_FixedPoint
-%      (Table 43D with PreShock_SS2_Entry yielding 0.0000 parcel retreat vs >0 on SS0 Flood/Storm).
-%   3. Compute_4Sector_FlowOfFunds_Ledger (Table 46 historical reinsurance closure on FI_FBC1987)
-%      and Compute_Fiduciary_Mandate_Scorecard (Table 47 upgrading FI_FBC1987 to live
-%      'Historical_Bellman_Table43D' mode).
-%   4. Document 1D.md Track B.3 closure anchors and zero-tab file hygiene.
+% 1. Load_Historical_Shock_Events('FI_FBC1987') and sibling inheritance ('FI_Peruskoulu1967'):
+%    exact 6-event chronological schema, Helsinki 5-region topology alignment, sequential
+%    carryover (< 1e-12), _BCurr <-> _BNZD aliasing, and 2026 S_Pre == S_SS0_Init_5 closure.
+% 2. Full Finnish historical & spatial shock pipeline:
+%    Compute_Historical_Shock_Validation_Ledger (Table 43), Compute_Spatial_Slack_And_Mirage_Ledger
+%    (Tables 43B-43C + live Baltic chokepoint coupling), and 4-regime Solve_Spatial_Hysteresis_FixedPoint
+%    (Table 43D with PreShock_SS2_Entry yielding 0.0000 parcel retreat vs >0 on SS0 Flood/Storm).
+% 3. Compute_4Sector_FlowOfFunds_Ledger (Table 46 historical reinsurance closure on FI_FBC1987)
+%    and Compute_Fiduciary_Mandate_Scorecard (Table 47 upgrading FI_FBC1987 to live
+%    'Historical_Bellman_Table43D' mode).
+% 4. Document 1D.md Track B.3 closure anchors and zero-tab file hygiene.
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');

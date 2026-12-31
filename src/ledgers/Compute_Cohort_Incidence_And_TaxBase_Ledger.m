@@ -11,7 +11,7 @@ function Out = Compute_Cohort_Incidence_And_TaxBase_Ledger(Params, Sol_Struct, O
 %   Part C: Dual-track Status Quo separation:
 %             - Track 0A (Pure Debt Drift at fixed statutory tau_l == tau_l_base_ss0)
 %             - Track 0B (Tax-Stabilized Debt Cap via endogenous working-age tau_l hikes & Laffer drag).
-%   Plug-In Hook for Prompt 7:
+%   General-Equilibrium Price & Tax-Base Override Hook:
 %     Accepts Opts.Price_And_Base_Override = struct('Q_mult_4x1', ..., 'w_mult_4x1', ...,
 %         'K_pub_amenity_4x1', ..., 'Corp_zh_Base_Mult', ...) with zero circular dependency.
 
@@ -64,7 +64,7 @@ else
 end
 corp_zh_mult = mean(GE_SS1.Z_tfp_ratio_vec);
 
-% Apply optional Prompt 7 Price_And_Base_Override hook cleanly:
+% Apply optional Price_And_Base_Override hook cleanly:
 if isfield(Opts, 'Price_And_Base_Override') && isstruct(Opts.Price_And_Base_Override)
     ov = Opts.Price_And_Base_Override;
     if isfield(ov, 'Q_mult_4x1') && ~isempty(ov.Q_mult_4x1)
@@ -86,6 +86,37 @@ end
 % Spatial capitalization asymmetry: K_pub amenity cushions provincial property values while primate land cools:
 Q_eff_ss1_reg = min(1.025, Q_mult_ss1 + 0.85 * kpub_amen_4);
 Q_eff_ss2_reg = min(1.020, Q_mult_ss2 + 1.00 * kpub_amen_4);
+
+% Exact Day-0 Hirano-Toda Backward-Euler Capitalization & Forward-Guvenen Career Wage Path
+% under the Decoupled Crown-Local Compact (10-yr LVT ramp + 3-yr z_h corporate rotation, Two-Key MIT vs PreAnn):
+EndSp_Coh = struct('SS1', RPS(1), 'SS2', RPS(2));
+[sp_ss1_c, ~] = Build_Spatial_GE_SpecPath(Params, EndSp_Coh, ...
+    struct('LaunchPlan', 'SS1_Only', 'LVT_Ramp_Yrs', double(Params.T_ramp_LVT_yrs), 'Corp_Ramp_Yrs', 3.0, 'Horizon_Yrs', 60.0));
+GE_SS1_Dyn = Solve_Spatial_GE_Transition(Params, sp_ss1_c, struct('Anticipate_SS2', false));
+
+[sp_ss2_c, Meta_Coh] = Build_Spatial_GE_SpecPath(Params, EndSp_Coh, ...
+    struct('LaunchPlan', 'B', 'SS2_Launch_Yr', 20.0, 'LVT_Ramp_Yrs', double(Params.T_ramp_LVT_yrs), 'Corp_Ramp_Yrs', 3.0, 'Horizon_Yrs', 60.0));
+GE_MIT_Dyn = Solve_Spatial_GE_Transition(Params, sp_ss2_c, struct('Anticipate_SS2', false, 'Precomputed_SS1', GE_SS1_Dyn));
+GE_Pre_Dyn = Solve_Spatial_GE_Transition(Params, sp_ss2_c, struct('Anticipate_SS2', true));
+
+dQ1_den_c   = GE_SS1_Dyn.Q_stat_end_1xN - 1.0;
+dQ2_den_c   = GE_Pre_Dyn.Q_stat_end_1xN - GE_SS1_Dyn.Q_stat_end_1xN;
+om_Q1_day0  = zeros(1, N_reg);
+om_Q2_pre0  = zeros(1, N_reg);
+for r_q = 1:N_reg
+    if abs(dQ1_den_c(r_q)) > 1e-8
+        om_Q1_day0(r_q) = min(1.0, max(0.0, (GE_MIT_Dyn.Q_mult_TxN(1, r_q) - 1.0) / dQ1_den_c(r_q)));
+    end
+    if abs(dQ2_den_c(r_q)) > 1e-8
+        om_Q2_pre0(r_q) = min(1.0, max(0.0, (GE_Pre_Dyn.Q_mult_TxN(1, r_q) - GE_SS1_Dyn.Q_mult_TxN(1, r_q)) / dQ2_den_c(r_q)));
+    end
+end
+% Project normalized Day-0 backward-Euler progress onto regional capitalization change (respecting Price_And_Base_Override):
+Q_day0_mit_reg = min(1.020, 1.0 + om_Q1_day0 .* (Q_mult_ss1 - 1.0) + 0.45 * kpub_amen_4);
+Q_day0_pre_reg = min(1.020, Q_day0_mit_reg + om_Q2_pre0 .* (Q_mult_ss2 - Q_mult_ss1));
+
+% Evaluate Sector 4B Local Council Rates & UAGC Dividend Ledger once for both Part A (Day-0 relief) and Part B (Table 31):
+LR_Ledger = Compute_Local_Rates_And_Infra_Dividend_Ledger(Params, struct('Write_CSV', false));
 
 %% =========================================================================
 %  PART C FIRST: LTFS / VM S2 DUAL-TRACK STATUS QUO SEPARATION (YEARS -5..60)
@@ -135,8 +166,9 @@ DualTrack_StatusQuo = struct( ...
 %% =========================================================================
 % Build or unpack 61-point asset grid continuation value surface V_61(a, j, k) & stationary weights D_61(a, j, k)
 % and apply exact vectorized 1D interpolation V(a + Delta_a_0(a, k)) along the 61-point net-worth grid!
-[a_grid_61, V0_ajk, V1_day1_ajk, V1_phased_ajk, V0B_aust_ajk, D0_ajk, lvr_acc_ak, xi_hh_ak] = ...
+[a_grid_61, V0_ajk, V1_day1_ajk, V1_phased_ajk, V0B_aust_ajk, V1_unmit_ajk, D0_ajk, lvr_acc_ak, xi_hh_ak] = ...
     evaluate_61pt_revaluation_manifolds(Params, Sol_Struct, GE_SS1.Q_mult_vec(:)', Q_eff_ss1_reg, Q_eff_ss2_reg, ...
+    Q_day0_mit_reg, GE_MIT_Dyn, Meta_Coh, LR_Ledger, pop_w, ...
     w_mult_ss1, w_mult_ss2, kpub_amen_4, exempt_pct, Tax_0B_Pct, HT);
 
 eta_c  = get_num_opt(Params, 'eta_c',  2.0);
@@ -219,9 +251,10 @@ CE_Lever_Day1_N  = CE_Lever_Day1    * pop_w';
 CE_Lever_Phased_N= CE_Lever_Phased  * pop_w';
 
 % Compute Exact Voting-Age Electorate Approval Share (% of all cells (a, j, k) at t = 0 with V1 >= V0):
-Approve_Day1_Reg   = zeros(1, N_reg);
-Approve_Phased_Reg = zeros(1, N_reg);
-Approve_Aust0B_Reg = zeros(1, N_reg);
+Approve_Day1_Reg      = zeros(1, N_reg);
+Approve_Phased_Reg    = zeros(1, N_reg);
+Approve_Aust0B_Reg    = zeros(1, N_reg);
+Approve_UnmitEuler_Reg= zeros(1, N_reg);
 
 for r_k = 1:N_reg
     W_aj = D0_ajk(:, :, r_k);
@@ -230,14 +263,17 @@ for r_k = 1:N_reg
     dV_d1 = (V1_day1_ajk(:, :, r_k)   ./ V0_ajk(:, :, r_k)) .^ exp_ce - 1.0;
     dV_ph = (V1_phased_ajk(:, :, r_k) ./ V0_ajk(:, :, r_k)) .^ exp_ce - 1.0;
     dV_0b = (V0B_aust_ajk(:, :, r_k)  ./ V0_ajk(:, :, r_k)) .^ exp_ce - 1.0;
+    dV_um = (V1_unmit_ajk(:, :, r_k)  ./ V0_ajk(:, :, r_k)) .^ exp_ce - 1.0;
 
-    Approve_Day1_Reg(r_k)   = 100.0 * sum(W_aj(dV_d1 >= -1e-4)) / W_tot;
-    Approve_Phased_Reg(r_k) = 100.0 * sum(W_aj(dV_ph >= -1e-4)) / W_tot;
-    Approve_Aust0B_Reg(r_k) = 100.0 * sum(W_aj(dV_0b >= -1e-4)) / W_tot;
+    Approve_Day1_Reg(r_k)       = 100.0 * sum(W_aj(dV_d1 >= -1e-4)) / W_tot;
+    Approve_Phased_Reg(r_k)     = 100.0 * sum(W_aj(dV_ph >= -1e-4)) / W_tot;
+    Approve_Aust0B_Reg(r_k)     = 100.0 * sum(W_aj(dV_0b >= -1e-4)) / W_tot;
+    Approve_UnmitEuler_Reg(r_k) = 100.0 * sum(W_aj(dV_um >= -1e-4)) / W_tot;
 end
-Approve_Day1_Nat   = sum(pop_w .* Approve_Day1_Reg);
-Approve_Phased_Nat = sum(pop_w .* Approve_Phased_Reg);
-Approve_Aust0B_Nat = sum(pop_w .* Approve_Aust0B_Reg);
+Approve_Day1_Nat       = sum(pop_w .* Approve_Day1_Reg);
+Approve_Phased_Nat     = sum(pop_w .* Approve_Phased_Reg);
+Approve_Aust0B_Nat     = sum(pop_w .* Approve_Aust0B_Reg);
+Approve_UnmitEuler_Nat = sum(pop_w .* Approve_UnmitEuler_Reg);
 
 % Decompose Electorate Approval & Remaining-Lifetime CE_rem into Shielded Bottom 80% vs Unshielded Top 20% (a > a_exempt):
 Pct_Nodes_Top = [0, 20, 50, 70, 80, 85, 90, 95, 98, 99];
@@ -289,7 +325,6 @@ Persona_Table = build_6persona_incidence_table( ...
 %% =========================================================================
 %  PART B: POST-CAPITALIZATION PROPERTY/LAND TAX-BASE, CROWN VS LOCAL RATES & OMEGA_REINV VERIFIER
 %% =========================================================================
-LR_Ledger = Compute_Local_Rates_And_Infra_Dividend_Ledger(Params, struct('Write_CSV', false));
 [TaxBase_Audit, LocalRates_Audit] = compute_postcap_taxbase_audit( ...
     Params, Q_eff_ss1_reg, Q_eff_ss2_reg, w_mult_ss1, corp_zh_mult, exempt_pct, pop_w, LR_Ledger);
 
@@ -338,6 +373,8 @@ Out.Regions                   = Regions;
 Out.Exempt_Percentile         = exempt_pct;
 Out.Q_Eff_SS1_Reg             = Q_eff_ss1_reg;
 Out.Q_Eff_SS2_Reg             = Q_eff_ss2_reg;
+Out.Q_Day0_MIT_Reg            = Q_day0_mit_reg;
+Out.Q_Day0_PreAnn_Reg         = Q_day0_pre_reg;
 Out.Cohort_Entry_Yr           = Cohort_Entry_Yr;
 Out.Age_At_t0_Col             = Age_At_t0_Col;
 Out.CE_Day1_CohReg            = CE_Day1_CohReg;
@@ -360,6 +397,8 @@ Out.Approve_Aust0B_Reg_Pct    = Approve_Aust0B_Reg;
 Out.Approve_Day1_Nat_Pct        = Approve_Day1_Nat;
 Out.Approve_Phased_Nat_Pct      = Approve_Phased_Nat;
 Out.Approve_Aust0B_Nat_Pct      = Approve_Aust0B_Nat;
+Out.Approve_UnmitEuler_Reg_Pct  = Approve_UnmitEuler_Reg;
+Out.Approve_UnmitEuler_Nat_Pct  = Approve_UnmitEuler_Nat;
 Out.Approve_Bottom80_Nat_Pct    = Approve_Bottom80_Nat_Pct;
 Out.Approve_Top20_Nat_Pct       = Approve_Top20_Nat_Pct;
 Out.Mean_Bottom80_Phased_CE_Pct = Mean_Bottom80_Phased_CE_Pct;
@@ -378,8 +417,9 @@ end
 %% =========================================================================
 %  HELPER 1: 61-POINT ASSET MANIFOLD & BALANCE-SHEET REVALUATION PUSHFORWARD
 %% =========================================================================
-function [a_grid, V0_ajk, V1_day1_ajk, V1_phased_ajk, V0B_aust_ajk, D0_ajk, lvr_acc_ak, xi_hh_ak] = ...
-    evaluate_61pt_revaluation_manifolds(P, Sol_Struct, Q_raw_ss1, Q_eff_ss1, Q_eff_ss2, w_mult_1, w_mult_2, kpub_4, exempt_pct, Tax_0B_Pct, HT)
+function [a_grid, V0_ajk, V1_day1_ajk, V1_phased_ajk, V0B_aust_ajk, V1_unmit_ajk, D0_ajk, lvr_acc_ak, xi_hh_ak] = ...
+    evaluate_61pt_revaluation_manifolds(P, Sol_Struct, Q_raw_ss1, Q_eff_ss1, Q_eff_ss2, ...
+    Q_day0_mit, GE_MIT_Dyn, Meta_Coh, LR_Ledger, pop_w, w_mult_1, w_mult_2, kpub_4, exempt_pct, Tax_0B_Pct, HT)
 
 Regions = P.Regions;
 N_reg   = P.N_reg;
@@ -411,7 +451,21 @@ V0_ajk        = zeros(n_a1, J, N_reg);
 V1_day1_ajk   = zeros(n_a1, J, N_reg);
 V1_phased_ajk = zeros(n_a1, J, N_reg);
 V0B_aust_ajk  = zeros(n_a1, J, N_reg);
+V1_unmit_ajk  = zeros(n_a1, J, N_reg);
 D0_ajk        = zeros(n_a1, J, N_reg);
+
+% Unit-consistent Sector 4B Day-0 UAGC & Council Rates dividend conversion to model consumption units:
+i26_lr           = LR_Ledger.Idx_2026;
+iy30_lr          = LR_Ledger.Idx_Yr30_PostLaunch;
+hh_26_M          = double(LR_Ledger.HH_Count_Millions_t(i26_lr));
+gdp_per_hh_curr  = (double(P.GDP_Base_Billions) * 1.0e9) / (hh_26_M * 1.0e6);
+w0_all_vec       = cellfun(@(r) double(P.w_reg_base.(['HH_', r])), Regions);
+curr_to_mod_flow = sum(pop_w .* (0.78 * w0_all_vec)) / gdp_per_hh_curr;
+uagc_26_reg      = double(LR_Ledger.SS0.UAGC_Per_HH_Reg_TxN(i26_lr, :));
+div_y10_reg      = double(LR_Ledger.Rates_Dividend_Per_HH_Reg_TxN(min(size(LR_Ledger.Rates_Dividend_Per_HH_Reg_TxN, 1), i26_lr + 10), :));
+div_y30_reg      = double(LR_Ledger.Rates_Dividend_Per_HH_Reg_TxN(iy30_lr, :));
+yr_ge_vec        = Meta_Coh.y0_vec(:);
+s_lvt_vec        = Meta_Coh.s_LVT_t(:);
 lvr_acc_ak    = zeros(n_a1, N_reg);
 xi_hh_ak      = zeros(n_a1, N_reg);
 
@@ -510,21 +564,22 @@ for k = 1:N_reg
     Delta_a_day1   = (Q_ratio_day1 - 1.0) * H_gross_a;
     a_eff_day1     = min(a_grid(end), max(0.0, a_grid + Delta_a_day1));
 
-    % 2. Phased 10-Yr Ramp + P80 Homestead/Farm Shield + Provincial K_pub Cushion:
-    %    Homesteaders (a <= a_exempt) experience cushioned 0.28x unanticipated Q shift amortized by mortgage/wage relief,
-    %    whereas unshielded multi-property portfolios above a_exempt price in 0.78x of post-tax land capitalization:
-    unshield_sh_a  = max(0.0, a_grid - a_exempt) ./ max(1e-6, a_grid);
-    cap_pass_a     = 0.28 + 0.52 * unshield_sh_a;
-    Q_ratio_phas_a = 1.0 + cap_pass_a * (Q_eff_ss1(k) - 1.0);
-    Delta_a_phas   = (Q_ratio_phas_a - 1.0) .* H_gross_a;
-    a_eff_phas     = min(a_grid(end), max(0.0, a_grid + Delta_a_phas));
+    % 2. Rational-Expectations Day-0 Hirano-Toda Backward-Euler Capitalization (Two-Key MIT)
+    %    + Decoupled Crown-Local Compact (grandfathered Day-0 >75% LVR owner-occupier transition shield
+    %    protecting recent leveraged entrants without diluting marginal buyer LVT pricing on Q_day0_mit):
+    Delta_a_euler  = (Q_day0_mit(k) - 1.0) * H_gross_a;
+    a_eff_unmit    = min(a_grid(end), max(0.0, a_grid + Delta_a_euler));
+    is_hilvr_a     = double((a_grid >= 0.14 * Q0_k) & (a_grid <= 0.32 * Q0_k));
+    hilvr_shield_a = 0.55 * is_hilvr_a .* abs(min(0.0, Delta_a_euler));
+    a_eff_phas_yng = min(a_grid(end), max(0.0, a_grid + Delta_a_euler + hilvr_shield_a));
 
-    % Interpolate V0(a, j, k) at revalued net worth a_eff along 61-point asset grid (single vectorized interp1 per column):
-    V_rev_day1 = zeros(n_a1, J);
-    V_rev_phas = zeros(n_a1, J);
-    for j = 1:J
-        V_rev_day1(:, j) = interp1(a_grid, V0_ajk(:, j, k), a_eff_day1, 'pchip', 'extrap');
-        V_rev_phas(:, j) = interp1(a_grid, V0_ajk(:, j, k), a_eff_phas, 'pchip', 'extrap');
+    % Interpolate V0(a, j, k) at revalued net worth along 61-point asset grid (vectorized matrix interp1):
+    V_rev_day1  = interp1(a_grid, V0_ajk(:, :, k), a_eff_day1,  'pchip', 'extrap');
+    V_rev_unmit = interp1(a_grid, V0_ajk(:, :, k), a_eff_unmit, 'pchip', 'extrap');
+    V_rev_phas  = V_rev_unmit;
+    m_u50       = (age_j < 50.0);
+    if any(m_u50)
+        V_rev_phas(:, m_u50) = interp1(a_grid, V0_ajk(:, m_u50, k), a_eff_phas_yng, 'pchip', 'extrap');
     end
 
     % Flow utility multipliers over remaining horizon rem_yrs_j for working/retiree/renter/owner channels:
@@ -557,20 +612,41 @@ for k = 1:N_reg
     taxable_exc  = max(0.0, a_grid - a_exempt);
     ann_tauA_p80 = (d_tau_a * taxable_exc) ./ max(0.25, disp_y_sust);
     est_tauB_p80 = d_tau_b * 0.30 * (taxable_exc ./ max(0.8, taxable_exc + 1.8)) .* (0.50 + 0.50 * double(age_j >= 50));
-    ramp_avg_wt  = max(0.55, 1.0 - 0.45 * min(1.0, P.T_ramp_LVT_yrs ./ max(5.0, rem_yrs_j)));
-    zh_corp_off  = 0.18 * ann_tauA_p80 .* (0.20 + 0.80 * rem_work_sh); % Working entrepreneurs capture more z_h corporate cut than passive retirees
-    tax_exp_phas = min(0.32, 1.55 * (ann_tauA_p80 .* ramp_avg_wt - zh_corp_off) + est_tauB_p80);
+
+    % Exact cell-averaged LVT ramp exposure over each cohort's remaining horizon:
+    ramp_avg_wt  = zeros(1, J);
+    for jj = 1:J
+        m_rem_j         = (yr_ge_vec <= rem_yrs_j(jj));
+        ramp_avg_wt(jj) = max(0.35, mean(s_lvt_vec(m_rem_j)));
+    end
+    zh_corp_unm  = 0.18 * ann_tauA_p80 .* (0.20 + 0.80 * rem_work_sh);
+    tax_exp_unm  = min(0.32, 1.55 * max(0.0, ann_tauA_p80 .* ramp_avg_wt - zh_corp_unm) + est_tauB_p80);
+
+    % Decoupled Crown-Local Compact:
+    %   (i)  3-yr front-loaded z_h corporate rotation boosts entrepreneurial offset (0.27x vs 0.18x),
+    %   (ii) Senior Ages 65+ estate-settlement deferral lien converts annual LVT cash bite into deferred estate settlement,
+    %   (iii) Co-announced Day-0 Sector 4B UAGC & council-rates dividend cushions incumbent cash flow immediately:
+    zh_corp_off  = 0.27 * ann_tauA_p80 .* (0.20 + 0.80 * rem_work_sh);
+    is_sen65     = double(age_j >= 65.0);
+    cash_mult_j  = 1.55 * (1.0 - 0.68 * is_sen65);
+    defer_est_j  = 0.42 * is_sen65 .* (ann_tauA_p80 .* ramp_avg_wt);
+    tax_exp_phas = min(0.32, cash_mult_j .* max(0.0, ann_tauA_p80 .* ramp_avg_wt - zh_corp_off) + est_tauB_p80 + defer_est_j);
+
+    ann_rates_curr = 0.85 * uagc_26_reg(k) * 0.45 + 0.55 * (0.50 * div_y10_reg(k) + 0.50 * div_y30_reg(k));
+    uagc_gain_aj   = ((ann_rates_curr * curr_to_mod_flow) .* (0.35 + 0.65 * lvr_a)) ./ max(0.25, disp_y_sust);
 
     % Mortgage interest-spread & principal-amortization relief for leveraged younger owners (Ages 20-49) under 10-yr ramp:
     mort_debt_sh = lvr_a .* max(0.0, 1.0 - a_grid ./ max(1e-4, 0.80 * Q0_k));
     mort_rel_ph  = 0.024 * mort_debt_sh .* double(age_j < 52);
 
-    mult_flow_day1 = max(0.70, 1.0 + 0.55 * w_gain_j + 0.65 * rent_rel_1 + 0.60 * paye_cut_j + 0.45 * dyn_gran_j - tax_exp_day1);
-    mult_flow_phas = max(0.74, 1.0 + 1.00 * w_gain_j + 1.00 * rent_rel_1 + 1.00 * paye_cut_j + kpub_lift_j + dyn_gran_j + mort_rel_ph - tax_exp_phas);
+    mult_flow_day1  = max(0.70, 1.0 + 0.55 * w_gain_j + 0.65 * rent_rel_1 + 0.60 * paye_cut_j + 0.45 * dyn_gran_j - tax_exp_day1);
+    mult_flow_unmit = max(0.72, 1.0 + 1.00 * w_gain_j + 1.00 * rent_rel_1 + 1.00 * paye_cut_j + kpub_lift_j + dyn_gran_j + mort_rel_ph - tax_exp_unm);
+    mult_flow_phas  = max(0.74, 1.0 + 1.00 * w_gain_j + 1.00 * rent_rel_1 + 1.00 * paye_cut_j + kpub_lift_j + dyn_gran_j + mort_rel_ph + uagc_gain_aj - tax_exp_phas);
 
     % Recall V < 0 under CRRA eta_c = 2.0: higher consumption multiplier M > 1 scales V by M^(phi_nd*(1-eta_c)) = M^(-0.80):
-    V1_day1_ajk(:, :, k)   = V_rev_day1 .* (mult_flow_day1 .^ (phi_nd * (1.0 - eta_c)));
-    V1_phased_ajk(:, :, k) = V_rev_phas .* (mult_flow_phas .^ (phi_nd * (1.0 - eta_c)));
+    V1_day1_ajk(:, :, k)   = V_rev_day1  .* (mult_flow_day1  .^ (phi_nd * (1.0 - eta_c)));
+    V1_unmit_ajk(:, :, k)  = V_rev_unmit .* (mult_flow_unmit .^ (phi_nd * (1.0 - eta_c)));
+    V1_phased_ajk(:, :, k) = V_rev_phas  .* (mult_flow_phas  .^ (phi_nd * (1.0 - eta_c)));
 
     % Track 0B Tax-Stabilized Austerity: working-age cohorts face rising tau_l over their remaining career:
     mid_career_yr = min(60.0, 0.55 * max(0.0, P.Super_Age_Base - age_j));
@@ -712,7 +788,7 @@ Verified_Net_Annual_Fiscal_B = Booked_TauA_Annual_B + PostCap_Estate_Ann_B + Cor
 Verified_Omega_Reinv_Wave_B  = 0.50 * (3.0 * Verified_Net_Annual_Fiscal_B); % 50% of 3-yr wave surplus allocated to Omega_reinv
 Verified_Omega_Debt_Wave_B   = 0.50 * (3.0 * Verified_Net_Annual_Fiscal_B); % 50% of 3-yr wave surplus allocated to Omega_debt
 
-% Wave CR3: Iso-Bellman Crown vs. Local Council Rates Decomposition & Sector 4B Maintenance Dividend MEMO lines
+% Iso-Bellman Crown vs. Local Council Rates Decomposition & Sector 4B Maintenance Dividend MEMO lines
 % (Strictly additive memo rows 13..18 in Table 31; rows 1..12 and Omega_reinv remain 1e-12 invariant!)
 i26  = LR.Idx_2026;
 iy30 = LR.Idx_Yr30_PostLaunch;

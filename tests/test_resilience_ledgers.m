@@ -3,20 +3,20 @@ function test_resilience_ledgers()
 % File: tests/test_resilience_ledgers.m
 % Verifies across all 4 NZ/FI profiles (NZ_Dunedin1972, NZ_GUiNZ2009,
 % FI_FBC1987, FI_Peruskoulu1967):
-%   1. Zero-ULP baseline isolation on DataSpec, Params, NDC, and Local Rates ledgers,
-%      plus exact Enable_Resilience = false gate & cascade lockout.
-%   2. Table 37: Slack gate normalization M_k(S_SS0) == 1.0, monotone damping
-%      SS0 -> SS1 -> SS2, Small-Country NDC / Pine & Benthic deferral penalties,
-%      Zero-Tier-3 floor (Cascade_SpectralRadius == 0), and 5reg <-> 4reg commutation.
-%   3. Tables 38-40: Mass-conserving [61 x 7] cohort scarring (< 1e-14), monotone
-%      reverse stress frontiers (0 < AMBER < RED, SS2 > SS1 > SS0), and finite, strictly
-%      positive 75-yr (T = 25) Resilience Option Value in both Tier-3 and Zero-Tier-3.
-%   4. Table 41: Authentic VFI Toolkit 5D Experience-Asset Bellman referee check
-%      (Solve_VFI_PhaseSplit + PushForward_HH_Dist + Build_IntergenTransitionMatrix),
-%      strict 1.0x Kronecker state-space invariance, exact 0-ULP TailFeedback = false
-%      identity, precautionary liquid asset hoarding under SS0 tail risk, and positive
-%      Ex-Ante Precautionary Resilience Dividend.
-%   5. Deterministic CSV export round-trip for Tables 37-41.
+% 1. Zero-ULP baseline isolation on DataSpec, Params, NDC, and Local Rates ledgers,
+%    plus exact Enable_Resilience = false gate & cascade lockout.
+% 2. Table 37: Slack gate normalization M_k(S_SS0) == 1.0, monotone damping
+%    SS0 -> SS1 -> SS2, Small-Country NDC / Pine & Benthic deferral penalties,
+%    Zero-Tier-3 floor (Cascade_SpectralRadius == 0), and 5reg <-> 4reg commutation.
+% 3. Tables 38-40: Mass-conserving [61 x 7] cohort scarring (< 1e-14), monotone
+%    reverse stress frontiers (0 < AMBER < RED, SS2 > SS1 > SS0), and finite, strictly
+%    positive 75-yr (T = 25) Resilience Option Value in both Tier-3 and Zero-Tier-3.
+% 4. Table 41: Authentic VFI Toolkit 5D Experience-Asset Bellman referee check
+%    (Solve_VFI_PhaseSplit + PushForward_HH_Dist + Build_IntergenTransitionMatrix),
+%    strict 1.0x Kronecker state-space invariance, exact 0-ULP TailFeedback = false
+%    identity, precautionary liquid asset hoarding under SS0 tail risk, and positive
+%    Ex-Ante Precautionary Resilience Dividend.
+% 5. Deterministic CSV export round-trip for Tables 37-41.
 
 setup_igw_paths();
 

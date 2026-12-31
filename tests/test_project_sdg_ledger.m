@@ -2,13 +2,13 @@ function test_project_sdg_ledger()
 %% CONTRACT & MATH TEST: WAVE H2 PROJECT_SDG_LEDGER DUAL-LEDGER ENGINE
 % File: tests/test_project_sdg_ledger.m
 % Verifies:
-%   1. Zero-impulse SS0 baseline identity (exact zeros on all deltas & shadow shifts)
-%   2. Exact Lexis-diagonal transition convergence (T >= J_tot matches stationary to < 1e-13)
-%   3. Biological cohort latency ordering (C71 First-2000d zero in adult ages at t=1..4 vs C24 immediate)
-%   4. Step-size invariance between dt=3 (J=27) and dt=5 (J=16) on active SS2 channels
-%   5. Strict Topkis supermodularity on cross-ministry pairs vs congestion on same-stage overlap
-%   6. Zero-double-counting Residual_For_VFI invariance on C05, C24, C78 standalone vs composed
-%   7. Dreze-Stern Tikhonov & Coalition-Orthogonal blind-spot detection + FI twin parity.
+% 1. Zero-impulse SS0 baseline identity (exact zeros on all deltas & shadow shifts)
+% 2. Exact Lexis-diagonal transition convergence (T >= J_tot matches stationary to < 1e-13)
+% 3. Biological cohort latency ordering (C71 First-2000d zero in adult ages at t=1..4 vs C24 immediate)
+% 4. Step-size invariance between dt=3 (J=27) and dt=5 (J=16) on active SS2 channels
+% 5. Strict Topkis supermodularity on cross-ministry pairs vs congestion on same-stage overlap
+% 6. Zero-double-counting Residual_For_VFI invariance on C05, C24, C78 standalone vs composed
+% 7. Dreze-Stern Tikhonov & Coalition-Orthogonal blind-spot detection + FI twin parity.
 
 Ensure_Workbench_Initialized;
 

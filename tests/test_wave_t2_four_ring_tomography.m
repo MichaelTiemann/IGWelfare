@@ -2,14 +2,14 @@ function test_wave_t2_four_ring_tomography()
 %% WAVE T2 CONTRACT TEST: 4-RING BORDERED TOMOGRAPHY [ASSET, TIME, NATURE, INNOVATION]
 % File: tests/test_wave_t2_four_ring_tomography.m
 % Verifies:
-%   1. Exact SS0 zero-impulse identity & 168.0 hr/wk closure across all 2^3 = 8 ring masks
-%   2. Normalized Gate Modularity (principal-submatrix collapse when rings are disabled)
-%   3. Thick vs Thin Jensen's Inequality on burnout tail (GUiNZ > Dunedin; Super-70 mirage)
-%   4. Within-Time J_tau joint production & Paneke Poneke (+C32) x Joiner Passport (+C29) synergy
-%   5. Within-Nature H_NN percolation/hydrology synergy & NIWA (-C31) Sensor-Darkening mirage
-%   6. Zero-Cash-Delta Mandate-Shift stress test (-C31 NIWA cut + C08 expensing => OBEGAL=0, Innov<0)
-%   7. 3-Ring Supermodularity (Time walk/slack x Intact Nature -> Innovation H_{TN->I} > 0)
-%   8. Monotonic 4-Stage Waterfall [A]->[A,T]->[A,T,N]->[A,T,N,I], hash separation, & FI twin parity.
+% 1. Exact SS0 zero-impulse identity & 168.0 hr/wk closure across all 2^3 = 8 ring masks
+% 2. Normalized Gate Modularity (principal-submatrix collapse when rings are disabled)
+% 3. Thick vs Thin Jensen's Inequality on burnout tail (GUiNZ > Dunedin; Super-70 mirage)
+% 4. Within-Time J_tau joint production & Paneke Poneke (+C32) x Joiner Passport (+C29) synergy
+% 5. Within-Nature H_NN percolation/hydrology synergy & NIWA (-C31) Sensor-Darkening mirage
+% 6. Zero-Cash-Delta Mandate-Shift stress test (-C31 NIWA cut + C08 expensing => OBEGAL=0, Innov<0)
+% 7. 3-Ring Supermodularity (Time walk/slack x Intact Nature -> Innovation H_{TN->I} > 0)
+% 8. Monotonic 4-Stage Waterfall [A]->[A,T]->[A,T,N]->[A,T,N,I], hash separation, & FI twin parity.
 
 Ensure_Workbench_Initialized;
 

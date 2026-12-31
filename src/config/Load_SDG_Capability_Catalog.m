@@ -43,7 +43,7 @@ else
     jur_code = 'NZ';
 end
 
-% WAVE_T3C_SDG_FORCERELOAD: Forward ForceReload so both catalog caches stay O(1) & synchronized
+% Forward ForceReload so both catalog caches stay O(1) & synchronized
 CommitCat = Load_Commitment_Catalog(ProfileOrSpec, ForceReload);
 cache_key = sprintf('%s_%s', jur_code, regexprep(CommitCat.Digest, '[^a-zA-Z0-9]', ''));
 if ~logical(ForceReload) && isfield(CacheMap, cache_key)

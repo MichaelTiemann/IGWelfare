@@ -1,16 +1,16 @@
 function test_ns4b_surrogate_and_fidelity()
 %% SUB-WAVE NS4B PARITY & INVARIANT SUITE: SURROGATE SURFACE (phi_DC_N, phi_DC_S) & FIDELITY AUDIT
 % Verifies:
-%   1. Default Eval_Policy_Surrogate_Surface backward parity & Zero-Wedge (DC=0, HVDC=Inf) 0-ULP gate.
-%   2. 5-region disaggregation ('Rural_North', 'Rural_South', 'Small', 'Large', 'Auckland'):
-%      exact population-weighted rollup of Implied_Reg_CE_5x1 -> Implied_Reg_CE_4x1 (< 1e-13)
-%      and Actuarial_Reg_5.Rural_North + Rural_South == Actuarial_Reg.Rural (< 1e-13).
-%   3. Dual (phi_DC_N, phi_DC_S) monotonicity & asymmetric North/South Rural CE wedge:
-%      - Full PPA (1,1) strictly improves Implied_SS_CE_Pct & PV25_BNZD vs unbacked grid-riding (0,0).
-%      - North-only PPA (1,0) lifts Rural_North CE relative to Rural_South, while (0,1) reverses the tilt.
-%      - Y_SNA_2050_BNZD - Y_ExDC_2050_BNZD == DC_Enclave_2050_BNZD > 0 (and == 0 when DC_Load_Sched = 0).
-%   4. Compute_Structural_Vs_Surrogate_Fidelity_Audit: 4reg vs 5reg polymorphism preserves R^2, RMSE_CE_pp,
-%      Shapley 4-lane parity, and Stock-Flow debt residual (< 1e-12).
+% 1. Default Eval_Policy_Surrogate_Surface backward parity & Zero-Wedge (DC=0, HVDC=Inf) 0-ULP gate.
+% 2. 5-region disaggregation ('Rural_North', 'Rural_South', 'Small', 'Large', 'Auckland'):
+%    exact population-weighted rollup of Implied_Reg_CE_5x1 -> Implied_Reg_CE_4x1 (< 1e-13)
+%    and Actuarial_Reg_5.Rural_North + Rural_South == Actuarial_Reg.Rural (< 1e-13).
+% 3. Dual (phi_DC_N, phi_DC_S) monotonicity & asymmetric North/South Rural CE wedge:
+%    - Full PPA (1,1) strictly improves Implied_SS_CE_Pct & PV25_BNZD vs unbacked grid-riding (0,0).
+%    - North-only PPA (1,0) lifts Rural_North CE relative to Rural_South, while (0,1) reverses the tilt.
+%    - Y_SNA_2050_BNZD - Y_ExDC_2050_BNZD == DC_Enclave_2050_BNZD > 0 (and == 0 when DC_Load_Sched = 0).
+% 4. Compute_Structural_Vs_Surrogate_Fidelity_Audit: 4reg vs 5reg polymorphism preserves R^2, RMSE_CE_pp,
+%    Shapley 4-lane parity, and Stock-Flow debt residual (< 1e-12).
 
 root_dir = fileparts(fileparts(mfilename('fullpath')));
 run(fullfile(root_dir, 'setup_igw_paths.m'));

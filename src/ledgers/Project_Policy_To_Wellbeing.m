@@ -43,8 +43,9 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
     Spec      = Load_Wellbeing_Projection_Spec(prof_id);
     BC        = Spec.Bridge_Config;
     Catalog   = Load_Commitment_Catalog(prof_id);
-    write_csv = logical(get_opt_local(Opts, 'Write_CSV', false));
-    eval_syn  = logical(get_opt_local(Opts, 'Evaluate_Pair_Synergy', false));
+    write_csv  = logical(get_opt_local(Opts, 'Write_CSV', false));
+    eval_syn   = logical(get_opt_local(Opts, 'Evaluate_Pair_Synergy', false));
+    attach_sat = logical(get_opt_local(Opts, 'Attach_Satellites', true));
 
     en_T   = logical(get_opt_local(Opts, 'Enable_Time',               true));
     en_N   = logical(get_opt_local(Opts, 'Enable_Nature',             true));
@@ -112,6 +113,11 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
     % 5. Assemble 18-domain & Tier A/B/C epistemic audit + Silo L1 vs L2 vs Wellbeing Diagnostics
     [DomSum, TierAud] = build_domain_and_tier_audit(Spec, W_Res, S_Res);
     Silos             = build_silo_comparison_summary(PolCtx, BaseCtx, TierAud, BC);
+    if attach_sat
+        Sat_Res = Compute_Wellbeing_Satellites(PolCtx, BaseCtx, Spec, Catalog, Opts);
+    else
+        Sat_Res = struct();
+    end
 
     Out = struct();
     Out.Profile_ID        = prof_id;
@@ -145,6 +151,7 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
     Out.Domain_Summary    = DomSum;
     Out.Tier_Audit        = TierAud;
     Out.Tomography         = PolCtx.Tomo;
+    Out.Satellites        = Sat_Res;
     Out.Synergy           = struct();
 
     % 6. Optional exact supermodular pair decomposition: Delta(A+B) - Delta(A) - Delta(B)
@@ -167,6 +174,31 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
         goal_syn_5  = nan(Spec.N_Indicators, 5);
         goal_syn_5(act_m, :) = d_eta_syn_5(act_m, :) .* hib_sgn(act_m);
 
+        if attach_sat
+            dx_sat_syn_4    = Sat_Res.DX_Tilde_3x4     - OutA.Satellites.DX_Tilde_3x4     - OutB.Satellites.DX_Tilde_3x4;
+            dx_sat_syn_5    = Sat_Res.DX_Tilde_3x5     - OutA.Satellites.DX_Tilde_3x5     - OutB.Satellites.DX_Tilde_3x5;
+            dx_sat_syn_nat  = Sat_Res.DX_Tilde_Nat_3x1 - OutA.Satellites.DX_Tilde_Nat_3x1 - OutB.Satellites.DX_Tilde_Nat_3x1;
+            d_eta_sat_syn_5 = Sat_Res.Delta_Eta_3x5    - OutA.Satellites.Delta_Eta_3x5    - OutB.Satellites.Delta_Eta_3x5;
+            d_y_sat_syn_8   = Sat_Res.Delta_Y_3x8      - OutA.Satellites.Delta_Y_3x8      - OutB.Satellites.Delta_Y_3x8;
+            hib_sat_sgn     = double(Sat_Res.Higher_Is_Better_3) - double(~Sat_Res.Higher_Is_Better_3);
+            goal_sat_syn_5  = d_eta_sat_syn_5 .* hib_sat_sgn;
+            d_comm_ab       = Sat_Res.Diagnostics.Commute_Min_Day_Policy_1x4 - Sat_Res.Diagnostics.Commute_Min_Day_SS0_1x4;
+            d_comm_a        = OutA.Satellites.Diagnostics.Commute_Min_Day_Policy_1x4 - OutA.Satellites.Diagnostics.Commute_Min_Day_SS0_1x4;
+            d_comm_b        = OutB.Satellites.Diagnostics.Commute_Min_Day_Policy_1x4 - OutB.Satellites.Diagnostics.Commute_Min_Day_SS0_1x4;
+            sat_syn = struct( ...
+                'Keys_3',                   {Sat_Res.Keys_3}, ...
+                'Enabled_3',                Sat_Res.Enabled_3, ...
+                'DX_Tilde_Syn_3x4',         dx_sat_syn_4, ...
+                'DX_Tilde_Syn_3x5',         dx_sat_syn_5, ...
+                'DX_Tilde_Syn_Nat_3x1',     dx_sat_syn_nat, ...
+                'Delta_Eta_Syn_3x5',        d_eta_sat_syn_5, ...
+                'Goal_Signed_dEta_3x5',     goal_sat_syn_5, ...
+                'Delta_Y_Syn_3x8',          d_y_sat_syn_8, ...
+                'Commute_Min_Day_Syn_1x4',  d_comm_ab - d_comm_a - d_comm_b);
+        else
+            sat_syn = struct();
+        end
+
         Out.Synergy = struct( ...
             'Label_A',               OutA.Bundle_Label, ...
             'Label_B',               OutB.Bundle_Label, ...
@@ -180,7 +212,8 @@ function Out = Project_Policy_To_Wellbeing(Params, BundleSpec, Opts)
             'DX_Tilde_Syn_Nat_28x1', dx_syn_nat, ...
             'Delta_Eta_Syn_76x5',    d_eta_syn_5, ...
             'Goal_Signed_dEta_76x5', goal_syn_5, ...
-            'Delta_Y_Syn_76x8',      d_y_syn_8);
+            'Delta_Y_Syn_76x8',      d_y_syn_8, ...
+            'Satellites',            sat_syn);
     end
 end
 

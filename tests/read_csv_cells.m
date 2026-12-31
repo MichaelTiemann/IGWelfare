@@ -1,9 +1,9 @@
 function [hdr, cells] = read_csv_cells(fname)
 %READ_CSV_CELLS Minimal CSV reader shared by the tests (no toolboxes; MATLAB + Octave).
-%   [hdr, cells] = read_csv_cells(fname) returns the header as a 1xC cellstr and the
-%   body as an RxC cell array of strings. Accepts LF or CRLF. Errors on double quotes
-%   or ragged rows, because the repo's writetable output contains neither.
-%   Convert a column with str2double(cells(:, find(strcmp(hdr, 'Name')))).
+% [hdr, cells] = read_csv_cells(fname) returns the header as a 1xC cellstr and the
+% body as an RxC cell array of strings. Accepts LF or CRLF. Errors on double quotes
+% or ragged rows, because the repo's writetable output contains neither.
+% Convert a column with str2double(cells(:, find(strcmp(hdr, 'Name')))).
 fid = fopen(fname, 'r');
 if fid < 0
     error('read_csv_cells:open', 'cannot open %s', fname);

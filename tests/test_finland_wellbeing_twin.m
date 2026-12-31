@@ -1,13 +1,13 @@
 function test_finland_wellbeing_twin()
 %% TEST_FINLAND_WELLBEING_TWIN (OUT-OF-SAMPLE FINNISH WELLBEING TOMOGRAPHY & 1+3+1 BRIDGE)
 % Verifies across MATLAB R2026b and GNU Octave:
-%   1. Frozen [76 x 28] P_Loadings & 13 Tier C ker(H) = NaN out-of-sample parity vs NZ_Dunedin1972
-%   2. FI_FBC1987 <-> FI_Peruskoulu1967 twin resolution, Helsinki 5-region weights, & 70/76 register density
-%   3. Tables 44 & 44B SS0 < 1e-12 invariance, 4 <-> 5 <-> 8 spatial conservation (< 1e-14), & 504/504 SS2 gains
-%   4. Finnish historical waves (W1 Peruskoulu+Kouluruokailu, W2/3 Kotihoidontuki drag, W4 2023),
-%      epistemic foundation test (W4 vs CF1 Disinfo-without-Peruskoulu), Peruskoulu buffering of 5A (-C29) vs NZ,
-%      2024-2026 austerity+NATO SYKE sensor darkening, and Aspect 2+3 SS2 harvest (Table 44C)
-%   5. Headless A3_landscape rendering of Fig_FI_Wellbeing_Tomography_Summary & Fig44C into tempname().
+% 1. Frozen [76 x 28] P_Loadings & 13 Tier C ker(H) = NaN out-of-sample parity vs NZ_Dunedin1972
+% 2. FI_FBC1987 <-> FI_Peruskoulu1967 twin resolution, Helsinki 5-region weights, & 70/76 register density
+% 3. Tables 44 & 44B SS0 < 1e-12 invariance, 4 <-> 5 <-> 8 spatial conservation (< 1e-14), & 504/504 SS2 gains
+% 4. Finnish historical waves (W1 Peruskoulu+Kouluruokailu, W2/3 Kotihoidontuki drag, W4 2023),
+%    epistemic foundation test (W4 vs CF1 Disinfo-without-Peruskoulu), Peruskoulu buffering of 5A (-C29) vs NZ,
+%    2024-2026 austerity+NATO SYKE sensor darkening, and Aspect 2+3 SS2 harvest (Table 44C)
+% 5. Headless A3_landscape rendering of Fig_FI_Wellbeing_Tomography_Summary & Fig44C into tempname.
 
     repo_root = fileparts(fileparts(mfilename('fullpath')));
     addpath(repo_root);
@@ -200,7 +200,7 @@ function test_finland_wellbeing_twin()
         'FI_Peruskoulu1967 1+3+1 bridge evaluation of FI-W1 failed.');
 
     % ---------------------------------------------------------------------
-    % 4. Headless A3_landscape Figures (Summary Slide & Fig 44C) into tempname()
+    % 4. Headless A3_landscape Figures (Summary Slide & Fig 44C) into tempname
     % ---------------------------------------------------------------------
     Fig_Sum = Plot_Wellbeing_Tomography_Summary(P_FI, struct( ...
         'OutputDir', tmp_dir, 'Visible', false, 'CloseFigure', true, 'Write_CSV', true, 'DPI', 150));

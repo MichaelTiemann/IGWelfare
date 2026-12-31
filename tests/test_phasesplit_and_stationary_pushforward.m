@@ -1,6 +1,6 @@
 function test_phasesplit_and_stationary_pushforward()
 %TEST_PHASESPLIT_AND_STATIONARY_PUSHFORWARD Test Precompute_HH_StationaryCache and
-%   PushForward_HH_Dist on a compact 5D Experience-Asset fixture across GPU/CPU/Octave.
+% PushForward_HH_Dist on a compact 5D Experience-Asset fixture across GPU/CPU/Octave.
 
 if exist('ValueFnIter_Case1_FHorz', 'file') == 0
     mode = strtrim(getenv('IGWELFARE_TEST_MODE'));

@@ -1,14 +1,14 @@
 function test_ns4a_ledgers_and_s3_frontier()
 %% SUB-WAVE NS4A PARITY & INVARIANT SUITE: THREE-TIER, NDC (4REG/5REG) & S3 CLEARINGHOUSE FRONTIER
 % Verifies:
-%   1. Compute_ThreeTier_NationalAccounts_Ledger: Y_SNA >= Y_ExDC, exact accounting identity
-%      Y_SNA - Y_ExDC == DC_Enclave_SNA, and 4reg vs 5reg conservation to < 1e-12 across NZ & FI.
-%   2. Compute_NDC_Compliance_Ledger: native 5reg [T x 5] disaggregation rolls up via
-%      Aggregate_Rural_Regions(..., 'sum4', 2) to 4reg [T x 4] and national E_Tot_Tx3 / PV_3x2 to < 1e-12.
-%   3. Compute_Assembly_Clearinghouse_Ledger:
-%        - Exact 0-ULP backward parity on default uncoupled call & under Zero-Wedge (DC=0, HVDC=Inf).
-%        - Strict monotonicity on S3_DC_Frontier_2x2: Full Dual-Island PPA (1,1) compresses
-%          S3_Tightening_Amp & PeakDebt_Cont and improves S3 Welfare_Cont_CE_Pct vs Unbacked (0,0).
+% 1. Compute_ThreeTier_NationalAccounts_Ledger: Y_SNA >= Y_ExDC, exact accounting identity
+%    Y_SNA - Y_ExDC == DC_Enclave_SNA, and 4reg vs 5reg conservation to < 1e-12 across NZ & FI.
+% 2. Compute_NDC_Compliance_Ledger: native 5reg [T x 5] disaggregation rolls up via
+%    Aggregate_Rural_Regions(..., 'sum4', 2) to 4reg [T x 4] and national E_Tot_Tx3 / PV_3x2 to < 1e-12.
+% 3. Compute_Assembly_Clearinghouse_Ledger:
+%      - Exact 0-ULP backward parity on default uncoupled call & under Zero-Wedge (DC=0, HVDC=Inf).
+%      - Strict monotonicity on S3_DC_Frontier_2x2: Full Dual-Island PPA (1,1) compresses
+%        S3_Tightening_Amp & PeakDebt_Cont and improves S3 Welfare_Cont_CE_Pct vs Unbacked (0,0).
 
 root_dir = fileparts(fileparts(mfilename('fullpath')));
 run(fullfile(root_dir, 'setup_igw_paths.m'));

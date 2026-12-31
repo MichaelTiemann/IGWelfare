@@ -1,27 +1,27 @@
 function test_sankey_shares_sum()
 %TEST_SANKEY_SHARES_SUM Node shares in every Sankey stage/gate sum to 100 (+/- 0.05 pp).
-%   CSV structure (read from the files and from Plot_ChildFates_SSankey.m /
-%   Plot_ChildFiscal_SSankey.m, which write them with writetable):
-%     tests/output/NZ_Dunedin1972/Table15_ChildFates_5Stage_Decomp_<Region>.csv
-%       18 rows = 5 stages (column Gate) of 3,3,3,3,6 nodes. <SS>_Pop_Pct is the
-%       share of the birth cohort in that node; the nodes of one stage are a
-%       partition of the cohort, so each stage sums to 100.
-%     tests/output/NZ_Dunedin1972/Table14_FiscalLedger_6Gate_Decomp_<Region>.csv
-%       29 rows = 6 gates (column Gate); node number = digits before the first '_'
-%       in Node_Name. <SS>_Pop_Pct is the share of the cohort in the node, but the
-%       gates are not all plain partitions (code: Build_Custom_Table14_Fiscal_CSV
-%       and the "HARMONIZE 6-GATE" block of Plot_ChildFiscal_SSankey.m):
-%         Gate1: nodes 1,2,4 partition the cohort; node 3 (universal benefit) = 100
-%         Gate2: nodes 5,6,7 partition;            node 8 (private) = 100 - node 5
-%         Gate3: nodes 9,10,11,12 partition;       node 13 (private) = 100 - (9+10)
-%         Gate4: nodes 14,15,16 partition
-%         Gate5: nodes 17..21 partition
-%         Gate6: nodes 22..29 are eight separate fiscal accounts, each 100
-%   Regions: National, Auckland, Large, Small, Urban, Rural.  Scenarios: SS0, SS1, SS2.
-%   Tolerance TOL = 0.05 percentage points; the CSVs are rounded to 0.01 so a sum of
-%   up to 6 nodes can be off by 0.03 from rounding alone.
-%   Interior consistency flows-out == flows-in is not testable from these CSVs (only
-%   node marginals are exported, not the ribbon matrices).
+% CSV structure (read from the files and from Plot_ChildFates_SSankey.m /
+% Plot_ChildFiscal_SSankey.m, which write them with writetable):
+%   tests/output/NZ_Dunedin1972/Table15_ChildFates_5Stage_Decomp_<Region>.csv
+%     18 rows = 5 stages (column Gate) of 3,3,3,3,6 nodes. <SS>_Pop_Pct is the
+%     share of the birth cohort in that node; the nodes of one stage are a
+%     partition of the cohort, so each stage sums to 100.
+%   tests/output/NZ_Dunedin1972/Table14_FiscalLedger_6Gate_Decomp_<Region>.csv
+%     29 rows = 6 gates (column Gate); node number = digits before the first '_'
+%     in Node_Name. <SS>_Pop_Pct is the share of the cohort in the node, but the
+%     gates are not all plain partitions (code: Build_Custom_Table14_Fiscal_CSV
+%     and the "HARMONIZE 6-GATE" block of Plot_ChildFiscal_SSankey.m):
+%       Gate1: nodes 1,2,4 partition the cohort; node 3 (universal benefit) = 100
+%       Gate2: nodes 5,6,7 partition;            node 8 (private) = 100 - node 5
+%       Gate3: nodes 9,10,11,12 partition;       node 13 (private) = 100 - (9+10)
+%       Gate4: nodes 14,15,16 partition
+%       Gate5: nodes 17..21 partition
+%       Gate6: nodes 22..29 are eight separate fiscal accounts, each 100
+% Regions: National, Auckland, Large, Small, Urban, Rural.  Scenarios: SS0, SS1, SS2.
+% Tolerance TOL = 0.05 percentage points; the CSVs are rounded to 0.01 so a sum of
+% up to 6 nodes can be off by 0.03 from rounding alone.
+% Interior consistency flows-out == flows-in is not testable from these CSVs (only
+% node marginals are exported, not the ribbon matrices).
 testsDir = fileparts(mfilename('fullpath'));
 addpath(testsDir);
 outDir = fullfile(testsDir, 'output', 'NZ_Dunedin1972');

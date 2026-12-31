@@ -1,14 +1,14 @@
 function test_spatial_suite_reentrancy()
 %% PIPELINE REENTRANCY & CALLER-ISOLATION GATE FOR Run_IGW_Spatial_Suite
 % Verifies:
-%   1. Static AST/source check: Run_IGW_Spatial_Suite.m is a function and contains
-%      ZERO clearvars, clear all, clc, or global 'close all' statements.
-%   2. Multi-profile loop reentrancy: Calling Run_IGW_Spatial_Suite across multiple
-%      profiles inside a loop preserves caller local variables, pre-existing figure
-%      handles, DefaultFigureVisible, and IGW_OUTPUT_DIR appdata.
-%   3. Atomic handle-free checkpointing: IGW_Spatial_Complete_Results.mat is written
-%      via tempname staging without Figure objects and reloads cleanly in both
-%      MATLAB and GNU Octave.
+% 1. Static AST/source check: Run_IGW_Spatial_Suite.m is a function and contains
+%    ZERO clearvars, clear all, clc, or global 'close all' statements.
+% 2. Multi-profile loop reentrancy: Calling Run_IGW_Spatial_Suite across multiple
+%    profiles inside a loop preserves caller local variables, pre-existing figure
+%    handles, DefaultFigureVisible, and IGW_OUTPUT_DIR appdata.
+% 3. Atomic handle-free checkpointing: IGW_Spatial_Complete_Results.mat is written
+%    via tempname staging without Figure objects and reloads cleanly in both
+%    MATLAB and GNU Octave.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

@@ -65,7 +65,7 @@ for k = 1:numel(docs)
         sprintf('%s contains raw HTML <sub>/<sup> tags.', nm));
 end
 
-%% 4A. Retired Proportionality-Vector & Exogenous-Markov Guard (Wave C)
+%% 4A. Retired Proportionality-Vector & Exogenous-Markov Guard 
 wd_code = fileread(fullfile(repoRoot, 'src', 'models', 'Compute_Spatial_Welfare_Decomposition.m'));
 ap_code = fileread(fullfile(repoRoot, 'src', 'config', 'Apply_Policy_Regime.m'));
 assert(isempty(strfind(wd_code, '[1.38; 0.94; 0.42]')) && isempty(strfind(wd_code, '[1.45; 1.22;')), ...

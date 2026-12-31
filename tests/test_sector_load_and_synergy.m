@@ -2,10 +2,10 @@ function test_sector_load_and_synergy()
 %% UNIT TEST: 5-SECTOR CAPACITY, UTILIZATION BOTTLENECKS, & TOPKIS SYNERGY LEDGER
 % File: tests/test_sector_load_and_synergy.m
 % Verifies:
-%   1. Automated Zero-Magic-Number source audit on Compute_Sector_Load_And_Synergy_Ledger.m
-%   2. Exact (< 1e-12) Topkis additive wedge closure across [T x 11] trajectories (OL & CL)
-%   3. Relative vs. Absolute Business Paradox & W4 -> W6 supermodularity on NZ_Dunedin1972 & FI_FBC1987
-%   4. Clean CSV export into an isolated tempname() directory (zero touch on tests/output/)
+% 1. Automated Zero-Magic-Number source audit on Compute_Sector_Load_And_Synergy_Ledger.m
+% 2. Exact (< 1e-12) Topkis additive wedge closure across [T x 11] trajectories (OL & CL)
+% 3. Relative vs. Absolute Business Paradox & W4 -> W6 supermodularity on NZ_Dunedin1972 & FI_FBC1987
+% 4. Clean CSV export into an isolated tempname directory (zero touch on tests/output/)
 
 setup_igw_paths;
 t0 = tic;
@@ -81,7 +81,7 @@ for p_i = 1:numel(profiles)
     assert(T45C.SecondLaw_Exergy_Gain_Mult_End(3) > T45C.SecondLaw_Exergy_Gain_Mult_End(1), ...
         sprintf('%s expected higher Second-Law exergy multiplier under SS2.', pid));
 
-    % Verify headless ISO PNG rendering via Plot_Sector_Load_And_Synergy in isolated tempname() dir:
+    % Verify headless ISO PNG rendering via Plot_Sector_Load_And_Synergy in isolated tempname dir:
     P_Out = Plot_Sector_Load_And_Synergy(pid, struct('OutputDir', tmp_dir, 'DPI', 96, 'LedgerOut', Out));
     assert(exist(P_Out.PNG_Path, 'file') == 2, sprintf('Missing PNG export for %s.', pid));
     p_info = dir(P_Out.PNG_Path);

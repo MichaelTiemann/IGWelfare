@@ -17,8 +17,14 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
 
     req_id    = char(Profile_ID);
     repo_root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, req_id);
-    primate_expected         = resolve_profile_primate_region(repo_root, resolved_id);
+    if ~isempty(regexp(req_id, '\.ya?ml$', 'once')) && isfile(req_id)
+        yaml_path        = req_id;
+        resolved_id      = 'TEMP_YAML_SPEC';
+        primate_expected = '';
+    else
+        [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, req_id);
+        primate_expected         = resolve_profile_primate_region(repo_root, resolved_id);
+    end
 
     persistent wb_spec_keys wb_spec_vals
     if isempty(wb_spec_keys)
@@ -63,6 +69,9 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     suite_tags    = {};
     suite_groups  = {};
     suite_syn     = false(0, 1);
+    sat_cells     = {};
+    ge_fb_cfg        = struct();
+    ge_fb_src        = struct();
     section    = '';
     cur_ind    = struct();
     in_ind     = false;
@@ -110,6 +119,10 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
                 section = 'shorthand_aliases';
             elseif strcmp(k, 'Comparison_Benchmark_Suite')
                 section = 'comparison_suite';
+            elseif strcmp(k, 'Downstream_Satellites_3')
+                section = 'satellites';
+            elseif strcmp(k, 'Spatial_GE_Feedback_Config')
+                section = 'ge_feedback_config';
             else
                 error('IGWelfare:InvalidWellbeingSpec', ...
                     'Unknown top-level YAML key "%s" in %s.', k, yaml_path);
@@ -217,6 +230,33 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
             suite_tags{end + 1, 1}   = char(m.tag); %#ok<AGROW>
             suite_groups{end + 1, 1} = char(m.group); %#ok<AGROW>
             suite_syn(end + 1, 1)    = logical(m.pair_synergy); %#ok<AGROW>
+        elseif strcmp(section, 'satellites')
+            if ~strncmp(trim_line, '-', 1)
+                error('IGWelfare:InvalidWellbeingSpec', ...
+                    'Expected list entry under Downstream_Satellites_3 at line %d.', i);
+            end
+            m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            [sat_pr0, sat_prg] = extract_primate_spatial_pair(m, yaml_path, i);
+            m.pr0_resolved = double(sat_pr0);
+            m.prg_resolved = double(sat_prg);
+            sat_cells{end + 1, 1} = m; %#ok<AGROW>
+        elseif strcmp(section, 'ge_feedback_config')
+            if ~strncmp(trim_line, '-', 1)
+                error('IGWelfare:InvalidGEFeedbackSpec', ...
+                    'Expected list entry under Spatial_GE_Feedback_Config at line %d.', i);
+            end
+            m = parse_flow_map(strtrim(trim_line(2:end)), yaml_path, i);
+            if ~isfield(m, 'key') || ~isfield(m, 'val') || ~isfield(m, 'source')
+                error('IGWelfare:InvalidGEFeedbackSpec', ...
+                    'Spatial_GE_Feedback_Config entry at line %d of %s requires key, val, and source.', i, yaml_path);
+            end
+            gval = double(m.val);
+            if ~isfinite(gval)
+                error('IGWelfare:InvalidGEFeedbackSpec', ...
+                    'Spatial_GE_Feedback_Config "%s" must be finite in %s.', m.key, yaml_path);
+            end
+            ge_fb_cfg.(m.key) = gval;
+            ge_fb_src.(m.key) = char(m.source);
         end
     end
     if in_ind
@@ -351,6 +391,9 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     end
 
     % Validate & pre-assemble 5-region spatial operators (5 <-> 4 <-> 8 conservation)
+    if isempty(primate_expected) && numel(reg_ids) == 5
+        primate_expected = reg_ids{5};
+    end
     expected_reg5    = {'Rural_North'; 'Rural_South'; 'Small'; 'Large'; primate_expected};
     expected_groups5 = {'Rural'; 'Rural'; 'Urban'; 'Urban'; 'Urban'};
     if numel(reg_ids) ~= 5 || ~isequal(reg_ids, expected_reg5) || ...
@@ -520,8 +563,179 @@ function Spec = Load_Wellbeing_Projection_Spec(Profile_ID)
     Spec.Comparison_Suite_Tags    = suite_tags;
     Spec.Comparison_Suite_Groups  = suite_groups;
     Spec.Comparison_Suite_PairSyn = suite_syn;
+    Spec.Satellites               = assemble_downstream_satellites(sat_cells, Spatial, bridge_cfg, yaml_path);
+    Spec.GE_Feedback = assemble_ge_feedback_config(ge_fb_cfg, ge_fb_src, yaml_path);
+
     wb_spec_keys{end + 1} = cache_key;
     wb_spec_vals{end + 1} = Spec;
+end
+
+function Sat = assemble_downstream_satellites(sat_cells, Spatial, bridge_cfg, yaml_path)
+    n_sat = numel(sat_cells);
+    if n_sat == 0
+        Sat = struct('N_Satellites', 0, 'Keys_3', {{}}, 'Enabled_Defaults_3', false(0, 1));
+        return;
+    end
+    expected_sat = {'sat_gender_pay_gap'; 'sat_pareto_top1_wealth'; 'sat_transit_250m_share'};
+    if n_sat ~= 3
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Downstream_Satellites_3 in %s must declare 3 entries, found %d.', yaml_path, n_sat);
+    end
+    req_f = {'key', 'plane', 'ss2_dir', 'link_fn', 'unit', 'higher_is_better', ...
+             'scale', 'self_loading', 'ss0_baseline', 'ss1_dx', 'ss2_dx', ...
+             'official_has_data', 'rn0', 'rs0', 'sm0', 'lg0', 'rng', 'rsg', 'smg', 'lgg', 'source'};
+    Keys_3     = cell(3, 1);
+    Planes_3   = cell(3, 1);
+    SS2_Dir_3  = zeros(3, 1);
+    Link_Fn_3  = cell(3, 1);
+    Unit_3     = cell(3, 1);
+    HIB_3      = false(3, 1);
+    Scale_3    = zeros(3, 1);
+    SelfLoad_3 = zeros(3, 1);
+    SS0_3      = zeros(3, 1);
+    SS1_DX_3   = zeros(3, 1);
+    SS2_DX_3   = zeros(3, 1);
+    HasData_3  = false(3, 1);
+    Source_3   = cell(3, 1);
+    raw_x0_3   = zeros(3, 5);
+    raw_g_3    = zeros(3, 5);
+
+    for s = 1:3
+        m = sat_cells{s};
+        for q = 1:numel(req_f)
+            if ~isfield(m, req_f{q})
+                error('IGWelfare:InvalidSatelliteSpec', ...
+                    'Downstream_Satellites_3 entry %d in %s missing "%s".', s, yaml_path, req_f{q});
+            end
+        end
+        Keys_3{s}     = char(m.key);
+        Planes_3{s}   = char(m.plane);
+        SS2_Dir_3(s)  = double(m.ss2_dir);
+        Link_Fn_3{s}  = char(m.link_fn);
+        Unit_3{s}     = char(m.unit);
+        HIB_3(s)      = logical(m.higher_is_better);
+        Scale_3(s)    = double(m.scale);
+        SelfLoad_3(s) = double(m.self_loading);
+        SS0_3(s)      = double(m.ss0_baseline);
+        SS1_DX_3(s)   = double(m.ss1_dx);
+        SS2_DX_3(s)   = double(m.ss2_dx);
+        HasData_3(s)  = logical(m.official_has_data);
+        Source_3{s}   = char(m.source);
+        raw_x0_3(s,:) = [double(m.rn0), double(m.rs0), double(m.sm0), double(m.lg0), m.pr0_resolved];
+        raw_g_3(s,:)  = [double(m.rng), double(m.rsg), double(m.smg), double(m.lgg), m.prg_resolved];
+    end
+
+    if ~isequal(Keys_3, expected_sat)
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Downstream_Satellites_3 keys in %s must match canonical order.', yaml_path);
+    end
+    if any(~isfinite(Scale_3) | Scale_3 <= 0.0) || any(~isfinite(SelfLoad_3) | SelfLoad_3 <= 0.0)
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Downstream_Satellites_3 scales and self_loading values must be positive in %s.', yaml_path);
+    end
+    if any(~ismember(SS2_Dir_3, [-1, 1])) || any(sign(SS1_DX_3) ~= SS2_Dir_3) || any(sign(SS2_DX_3) ~= SS2_Dir_3)
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Downstream_Satellites_3 ss1_dx/ss2_dx polarity mismatch in %s.', yaml_path);
+    end
+    if any(raw_g_3(:) <= 0.0)
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Downstream_Satellites_3 spatial incidence weights must be positive in %s.', yaml_path);
+    end
+
+    m_id3  = strcmp(Link_Fn_3, 'identity');
+    m_lg3  = strcmp(Link_Fn_3, 'logit');
+    m_s103 = strcmp(Link_Fn_3, 'scale10');
+    if any(~(m_id3 | m_lg3 | m_s103))
+        error('IGWelfare:InvalidSatelliteSpec', 'Unsupported satellite link_fn in %s.', yaml_path);
+    end
+    if any(m_lg3 & (SS0_3 <= 0.0 | SS0_3 >= 1.0))
+        error('IGWelfare:InvalidSatelliteSpec', 'Logit satellites require ss0_baseline in (0, 1).');
+    end
+    Link_Code_3 = 1 * m_id3 + 2 * m_lg3 + 3 * m_s103;
+
+    w_nat        = Spatial.Pop_Weights_5;
+    w_rn_r       = Spatial.Rural_North_In_Rural;
+    w_rs_r       = Spatial.Rural_South_In_Rural;
+    X0_Shift_3x5 = raw_x0_3 - (raw_x0_3 * w_nat);
+    SS2_Gain_3x5 = raw_g_3 ./ (raw_g_3 * w_nat);
+    g_rur_3      = w_rn_r * SS2_Gain_3x5(:, 1) + w_rs_r * SS2_Gain_3x5(:, 2);
+    NS_Wedge_3   = (SS2_Gain_3x5(:, 1) - SS2_Gain_3x5(:, 2)) ./ g_rur_3;
+
+    eta0_3 = zeros(3, 1);
+    eta0_3(m_id3)  = SS0_3(m_id3);
+    eta0_3(m_lg3)  = log(SS0_3(m_lg3) ./ (1.0 - SS0_3(m_lg3)));
+    eta0_3(m_s103) = log((SS0_3(m_s103) / 10.0) ./ (1.0 - SS0_3(m_s103) / 10.0));
+
+    S_3x5 = SelfLoad_3 .* X0_Shift_3x5;
+    c_j3  = zeros(3, 1);
+    nl_3  = m_lg3 | m_s103;
+    for it = 1:12
+        Eta_try = (eta0_3 - c_j3) + S_3x5;
+        Y_try   = zeros(3, 5);
+        Y_try(m_id3,  :) = Eta_try(m_id3, :);
+        Y_try(m_lg3,  :) = 1.0 ./ (1.0 + exp(-Eta_try(m_lg3, :)));
+        Y_try(m_s103, :) = 10.0 ./ (1.0 + exp(-Eta_try(m_s103, :)));
+        res_3 = (Y_try * w_nat) - SS0_3;
+        if max(abs(res_3) ./ max(1.0, abs(SS0_3))) < 1e-15
+            break;
+        end
+        dY = zeros(3, 5);
+        dY(m_lg3,  :) = -Y_try(m_lg3, :) .* (1.0 - Y_try(m_lg3, :));
+        dY(m_s103, :) = -Y_try(m_s103, :) .* (1.0 - Y_try(m_s103, :) / 10.0);
+        c_j3(nl_3) = c_j3(nl_3) - res_3(nl_3) ./ (dY(nl_3, :) * w_nat);
+    end
+
+    Eta_SS0_3x5 = (eta0_3 - c_j3) + S_3x5;
+    Y_SS0_3x5   = zeros(3, 5);
+    Y_SS0_3x5(m_id3,  :) = Eta_SS0_3x5(m_id3, :);
+    Y_SS0_3x5(m_lg3,  :) = 1.0 ./ (1.0 + exp(-Eta_SS0_3x5(m_lg3, :)));
+    Y_SS0_3x5(m_s103, :) = 10.0 ./ (1.0 + exp(-Eta_SS0_3x5(m_s103, :)));
+    Y_SS0_3x8   = Y_SS0_3x5 * Spatial.W_Rollup_5x8;
+    sat_err     = max(abs(Y_SS0_3x8(:, 8) - SS0_3) ./ max(1.0, abs(SS0_3)));
+    if sat_err >= 1e-14
+        error('IGWelfare:SpatialSS0ConservationFailure', ...
+            'Satellite SS0 spatial rollup residual %.3e exceeded 1e-14.', sat_err);
+    end
+
+    en_def = [ ...
+        bridge_cfg.enable_gender_gap_satellite_default ~= 0.0; ...
+        bridge_cfg.enable_pareto_wealth_satellite_default ~= 0.0; ...
+        bridge_cfg.enable_transit_250m_satellite_default ~= 0.0];
+
+    s10_0   = bridge_cfg.pareto_top10_share_ss0;
+    s1_0    = SS0_3(2);
+    alpha_0 = 1.0 / (1.0 - (log(s1_0 / s10_0) / log(1.0 / 10.0)));
+    if ~isfinite(alpha_0) || alpha_0 <= bridge_cfg.pareto_alpha_floor
+        error('IGWelfare:InvalidSatelliteSpec', ...
+            'Implied SS0 Pareto alpha (%.4f) violated pareto_alpha_floor in %s.', alpha_0, yaml_path);
+    end
+
+    Sat = struct( ...
+        'N_Satellites',        3, ...
+        'Keys_3',              {Keys_3}, ...
+        'Planes_3',            {Planes_3}, ...
+        'SS2_Dir_3',           SS2_Dir_3, ...
+        'Link_Fn_3',           {Link_Fn_3}, ...
+        'Link_Code_3',         Link_Code_3, ...
+        'Unit_3',              {Unit_3}, ...
+        'Higher_Is_Better_3',  HIB_3, ...
+        'Channel_Scale_3',     Scale_3, ...
+        'Self_Loading_3',      SelfLoad_3, ...
+        'SS0_Baseline_3',      SS0_3, ...
+        'SS1_Canonical_DX_3',  SS1_DX_3, ...
+        'SS2_Canonical_DX_3',  SS2_DX_3, ...
+        'Official_HasData_3',  HasData_3, ...
+        'Source_Anchor_3',     {Source_3}, ...
+        'Enabled_Defaults_3',  en_def, ...
+        'Pareto_Alpha_SS0',    alpha_0, ...
+        'X0_Shift_3x5',        X0_Shift_3x5, ...
+        'SS2_Gain_3x5',        SS2_Gain_3x5, ...
+        'NS_Rural_Wedge_3',    NS_Wedge_3, ...
+        'Jensen_Center_3',     c_j3, ...
+        'Eta_SS0_3x5',         Eta_SS0_3x5, ...
+        'Y_SS0_3x5',           Y_SS0_3x5, ...
+        'Y_SS0_3x8',           Y_SS0_3x8, ...
+        'SS0_Rollup_MaxErr',   sat_err);
 end
 
 function [yaml_path, resolved_id] = resolve_wellbeing_yaml_path(repo_root, start_id)
@@ -746,4 +960,62 @@ function val = parse_scalar_token(v)
         end
         val = num;
     end
+end
+
+function GEFB = assemble_ge_feedback_config(ge_fb_cfg, ge_fb_src, yaml_path)
+    req_keys = { ...
+        'fte_hours_per_wk'; ...
+        'transit_ge_land_supply_elast'; ...
+        'transit_ge_commute_l_elast'; ...
+        'transit_ge_agglom_kpub_elast'; ...
+        'transit_ge_ebar_compression_elast'; ...
+        'transit_ge_ebar_min_ratio'; ...
+        'transit_ge_imported_fuel_relief_elast'; ...
+        'gpg_ge_care_l_elast'; ...
+        'gpg_ge_occ_emig_relief_elast'; ...
+        'gpg_ge_s3_slack_gain'; ...
+        'gpg_ge_opex_gdp_c25_full'; ...
+        'gpg_ge_opex_gdp_c09_full'; ...
+        'gpg_ge_sov_spread_bps_per_debt_pct'; ...
+        'gpg_ge_debt_payback_tau_yrs'; ...
+        'pareto_audit_fin_eq_share_top1'; ...
+        'pareto_audit_trust_enforcement_recover'};
+
+    if isempty(fieldnames(ge_fb_cfg))
+        error('IGWelfare:InvalidGEFeedbackSpec', ...
+            'Missing Spatial_GE_Feedback_Config section in %s.', yaml_path);
+    end
+    for k = 1:numel(req_keys)
+        rk = req_keys{k};
+        if ~isfield(ge_fb_cfg, rk) || ~isfinite(ge_fb_cfg.(rk))
+            error('IGWelfare:InvalidGEFeedbackSpec', ...
+                'Spatial_GE_Feedback_Config in %s missing finite key "%s".', yaml_path, rk);
+        end
+        if ~isfield(ge_fb_src, rk) || isempty(strtrim(ge_fb_src.(rk)))
+            error('IGWelfare:InvalidGEFeedbackSpec', ...
+                'Spatial_GE_Feedback_Config key "%s" in %s missing source anchor.', rk, yaml_path);
+        end
+    end
+
+    vals = cellfun(@(fn) double(ge_fb_cfg.(fn)), req_keys);
+    if any(vals < 0.0) || ge_fb_cfg.fte_hours_per_wk <= 0.0 || ...
+       ge_fb_cfg.gpg_ge_debt_payback_tau_yrs <= 0.0 || ...
+       ge_fb_cfg.transit_ge_ebar_min_ratio <= 0.0 || ge_fb_cfg.transit_ge_ebar_min_ratio > 1.0 || ...
+       ge_fb_cfg.pareto_audit_fin_eq_share_top1 <= 0.0 || ge_fb_cfg.pareto_audit_fin_eq_share_top1 >= 1.0 || ...
+       ge_fb_cfg.pareto_audit_trust_enforcement_recover > 1.0
+        error('IGWelfare:InvalidGEFeedbackSpec', ...
+            'Spatial_GE_Feedback_Config domain bounds violated in %s.', yaml_path);
+    end
+
+    Gate_Defaults = struct( ...
+        'Enable_Transit250m_GE_Feedback', false, ...
+        'Enable_GenderGap_GE_Feedback',   false, ...
+        'Enable_ParetoTaxBase_Audit',     false);
+
+    GEFB = struct( ...
+        'N_Params',      numel(req_keys), ...
+        'Keys',          {req_keys}, ...
+        'Params',        ge_fb_cfg, ...
+        'Sources',       ge_fb_src, ...
+        'Gate_Defaults', Gate_Defaults);
 end

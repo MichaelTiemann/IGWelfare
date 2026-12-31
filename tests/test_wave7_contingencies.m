@@ -1,13 +1,13 @@
 function test_wave7_contingencies()
 %% TEST_WAVE7_CONTINGENCIES
-% Regression gate for Wave 7 (Document 1F Five Citizens' Assembly Clearinghouse
+% Regression gate for (Document 1F Five Citizens' Assembly Clearinghouse
 % & 5-Risk State-Contingent Governance Stress-Test):
-%   1. Assembly contract schema, 15-contract completeness & profile inheritance.
-%   2. Evaluate_Contingency_Gates Sustain_Steps persistence (rejects 1-step transient spikes).
-%   3. Clearinghouse reconciliation (15/15 Unified pass vs Day-1 Grant / Cherry-Pick / 50% Split breaches).
-%   4. 5-Risk + Polycrisis stress-test: early unlock on-track (< Yr 25), automatic deferral under
-%      stock-formation / polycrisis shocks (> Yr 25), lower Yr-60 debt, and positive resilience gains.
-%   5. Zero figure leaks in pure ledger & clean headless 4-panel PNG export.
+% 1. Assembly contract schema, 15-contract completeness & profile inheritance.
+% 2. Evaluate_Contingency_Gates Sustain_Steps persistence (rejects 1-step transient spikes).
+% 3. Clearinghouse reconciliation (15/15 Unified pass vs Day-1 Grant / Cherry-Pick / 50% Split breaches).
+% 4. 5-Risk + Polycrisis stress-test: early unlock on-track (< Yr 25), automatic deferral under
+%    stock-formation / polycrisis shocks (> Yr 25), lower Yr-60 debt, and positive resilience gains.
+% 5. Zero figure leaks in pure ledger & clean headless 4-panel PNG export.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

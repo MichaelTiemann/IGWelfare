@@ -1,6 +1,6 @@
 function test_sankey_panel_cache()
 %TEST_SANKEY_PANEL_CACHE Verify 1-panel Sankey reuse across 1-, 2-, 3-, and 4-panel sequences
-%   and automatic invalidation when underlying parameters mutate.
+% and automatic invalidation when underlying parameters mutate.
 
 setup_igw_paths;
 repo_root = fileparts(fileparts(mfilename('fullpath')));

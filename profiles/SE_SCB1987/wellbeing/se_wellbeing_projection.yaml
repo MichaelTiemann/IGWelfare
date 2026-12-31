@@ -691,3 +691,21 @@ Comparison_Benchmark_Suite:
   - {spec: "fi_remove_kotihoidontuki_unlock", tag: "FI_CF2_Repeal_Kotihoidontuki", group: "Counterfactual_Unlock", pair_synergy: false}
   - {spec: "fi25_unlock_missing_aspect23_ss2", tag: "FI25_Unlock_Aspect23_SS2", group: "Compact_Target", pair_synergy: false}
   - {spec: "fi_full_ss2_aspect123_compact", tag: "FI_SS2_Full_Compact", group: "Compact_Target", pair_synergy: false}
+
+Spatial_GE_Feedback_Config:
+  - {key: "fte_hours_per_wk", val: 40.0, source: "SCB Arbetskraftsundersokningarna (AKU) & Arbetstidslagen 40.0 hr/wk standard FTE denominator"}
+  - {key: "transit_ge_land_supply_elast", val: 0.205, source: "Sverigeforhandlingen / SL & Vasttrafik rail-corridor and SCB DeSO 250m infill land-supply elasticity"}
+  - {key: "transit_ge_commute_l_elast", val: 0.340, source: "Ring-2 freed commute & chauffeur hours pass-through into effective regional L_rel"}
+  - {key: "transit_ge_agglom_kpub_elast", val: 0.145, source: "Effective metropolitan matching-density lift on K_pub_rel from SCB DeSO 250m transit catchment"}
+  - {key: "transit_ge_ebar_compression_elast", val: 0.165, source: "SCB Hushallens utgifter (HUT) second-car & motor-fuel compression elasticity on ebar_energy"}
+  - {key: "transit_ge_ebar_min_ratio", val: 0.560, source: "Fjarrvarme district-heating & non-transport base exergy floor ratio on ebar_energy / ebar_SS0"}
+  - {key: "transit_ge_imported_fuel_relief_elast", val: 0.290, source: "Energimyndigheten imported liquid-fuel exposure reduction per unit 250m transit expansion"}
+  - {key: "gpg_ge_care_l_elast", val: 0.440, source: "Skolverket Maxtaxa forskola & Forsakringskassan parental-leave elasticity into female L_rel hours"}
+  - {key: "gpg_ge_occ_emig_relief_elast", val: 0.200, source: "SKR regional C25 clinical & C09 municipal teacher pay-parity compression of Nordic skilled emigration"}
+  - {key: "gpg_ge_s3_slack_gain", val: 0.560, source: "SKR Regioner S3 clinical staffing slack gain from healthcare occupational gap compression"}
+  - {key: "gpg_ge_opex_gdp_c25_full", val: 0.0052, source: "Full-rollout SKR C25 clinical wage-harmonization upfront general-government OPEX share of GDP"}
+  - {key: "gpg_ge_opex_gdp_c09_full", val: 0.0020, source: "Full-rollout C09 municipal educator pay-parity upfront general-government OPEX share of GDP"}
+  - {key: "gpg_ge_sov_spread_bps_per_debt_pct", val: 0.0075, source: "Riksgalden Swedish sovereign SEK spread sensitivity (annual rate per +1.00 net-debt-to-GDP ratio)"}
+  - {key: "gpg_ge_debt_payback_tau_yrs", val: 14.0, source: "Characteristic fiscal payback time constant (yrs) from female L_rel & preschool cohort expansion"}
+  - {key: "pareto_audit_fin_eq_share_top1", val: 0.560, source: "SCB / Riksbanken / Waldenstrom top-1% productive unlisted & listed equity share"}
+  - {key: "pareto_audit_trust_enforcement_recover", val: 0.820, source: "Skatteverket 3:12 closely-held company & foundation look-through recovery fraction on tax-base leakage"}

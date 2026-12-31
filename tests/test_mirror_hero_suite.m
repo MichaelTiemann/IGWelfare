@@ -8,12 +8,12 @@ setappdata(0, 'IGW_OUTPUT_DIR', igw_hero_tmp_out);
 igw_hero_cleanup_obj = onCleanup(@() local_cleanup_hero_tmp(igw_hero_tmp_out, igw_hero_had_appdata, igw_hero_prev_outdir));
 %% TEST_MIRROR_HERO_SUITE
 % Verifies Build_Mirror_Hero_Views and Plot_MirrorInvestments_HeroSuite:
-%   1) Automated literal audit on Build_Mirror_Hero_Views.m (zero magic floating-point numbers).
-%   2) < 1e-14 positive & negative sum conservation across all 6 Heroes on NZ_Dunedin1972 & FI_FBC1987
-%      (every Hero reaches the exact same Total_Full_Kahui_CE & Neg_7_Kh summit).
-%   3) Solo-Net-of-LTFM contrast: Electrification is net-positive at 2040 (Yr 14), while every
-%      standalone silo falls well below the unified summit (and underwater in NZ) by Year 60.
-%   4) Full headless rendering of all 6 A3 Hero charts and the A1 Six-Heroes-One-Summit poster.
+% 1) Automated literal audit on Build_Mirror_Hero_Views.m (zero magic floating-point numbers).
+% 2) < 1e-14 positive & negative sum conservation across all 6 Heroes on NZ_Dunedin1972 & FI_FBC1987
+%    (every Hero reaches the exact same Total_Full_Kahui_CE & Neg_7_Kh summit).
+% 3) Solo-Net-of-LTFM contrast: Electrification is net-positive at 2040 (Yr 14), while every
+%    standalone silo falls well below the unified summit (and underwater in NZ) by Year 60.
+% 4) Full headless rendering of all 6 A3 Hero charts and the A1 Six-Heroes-One-Summit poster.
 
     Ensure_Workbench_Initialized();
     fprintf('[TEST] Running test_mirror_hero_suite...\n');

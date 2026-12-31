@@ -133,6 +133,22 @@ col_frac          = min(1.0, max(0.0, (lam_col_m - lam_col_0) / max(0.10, 2.50 -
 prog_scale        = min(1.0, 0.52 + 0.48 * col_frac);
 arrow_eta         = get_val(Params_SS0, 'eta_arrow_s2',        0.140);
 land_dH_slope     = get_val(Params_SS0, 'kappa_land_dH_slope', 2.450);
+en_tr_ge_loop     = isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback);
+en_gpg_ge_loop    = isfield(Opts, 'Enable_GenderGap_GE_Feedback')   && logical(Opts.Enable_GenderGap_GE_Feedback);
+s1_loop           = double(m_idx >= 1) * double(~(isfield(spec, 'Code') && strcmpi(spec.Code, 'SS0')));
+s2_loop           = double(m_idx >= 2) * s1_loop;
+eta_G_lp          = get_val(Params_SS0, 'eta_G_pub', 0.080);
+if en_tr_ge_loop
+    TrFB_Loop = Resolve_Transit250m_Spatial_GE_Feedback(Params_SS0, s1_loop, s2_loop, Opts);
+else
+    TrFB_Loop = struct('Active', false);
+end
+if en_gpg_ge_loop
+    GpgFB_Loop = Resolve_GenderGap_Spatial_GE_Feedback(Params_SS0, s1_loop, s2_loop, [], Opts);
+    r_ann_m    = max(0.005, r_ann_m + GpgFB_Loop.r_sov_spread_add_T(1));
+else
+    GpgFB_Loop = struct('Active', false);
+end
 
 w_mult_vec    = ones(1, N_reg);
 Q_mult_vec    = ones(1, N_reg);
@@ -147,7 +163,7 @@ Gamma_Reform  = struct();
 
 pi_f_0      = [0.85, 0.15; 0.15, 0.85];
 use_tk_ge   = isfield(Opts, 'UseToolkitMixHorzGE') && logical(Opts.UseToolkitMixHorzGE);
-use_dyn_bel = use_tk_ge || (isfield(Opts, 'DynamicGuvenenBellman') && logical(Opts.DynamicGuvenenBellman));
+use_dyn_bel = use_tk_ge || (isfield(Opts, 'Use41RungFirmBellman') && logical(Opts.Use41RungFirmBellman));
 tk_meta     = struct('Enabled', false, 'GESolveCount', 0, 'MaxGECondn', 0.0);
 
 for k = 1:N_reg
@@ -182,6 +198,13 @@ for k = 1:N_reg
             tau_k_m, tau_a_m, dt, zf_k, pi_f_m, beta_f_an, use_dyn_bel);
         arrow_lift = 1.0 + 0.45 * arrow_eta * s2_agglom * prog_scale * eta_deliv(k) * (1.0 + 2.0 * max(0.0, shm_k - sh0_k));
         wm_target  = w0_k * ((Zm_k / max(1e-8, Z0_k)) ^ 0.38) * soe_deepen * arrow_lift * (1.0 + infra_exergy_lift(k));
+        if en_tr_ge_loop
+            wm_target = wm_target * (max(1e-4, TrFB_Loop.L_rel_mult_TxN(1, k)) ^ (-alpha_eff)) ...
+                                  * (max(1e-4, TrFB_Loop.K_pub_rel_mult_TxN(1, k)) ^ eta_G_lp);
+        end
+        if en_gpg_ge_loop
+            wm_target = wm_target * (max(1e-4, GpgFB_Loop.L_rel_mult_TxN(1, k)) ^ (-alpha_eff));
+        end
         if abs(wm_target - wm_k) < fp_tol
             wm_k = wm_target;
             break;
@@ -203,7 +226,13 @@ for k = 1:N_reg
     beq_cap_wed  = 0.025 * max(0.0, tau_b_m - tau_b_0) + (0.0004 * (m_idx == 1) + 0.0042 * (m_idx >= 2));
     r_cap_0      = r_ann_0 + mu_maint_0 + tau_a_0;
     r_cap_m      = r_ann_0 + mu_maint_0 + tau_a_m + beq_cap_wed;
+    if en_gpg_ge_loop
+        r_cap_m = r_cap_m + GpgFB_Loop.r_sov_spread_add_T(1);
+    end
     Q_mult_vec(k)= (r_cap_0 / max(1e-4, r_cap_m)) ^ (theta_land_k / (1.0 + 1.80 * delta_H_vec(k)));
+    if en_tr_ge_loop
+        Q_mult_vec(k) = Q_mult_vec(k) / TrFB_Loop.Q_supply_div_TxN(1, k);
+    end
 
     % 4. Household z_l -> z_h Rouwenhorst Drift from Monopsony/Duopoly Compression:
     monop_phase_wt   = 0.65 * (m_idx == 1) + 0.85 * (m_idx >= 2);
@@ -234,6 +263,8 @@ GE.d_mu_z_vec        = d_mu_z_vec;
 GE.p_zh_upgrade_vec  = p_up_vec;
 GE.p_zl_downgrade_v  = p_dn_vec;
 GE.Z_tfp_ratio_vec   = Z_ratio_vec;
+GE.Transit250m_GE    = TrFB_Loop;
+GE.GenderGap_GE      = GpgFB_Loop;
 GE.zh_eq_share_SS0   = zh_share0_vec;
 GE.zh_eq_share_Ref   = zh_shareM_vec;
 GE.tau_a_firm        = tau_a_m;

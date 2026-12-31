@@ -1,13 +1,13 @@
 function test_cr3_sankey_and_taxbase_rates()
 %% TEST_CR3_SANKEY_AND_TAXBASE_RATES
-% Wave CR3 Verification Suite:
-%   1. Compute_Cohort_Incidence_And_TaxBase_Ledger: Crown vs. Local Council Rates decomposition,
-%      1e-12 invariance of Table 31 lines 1..12 & Omega_reinv, and exact 5reg <-> 4reg commutation.
-%   2. getFiscalRibbonNarratives: Exact Gate-6 NODE_22..29 indexing (NODE_24 = Exit 3, NODE_25 = Exit 4,
-%      NODE_26 = Sector 4B Trunks/Infra/Pension, NODE_27 = GST/VAT + Local Rates/LVT, NODE_28 = PAYE/Muni)
-%      and jurisdiction-symmetric vertical fiscal mismatch (96% S4B NZ vs 58% HC FI).
-%   3. Consolidated General-Government vs. Crown-Only Fiscal Sankey (Plot_ChildFiscal_SSankey) & Table 14 29-Node Parity.
-%   4. Plot_LocalRates_And_InfraDividend headless 4-panel dashboard & synced HTML5 explorer verification.
+% Verification Suite:
+% 1. Compute_Cohort_Incidence_And_TaxBase_Ledger: Crown vs. Local Council Rates decomposition,
+%    1e-12 invariance of Table 31 lines 1..12 & Omega_reinv, and exact 5reg <-> 4reg commutation.
+% 2. getFiscalRibbonNarratives: Exact Gate-6 NODE_22..29 indexing (NODE_24 = Exit 3, NODE_25 = Exit 4,
+%    NODE_26 = Sector 4B Trunks/Infra/Pension, NODE_27 = GST/VAT + Local Rates/LVT, NODE_28 = PAYE/Muni)
+%    and jurisdiction-symmetric vertical fiscal mismatch (96% S4B NZ vs 58% HC FI).
+% 3. Consolidated General-Government vs. Crown-Only Fiscal Sankey (Plot_ChildFiscal_SSankey) & Table 14 29-Node Parity.
+% 4. Plot_LocalRates_And_InfraDividend headless 4-panel dashboard & synced HTML5 explorer verification.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);
@@ -86,14 +86,18 @@ ic_v = linspace(0.0, 0.45, 5)';
 
 Dist_S = struct(); Pol_S = struct(); n_d = struct(); n_a = struct(); n_z = struct();
 d_grid = struct(); a_grid = struct(); z_grid = struct();
-raw_d  = exp(-((1:n_a1)' / 18.0)) .* reshape(exp(-(((1:n_h) - 4).^2)/4.0), [1, n_h]) ...
-       .* reshape(exp(-(((1:n_z1) - 4).^2)/4.0), [1, 1, n_z1]) .* ones(1, 1, 1, J_sk);
+% Realistic log-normal wealth & skill density on cubic a_v grid (median a ~ 1.4, ~22-28% SS0 struggling):
+da_v   = [a_v(2) - a_v(1); diff(a_v)];
+w_a_sk = exp(-((log(a_v + 0.18) - log(1.45)) ./ 0.85) .^ 2) .* da_v;
+raw_d  = w_a_sk .* reshape(exp(-(((1:n_h) - 4.8).^2)/2.6), [1, n_h]) ...
+       .* reshape(exp(-(((1:n_z1) - 4.2).^2)/3.2), [1, 1, n_z1]) .* ones(1, 1, 1, J_sk);
 raw_d  = raw_d / sum(raw_d(:));
 pol_4d = ones(3, n_a1, n_h, n_z1, J_sk);
 pol_4d(1, :, :, :, :) = 4;
 pol_4d(2, :, :, :, :) = 2;
-pol_4d(3, 1:12, :, :, :)  = 1;
-pol_4d(3, 13:end, :, :, :) = 3;
+m_ic0_sk = (a_v < 0.18);
+pol_4d(3, m_ic0_sk,  :, :, :) = 1;
+pol_4d(3, ~m_ic0_sk, :, :, :) = 3;
 
 for r_i = 1:4
     hk = ['HH_', P_sk.Regions{r_i}];
@@ -138,6 +142,9 @@ assert(FL_Crn.National.SS2.S6_Fiscal_kNZD(5) < FL_Con.National.SS2.S6_Fiscal_kNZ
        FL_Crn.National.SS2.S6_Fiscal_kNZD(6) < FL_Con.National.SS2.S6_Fiscal_kNZD(6), ...
     'CrownOnly scope failed to strip Local Sector 4B trunks (Node 26) and Local Property Rates (Node 27).');
 assert(height(FL_Con.National.Table14_Decomp) == 29, 'Table 14 must preserve exact 29 canonical nodes.');
+ss0_strug_pct = FL_Con.National.Table14_Decomp.SS0_Pop_Pct(14);
+assert(ss0_strug_pct > 5.0 && ss0_strug_pct < 40.0, ...
+    sprintf('Synthetic SS0 Gate-4 Struggling share out of realistic bounds: %.2f%%.', ss0_strug_pct));
 
 %% 4. PLOT_LOCALRATES_AND_INFRADIVIDEND & SYNCED HTML5 EXPLORERS
 Out_Plt = Plot_LocalRates_And_InfraDividend( ...

@@ -1,14 +1,14 @@
 function test_recompute_table14_cond_crlf()
 %TEST_RECOMPUTE_TABLE14_COND_CRLF tools/recompute_table14_cond.m keeps CRLF files CRLF.
-%   MATLAB writetable on Windows emits CRLF, so a regenerated Table14 CSV may carry
-%   CRLF line endings. The tool must neither stop on the CR bytes nor change the
-%   endings. Setup (temporary folder, repo files untouched): the six committed Table14
-%   CSVs are copied with every LF turned into CRLF; in the National copy the SS2
-%   CondPerChild of nodes 1 and 14 is put back to the old floored value Flow/0.01
-%   (19 and 36). Expected: the tool reports exactly 2 changed cells, rewrites only
-%   the National file, every line of it still ends in CRLF, the other five files are
-%   byte-identical to their inputs, only those 2 cells differ, and a second run
-%   changes 0 cells.
+% MATLAB writetable on Windows emits CRLF, so a regenerated Table14 CSV may carry
+% CRLF line endings. The tool must neither stop on the CR bytes nor change the
+% endings. Setup (temporary folder, repo files untouched): the six committed Table14
+% CSVs are copied with every LF turned into CRLF; in the National copy the SS2
+% CondPerChild of nodes 1 and 14 is put back to the old floored value Flow/0.01
+% (19 and 36). Expected: the tool reports exactly 2 changed cells, rewrites only
+% the National file, every line of it still ends in CRLF, the other five files are
+% byte-identical to their inputs, only those 2 cells differ, and a second run
+% changes 0 cells.
 testsDir = fileparts(mfilename('fullpath'));
 repo = fileparts(testsDir);
 addpath(fullfile(repo, 'tools'));

@@ -1,11 +1,11 @@
 function test_policy_wellbeing_comparison_ledger()
 %% TEST_POLICY_WELLBEING_COMPARISON_LEDGER (WAVE 2 TABLE 44C UNIT & HYGIENE SUITE)
 % Verifies across MATLAB R2026b and GNU Octave:
-%   1. Static comment-stripped Zero-Magic-Number literal audit on Build_Policy_Wellbeing_Comparison_Ledger.m
-%   2. Declarative 13-regime benchmark suite evaluation & 0-ULP caller Params immutability
-%   3. Exact 5-Plane additive closure (< 1e-14) & 5-Region spatial conservation (< 1e-14)
-%   4. Silo L1 vs Tier A Wellbeing rank reversals (1D, 5A, 1H, science_triple_kill vs +C26, 5B, +C32+C29, SS1/SS2)
-%   5. NIWA sensor-darkening detection on science_triple_kill & Table 44C CSV serialization.
+% 1. Static comment-stripped Zero-Magic-Number literal audit on Build_Policy_Wellbeing_Comparison_Ledger.m
+% 2. Declarative 13-regime benchmark suite evaluation & 0-ULP caller Params immutability
+% 3. Exact 5-Plane additive closure (< 1e-14) & 5-Region spatial conservation (< 1e-14)
+% 4. Silo L1 vs Tier A Wellbeing rank reversals (1D, 5A, 1H, science_triple_kill vs +C26, 5B, +C32+C29, SS1/SS2)
+% 5. NIWA sensor-darkening detection on science_triple_kill & Table 44C CSV serialization.
 
     Params      = Ensure_Workbench_Initialized();
     Params_Snap = Params;

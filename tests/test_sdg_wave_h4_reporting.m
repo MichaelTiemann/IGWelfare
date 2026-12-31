@@ -2,15 +2,15 @@ function test_sdg_wave_h4_reporting()
 %% CONTRACT & REPORTING TEST: WAVE H4 LSE & NZ TREASURY DUAL-LEDGER ENGINE
 % File: tests/test_sdg_wave_h4_reporting.m
 % Verifies:
-%   1. NZ Treasury OBEGAL vs 60-Year BODE3 Actuarial Mirage sign reversals
-%      (Smokefree C05=-1 & Retrenchment_10 short-run cash savings -> 60-yr fiscal holes,
-%       vs Doc 1E Civic, SS1, and SS2 investments -> massive 60-yr net health surpluses)
-%   2. Compositional Topkis multimorbidity amplification across Domestic_15 vs Combined_13
-%   3. Constructive-Basis Topkis pairwise ranking (C71 x C72 #1 supermodular pair,
-%      zero C31 damage-urgency artifacts; C03 x C71 #1 within-stage congestion pair)
-%   4. LSE STICERD / Turing PPI K=16 blind-spot & 32-bill shadow-price pullback invariants
-%   5. BatchOut VFI join mode (joining Stage 1 PE -> Stage 3 IG CE% onto T_Treasury_Mirage_Bridge)
-%   6. Symmetric Finnish twin (FI_FBC1987) full dual-ledger report parity.
+% 1. NZ Treasury OBEGAL vs 60-Year BODE3 Actuarial Mirage sign reversals
+%    (Smokefree C05=-1 & Retrenchment_10 short-run cash savings -> 60-yr fiscal holes,
+%     vs Doc 1E Civic, SS1, and SS2 investments -> massive 60-yr net health surpluses)
+% 2. Compositional Topkis multimorbidity amplification across Domestic_15 vs Combined_13
+% 3. Constructive-Basis Topkis pairwise ranking (C71 x C72 #1 supermodular pair,
+%    zero C31 damage-urgency artifacts; C03 x C71 #1 within-stage congestion pair)
+% 4. LSE STICERD / Turing PPI K=16 blind-spot & 32-bill shadow-price pullback invariants
+% 5. BatchOut VFI join mode (joining Stage 1 PE -> Stage 3 IG CE% onto T_Treasury_Mirage_Bridge)
+% 6. Symmetric Finnish twin (FI_FBC1987) full dual-ledger report parity.
 
 Ensure_Workbench_Initialized;
 

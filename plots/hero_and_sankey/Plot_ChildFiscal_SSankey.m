@@ -146,9 +146,11 @@ for r_loop = 1:length(Target_Regions)
             if has_ssankey
                 panel_strip_preset = 'sankey_strip';
                 if N_phases == 2, panel_strip_preset = 'sankey_half_a3p'; end
+                vis_sk_p = 'on';
+                if strcmpi(get(0, 'DefaultFigureVisible'), 'off'), vis_sk_p = 'off'; end
                 figP = IGW_UI_Style('figure_iso', panel_strip_preset, ...
                     'Name', sprintf('LIVE HOVER — %s (%s)', canon_lb, Target_Region), ...
-                    'Visible', 'on');
+                    'Visible', vis_sk_p);
                 axP  = axes('Parent', figP, 'Position', [0.020, 0.045, 0.960, 0.850]);
             end
 

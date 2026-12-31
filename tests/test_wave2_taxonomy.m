@@ -1,12 +1,12 @@
 function test_wave2_taxonomy()
 %% TEST_WAVE2_TAXONOMY
-% Verifies the Wave 2 4-Tier Epistemic Parameter Provenance Contract:
-%   1. Canonical default dt = 3 (J = 27) across Configure_Grid_And_Prefs & Configure_Model_Params.
-%   2. Strict PType-struct purity: ZERO non-PType structs inside Params across all tiers & regimes.
-%   3. Idempotency across Configure_Model_Params and Apply_Policy_Regime('SS0'|'SS1'|'SS2').
-%   4. Caller overrides (e.g. SMM-calibrated gamma1_inv or custom tau_l) are respected by Tiers B & C.
-%   5. Apply_Policy_Regime reproduces exact Lee-Seshadri, Fertility, and Multiphase PE/GE transitions.
-%   6. Describe_Params_Provenance classifies 100% of fields cleanly with zero unclassified leaks.
+% Verifies the 4-Tier Epistemic Parameter Provenance Contract:
+% 1. Canonical default dt = 3 (J = 27) across Configure_Grid_And_Prefs & Configure_Model_Params.
+% 2. Strict PType-struct purity: ZERO non-PType structs inside Params across all tiers & regimes.
+% 3. Idempotency across Configure_Model_Params and Apply_Policy_Regime('SS0'|'SS1'|'SS2').
+% 4. Caller overrides (e.g. SMM-calibrated gamma1_inv or custom tau_l) are respected by Tiers B & C.
+% 5. Apply_Policy_Regime reproduces exact Lee-Seshadri, Fertility, and Multiphase PE/GE transitions.
+% 6. Describe_Params_Provenance classifies 100% of fields cleanly with zero unclassified leaks.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

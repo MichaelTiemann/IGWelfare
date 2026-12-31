@@ -1,14 +1,14 @@
 function test_8d_fertility_dag_parity(Opts)
 if nargin < 1 || isempty(Opts), Opts = struct(); end
 %% TEST_8D_FERTILITY_DAG_PARITY (WAVE F1 GATE-0 VERIFICATION SUITE)
-% Verifies all Wave F1 architectural, mathematical, and platform mandates:
-%   1. Wave 4 zero-scatter platform contract (test_wave4_platform_contracts).
-%   2. Mode-0 IEEE-754 Parity (Proposition 2, Document 2D Section 4.2):
-%      max|V8(f_det(j)) - V7| < 1e-13 and max|mu8_marg - mu7| < 1e-13 across both
-%      NZ_Dunedin1972 and FI_FBC1987 at both dt = 5 and dt = 3 (with SemizMode = 1).
-%   3. Exact forward Chapman-Kolmogorov probability mass conservation < 1e-14 across all ages.
-%   4. Mode-1 Endogenous 8D Fertility DAG smoke & demographic accounting audit (dt = 5):
-%      verifies finite V8, mass conservation < 1e-14, and interior Omega_unplan & Omega_childless.
+% Verifies all architectural, mathematical, and platform mandates:
+% 1. zero-scatter platform contract (test_wave4_platform_contracts).
+% 2. Mode-0 IEEE-754 Parity (Proposition 2, Document 2D Section 4.2):
+%    max|V8(f_det(j)) - V7| < 1e-13 and max|mu8_marg - mu7| < 1e-13 across both
+%    NZ_Dunedin1972 and FI_FBC1987 at both dt = 5 and dt = 3 (with SemizMode = 1).
+% 3. Exact forward Chapman-Kolmogorov probability mass conservation < 1e-14 across all ages.
+% 4. Mode-1 Endogenous 8D Fertility DAG smoke & demographic accounting audit (dt = 5):
+%    verifies finite V8, mass conservation < 1e-14, and interior Omega_unplan & Omega_childless.
 
 repo_root = fileparts(fileparts(mfilename('fullpath')));
 addpath(repo_root);

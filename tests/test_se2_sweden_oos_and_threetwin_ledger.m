@@ -2,19 +2,19 @@ function test_se2_sweden_oos_and_threetwin_ledger()
 %% WAVE SE2 CONTRACT TEST: SWEDEN OUT-OF-SAMPLE 5D BELLMAN VALIDATION (TABLES 48/48B) & THREE-TWIN LEDGER (TABLE 49)
 % File: tests/test_se2_sweden_oos_and_threetwin_ledger.m
 % Verifies:
-%   1. Compute_Sweden_OutOfSample_Validation (Tables 48 & 48B):
-%      - Exact 0-ULP deep structural lock across all 19 Table 33 parameters simultaneously across
-%        5 profiles (NZ_Dunedin1972, FI_Peruskoulu1967, FI_FBC1987, SE_Grundskola1962, SE_SCB1987).
-%      - Untuned 5D Bellman + stationary intergenerational transition from SE_Grundskola1962 -> SE_SCB1987
-%        compresses IGE (< 0), compresses entry log-skill variance (< 0), cuts Age-20 struggling share,
-%        lifts thriving launches (> 0), and diagnoses the post-2008 no-LVT urban housing-entry squeeze
-%        relieved by the Aspect-2 LVT + Housing-Compact counterfactual.
-%      - Deterministic MD5 cache round-trip parity and isolated tempname() CSV export.
-%   2. Compute_ThreeTwin_Comparative_Ledger (Table 49):
-%      - Side-by-side NZ_Dunedin1972 (NZD, S2N) x FI_FBC1987 (EUR, N2S) x SE_SCB1987 (SEK, N2S)
-%        validation across floating-currency shock cushioning, < 1e-12 quadruple-entry 4-Sector SFC,
-%        Estonian vs Blanket CIT FDI dividend retention, and M4 Mandate dominance across all 3 twins.
-%   3. Automated numeric-literal & zero-tab audit across new Wave SE2 modules.
+% 1. Compute_Sweden_OutOfSample_Validation (Tables 48 & 48B):
+%    - Exact 0-ULP deep structural lock across all 19 Table 33 parameters simultaneously across
+%      5 profiles (NZ_Dunedin1972, FI_Peruskoulu1967, FI_FBC1987, SE_Grundskola1962, SE_SCB1987).
+%    - Untuned 5D Bellman + stationary intergenerational transition from SE_Grundskola1962 -> SE_SCB1987
+%      compresses IGE (< 0), compresses entry log-skill variance (< 0), cuts Age-20 struggling share,
+%      lifts thriving launches (> 0), and diagnoses the post-2008 no-LVT urban housing-entry squeeze
+%      relieved by the Aspect-2 LVT + Housing-Compact counterfactual.
+%    - Deterministic MD5 cache round-trip parity and isolated tempname CSV export.
+% 2. Compute_ThreeTwin_Comparative_Ledger (Table 49):
+%    - Side-by-side NZ_Dunedin1972 (NZD, S2N) x FI_FBC1987 (EUR, N2S) x SE_SCB1987 (SEK, N2S)
+%      validation across floating-currency shock cushioning, < 1e-12 quadruple-entry 4-Sector SFC,
+%      Estonian vs Blanket CIT FDI dividend retention, and M4 Mandate dominance across all 3 twins.
+% 3. Automated numeric-literal & zero-tab audit across new Wave SE2 modules.
 
 Ensure_Workbench_Initialized();
 igw_root = getappdata(0, 'IGW_ROOT_DIR');
