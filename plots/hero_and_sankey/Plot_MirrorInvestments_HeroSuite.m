@@ -833,7 +833,9 @@ function local_render_a1_full_modularity_poster(H, pos18_colors, neg7_colors, f_
         'FontSize', 12.8, 'FontWeight', 'bold');
     xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 14 = 2040 Electrification | Yr 16+ Unified)', brand_lbl), ...
         'FontSize', 12.4, 'FontWeight', 'bold');
-    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
+    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'off');
+    plot(axM, [-3, 63], [y_mir_top, y_mir_top], '-', 'Color', get(axM, 'XColor'), ...
+        'LineWidth', get(axM, 'LineWidth'), 'Clipping', 'off', 'HandleVisibility', 'off');
 
     yr_lim_a1 = [y_mir_bot, y_mir_top] * NZD_Per_CE;
     axR = axes('Parent', fig, 'Position', get(axM, 'Position'), 'Color', 'none', ...
