@@ -1,0 +1,12 @@
+# Empirical Target Moments for SMM Calibration (NZ_Ardern2017: 2017/18 Baseline)
+Moment_ID,Target_Val,Weight,Description
+Struggling_Launch_Share,0.278,2.5,"National population-weighted struggling share (~32.8% in Auckland, HES 2017/18)"
+Zero_ChildInv_Share,0.275,1.5,"Share of fertile households constrained at zero private child investment"
+ChildInv_Q5_Q1_Ratio,3.050,1.5,"Q5/Q1 total early childhood investment ratio in primate metro"
+Labor_FTE_Share,0.685,1.0,"Working-age full-time equivalent employment share (2017/18 tight labour market)"
+Labor_PT_Share,0.160,1.0,"Working-age part-time employment share"
+LateCareer_Wage_Drop,-0.135,1.0,"Log mean human-capital change from age bin j=7 to j=9"
+Homeowner_Young_Share,0.295,1.5,"Young household (j=2) homeownership share (2018 Census)"
+Homeowner_Retiree_Share,0.775,1.0,"Retiree household (j=10) homeownership share (2018 Census)"
+Homeowner_Agg_Share,0.645,1.5,"Aggregate household homeownership rate (2018 Census ~64.5%)"
+Estate_To_GDP_Ratio,0.056,1.0,"Annual aggregate bequest flow relative to GDP proxy"

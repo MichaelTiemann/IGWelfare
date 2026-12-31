@@ -7,8 +7,9 @@ function DataSpec = Load_Empirical_Profile(Profile_Name, Spatial_Mode)
 %   DataSpec = Load_Empirical_Profile('Dunedin_22');         % Legacy alias supported
 %   DataSpec = Load_Empirical_Profile('MetroSqueeze_GUiNZ'); % Legacy alias supported
 %
-% Supports single-parent profile inheritance via 'Inherits_From' in profile.yaml:
-%   - Child profile inherits parent YAML sections and CSV files unless overridden locally.
+% Supports multi-level profile inheritance via 'Inherits_From' in profile.yaml:
+%   - Walks child -> parent -> ... -> root with cycle detection; merges YAML root-to-child.
+%   - Resolves CSV assets from child up through ancestors (first local override wins).
 %   - Computes deterministic MD5 DataSpec.Digest for steady-state cache validation.
 
 persistent cache_map;
@@ -65,27 +66,51 @@ end
 
 raw_yaml = Read_IGW_YAML(yaml_path);
 
-% Handle single-level inheritance (e.g., NZ_GUiNZ2009 -> NZ_Dunedin1972)
-parent_dir = '';
-if isfield(raw_yaml, 'Inherits_From') && ~isempty(raw_yaml.Inherits_From)
-    parent_id   = resolve_profile_alias(raw_yaml.Inherits_From, profiles_dir);
-    parent_dir  = fullfile(profiles_dir, parent_id);
-    parent_yaml = Read_IGW_YAML(fullfile(parent_dir, 'profile.yaml'));
-    cfg_yaml    = merge_structs(parent_yaml, raw_yaml);
-else
-    cfg_yaml    = raw_yaml;
+% Handle multi-level inheritance (e.g., NZ_Ardern2017 -> NZ_GUiNZ2009 -> NZ_Dunedin1972)
+id_chain   = {canonical_id};
+dir_chain  = {prof_dir};
+yaml_chain = {raw_yaml};
+cur_yaml   = raw_yaml;
+while isfield(cur_yaml, 'Inherits_From') && ~isempty(cur_yaml.Inherits_From)
+    next_id = resolve_profile_alias(cur_yaml.Inherits_From, profiles_dir);
+    if any(strcmpi(id_chain, next_id))
+        error('IGWelfare:CircularProfileInheritance', ...
+            'Circular Inherits_From chain detected: %s -> %s.', ...
+            strjoin(id_chain, ' -> '), next_id);
+    end
+    next_dir  = fullfile(profiles_dir, next_id);
+    next_path = fullfile(next_dir, 'profile.yaml');
+    if exist(next_path, 'file') ~= 2
+        error('IGWelfare:UnknownProfile', ...
+            'Parent profile "%s" (inherited by "%s") not found at %s.', ...
+            next_id, id_chain{end}, next_path);
+    end
+    cur_yaml = Read_IGW_YAML(next_path);
+    id_chain{end + 1}   = next_id;   %#ok<AGROW>
+    dir_chain{end + 1}  = next_dir;  %#ok<AGROW>
+    yaml_chain{end + 1} = cur_yaml;  %#ok<AGROW>
 end
 
-% Load tabular CSVs (child folder takes precedence over parent folder; both 4-region & 5-region assets loaded)
+cfg_yaml = yaml_chain{end};
+for idx = (numel(yaml_chain) - 1):-1:1
+    cfg_yaml = merge_structs(cfg_yaml, yaml_chain{idx});
+end
+if numel(dir_chain) >= 2
+    parent_dir = dir_chain{2};
+else
+    parent_dir = '';
+end
+
+% Load tabular CSVs (child folder takes precedence over ancestor chain; both 4-region & 5-region assets loaded)
 files_cfg     = cfg_yaml.Files;
-Reg4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_CSV,            prof_dir, parent_dir));
-Mig4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_CSV,          prof_dir, parent_dir));
-Trans4_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_CSV,      prof_dir, parent_dir));
-Reg5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_5Reg_CSV,       prof_dir, parent_dir));
-Mig5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_5Reg_CSV,     prof_dir, parent_dir));
-Trans5_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_5Reg_CSV, prof_dir, parent_dir));
-Demo_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Demography_CSV,         prof_dir, parent_dir));
-Mom_CSV       = Read_IGW_CSV(resolve_profile_file(files_cfg.Moments_CSV,            prof_dir, parent_dir));
+Reg4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_CSV,            dir_chain));
+Mig4_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_CSV,          dir_chain));
+Trans4_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_CSV,      dir_chain));
+Reg5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Regions_5Reg_CSV,       dir_chain));
+Mig5_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Migration_5Reg_CSV,     dir_chain));
+Trans5_CSV    = Read_IGW_CSV(resolve_profile_file(files_cfg.Trans_Sorting_5Reg_CSV, dir_chain));
+Demo_CSV      = Read_IGW_CSV(resolve_profile_file(files_cfg.Demography_CSV,         dir_chain));
+Mom_CSV       = Read_IGW_CSV(resolve_profile_file(files_cfg.Moments_CSV,            dir_chain));
 
 if strcmp(Spatial_Mode, '5reg')
     Reg_CSV   = Reg5_CSV;
@@ -106,6 +131,8 @@ DataSpec.Country_Name        = get_field_def(cfg_yaml, 'Country_Name', 'Unknown'
 DataSpec.External_Dest_Label = get_field_def(cfg_yaml, 'External_Dest_Label', 'Abroad');
 DataSpec.Profile_Dir         = prof_dir;
 DataSpec.Parent_Profile_Dir  = parent_dir;
+DataSpec.Inheritance_Chain   = id_chain;
+DataSpec.Profile_Dir_Chain   = dir_chain;
 
 % Spatial topology
 Regions               = Reg_CSV.Region_ID(:)'; % 1 x N_reg row cell array of char
@@ -245,7 +272,7 @@ DataSpec.Spatial_4Reg = struct( ...
     'Reg_Table',   rmfield(Reg4_CSV, {'Headers', 'N_Rows'}));
 
 % Compute deterministic MD5 digest over data payload (excluding local filesystem paths & auxiliary overlay structs in 4reg mode)
-exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
+exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Inheritance_Chain', 'Profile_Dir_Chain', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
     'Local_Government_Overlay', 'PAYE_Schedule_Overlay', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
     'Sankey_Priors', 'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline', ...
     'Historical_T2009'};
@@ -284,6 +311,9 @@ switch lower(clean)
     case {'metrosqueeze_guinz', 'guinz', 'nz_guinz', 'nz_guinz2009'}
         canonical_id = 'NZ_GUiNZ2009';
         return;
+    case {'ardern_2017', 'ardern2017', 'nz_ardern2017'}
+        canonical_id = 'NZ_Ardern2017';
+        return;
 end
 % Fallback: scan profiles/*/profile.yaml for matching Legacy_Alias or Profile_ID
 listing = dir(profiles_dir);
@@ -303,21 +333,17 @@ end
 canonical_id = clean;
 end
 
-function fpath = resolve_profile_file(rel_name, prof_dir, parent_dir)
-p1 = fullfile(prof_dir, rel_name);
-if exist(p1, 'file') == 2
-    fpath = p1;
-    return;
-end
-if ~isempty(parent_dir)
-    p2 = fullfile(parent_dir, rel_name);
-    if exist(p2, 'file') == 2
-        fpath = p2;
+function fpath = resolve_profile_file(rel_name, search_dirs)
+for k = 1:numel(search_dirs)
+    cand = fullfile(search_dirs{k}, rel_name);
+    if exist(cand, 'file') == 2
+        fpath = cand;
         return;
     end
 end
 error('IGWelfare:MissingProfileAsset', ...
-    'Profile asset "%s" not found in %s or parent %s.', rel_name, prof_dir, parent_dir);
+    'Profile asset "%s" not found in inheritance chain: %s.', ...
+    rel_name, strjoin(search_dirs, ' -> '));
 end
 
 function out = merge_structs(base_s, over_s)
