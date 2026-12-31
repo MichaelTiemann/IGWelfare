@@ -72,7 +72,7 @@ end
 f_a1_six = '';
 if do_a1_six
     f_a1_six = fullfile(OutputDir, sprintf('Fig_MirrorHero_A1_SixHeroes_OneSummit_%s.png', Reg_File_Suffix));
-    local_render_a1_six_heroes_poster(H, pal, f_a1_six, vis_m);
+    local_render_a1_six_heroes_poster(H, pal, pos18_colors, neg7_colors, f_a1_six, vis_m);
     fprintf('  -> Saved A1 Six-Heroes-One-Summit Poster (%s) to: %s\n', r_sel, f_a1_six);
 end
 
@@ -382,7 +382,9 @@ function local_render_single_a3_hero(vh, L, ph, pos18_colors, neg7_colors, f_out
         'FontSize', 10.3, 'FontWeight', 'bold', 'Color', ph.Dark);
     xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 16+ Unified)', brand_lbl), ...
         'FontSize', 9.5, 'FontWeight', 'bold');
-    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
+    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'off');
+    plot(axM, [-3, 63], [y_mir_top, y_mir_top], '-', 'Color', get(axM, 'XColor'), ...
+        'LineWidth', get(axM, 'LineWidth'), 'Clipping', 'off', 'HandleVisibility', 'off');
 
     lgd_left = legend(axM, [pos_bar_h, h_hero_dir, h_hero_syn, h_solo], 'Location', 'northwest', 'FontSize', 6.0, 'NumColumns', 1);
     IGW_UI_Style('legend_alpha', lgd_left, 0.85);
@@ -399,9 +401,9 @@ function local_render_single_a3_hero(vh, L, ph, pos18_colors, neg7_colors, f_out
 end
 
 %% =========================================================================
-%  2. RENDER A1 6-PANEL POSTER ('SIX HEROES, ONE SUMMIT' — PRIMARY COLORS)
+%  2. RENDER A1 6-PANEL POSTER ('SIX HEROES, ONE SUMMIT' — INTRA-SILO + WEDGES)
 %  =========================================================================
-function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
+function local_render_a1_six_heroes_poster(H, pal, pos18_colors, neg7_colors, f_out, vis_m)
     L          = H.BaseLedger;
     Yr_Mir     = L.Yr_Mir;
     NZD_Per_CE = L.Curr_Per_CE;
@@ -417,13 +419,13 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
     hold(axHdr, 'on'); set(axHdr, 'XLim', [0, 1], 'YLim', [0, 1]);
     fill(axHdr, [0, 1, 1, 0], [0, 0, 1, 1], [0.10, 0.18, 0.28], 'EdgeColor', [0.06, 0.12, 0.20], 'LineWidth', 1.0);
     summit_ce = H.Heroes(1).Team_Summit_Kh_CE(end);
-    text(axHdr, 0.50, 0.66, sprintf('SIX HEROES, ONE SUMMIT (%s — %s): Primary Constituency Views Converging to %+.1f%% CE (%+.1fB %s/yr)', ...
+    text(axHdr, 0.50, 0.66, sprintf('SIX HEROES, ONE SUMMIT (%s — %s): Intra-Silo Sub-Bars & Selfish Wedges Converging to %+.1f%% CE (%+.1fB %s/yr)', ...
         L.Profile_ID, r_sel, summit_ce, summit_ce*NZD_Per_CE, c_iso), ...
-        'Color', [1 1 1], 'FontSize', 13.5, 'FontWeight', 'bold', ...
+        'Color', [1 1 1], 'FontSize', 13.3, 'FontWeight', 'bold', ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
     text(axHdr, 0.50, 0.24, ...
-        'Paired with A1 Full-Modularity Stack Poster   |   [Primary Color @ y=0] = Hero Direct Core & Outlay   |   [Hatched Gold Band] = Co-Owned Cross-Stack Assists   |   [Cool Slate] = Allied Compact   |   [Dashed Crimson] = Hero Solo Net of LTFM Trap', ...
-        'Color', [0.84 0.93 1.00], 'FontSize', 9.2, 'FontWeight', 'bold', ...
+        'Paired with A1 Full-Modularity & Abandoned-Heroes Posters   |   [Colored Sub-Bars @ y=0] = Hero Intra-Silo Elements, Selfish Wedge & Split Outlays   |   [Hatched Gold Band] = Co-Owned Cross-Stack Assists   |   [Cool Slate] = Allied Compact   |   [Dashed Crimson] = Hero Solo Net of LTFM Trap', ...
+        'Color', [0.84 0.93 1.00], 'FontSize', 8.9, 'FontWeight', 'bold', ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
 
     col_x = [0.042, 0.364, 0.686];
@@ -452,49 +454,68 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
         ax = axes('Parent', fig, 'Position', pos_rect);
         hold(ax, 'on');
 
-        vh = H.Heroes(h);
-        ph = pal(h);
-        pos5_cols = [ph.Core; ph.Cap; ph.Syn; c_allied_core; c_allied_caps];
-        neg2_cols = [ph.Neg; c_allied_neg];
+        vh       = H.Heroes(h);
+        ph       = pal(h);
+        n_intra  = numel(vh.IntraCols);
+        n_pos_a3 = n_intra + 3; % [intra_1..intra_K, Gold_Assists, Slate_AlliedCore, Slate_AlliedCaps]
+        n_hneg   = numel(vh.HeroNegCols);
+        n_neg_a3 = n_hneg + 1;  % [hero_neg_1..M, Slate_AlliedNeg]
+
+        pos_a3_cols = [pos18_colors(vh.IntraCols, :); ph.Syn; c_allied_core; c_allied_caps];
+        neg_a3_cols = [neg7_colors(vh.HeroNegCols, :); c_allied_neg];
 
         fill(ax, [-2.5, 62.5, 62.5, -2.5], [-8.2, -8.2, -6.3, -6.3], [0.96 0.89 0.86], ...
             'FaceAlpha', 0.42, 'EdgeColor', [0.72 0.34 0.28], 'LineStyle', ':', 'LineWidth', 0.7, 'HandleVisibility', 'off');
 
-        b1s = bar(ax, Yr_Mir(m_split) - dx_half, vh.Pos_5_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+        % Left Half-Bars (Single-Phase Yrs 0..14)
+        b1s = bar(ax, Yr_Mir(m_split) - dx_half, vh.Pos_A3_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
             'EdgeColor', [0.35 0.35 0.38], 'LineWidth', 0.30, 'HandleVisibility', 'off');
-        for k = 1:5, set(b1s(k), 'FaceColor', pos5_cols(k, :)); end
-        bn1 = bar(ax, Yr_Mir(m_split) - dx_half, vh.Neg_2_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+        for k = 1:n_pos_a3, set(b1s(k), 'FaceColor', pos_a3_cols(k, :)); end
+        bn1 = bar(ax, Yr_Mir(m_split) - dx_half, vh.Neg_A3_Mir(m_split, :), 'stacked', 'BarWidth', bw_half, ...
             'EdgeColor', [0.35 0.35 0.38], 'LineWidth', 0.30, 'HandleVisibility', 'off');
-        for k = 1:2, set(bn1(k), 'FaceColor', neg2_cols(k, :)); end
+        for k = 1:n_neg_a3, set(bn1(k), 'FaceColor', neg_a3_cols(k, :)); end
 
-        bsp = bar(ax, Yr_Mir(m_split) + dx_half, vh.Pos_5_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
-            'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.40, 'HandleVisibility', 'off');
-        for k = 1:5, set(bsp(k), 'FaceColor', pos5_cols(k, :)); end
-        bns = bar(ax, Yr_Mir(m_split) + dx_half, vh.Neg_2_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
-            'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.40, 'HandleVisibility', 'off');
-        for k = 1:2, set(bns(k), 'FaceColor', neg2_cols(k, :)); end
-        set(bns(1), 'EdgeColor', ph.Dark, 'LineWidth', 0.65);
+        % Right Half-Bars (Te Kahui Waka Yrs 0..14)
+        bsp = bar(ax, Yr_Mir(m_split) + dx_half, vh.Pos_A3_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+            'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.38, 'HandleVisibility', 'off');
+        for k = 1:n_pos_a3, set(bsp(k), 'FaceColor', pos_a3_cols(k, :)); end
+        for k = 1:n_intra,  set(bsp(k), 'EdgeColor', ph.Dark, 'LineWidth', 0.48); end
 
-        bpj = bar(ax, Yr_Mir(m_join), vh.Pos_5_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
+        bns = bar(ax, Yr_Mir(m_split) + dx_half, vh.Neg_A3_Kh(m_split, :), 'stacked', 'BarWidth', bw_half, ...
+            'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.38, 'HandleVisibility', 'off');
+        for k = 1:n_neg_a3, set(bns(k), 'FaceColor', neg_a3_cols(k, :)); end
+        for k = 1:n_hneg,   set(bns(k), 'EdgeColor', ph.Dark, 'LineWidth', 0.50); end
+
+        % Unified Bars (Yrs 16..60)
+        bpj = bar(ax, Yr_Mir(m_join), vh.Pos_A3_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
             'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.40);
-        for k = 1:5, set(bpj(k), 'FaceColor', pos5_cols(k, :)); end
-        set(bpj(1), 'EdgeColor', ph.Dark, 'LineWidth', 0.70);
-        set(bpj(2), 'EdgeColor', ph.Dark, 'LineWidth', 0.60);
+        for k = 1:n_pos_a3, set(bpj(k), 'FaceColor', pos_a3_cols(k, :)); end
+        for k = 1:n_intra,  set(bpj(k), 'EdgeColor', ph.Dark, 'LineWidth', 0.65); end
 
-        bnj = bar(ax, Yr_Mir(m_join), vh.Neg_2_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
+        bnj = bar(ax, Yr_Mir(m_join), vh.Neg_A3_Kh(m_join, :), 'stacked', 'BarWidth', bw_join, ...
             'EdgeColor', [0.18 0.18 0.20], 'LineWidth', 0.40);
-        for k = 1:2, set(bnj(k), 'FaceColor', neg2_cols(k, :)); end
-        set(bnj(1), 'EdgeColor', ph.Dark, 'LineWidth', 0.70);
+        for k = 1:n_neg_a3, set(bnj(k), 'FaceColor', neg_a3_cols(k, :)); end
+        for k = 1:n_hneg,   set(bnj(k), 'EdgeColor', ph.Dark, 'LineWidth', 0.62); end
 
-        local_hatch_vec(ax, Yr_Mir(idx_j)', bw_join*2.0, vh.Pos_5_Kh(idx_j, 1)', vh.Pos_5_Kh(idx_j, 2)', 0.85, -0.68, ph.Dark);
-        local_hatch_vec(ax, (Yr_Mir(idx_sp)+dx_half)', bw_half*2.0, vh.Pos_5_Kh(idx_sp, 1)', vh.Pos_5_Kh(idx_sp, 2)', 0.65, -0.68, ph.Dark);
+        % Hatch any intra-silo Hatched Caps (-0.68), aggregated Gold Cross-Stack Assists (+0.62), & Allied Caps (-0.55):
+        cum_kh = [zeros(numel(Yr_Mir), 1), cumsum(vh.Pos_A3_Kh, 2)];
+        cum_1s = [zeros(numel(Yr_Mir), 1), cumsum(vh.Pos_A3_Mir, 2)];
+        for k = 1:n_intra
+            if vh.IntraIsHatched(k)
+                local_hatch_vec(ax, Yr_Mir(idx_j)',            bw_join*2.0, cum_kh(idx_j,  k)', vh.Pos_A3_Kh(idx_j,  k)', 0.85, -0.68, ph.Dark);
+                local_hatch_vec(ax, (Yr_Mir(idx_sp)+dx_half)', bw_half*2.0, cum_kh(idx_sp, k)', vh.Pos_A3_Kh(idx_sp, k)', 0.65, -0.68, ph.Dark);
+                local_hatch_vec(ax, (Yr_Mir(idx_sp)-dx_half)', bw_half*2.0, cum_1s(idx_sp, k)', vh.Pos_A3_Mir(idx_sp, k)', 0.65, -0.68, ph.Dark);
+            end
+        end
+        idx_syn = n_intra + 1;
+        local_hatch_vec(ax, Yr_Mir(idx_j)',            bw_join*2.0, cum_kh(idx_j,  idx_syn)', vh.Pos_A3_Kh(idx_j,  idx_syn)', 0.95, 0.62, [0.44 0.30 0.00]);
+        local_hatch_vec(ax, (Yr_Mir(idx_sp)+dx_half)', bw_half*2.0, cum_kh(idx_sp, idx_syn)', vh.Pos_A3_Kh(idx_sp, idx_syn)', 0.70, 0.62, [0.44 0.30 0.00]);
+        local_hatch_vec(ax, (Yr_Mir(idx_sp)-dx_half)', bw_half*2.0, cum_1s(idx_sp, idx_syn)', vh.Pos_A3_Mir(idx_sp, idx_syn)', 0.70, 0.62, [0.44 0.30 0.00]);
 
-        yb_s_j  = sum(vh.Pos_5_Kh(idx_j, 1:2), 2)';
-        yb_s_sp = sum(vh.Pos_5_Kh(idx_sp, 1:2), 2)';
-        local_hatch_vec(ax, Yr_Mir(idx_j)', bw_join*2.0, yb_s_j, vh.Pos_5_Kh(idx_j, 3)', 0.95, 0.62, [0.44 0.30 0.00]);
-        local_hatch_vec(ax, (Yr_Mir(idx_sp)+dx_half)', bw_half*2.0, yb_s_sp, vh.Pos_5_Kh(idx_sp, 3)', 0.70, 0.62, [0.44 0.30 0.00]);
+        idx_aca = n_intra + 3;
+        local_hatch_vec(ax, Yr_Mir(idx_j)', bw_join*2.0, cum_kh(idx_j, idx_aca)', vh.Pos_A3_Kh(idx_j, idx_aca)', 1.25, -0.55, [0.54 0.58 0.64]);
 
-        plot(ax, x_kh_env, vh.Hero_Direct_Kh_CE, '-', 'Color', ph.Dark, 'LineWidth', 2.0, 'HandleVisibility', 'off');
+        plot(ax, x_kh_env, vh.Hero_Direct_Kh_CE,  '-', 'Color', ph.Dark,          'LineWidth', 2.0, 'HandleVisibility', 'off');
         plot(ax, x_kh_env, vh.Hero_WithSyn_Kh_CE, '-', 'Color', [0.68 0.44 0.00], 'LineWidth', 1.8, 'HandleVisibility', 'off');
         h_sum = plot(ax, x_kh_env, vh.Team_Summit_Kh_CE, '-', 'Color', [0.08 0.20 0.36], 'LineWidth', 2.2, ...
             'DisplayName', sprintf('Unified 6-Hero Summit (%+.1f%% CE | %+.1fB/yr)', summit_ce, summit_ce*NZD_Per_CE));
@@ -507,26 +528,60 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
         xline(ax, 16.8, '--', 'Color', [0.00 0.52 0.22], 'LineWidth', 1.1, 'HandleVisibility', 'off');
         xline(ax, 25.0, 'b-.', 'LineWidth', 1.2, 'HandleVisibility', 'off');
 
-        h_core_rep = bpj(1);
-        if max(vh.Pos_5_Kh(:, 1)) < 1e-4, h_core_rep = bpj(2); end
-        set(h_core_rep, 'DisplayName', sprintf('Hero Direct (@ y=0): %+.2f%% (%+.1fB/yr)', vh.Direct_Yr60_CE, vh.Direct_Yr60_CE*NZD_Per_CE));
-        set(bpj(3),     'DisplayName', sprintf('Gold Team Assists (Hatched): %+.2f%% (%+.1fB/yr)', vh.Assist_Yr60_CE, vh.Assist_Yr60_CE*NZD_Per_CE));
-        h_neg_rep = bnj(1);
-        if abs(vh.Neg_2_Kh(end, 1)) < 1e-3 && max(abs(vh.Neg_2_Kh(m_split, 1))) > 1e-3
-            h_neg_rep = bns(1); set(h_neg_rep, 'HandleVisibility', 'on');
+        % Legend handles for every intra-silo return & selfish wedge + Gold Cross-Stack Assists + split hero outlays:
+        intra_bar_h = gobjects(1, n_intra);
+        for k = 1:n_intra
+            rep_h     = bpj(k);
+            val60     = vh.Pos_A3_Kh(end, k);
+            short_lbl = local_compact_a1_layer_label(vh.IntraLabels{k});
+            if abs(val60) < 1e-3 && max(vh.Pos_A3_Kh(m_split, k)) > 1e-3
+                rep_h = bsp(k);
+                set(rep_h, 'HandleVisibility', 'on');
+                pk_v  = max(vh.Pos_A3_Kh(m_split, k));
+                set(rep_h, 'DisplayName', sprintf('%s (%+.2f%% Pk)', short_lbl, pk_v));
+            else
+                set(rep_h, 'DisplayName', sprintf('%s (%+.2f%% CE)', short_lbl, val60));
+            end
+            intra_bar_h(k) = rep_h;
         end
-        set(h_neg_rep, 'DisplayName', sprintf('Hero Peak Outlay: %.2fB %s/yr', vh.Peak_Outlay_CE*NZD_Per_CE, c_iso));
 
-        sc_txt = sprintf('  2040 Direct: %+.1fB -> Yr 60: %+.1fB/yr  \n  +Gold Assists: %+.1fB/yr | Solo Yr60: %+.1f%%  ', ...
-            vh.Direct_Yr14_CE*NZD_Per_CE, vh.Direct_Yr60_CE*NZD_Per_CE, vh.Assist_Yr60_CE*NZD_Per_CE, vh.Solo_Yr60_CE);
+        h_gold_rep = bpj(idx_syn);
+        set(h_gold_rep, 'DisplayName', sprintf('Gold Cross-Stack Assists (%+.2f%% | %+.1fB/yr)', ...
+            vh.Assist_Yr60_CE, vh.Assist_Yr60_CE*NZD_Per_CE));
+
+        neg_bar_h = gobjects(1, n_hneg);
+        for k = 1:n_hneg
+            rep_n     = bnj(k);
+            pk_n      = min(vh.Neg_A3_Kh(:, k));
+            short_neg = local_compact_a1_layer_label(vh.HeroNegLabels{k});
+            if abs(vh.Neg_A3_Kh(end, k)) < 1e-3 && max(abs(vh.Neg_A3_Kh(m_split, k))) > 1e-3
+                rep_n = bns(k);
+                set(rep_n, 'HandleVisibility', 'on');
+            end
+            set(rep_n, 'DisplayName', sprintf('%s (%.2fB %s/yr Pk)', short_neg, pk_n*NZD_Per_CE, c_iso));
+            neg_bar_h(k) = rep_n;
+        end
+
+        iso60_b = vh.Hero_Isolated_CE(end)   * NZD_Per_CE;
+        wed60_b = vh.Hero_IntraWedge_CE(end) * NZD_Per_CE;
+        dir60_b = vh.Direct_Yr60_CE          * NZD_Per_CE;
+        if iso60_b > 1e-2 && wed60_b > 1e-2
+            sc_line1 = sprintf('  Iso: %+.1fB + Intra-Wedge: %+.1fB = %+.1fB/yr  ', iso60_b, wed60_b, dir60_b);
+        else
+            sc_line1 = sprintf('  2040 Direct: %+.1fB -> Yr 60: %+.1fB/yr  ', vh.Direct_Yr14_CE*NZD_Per_CE, dir60_b);
+        end
+        sc_txt = sprintf('%s\n  +Gold Assists: %+.1fB/yr | Solo Yr60: %+.1f%%  ', ...
+            sc_line1, vh.Assist_Yr60_CE*NZD_Per_CE, vh.Solo_Yr60_CE);
         text(ax, 45.8, summit_ce + 1.20, sc_txt, ...
-            'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 7.0, 'FontWeight', 'bold', ...
+            'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.85, 'FontWeight', 'bold', ...
             'Color', ph.Dark, 'BackgroundColor', ph.RowBG, 'EdgeColor', ph.Core, 'Margin', 1.8);
 
         xlim(ax, [-2, 62]); xticks(ax, 0:10:60);
         ylim(ax, [y_p_bot, y_p_top]);
         yticks(ax, -10:5:floor(y_p_top / 5.0) * 5.0);
-        grid(ax, 'on'); box(ax, 'on');
+        grid(ax, 'on'); box(ax, 'off');
+        plot(ax, [-2, 62], [y_p_top, y_p_top], '-', 'Color', get(ax, 'XColor'), ...
+            'LineWidth', get(ax, 'LineWidth'), 'Clipping', 'off', 'HandleVisibility', 'off');
         set(ax, 'FontSize', 8.0);
         title(ax, sprintf('Panel %d — %s', h, vh.Title), 'FontSize', 9.2, 'FontWeight', 'bold', 'Color', ph.Dark);
         if c_i == 1, ylabel(ax, 'Annual Flow (% CE/yr)', 'FontSize', 8.5, 'FontWeight', 'bold'); end
@@ -539,8 +594,13 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
         set(axR, 'XColor', 'none', 'YColor', [0.20 0.20 0.22]);
         if c_i == 3, ylabel(axR, sprintf('Annual Flow (%s B/yr)', c_iso), 'FontSize', 8.5, 'FontWeight', 'bold'); end
 
-        lgd_p = legend(ax, [h_core_rep, bpj(3), h_neg_rep, h_sum, h_sol], 'Location', 'northwest', 'FontSize', 6.8, 'NumColumns', 1);
-        IGW_UI_Style('legend_alpha', lgd_p, 0.85);
+        leg_handles = [intra_bar_h, h_gold_rep, neg_bar_h, h_sum, h_sol];
+        leg_fs = 5.80;
+        if numel(leg_handles) >= 9
+            leg_fs = 5.45;
+        end
+        lgd_p = legend(ax, leg_handles, 'Location', 'northwest', 'FontSize', leg_fs, 'NumColumns', 1);
+        IGW_UI_Style('legend_alpha', lgd_p, 0.86);
     end
 
     axMat = axes('Parent', fig, 'Position', [0.042, 0.014, 0.910, 0.156]);
@@ -548,6 +608,14 @@ function local_render_a1_six_heroes_poster(H, pal, f_out, vis_m)
 
     IGW_UI_Style('export_png', fig, f_out, 300);
     if strcmpi(vis_m, 'off') && ishandle(fig), close(fig); end
+end
+
+function s_out = local_compact_a1_layer_label(s_in)
+    s_out = regexprep(s_in, '\s*\(Isolated\)', '');
+    s_out = regexprep(s_in, '\s*\(Hatched\)', '');
+    if numel(s_out) > 42
+        s_out = [s_out(1:39), '...'];
+    end
 end
 
 %% =========================================================================
@@ -765,7 +833,9 @@ function local_render_a1_full_modularity_poster(H, pos18_colors, neg7_colors, f_
         'FontSize', 12.8, 'FontWeight', 'bold');
     xlabel(axM, sprintf('Years Relative to Reform Launch (Yrs 0-14 Split: Single-Phase Left vs. %s Right | Yr 14 = 2040 Electrification | Yr 16+ Unified)', brand_lbl), ...
         'FontSize', 12.4, 'FontWeight', 'bold');
-    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'on');
+    xlim(axM, [-3, 63]); xticks(axM, 0:5:60); grid(axM, 'on'); box(axM, 'off');
+    plot(axM, [-3, 63], [y_mir_top, y_mir_top], '-', 'Color', get(axM, 'XColor'), ...
+        'LineWidth', get(axM, 'LineWidth'), 'Clipping', 'off', 'HandleVisibility', 'off');
 
     yr_lim_a1 = [y_mir_bot, y_mir_top] * NZD_Per_CE;
     axR = axes('Parent', fig, 'Position', get(axM, 'Position'), 'Color', 'none', ...

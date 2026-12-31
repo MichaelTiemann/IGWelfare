@@ -619,6 +619,30 @@ ledger_csv_layer:
       explorers: ["clearinghouse"]
       cols: [Hero_ID, Hero_Constituency, "Peak_Direct_Outlay_{BCurr}_Yr", "Direct_2040_{BCurr}_Yr", "Direct_Yr60_{BCurr}_Yr", "CoOwned_Assists_Yr60_{BCurr}_Yr", Solo_Net_LTFM_2040_CE_Pct, Solo_Net_LTFM_Yr60_CE_Pct, Unified_Summit_Yr60_CE_Pct]
 
+    Table20D_AbandonedHeroes_Counterfactual_Summary:
+      pattern: "Table20D_AbandonedHeroes_Counterfactual_Summary_{Anchor}.csv"
+      producer: "plots/hero_and_sankey/Plot_AbandonedHeroes_CounterfactualSuite.m"
+      tier: "E2"
+      pk: ["Hero_ID"]
+      explorers: []
+      cols: [Hero_ID, Abandoned_Hero_Constituency, Intra_Silo_Split, Diagnostic_Fate, "Peak_Active_Outlay_And_Spiral_{BCurr}_Yr", "Gross_Sealed_Yr60_{BCurr}_Yr", "Retained_2040_{BCurr}_Yr", "Retained_Yr60_{BCurr}_Yr", "Abandonment_Leakage_Yr60_{BCurr}_Yr", "Terminal_DebtSpiral_{BCurr}_Yr", Terminal_Debt_PctGDP, Retention_PV25_Pct, Retention_Yr60_Pct, Solo_Net_Of_Outlay_End_CE_Pct, Abandoned_Net_LTFM_2040_CE_Pct, Abandoned_Net_LTFM_End_CE_Pct, Solo_Outlay_Payback_Or_Stop, Primary_Leakage_Mechanism]
+
+    Table20E_HeroCombos_PluggedLeaks_Summary:
+      pattern: "Table20E_HeroCombos_PluggedLeaks_Summary_{Anchor}.csv"
+      producer: "plots/hero_and_sankey/Plot_HeroCombos_CounterfactualSuite.m"
+      tier: "E2"
+      pk: ["Combo_ID"]
+      explorers: []
+      cols: [Combo_ID, Combo_Code, Hero_Combination, Diagnostic_Verdict, "Peak_Dedup_Outlay_{BCurr}_Yr", "Combo_Gross_Yr60_{BCurr}_Yr", "Sum_Of_Solos_Yr60_{BCurr}_Yr", "Plugged_Leaks_Yr60_{BCurr}_Yr", "Combo_Retained_Yr60_{BCurr}_Yr", "Still_Leaking_Yr60_{BCurr}_Yr", "Gap_To_BigPrize_Yr60_{BCurr}_Yr", Combo_Retention_PV25_Pct, Combo_Retention_Yr60_Pct, Solo_Leaks_Plugged_Yr60_Pct, Share_Of_BigPrize_Yr60_Pct, Combo_Net_LTFM_2040_CE_Pct, Combo_Net_LTFM_Yr60_CE_Pct, Combo_Outlay_Payback, What_Still_Leaves_Them_Wanting]
+
+    Table20F_HeroCombos_WithRewiring_Summary:
+      pattern: "Table20F_HeroCombos_WithRewiring_Summary_{Anchor}.csv"
+      producer: "plots/hero_and_sankey/Plot_HeroCombos_CounterfactualSuite.m"
+      tier: "E2"
+      pk: ["Combo_ID"]
+      explorers: []
+      cols: [Combo_ID, Combo_Code, Hero_Combination, Diagnostic_Verdict, "Peak_Dedup_Outlay_{BCurr}_Yr", "Combo_Gross_Yr60_{BCurr}_Yr", "Sum_Of_Solos_Yr60_{BCurr}_Yr", "Plugged_Leaks_Yr60_{BCurr}_Yr", "Combo_Retained_Yr60_{BCurr}_Yr", "Still_Leaking_Yr60_{BCurr}_Yr", "Gap_To_BigPrize_Yr60_{BCurr}_Yr", Combo_Retention_PV25_Pct, Combo_Retention_Yr60_Pct, Solo_Leaks_Plugged_Yr60_Pct, Share_Of_BigPrize_Yr60_Pct, Combo_Net_LTFM_2040_CE_Pct, Combo_Net_LTFM_Yr60_CE_Pct, Combo_Outlay_Payback, What_Still_Leaves_Them_Wanting]
+
     Table21_Hierarchical_Complementarity_Wedges:
       pattern: "Table21_Hierarchical_Complementarity_Wedges_{Anchor}.csv"
       producer: "plots/hero_and_sankey/Plot_Hierarchical_Complementarity_Wedges.m"
