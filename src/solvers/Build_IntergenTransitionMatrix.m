@@ -59,8 +59,9 @@ tau_cuts = [0.025, 0.050, 0.080, 0.160]; % [1: Extreme, 2: Severe DEP-17, 3: Har
 retire_j  = min(Params.J, max(1, round(Params.Jr))) : Params.J;
 mort_5D   = reshape(1 - double(gather(Params.sj(retire_j))), [1, 1, 1, 1, length(retire_j)]);
 
-NewbornDist_PreMig = struct();
-reg_skill_drift    = Params.reg_skill_drift; % Canonical regional launch skill drift from Configure_TimeGrid_Params
+NewbornDist_PreMig  = struct();
+raw_launch_mass_vec = zeros(N_reg, 1);
+reg_skill_drift     = Params.reg_skill_drift; % Canonical regional launch skill drift from Configure_TimeGrid_Params
 
 %% STAGE 1 & 2 (100% GPU-VECTORIZED): SKILL FORMATION (Q_h) & PROPERTY BEQUESTS (Q_a)
 for r_idx = 1:N_reg
@@ -98,7 +99,9 @@ for r_idx = 1:N_reg
     Diag.MeanTheta2.(reg) = sum(D_th2(:) .* th_vec(:)) / max(1e-12, sum(D_th2(:)));
 
     Mass_a_th   = reshape(sum(Dist_5D(:, :, :, :, j_launch), [2, 4]), [n_a1, n_th]);
-    parent_mass = max(1e-12, sum(Mass_a_th, 'all'));
+    raw_pmass   = sum(Mass_a_th, 'all');
+    raw_launch_mass_vec(r_idx) = raw_pmass;
+    parent_mass = max(1e-12, raw_pmass);
 
     % Integrate continuous ECE/Kaiako lift, whanau buffer dK_reg, adolescent lambda_psy,
     % & 13-Wave [Waiter vs. Active Participant] convex mixing (s_active_ece) in 5D launch:
@@ -301,6 +304,28 @@ Emig_By_Skill_Num = zeros(n_h, 1);
 Emig_By_Skill_Den = zeros(n_h, 1);
 pop_weights       = double(gather(Params.PTypeWeights(1:N_reg)));
 pop_weights       = pop_weights(:) / sum(pop_weights);
+mig_master_on     = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+mig_launch_on     = mig_master_on && (~isfield(Params, 'Enable_Launch_Domestic_Mass_Flow') || logical(Params.Enable_Launch_Domestic_Mass_Flow));
+if mig_master_on
+    has_firms_sd = isfield(StationaryDist, ['Firm_', Regions{1}]);
+    if isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
+        ptw_sd = double(gather(StationaryDist.ptweights(:)));
+        if numel(ptw_sd) >= 2 * N_reg || (numel(ptw_sd) == N_reg && ~has_firms_sd)
+            pw_sd = ptw_sd(1:N_reg);
+            if sum(pw_sd) > 1e-15
+                pop_weights = pw_sd / sum(pw_sd);
+            end
+        end
+    end
+    parent_weights = pop_weights .* raw_launch_mass_vec;
+    if sum(parent_weights) > 1e-15
+        parent_weights = parent_weights / sum(parent_weights);
+    else
+        parent_weights = pop_weights;
+    end
+else
+    parent_weights = pop_weights;
+end
 
 for r_orig = 1:N_reg
     orig_hh = ['HH_', Regions{r_orig}];
@@ -336,8 +361,8 @@ for r_orig = 1:N_reg
     emig_h    = h_marg .* Pi_mig_4x5(r_orig, N_reg+1) .* skill_emig_w;
     emig_h    = emig_h * (Pi_mig_4x5(r_orig, N_reg+1) / max(1e-12, sum(emig_h)));
 
-    Emig_By_Skill_Num = Emig_By_Skill_Num + pop_weights(r_orig) * emig_h;
-    Emig_By_Skill_Den = Emig_By_Skill_Den + pop_weights(r_orig) * h_marg;
+    Emig_By_Skill_Num = Emig_By_Skill_Num + parent_weights(r_orig) * emig_h;
+    Emig_By_Skill_Den = Emig_By_Skill_Den + parent_weights(r_orig) * h_marg;
 end
 
 Pi_dom = Pi_mig_4x5(:, 1:N_reg) ./ max(1e-12, sum(Pi_mig_4x5(:, 1:N_reg), 2));
@@ -352,13 +377,39 @@ if N_reg == 5
     orig_lump_w(irs) = pop_weights(irs) / w_r_sum;
 end
 
+if mig_launch_on
+    F_launch_dom      = parent_weights .* Pi_mig_4x5(:, 1:N_reg);
+    dest_mass_raw     = sum(F_launch_dom, 1)';
+    Launch_Reg_Shares = dest_mass_raw / max(1e-15, sum(dest_mass_raw));
+elseif mig_master_on
+    if isfield(Params, 'Pop_Weights_4') && numel(Params.Pop_Weights_4) == N_reg
+        bw_l = double(gather(Params.Pop_Weights_4(:)));
+    else
+        bw_l = pop_weights;
+    end
+    Launch_Reg_Shares = bw_l / max(1e-15, sum(bw_l));
+    F_launch_dom      = diag(Launch_Reg_Shares);
+    dest_mass_raw     = Launch_Reg_Shares;
+end
+
 jequaloneDist_new = struct();
 for r_dest = 1:N_reg
     dest_reg  = Regions{r_dest};
     dest_type = ['HH_', dest_reg];
     dist_3d   = zeros(n_a1, n_h, n_z1);
-    for r_orig = 1:N_reg
-        dist_3d = dist_3d + (orig_lump_w(r_orig) * Pi_dom(r_orig, r_dest)) * NewbornDist_PreMig.(Regions{r_orig});
+    if mig_launch_on
+        if dest_mass_raw(r_dest) > 1e-15
+            w_in = F_launch_dom(:, r_dest) / dest_mass_raw(r_dest);
+        else
+            w_in = double((1:N_reg)' == r_dest);
+        end
+        for r_orig = 1:N_reg
+            dist_3d = dist_3d + w_in(r_orig) * NewbornDist_PreMig.(Regions{r_orig});
+        end
+    else
+        for r_orig = 1:N_reg
+            dist_3d = dist_3d + (orig_lump_w(r_orig) * Pi_dom(r_orig, r_dest)) * NewbornDist_PreMig.(Regions{r_orig});
+        end
     end
     dist_3d = dist_3d / max(1e-12, sum(dist_3d(:)));
 
@@ -368,6 +419,9 @@ for r_dest = 1:N_reg
         dist_4d(:, ih, ith_init, :) = reshape(dist_3d(:, ih, :), [n_a1, 1, 1, n_z1]);
     end
     jequaloneDist_new.(dest_type) = dist_4d / max(1e-12, sum(dist_4d(:)));
+end
+if mig_master_on
+    jequaloneDist_new.Launch_Reg_Shares = Launch_Reg_Shares;
 end
 
 %% STORE DIAGNOSTICS
@@ -393,9 +447,16 @@ raw_S = ((1 - Diag.EmigRate_Youth)^Params_Mig.nu_retention) ...
     * ((1 + Diag.Churn_Rate)^(-Params_Mig.nu_churn));
 Diag.SocialCohesion_Index  = 100.0 * (raw_S / 0.885);
 
+if mig_master_on
+    Diag.Origin_Parent_Shares = parent_weights;
+    Diag.Launch_Reg_Shares    = Launch_Reg_Shares;
+    Diag.Launch_Flow_Dom_Reg  = F_launch_dom / max(1e-15, sum(F_launch_dom(:)));
+    Diag.Launch_Flow_Full     = parent_weights .* Pi_mig_4x5;
+end
+
 nat_struggling = 0;
 for r_i = 1:N_reg
-    nat_struggling = nat_struggling + pop_weights(r_i) * Diag.StrugglingShare.(Regions{r_i});
+    nat_struggling = nat_struggling + parent_weights(r_i) * Diag.StrugglingShare.(Regions{r_i});
 end
 rel_util = Params_Mig.gamma_thrive * log(max(0.01, 1 - nat_struggling)) ...
     + Params_Mig.gamma_proximity * log(max(0.01, 1 - Diag.EmigRate_Youth));

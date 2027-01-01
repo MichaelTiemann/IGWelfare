@@ -200,24 +200,64 @@ Params_Firm.PTypeWeights = Reg_Firm_Shares / sum(Reg_Firm_Shares);
 StationaryDist = StationaryDist_MixHorz_PType(struct(), AgeWeightsParamNames, ...
     PTypeDistParamNames, Policy, n_d, n_a, n_z, N_j, Names_Firm, pi_z, Params_Firm, simoptions);
 
-% 3. Precompute HH Tan transition operators ONCE across all 4 regions
-HH_TransCache = Precompute_HH_StationaryCache( ...
-    Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions);
+% 3. Precompute HH Tan transition operators & converge intergenerational fixed point
+StationaryDist.ptweights = reshape(Params.PTypeWeights, [], 1);
+mig_pipe_on = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+edu_pipe_on = mig_pipe_on && isfield(Params, 'Enable_Educator_Supply_Wedge') && logical(Params.Enable_Educator_Supply_Wedge);
+max_edu_outer = 1 + 2 * double(edu_pipe_on);
 
-% 4. Fast Intergenerational Fixed-Point across all 4 regions (pure SpMV + tiny GEMM)
-for ig_iter = 1:80
-    StationaryDist = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
-
-    [jequaloneDist_new, IG_Diagnostics] = Build_IntergenTransitionMatrix( ...
-        StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions);
-
-    diff_ig = 0;
-    for r_idx = 1:N_reg
-        hh_type = ['HH_', Regions{r_idx}];
-        diff_ig = max(diff_ig, sum(abs(jequaloneDist_new.(hh_type)(:) - jequaloneDist.(hh_type)(:))));
+for edu_outer_it = 1:max_edu_outer
+    if edu_outer_it > 1
+        Params = Eval_Educator_Workforce_Operator(Params);
+        vfo_re_edu = vfoptions;
+        vfo_re_edu.ReusePostParenting = struct('V', V, 'Policy', Policy);
+        [V, Policy] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, ...
+            d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfo_re_edu, Regions);
     end
-    jequaloneDist = jequaloneDist_new;
-    if diff_ig < 1e-5; break; end
+
+    HH_TransCache = Precompute_HH_StationaryCache( ...
+        Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions);
+
+    % 4. Fast Intergenerational Fixed-Point across all regions (pure SpMV + tiny GEMM)
+    for ig_iter = 1:80
+        if mig_pipe_on
+            [StationaryDist, MigMass_SS] = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
+            Params.PTypeWeights(1:N_reg) = 0.90 * MigMass_SS.HH_Pop_Shares(:);
+            StationaryDist.ptweights     = reshape(Params.PTypeWeights, [], 1);
+        else
+            StationaryDist = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
+        end
+
+        [jequaloneDist_new, IG_Diagnostics] = Build_IntergenTransitionMatrix( ...
+            StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions);
+
+        diff_ig = 0;
+        for r_idx = 1:N_reg
+            hh_type = ['HH_', Regions{r_idx}];
+            diff_ig = max(diff_ig, sum(abs(jequaloneDist_new.(hh_type)(:) - jequaloneDist.(hh_type)(:))));
+        end
+        if mig_pipe_on && isfield(jequaloneDist, 'Launch_Reg_Shares') && isfield(jequaloneDist_new, 'Launch_Reg_Shares')
+            diff_ig = max(diff_ig, max(abs(jequaloneDist_new.Launch_Reg_Shares(:) - jequaloneDist.Launch_Reg_Shares(:))));
+        end
+        jequaloneDist = jequaloneDist_new;
+        if diff_ig < 1e-5; break; end
+    end
+
+    if mig_pipe_on
+        [StationaryDist, MigMass_SS]    = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
+        Reg_HH_Shares                   = MigMass_SS.HH_Pop_Shares(:);
+        Reg_Pop_Shares                  = Reg_HH_Shares;
+        Params.PTypeWeights             = [0.90 * Reg_HH_Shares; 0.10 * Reg_Firm_Shares];
+        Params.Endog_HH_Pop_Shares_Vec  = Reg_HH_Shares';
+        prev_pupil_vec                  = get_prev_pupil_vec(Params, N_reg);
+        Params.Pupil_Cohort_Mass_Vec    = MigMass_SS.Pupil_Cohort_Mass_Vec;
+        Params.Stage1_Pupil_Shares_Vec  = MigMass_SS.Stage1_Pupil_Shares';
+        Params.Stage2_School_Shares_Vec = MigMass_SS.Stage2_School_Shares';
+        IG_Diagnostics.MigMass          = MigMass_SS;
+        if ~edu_pipe_on || max(abs(Params.Pupil_Cohort_Mass_Vec(:) - prev_pupil_vec(:))) < 1e-6
+            break;
+        end
+    end
 end
 StationaryDist.ptweights = reshape(Params.PTypeWeights, [], 1);
 if ~(diff_ig < 1e-5)
@@ -235,5 +275,13 @@ for r_idx = 1:N_reg
         reg, 100*Reg_HH_Shares(r_idx), IG_Diagnostics.MeanTheta2.(reg), ...
         IG_Diagnostics.MeanTheta3.(reg), 100*IG_Diagnostics.StrugglingShare.(reg), ...
         IG_Diagnostics.MeanBequest.(reg), 100*IG_Diagnostics.EmigRate.(reg));
+end
+end
+
+function pv = get_prev_pupil_vec(P, n_r)
+if isfield(P, 'Pupil_Cohort_Mass_Vec') && numel(P.Pupil_Cohort_Mass_Vec) == n_r
+    pv = double(P.Pupil_Cohort_Mass_Vec(:)');
+else
+    pv = double(P.Pop_Weights_4(:)');
 end
 end

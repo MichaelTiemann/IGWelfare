@@ -89,6 +89,46 @@ for r_idx = 1:N_reg
     Cache.(hh_type).J        = J;
     Cache.(hh_type).mewj     = reshape(double(gather(Params_reg.mewj)), 1, J);
 end
+
+if isfield(Params, 'Pop_Weights_4') && numel(Params.Pop_Weights_4) == N_reg
+    base_w = double(gather(Params.Pop_Weights_4(:)));
+elseif isfield(Params, 'PTypeWeights') && numel(Params.PTypeWeights) >= N_reg
+    base_w = double(gather(Params.PTypeWeights(1:N_reg)));
+else
+    base_w = ones(N_reg, 1);
+end
+base_w = base_w(:) / max(1e-15, sum(base_w(:)));
+Cache.Base_HH_Shares = base_w;
+
+mig_on = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+Cache.Mig_Enabled = mig_on;
+if mig_on
+    if isfield(Policy, 'MigSeamPlan') && isstruct(Policy.MigSeamPlan)
+        SeamPlan = Policy.MigSeamPlan;
+    else
+        SeamPlan = Resolve_Migration_Seam_Indices(Params);
+    end
+    Cache.MigSeamPlan = SeamPlan;
+    ref_hh   = ['HH_', Regions{1}];
+    n_a_ref  = Cache.(ref_hh).n_a_vec;
+    N_z_ref  = Cache.(ref_hh).N_z;
+    n_act    = SeamPlan.N_Active_Internal;
+    SeamOps  = cell(1, n_act);
+    has_ops  = isfield(Policy, 'MigSeams') && isstruct(Policy.MigSeams);
+    for k_s = 1:n_act
+        S_k = SeamPlan.Active_Internal_Seams(k_s);
+        if has_ops && isfield(Policy.MigSeams, S_k.Seam_ID)
+            Meta_k = Policy.MigSeams.(S_k.Seam_ID);
+            blocks = build_sparse_seam_blocks(Meta_k, n_a_ref, N_z_ref, N_reg, Regions);
+            SeamOps{k_s} = struct( ...
+                'Seam_ID', S_k.Seam_ID, ...
+                'j_idx',   S_k.j_idx, ...
+                'j_prev',  S_k.j_prev, ...
+                'Blocks',  {blocks});
+        end
+    end
+    Cache.MigSeamOps = SeamOps;
+end
 end
 
 
@@ -116,4 +156,62 @@ apIdx  = reshape(loIdx, [N_a, N_z]);
 apProb = reshape(prob,  [N_a, N_z]);
 
 
+end
+
+function Blocks = build_sparse_seam_blocks(SeamMeta, n_a_vec, N_z, N_reg, Regions)
+% Precomputes sparse [N_az x N_az] cross-region transition blocks M_{r_orig -> r_dest}
+% preserving theta_c and productivity rank index i_z while mapping (a, h) -> (a_conv, h'*).
+n_a1 = n_a_vec(1);
+n_h  = n_a_vec(2);
+if numel(n_a_vec) >= 3
+    n_th = n_a_vec(3);
+else
+    n_th = 1;
+end
+N_a  = n_a1 * n_h * n_th;
+N_az = N_a * N_z;
+
+[IA, IH, ITH, IZ] = ndgrid(1:n_a1, 1:n_h, 1:n_th, 1:N_z);
+col_vec     = (1:N_az)';
+th_z_offset = (n_a1 * n_h) * (ITH(:) - 1) + N_a * (IZ(:) - 1);
+Blocks      = cell(N_reg, N_reg);
+
+for r_orig = 1:N_reg
+    orig_hh = ['HH_', Regions{r_orig}];
+    OM      = SeamMeta.Origin.(orig_hh);
+    P_raw   = OM.Choice_Prob;
+    H_raw   = OM.Dest_H_Idx;
+    if SeamMeta.n_th_slice == 1 && n_th > 1
+        P_full = repmat(P_raw, [1, 1, n_th, 1, 1]);
+        H_full = repmat(H_raw, [1, 1, n_th, 1, 1]);
+    else
+        P_full = P_raw;
+        H_full = H_raw;
+    end
+
+    for r_dest = 1:N_reg
+        p_vec = reshape(P_full(:, :, :, :, r_dest), [N_az, 1]);
+        if r_dest == r_orig
+            Blocks{r_orig, r_dest} = sparse(col_vec, col_vec, p_vec, N_az, N_az);
+            continue;
+        end
+        if ~any(p_vec > 0.0)
+            Blocks{r_orig, r_dest} = sparse(N_az, N_az);
+            continue;
+        end
+        hp_vec = reshape(H_full(:, :, :, :, r_dest), [N_az, 1]);
+        lo_tbl = OM.Dest_Bracket_Lo{r_dest};
+        wl_tbl = OM.Dest_Bracket_WLo{r_dest};
+        lin_3d = IA(:) + n_a1 * (IH(:) - 1) + (n_a1 * n_h) * (hp_vec - 1);
+        lo_a   = lo_tbl(lin_3d);
+        w_lo   = wl_tbl(lin_3d);
+        hi_a   = min(n_a1, lo_a + 1);
+        hp_off = n_a1 * (hp_vec - 1) + th_z_offset;
+        rows   = [lo_a + hp_off; hi_a + hp_off];
+        cols   = [col_vec; col_vec];
+        vals   = [p_vec .* w_lo; p_vec .* (1.0 - w_lo)];
+        nz     = (vals > 0.0);
+        Blocks{r_orig, r_dest} = sparse(rows(nz), cols(nz), vals(nz), N_az, N_az);
+    end
+end
 end

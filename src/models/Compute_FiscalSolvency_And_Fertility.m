@@ -36,7 +36,7 @@ end
 if isfield(Opts, 'Reg_HH_Shares') && ~isempty(Opts.Reg_HH_Shares)
     Reg_HH_Shares = Opts.Reg_HH_Shares(:);
 else
-    Reg_HH_Shares = Params.Pop_Weights_4(:);
+    Reg_HH_Shares = Resolve_Effective_HH_Pop_Shares(Params, StationaryDist_5D);
 end
 
 super_age_ss2_target = Params.Super_Age_SS2;

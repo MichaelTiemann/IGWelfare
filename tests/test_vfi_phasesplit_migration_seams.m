@@ -8,6 +8,7 @@ function test_vfi_phasesplit_migration_seams()
 %   4. ReusePostParenting reproduces fresh V, Policy, and MigSeams to < 1e-14 across both 4-seam and 5-seam runs.
 
 Ensure_Workbench_Initialized;
+vfi_vectorized_registry('add', {'local_mini_hh_return', 'local_mini_firm_return'});
 
 P = Configure_TimeGrid_Params(struct('Profile_ID', 'NZ_Dunedin1972'), 3);
 Regions = P.Regions;
@@ -168,16 +169,14 @@ end
 function F = local_mini_hh_return(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt)
 is_ret = (agej >= Jr);
 earn   = (~is_ret) .* (w_reg .* z .* h .* l) + is_ret .* p_super;
-c      = (1.0 + r) .* a + earn - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic;
-F      = -inf(size(c));
-ok     = (c > 1e-6);
-F(ok)  = log(c(ok)) + 0.25 .* log(max(0.1, h(ok))) + 0.20 .* log(max(0.5, theta_c(ok))) - 0.35 .* (l(ok) .^ 2);
+c      = (1.0 + r) .* a + earn - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) ...
+       - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z;
+F      = log(max(1e-12, c)) + 0.25 .* log(max(0.1, h)) + 0.20 .* log(max(0.5, theta_c)) - 0.35 .* (l .^ 2);
+F(c <= 1e-6) = -Inf;
 end
 
 function F = local_mini_firm_return(aprime, a, z, w_reg, r)
 y  = z .* (a .^ 0.45) - 0.10 .* w_reg .* a;
-cf = y + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a;
-F  = -inf(size(cf));
-ok = (cf > 1e-6);
-F(ok) = cf(ok);
+F  = y + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z;
+F(F <= 1e-6) = -Inf;
 end
