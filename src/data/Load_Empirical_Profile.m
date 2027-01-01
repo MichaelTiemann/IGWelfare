@@ -281,7 +281,7 @@ DataSpec.Digest = compute_struct_md5(hash_payload);
 if ~isempty(cache_key) && isvarname(cache_key)
     cache_map.(cache_key) = DataSpec;
 end
-canon_cache_key = [DataSpec.Profile_ID, '_', Spatial_Mode];
+canon_cache_key = [canonical_id, '_', Spatial_Mode];
 if isvarname(canon_cache_key)
     cache_map.(canon_cache_key) = DataSpec;
 end

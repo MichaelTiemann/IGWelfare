@@ -40,8 +40,12 @@ elseif is_struct_in
     end
 end
 
+dir_in = req_id;
+if is_struct_in && isfield(DataSpec, 'Profile_Dir') && ~isempty(DataSpec.Profile_Dir)
+    [~, dir_in] = fileparts(char(DataSpec.Profile_Dir));
+end
 if is_struct_in
-    fast_key = make_catalog_cache_key([req_id, '__', parent_in]);
+    fast_key = make_catalog_cache_key([req_id, '__', dir_in, '__', parent_in]);
 else
     fast_key = make_catalog_cache_key(req_id);
 end
@@ -61,7 +65,17 @@ if isempty(igw_root)
     igw_root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 end
 
-cand_dirs = {fullfile(igw_root, 'profiles', DataSpec.Profile_ID, 'policies')};
+cand_dirs = {};
+if isfield(DataSpec, 'Profile_Dir') && ~isempty(DataSpec.Profile_Dir)
+    cand_dirs{end+1} = fullfile(char(DataSpec.Profile_Dir), 'policies');
+end
+if isfield(DataSpec, 'Profile_Dir_Chain') && iscell(DataSpec.Profile_Dir_Chain)
+    for k_dc = 1:numel(DataSpec.Profile_Dir_Chain)
+        cand_dirs{end+1} = fullfile(DataSpec.Profile_Dir_Chain{k_dc}, 'policies'); %#ok<AGROW>
+    end
+else
+    cand_dirs{end+1} = fullfile(igw_root, 'profiles', DataSpec.Profile_ID, 'policies');
+end
 if isfield(DataSpec, 'Parent_Profile_ID') && ~isempty(DataSpec.Parent_Profile_ID)
     cand_dirs{end+1} = fullfile(igw_root, 'profiles', DataSpec.Parent_Profile_ID, 'policies');
 end
@@ -91,22 +105,39 @@ elseif isfield(CatTable, 'Claimed_Pos_4Yr_BNZD') && ~isfield(CatTable, 'Claimed_
 end
 BundleSpec = Read_IGW_YAML(fullfile(pol_dir, 'policy_bundles.yaml'));
 
-cids    = CatTable.Commitment_ID(:);
-nC      = numel(cids);
-tok     = regexp(cids, '^C0*(\d+)', 'tokens', 'once');
-c_nums  = cellfun(@(t) str2double(t{1}), tok);
-max_num = max([90; c_nums(:)]);
+cids      = CatTable.Commitment_ID(:);
+nC        = numel(cids);
+c_nums    = zeros(nC, 1);
+prefixes  = cell(nC, 1);
+slot_nums = zeros(nC, 1);
+code_tags = cell(nC, 1);
+for i_c = 1:nC
+    [cn_i, pf_i, sl_i, tg_i] = Parse_Commitment_Code(cids{i_c});
+    if cn_i <= 0
+        error('Load_Commitment_Catalog:InvalidCommitmentID', ...
+            'Invalid Commitment_ID "%s" in %s.', cids{i_c}, pol_dir);
+    end
+    c_nums(i_c)    = cn_i;
+    prefixes{i_c}  = pf_i;
+    slot_nums(i_c) = sl_i;
+    code_tags{i_c} = tg_i;
+end
+max_num = max([94; c_nums(:)]);
 c2pos   = zeros(max_num, 1);
 c2pos(c_nums) = (1:nC)';
 
 PolicyCatalog = struct();
-PolicyCatalog.Profile_ID       = DataSpec.Profile_ID;
-PolicyCatalog.Source_Dir       = pol_dir;
-PolicyCatalog.Catalog_Table    = CatTable;
-PolicyCatalog.Commitment_IDs   = cids;
-PolicyCatalog.Domains          = CatTable.Domain(:);
-PolicyCatalog.Code_Nums        = c_nums(:);
-PolicyCatalog.Code_To_Pos      = c2pos;
+PolicyCatalog.Profile_ID        = DataSpec.Profile_ID;
+PolicyCatalog.Source_Dir        = pol_dir;
+PolicyCatalog.Catalog_Table     = CatTable;
+PolicyCatalog.Commitment_IDs    = cids;
+PolicyCatalog.Domains           = CatTable.Domain(:);
+PolicyCatalog.Code_Nums         = c_nums(:);
+PolicyCatalog.Prefixes          = prefixes;
+PolicyCatalog.Slot_Nums         = slot_nums;
+PolicyCatalog.Code_Tags         = code_tags;
+PolicyCatalog.Is_Compact_Pillar = (c_nums(:) >= 71) & (c_nums(:) <= 90);
+PolicyCatalog.Code_To_Pos       = c2pos;
 if isfield(CatTable, 'Portfolio_Lane')
     PolicyCatalog.Portfolio_Lanes = CatTable.Portfolio_Lane(:);
 end
@@ -166,19 +197,29 @@ GateTable = Read_IGW_CSV(gate_file);
 PolicyCatalog.Channel_Impacts = precompile_channel_impacts(ImpTable);
 PolicyCatalog.Gate_Params     = parse_gate_params_struct(GateTable);
 
+sw_file = fullfile(pol_dir, 'commitment_switching_costs.csv');
+PolicyCatalog.Switching_Costs = load_switching_costs_aligned(sw_file, cids);
+
 Meta        = BundleSpec.Metadata;
 BundlesOnly = rmfield(BundleSpec, 'Metadata');
-PolicyCatalog.Bundles                   = BundlesOnly;
+PolicyCatalog.Bundles                    = BundlesOnly;
 PolicyCatalog.Default_Core13_PassThrough = Meta.Default_Core13_PassThrough;
-PolicyCatalog.Digest                    = IGW_MD5_Hex(struct('Catalog', CatTable, 'Bundles', BundleSpec, 'Impacts', ImpTable, 'Gates', GateTable));
+[era_ids, era_mat] = compile_era_preset_matrix(Meta, BundlesOnly, cids, c2pos);
+PolicyCatalog.Era_Preset_IDs             = era_ids;
+PolicyCatalog.Era_Matrix                 = era_mat;
+PolicyCatalog.Digest                     = IGW_MD5_Hex(struct('Catalog', CatTable, 'Bundles', BundleSpec, 'Impacts', ImpTable, 'Gates', GateTable));
 
 res_parent = '';
 if isfield(DataSpec, 'Parent_Profile_ID') && ~isempty(DataSpec.Parent_Profile_ID)
     res_parent = strtrim(char(DataSpec.Parent_Profile_ID));
 end
+res_dir = DataSpec.Profile_ID;
+if isfield(DataSpec, 'Profile_Dir') && ~isempty(DataSpec.Profile_Dir)
+    [~, res_dir] = fileparts(char(DataSpec.Profile_Dir));
+end
 CacheMap.(fast_key) = PolicyCatalog;
-CacheMap.(make_catalog_cache_key([DataSpec.Profile_ID, '__', res_parent])) = PolicyCatalog;
-if ~is_struct_in
+CacheMap.(make_catalog_cache_key([DataSpec.Profile_ID, '__', res_dir, '__', res_parent])) = PolicyCatalog;
+if ~is_struct_in && strcmpi(res_dir, DataSpec.Profile_ID)
     CacheMap.(make_catalog_cache_key(DataSpec.Profile_ID)) = PolicyCatalog;
 end
 
@@ -190,6 +231,82 @@ if numel(clean_s) > 56
     clean_s = clean_s(1:56);
 end
 k = ['K_', clean_s];
+end
+
+function SW = load_switching_costs_aligned(sw_file, cids)
+nC = numel(cids);
+SW = struct( ...
+    'Startup_Sunk_BCurr',   zeros(nC, 1), ...
+    'WindDown_Sunk_BCurr',  zeros(nC, 1), ...
+    'WindDown_JobLoss_FTE', zeros(nC, 1), ...
+    'Churn_Emig_Ratchet',   zeros(nC, 1), ...
+    'Source_Note',          {repmat({''}, nC, 1)});
+if exist(sw_file, 'file') ~= 2
+    return;
+end
+Tsw    = Read_IGW_CSV(sw_file);
+sw_ids = cellstr(Tsw.Commitment_ID(:));
+st_v   = double(Tsw.Startup_Sunk_BCurr(:));
+wd_v   = double(Tsw.WindDown_Sunk_BCurr(:));
+fte_v  = double(Tsw.WindDown_JobLoss_FTE(:));
+rat_v  = double(Tsw.Churn_Emig_Ratchet(:));
+notes  = cellstr(Tsw.Source_Note(:));
+for r = 1:numel(sw_ids)
+    idx = find(strcmpi(cids, strtrim(sw_ids{r})), 1);
+    if isempty(idx)
+        cn_r = Parse_Commitment_Code(sw_ids{r});
+        for j = 1:nC
+            if Parse_Commitment_Code(cids{j}) == cn_r && cn_r > 0
+                idx = j;
+                break;
+            end
+        end
+    end
+    if ~isempty(idx)
+        SW.Startup_Sunk_BCurr(idx)   = st_v(r);
+        SW.WindDown_Sunk_BCurr(idx)  = wd_v(r);
+        SW.WindDown_JobLoss_FTE(idx) = fte_v(r);
+        SW.Churn_Emig_Ratchet(idx)   = rat_v(r);
+        SW.Source_Note{idx}          = notes{r};
+    end
+end
+end
+
+function [era_ids, era_mat] = compile_era_preset_matrix(Meta, BundlesOnly, cids, c2pos)
+nC = numel(cids);
+if ~isstruct(Meta) || ~isfield(Meta, 'Era_Preset_Order') || isempty(Meta.Era_Preset_Order)
+    era_ids = {};
+    era_mat = zeros(nC, 0);
+    return;
+end
+era_ids = cellstr(Meta.Era_Preset_Order(:)');
+nE      = numel(era_ids);
+era_mat = zeros(nC, nE);
+for e = 1:nE
+    bn = strtrim(era_ids{e});
+    if ~isfield(BundlesOnly, bn)
+        error('Load_Commitment_Catalog:MissingEraPreset', ...
+            'Era_Preset_Order entry "%s" missing from policy_bundles.yaml.', bn);
+    end
+    B   = BundlesOnly.(bn);
+    fns = fieldnames(B);
+    for f = 1:numel(fns)
+        fn = fns{f};
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+            continue;
+        end
+        idx = find(strcmpi(cids, fn), 1);
+        if isempty(idx)
+            cn = Parse_Commitment_Code(fn);
+            if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
+                idx = c2pos(cn);
+            end
+        end
+        if ~isempty(idx) && isnumeric(B.(fn)) && ~isempty(B.(fn))
+            era_mat(idx, e) = double(B.(fn));
+        end
+    end
+end
 end
 
 function GP = parse_gate_params_struct(GateTable)
@@ -210,17 +327,14 @@ ops     = cellstr(T.Op(:));
 g_rules = cellstr(T.Gate_Rule(:));
 nR      = numel(src_ids);
 
-% Integer source code: 1..90 for C01..C90, 91..94 for Topkis Wedges W1..W4
+% Integer source code via Parse_Commitment_Code (1..90 C, 91..94 W1..W4, >=101 K/E/A/I)
 src_code = zeros(nR, 1);
 for i = 1:nR
     s = strtrim(src_ids{i});
-    if strncmp(s, 'W1_', 3),     src_code(i) = 91;
-    elseif strncmp(s, 'W2_', 3), src_code(i) = 92;
-    elseif strncmp(s, 'W3_', 3), src_code(i) = 93;
-    elseif strncmp(s, 'W4_', 3), src_code(i) = 94;
-    else
-        tok = regexp(s, '^C0*(\d+)', 'tokens', 'once');
-        src_code(i) = str2double(tok{1});
+    src_code(i) = Parse_Commitment_Code(s);
+    if src_code(i) <= 0
+        error('Load_Commitment_Catalog:InvalidSourceID', ...
+            'Unrecognized Source_ID "%s" in commitment_channel_impacts.csv.', s);
     end
 end
 

@@ -179,8 +179,15 @@ else
     focus_lbl = focus_Led.Label;
 end
 
-[best_con_load, best_m_idx] = max(SDGCat.P_Constructive, [], 2);
-primary_bills               = CIDs(best_m_idx);
+include_hist = logical(get_opt(Opts, 'Include_Historical_Eras', false));
+if include_hist
+    stat_idx = (1:M)';
+else
+    stat_idx = find(SDGCat.Code_Nums <= 90);
+end
+[best_con_load, rel_m_idx] = max(SDGCat.P_Constructive(:, stat_idx), [], 2);
+best_m_idx                 = stat_idx(rel_m_idx);
+primary_bills              = CIDs(best_m_idx);
 
 T_LSE_BlindSpots_Raw = table( ...
     SDGCat.SDG_IDs, SDGCat.Blocks, SDGCat.UN_SDG_Targets, SDGCat.Short_Labels, ...
@@ -216,18 +223,19 @@ ds_mcpf_lam   = net_lam_con + mu_f_mcpf * ob4_con_vec;
 con_4yr_env   = max(0.15, SDGCat.Claimed_Pos_4Yr_BCurr(:));
 val_per_bcurr = net_lam_con ./ con_4yr_env;
 
-T_Pull_Raw = table( ...
+T_Pull_All = table( ...
     CIDs(:), c_orient, u_foc_con, lin_val_con, top_lift_con, cng_drag_con, ...
     net_lam_con, ob4_con_vec, ds_mcpf_lam, SDGCat.Claimed_Pos_4Yr_BCurr(:), val_per_bcurr, SDGCat.Tau_Onset_Yrs(:), ...
     'VariableNames', {'Commitment_ID', 'Constructive_Sign', 'Active_Constructive_Dial', ...
     'Linear_Base_Value', 'Cross_SDG_Topkis_Lift', 'Within_SDG_Congestion', ...
     'Constructive_Shadow_Lambda', 'Constructive_OBEGAL_4Yr_BCurr', 'DrezeStern_MCPF_Net_Lambda', ...
     'Constructive_4Yr_BCurr', 'Shadow_Value_Per_BCurr', 'Tau_Onset_Yrs'});
+T_Pull_Raw   = T_Pull_All(stat_idx, :);
 [~, ord_lam] = sort(T_Pull_Raw.Constructive_Shadow_Lambda, 'descend');
 T_LSE_Policy_Shadow_Pullback = T_Pull_Raw(ord_lam, :);
 
 % 4. Vectorized Upper-Triangle Pairwise Topkis Supermodularity vs Congestion Extraction (0 loops!)
-[T_Topkis_Supermodular_Pairs, T_Topkis_Congestion_Pairs] = extract_topkis_bill_pairs(SDGCat);
+[T_Topkis_Supermodular_Pairs, T_Topkis_Congestion_Pairs] = extract_topkis_bill_pairs(SDGCat, stat_idx);
 
 % 5. Compositional BODE3 & Topkis Additionality Wedges
 SDG_Additionality = compute_sdg_additionality(row_codes, bode3_tot_col, cum60_hlth_col, dle20_nat_col, phi_pot_col);
@@ -259,15 +267,21 @@ ob4   = sum(w_shk .* SDGCat.Claimed_4Yr_BCurr     .* SDGCat.Fiscal_Mirage_Sign .
           + w_con .* SDGCat.Claimed_Pos_4Yr_BCurr .* SDGCat.Mirage_Pos_Sign);
 end
 
-function [T_Syn, T_Cng] = extract_topkis_bill_pairs(SDGCat)
-M        = SDGCat.M;
-CIDs     = SDGCat.Commitment_IDs;
-mask_ut  = triu(true(M), 1);
+function [T_Syn, T_Cng] = extract_topkis_bill_pairs(SDGCat, sub_idx)
+if nargin < 2 || isempty(sub_idx)
+    sub_idx = (1:SDGCat.M)';
+end
+M_sub    = numel(sub_idx);
+CIDs     = SDGCat.Commitment_IDs(sub_idx);
+mask_ut  = triu(true(M_sub), 1);
 [i_v, j_v] = find(mask_ut);
 
-vt_vec   = SDGCat.H_Con_Topkis(mask_ut);
-vc_vec   = SDGCat.H_Con_Congest(mask_ut);
-vn_vec   = SDGCat.H_Con_Net(mask_ut);
+H_Top_Sub = SDGCat.H_Con_Topkis(sub_idx, sub_idx);
+H_Cng_Sub = SDGCat.H_Con_Congest(sub_idx, sub_idx);
+H_Net_Sub = SDGCat.H_Con_Net(sub_idx, sub_idx);
+vt_vec    = H_Top_Sub(mask_ut);
+vc_vec    = H_Cng_Sub(mask_ut);
+vn_vec    = H_Net_Sub(mask_ut);
 
 syn_keep = find((vn_vec > 0.002) & (vt_vec > 0.002));
 [~, o_s] = sort(vn_vec(syn_keep), 'descend');

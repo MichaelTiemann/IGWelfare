@@ -273,7 +273,7 @@ if ~isReanchor
     % Catalog-driven baseline skilled & metro migration elasticity vector product (zero magic numbers):
     GP = Cat.Gate_Params;
     CI = Cat.Channel_Impacts;
-    non_comp     = (Cat.CodeNum < 70);
+    non_comp     = ~((Cat.CodeNum >= 71) & (Cat.CodeNum <= 90));
     not_c29      = (Cat.CodeNum ~= 29);
     vAbrSkillAdd = vAbrSkillAdd - sum(eff(non_comp) .* Cat.SkillEmig(non_comp));
     vAbrRegAdd   = vAbrRegAdd   - sum(eff(non_comp & not_c29) .* Cat.MetroEmig(non_comp & not_c29)) * ...
@@ -284,10 +284,11 @@ if ~isReanchor
     u71 = eC(71); u72 = eC(72); u73 = eC(73); u74 = eC(74);
     u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
 
-    src_94 = zeros(94, 1);
+    max_src = max([94; Cat.CodeNum(:); CI.Source_Code(:)]);
+    src_94  = zeros(max_src, 1);
     for idx_c = 1:numel(Cat.CodeNum)
         cn_i = Cat.CodeNum(idx_c);
-        if cn_i >= 1 && cn_i <= 90
+        if cn_i >= 1 && (cn_i <= 90 || cn_i >= 101)
             src_94(cn_i) = eff(idx_c);
         end
     end
@@ -729,7 +730,7 @@ else
 end
 % Only asymmetric-scale proposals (C12, C34) override Claimed on +Reform in the surrogate ledger;
 % legacy core commitments retain symmetric Claimed scale for bit-for-bit historical parity:
-asym_mask = ismember(PC.Code_Nums, [12, 34]);
+asym_mask = ismember(PC.Code_Nums, [12, 34]) | (PC.Code_Nums >= 101);
 clm_pos_surr = clm_shk;
 clm_pos_surr(asym_mask) = clm_pos(asym_mask);
 
@@ -749,7 +750,9 @@ end
 
 Cat = struct();
 Cat.CodeNum         = double(PC.Code_Nums(:));
-Cat.Codes           = arrayfun(@(n) sprintf('C%02d', n), Cat.CodeNum, 'UniformOutput', false);
+Cat.Codes           = PC.Code_Tags(:);
+Cat.Commitment_IDs  = PC.Commitment_IDs(:);
+Cat.Bundles         = PC.Bundles;
 Cat.Lane            = double(PC.Portfolio_Lanes(:));
 Cat.Claimed         = clm_shk;
 Cat.ClaimedPos      = clm_pos_surr;
@@ -798,18 +801,24 @@ nC = numel(Cat.CodeNum);
 u  = zeros(nC, 1);
 if isnumeric(u_in)
     v = double(u_in(:));
+    is_c_block = (Cat.CodeNum <= 90);
     if numel(v) == nC
         u = v;
-    elseif numel(v) == nC - 1
-        u(1:(nC - 1)) = v; % Full domestic vector with bordered C33 geopolitical boundary = 0
+    elseif numel(v) == nC - 1 && nC > 36
+        u(1:(nC - 1)) = v;
+    elseif numel(v) == 36
+        u(is_c_block) = v;
+    elseif numel(v) == 35
+        keep35 = is_c_block & (Cat.CodeNum ~= 33);
+        u(keep35) = v;
     elseif numel(v) == 34
-        keep34 = ~ismember(Cat.CodeNum, [12, 34]);
+        keep34 = is_c_block & ~ismember(Cat.CodeNum, [12, 34]);
         u(keep34) = v;
     elseif numel(v) == 33
-        keep33 = ~ismember(Cat.CodeNum, [12, 33, 34]);
+        keep33 = is_c_block & ~ismember(Cat.CodeNum, [12, 33, 34]);
         u(keep33) = v;
     elseif numel(v) == 32
-        keep32 = ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
+        keep32 = is_c_block & ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
         u(keep32) = v;
     elseif numel(v) == 26
         u = map_legacy_26_to_32(v, Cat);
@@ -817,7 +826,8 @@ if isnumeric(u_in)
         v26 = zeros(26, 1); v26(1:18) = v;
         u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', ...
+            'Expected length %d, 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', nC, numel(v));
     end
 elseif isstruct(u_in)
     fns    = fieldnames(u_in);
@@ -825,21 +835,31 @@ elseif isstruct(u_in)
     max_cn = numel(c2p);
     for k = 1:numel(fns)
         fn = fns{k};
-        if numel(fn) >= 2 && fn(1) == 'C' && fn(2) >= '0' && fn(2) <= '9'
-            j = 2;
-            while j < numel(fn) && fn(j + 1) >= '0' && fn(j + 1) <= '9'
-                j = j + 1;
-            end
-            cn = sscanf(fn(2:j), '%d', 1);
-            if ~isempty(cn) && cn >= 1 && cn <= max_cn && c2p(cn) > 0
-                u(c2p(cn)) = double(u_in.(fn));
-            end
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+            continue;
+        end
+        cn = Parse_Commitment_Code(fn);
+        if cn >= 1 && cn <= max_cn && c2p(cn) > 0 && isnumeric(u_in.(fn)) && ~isempty(u_in.(fn))
+            u(c2p(cn)) = double(u_in.(fn));
         end
     end
 elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
-    s  = lower(strtrim(char(u_in)));
-    st = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
+    raw_s = strtrim(char(u_in));
+    s     = lower(raw_s);
+    st    = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
     if strcmp(s, 'ss0') || strcmp(s, 'clear') || isempty(s), return; end
+    if isfield(Cat, 'Bundles') && isstruct(Cat.Bundles)
+        bfns = fieldnames(Cat.Bundles);
+        for bi = 1:numel(bfns)
+            bf = bfns{bi};
+            B_i = Cat.Bundles.(bf);
+            is_match = strcmpi(bf, raw_s) || (isstruct(B_i) && isfield(B_i, 'Legacy_Alias') && strcmpi(strtrim(char(B_i.Legacy_Alias)), raw_s));
+            if is_match && strncmpi(bf, 'era_', 4)
+                u = normalize_u_input(B_i, Cat);
+                return;
+            end
+        end
+    end
     f16_cns  = [1:11, 21:25, 27:29, 51];
     d15_cns  = [1:10, 21:25, 27:29];
     ret_cns  = [1:5, 9, 21:25, 27:28];

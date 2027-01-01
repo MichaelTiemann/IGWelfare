@@ -51,9 +51,12 @@ end
 tok = regexp(pm_txt, 'const SDG_CATALOG = (\{.*?\});\r?\n', 'tokens', 'once');
 assert(~isempty(tok), 'Could not parse const SDG_CATALOG JSON line in Policy Mirage HTML.');
 J = jsondecode(tok{1});
-assert(J.K == CatNZ.K && J.M == CatNZ.M, 'Embedded SDG_CATALOG (K, M) mismatch.');
+c_mask_nz = (CatNZ.Code_Nums <= 90);
+assert(J.K == CatNZ.K && (J.M == CatNZ.M || J.M == sum(c_mask_nz)), 'Embedded SDG_CATALOG (K, M) mismatch.');
 assert(max(abs(J.GammaS(:) - CatNZ.Gamma_S(:))) < 1e-5, 'Embedded GammaS mismatch vs Load_SDG_Capability_Catalog.');
-assert(max(abs(J.NZ.P(:) - CatNZ.P_Mat(:))) < 1e-5, 'Embedded NZ P_Mat mismatch.');
+P_NZ_cmp = CatNZ.P_Mat;
+if J.M == sum(c_mask_nz), P_NZ_cmp = CatNZ.P_Mat(:, c_mask_nz); end
+assert(max(abs(J.NZ.P(:) - P_NZ_cmp(:))) < 1e-5, 'Embedded NZ P_Mat mismatch.');
 assert(max(abs(J.FI.P(:) - CatFI.P_Mat(:))) < 1e-5, 'Embedded FI P_Mat mismatch.');
 assert(max(abs(J.NZ.PiTikhBlind(:) - CatNZ.Pi_Tikh_Blind(:))) < 1e-4, 'Embedded NZ Pi_Tikh_Blind mismatch.');
 assert(max(abs(J.FI.PiTikhBlind(:) - CatFI.Pi_Tikh_Blind(:))) < 1e-4, 'Embedded FI Pi_Tikh_Blind mismatch.');

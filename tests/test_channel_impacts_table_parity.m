@@ -7,7 +7,7 @@ clear Eval_Policy_Surrogate_Surface;
 
 CatNZ = Load_Commitment_Catalog('NZ_Dunedin1972', true);
 CatFI = Load_Commitment_Catalog('FI_FBC1987', true);
-assert(CatNZ.Code_Nums(end) == 33 && numel(CatNZ.Code_Nums) == 36, 'Expected M=36 with C33 at final row.');
+assert(CatNZ.Code_Nums(36) == 33 && CatNZ.Code_Nums(end) == 306 && numel(CatNZ.Code_Nums) == 52, 'Expected M=52 (36 C-rows ending at C33 + 16 E/K/A rows ending at A06).');
 assert(numel(CatNZ.Channel_Impacts.Source_Code) >= 210, 'Expected >= 210 rows in commitment_channel_impacts.csv.');
 assert(isequal(fieldnames(CatNZ.Gate_Params), fieldnames(CatFI.Gate_Params)), 'NZ/FI Gate_Params schema mismatch.');
 
@@ -33,7 +33,9 @@ assert(L34_ref.Lens1_OBEGAL4Yr_BNZD < -0.8 && L34_ref.PV25_BNZD > 8.0, ...
     '+C34 (50% Donation Credit + Carry-Forward) must unlock strong positive 42-yr PV25.');
 
 % 2. Backward-compatible input vector length normalization (36, 35, 34, 33, 32, 26)
+L52 = Eval_Policy_Surrogate_Surface(zeros(52, 1));
 L36 = Eval_Policy_Surrogate_Surface(zeros(36, 1));
+assert(abs(L52.PV25_BNZD) < 1e-14, 'Zero 52-vector must yield < 1e-14 PV25.');
 L35 = Eval_Policy_Surrogate_Surface(zeros(35, 1));
 L34 = Eval_Policy_Surrogate_Surface(zeros(34, 1));
 L32 = Eval_Policy_Surrogate_Surface(zeros(32, 1));
@@ -49,7 +51,7 @@ for r = 1:numel(P0.Regions)
 end
 [PB, piB] = Compose_Policy_Bundle(P0, pi0, 'baseline_2023');
 CIDs = CatNZ.Commitment_IDs;
-vals = linspace(-0.8, 0.9, 36);
+vals = linspace(-0.8, 0.9, numel(CIDs));
 vals(CatNZ.Is_Positive_Only) = abs(vals(CatNZ.Is_Positive_Only));
 S_fwd = cell2struct(num2cell(vals), CIDs(:)', 2);
 S_rev = cell2struct(num2cell(fliplr(vals)), flipud(CIDs(:))', 2);

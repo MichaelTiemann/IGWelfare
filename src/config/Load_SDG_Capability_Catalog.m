@@ -165,10 +165,15 @@ H_Con_Net      = H_Con_Congest + H_Con_Topkis;
 Pi_Spanned    = P_Mat * pinv(P_Mat);
 Pi_BlindSpot  = eye(K) - Pi_Spanned;
 
-G_Reach       = P_Mat * P_Mat';
-Tikh_Kappa    = trace(G_Reach) / K;
-Pi_Tikh_Blind = Tikh_Kappa * ((G_Reach + Tikh_Kappa * eye(K)) \ eye(K));
-Pi_Tikh_Reach = eye(K) - Pi_Tikh_Blind;
+c_stat_mask          = (code_nums_col <= 90);
+P_Stat_C             = P_Mat(:, c_stat_mask);
+G_Reach              = P_Stat_C * P_Stat_C';
+Tikh_Kappa           = trace(G_Reach) / K;
+Pi_Tikh_Blind        = Tikh_Kappa * ((G_Reach + Tikh_Kappa * eye(K)) \ eye(K));
+Pi_Tikh_Reach        = eye(K) - Pi_Tikh_Blind;
+G_Reach_All          = P_Mat * P_Mat';
+Tikh_Kappa_All       = trace(G_Reach_All) / K;
+Pi_Tikh_Blind_AllEra = Tikh_Kappa_All * ((G_Reach_All + Tikh_Kappa_All * eye(K)) \ eye(K));
 
 sing_vals       = svd(P_Mat);
 Half_Life_Yrs   = num_spec(:, 1);
@@ -252,6 +257,8 @@ SDGCat.Pi_BlindSpot           = Pi_BlindSpot;
 SDGCat.Tikh_Kappa             = Tikh_Kappa;
 SDGCat.Pi_Tikh_Reach          = Pi_Tikh_Reach;
 SDGCat.Pi_Tikh_Blind          = Pi_Tikh_Blind;
+SDGCat.Pi_Tikh_Blind_AllEra   = Pi_Tikh_Blind_AllEra;
+SDGCat.Is_Statutory_C         = c_stat_mask;
 SDGCat.LensMasks              = LensMasks;
 
 CacheMap.(cache_key) = SDGCat;
@@ -261,13 +268,16 @@ function [T_Map, canon_codes, is_legacy] = resolve_commitment_basis(inc_cids, ac
 M_canon     = numel(inc_cids);
 M_act       = numel(active_cids);
 canon_codes = zeros(M_canon, 1);
-c32_to_pos  = zeros(1, 90);
 for i = 1:M_canon
-    tok = regexp(inc_cids{i}, '^C0*(\d+)', 'tokens', 'once');
-    cn  = str2double(tok{1});
+    cn = Parse_Commitment_Code(inc_cids{i});
+    if cn <= 0
+        error('IGWelfare:SDGIncidenceMismatch', ...
+            'Invalid Commitment_ID "%s" in sdg_incidence_%s.csv.', inc_cids{i}, jur_code);
+    end
     canon_codes(i) = cn;
-    c32_to_pos(cn) = i;
 end
+c32_to_pos = zeros(1, max([94; canon_codes(:)]));
+c32_to_pos(canon_codes) = 1:M_canon;
 
 if isequal(inc_cids(:), active_cids(:))
     T_Map     = eye(M_canon);
