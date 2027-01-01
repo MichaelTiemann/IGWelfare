@@ -36,7 +36,6 @@
   let activeTrajRefMode = "level";
   let activePayeArm  = 2;
   let activeReferenceEra = "";
-  let eraStepPositions = CAT.map(() => 0);
   let eraRefUVec = new Array(CAT.length).fill(0.0);
   const HIST_CHAINS_SUMMARY = IGW_ENGINE.evaluateCanonicalHistoricalChains();
   const collapsedLanes = new Set(); // multipliers | wedges | trajectory | lenses | actuarial
@@ -121,8 +120,9 @@
             <span class="lane-cnt-pill" id="laneCnt_${laneId}">0/${members.length}</span>
           </span>
           <span style="display:flex; gap:4px;">
-            <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="-1" title="Activate 2024 Shocks in this lane (leaves SS1/SS2 pillars Off)" style="padding:2px 5px;font-size:10px;">Shocks</button>
-            <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="0"  style="padding:2px 5px;font-size:10px;">Off</button>
+            ${activeReferenceEra ? `<button type="button" class="lane-era-restore" data-lane="${laneId}" title="Restore commitments in this lane to the active Reference Era enacted settings" style="padding:2px 5px;font-size:10px;">&#9679; Era</button>` : ""}
+            <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="-1" title="Set all non-pillar commitments in this lane to Shock (-)" style="padding:2px 5px;font-size:10px;">Shocks</button>
+            <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="0"  title="Turn all commitments in this lane Off (u = 0)" style="padding:2px 5px;font-size:10px;">Off</button>
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="1"  title="Activate all +Reforms & SS1/SS2 Pillars in this lane" style="padding:2px 5px;font-size:10px;">All +On</button>
           </span>
         </div>
@@ -132,25 +132,14 @@
         const row = document.createElement("div");
         row.className = "c-row";
         row.id = `crow_${i0}`;
-        let pillHtml = "";
-        if (activeReferenceEra) {
-          pillHtml = `<div class="tri-pill era-step-pill" data-i0="${i0}">
-               <button type="button" data-step="-1" title="Step single commitment backward to preceding government setting">&#9664; Prior</button>
-               <button type="button" data-step="0" title="Hold at enacted Reference Era setting">Enacted</button>
-               <button type="button" data-step="1" title="Advance single commitment to Constructive SS1 frontier">SS1 &#9654;</button>
-             </div>`;
-        } else if (c.posOnly) {
-          pillHtml = `<div class="tri-pill" data-i0="${i0}">
-               <button type="button" data-v="0">Off</button>
-               <button type="button" data-v="1">+On (${c.codeNum <= 76 ? "SS1" : "SS2"})</button>
-             </div>`;
-        } else {
-          pillHtml = `<div class="tri-pill" data-i0="${i0}">
-               <button type="button" data-v="-1">Shock</button>
-               <button type="button" data-v="0">Off</button>
-               <button type="button" data-v="1">+Reform</button>
-             </div>`;
-        }
+        const stepTargetsForBuild = activeReferenceEra ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
+        const rowOpts = IGW_ENGINE.getRowPolarityOptions(i0, stepTargetsForBuild, itemState[i0]);
+        const btnsHtml = rowOpts.map(opt => {
+          const pips = (opt.isPrior ? "&#9664;" : "") + (opt.isEnact ? "&#9679;" : "") + (opt.isNext ? "&#9654;" : "");
+          const pipSpan = pips ? `<span class="era-pip">${pips}</span>` : "";
+          return `<button type="button" data-v="${opt.sVal}">${pipSpan}${opt.baseLbl}</button>`;
+        }).join("");
+        const pillHtml = `<div class="tri-pill" id="cpill_${i0}" data-i0="${i0}">${btnsHtml}</div>`;
         row.innerHTML = `
           <div>
             <div class="c-title">${c.code} <span style="font-weight:500;color:var(--muted);">(${c.grp} · ${fmtSignedB(c.claimed, 2).slice(1)})</span><span class="c-era-delta" id="cdelta_${i0}" style="display:none;"></span></div>
@@ -163,22 +152,18 @@
       container.appendChild(grp);
     });
 
-    container.querySelectorAll(".tri-pill button").forEach(btn => {
-      btn.addEventListener("click", e => {
-        const i0 = parseInt(e.target.parentElement.dataset.i0, 10);
-        if (activeReferenceEra && e.target.dataset.step !== undefined) {
-          const stp = parseInt(e.target.dataset.step, 10);
-          eraStepPositions[i0] = stp;
-          const uNext = IGW_ENGINE.applyEraStepperPositions(activeReferenceEra, eraStepPositions);
-          itemState = IGW_ENGINE.uVecToStateArr(uNext);
-          document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
-        } else {
-          const v = parseInt(e.target.dataset.v, 10);
-          itemState[i0] = v;
-        }
-        document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
-        syncUIAndRender();
-      });
+    container.addEventListener("click", e => {
+      const btn = e.target.closest(".tri-pill button");
+      if (!btn || !container.contains(btn)) return;
+      const pill = btn.closest(".tri-pill");
+      if (!pill) return;
+      const i0 = parseInt(pill.dataset.i0, 10);
+      const v  = parseFloat(btn.dataset.v);
+      if (Number.isNaN(i0) || Number.isNaN(v)) return;
+      itemState[i0] = v;
+      document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+      syncUIAndRender();
     });
 
     container.querySelectorAll(".lane-collapse-btn").forEach(hdrEl => {
@@ -194,11 +179,25 @@
     container.querySelectorAll(".lane-bulk").forEach(btn => {
       btn.addEventListener("click", e => {
         const ln = parseInt(e.target.dataset.lane, 10);
-        const s  = parseInt(e.target.dataset.s, 10);
+        const s  = parseFloat(e.target.dataset.s);
         CAT.forEach((c, i0) => {
-          if (c.lane === ln) itemState[i0] = (s === -1 && c.posOnly) ? 0 : s;
+          if (c.lane === ln) itemState[i0] = (s < 0 && c.posOnly) ? 0 : s;
         });
         document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+        syncUIAndRender();
+      });
+    });
+
+    container.querySelectorAll(".lane-era-restore").forEach(btn => {
+      btn.addEventListener("click", e => {
+        if (!activeReferenceEra) return;
+        const ln = parseInt(e.currentTarget.dataset.lane, 10);
+        CAT.forEach((c, i0) => {
+          if (c.lane === ln) itemState[i0] = IGW_ENGINE.uDialToState(eraRefUVec[i0], i0);
+        });
+        document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
         syncUIAndRender();
       });
     });
@@ -208,30 +207,80 @@
     const stepTargets = activeReferenceEra ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
     const hdrBadge = document.getElementById("sidebarModeHdrBadge");
     if (hdrBadge) {
-      hdrBadge.textContent = stepTargets ? "◄ Prior | Enacted | SS1 ►" : "Shock | Off | +Reform";
+      hdrBadge.textContent = stepTargets
+        ? "Shock | Off | +Ref  (◀Prior · ●Era · ▶Next)"
+        : "Shock | Off | +Reform";
     }
+    const resetEraBtn = document.getElementById("btnEraResetEnacted");
+    if (resetEraBtn) {
+      resetEraBtn.style.display = stepTargets ? "inline-block" : "none";
+    }
+
     CAT.forEach((c, i0) => {
       const s = itemState[i0];
-      const uVal = (-s) * c.refDir;
+      const uVal = (Math.abs(s) <= 1e-9) ? 0.0 : ((-s) * c.refDir);
       const row = document.getElementById(`crow_${i0}`);
       const sub = document.getElementById(`csub_${i0}`);
+      const pill = document.getElementById(`cpill_${i0}`);
       const dBadge = document.getElementById(`cdelta_${i0}`);
-      if (!row || !sub) return;
+      if (!row || !sub || !pill) return;
       row.className = "c-row" + (s < -1e-9 ? " state-shock" : (s > 1e-9 ? " state-reform" : ""));
-      if (stepTargets) {
-        const sp = eraStepPositions[i0] || 0;
-        const btns = row.querySelectorAll(".tri-pill button");
-        if (btns.length === 3) {
-          btns[0].className = (sp === -1) ? "sel-prior"   : "";
-          btns[1].className = (sp ===  0) ? "sel-enacted" : "";
-          btns[2].className = (sp === +1) ? "sel-next"    : "";
-          btns[0].title = `Prior (${stepTargets.priorLabel}): u = ${stepTargets.uPrior[i0].toFixed(1)}`;
-          btns[1].title = `Enacted (${stepTargets.shortLabel}): u = ${stepTargets.uEnacted[i0].toFixed(1)}`;
-          btns[2].title = `Constructive SS1 Frontier: u = ${stepTargets.uNextSS1[i0].toFixed(1)}`;
+
+      const rowOpts = IGW_ENGINE.getRowPolarityOptions(i0, stepTargets, s);
+      let btns = pill.querySelectorAll("button");
+      const needRebuild = (btns.length !== rowOpts.length) ||
+        Array.from(btns).some((b, bi) => Math.abs(parseFloat(b.dataset.v) - rowOpts[bi].sVal) > 1e-6);
+      if (needRebuild) {
+        pill.innerHTML = rowOpts.map(opt => {
+          const pips = (opt.isPrior ? "&#9664;" : "") + (opt.isEnact ? "&#9679;" : "") + (opt.isNext ? "&#9654;" : "");
+          const pipSpan = pips ? `<span class="era-pip">${pips}</span>` : "";
+          return `<button type="button" data-v="${opt.sVal}">${pipSpan}${opt.baseLbl}</button>`;
+        }).join("");
+        btns = pill.querySelectorAll("button");
+      }
+
+      rowOpts.forEach((opt, bi) => {
+        const b = btns[bi];
+        if (!b) return;
+        const isSel = Math.abs(s - opt.sVal) < 1e-6;
+        let cls = "";
+        if (isSel) {
+          cls = (opt.sVal < -1e-9) ? "sel-shock" : (opt.sVal > 1e-9 ? "sel-reform" : "sel-off");
         }
-        sub.textContent = (s > 1e-9) ? c.reformLbl : (s < -1e-9 ? c.shockLbl : `Off in active dial (u = 0 · ${c.reformLbl})`);
-        sub.style.color = (s > 1e-9) ? "var(--pos)" : (s < -1e-9 ? "#991b1b" : "var(--muted)");
-        if (dBadge) {
+        if (opt.isEnact) {
+          cls = (cls ? cls + " " : "") + "era-enacted-ring";
+        }
+        b.className = cls;
+
+        const uStr = (opt.uVal >= 0 ? "+" : "") + opt.uVal.toFixed(1);
+        const polDesc = (Math.abs(opt.sVal) < 1e-9)
+          ? `Off (u = 0.0)`
+          : ((opt.sVal > 0 ? c.reformLbl : c.shockLbl) + ` (u = ${uStr})`);
+        const tags = [];
+        if (stepTargets) {
+          if (opt.isPrior) tags.push(`◀ Prior (${stepTargets.priorLabel})`);
+          if (opt.isEnact) tags.push(`● Enacted (${stepTargets.shortLabel})`);
+          if (opt.isNext)  tags.push(`▶ Next (${stepTargets.nextChronId.replace(/^era_/, "")})`);
+        }
+        b.title = tags.length > 0 ? `${polDesc} · ${tags.join(" | ")}` : polDesc;
+      });
+
+      if (c.posOnly && !stepTargets) {
+        const harvTag = `[SS2 ${2024 + activeHarvYrs} · ${activeHarvYrs}y]`;
+        const dynRefLbl = (c.codeNum === 77)
+          ? `${harvTag} 50/50 Debt-Sinking (-60 bps) & 1.65x Infra`
+          : (c.codeNum === 78 ? `${harvTag} -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Care` : c.reformLbl);
+        sub.textContent = (s < -1e-9) ? c.shockLbl : dynRefLbl;
+      } else if (stepTargets) {
+        sub.textContent = (s > 1e-9) ? c.reformLbl : (s < -1e-9 ? c.shockLbl : `Off (0): ${c.reformLbl}`);
+      } else {
+        sub.textContent = (s > 1e-9) ? c.reformLbl : c.shockLbl;
+      }
+      sub.title = sub.textContent;
+      sub.style.color = (s > 1e-9) ? "var(--pos)" : (s < -1e-9 ? "#991b1b" : "var(--muted)");
+
+      if (dBadge) {
+        if (stepTargets) {
           const du = uVal - stepTargets.uEnacted[i0];
           dBadge.style.display = "inline-block";
           dBadge.textContent = (Math.abs(du) > 1e-9)
@@ -239,26 +288,9 @@
             : `u=${uVal >= 0 ? "+" : ""}${uVal.toFixed(1)}`;
           dBadge.style.background = (Math.abs(du) > 1e-9) ? "#dcfce7" : "#f1f5f9";
           dBadge.style.color = (Math.abs(du) > 1e-9) ? "#065f46" : "#475569";
+        } else {
+          dBadge.style.display = "none";
         }
-      } else if (c.posOnly) {
-        if (dBadge) dBadge.style.display = "none";
-        const harvTag = `[SS2 ${2024 + activeHarvYrs} · ${activeHarvYrs}y]`;
-        const dynRefLbl = (c.codeNum === 77)
-          ? `${harvTag} 50/50 Debt-Sinking (-60 bps) & 1.65x Infra`
-          : (c.codeNum === 78 ? `${harvTag} -3.75pp PAYE Cut (18.25%) & Super Age-64 Kuia Care` : c.reformLbl);
-        sub.textContent = (s < -1e-9) ? c.shockLbl : dynRefLbl;
-        sub.style.color = (s > 1e-9) ? "var(--pos)" : (s < -1e-9 ? "#991b1b" : "var(--muted)");
-        const btns = row.querySelectorAll(".tri-pill button");
-        btns[0].className = (Math.abs(s) <= 1e-9) ? "sel-off" : (s < -1e-9 ? "sel-shock" : "");
-        btns[1].className = (s > 1e-9) ? "sel-reform" : "";
-      } else {
-        if (dBadge) dBadge.style.display = "none";
-        sub.textContent = (s > 1e-9) ? c.reformLbl : c.shockLbl;
-        sub.style.color = (s > 1e-9) ? "var(--pos)" : (s < -1e-9 ? "#991b1b" : "var(--muted)");
-        const btns = row.querySelectorAll(".tri-pill button");
-        btns[0].className = (s < -1e-9) ? "sel-shock"  : "";
-        btns[1].className = (Math.abs(s) <= 1e-9) ? "sel-off" : "";
-        btns[2].className = (s > 1e-9) ? "sel-reform" : "";
       }
     });
     [1, 2, 3, 4].forEach(ln => {
@@ -917,7 +949,7 @@
     const uAct = stateToUVec(itemState);
     const hasPolicy  = (activeIdx0.length > 0);
     const hasPosOnly = activeIdx0.some(i0 => CAT[i0].posOnly && itemState[i0] === +1);
-    const hasShocks  = activeIdx0.some(i0 => !CAT[i0].posOnly && itemState[i0] === -1);
+    const hasShocks  = activeIdx0.some(i0 => !CAT[i0].posOnly && itemState[i0] < -1e-9);
 
     let stRef, refLabel, refCol;
     if (!hasPolicy) {
@@ -2244,6 +2276,7 @@
     document.getElementById("setExprInput").value = exprCanonical;
     document.getElementById("setCardBadge").textContent = `${activeIdx0.length} Active`;
     document.getElementById("cliPreviewTxt").innerHTML = `CLI: <code>Plot_LTFM_Coalition_Shock_Mirage('${exprCanonical}')</code>`;
+    document.getElementById("cliPreviewTxt").title = document.getElementById("cliPreviewTxt").textContent;
     document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.yrs, 10) === activeHarvYrs));
 
     const actLanes = [1, 2, 3, 4].filter(ln => activeIdx0.some(i0 => CAT[i0].lane === ln));
@@ -2950,7 +2983,6 @@
   }
     function setReferenceEraMode(eraId) {
       activeReferenceEra = eraId || "";
-      eraStepPositions = CAT.map(() => 0);
       document.querySelectorAll(".era-ref-btn").forEach(b => b.classList.toggle("active", (b.dataset.era || "") === activeReferenceEra));
       document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
       if (activeReferenceEra) {
@@ -2975,6 +3007,27 @@
     document.querySelectorAll(".era-ref-btn").forEach(btn => {
       btn.addEventListener("click", () => setReferenceEraMode(btn.dataset.era || ""));
     });
+
+    const btnEraOff = document.getElementById("btnEraAllOff");
+    if (btnEraOff) {
+      btnEraOff.addEventListener("click", () => {
+        itemState = CAT.map(() => 0);
+        document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+        syncUIAndRender();
+      });
+    }
+
+    const btnEraReset = document.getElementById("btnEraResetEnacted");
+    if (btnEraReset) {
+      btnEraReset.addEventListener("click", () => {
+        if (!activeReferenceEra) return;
+        itemState = IGW_ENGINE.uVecToStateArr(eraRefUVec);
+        document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+        syncUIAndRender();
+      });
+    }
 
     document.querySelectorAll(".era-env-btn").forEach(btn => {
       btn.addEventListener("click", () => {

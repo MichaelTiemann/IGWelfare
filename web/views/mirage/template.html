@@ -240,6 +240,9 @@
           <button type="button" class="era-ref-btn" data-era="era_ardern_2017_2023" style="padding:3px 8px; font-size:11px;" title="Sixth Labour Ardern Government (2017-2023: A01-A06 + C-mirrors, -E03/-K03..-K05) paired with NZ_Ardern2017">Ardern (17–23)</button>
           <button type="button" class="era-ref-btn" data-era="era_ardern_keep2017_counterfactual" style="padding:3px 8px; font-size:11px;" title="Counterfactual 2017-2023 Ardern Portfolio Retaining English IDI/BPS (+E03) &amp; 2012-17 Guardrails (+K03..+K05)">Ardern Keep-2017 (CF)</button>
           <button type="button" class="era-ref-btn" data-era="era_luxon_coalition_2023_2026" style="padding:3px 8px; font-size:11px;" title="Sixth National Luxon Coalition (2023-2026 Shocks + Historical Carryover E01/E04/K01..K05/A01/A02) paired with NZ_Dunedin1972">Luxon Coalition (23–26)</button>
+          <span style="color:#cbd5e1;">|</span>
+          <button type="button" id="btnEraAllOff" style="padding:3px 7px; font-size:10.8px;" title="Turn all 52 commitments Off (u = 0) while keeping active Reference Era provenance markers (Prior / Enacted / Next) visible on each row">All Off (0)</button>
+          <button type="button" id="btnEraResetEnacted" style="padding:3px 7px; font-size:10.8px; display:none;" title="Restore all 52 commitments to the active Reference Era enacted settings">&#8634; Reset Era</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Automatically switch Profile anchor to match the selected era (GUiNZ 2009 / Ardern 2017 vs Dunedin 2023); uncheck to hold a common profile fixed">
@@ -253,7 +256,7 @@
       <div class="era-sw-strip" id="eraSwitchingTelemetryStrip">
         <div id="eraSwStepSummaryTxt">
           <span class="badge badge-pos" style="font-size:10.3px;">Transition &amp; Churn Ledger</span>
-          <span>Select a Reference Era above to unlock per-commitment <strong>3-Position Stepping (Prior &harr; Enacted &harr; Next/SS1)</strong> and sunk transition accounting.</span>
+          <span>Select a Reference Era above to overlay <strong>&#9664; Prior &middot; &#9679; Enacted &middot; &#9654; Next</strong> markers on each row's <strong>Shock | Off | +Reform</strong> selector.</span>
         </div>
         <div id="eraSwChainSummaryTxt" style="color:#475569; font-size:11px;"></div>
       </div>

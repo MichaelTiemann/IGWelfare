@@ -1745,9 +1745,16 @@
     const shk = [], ref = [];
     stArr.forEach((s, i) => {
       const code = CATALOG[i].code.toLowerCase();
-      if (s === -1) shk.push(code);
-      else if (s === +1) ref.push("+" + code);
+      if (Math.abs(s) <= 1e-9) return;
+      const mag = Math.abs(s);
+      const scalePrefix = (Math.abs(mag - 1.0) > 1e-6) ? (Number(mag.toFixed(2)) + "*") : "";
+      if (s < -1e-9) shk.push("-" + scalePrefix + code);
+      else if (s > 1e-9) ref.push("+" + scalePrefix + code);
     });
+    const legacyShk = stArr.every(s => Math.abs(s) <= 1e-9 || Math.abs(Math.abs(s) - 1.0) <= 1e-6);
+    if (legacyShk) {
+      for (let k = 0; k < shk.length; k++) shk[k] = shk[k].replace(/^-/, "");
+    }
     for (let ei = 0; ei < (ERA_SPEC.eras || []).length; ei++) {
       const em = ERA_SPEC.eras[ei];
       const uE = getEraUVec(em.id);
@@ -2021,6 +2028,58 @@
     });
   }
 
+  function getRowPolarityOptions(posIdx, eraTargets, currentStateVal) {
+    const c = CATALOG[posIdx];
+    const curS = Number(currentStateVal) || 0.0;
+    const baseVals = c.posOnly ? [0.0, 1.0] : [-1.0, 0.0, 1.0];
+    const extraVals = [];
+    if (!c.posOnly) {
+      if (Math.abs(Math.abs(curS) - 0.5) < 1e-6) extraVals.push(curS > 0 ? 0.5 : -0.5);
+      if (eraTargets) {
+        [eraTargets.uPrior[posIdx], eraTargets.uEnacted[posIdx], eraTargets.uNextChron[posIdx]].forEach(uV => {
+          const sV = uDialToState(uV, posIdx);
+          if (Math.abs(Math.abs(sV) - 0.5) < 1e-6) extraVals.push(sV > 0 ? 0.5 : -0.5);
+        });
+      }
+    }
+    const merged = baseVals.concat(extraVals);
+    const uniq = [];
+    merged.sort((a, b) => a - b).forEach(v => {
+      if (!uniq.some(x => Math.abs(x - v) < 1e-6)) uniq.push(v);
+    });
+
+    const sPrior = eraTargets ? uDialToState(eraTargets.uPrior[posIdx], posIdx) : null;
+    const sEnact = eraTargets ? uDialToState(eraTargets.uEnacted[posIdx], posIdx) : null;
+    const sNext  = eraTargets ? uDialToState(eraTargets.uNextChron[posIdx], posIdx) : null;
+
+    return uniq.map(sVal => {
+      const uVal = (Math.abs(sVal) < 1e-12) ? 0.0 : ((-sVal) * c.refDir);
+      let baseLbl = "Off";
+      if (c.posOnly) {
+        baseLbl = (sVal > 1e-9) ? ("+On (" + (c.codeNum <= 76 ? "SS1" : "SS2") + ")") : "Off";
+      } else if (Math.abs(sVal + 0.5) < 1e-6) {
+        baseLbl = "-1/2";
+      } else if (Math.abs(sVal - 0.5) < 1e-6) {
+        baseLbl = "+1/2";
+      } else if (sVal < -1e-9) {
+        baseLbl = eraTargets ? "Shock" : "Shock";
+      } else if (sVal > 1e-9) {
+        baseLbl = eraTargets ? "+Ref" : "+Reform";
+      }
+      const isPrior = (sPrior !== null && Math.abs(sVal - sPrior) < 1e-6);
+      const isEnact = (sEnact !== null && Math.abs(sVal - sEnact) < 1e-6);
+      const isNext  = (sNext  !== null && Math.abs(sVal - sNext)  < 1e-6);
+      return {
+        sVal,
+        uVal,
+        baseLbl,
+        isPrior,
+        isEnact,
+        isNext
+      };
+    });
+  }
+
   function evaluateSwitchingChain(uWaypoints, labelsOpt) {
     const nC = CATALOG.length;
     const nW = Array.isArray(uWaypoints) ? uWaypoints.length : 0;
@@ -2186,6 +2245,7 @@
       getEraEnvelopeUVec,
       getEraStepperTargets,
       applyEraStepperPositions,
+      getRowPolarityOptions,
       evaluateSwitchingChain,
       evaluateCanonicalHistoricalChains
     };

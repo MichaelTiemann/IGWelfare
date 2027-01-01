@@ -196,6 +196,18 @@ class TestMirageWaveS3b(unittest.TestCase):
                 "  const vf = E.computeConsolidatedRealityMetrics(PAY.consolidatedReality, prof, true, 'estonian', 0.5, 0.5);\n"
                 "  if (!vf || vf.P.mandates.length !== 4) throw new Error('View F metrics failed for ' + prof);\n"
                 "}\n"
+                "const tgtKE = E.getEraStepperTargets('era_key_english_2008_2017');\n"
+                "const pK03 = E.CODE_TO_POS[103];\n"
+                "const optsK03 = E.getRowPolarityOptions(pK03, tgtKE, 0);\n"
+                "if (optsK03.length !== 3 || !optsK03[0].isNext || !optsK03[1].isPrior || !optsK03[2].isEnact) {\n"
+                "  throw new Error('K03 polarity-centered provenance pips mismatch on Key/English');\n"
+                "}\n"
+                "const tgtLux = E.getEraStepperTargets('era_luxon_coalition_2023_2026');\n"
+                "const pE03 = E.CODE_TO_POS[203];\n"
+                "const optsE03 = E.getRowPolarityOptions(pE03, tgtLux, 0.5);\n"
+                "if (optsE03.length !== 4 || Math.abs(optsE03[2].sVal - 0.5) > 1e-9 || !optsE03[2].isEnact) {\n"
+                "  throw new Error('E03 half-step (+0.5) polarity pill mismatch on Luxon');\n"
+                "}\n"
                 f"{printer}('HEADLESS_MIRAGE_CORE_OK:' + '{kind}');\n",
                 encoding="utf-8",
             )

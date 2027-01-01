@@ -313,9 +313,21 @@
   .tri-pill button.sel-shock  { background: var(--neg); color: #fff; font-weight: 700; }
   .tri-pill button.sel-off    { background: #64748b; color: #fff; font-weight: 700; }
   .tri-pill button.sel-reform { background: var(--pos); color: #fff; font-weight: 700; }
-  .tri-pill button.sel-prior  { background: #1d4ed8; color: #fff; font-weight: 700; }
-  .tri-pill button.sel-enacted{ background: #334155; color: #fff; font-weight: 700; }
-  .tri-pill button.sel-next   { background: var(--pos); color: #fff; font-weight: 700; }
+  .tri-pill button.era-enacted-ring {
+    box-shadow: inset 0 -2.5px 0 #0f172a;
+    font-weight: 700;
+  }
+  .tri-pill button.sel-shock.era-enacted-ring,
+  .tri-pill button.sel-off.era-enacted-ring,
+  .tri-pill button.sel-reform.era-enacted-ring {
+    box-shadow: inset 0 -2.5px 0 rgba(255, 255, 255, 0.92);
+  }
+  .era-pip {
+    font-size: 9.2px;
+    letter-spacing: -0.5px;
+    margin-right: 2px;
+    opacity: 0.92;
+  }
 
   .era-explorer-card {
     background: #ffffff;
@@ -356,6 +368,58 @@
     border-radius: 4px;
     background: #eef2ff;
     color: #1e40af;
+  }
+
+  /* WAVE_3C_ZERO_REFLOW_LAYOUT_LOCK */
+  .top-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1080px) {
+    .top-controls { grid-template-columns: minmax(0, 1fr); }
+  }
+  .top-controls > .card,
+  .main-grid > .card,
+  .main-grid > div {
+    min-width: 0;
+  }
+  #cliPreviewTxt {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.45;
+    height: 1.5em;
+  }
+  #cliPreviewTxt code {
+    white-space: nowrap;
+  }
+  .c-row > div:first-child {
+    min-width: 0;
+  }
+  .c-title,
+  .c-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .c-era-delta {
+    font-variant-numeric: tabular-nums;
+  }
+  .era-sw-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  #eraSwStepSummaryTxt,
+  #eraSwChainSummaryTxt {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-box {
+    min-height: 132px;
   }
 
   .view-bar {
