@@ -189,9 +189,14 @@ FTE_S2_Per100_col  = 100.0 .* (Instr_Share_col .* Spend_S2_kCurr_col) ./ max(1e-
 FTE_Tot_Per100_col = FTE_S1_Per100_col + FTE_S2_Per100_col;
 
 % 6. Three-Way Decomposition of Effective Instructional Lift + Bellman Exponent Cancellation
-r_fte_intensive_col = (b_wf_col ./ max(1e-12, c_pupil_col)) ...
-                   .* (max(1e-6, net_non_ovh_now) ./ net_non_ovh_base) ...
-                   .* (w_teach_sched0_col ./ max(1e-12, w_teach_col));
+if isfield(Opts, 'Ref_FTE_Per100_Vec') && ~isempty(Opts.Ref_FTE_Per100_Vec)
+    ref_fte_col         = expand_to_col(Opts.Ref_FTE_Per100_Vec, N_reg);
+    r_fte_intensive_col = FTE_Tot_Per100_col ./ max(1e-12, ref_fte_col);
+else
+    r_fte_intensive_col = (b_wf_col ./ max(1e-12, c_pupil_col)) ...
+                       .* (max(1e-6, net_non_ovh_now) ./ net_non_ovh_base) ...
+                       .* (w_teach_sched0_col ./ max(1e-12, w_teach_col));
+end
 
 Lift_Pay_col  = Comp_Ratio_AHC_col .^ eps_pay;
 Lift_FTE_col  = max(1e-6, r_fte_intensive_col) .^ eps_fte;

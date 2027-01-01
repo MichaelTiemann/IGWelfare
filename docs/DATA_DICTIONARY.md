@@ -217,7 +217,7 @@ Exported ledger directory root: `output/<Profile_ID>/`.
 | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule` | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Wave_Year` | `23` | `clearinghouse` |
 | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory` | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Year` | `15` | — |
 | `Table25_Wedge_Additionality_Audit` | `Table25_Wedge_Additionality_Audit_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Wedge_Additionality_Table.m` | `Lever_Code` | `4` | — |
-| `Table26_Teacher_Wage_Vs_FTE_Intensity` | `Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv` | `E1` | `src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m` | `Phase`, `Region_ID` | `14` | — |
+| `Table26_Teacher_Wage_Vs_FTE_Intensity` | `Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv` | `E1` | `src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m` | `Phase`, `Region_ID` | `22` | — |
 | `Table27_JobCreation_SkillAbsorption_5Regimes` | `Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `Regime_ID` | `13` | — |
 | `Table28_TwoStage_Infra_To_Tradable_HandOff` | `Table28_TwoStage_Infra_To_Tradable_HandOff_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `Year` | `10` | — |
 | `Table28B_Infra_Absorption_Frontier` | `Table28B_Infra_Absorption_Frontier_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `I_Pub_PctGDP` | `8` | — |

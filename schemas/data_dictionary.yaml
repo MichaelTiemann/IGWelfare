@@ -716,7 +716,7 @@ ledger_csv_layer:
       tier: "E1"
       pk: ["Phase", "Region_ID"]
       explorers: []
-      cols: [Phase, Region_ID, Currency_ISO, Q_Housing, "Teacher_Salary_{kCurr}", COL_Stipend_Pct, "Gross_Edu_PerChild_{kCurr}", "Direct_Salary_PerChild_{kCurr}", "Site_Turnover_Ovh_{kCurr}", Ovh_Share_Pct, Real_FTE_Per100_Children, Kaiako_Supply_Deflator, G_ECE1_Eff_Converted, G_ECE2_Eff_Converted]
+      cols: [Phase, Region_ID, Currency_ISO, Q_Housing, "Teacher_Salary_{kCurr}", COL_Stipend_Pct, "Gross_Edu_PerChild_{kCurr}", "Direct_Salary_PerChild_{kCurr}", "Site_Turnover_Ovh_{kCurr}", Ovh_Share_Pct, Real_FTE_Per100_Children, Kaiako_Supply_Deflator, G_ECE1_Eff_Converted, G_ECE2_Eff_Converted, "Outside_Wage_{kCurr}", Gross_Comp_Ratio, AHC_Comp_Ratio, Lift_Pay_Parity, Lift_FTE_Intensity, Lift_Qual_Pedagogy, Total_Instructional_Lift, Educator_Female_Pay_Parity]
 
     Table27_JobCreation_SkillAbsorption_5Regimes:
       pattern: "Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv"
