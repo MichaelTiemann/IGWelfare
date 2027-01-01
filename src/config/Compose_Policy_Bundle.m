@@ -371,9 +371,13 @@ gate_13 = [ ...
 sc_acc  = [zeros(1, 10), ones(1, 9), 0.0, 1.0, zeros(1, 6)]; % Channels 1..27 (11..19 & 21 mult; 20 morb_add = 0)
 vec_acc = [zeros(1, N_reg_cpb); ones(3, N_reg_cpb); zeros(2, N_reg_cpb); ones(3, N_reg_cpb); zeros(1, N_reg_cpb); ones(2, N_reg_cpb); zeros(1, N_reg_cpb)]; % Channels 28..40 (13 x N_reg)
 
+en_edu_wedge_cpb = logical(get_opt(Opts, 'Enable_Educator_Supply_Wedge', get_def(Params_Out, 'Enable_Educator_Supply_Wedge', false)));
 vfi_rows = find(CI.Is_VFI);
 for k_r = 1:numel(vfi_rows)
     r  = vfi_rows(k_r);
+    if en_edu_wedge_cpb && CI.Source_Code(r) == 9 && (CI.Channel_ID(r) == 12 || CI.Channel_ID(r) == 13)
+        continue;
+    end
     u  = src_94(CI.Source_Code(r));
     sb = CI.Sign_Code(r);
     if sb == 0
@@ -1008,6 +1012,28 @@ P.Kaiako_Deflator     = row_to_ptype(P.Kaiako_Deflator_Vec, HH_Names);
 
 [P, z_grid_Out] = sync_regional_ptypes(P, Regions, HH_Names, Firm_Names, Q_base_row, Q_now_row, scale_dt, z_grid_Out, is_reanchor);
 
+en_edu_sd   = logical(get_opt(Opts, 'Enable_Educator_Supply_Wedge', get_def(P, 'Enable_Educator_Supply_Wedge', false)));
+att_edu_sd  = logical(get_opt(Opts, 'Attach_Educator_Workforce', false)) || en_edu_sd;
+Edu_Out_CPB = [];
+if att_edu_sd
+    P.Enable_Educator_Supply_Wedge = en_edu_sd;
+    edu_opts = get_opt(Opts, 'Educator_Opts', struct());
+    edu_opts.Enable_Educator_Supply_Wedge = en_edu_sd && ~is_reanchor;
+    edu_opts.C09_Dial = double(~is_reanchor) * get_eff_by_code(eff_u, Catalog.Code_To_Pos, 9);
+    edu_opts.C71_Dial = double(~is_reanchor) * get_eff_by_code(eff_u, Catalog.Code_To_Pos, 71);
+    edu_opts.C72_Dial = double(~is_reanchor) * get_eff_by_code(eff_u, Catalog.Code_To_Pos, 72);
+    [P, Edu_Out_CPB]  = Eval_Educator_Workforce_Operator(P, edu_opts);
+    if en_edu_sd && ~is_reanchor
+        P.nu_kaiako           = Edu_Out_CPB.Housing_Supply_Exponent;
+        P.Kaiako_Deflator_Vec = (Q_base_row ./ Q_now_row) .^ P.nu_kaiako;
+        P.Kaiako_Deflator     = row_to_ptype(P.Kaiako_Deflator_Vec, HH_Names);
+        g1_wedged_row         = ptype_to_row(P.G_ece_stage1, HH_Names, repmat(P.G_ece1_sched(1), 1, n_reg_sd));
+        g2_wedged_row         = ptype_to_row(P.G_ece_stage2, HH_Names, repmat(P.G_ece2_sched(1), 1, n_reg_sd));
+        P.G_ECE_1_eff         = row_to_ptype(g1_wedged_row .* P.Kaiako_Deflator_Vec, HH_Names);
+        P.G_ECE_2_eff         = row_to_ptype(g2_wedged_row .* P.Kaiako_Deflator_Vec, HH_Names);
+    end
+end
+
 g1_sched0  = P.G_ece1_sched(1);
 ygr_sched0 = P.YouthGrant_sched(1);
 
@@ -1084,6 +1110,11 @@ end
 if ~isempty(Tomo_Out)
     Meta.FourRing_Tomography         = Tomo_Out;
     Meta.Tomography_Feedback_Enabled = any_tomo_fb;
+end
+if ~isempty(Edu_Out_CPB)
+    Meta.Educator_Workforce             = Edu_Out_CPB;
+    Meta.Educator_Supply_Wedge_Enabled  = en_edu_sd;
+    Meta.Educator_Female_Pay_Parity_Vec = Edu_Out_CPB.Educator_Female_Pay_Parity_Vec(:)';
 end
 end
 

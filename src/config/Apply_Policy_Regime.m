@@ -151,6 +151,11 @@ elseif isstruct(RegimeSpec) && ~isempty(RegimeSpec)
 end
 
 Params = sync_regional_policy_structs(Params);
+if isfield(Params, 'Enable_Educator_Supply_Wedge') && logical(Params.Enable_Educator_Supply_Wedge)
+    edu_reg_opts = get_opt(Opts, 'Educator_Opts', struct());
+    edu_reg_opts.RegimeSpec = RegimeSpec;
+    Params = Eval_Educator_Workforce_Operator(Params, edu_reg_opts);
+end
 if isfield(Params, 'Enable_SDG_Feedback') && logical(Params.Enable_SDG_Feedback)
     u_sdg_named = map_regime_to_sdg_uvec(Params, RegimeSpec, 0);
     if any(abs(u_sdg_named) > 1e-12)
@@ -222,6 +227,9 @@ P_PE.super_age = super_age_m;
 P_PE.Jr        = 1 + (super_age_m - 20.0) / Params_SS0.dt;
 
 if strcmp(stage_mode, 'PE')
+    if isfield(Params_SS0, 'Enable_Educator_Supply_Wedge') && logical(Params_SS0.Enable_Educator_Supply_Wedge)
+        P_PE = Eval_Educator_Workforce_Operator(P_PE, struct('PhaseIdx', min(3, m_idx + 1)));
+    end
     if isfield(Params_SS0, 'Enable_SDG_Feedback') && logical(Params_SS0.Enable_SDG_Feedback)
         u_sdg_pe = map_regime_to_sdg_uvec(P_PE, spec, m_idx);
         P_PE     = apply_sdg_vfi_feedback_internal(P_PE, u_sdg_pe, sprintf('%s_PE', spec.Code));
@@ -316,6 +324,9 @@ for r_idx = 1:N_reg
         p_dn_m             = GE_sol.p_zl_downgrade_v(r_idx);
         pi_z_m.(firm_type) = [1.0 - p_up_m, p_up_m; p_dn_m, 1.0 - p_dn_m];
     end
+end
+if isfield(Params_SS0, 'Enable_Educator_Supply_Wedge') && logical(Params_SS0.Enable_Educator_Supply_Wedge)
+    P_GE = Eval_Educator_Workforce_Operator(P_GE, struct('PhaseIdx', min(3, m_idx + 1)));
 end
 if isfield(Params_SS0, 'Enable_SDG_Feedback') && logical(Params_SS0.Enable_SDG_Feedback)
     u_sdg_ge = map_regime_to_sdg_uvec(P_GE, spec, m_idx);
@@ -415,6 +426,10 @@ for r_idx = 1:N_reg_ds
     Params.G_ece_stage2.(hh_type) = g2_0 + eta_k * (Params.G_ece_stage2.(hh_type) - g2_0);
     Params.G_ece.(hh_type)        = g1_0 + eta_k * (Params.G_ece.(hh_type)        - g1_0);
     Params.s_active_ece.(hh_type) = Params.s_active_ece_vec(r_idx);
+end
+if isfield(Params, 'Enable_Educator_Supply_Wedge') && logical(Params.Enable_Educator_Supply_Wedge)
+    Params.Edu_G1_Prog_Vec = cellfun(@(r) Params.G_ece_stage1.(['HH_', r]), Reg_Names(:)');
+    Params.Edu_G2_Prog_Vec = cellfun(@(r) Params.G_ece_stage2.(['HH_', r]), Reg_Names(:)');
 end
 end
 
