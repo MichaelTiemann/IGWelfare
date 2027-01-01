@@ -25,16 +25,14 @@ audit_idx = get_opt(Opts, 'Audit_Idx',   6); % 1-based index into 2023:2065 -> 6
 do_shap   = get_opt(Opts, 'Compute_Lane_Shapley', false);
 
 Cat       = StaticCtx.Cat;
-uVec      = normalize_u_input(u_in, Cat);
+uVecRaw   = normalize_u_input(u_in, Cat);
 nC        = StaticCtx.nC;
 yr        = StaticCtx.yr;
-Debt_B0   = StaticCtx.Debt_B0;
-Tax_B0    = StaticCtx.Tax_B0;
-GDP_B     = StaticCtx.GDP_B;
+[uVec, Debt_B0, Tax_B0, GDP_B, Comp_Mat, Opts] = ...
+    resolve_surrogate_ltfm_vintage(uVecRaw, yr, StaticCtx, Opts);
 disc_25   = StaticCtx.disc_25;
 disc_80   = StaticCtx.disc_80;
 disc_srtp = StaticCtx.disc_srtp;
-Comp_Mat  = StaticCtx.Comp_Mat;
 
 has_dc_surr = isfield(Opts, 'Couple_DC_Exergy') || isfield(Opts, 'phi_DC_N') || isfield(Opts, 'phi_DC_S') ...
            || isfield(Opts, 'DC_Load_Sched_N')  || isfield(Opts, 'DC_Load_Sched_S');
@@ -187,7 +185,7 @@ ce_mult_surr = 2.84;
 
 % LTFM Net Migration (+/- %) Diagnostic:
 isFiProf     = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
-ltfmBaseK    = 30.5 + 0.7 * double(isFiProf);
+ltfmBaseK    = get_opt(Opts, 'LTFM_Net_Mig_Base_k', 30.5 + 0.7 * double(isFiProf));
 mobPoolK     = 420.0 - 30.0 * double(isFiProf);
 dEmigNat     = P1.Emig_Nat - P0.Emig_Nat;
 u07Eff       = u_by_code(uVec, Cat, 7) * 0.5915;
@@ -835,7 +833,7 @@ elseif isstruct(u_in)
     max_cn = numel(c2p);
     for k = 1:numel(fns)
         fn = fns{k};
-        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
             continue;
         end
         cn = Parse_Commitment_Code(fn);
@@ -845,6 +843,9 @@ elseif isstruct(u_in)
     end
 elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
     raw_s = strtrim(char(u_in));
+    if strcmpi(raw_s, 'KeyEnglish_2008_2017') || strcmpi(raw_s, 'era_key_english_2008_2017')
+        raw_s = 'era_english_2013_2017';
+    end
     s     = lower(raw_s);
     st    = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
     if strcmp(s, 'ss0') || strcmp(s, 'clear') || isempty(s), return; end
@@ -896,6 +897,15 @@ elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
                 end
             end
             continue;
+        end
+        pm_kea = regexp(tok, '^([keai])0*(\d{1,2})$', 'tokens', 'once');
+        if ~isempty(pm_kea)
+            cn_kea = Parse_Commitment_Code([upper(pm_kea{1}), sprintf('%02d', str2double(pm_kea{2}))]);
+            p_kea  = find(Cat.CodeNum == cn_kea, 1);
+            if ~isempty(p_kea)
+                if Cat.PosOnly(p_kea) && ~hasMinus, st(p_kea) = +1; else, st(p_kea) = sgn; end
+                continue;
+            end
         end
         nm = regexp(tok, '^c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(nm)
@@ -1427,4 +1437,78 @@ D = struct( ...
     'sRaw',    A.sRaw    - B.sRaw, ...
     'oRaw',    A.oRaw    - B.oRaw, ...
     'uRetSoc', A.uRetSoc - B.uRetSoc);
+end
+
+function [u_eff, Debt_B0, Tax_B0, GDP_B, Comp_Mat, Opts_Out] = resolve_surrogate_ltfm_vintage(uVecIn, yr, StaticCtx, Opts)
+Opts_Out = Opts;
+vid_raw  = '';
+if isstruct(Opts) && isfield(Opts, 'LTFM_Vintage_ID') && ~isempty(Opts.LTFM_Vintage_ID)
+    vid_raw = strtrim(char(Opts.LTFM_Vintage_ID));
+end
+if isempty(vid_raw) || strcmpi(vid_raw, 'LTFM_2025') || strcmpi(vid_raw, 'lock_2025')
+    u_eff    = uVecIn;
+    Debt_B0  = StaticCtx.Debt_B0;
+    Tax_B0   = StaticCtx.Tax_B0;
+    GDP_B    = StaticCtx.GDP_B;
+    Comp_Mat = StaticCtx.Comp_Mat;
+    return;
+end
+
+LtfmSpec = Load_LTFM_Vintages('NZ_Dunedin1972');
+if ~isfield(LtfmSpec.Vintages, vid_raw)
+    error('Eval_Policy_Surrogate_Surface:UnknownLTFMVintage', ...
+        'Unknown LTFM_Vintage_ID "%s".', vid_raw);
+end
+V = LtfmSpec.Vintages.(vid_raw);
+if V.Is_Canonical_2025
+    u_eff    = uVecIn;
+    Debt_B0  = StaticCtx.Debt_B0;
+    Tax_B0   = StaticCtx.Tax_B0;
+    GDP_B    = StaticCtx.GDP_B;
+    Comp_Mat = StaticCtx.Comp_Mat;
+    return;
+end
+
+% Subtract pre-vintage carryover commitments already baked into the vintage baseline:
+u_baked = zeros(numel(uVecIn), 1);
+n_copy  = min(numel(uVecIn), numel(V.u_Baked_Carryover));
+u_baked(1:n_copy) = double(V.u_Baked_Carryover(1:n_copy));
+u_eff = uVecIn - u_baked;
+
+% Build 43-year vintage Debt_B0, Tax_B0, GDP_B, and Compounding Matrix:
+T_len   = numel(yr);
+Debt_B0 = zeros(T_len, 1);
+d_init  = double(V.Debt_Init_PctGDP);
+d_yr3   = double(V.Debt_Yr3_PctGDP);
+d_end   = double(V.Debt_Yr42_PctGDP);
+d_pow   = double(V.Debt_Power);
+y0      = yr(1);
+y3      = y0 + 3.0;
+y_end   = yr(end);
+for t = 1:T_len
+    yt = yr(t);
+    if yt <= y3
+        w3 = (yt - y0) / max(1.0, (y3 - y0));
+        Debt_B0(t) = d_init + (d_yr3 - d_init) * w3;
+    else
+        tp = (yt - y3) / max(1.0, (y_end - y3));
+        lin_slope = 0.30 * (d_end - d_yr3);
+        Debt_B0(t) = d_yr3 + lin_slope * tp + (d_end - d_yr3 - lin_slope) * (tp ^ d_pow);
+    end
+end
+
+t_span  = max(0.0, (yr - y3) / 60.0);
+Tax_B0  = double(V.Tax_Init_PctGDP) + double(V.Tax_Drift_60Yr_Pp) * (t_span .^ double(V.Tax_Power));
+GDP_B   = double(V.GDP_B0) * ((1.0 + double(V.Real_GDP_Growth_Yr)) .^ (yr - y3));
+
+r_comp   = double(V.Compound_Rate_Yr);
+Comp_Mat = zeros(T_len, T_len);
+for r_i = 1:T_len
+    for c_i = 1:r_i
+        Comp_Mat(r_i, c_i) = (1.0 + r_comp) ^ (r_i - c_i);
+    end
+end
+if isfield(V, 'LTFM_Net_Mig_Base_k') && ~isfield(Opts_Out, 'LTFM_Net_Mig_Base_k')
+    Opts_Out.LTFM_Net_Mig_Base_k = double(V.LTFM_Net_Mig_Base_k);
+end
 end

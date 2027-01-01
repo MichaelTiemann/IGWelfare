@@ -48,31 +48,40 @@ assert(numel(SW.Startup_Sunk_BCurr) == 52 && all(SW.Startup_Sunk_BCurr >= 0) && 
        sum(SW.WindDown_Sunk_BCurr > 0) >= 25, ...
        'Switching_Costs alignment or non-negativity check failed.');
 
-%% 3. Era_Matrix (52 x 4), 2017-Scrapped Counterfactual Diff & Min/Max Edge Slicing
-assert(isequal(size(CatArd.Era_Matrix), [52, 4]), 'Expected 52x4 Era_Matrix.');
-u_ke   = CatArd.Era_Matrix(:, 1);
-u_ard  = CatArd.Era_Matrix(:, 2);
-u_keep = CatArd.Era_Matrix(:, 3);
-u_lux  = CatArd.Era_Matrix(:, 4);
+%% 3. Era_Matrix (52 x 5 Key/English Split), 2017-Scrapped Counterfactual Diff & Min/Max Edge Slicing
+assert(isequal(size(CatArd.Era_Matrix), [52, 5]), 'Expected 52x5 Era_Matrix.');
+u_key  = CatArd.Era_Matrix(:, 1);
+u_eng  = CatArd.Era_Matrix(:, 2);
+u_ard  = CatArd.Era_Matrix(:, 3);
+u_keep = CatArd.Era_Matrix(:, 4);
+u_lux  = CatArd.Era_Matrix(:, 5);
+
+eng_added_tags = CatArd.Code_Tags(abs(u_eng - u_key) > 1e-12);
+assert(isequal(sort(eng_added_tags(:)'), {'E02', 'E03', 'E04', 'E05', 'K03'}), ...
+    'English 2013-17 era must add strictly E02, E03, E04, E05, K03 atop Key 2008-12 carryover.');
 
 du_keep = u_keep - u_ard;
 flipped_tags = CatArd.Code_Tags(abs(du_keep) > 1e-12);
 assert(isequal(sort(flipped_tags(:)'), {'E03', 'K03', 'K04', 'K05'}), ...
     'Counterfactual Keep-2017 preset must differ from Ardern_2017_2023 strictly on E03, K03, K04, K05.');
-assert(u_ard(CatArd.Code_To_Pos(204)) == 1.0 && u_lux(CatArd.Code_To_Pos(204)) == 1.0, ...
+assert(u_eng(CatArd.Code_To_Pos(204)) == 1.0 && u_ard(CatArd.Code_To_Pos(204)) == 1.0 && u_lux(CatArd.Code_To_Pos(204)) == 1.0, ...
     'E04 (2016 Auckland Unitary Plan) must persist (+1.0) across English, Ardern, and Coalition eras.');
 
 SDGCat = Load_SDG_Capability_Catalog('NZ_Ardern2017', true);
 c_sgn  = SDGCat.Constructive_Orient;
-U_3era = CatArd.Era_Matrix(:, [1, 2, 4]);
-u_best = c_sgn .* max(c_sgn .* U_3era, [], 2);
+U_4era = CatArd.Era_Matrix(:, [1, 2, 3, 5]);
+u_best = c_sgn .* max(c_sgn .* U_4era, [], 2);
 L_best = Eval_Policy_Surrogate_Surface(u_best);
 L_lux  = Eval_Policy_Surrogate_Surface('Luxon_2023_2026');
 L_ard  = Eval_Policy_Surrogate_Surface('Ardern_2017_2023');
 L_keep = Eval_Policy_Surrogate_Surface('Ardern_Keep2017Reforms_Counterfactual');
+L_key  = Eval_Policy_Surrogate_Surface('Key_2008_2012');
+L_eng  = Eval_Policy_Surrogate_Surface('English_2013_2017');
 L_ke   = Eval_Policy_Surrogate_Surface('KeyEnglish_2008_2017');
-assert(all(isfinite([L_best.PV25_BNZD, L_lux.PV25_BNZD, L_ard.PV25_BNZD, L_keep.PV25_BNZD, L_ke.PV25_BNZD])), ...
+assert(all(isfinite([L_best.PV25_BNZD, L_lux.PV25_BNZD, L_ard.PV25_BNZD, L_keep.PV25_BNZD, L_key.PV25_BNZD, L_eng.PV25_BNZD, L_ke.PV25_BNZD])), ...
     'Surrogate PV25 must be finite across all historical era presets and constructive max envelope.');
+assert(abs(L_eng.PV25_BNZD - L_ke.PV25_BNZD) < 1e-14, ...
+    'Legacy alias KeyEnglish_2008_2017 must resolve identically (< 1e-14) to cumulative English_2013_2017.');
 assert(L_best.PV25_BNZD > L_lux.PV25_BNZD, ...
     'Constructive historical max-edge envelope must dominate Luxon_2023_2026 PV25.');
 
@@ -101,11 +110,15 @@ assert(P_keep_era.G_ECE_1 > P_ard_era.G_ECE_1 && M_keep_era.BODE3_Fiscal_Save_BC
 
 P_gui0 = Configure_Model_Params(struct('Profile_Name', 'NZ_GUiNZ2009', 'dt', 3));
 [PB_gui, piB_gui] = Compose_Policy_Bundle(P_gui0, pi0, 'baseline_2023');
+[P_key_era, ~]    = Compose_Policy_Bundle(PB_gui, piB_gui, 'Key_2008_2012');
+[P_eng_era, ~]    = Compose_Policy_Bundle(PB_gui, piB_gui, 'English_2013_2017');
 [P_ke_era, ~]     = Compose_Policy_Bundle(PB_gui, piB_gui, 'KeyEnglish_2008_2017');
-assert(P_ke_era.Q_reg.HH_Auckland < PB_gui.Q_reg.HH_Auckland, ...
-    'E04 Auckland Unitary Plan in KeyEnglish_2008_2017 must cool Auckland Q_reg relative to un-upzoned baseline.');
+assert(abs(P_eng_era.Q_reg.HH_Auckland - P_ke_era.Q_reg.HH_Auckland) < 1e-14 && ...
+       P_eng_era.Q_reg.HH_Auckland < P_key_era.Q_reg.HH_Auckland && ...
+       P_ke_era.Q_reg.HH_Auckland < PB_gui.Q_reg.HH_Auckland, ...
+    'E04 Auckland Unitary Plan in English_2013_2017 / KeyEnglish_2008_2017 must cool Auckland Q_reg below Key_2008_2012 and baseline.');
 
-fprintf('  [PASS] test_wave2_historical_era_commitments: 52 rows (E/K/A/C), 52x4 Era_Matrix, cond=%.2f, u=0 < 1e-14, 0 magic literals.\n', ...
+fprintf('  [PASS] test_wave2_historical_era_commitments: 52 rows (E/K/A/C), 52x5 Era_Matrix, cond=%.2f, u=0 < 1e-14, 0 magic literals.\n', ...
     SDGCat.Condition_Number);
 end
 

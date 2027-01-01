@@ -41,7 +41,9 @@ force_rel   = logical(get_opt_local(Opts, 'Force_Reload', false));
 inc_cf_env  = logical(get_opt_local(Opts, 'Include_Counterfactual_In_Envelope', false));
 eval_struct = logical(get_opt_local(Opts, 'Include_Structural_Bundle_Check', false));
 
+match_ltfm    = logical(get_opt_local(Opts, 'Match_Era_LTFM', true));
 PolicyCatalog = Load_Commitment_Catalog(common_prof, force_rel);
+LtfmSpec      = Load_LTFM_Vintages(PolicyCatalog, force_rel);
 SDGCat        = Load_SDG_Capability_Catalog(common_prof, force_rel);
 
 cids    = PolicyCatalog.Commitment_IDs(:);
@@ -57,16 +59,22 @@ nE      = numel(era_ids);
 
 era_labels   = cell(1, nE);
 era_aliases  = cell(1, nE);
-era_profiles = cell(1, nE);
-is_cf_era    = false(1, nE);
+era_profiles    = cell(1, nE);
+era_ltfms       = cell(1, nE);
+era_shock_ltfms = cell(1, nE);
+is_cf_era       = false(1, nE);
+lock_ltfm_id    = LtfmSpec.Canonical_Lock_Vintage;
+use_shock_ltfm  = logical(get_opt_local(Opts, 'Use_Mid_Era_Shock_LTFM', false));
 
 for e = 1:nE
     B_e = PolicyCatalog.Bundles.(era_ids{e});
-    era_labels{e}   = get_str_field(B_e, 'Label', era_ids{e});
-    era_aliases{e}  = get_str_field(B_e, 'Legacy_Alias', era_ids{e});
-    era_profiles{e} = get_str_field(B_e, 'Profile_Anchor', common_prof);
-    is_cf_era(e)    = ~isempty(strfind(lower(era_ids{e}), 'counterfactual')) || ...
-                      ~isempty(strfind(lower(era_aliases{e}), 'counterfactual')); %#ok<STREMP>
+    era_labels{e}      = get_str_field(B_e, 'Label', era_ids{e});
+    era_aliases{e}     = get_str_field(B_e, 'Legacy_Alias', era_ids{e});
+    era_profiles{e}    = get_str_field(B_e, 'Profile_Anchor', common_prof);
+    era_ltfms{e}       = get_str_field(B_e, 'LTFM_Vintage', lock_ltfm_id);
+    era_shock_ltfms{e} = get_str_field(B_e, 'Shock_LTFM_Vintage', '');
+    is_cf_era(e)       = ~isempty(strfind(lower(era_ids{e}), 'counterfactual')) || ...
+                         ~isempty(strfind(lower(era_aliases{e}), 'counterfactual')); %#ok<STREMP>
 end
 
 if inc_cf_env || all(is_cf_era)
@@ -93,27 +101,58 @@ u_best_plus_ss1(pos_only) = max(0, u_best_plus_ss1(pos_only));
 surr_base_opts = get_opt_local(Opts, 'Surrogate_Opts', struct());
 S_zero_common  = eval_surrogate_on_profile(zeros(nC, 1), common_prof, surr_base_opts);
 
-Era_Matched = cell(1, nE);
-Era_Common  = cell(1, nE);
-pv25_matched   = zeros(1, nE);
-pv25_common    = zeros(1, nE);
-obegal_matched = zeros(1, nE);
-obegal_common  = zeros(1, nE);
-ce_matched     = zeros(1, nE);
-ce_common      = zeros(1, nE);
-act6_matched   = zeros(1, nE);
-act6_common    = zeros(1, nE);
-mig_matched    = zeros(1, nE);
-mig_common     = zeros(1, nE);
+Era_Matched       = cell(1, nE);
+Era_Matched_Shock = cell(1, nE);
+Era_Matched_Lock  = cell(1, nE);
+Era_Common        = cell(1, nE);
+pv25_matched      = zeros(1, nE);
+pv25_shock_ltfm   = zeros(1, nE);
+pv25_lock_prof    = zeros(1, nE);
+pv25_common       = zeros(1, nE);
+obegal_matched    = zeros(1, nE);
+obegal_common     = zeros(1, nE);
+ce_matched        = zeros(1, nE);
+ce_common         = zeros(1, nE);
+act6_matched      = zeros(1, nE);
+act6_common       = zeros(1, nE);
+mig_matched       = zeros(1, nE);
+mig_common        = zeros(1, nE);
+debt_end_matched  = zeros(1, nE);
+debt_end_shock    = zeros(1, nE);
+debt_end_common   = zeros(1, nE);
 
 for e = 1:nE
     u_e = U_eras(:, e);
-    S_m = eval_surrogate_on_profile(u_e, era_profiles{e}, surr_base_opts);
-    S_c = eval_surrogate_on_profile(u_e, common_prof,     surr_base_opts);
-    Era_Matched{e}    = S_m;
-    Era_Common{e}     = S_c;
-    pv25_matched(e)   = S_m.PV25_BNZD;
-    pv25_common(e)    = S_c.PV25_BNZD;
+    has_shk_e = ~isempty(era_shock_ltfms{e});
+    if match_ltfm
+        if use_shock_ltfm && has_shk_e
+            ltfm_e = era_shock_ltfms{e};
+        else
+            ltfm_e = era_ltfms{e};
+        end
+    else
+        ltfm_e = lock_ltfm_id;
+    end
+    if has_shk_e
+        shk_ltfm_e = era_shock_ltfms{e};
+    else
+        shk_ltfm_e = era_ltfms{e};
+    end
+    S_m  = eval_surrogate_on_profile_and_ltfm(u_e, era_profiles{e}, ltfm_e,       surr_base_opts);
+    S_ms = eval_surrogate_on_profile_and_ltfm(u_e, era_profiles{e}, shk_ltfm_e,   surr_base_opts);
+    S_ml = eval_surrogate_on_profile_and_ltfm(u_e, era_profiles{e}, lock_ltfm_id, surr_base_opts);
+    S_c  = eval_surrogate_on_profile_and_ltfm(u_e, common_prof,     lock_ltfm_id, surr_base_opts);
+    Era_Matched{e}       = S_m;
+    Era_Matched_Shock{e} = S_ms;
+    Era_Matched_Lock{e}  = S_ml;
+    Era_Common{e}        = S_c;
+    pv25_matched(e)      = S_m.PV25_BNZD;
+    pv25_shock_ltfm(e)   = S_ms.PV25_BNZD;
+    pv25_lock_prof(e)    = S_ml.PV25_BNZD;
+    pv25_common(e)       = S_c.PV25_BNZD;
+    debt_end_shock(e)    = S_ms.Debt_2065_PctGDP;
+    debt_end_matched(e) = S_m.Debt_2065_PctGDP;
+    debt_end_common(e)  = S_c.Debt_2065_PctGDP;
     obegal_matched(e) = S_m.Lens1_OBEGAL4Yr_BNZD;
     obegal_common(e)  = S_c.Lens1_OBEGAL4Yr_BNZD;
     ce_matched(e)     = S_m.Implied_SS_CE_Pct;
@@ -139,6 +178,16 @@ ref_era_in = get_opt_local(Opts, 'Reference_Era', era_ids{end});
 e_ref      = resolve_era_index(ref_era_in, era_ids, era_aliases);
 u_ref      = U_eras(:, e_ref);
 prof_ref   = get_opt_local(Opts, 'Stepper_Profile_ID', era_profiles{e_ref});
+if match_ltfm
+    if use_shock_ltfm && ~isempty(era_shock_ltfms{e_ref})
+        def_step_ltfm = era_shock_ltfms{e_ref};
+    else
+        def_step_ltfm = era_ltfms{e_ref};
+    end
+else
+    def_step_ltfm = lock_ltfm_id;
+end
+ltfm_ref   = get_opt_local(Opts, 'Stepper_LTFM_ID', def_step_ltfm);
 
 [u_prior_vec, prior_era_id, u_next_era_vec, next_era_id] = ...
     resolve_era_neighbors(e_ref, U_eras, era_ids, is_cf_era, c_sgn, pos_only);
@@ -147,9 +196,12 @@ prof_ref   = get_opt_local(Opts, 'Stepper_Profile_ID', era_profiles{e_ref});
 u_ss1_target = c_sgn;
 u_ss1_target(pos_only) = max(0, u_ss1_target(pos_only));
 
+step_surr_opts = surr_base_opts;
+step_surr_opts.LTFM_Vintage_ID = ltfm_ref;
 Stepper = evaluate_three_position_stepper( ...
     u_ref, u_prior_vec, u_next_era_vec, u_ss1_target, prof_ref, ...
-    PolicyCatalog, c_sgn, surr_base_opts, era_ids{e_ref}, prior_era_id, next_era_id);
+    PolicyCatalog, c_sgn, step_surr_opts, era_ids{e_ref}, prior_era_id, next_era_id);
+Stepper.Reference_LTFM_Vintage = ltfm_ref;
 
 %% 4. Path-Dependent Sequential Era-Chain Transition & Churn-Ratchet Accounting
 SW = PolicyCatalog.Switching_Costs;
@@ -160,11 +212,17 @@ U_chain_enacted   = [zeros(nC, 1), U_eras(:, hist_idx)];
 lbl_chain_enacted = [{'baseline_pre_2008'}, era_ids(hist_idx)];
 Chain_Enacted     = evaluate_switching_chain(U_chain_enacted, SW, c_sgn, lbl_chain_enacted);
 
-% Counterfactual durable retention chain: Pre-2008 (0) -> Key/English -> Keep2017 (if present) -> Best+SS1
+% Counterfactual durable retention chain: Pre-2008 (0) -> Key -> English -> Keep2017 (if present) -> Best+SS1
 cf_idx = find(is_cf_era, 1, 'first');
 if ~isempty(cf_idx) && ~isempty(hist_idx)
-    U_chain_durable   = [zeros(nC, 1), U_eras(:, hist_idx(1)), U_eras(:, cf_idx), u_best_plus_ss1];
-    lbl_chain_durable = {'baseline_pre_2008', era_ids{hist_idx(1)}, era_ids{cf_idx}, 'durable_max_plus_ss1'};
+    prev_h_before_cf = hist_idx(hist_idx < cf_idx);
+    if numel(prev_h_before_cf) >= 2
+        dur_prefix_idx = prev_h_before_cf(1:(end - 1));
+    else
+        dur_prefix_idx = hist_idx(1);
+    end
+    U_chain_durable   = [zeros(nC, 1), U_eras(:, dur_prefix_idx), U_eras(:, cf_idx), u_best_plus_ss1];
+    lbl_chain_durable = [{'baseline_pre_2008'}, era_ids(dur_prefix_idx), era_ids(cf_idx), {'durable_max_plus_ss1'}];
 else
     U_chain_durable   = [zeros(nC, 1), u_max_edge, u_best_plus_ss1];
     lbl_chain_durable = {'baseline_pre_2008', 'historical_max_edge', 'durable_max_plus_ss1'};
@@ -196,20 +254,33 @@ R.Constructive_Orient     = c_sgn;
 R.Is_Positive_Only        = pos_only;
 R.Switching_Costs_Spec    = SW;
 
+R.LTFM_Vintages_Spec      = LtfmSpec;
+R.Match_Era_LTFM          = match_ltfm;
 R.Era_Preset_IDs          = era_ids;
 R.Era_Labels              = era_labels;
 R.Era_Legacy_Aliases      = era_aliases;
 R.Era_Profile_Anchors     = era_profiles;
+R.Era_LTFM_Vintages       = era_ltfms;
+R.Era_Shock_LTFM_Vintages = era_shock_ltfms;
 R.Is_Counterfactual_Era   = is_cf_era;
 R.Era_Matrix              = U_eras;
 
 R.Zero_Baseline_Common    = S_zero_common;
 R.Era_Matched_Results     = Era_Matched;
+R.Era_MidEraShock_Results = Era_Matched_Shock;
+R.Era_Matched_Lock2025_Results = Era_Matched_Lock;
 R.Era_Common_Results      = Era_Common;
 R.Summary = struct( ...
     'PV25_Matched_BCurr',      pv25_matched, ...
+    'PV25_MidEraShock_BCurr',  pv25_shock_ltfm, ...
+    'PV25_MatchedProfile_Lock2025_BCurr', pv25_lock_prof, ...
     'PV25_Common_BCurr',       pv25_common, ...
-    'Profile_Anchor_Wedge_PV25_BCurr', pv25_matched - pv25_common, ...
+    'Profile_Anchor_Wedge_PV25_BCurr', pv25_lock_prof - pv25_common, ...
+    'LTFM_Vintage_Wedge_PV25_BCurr',   pv25_matched - pv25_lock_prof, ...
+    'MidEra_Shock_Wedge_PV25_BCurr',   pv25_shock_ltfm - pv25_matched, ...
+    'Debt2065_Matched_PctGDP', debt_end_matched, ...
+    'Debt2065_MidEraShock_PctGDP', debt_end_shock, ...
+    'Debt2065_Common_PctGDP',  debt_end_common, ...
     'OBEGAL4Yr_Matched_BCurr', obegal_matched, ...
     'OBEGAL4Yr_Common_BCurr',  obegal_common, ...
     'Implied_SS_CE_Matched_Pct', ce_matched, ...
@@ -259,6 +330,13 @@ opts_loc.Profile_Tag = map_profile_to_surrogate_tag(prof_id);
 S = Eval_Policy_Surrogate_Surface(u_vec, opts_loc);
 end
 
+function S = eval_surrogate_on_profile_and_ltfm(u_vec, prof_id, ltfm_id, base_opts)
+opts_loc = base_opts;
+opts_loc.Profile_Tag = map_profile_to_surrogate_tag(prof_id);
+opts_loc.LTFM_Vintage_ID = ltfm_id;
+S = Eval_Policy_Surrogate_Surface(u_vec, opts_loc);
+end
+
 function ptag = map_profile_to_surrogate_tag(prof_id)
 % Preserves exact actuarial cohort weights for GUiNZ/Ardern youth-metro cohorts
 % while leaving NZ_Dunedin1972 and FI_* tags untouched.
@@ -294,7 +372,7 @@ if ~isempty(bname)
     fns = fieldnames(B);
     for f = 1:numel(fns)
         fn = fns{f};
-        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
             continue;
         end
         idx = find(strcmpi(cids, fn), 1);
@@ -333,6 +411,9 @@ if isnumeric(ref_in) && isscalar(ref_in)
     return;
 end
 s = strtrim(char(ref_in));
+if strcmpi(s, 'era_key_english_2008_2017') || strcmpi(s, 'KeyEnglish_2008_2017')
+    s = 'era_english_2013_2017';
+end
 e_idx = find(strcmpi(era_ids, s) | strcmpi(era_aliases, s), 1, 'first');
 if isempty(e_idx)
     error('Evaluate_Historical_Era_Transitions:UnknownReferenceEra', ...

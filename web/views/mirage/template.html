@@ -235,11 +235,12 @@
       <div class="era-bar-row">
         <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
           <strong style="color:#0d3b33; font-size:11.8px;">Historical Era &amp; 3-Step Counterfactuals:</strong>
-          <button type="button" class="era-ref-btn active" data-era="" style="padding:3px 8px; font-size:11px;" title="Standard 2023 Baseline Tri-State Mode (Shock | Off | +Reform)">Tri-State (2023 Base)</button>
-          <button type="button" class="era-ref-btn" data-era="era_key_english_2008_2017" style="padding:3px 8px; font-size:11px;" title="Fifth National Key/English Government (2008-2017: E01-E05, K01-K05) paired with NZ_GUiNZ2009">Key / English (08–17)</button>
-          <button type="button" class="era-ref-btn" data-era="era_ardern_2017_2023" style="padding:3px 8px; font-size:11px;" title="Sixth Labour Ardern Government (2017-2023: A01-A06 + C-mirrors, -E03/-K03..-K05) paired with NZ_Ardern2017">Ardern (17–23)</button>
-          <button type="button" class="era-ref-btn" data-era="era_ardern_keep2017_counterfactual" style="padding:3px 8px; font-size:11px;" title="Counterfactual 2017-2023 Ardern Portfolio Retaining English IDI/BPS (+E03) &amp; 2012-17 Guardrails (+K03..+K05)">Ardern Keep-2017 (CF)</button>
-          <button type="button" class="era-ref-btn" data-era="era_luxon_coalition_2023_2026" style="padding:3px 8px; font-size:11px;" title="Sixth National Luxon Coalition (2023-2026 Shocks + Historical Carryover E01/E04/K01..K05/A01/A02) paired with NZ_Dunedin1972">Luxon Coalition (23–26)</button>
+          <button type="button" class="era-ref-btn active" data-era="" style="padding:3px 8px; font-size:11px;" title="Standard 2023 Baseline Tri-State Mode (Shock | Off | +Reform) anchored to 2025 Treasury LTFM">Tri-State (2023 Base)</button>
+          <button type="button" class="era-ref-btn" data-era="era_key_2008_2012" style="padding:3px 8px; font-size:11px;" title="Fifth National Key Government Term 1 / Early Term 2 (2008-2012: E01, K01, K02, K04, K05) anchored to 2006 Treasury LTFM &amp; NZ_GUiNZ2009">Key (08–12)</button>
+          <button type="button" class="era-ref-btn" data-era="era_english_2013_2017" style="padding:3px 8px; font-size:11px;" title="English Post-Quake Consolidation &amp; Social Investment Era (2013-2017: E02-E05, K03 + Pre-2013 Carryover) anchored to 2013 Treasury LTFM &amp; NZ_GUiNZ2009">English (13–17)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_2017_2023" style="padding:3px 8px; font-size:11px;" title="Sixth Labour Ardern Government (2017-2023: A01-A06 + C-mirrors, -E03/-K03..-K05) anchored to 2016 Treasury LTFM &amp; NZ_Ardern2017">Ardern (17–23)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_keep2017_counterfactual" style="padding:3px 8px; font-size:11px;" title="Counterfactual 2017-2023 Ardern Portfolio Retaining English IDI/BPS (+E03) &amp; 2012-17 Guardrails (+K03..+K05) on 2016 Treasury LTFM">Ardern Keep-2017 (CF)</button>
+          <button type="button" class="era-ref-btn" data-era="era_luxon_coalition_2023_2026" style="padding:3px 8px; font-size:11px;" title="Sixth National Luxon Coalition (2023-2026 Shocks + Historical Carryover) anchored to 2025 Treasury LTFM (He Tirohanga Mokopuna 2025) &amp; NZ_Dunedin1972">Luxon Coalition (23–26)</button>
           <span style="color:#cbd5e1;">|</span>
           <button type="button" id="btnEraAllOff" style="padding:3px 7px; font-size:10.8px;" title="Turn all 52 commitments Off (u = 0) while keeping active Reference Era provenance markers (Prior / Enacted / Next) visible on each row">All Off (0)</button>
           <button type="button" id="btnEraResetEnacted" style="padding:3px 7px; font-size:10.8px; display:none;" title="Restore all 52 commitments to the active Reference Era enacted settings">&#8634; Reset Era</button>
@@ -248,6 +249,14 @@
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Automatically switch Profile anchor to match the selected era (GUiNZ 2009 / Ardern 2017 vs Dunedin 2023); uncheck to hold a common profile fixed">
             <input type="checkbox" id="chkEraMatchProfile" checked> Match Era Profile
           </label>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Checked: evaluate on the era's contemporary Treasury LTFM baseline (2006 / 2013 / 2016 / 2025) with pre-vintage carryover stripped against double-counting. Unchecked: Lock 2025 LTFM (He Tirohanga Mokopuna 2025) across all eras.">
+            <input type="checkbox" id="chkEraMatchLtfm" checked> <span id="lblEraMatchLtfmTxt">Match Era LTFM</span>
+          </label>
+          <span id="eraMidShockToggleWrap" style="display:none; align-items:center; gap:2px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:1px;">
+            <button type="button" class="era-ltfm-shock-btn active" id="btnEraLtfmPre" data-ltfmmode="pre" style="padding:2px 6px; font-size:10.3px; border:none; border-radius:4px;">Pre-Shock</button>
+            <button type="button" class="era-ltfm-shock-btn" id="btnEraLtfmShock" data-ltfmmode="shock" style="padding:2px 6px; font-size:10.3px; border:none; border-radius:4px;">Post-Shock</button>
+          </span>
+          <span class="badge badge-plum" id="eraActiveLtfmBadge" style="font-size:10.1px;">2025 LTFM</span>
           <button type="button" class="era-env-btn pos-btn" data-env="max" style="padding:3px 7px; font-size:10.8px;" title="Constructive Bipartisan Historical Upper Envelope: c_sgn * max(c_sgn * U_Eras) (E01 + E03 + E04 + K01 + A01 + A04 + constructive C-mirrors)">&#9733; Max Durable Edge</button>
           <button type="button" class="era-env-btn neg-btn" data-env="min" style="padding:3px 7px; font-size:10.8px;" title="Adverse Historical Lower Envelope: c_sgn * min(c_sgn * U_Eras)">&#9660; Min Adverse Edge</button>
           <button type="button" class="era-env-btn pos-btn" data-env="durable_ss1" style="padding:3px 7px; font-size:10.8px;" title="Constructive Historical Upper Envelope + Statutory SS1 Compact Pillars (+C71..C76)">&#9733; Max Edge + SS1</button>

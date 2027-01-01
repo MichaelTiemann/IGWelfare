@@ -2745,24 +2745,68 @@
       ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym
       : "NZ$";
     const uAct = stateToUVec(itemState);
-    const uBase = activeReferenceEra ? eraRefUVec : new Array(CAT.length).fill(0.0);
-    const tr = IGW_ENGINE.evaluateSwitchingChain([uBase, uAct], [activeReferenceEra || "ss0_2023", "active_selection"]);
-    const eraMeta = activeReferenceEra ? IGW_ENGINE.resolveEraPresetMeta(activeReferenceEra) : null;
-    const refTag = eraMeta ? `${eraMeta.shortLabel} (${eraMeta.profileAnchor})` : "SS0 2023 Base (u = 0)";
+    const swLive = IGW_ENGINE.evaluateLiveEraSwitchingTelemetry(activeReferenceEra, uAct);
+    const tr = swLive.activeStep;
+    const dE = swLive.deltaVsEnacted;
+    const showDelta = swLive.hasReferenceEra && swLive.isModifiedFromEnacted;
+
+    const fmtDeltaB = val => {
+      if (!showDelta || Math.abs(val) < 0.0005) return "";
+      const col = val < 0 ? "var(--pos)" : "var(--neg)";
+      const sgn = val > 0 ? "+" : "-";
+      return ` <span style="color:${col};font-size:10.5px;font-weight:700;">(${sgn}${sym}${Math.abs(val).toFixed(2)}B vs Enacted)</span>`;
+    };
+    const fmtDeltaFte = val => {
+      if (!showDelta || Math.abs(val) < 0.5) return "";
+      const col = val < 0 ? "var(--pos)" : "var(--neg)";
+      const sgn = val > 0 ? "+" : "-";
+      return ` <span style="color:${col};font-size:10.5px;font-weight:700;">(${sgn}${Math.round(Math.abs(val)).toLocaleString()} vs Enacted)</span>`;
+    };
+    const fmtDeltaRat = val => {
+      if (!showDelta || Math.abs(val) < 0.0005) return "";
+      const col = val < 0 ? "var(--pos)" : "var(--neg)";
+      const sgn = val > 0 ? "+" : "-";
+      return ` <span style="color:${col};font-size:10.5px;font-weight:700;">(${sgn}${Math.abs(val).toFixed(3)})</span>`;
+    };
+
+    const vSpecNow = IGW_ENGINE.getLtfmVintageSpec ? IGW_ENGINE.getLtfmVintageSpec() : null;
+    const ltfmTagNow = vSpecNow ? vSpecNow.shortLabel : "2025 LTFM";
+    const ltfmBadgeEl = document.getElementById("eraActiveLtfmBadge");
+    if (ltfmBadgeEl) {
+      ltfmBadgeEl.textContent = ltfmTagNow;
+      ltfmBadgeEl.className = (vSpecNow && !vSpecNow.isCanonical2025) ? "badge badge-pos" : "badge badge-plum";
+      ltfmBadgeEl.title = vSpecNow ? vSpecNow.label : "2025 Treasury LTFM";
+    }
+    const stepBadgeTxt = swLive.hasReferenceEra
+      ? `${swLive.priorLabel} &rarr; ${swLive.eraShortLabel}${swLive.isModifiedFromEnacted ? " (Edited)" : ""} (${swLive.profileAnchor} &middot; ${ltfmTagNow})`
+      : `${swLive.priorLabel} &rarr; Active Selection (${ltfmTagNow})`;
 
     stepEl.innerHTML =
-      `<span class="badge badge-pos" style="font-size:10.3px;">Transition vs ${refTag}</span> ` +
-      `<span><strong>Startup Sunk:</strong> ${sym}${tr.totalStartupSunkB.toFixed(2)}B</span> &middot; ` +
-      `<span><strong>Wind-Down / Break Fees:</strong> <span style="color:${tr.totalWindDownSunkB > 0.001 ? "var(--neg)" : "inherit"};font-weight:700;">${sym}${tr.totalWindDownSunkB.toFixed(2)}B</span></span> &middot; ` +
-      `<span><strong>Displaced Staff:</strong> <span style="color:${tr.totalJobLossFte > 0.5 ? "var(--neg)" : "inherit"};font-weight:700;">${Math.round(tr.totalJobLossFte).toLocaleString()} FTE</span></span> &middot; ` +
-      `<span><strong>Churn Ratchet:</strong> ${tr.totalChurnRatchet.toFixed(3)}</span>`;
+      `<span class="badge badge-pos" style="font-size:10.3px;">Transition: ${stepBadgeTxt}</span> ` +
+      `<span><strong>Startup Sunk:</strong> ${sym}${tr.totalStartupSunkB.toFixed(2)}B${fmtDeltaB(dE.startupSunkB)}</span> &middot; ` +
+      `<span><strong>Wind-Down / Break Fees:</strong> <span style="color:${tr.totalWindDownSunkB > 0.001 ? "var(--neg)" : "inherit"};font-weight:700;">${sym}${tr.totalWindDownSunkB.toFixed(2)}B</span>${fmtDeltaB(dE.windDownSunkB)}</span> &middot; ` +
+      `<span><strong>Displaced Staff:</strong> <span style="color:${tr.totalJobLossFte > 0.5 ? "var(--neg)" : "inherit"};font-weight:700;">${Math.round(tr.totalJobLossFte).toLocaleString()} FTE</span>${fmtDeltaFte(dE.jobLossFte)}</span> &middot; ` +
+      `<span><strong>Churn Ratchet:</strong> ${tr.totalChurnRatchet.toFixed(3)}${fmtDeltaRat(dE.churnRatchet)}</span>`;
 
-    const H = HIST_CHAINS_SUMMARY;
+    const L = swLive.liveRebuildChain;
+    const pathStr = swLive.pathShortLabels.join("&rarr;");
+    const avSunk = swLive.liveAvoidableSunkB;
+    const avFte = swLive.liveAvoidableFte;
+    const avRat = swLive.liveAvoidableChurnRatchet;
+    const avCol = (avSunk > 0.005) ? "var(--neg)" : "var(--pos)";
+    const avSgn = (avSunk >= -0.0005) ? "+" : "-";
+    const dChain = swLive.deltaChainWhipsawVsEraEnactedB;
+    const chainDeltaHtml = (showDelta && Math.abs(dChain) >= 0.005)
+      ? ` <span style="color:${dChain < 0 ? "var(--pos)" : "var(--neg)"};font-weight:700;">(${dChain > 0 ? "+" : "-"}${sym}${Math.abs(dChain).toFixed(2)}B vs Era Enacted)</span>`
+      : "";
+
     chainEl.innerHTML =
-      `<strong>2008&rarr;2026&rarr;SS1 Whipsaw vs Durable Keep-2017 Path:</strong> ` +
-      `Avoidable Sunk <strong style="color:var(--neg);">+${sym}${H.avoidableSunkB.toFixed(2)}B</strong> &middot; ` +
-      `Avoidable Churn <strong style="color:var(--neg);">${Math.round(H.avoidableFte).toLocaleString()} FTE</strong> ` +
-      `(Ratchet +${H.avoidableChurnRatchet.toFixed(3)})`;
+      `<strong>Path (${pathStr}):</strong> ` +
+      `Whipsaw Excess <strong style="color:${L.totalWhipsawExcessB > 0.005 ? "var(--neg)" : "var(--pos)"};">+${sym}${L.totalWhipsawExcessB.toFixed(2)}B</strong>${chainDeltaHtml} &middot; ` +
+      `vs ${swLive.durableLabel}: ` +
+      `Avoidable Sunk <strong style="color:${avCol};">${avSgn}${sym}${Math.abs(avSunk).toFixed(2)}B</strong> &middot; ` +
+      `Avoidable Churn <strong style="color:${avFte > 0.5 ? "var(--neg)" : "var(--pos)"};">${Math.round(avFte).toLocaleString()} FTE</strong> ` +
+      `(Ratchet ${avRat >= 0 ? "+" : ""}${avRat.toFixed(3)})`;
   }
 
   // Event Listeners
@@ -2981,8 +3025,64 @@
       syncUIAndRender();
     });
   }
+    let activeMidEraShockMode = "pre"; // "pre" | "shock"
+
+    function syncEraLtfmSelection(pairCommitmentOnShock) {
+      const chkLtfm = document.getElementById("chkEraMatchLtfm");
+      const lblLtfm = document.getElementById("lblEraMatchLtfmTxt");
+      const wrapShk = document.getElementById("eraMidShockToggleWrap");
+      const btnPre  = document.getElementById("btnEraLtfmPre");
+      const btnShk  = document.getElementById("btnEraLtfmShock");
+      const matchOn = (!chkLtfm || chkLtfm.checked);
+      if (lblLtfm) {
+        lblLtfm.textContent = matchOn ? "Match Era LTFM" : "Lock 2025 LTFM";
+      }
+      const meta = activeReferenceEra ? IGW_ENGINE.resolveEraPresetMeta(activeReferenceEra) : null;
+      const hasShockVin = Boolean(meta && meta.shockLtfmVintage && IGW_ENGINE.LTFM_VINTAGES && IGW_ENGINE.LTFM_VINTAGES[meta.shockLtfmVintage]);
+      if (wrapShk && btnPre && btnShk) {
+        if (matchOn && hasShockVin) {
+          const vPre = IGW_ENGINE.LTFM_VINTAGES[meta.ltfmVintage];
+          const vShk = IGW_ENGINE.LTFM_VINTAGES[meta.shockLtfmVintage];
+          wrapShk.style.display = "inline-flex";
+          btnPre.textContent = (vPre && vPre.toggleLabel) ? vPre.toggleLabel : "Pre-Shock";
+          btnPre.title = vPre ? vPre.label : "";
+          btnShk.textContent = (vShk && vShk.toggleLabel) ? vShk.toggleLabel : "Post-Shock";
+          btnShk.title = vShk ? vShk.label : "";
+          const isShk = (activeMidEraShockMode === "shock");
+          btnPre.classList.toggle("active", !isShk);
+          btnShk.classList.toggle("active", isShk);
+          btnPre.style.background = !isShk ? "#0f705c" : "transparent";
+          btnPre.style.color = !isShk ? "#ffffff" : "#334155";
+          btnShk.style.background = isShk ? "#b91c1c" : "transparent";
+          btnShk.style.color = isShk ? "#ffffff" : "#334155";
+        } else {
+          wrapShk.style.display = "none";
+        }
+      }
+      if (!IGW_ENGINE.setActiveLtfmVintage) return;
+      if (activeReferenceEra && matchOn && meta) {
+        const chosenVid = (hasShockVin && activeMidEraShockMode === "shock")
+          ? meta.shockLtfmVintage
+          : (meta.ltfmVintage || IGW_ENGINE.CANONICAL_LTFM_ID);
+        IGW_ENGINE.setActiveLtfmVintage(chosenVid);
+        if (pairCommitmentOnShock && hasShockVin && activeMidEraShockMode === "shock") {
+          const vShk = IGW_ENGINE.LTFM_VINTAGES[chosenVid];
+          if (vShk && vShk.pairedShockCodeNum > 0) {
+            const pPair = IGW_ENGINE.CODE_TO_POS[vShk.pairedShockCodeNum];
+            if (pPair !== undefined && Math.abs(itemState[pPair]) < 1e-9) {
+              const uEnactPair = eraRefUVec[pPair] || 1.0;
+              itemState[pPair] = IGW_ENGINE.uDialToState(uEnactPair, pPair);
+            }
+          }
+        }
+      } else {
+        IGW_ENGINE.setActiveLtfmVintage(IGW_ENGINE.CANONICAL_LTFM_ID);
+      }
+    }
+
     function setReferenceEraMode(eraId) {
       activeReferenceEra = eraId || "";
+      activeMidEraShockMode = "pre";
       document.querySelectorAll(".era-ref-btn").forEach(b => b.classList.toggle("active", (b.dataset.era || "") === activeReferenceEra));
       document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
       if (activeReferenceEra) {
@@ -3000,8 +3100,37 @@
         itemState = CAT.map(c => (INIT_2026_CODES.includes(c.codeNum) ? -1 : 0));
         document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.toggle("active", b.dataset.expr === "coalition_2026"));
       }
+      syncEraLtfmSelection();
       buildSidebar();
       syncUIAndRender();
+    }
+
+    const chkEraLtfmEl = document.getElementById("chkEraMatchLtfm");
+    if (chkEraLtfmEl) {
+      chkEraLtfmEl.addEventListener("change", () => {
+        syncEraLtfmSelection(false);
+        syncUIAndRender();
+      });
+    }
+    document.querySelectorAll(".era-ltfm-shock-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMidEraShockMode = (btn.dataset.ltfmmode === "shock") ? "shock" : "pre";
+        syncEraLtfmSelection(true);
+        syncUIAndRender();
+      });
+    });
+    const chkEraProfEl = document.getElementById("chkEraMatchProfile");
+    if (chkEraProfEl) {
+      chkEraProfEl.addEventListener("change", () => {
+        if (chkEraProfEl.checked && activeReferenceEra) {
+          const meta = IGW_ENGINE.resolveEraPresetMeta(activeReferenceEra);
+          if (meta && meta.explorerProfileTag) {
+            activeProfile = meta.explorerProfileTag;
+            document.querySelectorAll(".prof-lens-btn").forEach(b => b.classList.toggle("active", b.dataset.prof === activeProfile));
+            syncUIAndRender();
+          }
+        }
+      });
     }
 
     document.querySelectorAll(".era-ref-btn").forEach(btn => {
@@ -3035,6 +3164,7 @@
         const uEnv = IGW_ENGINE.getEraEnvelopeUVec(envMode);
         if (activeReferenceEra) {
           activeReferenceEra = "";
+          syncEraLtfmSelection();
           document.querySelectorAll(".era-ref-btn").forEach(b => b.classList.toggle("active", (b.dataset.era || "") === ""));
           buildSidebar();
         }

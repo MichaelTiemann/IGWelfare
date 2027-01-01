@@ -569,7 +569,7 @@ end
 spec_fns = fieldnames(Spec);
 for f_i = 1:numel(spec_fns)
     fn_s = spec_fns{f_i};
-    if any(strcmpi(fn_s, CIDs)) || any(strcmpi(fn_s, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+    if any(strcmpi(fn_s, CIDs)) || any(strcmpi(fn_s, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
         continue;
     end
     cn_s = Parse_Commitment_Code(fn_s);
@@ -624,6 +624,13 @@ c2pos       = Catalog.Code_To_Pos;
 nC          = numel(CIDs);
 u_vec       = zeros(nC, 1);
 is_reanchor = false;
+
+if ischar(Spec) || (isstring(Spec) && isscalar(Spec))
+    s_legacy = strtrim(char(Spec));
+    if strcmpi(s_legacy, 'KeyEnglish_2008_2017') || strcmpi(s_legacy, 'era_key_english_2008_2017')
+        Spec = 'era_english_2013_2017';
+    end
+end
 
 if iscell(Spec)
     parts = cell(1, numel(Spec));

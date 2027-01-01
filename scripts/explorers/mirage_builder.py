@@ -335,12 +335,13 @@ def load_era_explorer_payload(repo_root: Path) -> Dict[str, Any]:
     bundles_txt = (pol_dir / "policy_bundles.yaml").read_text(encoding="utf-8")
 
     grp_by_prefix = {
-        "E": "English 08-17",
-        "K": "Key 08-17",
+        "E": "English 10-17",
+        "K": "Key 08-13",
         "A": "Ardern 17-23",
     }
     short_era_labels = {
-        "era_key_english_2008_2017": "Key / English (2008-17)",
+        "era_key_2008_2012": "Key (2008-12)",
+        "era_english_2013_2017": "English (2013-17)",
         "era_ardern_2017_2023": "Ardern (2017-23)",
         "era_ardern_keep2017_counterfactual": "Ardern Keep-2017 (CF)",
         "era_luxon_coalition_2023_2026": "Luxon Coalition (2023-26)",
@@ -437,11 +438,13 @@ def load_era_explorer_payload(repo_root: Path) -> Dict[str, Any]:
         alias = blk.get("Legacy_Alias", eid)
         dials: Dict[str, float] = {}
         for k, v in blk.items():
-            if k in ("Label", "Legacy_Alias", "Reanchor_2023", "Profile_Anchor"):
+            if k in ("Label", "Legacy_Alias", "Reanchor_2023", "Profile_Anchor", "LTFM_Vintage", "Shock_LTFM_Vintage"):
                 continue
             cn = cid_to_code.get(k) or parse_commitment_code_py(k)
             if cn > 0:
                 dials[str(cn)] = round(float(v), 4)
+        ltfm_vin = blk.get("LTFM_Vintage", "LTFM_2025").strip().strip('"').strip("'")
+        shk_vin = blk.get("Shock_LTFM_Vintage", "").strip().strip('"').strip("'")
         eras_payload.append(
             {
                 "id": eid,
@@ -449,17 +452,114 @@ def load_era_explorer_payload(repo_root: Path) -> Dict[str, Any]:
                 "shortLabel": short_era_labels.get(eid, alias),
                 "legacyAlias": alias,
                 "profileAnchor": prof_anc,
+                "ltfmVintage": ltfm_vin,
+                "shockLtfmVintage": shk_vin,
                 "explorerProfileTag": profile_to_explorer_tag.get(prof_anc, "Dunedin_22"),
                 "isCounterfactual": ("counterfactual" in eid.lower()) or ("counterfactual" in alias.lower()),
                 "dialsByCodeNum": dials,
             }
         )
 
+    ltfm_payload = load_ltfm_vintages_js_payload(pol_dir / "ltfm_vintages.yaml", cid_to_code)
+
     return {
         "eraPresetOrder": era_order,
         "eras": eras_payload,
         "historicalCatalogRows": hist_rows_js,
         "switchingCostsByCodeNum": sw_by_code,
+        "ltfmVintageOrder": ltfm_payload["vintageOrder"],
+        "canonicalLockVintage": ltfm_payload["canonicalLockVintage"],
+        "ltfmVintages": ltfm_payload["vintages"],
+    }
+
+
+def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, int]) -> Dict[str, Any]:
+    """Parse declarative 2-level ltfm_vintages.yaml (including 2009 & 2021 mid-era shock vintages)."""
+    assert ltfm_yaml_path.is_file(), f"Missing declarative vintage LTFM spec: {ltfm_yaml_path}"
+    raw_txt = ltfm_yaml_path.read_text(encoding="utf-8")
+    ord_m = re.search(r"Vintage_Order:\s*\[([^\]]+)\]", raw_txt)
+    assert ord_m, "Missing Metadata.Vintage_Order in ltfm_vintages.yaml"
+    v_order = [t.strip().strip('"').strip("'") for t in ord_m.group(1).split(",") if t.strip()]
+    lock_m = re.search(r'Canonical_Lock_Vintage:\s*"?([A-Za-z0-9_]+)"?', raw_txt)
+    canon_lock = lock_m.group(1) if lock_m else "LTFM_2025"
+
+    v_blocks: Dict[str, Dict[str, Any]] = {}
+    cur_top: str | None = None
+    for raw_ln in raw_txt.splitlines():
+        ln = raw_ln.split("#", 1)[0].rstrip()
+        if not ln.strip():
+            continue
+        m_top = re.match(r"^([A-Za-z0-9_]+):\s*$", ln)
+        if m_top:
+            cur_top = m_top.group(1)
+            if cur_top != "Metadata":
+                v_blocks[cur_top] = {"bakedByCodeNum": {}}
+            continue
+        if not cur_top or cur_top == "Metadata":
+            continue
+        m_bc = re.match(r"^\s{2}Baked_Carryover_Commitments:\s*\[(.*)\]\s*$", ln)
+        if m_bc:
+            inner = m_bc.group(1).strip()
+            if inner:
+                for tok in inner.split(","):
+                    item = tok.strip().strip('"').strip("'")
+                    if not item or item.upper() == "NONE":
+                        continue
+                    if "=" in item:
+                        ck, cv_s = item.split("=", 1)
+                        val = float(cv_s.strip())
+                    else:
+                        ck, val = item, 1.0
+                    ck = ck.strip()
+                    cn = cid_to_code.get(ck) or parse_commitment_code_py(ck)
+                    assert cn > 0, f"Unknown Baked_Carryover_Commitments key {ck} in {cur_top}"
+                    v_blocks[cur_top]["bakedByCodeNum"][str(cn)] = round(val, 4)
+            continue
+        m_kv = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*(.*?)\s*$", ln)
+        if m_kv:
+            k, v_str = m_kv.group(1), m_kv.group(2).strip().strip('"').strip("'")
+            v_blocks[cur_top][k] = v_str
+
+    vintages_out: Dict[str, Any] = {}
+    for vid in v_order:
+        assert vid in v_blocks, f"Vintage {vid} missing from ltfm_vintages.yaml"
+        b = v_blocks[vid]
+        paired_cid = b.get("Paired_Shock_Commitment", "").strip()
+        paired_code = (cid_to_code.get(paired_cid) or parse_commitment_code_py(paired_cid)) if paired_cid else 0
+        vintages_out[vid] = {
+            "id": vid,
+            "label": b["Label"],
+            "shortLabel": b["Short_Label"],
+            "toggleLabel": b.get("Toggle_Label", b["Short_Label"]),
+            "statementYear": int(float(b["Statement_Year"])),
+            "sourceAnchor": b["Source_Anchor"],
+            "isCanonical2025": str(b.get("Is_Canonical_2025", "false")).lower() == "true",
+            "isMidEraShock": str(b.get("Is_Mid_Era_Shock", "false")).lower() == "true",
+            "pairedShockCommitment": paired_cid,
+            "pairedShockCodeNum": paired_code,
+            "debtInitPct": float(b["Debt_Init_PctGDP"]),
+            "debtYr3Pct": float(b["Debt_Yr3_PctGDP"]),
+            "debtYr42Pct": float(b["Debt_Yr42_PctGDP"]),
+            "debtYr60Pct": float(b["Debt_Yr60_PctGDP"]),
+            "debtPower": float(b["Debt_Power"]),
+            "taxInitPct": float(b["Tax_Init_PctGDP"]),
+            "taxDrift60Pp": float(b["Tax_Drift_60Yr_Pp"]),
+            "taxPower": float(b["Tax_Power"]),
+            "gdpB0": float(b["GDP_B0"]),
+            "realGdpGrowthYr": float(b["Real_GDP_Growth_Yr"]),
+            "compoundRateYr": float(b["Compound_Rate_Yr"]),
+            "realYieldBase": float(b["Real_Bond_Yield_Base"]),
+            "realYieldThreshPct": float(b["Real_Bond_Yield_Threshold_PctGDP"]),
+            "realYieldSlope": float(b["Real_Bond_Yield_Slope"]),
+            "realYieldGamma": float(b["Real_Bond_Yield_Gamma"]),
+            "realYieldMaxEx": float(b["Real_Bond_Yield_MaxEx"]),
+            "ltfmNetMigBaseK": float(b["LTFM_Net_Mig_Base_k"]),
+            "bakedByCodeNum": b["bakedByCodeNum"],
+        }
+    return {
+        "vintageOrder": v_order,
+        "canonicalLockVintage": canon_lock,
+        "vintages": vintages_out,
     }
 
 

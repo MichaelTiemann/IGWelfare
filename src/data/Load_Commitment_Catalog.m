@@ -292,7 +292,7 @@ for e = 1:nE
     fns = fieldnames(B);
     for f = 1:numel(fns)
         fn = fns{f};
-        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor'}))
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
             continue;
         end
         idx = find(strcmpi(cids, fn), 1);
