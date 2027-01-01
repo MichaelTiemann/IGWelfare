@@ -172,7 +172,7 @@
         <div class="btn-row" id="viewBtnsRow">
           <button type="button" class="view-btn active" data-view="multipliers">View A: Groupings &amp; Multipliers</button>
           <button type="button" class="view-btn" data-view="wedges">View B: Additionality &amp; Shapley</button>
-          <button type="button" class="view-btn" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
+          <button type="button" class="view-btn" id="btnViewCTraj" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
           <button type="button" class="view-btn" data-view="lenses">View D: 8-Lens Translator</button>
           <button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>
           <button type="button" class="view-btn" data-view="consolidated" title="Horizon-3 Headline Camouflage vs. Consolidated 4-Sector SFC Reality &amp; 4+1+E4 Fiduciary Mandate Scorecard (Tables 46–47)">View F: Consolidated Reality &amp; E4</button>
@@ -274,7 +274,7 @@
     <!-- 4-CARD KPI SUMMARY STRIP -->
     <div class="kpi-grid">
       <div class="kpi-box" id="kpiBox1">
-        <div class="kpi-title">4-Yr OBEGALx Crown Cash (FY24–27)</div>
+        <div class="kpi-title" id="kpiObegalTitle">4-Yr OBEGALx Crown Cash (FY24–27)</div>
         <div class="kpi-main" id="kpiObegalMain">-NZ$11.85B</div>
         <div class="kpi-sub" id="kpiObegalSub">4-Yr Policy Scale: NZ$35.60B</div>
       </div>
@@ -289,12 +289,12 @@
         <div class="kpi-sub" id="kpiGeSub">-NZ$8.28 per $1 scale (Lens 4 GE)</div>
       </div>
       <div class="kpi-box" id="kpiBox4">
-        <div class="kpi-title">Cross-Gate Additionality &amp; 2065 / Yr-60 Debt</div>
+        <div class="kpi-title" id="kpiWedgeTitle">Cross-Gate Additionality &amp; 2065 / Yr-60 Debt</div>
         <div class="kpi-main" id="kpiWedgeMain">-NZ$69.06B (+30.6%)</div>
         <div class="kpi-sub" id="kpiWedgeSub">2065 Net Debt: 127.3% GDP (Table 21 SS0) · Yr 60: 185.0%</div>
       </div>
       <div class="kpi-box" id="kpiBox5">
-        <div class="kpi-title">Net Migration vs. LTFM Baseline</div>
+        <div class="kpi-title" id="kpiMigTitle">Net Migration vs. 2025 LTFM Baseline</div>
         <div class="kpi-main" id="kpiMigMain">-120.8% vs LTFM</div>
         <div class="kpi-sub" id="kpiMigSub">Skilled Flow: -36.8k/yr (Base 30.5k/yr)</div>
       </div>

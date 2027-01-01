@@ -891,7 +891,7 @@
       : null;
     const uVecIn  = CATALOG.map((_, i) => (uVecRaw && uVecRaw[i] !== undefined ? Number(uVecRaw[i]) || 0.0 : 0.0));
     const uVec    = vSpec
-      ? CATALOG.map((c, i) => uVecIn[i] - (Number(vSpec.bakedByCodeNum[String(c.codeNum)]) || 0.0))
+      ? CATALOG.map((c, i) => Math.max(-1.0, Math.min(1.0, uVecIn[i] - (Number(vSpec.bakedByCodeNum[String(c.codeNum)]) || 0.0))))
       : uVecIn;
     const harvYrs = (harvYrsOpt === 15 || harvYrsOpt === 20 || harvYrsOpt === 25) ? harvYrsOpt : 20;
     const yHarv   = 2024 + harvYrs;
@@ -1358,11 +1358,15 @@
     // LTFM Net Migration (+/- % & k/yr) Diagnostic (unfunded SS2 giveaways earn zero skilled-retention bonus):
     const isFi = (profileTag === "Finland_2025");
     const ltfmBaseK = isFi ? 31.2 : (vSpec ? vSpec.ltfmNetMigBaseK : 30.5);
-    const mobPoolK  = isFi ? 390.0 : 420.0;
-    const dEmigPre  = PPre.Emig_Nat - P0.Emig_Nat;
-    const dEmigSS2  = (P1.Emig_Nat - PPre.Emig_Nat) * ss2FundedShare + (hasSS2Pos ? 0.010 * (1.0 - ss2FundedShare) : 0.0);
-    const dEmigNat  = dEmigPre + dEmigSS2;
-    const u07Eff    = uByCode(uVec, 7) * 0.5915;
+    const mobPoolK   = isFi ? 390.0 : 420.0;
+    const emigOutCap = (vSpec && vSpec.emigOutflowRateCap)
+      ? Number(vSpec.emigOutflowRateCap)
+      : ((LTFM_VINTAGES.LTFM_2025 && Number(LTFM_VINTAGES.LTFM_2025.emigOutflowRateCap)) || 0.040);
+    const dEmigPre    = PPre.Emig_Nat - P0.Emig_Nat;
+    const dEmigSS2    = (P1.Emig_Nat - PPre.Emig_Nat) * ss2FundedShare + (hasSS2Pos ? 0.010 * (1.0 - ss2FundedShare) : 0.0);
+    const dEmigRawNat = dEmigPre + dEmigSS2;
+    const dEmigNat    = (dEmigRawNat > 0.0) ? (emigOutCap * Math.tanh(dEmigRawNat / emigOutCap)) : dEmigRawNat;
+    const u07Eff      = uByCode(uVec, 7) * 0.5915;
     const skilledFlowK = -mobPoolK * dEmigNat;
     const netMigDeltaK = skilledFlowK + 1.20 * u07Eff;
     const netMigPctLtfm = 100.0 * (netMigDeltaK / ltfmBaseK);
@@ -1595,22 +1599,34 @@
     return lensSeriesFromLedger(L, lensKey)[idx];
   }
 
+  function getBakedBaselineUVec(profileTagOpt) {
+    const pTag = (profileTagOpt && PROFILE_SPECS[profileTagOpt]) ? profileTagOpt : "Dunedin_22";
+    const isNzJur = ((PROFILE_SPECS[pTag] && PROFILE_SPECS[pTag].jur) || "NZ") === "NZ";
+    const vSpec = (isNzJur && LTFM_VINTAGES[activeLtfmVintageId] && !LTFM_VINTAGES[activeLtfmVintageId].isCanonical2025)
+      ? LTFM_VINTAGES[activeLtfmVintageId]
+      : null;
+    if (!vSpec || !vSpec.bakedByCodeNum) return new Array(CATALOG.length).fill(0.0);
+    return CATALOG.map(c => Number(vSpec.bakedByCodeNum[String(c.codeNum)]) || 0.0);
+  }
+
   function evalLensTrajectory(idx0List, stArr, lensKey, forceGE, profileTag, harvYrsOpt, persistModeOpt) {
     const meta = LENS_META[lensKey] || LENS_META.lens4;
     const useSilo = meta.isSilo && !forceGE;
     if (idx0List.length === 0) return new Array(YEARS.length).fill(0.0);
+    const uBase = getBakedBaselineUVec(profileTag);
     if (useSilo) {
       const sumSeries = new Array(YEARS.length).fill(0.0);
       idx0List.forEach(i0 => {
-        if (stArr[i0] === 0) return;
-        const ui = new Array(CATALOG.length).fill(0.0);
-        ui[i0] = (-stArr[i0]) * CATALOG[i0].refDir;
+        const uTarget = (-stArr[i0]) * CATALOG[i0].refDir;
+        if (Math.abs(uTarget - uBase[i0]) < 1e-12) return;
+        const ui = uBase.slice();
+        ui[i0] = uTarget;
         const sArr = lensSeriesFromLedger(evalVectorLedger(ui, profileTag, harvYrsOpt, persistModeOpt), lensKey);
         for (let t = 0; t < YEARS.length; t++) sumSeries[t] += sArr[t];
       });
       return sumSeries;
     }
-    const uSub = new Array(CATALOG.length).fill(0.0);
+    const uSub = uBase.slice();
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
     return lensSeriesFromLedger(evalVectorLedger(uSub, profileTag, harvYrsOpt, persistModeOpt), lensKey);
   }
@@ -1622,12 +1638,14 @@
     if (idx0List.length === 0) {
       return { val: 0.0, claimed: 0.0, pvScale: 0.0, obegal4: 0.0, pv25: 0.0, debt65: 200.0, ledger: null };
     }
+    const uBase = getBakedBaselineUVec(profileTag);
     if (useSilo) {
       let sumVal = 0.0, sumClm = 0.0, sumPvSc = 0.0, sumOb4 = 0.0, sumPv25 = 0.0;
       idx0List.forEach(i0 => {
-        if (stArr[i0] === 0) return;
-        const ui = new Array(CATALOG.length).fill(0.0);
-        ui[i0] = (-stArr[i0]) * CATALOG[i0].refDir;
+        const uTarget = (-stArr[i0]) * CATALOG[i0].refDir;
+        if (Math.abs(uTarget - uBase[i0]) < 1e-12) return;
+        const ui = uBase.slice();
+        ui[i0] = uTarget;
         const Li = evalVectorLedger(ui, profileTag, harvYrsOpt, persistModeOpt);
         sumVal  += lensValueFromLedger(Li, lensKey, auditIdx);
         sumClm  += Li.claimed4Yr;
@@ -1635,12 +1653,12 @@
         sumOb4  += Li.obegal4Yr;
         sumPv25 += Li.pv25;
       });
-      const uFull = new Array(CATALOG.length).fill(0.0);
+      const uFull = uBase.slice();
       idx0List.forEach(i0 => { uFull[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
       const Lge = evalVectorLedger(uFull, profileTag, harvYrsOpt, persistModeOpt);
       return { val: sumVal, claimed: sumClm, pvScale: sumPvSc, obegal4: sumOb4, pv25: sumPv25, debt65: Lge.debtShock[Lge.debtShock.length - 1], ledger: Lge };
     }
-    const uSub = new Array(CATALOG.length).fill(0.0);
+    const uSub = uBase.slice();
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
     const L = evalVectorLedger(uSub, profileTag, harvYrsOpt, persistModeOpt);
     return {

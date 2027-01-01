@@ -56,6 +56,49 @@ class TestMirageWaveS3b(unittest.TestCase):
         self.assertIn("SE_SCB1987", sync_src)
         self.assertIn("Sweden_2025", sync_src)
 
+    def test_mirage_ui_js_and_assembled_html_script_syntax(self) -> None:
+        engine = find_js_engine()
+        if engine is None:
+            return
+        kind, bin_path = engine
+        ui_js_path = REPO_ROOT / "web" / "views" / "mirage" / "mirage_ui.js"
+        html_path = REPO_ROOT / "docs" / "igwelfare_policy_mirage_explorer.html"
+        sources = [("mirage_ui.js", ui_js_path.read_text(encoding="utf-8"))]
+        if html_path.is_file():
+            import re as _re
+            raw_html = html_path.read_text(encoding="utf-8")
+            for idx, m in enumerate(
+                _re.finditer(r"<script(?![^>]*application/json)[^>]*>([\s\S]*?)</script>", raw_html)
+            ):
+                body = m.group(1).strip()
+                if body:
+                    sources.append((f"html_script_{idx}", body))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for tag, src in sources:
+                js_f = Path(tmp) / f"{tag}.js"
+                if kind == "node":
+                    js_f.write_text(src, encoding="utf-8")
+                    proc = subprocess.run(
+                        [str(bin_path), "--check", str(js_f)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                else:
+                    js_f.write_text(f"new Function({json.dumps(src)});\n", encoding="utf-8")
+                    proc = subprocess.run(
+                        [str(bin_path), str(js_f)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                self.assertEqual(
+                    proc.returncode,
+                    0,
+                    msg=f"JS syntax check failed on {tag}:\n{proc.stdout}\n{proc.stderr}",
+                )
+
     def test_mirage_core_js_dom_and_markup_purity(self) -> None:
         verify_core_js_purity(self.core_js_path)
         with tempfile.TemporaryDirectory() as tmp:
@@ -227,6 +270,18 @@ class TestMirageWaveS3b(unittest.TestCase):
                 "const v21 = E.getLtfmVintageSpec('LTFM_2021');\n"
                 "if (!(tgtArd.shockLtfmVintage === 'LTFM_2021' && v21.pairedShockCodeNum === 306 && La21.debtBase[0] > La16.debtBase[0] + 8.0 && Math.abs(La21.pv25 - La16.pv25) > 1.0)) {\n"
                 "  throw new Error('Ardern 2016 Pre-COVID vs 2021 Post-COVID (A06) LTFM separation failed');\n"
+                "}\n"
+                "E.setActiveLtfmVintage('LTFM_2013');\n"
+                "const stEngS = E.parsePolicyExpression('era_english_2013_2017', null, 20, 'sustained').itemState;\n"
+                "const b2013 = E.getLtfmVintageSpec('LTFM_2013').bakedByCodeNum || {};\n"
+                "const uEngS = E.stateToUVec(stEngS);\n"
+                "const actEng = E.CATALOG.map((c, i) => Math.abs(uEngS[i] - (Number(b2013[String(c.codeNum)]) || 0)) > 1e-9 ? i : -1).filter(i => i >= 0);\n"
+                "const siloEng2013 = [1,2,3,4].reduce((acc, ln) => acc + E.evalSubset(actEng.filter(i => E.CATALOG[i].lane === ln), stEngS, 'lens4', false, 'MetroSqueeze_GUiNZ', 20, 'sustained', 42).val, 0.0);\n"
+                "E.setActiveLtfmVintage('LTFM_2025');\n"
+                "const stLuxM = E.parsePolicyExpression('era_luxon_coalition_2023_2026', null, 20, 'sustained').itemState;\n"
+                "const LluxM = E.evalVectorLedger(E.stateToUVec(stLuxM), 'Dunedin_22', 20, 'sustained');\n"
+                "if (!(siloEng2013 > 20.0 && LluxM.netMigDeltaK > -22.0 && LluxM.netMigDeltaK < -12.0)) {\n"
+                "  throw new Error('Vintage silo carryover or outflow saturation check failed: siloEng=' + siloEng2013 + ', luxMig=' + LluxM.netMigDeltaK);\n"
                 "}\n"
                 "const tgtLux = E.getEraStepperTargets('era_luxon_coalition_2023_2026');\n"
                 "const pE03 = E.CODE_TO_POS[203];\n"

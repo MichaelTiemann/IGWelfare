@@ -474,7 +474,7 @@ def load_era_explorer_payload(repo_root: Path) -> Dict[str, Any]:
 
 
 def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, int]) -> Dict[str, Any]:
-    """Parse declarative 2-level ltfm_vintages.yaml (including 2009 & 2021 mid-era shock vintages)."""
+    """Parse declarative 2-level ltfm_vintages.yaml (including 6-yr pre-era run-up & shock vintages)."""
     assert ltfm_yaml_path.is_file(), f"Missing declarative vintage LTFM spec: {ltfm_yaml_path}"
     raw_txt = ltfm_yaml_path.read_text(encoding="utf-8")
     ord_m = re.search(r"Vintage_Order:\s*\[([^\]]+)\]", raw_txt)
@@ -493,7 +493,7 @@ def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, i
         if m_top:
             cur_top = m_top.group(1)
             if cur_top != "Metadata":
-                v_blocks[cur_top] = {"bakedByCodeNum": {}}
+                v_blocks[cur_top] = {"bakedByCodeNum": {}, "pre6YrDebtPct": [], "pre6YrObegalPct": []}
             continue
         if not cur_top or cur_top == "Metadata":
             continue
@@ -515,6 +515,18 @@ def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, i
                     assert cn > 0, f"Unknown Baked_Carryover_Commitments key {ck} in {cur_top}"
                     v_blocks[cur_top]["bakedByCodeNum"][str(cn)] = round(val, 4)
             continue
+        m_p6 = re.match(r"^\s{2}Pre6Yr_Debt_PctGDP:\s*\[(.*)\]\s*$", ln)
+        if m_p6:
+            v_blocks[cur_top]["pre6YrDebtPct"] = [round(float(x.strip()), 2) for x in m_p6.group(1).split(",") if x.strip()]
+            continue
+        m_ob6 = re.match(r"^\s{2}Pre6Yr_OBEGAL_PctGDP:\s*\[(.*)\]\s*$", ln)
+        if m_ob6:
+            v_blocks[cur_top]["pre6YrObegalPct"] = [round(float(x.strip()), 2) for x in m_ob6.group(1).split(",") if x.strip()]
+            continue
+        m_ecap = re.match(r"^\s{2}Emig_Outflow_Rate_Cap:\s*([0-9.+-eE]+)\s*$", ln)
+        if m_ecap:
+            v_blocks[cur_top]["emigOutflowRateCap"] = round(float(m_ecap.group(1)), 4)
+            continue
         m_kv = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*(.*?)\s*$", ln)
         if m_kv:
             k, v_str = m_kv.group(1), m_kv.group(2).strip().strip('"').strip("'")
@@ -526,18 +538,28 @@ def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, i
         b = v_blocks[vid]
         paired_cid = b.get("Paired_Shock_Commitment", "").strip()
         paired_code = (cid_to_code.get(paired_cid) or parse_commitment_code_py(paired_cid)) if paired_cid else 0
+        d_init = float(b["Debt_Init_PctGDP"])
+        pre6 = b["pre6YrDebtPct"]
+        assert len(pre6) == 7 and abs(pre6[-1] - d_init) < 1e-6, (
+            f"Pre6Yr_Debt_PctGDP in {vid} must have 7 annual points ending at Debt_Init_PctGDP ({d_init}), got {pre6}"
+        )
         vintages_out[vid] = {
             "id": vid,
             "label": b["Label"],
             "shortLabel": b["Short_Label"],
             "toggleLabel": b.get("Toggle_Label", b["Short_Label"]),
             "statementYear": int(float(b["Statement_Year"])),
+            "displayStartYear": int(float(b.get("Display_Start_Year", "2023"))),
             "sourceAnchor": b["Source_Anchor"],
             "isCanonical2025": str(b.get("Is_Canonical_2025", "false")).lower() == "true",
             "isMidEraShock": str(b.get("Is_Mid_Era_Shock", "false")).lower() == "true",
             "pairedShockCommitment": paired_cid,
             "pairedShockCodeNum": paired_code,
-            "debtInitPct": float(b["Debt_Init_PctGDP"]),
+            "pre6YrDebtPct": pre6,
+            "pre6YrObegalPct": b["pre6YrObegalPct"],
+            "emigOutflowRateCap": float(b.get("emigOutflowRateCap", 0.04)),
+            "pre6YrGdpGrowthYr": float(b.get("Pre6Yr_RealGDP_Growth_Yr", b["Real_GDP_Growth_Yr"])),
+            "debtInitPct": d_init,
             "debtYr3Pct": float(b["Debt_Yr3_PctGDP"]),
             "debtYr42Pct": float(b["Debt_Yr42_PctGDP"]),
             "debtYr60Pct": float(b["Debt_Yr60_PctGDP"]),

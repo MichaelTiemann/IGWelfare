@@ -187,7 +187,9 @@ ce_mult_surr = 2.84;
 isFiProf     = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
 ltfmBaseK    = get_opt(Opts, 'LTFM_Net_Mig_Base_k', 30.5 + 0.7 * double(isFiProf));
 mobPoolK     = 420.0 - 30.0 * double(isFiProf);
-dEmigNat     = P1.Emig_Nat - P0.Emig_Nat;
+emigOutCap   = get_opt(Opts, 'Emig_Outflow_Rate_Cap', 0.040);
+dEmigRawNat  = P1.Emig_Nat - P0.Emig_Nat;
+dEmigNat     = double(dEmigRawNat <= 0.0) .* dEmigRawNat + double(dEmigRawNat > 0.0) .* (emigOutCap * tanh(dEmigRawNat / emigOutCap));
 u07Eff       = u_by_code(uVec, Cat, 7) * 0.5915;
 netMigDeltaK = -mobPoolK * dEmigNat + 1.20 * u07Eff;
 netMigPctLtfm= 100.0 * (netMigDeltaK / ltfmBaseK);
@@ -1473,7 +1475,7 @@ end
 u_baked = zeros(numel(uVecIn), 1);
 n_copy  = min(numel(uVecIn), numel(V.u_Baked_Carryover));
 u_baked(1:n_copy) = double(V.u_Baked_Carryover(1:n_copy));
-u_eff = uVecIn - u_baked;
+u_eff = max(-1.0, min(1.0, uVecIn - u_baked));
 
 % Build 43-year vintage Debt_B0, Tax_B0, GDP_B, and Compounding Matrix:
 T_len   = numel(yr);

@@ -320,6 +320,245 @@
     return ctx;
   }
 
+  const PRE_RUNUP_IDX_YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023];
+  const FI_PRE6_DEBT_PCT = [75.4, 72.8, 72.1, 79.8, 78.6, 81.2, 84.5];
+  const FI_PRE6_OBEGAL_PCT = [-0.7, -0.9, -0.9, -5.5, -2.8, -0.4, -2.9];
+  const SE_PRE6_OFFSETS_PP = [-0.8, -2.4, -4.6, +1.5, -1.2, -0.9, 0.0];
+  const SE_PRE6_OBEGAL_PCT = [1.4, 0.8, 0.6, -2.8, 0.0, 1.2, -0.6];
+
+  function getActiveLtfmDisplayCtx(LActOpt) {
+    const pSpec = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) || null;
+    const jur = (pSpec && pSpec.jur) ? pSpec.jur : "NZ";
+    const isNz = (jur === "NZ");
+    const vSpec = (isNz && IGW_ENGINE.getLtfmVintageSpec) ? IGW_ENGINE.getLtfmVintageSpec() : null;
+    const v2025 = (IGW_ENGINE.LTFM_VINTAGES && IGW_ENGINE.LTFM_VINTAGES.LTFM_2025) || null;
+    const isCanon2025 = !isNz || !vSpec || Boolean(vSpec.isCanonical2025);
+
+    let shortLabel = "2025 LTFM";
+    let fullLabel = "Table 21 SS0 (2025 NZ Treasury LTFM)";
+    let baseShortTag = "SS0";
+    let dashedLegendLbl = "Dashed: SS0 (Table 21)";
+    let jurName = "New Zealand (Dunedin 1972 Anchor)";
+    if (jur === "FI") {
+      shortLabel = "FI 2025 LTFM";
+      fullLabel = "Finland MoF Long-Term Sustainability Baseline (SS0)";
+      baseShortTag = "SS0 (FI)";
+      dashedLegendLbl = "Dashed: SS0 (FI Base)";
+      jurName = "Finland (FBC 1987 Cohort)";
+    } else if (jur === "SE") {
+      shortLabel = "SE 2025 LTFM";
+      fullLabel = "Sweden Fiscal Framework Sustainability Baseline (SS0)";
+      baseShortTag = "SS0 (SE)";
+      dashedLegendLbl = "Dashed: SS0 (SE Base)";
+      jurName = "Sweden (SCB 1987 Cohort)";
+    } else {
+      if (activeProfile === "MetroSqueeze_GUiNZ") {
+        jurName = "New Zealand (GUiNZ 2009 MetroSqueeze)";
+      }
+      if (!isCanon2025 && vSpec) {
+        shortLabel = vSpec.shortLabel || "LTFM";
+        fullLabel = vSpec.label || `${shortLabel} Baseline`;
+        baseShortTag = shortLabel;
+        dashedLegendLbl = `Dashed: ${shortLabel} Base`;
+      }
+    }
+
+    const yStart = (isNz && !isCanon2025 && vSpec) ? (Number(vSpec.displayStartYear) || 2023) : 2023;
+    const yShift = yStart - 2023;
+    const yPreStart = yStart - 6;
+    const yEnd = yStart + 42;
+    const yZoomEnd = yStart + 22;
+    const y60 = yStart + 60;
+    const fy1 = String((yStart + 1) % 100).padStart(2, "0");
+    const fy4 = String((yStart + 4) % 100).padStart(2, "0");
+    const shiftYr = y => (y === null || y === undefined ? y : (y + yShift));
+
+    const d0Now = (LActOpt && LActOpt.debtBase && LActOpt.debtBase.length > 0)
+      ? LActOpt.debtBase[0]
+      : ((vSpec && isNz) ? vSpec.debtInitPct : (jur === "FI" ? 84.5 : 38.8));
+    let pre6DebtPct;
+    let pre6ObegalPct;
+    let pre6GdpGrowthYr = 0.020;
+    if (jur === "FI") {
+      const dShift = d0Now - FI_PRE6_DEBT_PCT[6];
+      pre6DebtPct = FI_PRE6_DEBT_PCT.map(v => v + dShift);
+      pre6ObegalPct = FI_PRE6_OBEGAL_PCT.slice();
+      pre6GdpGrowthYr = 0.0125;
+    } else if (jur === "SE") {
+      pre6DebtPct = SE_PRE6_OFFSETS_PP.map(dv => Math.max(5.0, d0Now + dv));
+      pre6ObegalPct = SE_PRE6_OBEGAL_PCT.slice();
+      pre6GdpGrowthYr = 0.0185;
+    } else {
+      const srcV = (!isCanon2025 && vSpec) ? vSpec : v2025;
+      if (srcV && Array.isArray(srcV.pre6YrDebtPct) && srcV.pre6YrDebtPct.length === 7) {
+        const dShift = d0Now - srcV.pre6YrDebtPct[6];
+        pre6DebtPct = srcV.pre6YrDebtPct.map(v => v + dShift);
+        pre6GdpGrowthYr = Number(srcV.pre6YrGdpGrowthYr) || 0.024;
+      } else {
+        pre6DebtPct = [d0Now, d0Now, d0Now, d0Now, d0Now, d0Now, d0Now];
+      }
+      pre6ObegalPct = (srcV && Array.isArray(srcV.pre6YrObegalPct) && srcV.pre6YrObegalPct.length === 7)
+        ? srcV.pre6YrObegalPct.slice()
+        : [0, 0, 0, 0, 0, 0, 0];
+    }
+    const gdp0Now = (LActOpt && LActOpt.gdpBaseB && LActOpt.gdpBaseB.length > 0)
+      ? LActOpt.gdpBaseB[0]
+      : ((vSpec && isNz) ? vSpec.gdpB0 : 427.0);
+    const pre6ObegalB = pre6ObegalPct.map((op, kk) => (op / 100.0) * gdp0Now * Math.pow(1.0 + pre6GdpGrowthYr, kk - 6));
+
+    return {
+      jur,
+      isNz,
+      isCanon2025,
+      jurName,
+      shortLabel,
+      fullLabel,
+      baseShortTag,
+      dashedLegendLbl,
+      yPreStart,
+      yStart,
+      yShift,
+      yEnd,
+      yZoomEnd,
+      y60,
+      fyRange: `FY${fy1}–${fy4}`,
+      pre6IdxYears: PRE_RUNUP_IDX_YEARS,
+      pre6DebtPct,
+      pre6ObegalPct,
+      pre6ObegalB,
+      pre6GdpGrowthYr,
+      shiftYr
+    };
+  }
+
+  function drawPreEraRunUpBand(ctx, x0, y0, w, h, xOf, yOf, ltfmCtx, preValuesOpt, strokeColOpt, asFlowBarsOpt) {
+    const xPre0 = xOf(2017);
+    const xOnset = xOf(2023);
+    if (xOnset > xPre0 + 1) {
+      ctx.save();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.13)";
+      ctx.fillRect(xPre0 + 0.5, y0 + 1, xOnset - xPre0, h - 2);
+
+      if (Array.isArray(preValuesOpt) && preValuesOpt.length === 7) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(xPre0 + 0.5, y0 + 1, xOnset - xPre0 - 0.5, h - 2);
+        ctx.clip();
+        const yMapPre = asFlowBarsOpt
+          ? (pct => y0 + (0.5 - Math.max(-9.6, Math.min(9.6, pct)) / 20.0) * h)
+          : yOf;
+        if (asFlowBarsOpt) {
+          const bwPre = (w / 49.0) * 0.52;
+          const yZ = yMapPre(0);
+          PRE_RUNUP_IDX_YEARS.forEach((yrIdx, k) => {
+            const v = preValuesOpt[k];
+            const py = yMapPre(v);
+            ctx.fillStyle = v >= 0 ? "rgba(15, 112, 92, 0.28)" : "rgba(180, 83, 9, 0.28)";
+            ctx.fillRect(xOf(yrIdx) - bwPre / 2, Math.min(py, yZ), bwPre, Math.max(1, Math.abs(py - yZ)));
+          });
+        }
+        ctx.strokeStyle = strokeColOpt || "#475569";
+        ctx.lineWidth = asFlowBarsOpt ? 1.65 : 2.0;
+        ctx.beginPath();
+        PRE_RUNUP_IDX_YEARS.forEach((yrIdx, k) => {
+          const px = xOf(yrIdx), py = yMapPre(preValuesOpt[k]);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.15;
+      ctx.setLineDash([3, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(xOnset, y0 + 1);
+      ctx.lineTo(xOnset, y0 + h - 1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 8.5px sans-serif";
+      ctx.textAlign = "center";
+      const endObPct = (asFlowBarsOpt && Array.isArray(preValuesOpt)) ? preValuesOpt[6] : 0;
+      const preLbl = asFlowBarsOpt ? `Hist: ${endObPct >= 0 ? "+" : ""}${endObPct.toFixed(1)}% GDP` : "6y Run-Up";
+      ctx.fillText(preLbl, (xPre0 + xOnset) * 0.5, y0 + h - 6);
+      ctx.restore();
+    }
+  }
+
+  function drawPreEraObegalMiniPanel(ctx, x0, y0, wPre, h, ltfmCtx) {
+    const vals = ltfmCtx.pre6ObegalPct;
+    const yLim = Math.max(4.0, Math.max(...vals.map(Math.abs)) * 1.26);
+    const xPreOf = yrIdx => x0 + 10 + ((yrIdx - 2017) / 6.0) * (wPre - 20);
+    const yPreOf = pct => y0 + (0.5 - pct / (2.0 * yLim)) * h;
+    const yZ = yPreOf(0);
+
+    ctx.save();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(x0, y0, wPre, h);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0, y0, wPre, h);
+
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(x0, yZ);
+    ctx.lineTo(x0 + wPre, yZ);
+    ctx.stroke();
+
+    const bw = ((wPre - 20) / 7.0) * 0.58;
+    PRE_RUNUP_IDX_YEARS.forEach((yrIdx, k) => {
+      const v = vals[k];
+      const py = yPreOf(v);
+      ctx.fillStyle = v >= 0 ? "rgba(71, 85, 105, 0.36)" : "rgba(185, 28, 28, 0.34)";
+      ctx.fillRect(xPreOf(yrIdx) - bw / 2, Math.min(py, yZ), bw, Math.max(1, Math.abs(py - yZ)));
+    });
+
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    PRE_RUNUP_IDX_YEARS.forEach((yrIdx, k) => {
+      const px = xPreOf(yrIdx), py = yPreOf(vals[k]);
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    const endV = vals[6];
+    ctx.fillStyle = endV >= 0 ? "#334155" : "#991b1b";
+    ctx.beginPath();
+    ctx.arc(xPreOf(2023), yPreOf(endV), 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 8.7px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Total (% GDP)", x0 + 5, y0 + 12);
+    ctx.textAlign = "center";
+    ctx.fillText(`${ltfmCtx.yStart}: ${endV >= 0 ? "+" : ""}${endV.toFixed(1)}%`, x0 + wPre * 0.5, y0 + h - 6);
+
+    ctx.fillStyle = "#0f293a";
+    ctx.font = "bold 10.6px sans-serif";
+    ctx.fillText("Pre-Onset OBEGAL", x0 + wPre * 0.5, y0 - 10);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "9.8px sans-serif";
+    ctx.textAlign = "right";
+    [-yLim * 0.8, 0, yLim * 0.8].forEach(v => {
+      ctx.fillText((v > 0 ? "+" : (v < 0 ? "-" : "")) + Math.abs(v).toFixed(1) + "%", x0 - 4, yPreOf(v) + 3.5);
+    });
+
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(String(ltfmCtx.yPreStart), x0 + 2, y0 + h + 15);
+    ctx.textAlign = "right";
+    ctx.fillText(String(ltfmCtx.yStart), x0 + wPre - 1, y0 + h + 15);
+    ctx.restore();
+  }
+
   function fmtSignedB(v, dec) {
     const d = (dec === undefined) ? 2 : dec;
     const sym = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) ? IGW_ENGINE.PROFILE_SPECS[activeProfile].currSym : "NZ$";
@@ -938,7 +1177,7 @@
     if (compact) {
       return `<br><span style="display:inline-block;margin-top:2px;"><span style="font-size:9.6px;font-weight:800;padding:1px 4px;border-radius:3px;background:${roleBg};">${roleLbl}</span>${barHtml}<span style="${numWt};color:${numCol};">Debt ${c.shNum}%</span> &middot; <span style="${denWt};color:${denCol};">GDP ${c.shDen}%</span></span>`;
     }
-    return ` <span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;margin-left:4px;padding:1px 7px;background:#ffffff;border:1px solid #cbd5e1;border-radius:5px;"><span style="font-size:9.8px;font-weight:800;padding:1px 5px;border-radius:3px;background:${roleBg};">${roleLbl} @ ${c.yr}</span>${barHtml}<span style="${numWt};color:${numCol};">Debt &Delta;D: ${sgn(c.dNum)} (${c.shNum}%)</span><span style="color:#94a3b8;">|</span><span style="${denWt};color:${denCol};">GDP &Delta;Y: ${sgn(c.dDen)} (${c.shDen}%)</span></span>`;
+    return ` <span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;margin-left:4px;padding:1px 7px;background:#ffffff;border:1px solid #cbd5e1;border-radius:5px;"><span style="font-size:9.8px;font-weight:800;padding:1px 5px;border-radius:3px;background:${roleBg};">${roleLbl} @ ${getActiveLtfmDisplayCtx().shiftYr(c.yr)}</span>${barHtml}<span style="${numWt};color:${numCol};">Debt &Delta;D: ${sgn(c.dNum)} (${c.shNum}%)</span><span style="color:#94a3b8;">|</span><span style="${denWt};color:${denCol};">GDP &Delta;Y: ${sgn(c.dDen)} (${c.shDen}%)</span></span>`;
   }
 
   function renderTrajectoryView(activeIdx0) {
@@ -954,7 +1193,7 @@
     let stRef, refLabel, refCol;
     if (!hasPolicy) {
       stRef = new Array(CAT.length).fill(0);
-      refLabel = "SS0 LTFM Drift (No Policy)";
+      refLabel = `${getActiveLtfmDisplayCtx().baseShortTag} Drift (No Policy)`;
       refCol = "#64748b";
     } else if (hasPosOnly && hasShocks) {
       stRef = itemState.map((s, i) => CAT[i].posOnly ? s : 0);
@@ -977,6 +1216,12 @@
     const lensCurveGE  = evalLensTrajectory(activeIdx0, itemState, activeLens, true);
     const effIdx = (activeLens === "lens1") ? 4 : activeAuditIdx;
     const lTag = LENS_INFO[activeLens].tag;
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
+    const dispEffYr = ltfmCtx.shiftYr(YEARS[effIdx]);
+    const dispInsYr = ltfmCtx.shiftYr(LAct.insolvencyYear);
+    const dispZeroYr = ltfmCtx.shiftYr(LAct.zeroDebtYear);
+    const dispPrudYr = ltfmCtx.shiftYr(LAct.prudentGoalYear);
+    const dispCovYr  = ltfmCtx.shiftYr(LAct.debtServCoverYear);
 
     // Update trajectory sub-bar summary telemetry, terminal milestone banner, and expandable plain-English guide
     const sumEl = document.getElementById("trajCoverSummaryTxt");
@@ -991,27 +1236,28 @@
     const cumAtH = lensCurveAct[effIdx];
 
     if (sumEl) {
-      const yr60StockTxt = LAct.insolvencyYear ? `250% Market-Closure Cap @ ${LAct.insolvencyYear}` : ((LAct.zeroDebtYear !== null) ? `0% Goal Achieved ${LAct.zeroDebtYear}` : `${sym}${LAct.debtActYr60B.toFixed(0)}B`);
-      const yr60Badge = ` &middot; <strong>2065: ${Math.min(250.0, Math.max(0.0, LAct.debtShock[idxEnd])).toFixed(1)}% &rarr; Yr 60 (2083): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | SS0 ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
+      const yr60StockTxt = LAct.insolvencyYear ? `250% Market-Closure Cap @ ${dispInsYr}` : ((LAct.zeroDebtYear !== null) ? `0% Goal Achieved ${dispZeroYr}` : `${sym}${LAct.debtActYr60B.toFixed(0)}B`);
+      const yr60Badge = ` &middot; <strong>${ltfmCtx.yEnd}: ${Math.min(250.0, Math.max(0.0, LAct.debtShock[idxEnd])).toFixed(1)}% &rarr; Yr 60 (${ltfmCtx.y60}): ${LAct.debtYr60Pct.toFixed(1)}% GDP</strong> (${yr60StockTxt} | ${ltfmCtx.baseShortTag} ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       if (activeTrajRefMode === "level") {
         const dPctH  = Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx]));
         const dFixH  = Math.min(250.0, Math.max(0.0, LAct.debtFixedGdpPct[effIdx]));
         const d0PctH = LAct.debtBase[effIdx];
-        const gPctH  = LAct.gdpDeltaPct[effIdx];
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | SS0 ${d0PctH.toFixed(1)}%) &middot; Real GDP <strong>${gPctH >= 0 ? "+" : ""}${gPctH.toFixed(1)}%</strong>${yr60Badge}`;
+        const wdgH   = dPctH - d0PctH;
+        const preSlope = ltfmCtx.pre6DebtPct[6] - ltfmCtx.pre6DebtPct[0];
+        sumEl.innerHTML = `<strong>6y Run-Up (${ltfmCtx.yPreStart}&rarr;${ltfmCtx.yStart}):</strong> ${ltfmCtx.pre6DebtPct[0].toFixed(1)}%&rarr;${ltfmCtx.pre6DebtPct[6].toFixed(1)}% (${preSlope >= 0 ? "+" : "&minus;"}${Math.abs(preSlope).toFixed(1)} pp) &middot; <strong>@ ${dispEffYr}:</strong> Debt/GDP <strong>${dPctH.toFixed(1)}%</strong> (Fixed-Y<sub>0</sub> ${dFixH.toFixed(1)}% | ${ltfmCtx.baseShortTag} ${d0PctH.toFixed(1)}% | Wedge <strong>${wdgH >= 0 ? "+" : "&minus;"}${Math.abs(wdgH).toFixed(1)} pp</strong>)${yr60Badge}`;
       } else if (activeTrajRefMode === "service") {
         const covRatio = ds1AtH > 0.01 ? (wfAtH / ds1AtH) : 0.0;
-        const covTxt = ds1AtH <= 0.01 ? "<strong>Zero Interest (Debt Extinguished)</strong>" : (LAct.debtServCoverYear ? `Overtakes Interest in <strong>${LAct.debtServCoverYear}</strong>` : (wfAtH >= 0 ? "Below Annual Interest" : "Adds Interest + Loss"));
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Flow <strong>${fmtSignedB(wfAtH)}/yr</strong> vs Interest <strong>${sym}${ds1AtH.toFixed(1)}B/yr</strong> (SS0 ${sym}${ds0AtH.toFixed(1)}B/yr${ds1AtH > 0.01 ? `, <strong>${covRatio >= 0 ? "+" : ""}${covRatio.toFixed(2)}x</strong>` : ""} &middot; ${covTxt})${yr60Badge}`;
+        const covTxt = ds1AtH <= 0.01 ? "<strong>Zero Interest (Debt Extinguished)</strong>" : (LAct.debtServCoverYear ? `Overtakes Interest in <strong>${dispCovYr}</strong>` : (wfAtH >= 0 ? "Below Annual Interest" : "Adds Interest + Loss"));
+        sumEl.innerHTML = `<strong>@ ${dispEffYr}:</strong> Flow <strong>${fmtSignedB(wfAtH)}/yr</strong> vs Interest <strong>${sym}${ds1AtH.toFixed(1)}B/yr</strong> (${ltfmCtx.baseShortTag} ${sym}${ds0AtH.toFixed(1)}B/yr${ds1AtH > 0.01 ? `, <strong>${covRatio >= 0 ? "+" : ""}${covRatio.toFixed(2)}x</strong>` : ""} &middot; ${covTxt})${yr60Badge}`;
       } else if (activeTrajRefMode === "stock") {
         const dRetAtH = d0AtH - d1AtH;
         const stkRatioTxt = d1AtH > 0.5
           ? `<strong>${(dRetAtH / d1AtH) >= 0 ? "+" : ""}${((dRetAtH / d1AtH) * 100.0).toFixed(1)}% of Remaining Debt</strong>`
           : `<strong>Net Asset / Debt-Free</strong>`;
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]} (Balance-Sheet Positions):</strong> Net Debt Reduction vs SS0 <strong>${fmtSignedB(dRetAtH)}</strong> (Cumul. OBEGAL <strong>${fmtSignedB(LAct.cumObegalAllB[effIdx])}</strong>) vs Policy Net Debt <strong>${sym}${d1AtH.toFixed(0)}B</strong> (SS0 ${sym}${d0AtH.toFixed(0)}B, ${stkRatioTxt}) &middot; <span style="color:#475569;">Social CBA Flow-PV Memo (${lTag}): ${fmtSignedB(cumAtH)}</span>${yr60Badge}`;
+        sumEl.innerHTML = `<strong>@ ${dispEffYr} (Balance-Sheet Positions):</strong> Net Debt Reduction vs ${ltfmCtx.baseShortTag} <strong>${fmtSignedB(dRetAtH)}</strong> (Cumul. OBEGAL <strong>${fmtSignedB(LAct.cumObegalAllB[effIdx])}</strong>) vs Policy Net Debt <strong>${sym}${d1AtH.toFixed(0)}B</strong> (${ltfmCtx.baseShortTag} ${sym}${d0AtH.toFixed(0)}B, ${stkRatioTxt}) &middot; <span style="color:#475569;">Social CBA Flow-PV Memo (${lTag}): ${fmtSignedB(cumAtH)}</span>${yr60Badge}`;
       } else {
         const wdgH = Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx])) - LAct.debtBase[effIdx];
-        sumEl.innerHTML = `<strong>@ ${YEARS[effIdx]}:</strong> Debt Wedge <strong>${wdgH >= 0 ? "+" : ""}${wdgH.toFixed(1)} pp GDP</strong> (${Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx])).toFixed(1)}% vs ${LAct.debtBase[effIdx].toFixed(1)}% SS0)${yr60Badge}`;
+        sumEl.innerHTML = `<strong>@ ${dispEffYr}:</strong> Debt Wedge <strong>${wdgH >= 0 ? "+" : ""}${wdgH.toFixed(1)} pp GDP</strong> (${Math.min(250.0, Math.max(0.0, LAct.debtShock[effIdx])).toFixed(1)}% vs ${LAct.debtBase[effIdx].toFixed(1)}% ${ltfmCtx.baseShortTag})${yr60Badge}`;
       }
       if (hasPolicy) {
         const culpIdx = (LAct.insolvencyYear && LAct.insolvencyYear <= YEARS[effIdx])
@@ -1026,26 +1272,26 @@
       if (!hasPolicy) {
         extEl.style.display = "none";
       } else if (LAct.zeroDebtYear !== null && LAct.isUnclosedExtrap) {
-        const prudTxt = LAct.prudentGoalYear ? `Prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> achieved in <strong>${LAct.prudentGoalYear}</strong>; ` : "";
+        const prudTxt = LAct.prudentGoalYear ? `Prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> achieved in <strong>${dispPrudYr}</strong>; ` : "";
         extEl.style.display = "block";
         extEl.style.background = "#fffbeb";
         extEl.style.border = "1px solid #f59e0b";
         extEl.style.color = "#78350f";
-        const preZeroNote = (LAct.zeroDebtYear > 2065) ? `2065 Debt reaches <strong>${LAct.debtShock[idxEnd].toFixed(1)}% GDP (${sym}${LAct.debtActB[idxEnd].toFixed(0)}B)</strong> and hits <strong>0.0% in ${LAct.zeroDebtYear}</strong>; post-${LAct.zeroDebtYear} unallocated surpluses (<code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60)` : `Displayed Sovereign Debt stops at <strong>0.0% GDP (${sym}0B)</strong> from <strong>${LAct.zeroDebtYear}</strong> onward; post-${LAct.zeroDebtYear} unallocated surpluses (<code>+${sym}${Math.max(0, -LAct.debtActB[idxEnd]).toFixed(0)}B</code> by 2065 &rarr; <code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60)`;
-        extEl.innerHTML = `<strong>&#127919; Terminal Debt Goal Achieved in ${LAct.zeroDebtYear} (0.0% Sovereign Debt):</strong> ${prudTxt}${preZeroNote} are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, the model has no feedback tension to stop uncut baseline PAYE rates from hoarding surpluses on a +${LAct.gdpDeltaPct[idxEnd].toFixed(1)}% larger economy.`;
+        const preZeroNote = (LAct.zeroDebtYear > 2065) ? `${ltfmCtx.yEnd} Debt reaches <strong>${LAct.debtShock[idxEnd].toFixed(1)}% GDP (${sym}${LAct.debtActB[idxEnd].toFixed(0)}B)</strong> and hits <strong>0.0% in ${dispZeroYr}</strong>; post-${dispZeroYr} unallocated surpluses (<code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60)` : `Displayed Sovereign Debt stops at <strong>0.0% GDP (${sym}0B)</strong> from <strong>${dispZeroYr}</strong> onward; post-${dispZeroYr} unallocated surpluses (<code>+${sym}${Math.max(0, -LAct.debtActB[idxEnd]).toFixed(0)}B</code> by ${ltfmCtx.yEnd} &rarr; <code>+${sym}${(LAct.unallocYr60B || 0).toFixed(0)}B</code> by Yr 60)`;
+        extEl.innerHTML = `<strong>&#127919; Terminal Debt Goal Achieved in ${dispZeroYr} (0.0% Sovereign Debt):</strong> ${prudTxt}${preZeroNote} are <em>unclosed mathematical extrapolations</em>: without activating <strong>SS2 Two-Key Harvest (C77+C78)</strong> or a Sovereign Wealth Fund payout rule, the model has no feedback tension to stop uncut baseline PAYE rates from hoarding surpluses.`;
       } else if (LAct.insolvencyYear !== null) {
         extEl.style.display = "block";
         extEl.style.background = "#fef2f2";
         extEl.style.border = "1px solid #ef4444";
         extEl.style.color = "#7f1d1d";
-        extEl.innerHTML = `<strong>&#128680; Sovereign Market-Closure Ceiling Breached in ${LAct.insolvencyYear} (250.0% Net Debt/GDP &mdash; &ldquo;Trading While Insolvent&rdquo;):</strong> Voluntary sovereign bond-market access closes once net public debt crosses <strong>250.0% GDP</strong> in <strong>${LAct.insolvencyYear}</strong>. Displayed Sovereign Debt is capped at <strong>250.0% GDP</strong> from <strong>${LAct.insolvencyYear}</strong> onward; uncapped mechanical runouts (<code>${LAct.debtShock[idxEnd].toFixed(0)}%</code> in 2065 &rarr; <code>${(LAct.rawYr60Pct || LAct.debtYr60Pct).toFixed(0)}%</code> in Yr 60; <code>+${sym}${(LAct.insolvExYr60B || 0).toFixed(0)}B</code> unfinanced deficit overhang) represent unclosed mathematical extrapolations where forced IMF/statutory restructuring or inflationary monetization intervenes.`;
+        extEl.innerHTML = `<strong>&#128680; Sovereign Market-Closure Ceiling Breached in ${dispInsYr} (250.0% Net Debt/GDP &mdash; &ldquo;Trading While Insolvent&rdquo;):</strong> Voluntary sovereign bond-market access closes once net public debt crosses <strong>250.0% GDP</strong> in <strong>${dispInsYr}</strong>. Displayed Sovereign Debt is capped at <strong>250.0% GDP</strong> from <strong>${dispInsYr}</strong> onward; uncapped mechanical runouts (<code>${LAct.debtShock[idxEnd].toFixed(0)}%</code> in ${ltfmCtx.yEnd} &rarr; <code>${(LAct.rawYr60Pct || LAct.debtYr60Pct).toFixed(0)}%</code> in Yr 60; <code>+${sym}${(LAct.insolvExYr60B || 0).toFixed(0)}B</code> unfinanced deficit overhang) represent unclosed mathematical extrapolations where forced IMF/statutory restructuring or inflationary monetization intervenes.`;
       } else if (LAct.prudentGoalYear !== null || (LAct.ss2FundedShare > 0.05 && LAct.debtYr60Pct <= LAct.prudentTargetPct + 6.0)) {
-        const goalYrTxt = LAct.prudentGoalYear ? `achieves the <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> prudent anchor in <strong>${LAct.prudentGoalYear}</strong> and ` : "";
+        const goalYrTxt = LAct.prudentGoalYear ? `achieves the <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% Debt/GDP</strong> prudent anchor in <strong>${dispPrudYr}</strong> and ` : "";
         extEl.style.display = "block";
         extEl.style.background = "#ecfdf5";
         extEl.style.border = "1px solid #10b981";
         extEl.style.color = "#064e3b";
-        extEl.innerHTML = `<strong>&#10003; Closed Two-Key Equilibrium:</strong> Active policy ${goalYrTxt}stabilizes smoothly at <strong>${LAct.debtShock[idxEnd].toFixed(1)}% GDP in 2065 &rarr; ${LAct.debtYr60Pct.toFixed(1)}% GDP (${sym}${LAct.debtActYr60B.toFixed(0)}B) in Yr 60 (2083)</strong> (${Math.round(100 * LAct.ss2FundedShare)}% Two-Key surplus-backed harvest recycles ongoing surpluses into household PAYE &amp; infrastructure relief rather than open-ended asset hoarding).`;
+        extEl.innerHTML = `<strong>&#10003; Closed Two-Key Equilibrium:</strong> Active policy ${goalYrTxt}stabilizes smoothly at <strong>${LAct.debtShock[idxEnd].toFixed(1)}% GDP in ${ltfmCtx.yEnd} &rarr; ${LAct.debtYr60Pct.toFixed(1)}% GDP (${sym}${LAct.debtActYr60B.toFixed(0)}B) in Yr 60 (${ltfmCtx.y60})</strong> (${Math.round(100 * LAct.ss2FundedShare)}% Two-Key surplus-backed harvest recycles ongoing surpluses into household PAYE &amp; infrastructure relief rather than open-ended asset hoarding).`;
       } else {
         extEl.style.display = "none";
       }
@@ -1061,39 +1307,43 @@
       }
       const numDropPp = LAct.debtBase[idxEnd] - LAct.debtFixedGdpPct[idxEnd];
       const denDropPp = LAct.debtFixedGdpPct[idxEnd] - LAct.debtShock[idxEnd];
-      const jurName   = (iso === "EUR") ? "Finland (2025 Cohort)" : (activeProfile === "MetroSqueeze_GUiNZ" ? "New Zealand (GUiNZ 2009 MetroSqueeze)" : "New Zealand (Dunedin 1972 Anchor)");
+      const jurName   = ltfmCtx.jurName;
       const goalCardBody = !hasPolicy
-        ? `No policy commitments are active. You are viewing the pure <strong>Table 21 SS0 LTFM Baseline</strong>: aging demographics and healthcare/superannuation drift push net public debt from <strong>${LAct.debtBase[0].toFixed(1)}% (${sym}${LAct.debtBaseB[0].toFixed(0)}B)</strong> in 2023 to <strong>${LAct.debtBase[idxEnd].toFixed(1)}% (${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B)</strong> in 2065 and <strong>${LAct.debtBaseYr60Pct.toFixed(1)}%</strong> by Year 60 (2083).`
+        ? `No policy commitments are active. You are viewing the pure <strong>${ltfmCtx.fullLabel}</strong>: aging demographics and healthcare/superannuation drift push net public debt from <strong>${LAct.debtBase[0].toFixed(1)}% (${sym}${LAct.debtBaseB[0].toFixed(0)}B)</strong> in ${ltfmCtx.yStart} to <strong>${LAct.debtBase[idxEnd].toFixed(1)}% (${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B)</strong> in ${ltfmCtx.yEnd} and <strong>${LAct.debtBaseYr60Pct.toFixed(1)}%</strong> by Year 60 (${ltfmCtx.y60}).`
         : (LAct.zeroDebtYear !== null && LAct.isUnclosedExtrap
-            ? `<strong>Why does Yr 60 say ${LAct.debtYr60Pct.toFixed(1)}% GDP when 2065 is only ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}%)?</strong> Because the chart ends at <strong>2065 (Year 42)</strong>&mdash;just after gross debt hits zero in <strong>${LAct.zeroDebtYear}</strong>. Over Years 43&ndash;60 (2066&ndash;2083), keeping <code>SS2</code> (<code>C77+C78</code>) switched OFF leaves high baseline PAYE tax rates running on a <strong>+${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong> larger economy with <strong>${sym}0B/yr</strong> debt service. That banks ~${sym}${((LAct.debtActB[idxEnd] - LAct.debtActYr60B) / 18.0).toFixed(0)}B/yr for 18 more years, reaching <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B</strong> (a <strong>${Math.abs(LAct.debtYr60Pct).toFixed(1)}% of GDP</strong> Sovereign Wealth Fund) on <strong>${sym}${LAct.gdpActYr60B.toFixed(0)}B</strong> of 2083 real GDP. <em>Because SS1-Only includes no tax-cut or dividend-payout feedback tension to arrest surplus hoarding, post-${LAct.zeroDebtYear} values are mechanical extrapolations.</em>`
-            : `<strong>Model Closure Status:</strong> ${LAct.prudentGoalYear ? `Crosses prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% GDP</strong> threshold in <strong>${LAct.prudentGoalYear}</strong>. ` : ""}By <strong>2065 (Year 42)</strong>, net debt stands at <strong>${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}% of ${sym}${LAct.gdpActB[idxEnd].toFixed(0)}B Real GDP)</strong>, continuing over Years 43&ndash;60 (2066&ndash;2083) to <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B (${LAct.debtYr60Pct.toFixed(1)}% of ${sym}${LAct.gdpActYr60B.toFixed(0)}B Real GDP)</strong>.`);
+            ? `<strong>Why does Yr 60 say ${LAct.debtYr60Pct.toFixed(1)}% GDP when ${ltfmCtx.yEnd} is only ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}%)?</strong> Because the chart ends at <strong>${ltfmCtx.yEnd} (Year 42)</strong>&mdash;just after gross debt hits zero in <strong>${dispZeroYr}</strong>. Over Years 43&ndash;60 (${ltfmCtx.yEnd + 1}&ndash;${ltfmCtx.y60}), keeping <code>SS2</code> (<code>C77+C78</code>) switched OFF leaves high baseline PAYE tax rates running on a <strong>+${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong> larger economy with <strong>${sym}0B/yr</strong> debt service. That banks ~${sym}${((LAct.debtActB[idxEnd] - LAct.debtActYr60B) / 18.0).toFixed(0)}B/yr for 18 more years, reaching <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B</strong> (a <strong>${Math.abs(LAct.debtYr60Pct).toFixed(1)}% of GDP</strong> Sovereign Wealth Fund) on <strong>${sym}${LAct.gdpActYr60B.toFixed(0)}B</strong> of ${ltfmCtx.y60} real GDP. <em>Because SS1-Only includes no tax-cut or dividend-payout feedback tension to arrest surplus hoarding, post-${dispZeroYr} values are mechanical extrapolations.</em>`
+            : `<strong>Model Closure Status:</strong> ${LAct.prudentGoalYear ? `Crosses prudent <strong>&le;${LAct.prudentTargetPct.toFixed(0)}% GDP</strong> threshold in <strong>${dispPrudYr}</strong>. ` : ""}By <strong>${ltfmCtx.yEnd} (Year 42)</strong>, net debt stands at <strong>${sym}${LAct.debtActB[idxEnd].toFixed(0)}B (${LAct.debtShock[idxEnd].toFixed(1)}% of ${sym}${LAct.gdpActB[idxEnd].toFixed(0)}B Real GDP)</strong>, continuing over Years 43&ndash;60 (${ltfmCtx.yEnd + 1}&ndash;${ltfmCtx.y60}) to <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B (${LAct.debtYr60Pct.toFixed(1)}% of ${sym}${LAct.gdpActYr60B.toFixed(0)}B Real GDP)</strong>.`);
+
+      const baseGlossLine = (ltfmCtx.isNz && !ltfmCtx.isCanon2025)
+        ? `&bull; <strong><code>${ltfmCtx.shortLabel} Base</code> (No New Policy):</strong> Contemporary ${ltfmCtx.fullLabel} with pre-vintage carryover baked in (<code>${LAct.debtBase[0].toFixed(1)}%</code> in ${ltfmCtx.yStart} &rarr; <code>${LAct.debtBase[idxEnd].toFixed(1)}%</code> in ${ltfmCtx.yEnd} &rarr; <code>${LAct.debtBaseYr60Pct.toFixed(1)}%</code> in Yr 60). Uncheck <em>Match Era LTFM</em> to lock canonical <code>SS0 (2025 LTFM, Table 21)</code>.<br>`
+        : `&bull; <strong><code>${ltfmCtx.baseShortTag}</code> (Status-Quo Drift):</strong> ${ltfmCtx.fullLabel} with zero reforms (<code>${LAct.debtBase[0].toFixed(1)}%</code> in ${ltfmCtx.yStart} &rarr; <code>${LAct.debtBase[idxEnd].toFixed(1)}%</code> in ${ltfmCtx.yEnd} &rarr; <code>${LAct.debtBaseYr60Pct.toFixed(1)}%</code> in Yr 60).<br>`;
 
       gdeEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
-          <strong style="font-size:12.2px; color:#0f293a;">Plain-English Guide to the Double-Entry Sovereign Debt &amp; Real-GDP Ledger (${jurName})</strong>
+          <strong style="font-size:12.2px; color:#0f293a;">Plain-English Guide to the Double-Entry Sovereign Debt &amp; Fiscal Ledger (${jurName} &middot; ${ltfmCtx.shortLabel})</strong>
           <span style="font-size:10.5px; color:#64748b;">All dollar figures in constant 2023 ${iso} (${sym}B = billions)</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:9px 13px;">
           <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
-            <strong style="color:#0f293a;">1. Glossary of Shorthand Terms</strong><br>
-            &bull; <strong><code>SS0</code> (Status-Quo Drift):</strong> Treasury Long-Term Fiscal Model (LTFM) baseline from <code>Table 21</code> with zero reforms (<code>${LAct.debtBase[0].toFixed(1)}%</code> in 2023 &rarr; <code>${LAct.debtBase[idxEnd].toFixed(1)}%</code> in 2065 &rarr; <code>${LAct.debtBaseYr60Pct.toFixed(1)}%</code> in Yr 60).<br>
-            &bull; <strong><code>Fixed-Y0 (Dt / Y0)</code>:</strong> Active policy debt stock divided by <em>unchanged</em> baseline GDP. Isolates pure fiscal cash debt paydown.<br>
-            &bull; <strong><code>Endog. Dt / Yt</code>:</strong> True Debt-to-GDP: active debt stock <code>D_t(u)</code> divided by policy-expanded real GDP <code>Y_t(u)</code>.<br>
-            &bull; <strong><code>Yr 60 (2083)</code>:</strong> 60-year generational horizon (18 years beyond the 2023&ndash;2065 chart window) matching <code>Document 3, Table 21</code>.
+            <strong style="color:#0f293a;">1. Glossary &amp; 6-Year Run-Up</strong><br>
+            &bull; <strong><code>6y Run-Up (${ltfmCtx.yPreStart}&ndash;${ltfmCtx.yStart})</code>:</strong> Shaded historical debt trajectory inherited at policy onset (exposes true Stern-kick inflections vs. 4-yr OBEGAL mirages).<br>
+            ${baseGlossLine}
+            &bull; <strong><code>Fixed-Y0 (Dt / Y0)</code> &amp; <code>Endog. Dt / Yt</code>:</strong> Pure cash paydown on unchanged GDP vs. true Debt/GDP.<br>
+            &bull; <strong><code>Yr 60 (${ltfmCtx.y60})</code>:</strong> 60-year generational horizon (18 years beyond ${ltfmCtx.yEnd}).
           </div>
           <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
-            <strong style="color:#0f293a;">2. Three Non-Double-Counted Cash Channels (2024&ndash;2065)</strong><br>
-            Cumulative OBEGAL change (<code>${fmtSignedB(LAct.cumObegalAllB[idxEnd], 1)}</code>) equals exact debt-stock reduction (<code>SS0 ${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B &minus; Policy ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B</code>):<br>
+            <strong style="color:#0f293a;">2. Three Non-Double-Counted Cash Channels (${ltfmCtx.yStart + 1}&ndash;${ltfmCtx.yEnd})</strong><br>
+            Cumulative OBEGAL change (<code>${fmtSignedB(LAct.cumObegalAllB[idxEnd], 1)}</code>) equals exact debt-stock reduction (<code>${ltfmCtx.baseShortTag} ${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B &minus; Policy ${sym}${LAct.debtActB[idxEnd].toFixed(0)}B</code>):<br>
             &bull; <strong>Direct Primary Cash:</strong> <code>${fmtSignedB(sumDirB, 1)}</code> (net departmental outlays &amp; direct fiscal savings after stripping macro tax feedback).<br>
-            &bull; <strong>Macro Tax Buoyancy (<code>&tau;_net &middot; &Delta;Y_t</code>):</strong> <code>${fmtSignedB(sumTaxB, 1)}</code> (automatic tax revenue from a <strong>${LAct.gdpDeltaPct[idxEnd] >= 0 ? "+" : ""}${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong> real GDP change).<br>
-            &bull; <strong>Sovereign Interest Saved:</strong> <code>${fmtSignedB(sumIntB, 1)}</code> (compounding coupon savings from lower debt stock &amp; earned spread compression).
+            &bull; <strong>Macro Tax Buoyancy (<code>&tau;_net &middot; &Delta;Y_t</code>):</strong> <code>${fmtSignedB(sumTaxB, 1)}</code> (automatic revenue feedback).<br>
+            &bull; <strong>Sovereign Interest Saved:</strong> <code>${fmtSignedB(sumIntB, 1)}</code> (compounding coupon savings &amp; earned spread compression).
           </div>
           <div style="background:#f8fafc; padding:8px 10px; border-radius:5px; border:1px solid #e2e8f0;">
-            <strong style="color:#0f293a;">3. Numerator vs. Denominator Split (@ 2065)</strong><br>
-            &bull; <strong>Starting SS0 2065 Baseline:</strong> <code>${LAct.debtBase[idxEnd].toFixed(1)}% GDP</code> (<code>${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B</code> debt on <code>${sym}${LAct.gdpBaseB[idxEnd].toFixed(0)}B</code> SS0 GDP).<br>
-            &bull; <strong>Step A &mdash; Fiscal Numerator (<code>&Delta;D_t</code>):</strong> Moves ratio by <strong>${numDropPp >= 0 ? "&minus;" : "+"}${Math.abs(numDropPp).toFixed(1)} pp</strong> to <code>${LAct.debtFixedGdpPct[idxEnd].toFixed(1)}%</code> (<code>${sym}${LAct.debtActB[idxEnd].toFixed(0)}B</code> debt on SS0 GDP).<br>
-            &bull; <strong>Step B &mdash; Real-GDP Denominator (<code>&Delta;Y_t</code>):</strong> Real GDP moves to <code>${sym}${LAct.gdpActB[idxEnd].toFixed(0)}B</code> (<strong>${LAct.gdpDeltaPct[idxEnd] >= 0 ? "+" : ""}${LAct.gdpDeltaPct[idxEnd].toFixed(1)}%</strong>), shifting ratio a further <strong>${denDropPp >= 0 ? "&minus;" : "+"}${Math.abs(denDropPp).toFixed(1)} pp</strong> to <strong><code>${LAct.debtShock[idxEnd].toFixed(1)}% GDP</code></strong>.<br>
-            &bull; <strong>Two-Key Backing (<code>C77+C78</code>):</strong> <strong>${Math.round(100 * LAct.ss2FundedShare)}%</strong> surplus-backed (locks <code>C78</code> PAYE cuts inside 50% of earned Phase-1 surplus).
+            <strong style="color:#0f293a;">3. Numerator vs. Denominator Split (@ ${ltfmCtx.yEnd})</strong><br>
+            &bull; <strong>Starting ${ltfmCtx.baseShortTag} ${ltfmCtx.yEnd} Baseline:</strong> <code>${LAct.debtBase[idxEnd].toFixed(1)}% GDP</code> (<code>${sym}${LAct.debtBaseB[idxEnd].toFixed(0)}B</code> debt on <code>${sym}${LAct.gdpBaseB[idxEnd].toFixed(0)}B</code> baseline GDP).<br>
+            &bull; <strong>Step A &mdash; Fiscal Numerator (<code>&Delta;D_t</code>):</strong> Moves ratio by <strong>${numDropPp >= 0 ? "&minus;" : "+"}${Math.abs(numDropPp).toFixed(1)} pp</strong> to <code>${LAct.debtFixedGdpPct[idxEnd].toFixed(1)}%</code>.<br>
+            &bull; <strong>Step B &mdash; Denominator Feedback (<code>&Delta;Y_t</code>):</strong> Shifts ratio a further <strong>${denDropPp >= 0 ? "&minus;" : "+"}${Math.abs(denDropPp).toFixed(1)} pp</strong> to <strong><code>${LAct.debtShock[idxEnd].toFixed(1)}% GDP</code></strong>.<br>
+            &bull; <strong>Two-Key Backing (<code>C77+C78</code>):</strong> <strong>${Math.round(100 * LAct.ss2FundedShare)}%</strong> surplus-backed.
           </div>
           <div style="background:#fefce8; padding:8px 10px; border-radius:5px; border:1px solid #fde68a;">
             <strong style="color:#78350f;">4. Terminal Goal Date &amp; Extrapolation Boundary</strong><br>
@@ -1106,63 +1356,81 @@
     const ctx = prepCanvas(cvs, W, H);
 
     if (activeTrajRefMode === "level") {
-      drawDebtGdpLevelPanel(ctx, 56,  44, 420, 215, YEARS, LAct, false, effIdx, hasPolicy);
-      drawDebtGdpLevelPanel(ctx, 558, 44, 418, 215, YEARS, LAct, true,  effIdx, hasPolicy);
-      drawDoubleEntryDecompPanel(ctx, 56, 328, 920, 228, YEARS, LAct, effIdx, sym, hasPolicy);
+      drawDebtGdpLevelPanel(ctx, 66,  44, 410, 215, YEARS, LAct, false, effIdx, hasPolicy);
+      drawDebtGdpLevelPanel(ctx, 552, 44, 404, 215, YEARS, LAct, true,  effIdx, hasPolicy);
+      drawDoubleEntryDecompPanel(ctx, 66, 328, 890, 228, YEARS, LAct, effIdx, sym, hasPolicy);
     } else if (activeTrajRefMode === "zero") {
-      drawDebtPanel(ctx, 56, 44, 420, 215, YEARS, LAct, LMir, false, refLabel, refCol, effIdx);
-      drawDebtPanel(ctx, 558, 44, 418, 215, YEARS, LAct, LMir, true,  refLabel, refCol, effIdx);
-      drawFlowsPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, lensCurveGE, effIdx);
+      drawDebtPanel(ctx, 66,  44, 410, 215, YEARS, LAct, LMir, false, refLabel, refCol, effIdx);
+      drawDebtPanel(ctx, 552, 44, 404, 215, YEARS, LAct, LMir, true,  refLabel, refCol, effIdx);
+      drawFlowsPanel(ctx, 66, 328, 890, 228, YEARS, LAct, lensCurveAct, lensCurveGE, effIdx);
     } else if (activeTrajRefMode === "service") {
-      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, false, effIdx, sym, "service", hasPolicy);
-      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, true,  effIdx, sym, "service", hasPolicy);
-      drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "service", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 66,  44, 410, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, false, effIdx, sym, "service", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 552, 44, 404, 215, YEARS, LAct.debtServBaseB, LAct.debtServActB, true,  effIdx, sym, "service", hasPolicy);
+      drawImpactVsDebtBenchmarkPanel(ctx, 66, 328, 890, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "service", hasPolicy);
     } else {
-      drawDebtLevelComparePanel(ctx, 56,  44, 420, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v))), false, effIdx, sym, "stock", hasPolicy);
-      drawDebtLevelComparePanel(ctx, 558, 44, 418, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v))), true,  effIdx, sym, "stock", hasPolicy);
-      drawImpactVsDebtBenchmarkPanel(ctx, 56, 328, 920, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 66,  44, 410, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v))), false, effIdx, sym, "stock", hasPolicy);
+      drawDebtLevelComparePanel(ctx, 552, 44, 404, 215, YEARS, LAct.debtBaseB, LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v))), true,  effIdx, sym, "stock", hasPolicy);
+      drawImpactVsDebtBenchmarkPanel(ctx, 66, 328, 890, 228, YEARS, LAct, lensCurveAct, effIdx, sym, "stock", hasPolicy);
     }
 
     const thead = document.getElementById("ledgerThead");
     const tbody = document.getElementById("ledgerTbody");
-    const sampleYrs = [2024, 2026, 2027, 2028, 2030, 2033, 2038, 2045, 2050, 2055, 2060, 2065];
+    const tblSubEl = document.getElementById("tableHeaderSub");
+    if (tblSubEl) {
+      tblSubEl.textContent = `${ltfmCtx.yPreStart}–${ltfmCtx.yStart} Pre-Policy Run-Up + ${ltfmCtx.yStart}–${ltfmCtx.yEnd} ${ltfmCtx.shortLabel} Outrun (Constant 2023 ${iso} Billions)`;
+    }
+    const sampleYrs = [2023, 2024, 2026, 2027, 2028, 2030, 2033, 2038, 2045, 2050, 2055, 2060, 2065];
     if (!sampleYrs.includes(YEARS[effIdx])) sampleYrs.push(YEARS[effIdx]);
     sampleYrs.sort((a, b) => a - b);
 
     const optBCsvHeader = `Year,Real_GDP_SS0_B${iso},Real_GDP_Policy_B${iso},Real_GDP_Delta_Pct,Direct_Primary_Cash_B${iso},Macro_Tax_Buoyancy_B${iso},Sov_Interest_Saved_B${iso},Annual_OBEGAL_B${iso},Cumul_OBEGAL_B${iso},SS0_Debt_PctGDP,FixedGDP_Debt_PctGDP,Policy_Debt_PctGDP`;
-    const optBCsvPrefix = (i) => `${YEARS[i]},${LAct.gdpBaseB[i].toFixed(3)},${LAct.gdpActB[i].toFixed(3)},${LAct.gdpDeltaPct[i].toFixed(3)},${LAct.directPrimCurrB[i].toFixed(3)},${LAct.macroTaxCurrB[i].toFixed(3)},${LAct.intSavedCurrB[i].toFixed(3)},${LAct.obegalCurrB[i].toFixed(3)},${LAct.cumObegalAllB[i].toFixed(3)},${LAct.debtBase[i].toFixed(2)},${LAct.debtFixedGdpPct[i].toFixed(2)},${LAct.debtShock[i].toFixed(2)}`;
+    const optBCsvPrefix = (i) => `${ltfmCtx.shiftYr(YEARS[i])},${LAct.gdpBaseB[i].toFixed(3)},${LAct.gdpActB[i].toFixed(3)},${LAct.gdpDeltaPct[i].toFixed(3)},${LAct.directPrimCurrB[i].toFixed(3)},${LAct.macroTaxCurrB[i].toFixed(3)},${LAct.intSavedCurrB[i].toFixed(3)},${LAct.obegalCurrB[i].toFixed(3)},${LAct.cumObegalAllB[i].toFixed(3)},${LAct.debtBase[i].toFixed(2)},${LAct.debtFixedGdpPct[i].toFixed(2)},${LAct.debtShock[i].toFixed(2)}`;
+
+    const preD0 = ltfmCtx.pre6DebtPct[0];
+    const preD6 = ltfmCtx.pre6DebtPct[6];
+    const preSlope = preD6 - preD0;
+    const preSlopeTxt = `${preSlope >= 0 ? "+" : "&minus;"}${Math.abs(preSlope).toFixed(1)} pp over 6y (${preSlope >= 0.5 ? "Rising Debt Run-Up" : (preSlope <= -0.5 ? "Surplus Paydown Run-Up" : "Flat Pre-Era Consolidation")})`;
 
     if (activeTrajRefMode === "level") {
-      thead.innerHTML = `<tr><th>Year</th><th>SS0 Debt (% GDP)</th><th>Fixed-Y<sub>0</sub> Debt (% Y<sub>0</sub>)</th><th>Endog. Debt (% Y<sub>t</sub>)</th><th>Real GDP &Delta;% (${sym}B)</th><th>Direct Primary (${sym}B/yr)</th><th>Tax Buoyancy + Int. Saved</th></tr>`;
+      thead.innerHTML = `<tr><th>Year</th><th>${ltfmCtx.baseShortTag} Debt (% GDP)</th><th>Fixed-Y<sub>0</sub> Debt (% Y<sub>0</sub>)</th><th>Endog. Debt (% Y<sub>t</sub>)</th><th>Net Debt Wedge (vs ${ltfmCtx.baseShortTag})</th><th>Direct Primary (${sym}B/yr)</th><th>Tax Buoyancy + Int. Saved</th></tr>`;
       const csvRows = [`${optBCsvHeader},SS0_TotalDebt_B${iso},Policy_TotalDebt_B${iso},ActiveLens_${activeLens}_B${iso}`];
       YEARS.forEach((_, i) => {
         csvRows.push(`${optBCsvPrefix(i)},${LAct.debtBaseB[i].toFixed(2)},${LAct.debtActB[i].toFixed(2)},${lensCurveAct[i].toFixed(3)}`);
       });
-      tbody.innerHTML = YEARS.map((y, i) => {
+      const preRowHtml = `<tr style="background:#f8fafc;color:#475569;border-bottom:1.5px dashed #94a3b8;">
+        <td><strong>${ltfmCtx.yPreStart}&rarr;${ltfmCtx.yStart} (6y Run-Up)</strong></td>
+        <td>${preD0.toFixed(1)}% &rarr; ${preD6.toFixed(1)}%</td>
+        <td>&mdash;</td>
+        <td><strong>${preD6.toFixed(1)}%</strong></td>
+        <td colspan="3" style="font-size:11px;color:#334155;">Inherited 6-Yr Slope: <strong>${preSlopeTxt}</strong> into ${ltfmCtx.yStart} Policy Onset</td>
+      </tr>`;
+      tbody.innerHTML = preRowHtml + YEARS.map((y, i) => {
         if (!sampleYrs.includes(y)) return "";
         const isMark = (i === effIdx);
+        const isOnset = (i === 0);
         const buoyPlusInt = LAct.macroTaxCurrB[i] + LAct.intSavedCurrB[i];
         const dDiff = LAct.debtShock[i] - LAct.debtBase[i];
+        const wedgeSgn = (dDiff > 1e-4) ? "+" : (dDiff < -1e-4 ? "&minus;" : "&plusmn;");
         return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
-          <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
+          <td><strong>${ltfmCtx.shiftYr(y)}${isOnset ? " (Onset)" : ""}${isMark ? " ★" : ""}</strong></td>
           <td>${LAct.debtBase[i].toFixed(1)}%</td>
           <td>${LAct.debtFixedGdpPct[i].toFixed(1)}%</td>
           <td class="${dDiff <= 1e-4 ? "pos-txt" : "neg-txt"}"><strong>${LAct.debtShock[i].toFixed(1)}%</strong></td>
-          <td class="${LAct.gdpDeltaPct[i] >= -1e-4 ? "pos-txt" : "neg-txt"}">${LAct.gdpDeltaPct[i] >= 0 ? "+" : ""}${LAct.gdpDeltaPct[i].toFixed(1)}% (${sym}${LAct.gdpActB[i].toFixed(0)}B)</td>
+          <td class="${dDiff <= 1e-4 ? "pos-txt" : "neg-txt"}"><strong>${wedgeSgn}${Math.abs(dDiff).toFixed(1)} pp</strong></td>
           <td class="${LAct.directPrimCurrB[i] >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.directPrimCurrB[i])}/yr</td>
           <td class="${buoyPlusInt >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.macroTaxCurrB[i])} + ${fmtSignedB(LAct.intSavedCurrB[i])}</td>
         </tr>`;
       }).join("") + `<tr style="background:#f1f5f9;font-weight:700;border-top:2px solid #94a3b8;">
-        <td><strong>2083 (Yr 60 SS)</strong></td>
+        <td><strong>${ltfmCtx.y60} (Yr 60)</strong></td>
         <td>${LAct.debtBaseYr60Pct.toFixed(1)}%</td>
         <td>${LAct.debtFixedYr60Pct.toFixed(1)}%</td>
         <td class="${LAct.debtYr60Pct <= LAct.debtBaseYr60Pct + 1e-4 ? "pos-txt" : "neg-txt"}"><strong>${LAct.debtYr60Pct.toFixed(1)}%</strong></td>
         <td colspan="3" style="color:#334155;">Yr 60 Stock: <strong>${sym}${LAct.debtActYr60B.toFixed(0)}B</strong>${LAct.debtActYr60B < -0.5 ? " (Net Crown Asset / Unclosed Extrap.)" : ""} on <strong>${sym}${LAct.gdpActYr60B.toFixed(0)}B</strong> Real GDP</td>
       </tr>`;
       lastExportCSV = csvRows.join("\n");
-      lastExportName = `Table_PolicyMirage_OptionB_DebtGDP_${activeProfile}_${YEARS[effIdx]}.csv`;
+      lastExportName = `Table_PolicyMirage_OptionB_DebtGDP_${activeProfile}_${ltfmCtx.shiftYr(YEARS[effIdx])}.csv`;
     } else if (activeTrajRefMode === "service") {
-      thead.innerHTML = `<tr><th>Year</th><th>SS0 Debt Service (${sym}B/yr)</th><th>Active Policy Debt Service (${sym}B/yr)</th><th>Annual Interest Saved/Added</th><th>Annual OBEGAL Impact</th><th>Annual Welfare Impact</th><th>Welfare / Debt-Service Cover</th></tr>`;
+      thead.innerHTML = `<tr><th>Year</th><th>${ltfmCtx.baseShortTag} Debt Service (${sym}B/yr)</th><th>Active Policy Debt Service (${sym}B/yr)</th><th>Annual Interest Saved/Added</th><th>Annual OBEGAL Impact</th><th>Annual Welfare Impact</th><th>Welfare / Debt-Service Cover</th></tr>`;
       const csvRows = [`${optBCsvHeader},SS0_DebtService_B${iso},Policy_DebtService_B${iso},Annual_Welfare_B${iso},DebtService_Cover_Ratio`];
       YEARS.forEach((_, i) => {
         const cov  = LAct.debtServActB[i] > 0.01 ? (LAct.welfareFlowB[i] / LAct.debtServActB[i]) : 0.0;
@@ -1174,34 +1442,33 @@
         const iSav = LAct.debtServBaseB[i] - LAct.debtServActB[i];
         const cov  = LAct.debtServActB[i] > 0.01 ? (LAct.welfareFlowB[i] / LAct.debtServActB[i]) : 0.0;
         return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
-          <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
+          <td><strong>${ltfmCtx.shiftYr(y)}${isMark ? " ★" : ""}</strong></td>
           <td>${sym}${LAct.debtServBaseB[i].toFixed(2)}B/yr</td>
           <td>${sym}${LAct.debtServActB[i].toFixed(2)}B/yr</td>
           <td class="${iSav >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(iSav)}/yr</td>
           <td class="${LAct.obegalCurrB[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.obegalCurrB[i])}/yr</td>
           <td class="${LAct.welfareFlowB[i] >= 0 ? "pos-txt" : "neg-txt"}">${fmtSignedB(LAct.welfareFlowB[i])}/yr</td>
-          <td class="${cov >= 1.0 ? "pos-txt" : (cov >= 0 ? "mir-txt" : "neg-txt")}">${cov >= 0 ? "+" : ""}${cov.toFixed(2)}x</td>
+          <td class="${cov >= 1.0 ? "pos-txt" : (cov >= 0 ? "mir-txt" : "neg-txt")}">${LAct.debtServActB[i] <= 0.01 ? "0% Debt" : ((cov >= 0 ? "+" : "") + cov.toFixed(2) + "x")}</td>
         </tr>`;
       }).join("");
       lastExportCSV = csvRows.join("\n");
-      lastExportName = `Table_PolicyMirage_VsDebtService_${activeProfile}_${YEARS[effIdx]}.csv`;
+      lastExportName = `Table_PolicyMirage_VsDebtService_${activeProfile}_${ltfmCtx.shiftYr(YEARS[effIdx])}.csv`;
     } else if (activeTrajRefMode === "stock") {
-      thead.innerHTML = `<tr><th>Year</th><th>SS0 Net Debt (${sym}B)</th><th>Policy Net Debt (${sym}B)</th><th>Balance-Sheet Debt Reduction</th><th>Cumul. OBEGAL (${sym}B)</th><th>Reduction / Policy Debt</th><th>Social CBA Flow-PV Memo (${lTag})</th></tr>`;
-      const csvRows = [`${optBCsvHeader},SS0_TotalDebt_B${iso},Policy_TotalDebt_B${iso},BalanceSheet_DebtReduction_B${iso},DebtReduction_Pct_Of_PolicyDebt,SocialCBA_FlowPV_Memo_${activeLens}_B${iso}`];
+      thead.innerHTML = `<tr><th>Year</th><th>${ltfmCtx.baseShortTag} Net Debt (${sym}B)</th><th>Policy Net Debt (${sym}B)</th><th>Balance-Sheet Debt Retired</th><th>Cumul. OBEGAL Change</th><th>% Debt Extinguished</th><th>Active Lens PV (${lTag})</th></tr>`;
+      const csvRows = [`${optBCsvHeader},SS0_NetDebt_B${iso},Policy_NetDebt_B${iso},Debt_Retired_B${iso},"ActiveLens_${activeLens}_B${iso}"`];
       YEARS.forEach((_, i) => {
         const dPolCapped = Math.min(2.50 * LAct.gdpActB[i], Math.max(0.0, LAct.debtActB[i]));
         const dRed = LAct.debtBaseB[i] - dPolCapped;
-        const pctD = dPolCapped > 0.5 ? ((dRed / dPolCapped) * 100.0) : (dRed >= 0 ? 100.0 : -100.0);
-        csvRows.push(`${optBCsvPrefix(i)},${LAct.debtBaseB[i].toFixed(2)},${dPolCapped.toFixed(2)},${dRed.toFixed(2)},${pctD.toFixed(2)},${lensCurveAct[i].toFixed(3)}`);
+        csvRows.push(`${optBCsvPrefix(i)},${LAct.debtBaseB[i].toFixed(2)},${dPolCapped.toFixed(2)},${dRed.toFixed(2)},${lensCurveAct[i].toFixed(3)}`);
       });
       tbody.innerHTML = YEARS.map((y, i) => {
         if (!sampleYrs.includes(y)) return "";
         const isMark = (i === effIdx);
         const dPolCapped = Math.min(2.50 * LAct.gdpActB[i], Math.max(0.0, LAct.debtActB[i]));
         const dRed = LAct.debtBaseB[i] - dPolCapped;
-        const pctD = dPolCapped > 0.5 ? ((dRed / dPolCapped) * 100.0) : (dRed >= 0 ? 100.0 : -100.0);
+        const pctD = LAct.debtBaseB[i] > 0.1 ? (100.0 * dRed / LAct.debtBaseB[i]) : 0.0;
         return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
-          <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
+          <td><strong>${ltfmCtx.shiftYr(y)}${isMark ? " ★" : ""}</strong></td>
           <td>${sym}${LAct.debtBaseB[i].toFixed(1)}B</td>
           <td><strong>${sym}${dPolCapped.toFixed(1)}B</strong></td>
           <td class="${dRed >= -1e-4 ? "pos-txt" : "neg-txt"}">${fmtSignedB(dRed, 1)}</td>
@@ -1211,9 +1478,10 @@
         </tr>`;
       }).join("");
       lastExportCSV = csvRows.join("\n");
-      lastExportName = `Table_PolicyMirage_VsTotalDebt_${activeProfile}_${YEARS[effIdx]}.csv`;
+      lastExportName = `Table_PolicyMirage_VsTotalDebt_${activeProfile}_${ltfmCtx.shiftYr(YEARS[effIdx])}.csv`;
     } else {
-      thead.innerHTML = `<tr><th>Year</th><th>SS0 LTFM Debt (% GDP)</th><th>Active Set Debt (% GDP)</th><th>${refLabel} Debt</th><th>Annual OBEGAL Delta</th><th>Annual Welfare Flow</th><th>Active Lens Trajectory (${lTag})</th></tr>`;
+      const baseColHdr = (ltfmCtx.isNz && !ltfmCtx.isCanon2025) ? `${ltfmCtx.shortLabel} Base Debt (% GDP)` : `${ltfmCtx.baseShortTag} LTFM Debt (% GDP)`;
+      thead.innerHTML = `<tr><th>Year</th><th>${baseColHdr}</th><th>Active Set Debt (% GDP)</th><th>${refLabel} Debt</th><th>Annual OBEGAL Delta</th><th>Annual Welfare Flow</th><th>Active Lens Trajectory (${lTag})</th></tr>`;
       const csvRows = [`${optBCsvHeader},"Counterfactual_${refLabel.replace(/\s+/g,"_")}_PctGDP",Annual_Welfare_B${iso},"ActiveLens_${activeLens}_B${iso}"`];
       YEARS.forEach((_, i) => {
         csvRows.push(`${optBCsvPrefix(i)},${LMir.debtShock[i].toFixed(2)},${LAct.welfareFlowB[i].toFixed(3)},${lensCurveAct[i].toFixed(3)}`);
@@ -1222,7 +1490,7 @@
         if (!sampleYrs.includes(y)) return "";
         const isMark = (i === effIdx);
         return `<tr ${isMark ? 'style="background:#eef6f4;font-weight:700;"' : ""}>
-          <td><strong>${y}${isMark ? " ★" : ""}</strong></td>
+          <td><strong>${ltfmCtx.shiftYr(y)}${isMark ? " ★" : ""}</strong></td>
           <td>${LAct.debtBase[i].toFixed(1)}%</td>
           <td>${LAct.debtShock[i].toFixed(1)}%</td>
           <td>${LMir.debtShock[i].toFixed(1)}%</td>
@@ -1232,24 +1500,26 @@
         </tr>`;
       }).join("");
       lastExportCSV = csvRows.join("\n");
-      lastExportName = `Table_PolicyMirage_Trajectory_${activeProfile}_${activeLens}_${YEARS[effIdx]}.csv`;
+      lastExportName = `Table_PolicyMirage_Trajectory_${activeProfile}_${activeLens}_${ltfmCtx.shiftYr(YEARS[effIdx])}.csv`;
     }
   }
 
   function drawDebtGdpLevelPanel(ctx, x0, y0, w, h, yrs, LAct, isZoom, effIdx, hasPolicy) {
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const bSub = idxs.map(i => LAct.debtBase[i]);
     const fSub = idxs.map(i => Math.min(250.0, Math.max(0.0, LAct.debtFixedGdpPct[i])));
     const aSub = idxs.map(i => Math.min(250.0, Math.max(0.0, LAct.debtShock[i])));
-    const allVals = hasPolicy ? [...bSub, ...fSub, ...aSub] : bSub;
+    const allVals = (hasPolicy ? [...bSub, ...fSub, ...aSub] : bSub).concat(ltfmCtx.pre6DebtPct);
     const yMax = Math.max(100.0, Math.max(...allVals) * 1.14);
     const yMin = Math.min(0.0, Math.min(...allVals) * 1.12);
     const span = Math.max(10.0, yMax - yMin);
 
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
-    const xOf = y => x0 + ((y - 2023) / (maxYr - 2023)) * w;
+    const xOf = y => x0 + ((y - 2017) / (maxYr - 2017)) * w;
     const yOf = v => y0 + (1.0 - (v - yMin) / span) * h;
+    drawPreEraRunUpBand(ctx, x0, y0, w, h, xOf, yOf, ltfmCtx, ltfmCtx.pre6DebtPct, "#475569");
 
     // Horizontal reference gridlines + 0% floor when net-asset territory (<0%) is reached
     ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
@@ -1325,9 +1595,10 @@
           ctx.font = "bold 9.3px sans-serif";
           const alR = gx > x0 + w * 0.56;
           ctx.textAlign = alR ? "right" : "left";
+          const dGoalYr = ltfmCtx.shiftYr(goalYr);
           const gTxt = (LAct.insolvencyYear === goalYr)
-            ? `250% Insolvency Cap (${goalYr})`
-            : ((LAct.zeroDebtYear === goalYr) ? `0% Debt Goal (${goalYr} · Capped)` : `<=${LAct.prudentTargetPct.toFixed(0)}% Goal (${goalYr})`);
+            ? `250% Insolvency Cap (${dGoalYr})`
+            : ((LAct.zeroDebtYear === goalYr) ? `0% Debt Goal (${dGoalYr} · Capped)` : `<=${LAct.prudentTargetPct.toFixed(0)}% Goal (${dGoalYr})`);
           ctx.fillText(gTxt, gx + (alR ? -7 : 7), Math.min(y0 + h - 8, gy + 13));
         }
       }
@@ -1341,8 +1612,8 @@
       ctx.font = "bold 9.6px sans-serif";
       ctx.textAlign = "right";
       const lbl60 = hasPolicy
-        ? `2065: ${endY.toFixed(1)}% (Yr 60: ${LAct.debtYr60Pct.toFixed(1)}%)`
-        : `SS0 2065: ${bSub[bSub.length - 1].toFixed(1)}% (Yr 60: ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
+        ? `${ltfmCtx.yEnd}: ${endY.toFixed(1)}% (Yr 60: ${LAct.debtYr60Pct.toFixed(1)}%)`
+        : `${ltfmCtx.baseShortTag} ${ltfmCtx.yEnd}: ${bSub[bSub.length - 1].toFixed(1)}% (Yr 60: ${LAct.debtBaseYr60Pct.toFixed(1)}%)`;
       ctx.fillText(lbl60, x0 + w - 7, pyEnd - 6);
     } else if (hasPolicy) {
       // Detect crossover vs. SS0 on Zoom panel with exact linear interpolation & quadrant placement
@@ -1356,7 +1627,7 @@
           const bPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(bSub[kk]) }));
           drawSmartCrossoverCallout(ctx, {
             cx: xOf(xCrossYr), cy: yOf(yCrossVal),
-            label: `Crossover (${Math.round(xCrossYr)})`,
+            label: `Crossover (${Math.round(ltfmCtx.shiftYr(xCrossYr))})`,
             dotCol: actCol, textCol: "#16202a", font: "bold 9.6px sans-serif", dotR: 4.5,
             x0, y0, w, h, kIdx: k, legendTopH: 20,
             seriesPts: [aPts, bPts, idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(fSub[kk]) }))]
@@ -1369,7 +1640,7 @@
     // Legend top-left
     ctx.font = "bold 9.2px sans-serif"; ctx.textAlign = "left";
     ctx.fillStyle = "#475569"; ctx.fillRect(x0 + 7, y0 + 8, 11, 2.5);
-    ctx.fillStyle = "#334155"; ctx.fillText("Dashed: SS0 (Table 21)", x0 + 21, y0 + 11.5);
+    ctx.fillStyle = "#334155"; ctx.fillText(ltfmCtx.dashedLegendLbl, x0 + 21, y0 + 11.5);
     if (hasPolicy) {
       ctx.fillStyle = "#0284c7"; ctx.fillRect(x0 + 143, y0 + 8, 11, 2.5);
       ctx.fillStyle = "#0369a1"; ctx.fillText("Dotted: Fixed Y0 (Dt/Y0)", x0 + 157, y0 + 11.5);
@@ -1378,34 +1649,39 @@
     }
 
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.6px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(isZoom ? "B. 2023–2045 Incubation & Two-Key Harvest Zoom (% of GDP)" : "A. 2023–2065 Sovereign Debt-to-GDP Trajectory (% of Real GDP)", x0 + w / 2, y0 - 10);
+    ctx.fillText(isZoom ? `B. ${ltfmCtx.yPreStart}–${ltfmCtx.yZoomEnd} Run-Up, Stern-Kick & Harvest Zoom (% GDP)` : `A. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Run-Up & ${ltfmCtx.shortLabel} Debt-to-GDP Trajectory (% GDP)`, x0 + w / 2, y0 - 10);
 
     ctx.fillStyle = "#64748b"; ctx.font = "10.2px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2060].filter(y => y <= maxYr).forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
+    (isZoom ? [2018, 2023, 2027, 2031, 2035, 2040, 2045] : [2018, 2023, 2028, 2035, 2045, 2055, 2065]).filter(y => y <= maxYr).forEach(y => ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15));
     ctx.textAlign = "right";
     const yTicks = [yMin < -5 ? Math.round(yMin * 0.75) : 0, Math.round(0.45 * yMax), Math.round(0.88 * yMax)];
     yTicks.forEach(v => ctx.fillText(`${v}%`, x0 - 5, yOf(v) + 3.5));
   }
 
   function drawDoubleEntryDecompPanel(ctx, x0, y0, w, h, yrs, LAct, effIdx, sym, hasPolicy) {
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
+    const wPre = 92, gutter = 64;
+    drawPreEraObegalMiniPanel(ctx, x0, y0, wPre, h, ltfmCtx);
+    x0 = x0 + wPre + gutter;
+    w  = w - wPre - gutter;
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
 
     const dpArr  = LAct.directPrimCurrB;
     const txArr  = LAct.macroTaxCurrB;
     const intArr = LAct.intSavedCurrB;
     const totArr = LAct.obegalCurrB;
-    const gdpPct = LAct.gdpDeltaPct;
+    const cumArr = LAct.cumObegalAllB;
 
-    const maxF = Math.max(2.0, Math.max(
+    const maxF = Math.max(1.2, Math.max(
       ...totArr.map(Math.abs),
       ...yrs.map((_, i) => Math.abs(Math.max(0, dpArr[i]) + Math.max(0, txArr[i]) + Math.max(0, intArr[i]))),
       ...yrs.map((_, i) => Math.abs(Math.min(0, dpArr[i]) + Math.min(0, txArr[i]) + Math.min(0, intArr[i])))
     ) * 1.22);
-    const maxG = Math.max(5.0, Math.max(...gdpPct.map(Math.abs)) * 1.22);
+    const maxCum = Math.max(5.0, Math.max(...cumArr.map(Math.abs)) * 1.22);
 
     const xOf  = y => x0 + ((y - 2023) / (2065 - 2023)) * w;
     const yOf  = v => y0 + (0.5 - v / (2 * maxF)) * h;
-    const yOfG = g => y0 + (0.5 - g / (2 * maxG)) * h;
+    const yOfC = c => y0 + (0.5 - c / (2 * maxCum)) * h;
 
     const mx = xOf(yrs[effIdx]);
     if (effIdx < yrs.length - 1) {
@@ -1441,23 +1717,22 @@
       });
     });
 
-    // Net Annual OBEGAL envelope (Solid Dark Slate)
+    // Net Annual OBEGAL envelope (Solid Dark Slate) & Cumulative OBEGAL Debt Paydown (Dashed Emerald/Crimson on Right Axis)
     if (hasPolicy) {
       ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.0;
       ctx.beginPath();
       yrs.forEach((y, i) => { const px = xOf(y), py = yOf(totArr[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
       ctx.stroke();
 
-      // Endogenous Real GDP Expansion Delta Y_t (%) on Right Axis (Dashed Emerald/Crimson)
-      const gCol = gdpPct[effIdx] >= 0 ? "#047857" : "#b91c1c";
-      ctx.strokeStyle = gCol; ctx.lineWidth = 2.7; ctx.setLineDash([6, 3]);
+      const cCol = cumArr[effIdx] >= 0 ? "#047857" : "#b91c1c";
+      ctx.strokeStyle = cCol; ctx.lineWidth = 2.7; ctx.setLineDash([6, 3]);
       ctx.beginPath();
-      yrs.forEach((y, i) => { const px = xOf(y), py = yOfG(gdpPct[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+      yrs.forEach((y, i) => { const px = xOf(y), py = yOfC(cumArr[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
       ctx.stroke(); ctx.setLineDash([]);
 
-      const gyH = yOfG(gdpPct[effIdx]);
-      ctx.fillStyle = gCol;
-      ctx.beginPath(); ctx.arc(mx, gyH, 4.8, 0, Math.PI * 2); ctx.fill();
+      const cyH = yOfC(cumArr[effIdx]);
+      ctx.fillStyle = cCol;
+      ctx.beginPath(); ctx.arc(mx, cyH, 4.8, 0, Math.PI * 2); ctx.fill();
     }
 
     // Horizon vertical marker
@@ -1465,45 +1740,48 @@
     ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + h); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Inline legend strip top-left
+    // Inline legend strip top-left (sized cleanly for 734px post-onset panel)
     const lgY = y0 + 12;
-    ctx.font = "bold 9.4px sans-serif"; ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(15, 112, 92, 0.75)"; ctx.fillRect(x0 + 10, lgY - 6, 10, 8);
-    ctx.fillStyle = "#1e293b"; ctx.fillText("Direct Primary Cash", x0 + 24, lgY);
-    ctx.fillStyle = "rgba(2, 132, 199, 0.78)"; ctx.fillRect(x0 + 146, lgY - 6, 10, 8);
-    ctx.fillText("Tax Buoyancy (τ·ΔYt)", x0 + 160, lgY);
-    ctx.fillStyle = "rgba(124, 58, 237, 0.75)"; ctx.fillRect(x0 + 298, lgY - 6, 10, 8);
-    ctx.fillText("Sov. Interest Saved", x0 + 312, lgY);
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(x0 + 436, lgY - 4, 13, 2.5);
-    ctx.fillText("Solid: Net Annual OBEGAL", x0 + 453, lgY);
-    ctx.fillStyle = "#047857"; ctx.fillRect(x0 + 610, lgY - 4, 13, 2.5);
-    ctx.fillText("Dashed (Right): Real GDP Δ%", x0 + 627, lgY);
+    ctx.font = "bold 9.0px sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(15, 112, 92, 0.75)"; ctx.fillRect(x0 + 8, lgY - 6, 9, 8);
+    ctx.fillStyle = "#1e293b"; ctx.fillText("Direct Primary Δ", x0 + 20, lgY);
+    ctx.fillStyle = "rgba(2, 132, 199, 0.78)"; ctx.fillRect(x0 + 120, lgY - 6, 9, 8);
+    ctx.fillText("Tax Buoyancy (τ·ΔYt)", x0 + 132, lgY);
+    ctx.fillStyle = "rgba(124, 58, 237, 0.75)"; ctx.fillRect(x0 + 260, lgY - 6, 9, 8);
+    ctx.fillText("Interest Saved", x0 + 272, lgY);
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(x0 + 368, lgY - 4, 12, 2.5);
+    ctx.fillText("Solid: Policy ΔOBEGAL/yr", x0 + 384, lgY);
+    ctx.fillStyle = "#047857"; ctx.fillRect(x0 + 534, lgY - 4, 12, 2.5);
+    ctx.fillText("Dashed (R): Cumul. ΔOBEGAL", x0 + 550, lgY);
 
     // Left & Right Y-axis ticks
-    ctx.fillStyle = "#64748b"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    ctx.fillStyle = "#64748b"; ctx.font = "9.9px sans-serif"; ctx.textAlign = "right";
     [-maxF * 0.8, 0, maxF * 0.8].forEach(v => ctx.fillText((v > 0 ? "+" : (v < 0 ? "-" : "")) + sym + Math.abs(v).toFixed(maxF < 15 ? 1 : 0) + "B/y", x0 - 5, yOf(v) + 3.5));
     ctx.fillStyle = "#047857"; ctx.textAlign = "left";
-    [-maxG * 0.8, 0, maxG * 0.8].forEach(g => ctx.fillText((g > 0 ? "+" : "") + g.toFixed(1) + "%", x0 + w + 4, yOfG(g) + 3.5));
+    [-maxCum * 0.8, 0, maxCum * 0.8].forEach(c => ctx.fillText((c > 0 ? "+" : (c < 0 ? "-" : "")) + sym + Math.abs(c).toFixed(0) + "B", x0 + w + 4, yOfC(c) + 3.5));
 
-    ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.8px sans-serif"; ctx.textAlign = "center";
-    const obAtH = totArr[effIdx], gAtH = gdpPct[effIdx];
-    ctx.fillText(`C. Double-Entry Fiscal Channels (Left: ${fmtSignedB(obAtH)}/yr OBEGAL @ ${yrs[effIdx]}) & Endogenous Real GDP Expansion (Right: ${gAtH >= 0 ? "+" : ""}${gAtH.toFixed(1)}%)`, x0 + w / 2, y0 - 10);
-    ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2065].forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
+    ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.3px sans-serif"; ctx.textAlign = "center";
+    const obAtH = totArr[effIdx], cumAtH = cumArr[effIdx];
+    ctx.fillText(`C. ${ltfmCtx.yStart}–${ltfmCtx.yEnd} Policy ΔOBEGAL vs. ${ltfmCtx.baseShortTag} (Left: ${fmtSignedB(obAtH)}/yr @ ${ltfmCtx.shiftYr(yrs[effIdx])}) & Cumul. Paydown (Right: ${fmtSignedB(cumAtH, 1)})`, x0 + w / 2, y0 - 10);
+    ctx.fillStyle = "#64748b"; ctx.font = "10.2px sans-serif";
+    [2023, 2028, 2033, 2040, 2048, 2056, 2065].forEach(y => ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15));
   }
 
   function drawDebtLevelComparePanel(ctx, x0, y0, w, h, yrs, baseArr, actArr, isZoom, effIdx, sym, mode, hasPolicy) {
+    const ltfmCtx = getActiveLtfmDisplayCtx();
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const bSub = idxs.map(i => baseArr[i]);
     const aSub = idxs.map(i => actArr[i]);
-    const yTop = Math.max(5.0, Math.max(...bSub, ...aSub) * 1.18);
-    const yMin = Math.min(0.0, Math.min(...bSub, ...aSub) * 1.15);
+    const pre6ScaleArr = ltfmCtx.pre6DebtPct.map((dp, kk) => baseArr[0] * (dp / Math.max(1.0, ltfmCtx.pre6DebtPct[6])) * Math.pow(1.0 + ltfmCtx.pre6GdpGrowthYr, kk - 6));
+    const yTop = Math.max(5.0, Math.max(...bSub, ...aSub, ...pre6ScaleArr) * 1.18);
+    const yMin = Math.min(0.0, Math.min(...bSub, ...aSub, ...pre6ScaleArr) * 1.15);
     const span = Math.max(5.0, yTop - yMin);
 
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
-    const xOf = y => x0 + ((y - 2023) / (maxYr - 2023)) * w;
+    const xOf = y => x0 + ((y - 2017) / (maxYr - 2017)) * w;
     const yOf = v => y0 + (1.0 - (v - yMin) / span) * h;
+    drawPreEraRunUpBand(ctx, x0, y0, w, h, xOf, yOf, ltfmCtx, pre6ScaleArr, "#475569");
 
     // Subtle horizontal gridlines
     ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1;
@@ -1563,7 +1841,7 @@
         const bPts = idxs.map((ii, kk) => ({ x: xOf(yrs[ii]), y: yOf(bSub[kk]) }));
         drawSmartCrossoverCallout(ctx, {
           cx: xOf(xCrossYr), cy: yOf(yCrossVal),
-          label: `Below SS0 (${Math.round(xCrossYr)})`,
+          label: `Below ${ltfmCtx.baseShortTag} (${Math.round(ltfmCtx.shiftYr(xCrossYr))})`,
           dotCol: actCol, textCol: "#16202a", font: "bold 9.8px sans-serif", dotR: 4.6,
           x0, y0, w, h, kIdx: k, legendTopH: 20,
           seriesPts: [aPts, bPts]
@@ -1575,7 +1853,7 @@
     // Legend top-left
     ctx.fillStyle = "#475569"; ctx.fillRect(x0 + 8, y0 + 8, 12, 2.5);
     ctx.fillStyle = "#334155"; ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "left";
-    ctx.fillText(mode === "service" ? "Dashed: SS0 LTFM Debt Service" : "Dashed: SS0 LTFM Total Debt", x0 + 24, y0 + 12);
+    ctx.fillText(mode === "service" ? `Dashed: ${ltfmCtx.baseShortTag} Debt Service` : `Dashed: ${ltfmCtx.baseShortTag} Total Debt`, x0 + 24, y0 + 12);
     if (hasPolicy) {
       ctx.fillStyle = actCol; ctx.fillRect(x0 + 196, y0 + 8, 12, 3);
       ctx.fillStyle = "#1e293b";
@@ -1585,13 +1863,13 @@
     const uSuf = mode === "service" ? `${sym}B/yr` : `${sym}B`;
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.6px sans-serif"; ctx.textAlign = "center";
     if (mode === "service") {
-      ctx.fillText(isZoom ? `B. 2023–2045 Annual Debt Service Zoom (${uSuf})` : `A. 2023–2065 Annual Sovereign Debt Service: SS0 vs. Policy (${uSuf})`, x0 + w / 2, y0 - 10);
+      ctx.fillText(isZoom ? `B. ${ltfmCtx.yPreStart}–${ltfmCtx.yZoomEnd} Annual Debt Service Zoom (${uSuf})` : `A. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Annual Sovereign Debt Service: ${ltfmCtx.baseShortTag} vs. Policy (${uSuf})`, x0 + w / 2, y0 - 10);
     } else {
-      ctx.fillText(isZoom ? `B. 2023–2045 Sovereign Debt Stock Zoom (${uSuf})` : `A. 2023–2065 Total Sovereign Debt Level: SS0 vs. Policy (${uSuf})`, x0 + w / 2, y0 - 10);
+      ctx.fillText(isZoom ? `B. ${ltfmCtx.yPreStart}–${ltfmCtx.yZoomEnd} Sovereign Debt Stock Zoom (${uSuf})` : `A. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Total Sovereign Debt Level: ${ltfmCtx.baseShortTag} vs. Policy (${uSuf})`, x0 + w / 2, y0 - 10);
     }
 
     ctx.fillStyle = "#64748b"; ctx.font = "10.2px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2060].filter(y => y <= maxYr).forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
+    (isZoom ? [2018, 2023, 2027, 2031, 2035, 2040, 2045] : [2018, 2023, 2028, 2035, 2045, 2055, 2065]).filter(y => y <= maxYr).forEach(y => ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15));
     ctx.textAlign = "right";
     [yMin < -5 ? yMin * 0.75 : 0, 0.5 * yTop, 0.9 * yTop].forEach(v => {
       const dec = yTop < 25 ? 1 : 0;
@@ -1600,22 +1878,23 @@
   }
 
   function drawImpactVsDebtBenchmarkPanel(ctx, x0, y0, w, h, yrs, LAct, lensCurveAct, effIdx, sym, mode, hasPolicy) {
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
 
     const isServ  = (mode === "service");
     const refSS0  = isServ ? LAct.debtServBaseB : LAct.debtBaseB;
     const refPol  = isServ ? LAct.debtServActB  : LAct.debtActB.map((v, ii) => Math.min(2.50 * LAct.gdpActB[ii], Math.max(0, v)));
-    // Hicksian Stock-Flow Rule: Mode 3 compares same-year annual flows ($B/yr);
-    // Mode 4 compares true balance-sheet debt retired (SS0 Debt - Policy Debt) against remaining Debt Stock ($B).
+    const pre6Bench = ltfmCtx.pre6DebtPct.map((dp, kk) => refSS0[0] * (dp / Math.max(1.0, ltfmCtx.pre6DebtPct[6])) * Math.pow(1.0 + ltfmCtx.pre6GdpGrowthYr, kk - 6));
     const polLine = isServ ? LAct.welfareFlowB : refSS0.map((d0, ii) => d0 - refPol[ii]);
     const polBars = isServ ? LAct.obegalCurrB  : LAct.cumObegalAllB;
 
-    const maxPos = Math.max(5.0, Math.max(...polLine, ...polBars, ...refSS0, ...refPol, 0) * 1.15);
+    const maxPos = Math.max(5.0, Math.max(...polLine, ...polBars, ...refSS0, ...refPol, ...pre6Bench, 0) * 1.15);
     const minNeg = Math.min(-2.0, Math.min(...polLine, ...polBars, ...refPol, 0) * 1.18);
     const span   = Math.max(1.0, maxPos - minNeg);
 
-    const xOf = y => x0 + ((y - 2023) / (2065 - 2023)) * w;
+    const xOf = y => x0 + ((y - 2017) / (2065 - 2017)) * w;
     const yOf = v => y0 + (1.0 - (v - minNeg) / span) * h;
+    drawPreEraRunUpBand(ctx, x0, y0, w, h, xOf, yOf, ltfmCtx, pre6Bench, "#475569");
 
     const mx = xOf(yrs[effIdx]);
     if (effIdx < yrs.length - 1) {
@@ -1628,7 +1907,7 @@
     ctx.beginPath(); ctx.moveTo(x0, yOf(0)); ctx.lineTo(x0 + w, yOf(0)); ctx.stroke();
 
     // Fiscal cash bars (Annual OBEGAL or Cumulative OBEGAL)
-    const bw = (w / yrs.length) * 0.56;
+    const bw = (w / 49.0) * 0.56;
     yrs.forEach((y, i) => {
       const v = polBars[i];
       const py = yOf(v), pz = yOf(0);
@@ -1667,7 +1946,7 @@
         const frac = (Math.abs(dPrev - dCurr) > 1e-9 && dPrev * dCurr <= 0) ? (dPrev / (dPrev - dCurr)) : 1.0;
         const xCrossYr = yrs[i - 1] + frac * (yrs[i] - yrs[i - 1]);
         const yCrossVal = polLine[i - 1] + frac * (polLine[i] - polLine[i - 1]);
-        const tagTxt = isServ ? `Covers Debt Service (${Math.round(xCrossYr)})` : `Debt Reduction >= Net Debt (${Math.round(xCrossYr)})`;
+        const tagTxt = isServ ? `Covers Debt Service (${Math.round(ltfmCtx.shiftYr(xCrossYr))})` : `Debt Reduction >= Net Debt (${Math.round(ltfmCtx.shiftYr(xCrossYr))})`;
         const pPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(polLine[ii]) }));
         const rPts = yrs.map((yy, ii) => ({ x: xOf(yy), y: yOf(refPol[ii]) }));
         drawSmartCrossoverCallout(ctx, {
@@ -1713,17 +1992,19 @@
     });
 
     const pAtH = polLine[effIdx], dAtH = refPol[effIdx], d0AtH = refSS0[effIdx];
+    const dispH = ltfmCtx.shiftYr(yrs[effIdx]);
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.8px sans-serif"; ctx.textAlign = "center";
     if (isServ) {
-      ctx.fillText(`C. Same-Scale Comparison (${uLbl}): Annual Policy Impact (${fmtSignedB(pAtH)}/yr @ ${yrs[effIdx]}) vs. Debt Service (Policy ${sym}${dAtH.toFixed(1)}B/yr | SS0 ${sym}${d0AtH.toFixed(1)}B/yr)`, x0 + w / 2, y0 - 10);
+      ctx.fillText(`C. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Same-Scale (${uLbl}): Annual Policy Impact (${fmtSignedB(pAtH)}/yr @ ${dispH}) vs. Debt Service (Policy ${sym}${dAtH.toFixed(1)}B/yr | ${ltfmCtx.baseShortTag} ${sym}${d0AtH.toFixed(1)}B/yr)`, x0 + w / 2, y0 - 10);
     } else {
-      ctx.fillText(`C. Same-Scale Comparison (${uLbl}): Cumul. ${LENS_INFO[activeLens].tag} (${fmtSignedB(pAtH, 0)} @ ${yrs[effIdx]}) vs. Total Debt (Policy ${sym}${dAtH.toFixed(0)}B | SS0 ${sym}${d0AtH.toFixed(0)}B)`, x0 + w / 2, y0 - 10);
+      ctx.fillText(`C. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Same-Scale (${uLbl}): Balance-Sheet Debt Retired (${fmtSignedB(pAtH, 0)} @ ${dispH}) vs. Net Debt (Policy ${sym}${dAtH.toFixed(0)}B | ${ltfmCtx.baseShortTag} ${sym}${d0AtH.toFixed(0)}B)`, x0 + w / 2, y0 - 10);
     }
     ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2065].forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
+    [2018, 2023, 2028, 2035, 2045, 2055, 2065].forEach(y => ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15));
   }
 
   function drawDebtPanel(ctx, x0, y0, w, h, yrs, LAct, LMir, isZoom, refLabel, refCol, effIdx) {
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
     const maxYr = isZoom ? 2045 : 2065;
     const idxs = yrs.map((y, i) => y <= maxYr ? i : -1).filter(i => i >= 0);
     const dAct = idxs.map(i => LAct.debtShock[i] - LAct.debtBase[i]);
@@ -1731,8 +2012,9 @@
     const yLim = Math.max(0.09, Math.max(...dAct.map(Math.abs), ...dMir.map(Math.abs)) * 1.25);
 
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
-    const xOf = y => x0 + ((y - 2023) / (maxYr - 2023)) * w;
+    const xOf = y => x0 + ((y - 2017) / (maxYr - 2017)) * w;
     const yOf = v => y0 + (0.5 - v / (2 * yLim)) * h;
+    drawPreEraRunUpBand(ctx, x0, y0, w, h, xOf, yOf, ltfmCtx, [0, 0, 0, 0, 0, 0, 0], "#64748b");
 
     ctx.strokeStyle = "#475569"; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(x0, yOf(0)); ctx.lineTo(x0 + w, yOf(0)); ctx.stroke();
@@ -1760,7 +2042,7 @@
     idxs.forEach((i, k) => { const px = xOf(yrs[i]), py = yOf(dAct[k]); k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
     ctx.stroke();
 
-    // Detect sign-flip Debt Crossover on BOTH Full Horizon (for 2048/2058 hole recovery) & Zoom Panel!
+    // Detect sign-flip Debt Crossover on BOTH Full Horizon & Zoom Panel
     for (let k = 3; k < dAct.length; k++) {
       if ((dAct[2] < 0 && dAct[k] >= 0) || (dAct[2] > 0 && dAct[k] <= 0)) {
         const dPrev = dAct[k - 1], dCurr = dAct[k];
@@ -1770,7 +2052,7 @@
         const zPts = idxs.map((ii) => ({ x: xOf(yrs[ii]), y: yOf(0) }));
         drawSmartCrossoverCallout(ctx, {
           cx: xOf(xCrossYr), cy: yOf(0),
-          label: `Debt Crossover (${Math.round(xCrossYr)})`,
+          label: `Debt Crossover (${Math.round(ltfmCtx.shiftYr(xCrossYr))})`,
           dotCol: actCol, textCol: "#16202a", font: "bold 9.8px sans-serif", dotR: 4.8,
           x0, y0, w, h, kIdx: k, legendTopH: 20,
           seriesPts: [aPts, zPts]
@@ -1787,10 +2069,10 @@
     ctx.fillStyle = "#475569"; ctx.fillText(`Dashed: ${refLabel}`, x0 + 138, y0 + 11.5);
 
     ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.8px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(isZoom ? "B. 2023–2045 Tactical Mirage / Incubation Crossover (pp GDP)" : "A. 2023–2065 Net Debt Wedge vs. LTFM Baseline (pp GDP)", x0 + w / 2, y0 - 10);
+    ctx.fillText(isZoom ? `B. ${ltfmCtx.yPreStart}–${ltfmCtx.yZoomEnd} Tactical Mirage / Incubation Crossover (pp GDP)` : `A. ${ltfmCtx.yPreStart}–${ltfmCtx.yEnd} Net Debt Wedge vs. ${ltfmCtx.shortLabel} Base (pp GDP)`, x0 + w / 2, y0 - 10);
     ctx.fillStyle = "#64748b"; ctx.font = "10.3px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2060].filter(y => y <= maxYr).forEach(y => {
-      ctx.fillText(String(y), xOf(y), y0 + h + 15);
+    (isZoom ? [2018, 2023, 2027, 2031, 2035, 2040, 2045] : [2018, 2023, 2028, 2035, 2045, 2055, 2065]).filter(y => y <= maxYr).forEach(y => {
+      ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15);
     });
     ctx.textAlign = "right";
     [-yLim * 0.8, 0, yLim * 0.8].forEach(v => {
@@ -1798,8 +2080,13 @@
     });
   }
   function drawFlowsPanel(ctx, x0, y0, w, h, yrs, LAct, lensCurveAct, lensCurveGE, effIdx) {
+    const ltfmCtx = getActiveLtfmDisplayCtx(LAct);
+    const wPre = 92, gutter = 64;
+    drawPreEraObegalMiniPanel(ctx, x0, y0, wPre, h, ltfmCtx);
+    x0 = x0 + wPre + gutter;
+    w  = w - wPre - gutter;
     ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
-    const maxF = Math.max(0.08, Math.max(...LAct.obegalCurrB.map(Math.abs), ...LAct.welfareFlowB.map(Math.abs)) * 1.25);
+    const maxF = Math.max(0.15, Math.max(...LAct.obegalCurrB.map(Math.abs), ...LAct.welfareFlowB.map(Math.abs)) * 1.25);
     const maxC = Math.max(0.20, Math.max(...lensCurveAct.map(Math.abs), ...lensCurveGE.map(Math.abs)) * 1.18);
     const scaleR = maxC / maxF;
 
@@ -1816,7 +2103,7 @@
     ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(x0, yOf(0)); ctx.lineTo(x0 + w, yOf(0)); ctx.stroke();
 
-    // Annual OBEGAL bars (highlight FY24-27 when Lens 1 is active)
+    // Annual Policy ΔOBEGAL bars
     const bw = (w / yrs.length) * 0.58;
     yrs.forEach((y, i) => {
       const v = LAct.obegalCurrB[i];
@@ -1835,7 +2122,7 @@
     yrs.forEach((y, i) => { const px = xOf(y), py = yOf(LAct.welfareFlowB[i]); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
     ctx.stroke();
 
-    // If a Siloed Lens (Lens 2 or 3) is active, also show the Coupled GE reference faintly so the wedge is visible!
+    // If a Siloed Lens (Lens 2 or 3) is active, also show the Coupled GE reference faintly so the wedge is visible
     if (LENS_INFO[activeLens].isSilo) {
       ctx.strokeStyle = "rgba(61, 31, 92, 0.35)"; ctx.lineWidth = 1.8; ctx.setLineDash([2, 3]);
       ctx.beginPath();
@@ -1851,6 +2138,7 @@
 
     // Horizon / Audit Vertical Marker + Plum Valuation Dot
     const valAtH = lensCurveAct[effIdx];
+    const dispH  = ltfmCtx.shiftYr(yrs[effIdx]);
     const my = yOf(valAtH / scaleR);
     ctx.strokeStyle = "#3d1f5c"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + h); ctx.stroke();
@@ -1860,7 +2148,7 @@
     ctx.fillStyle = "#3d1f5c"; ctx.font = "bold 10.5px sans-serif";
     const alignRight = mx > x0 + w * 0.72;
     ctx.textAlign = alignRight ? "right" : "left";
-    ctx.fillText(`${yrs[effIdx]}: ${fmtSignedB(valAtH)}`, mx + (alignRight ? -8 : 8), Math.max(y0 + 14, Math.min(y0 + h - 8, my - 7)));
+    ctx.fillText(`${dispH}: ${fmtSignedB(valAtH)}`, mx + (alignRight ? -8 : 8), Math.max(y0 + 14, Math.min(y0 + h - 8, my - 7)));
 
     // Left & Right Y-axis ticks
     ctx.fillStyle = "#64748b"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
@@ -1869,10 +2157,10 @@
     [-maxC * 0.8, 0, maxC * 0.8].forEach(v => ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(0) + "B", x0 + w + 4, yOf(v / scaleR) + 3.5));
 
     const lTag = LENS_INFO[activeLens].tag;
-    ctx.fillStyle = "#0f293a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`C. Annual OBEGAL Bars & Welfare Flow (Left) vs. ${lTag} @ ${yrs[effIdx]} = ${fmtSignedB(valAtH)} (Right, Dashed Plum)`, x0 + w / 2, y0 - 10);
-    ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif";
-    [2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2065].forEach(y => ctx.fillText(String(y), xOf(y), y0 + h + 15));
+    ctx.fillStyle = "#0f293a"; ctx.font = "bold 11.3px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`C. ${ltfmCtx.yStart}–${ltfmCtx.yEnd} Policy ΔOBEGAL Bars & Welfare Flow (Left) vs. ${lTag} @ ${dispH} = ${fmtSignedB(valAtH)} (Right)`, x0 + w / 2, y0 - 10);
+    ctx.fillStyle = "#64748b"; ctx.font = "10.2px sans-serif";
+    [2023, 2028, 2033, 2040, 2048, 2056, 2065].forEach(y => ctx.fillText(String(ltfmCtx.shiftYr(y)), xOf(y), y0 + h + 15));
   }
 
   // ==========================================================================
@@ -1880,7 +2168,7 @@
   // ==========================================================================
   function renderLensesView(activeIdx0) {
     const cvs = document.getElementById("mainVizCanvas");
-    const auditLbl = activeAuditIdx === 5 ? "Yr5" : (activeAuditIdx === 15 ? "Yr15" : "2065");
+    const auditLbl = activeAuditIdx === 5 ? "Yr5" : (activeAuditIdx === 15 ? "Yr15" : String(getActiveLtfmDisplayCtx().yEnd));
     const lensKeys = ["lens1", "lens2", "lens3", "lens4", "lens5", "lens6", "lens7", "lens8"];
     const hSuf = activeAuditIdx === 42 ? "" : `(${auditLbl})`;
     const lensShort = [
@@ -2263,8 +2551,16 @@
   // Master Sync & Render
   function syncUIAndRender() {
     syncSidebarVisuals();
+    const pSpecAct = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) || null;
+    const isNzAct  = !pSpecAct || !pSpecAct.jur || pSpecAct.jur === "NZ";
+    const vSpecAct = (isNzAct && IGW_ENGINE.getLtfmVintageSpec) ? IGW_ENGINE.getLtfmVintageSpec() : null;
+    const bakedMapAct = (vSpecAct && !vSpecAct.isCanonical2025 && vSpecAct.bakedByCodeNum) ? vSpecAct.bakedByCodeNum : null;
+    const uActTop  = stateToUVec(itemState);
     const activeIdx0 = [];
-    itemState.forEach((s, i0) => { if (s !== 0) activeIdx0.push(i0); });
+    itemState.forEach((_, i0) => {
+      const bVal = bakedMapAct ? (Number(bakedMapAct[String(CAT[i0].codeNum)]) || 0.0) : 0.0;
+      if (Math.abs(uActTop[i0] - bVal) > 1e-9) activeIdx0.push(i0);
+    });
 
     const baseExpr = stateToCanonicalExpr(itemState);
     const hasSS2Active = activeIdx0.some(i0 => (CAT[i0].codeNum === 77 || CAT[i0].codeNum === 78) && itemState[i0] === 1);
@@ -2287,10 +2583,22 @@
     const isActLens  = (activeLens === "lens6" || activeLens === "lens7" || activeView === "actuarial");
     const hLblEl   = document.getElementById("horizonCtrlLbl");
     const hFixedEl = document.getElementById("horizonFixedBadge");
+    const lCtxTop = getActiveLtfmDisplayCtx();
     document.querySelectorAll(".audit-yr-btn").forEach(b => {
       b.style.display = isFixed4Yr ? "none" : "inline-block";
+      const bIdx = parseInt(b.dataset.idx, 10);
+      if (bIdx === 5) b.textContent = `Yr 5 (${lCtxTop.shiftYr(2028)})`;
+      else if (bIdx === 15) b.textContent = `Yr 15 (${lCtxTop.shiftYr(2038)})`;
+      else if (bIdx === 42) b.textContent = `${lCtxTop.yEnd} Full`;
     });
-    if (hFixedEl) hFixedEl.style.display = isFixed4Yr ? "inline-block" : "none";
+    if (hFixedEl) {
+      hFixedEl.style.display = isFixed4Yr ? "inline-block" : "none";
+      hFixedEl.textContent = `Fixed ${lCtxTop.fyRange} Window`;
+    }
+    const btnViewCEl = document.getElementById("btnViewCTraj");
+    if (btnViewCEl) {
+      btnViewCEl.textContent = `View C: ${lCtxTop.yStart}–${String(lCtxTop.yEnd).slice(-2)} ${lCtxTop.isCanon2025 ? "LTFM" : lCtxTop.shortLabel}`;
+    }
     if (hLblEl) {
       hLblEl.textContent = isFixed4Yr ? "Horizon:" : (isActLens ? "Audit Year (25y Roll):" : "PV Horizon:");
     }
@@ -2325,7 +2633,7 @@
     const pvScaleNow = rCoupledSameLens.ledger ? rCoupledSameLens.ledger.cumPVScale25B[activeAuditIdx] : rCoupledSameLens.claimed;
     const denomScale = (activeLens === "lens1") ? rCoupledSameLens.claimed : pvScaleNow;
     const denomTag   = (activeLens === "lens1") ? "4Y" : "PV Outlay";
-    document.getElementById("kpiObegalSub").innerHTML = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)}<br>42Y PV: ${fmtSignedB(pvScaleNow).slice(1)}`;
+    document.getElementById("kpiObegalSub").innerHTML = `4Y Window: ${fmtSignedB(rCoupledSameLens.claimed).slice(1)}<br>${activeAuditIdx}Y PV: ${fmtSignedB(pvScaleNow).slice(1)}`;
 
     const annWfAtH = rCoupledSameLens.ledger && rCoupledSameLens.ledger.welfareFlowB ? rCoupledSameLens.ledger.welfareFlowB[effDebtIdx] : 0.0;
     const annObAtH = rCoupledSameLens.ledger && rCoupledSameLens.ledger.obegalCurrB  ? rCoupledSameLens.ledger.obegalCurrB[effDebtIdx]  : 0.0;
@@ -2340,9 +2648,18 @@
       ? fmtSignedB(rLens.val)
       : `${fmtSignedB(annWfAtH)}/yr`;
     elGe.style.color = ((activeLens === "lens1") ? rLens.val : annWfAtH) >= 0 ? "var(--pos)" : "var(--plum)";
+    const lCtxKpi = getActiveLtfmDisplayCtx();
+    const dispEffDebtYr = lCtxKpi.shiftYr(effDebtYr);
+    const kpiObTitleEl = document.getElementById("kpiObegalTitle");
+    if (kpiObTitleEl) kpiObTitleEl.textContent = `4-Yr OBEGALx Crown Cash (${lCtxKpi.fyRange})`;
+    const kpiWdTitleEl = document.getElementById("kpiWedgeTitle");
+    if (kpiWdTitleEl) kpiWdTitleEl.textContent = `Cross-Gate Additionality & ${dispEffDebtYr} / Yr-60 Debt`;
+    const kpiMgTitleEl = document.getElementById("kpiMigTitle");
+    if (kpiMgTitleEl) kpiMgTitleEl.textContent = `Net Migration vs. ${lCtxKpi.shortLabel} Baseline`;
+
     document.getElementById("kpiGeSub").innerHTML = (activeLens === "lens1")
       ? `${fmtMult(rLens.val / Math.max(0.05, denomScale))} ${denomTag}<br>${lInfo.tag}`
-      : `@ ${effDebtYr} (${fmtSignedB(annObAtH)}/yr OBEGAL)<br>Discounted Flow-PV (${lInfo.tag}): <strong>${fmtSignedB(rLens.val)}</strong> (${fmtMult(rLens.val / Math.max(0.05, denomScale))})`;
+      : `@ ${dispEffDebtYr} (${fmtSignedB(annObAtH)}/yr OBEGAL)<br>Discounted Flow-PV (${lInfo.tag}): <strong>${fmtSignedB(rLens.val)}</strong> (${fmtMult(rLens.val / Math.max(0.05, denomScale))})`;
 
     const pBadgeEl = document.getElementById("persistBadge");
     if (pBadgeEl) {
@@ -2356,7 +2673,17 @@
     }
 
     const elWd = document.getElementById("kpiWedgeMain");
-    elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wedgePct >= 0 ? "+" : ""}${wedgePct.toFixed(1)}%)`;
+    const siloRefWd = rLens.val - wedgeSameLens;
+    const absSiloWd = Math.abs(siloRefWd);
+    const wdMagPct  = absSiloWd > 1e-6 ? (100.0 * Math.abs(wedgeSameLens) / absSiloWd) : 0.0;
+    const wdPctTag  = absSiloWd <= 1e-6
+      ? "0.0%"
+      : (siloRefWd < 0 && rLens.val > 0
+          ? `Sign-Flip +${wdMagPct.toFixed(1)}%`
+          : (siloRefWd < 0 && wedgeSameLens < 0
+              ? `Loss +${wdMagPct.toFixed(1)}%`
+              : `${wedgeSameLens >= 0 ? "+" : "-"}${wdMagPct.toFixed(1)}%`));
+    elWd.textContent = `${fmtSignedB(wedgeSameLens)} (${wdPctTag})`;
     elWd.style.color = wedgeSameLens >= 0 ? "var(--pos)" : "var(--neg)";
     // WAVE_OPTB_KPI4_START
     window.igwJumpToViewC = window.igwJumpToViewC || function() {
@@ -2375,42 +2702,45 @@
     const wfFlowH  = Lkpi.welfareFlowB ? Lkpi.welfareFlowB[effDebtIdx] : 0.0;
 
     const kpiRowStyle = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.38;";
-    const kpiLine1 = `<span style="${kpiRowStyle}">${effDebtYr} Net Debt: <strong>${trueActAtH.toFixed(1)}% GDP</strong> (vs ${trueBaseAtH.toFixed(1)}% SS0)</span>`;
-    const kpiLine2 = `<span style="${kpiRowStyle}">Yr 60 (2083): <strong style="color:${yr60Col};">${yr60ActPct.toFixed(1)}% GDP</strong> (vs ${yr60BasePct.toFixed(1)}% SS0)</span>`;
+    const kpiLine1 = `<span style="${kpiRowStyle}">${dispEffDebtYr} Net Debt: <strong>${trueActAtH.toFixed(1)}% GDP</strong> (vs ${trueBaseAtH.toFixed(1)}% ${lCtxKpi.baseShortTag})</span>`;
+    const kpiLine2 = `<span style="${kpiRowStyle}">Yr 60 (${lCtxKpi.y60}): <strong style="color:${yr60Col};">${yr60ActPct.toFixed(1)}% GDP</strong> (vs ${yr60BasePct.toFixed(1)}% ${lCtxKpi.baseShortTag})</span>`;
     let kpiLine3Txt = "";
     if (activeIdx0.length === 0) {
-      kpiLine3Txt = `SS0 Debt Service: <strong>${pSymKpi}${ds0AtH.toFixed(1)}B/yr</strong>`;
+      kpiLine3Txt = `${lCtxKpi.baseShortTag} Debt Service: <strong>${pSymKpi}${ds0AtH.toFixed(1)}B/yr</strong>`;
     } else if (dsActAtH > 0.01) {
       const covX = wfFlowH / dsActAtH;
       const covCol = covX >= 1.0 ? "var(--pos)" : (covX >= 0.0 ? "var(--mirage)" : "var(--neg)");
-      const yrNote = Lkpi.debtServCoverYear ? ` (Covers ${Lkpi.debtServCoverYear})` : "";
+      const yrNote = Lkpi.debtServCoverYear ? ` (Covers ${lCtxKpi.shiftYr(Lkpi.debtServCoverYear)})` : "";
       kpiLine3Txt = `Debt-Serv Cover: <strong style="color:${covCol};">${covX >= 0 ? "+" : ""}${covX.toFixed(2)}x</strong> vs ${pSymKpi}${dsActAtH.toFixed(1)}B/y${yrNote}`;
     } else {
-      kpiLine3Txt = `Debt Service: <strong style="color:var(--pos);">${pSymKpi}0.0B/yr</strong> (0% from ${Lkpi.zeroDebtYear || effDebtYr})`;
+      kpiLine3Txt = `Debt Service: <strong style="color:var(--pos);">${pSymKpi}0.0B/yr</strong> (0% from ${lCtxKpi.shiftYr(Lkpi.zeroDebtYear || effDebtYr)})`;
     }
     const kpiLine3 = `<span style="${kpiRowStyle}">${kpiLine3Txt}</span>`;
 
-    // Reserved fixed-height Row 4 status & View C shortcut (identical box height at SS0 and Active)
+    // Reserved fixed-height Row 4 status & View C shortcut (identical box height at Baseline and Active)
     const kpiCulpIdx = (Lkpi.insolvencyYear && Lkpi.insolvencyYear <= effDebtYr) ? Math.max(1, YEARS.indexOf(Lkpi.insolvencyYear)) : effDebtIdx;
     const cSplit = (activeIdx0.length > 0 && typeof evalCulpritSplit === "function") ? evalCulpritSplit(Lkpi, kpiCulpIdx) : null;
     const hasSplit = (cSplit !== null && (Math.abs(cSplit.dNum) + Math.abs(cSplit.dDen) >= 0.15));
     let chipBg = "#f1f5f9;color:#475569;border:1px solid #cbd5e1;";
-    let chipTxt = "SS0 Baseline Trajectory &middot; View C &#8599;";
-    let chipTitle = "Open View C (2023-2065 LTFM Debt & Fiscal Trajectory)";
+    let chipTxt = `${lCtxKpi.baseShortTag} Baseline Trajectory &middot; View C &#8599;`;
+    let chipTitle = `Open View C (${lCtxKpi.yPreStart}-${lCtxKpi.yEnd} ${lCtxKpi.shortLabel} Debt & Fiscal Trajectory)`;
     if (activeIdx0.length > 0) {
       const splitTag = hasSplit ? ` &middot; ${cSplit.shNum}% &Delta;D / ${cSplit.shDen}% &Delta;Y` : "";
       if (Lkpi.insolvencyYear) {
+        const dInsYr = lCtxKpi.shiftYr(Lkpi.insolvencyYear);
         chipBg = "#fee2e2;color:#991b1b;border:1px solid #fca5a5;";
-        chipTxt = `&#128680; 250% Cap (${Lkpi.insolvencyYear})${splitTag} &middot; View C &#8599;`;
-        chipTitle = `Sovereign 250% GDP market-closure cap breached in ${Lkpi.insolvencyYear}. Click to inspect View C.`;
+        chipTxt = `&#128680; 250% Cap (${dInsYr})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Sovereign 250% GDP market-closure cap breached in ${dInsYr}. Click to inspect View C.`;
       } else if (Lkpi.zeroDebtYear !== null && Lkpi.isUnclosedExtrap) {
+        const dZeroYr = lCtxKpi.shiftYr(Lkpi.zeroDebtYear);
         chipBg = "#fef3c7;color:#92400e;border:1px solid #fcd34d;";
-        chipTxt = `0% Debt (${Lkpi.zeroDebtYear})${splitTag} &middot; View C &#8599;`;
-        chipTitle = `Gross sovereign debt reaches 0% in ${Lkpi.zeroDebtYear}. Click to inspect View C.`;
+        chipTxt = `0% Debt (${dZeroYr})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Gross sovereign debt reaches 0% in ${dZeroYr}. Click to inspect View C.`;
       } else if (Lkpi.prudentGoalYear) {
+        const dPrudYr = lCtxKpi.shiftYr(Lkpi.prudentGoalYear);
         chipBg = "#dcfce7;color:#065f46;border:1px solid #86efac;";
-        chipTxt = `&#10003; &le;${Lkpi.prudentTargetPct.toFixed(0)}% (${Lkpi.prudentGoalYear})${splitTag} &middot; View C &#8599;`;
-        chipTitle = `Achieves prudent <=${Lkpi.prudentTargetPct.toFixed(0)}% Debt/GDP target in ${Lkpi.prudentGoalYear}. Click to inspect View C.`;
+        chipTxt = `&#10003; &le;${Lkpi.prudentTargetPct.toFixed(0)}% (${dPrudYr})${splitTag} &middot; View C &#8599;`;
+        chipTitle = `Achieves prudent <=${Lkpi.prudentTargetPct.toFixed(0)}% Debt/GDP target in ${dPrudYr}. Click to inspect View C.`;
       } else if (hasSplit) {
         const bad = (cSplit.tot > 0);
         const roleShort = bad ? (cSplit.debtDom ? "Debt-Driven" : "GDP-Shrink") : (cSplit.debtDom ? "Paydown-Led" : "Growth-Led");
@@ -2432,15 +2762,15 @@
       const Lchk = rCoupledSameLens.ledger;
       if (!Lchk || !Lchk.hasSS2Pos) {
         ss2BadgeEl.className = "badge badge-plum";
-        ss2BadgeEl.textContent = `SS2 Off (${2024 + activeHarvYrs} Gate)`;
+        ss2BadgeEl.textContent = `SS2 Off (${lCtxKpi.shiftYr(2024 + activeHarvYrs)} Gate)`;
       } else {
         const pctBk = Math.round(100 * Lchk.ss2FundedShare);
         if (Lchk.ss2FundedShare >= 0.95) {
           ss2BadgeEl.className = "badge badge-pos";
-          ss2BadgeEl.textContent = `Earned Harvest (${pctBk}% Backed @ ${Lchk.yHarv})`;
+          ss2BadgeEl.textContent = `Earned Harvest (${pctBk}% Backed @ ${lCtxKpi.shiftYr(Lchk.yHarv)})`;
         } else if (Lchk.ss2FundedShare >= 0.25) {
           ss2BadgeEl.className = "badge badge-mirage";
-          ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${Lchk.yHarv})`;
+          ss2BadgeEl.textContent = `Partial Backing (${pctBk}% @ ${lCtxKpi.shiftYr(Lchk.yHarv)})`;
         } else {
           ss2BadgeEl.className = "badge badge-neg";
           ss2BadgeEl.textContent = `Unfunded Giveaway (${pctBk}% Backed — Debt Blowout)`;
@@ -2453,9 +2783,10 @@
     const baseK  = LgeMig.ltfmBaseK || 30.5;
     const elMg   = document.getElementById("kpiMigMain");
     if (elMg) {
-      elMg.textContent = `${migPct >= 0 ? "+" : ""}${migPct.toFixed(1)}% vs LTFM`;
+      elMg.textContent = `${migPct >= 0 ? "+" : ""}${migPct.toFixed(1)}% vs ${lCtxKpi.shortLabel}`;
       elMg.style.color = Math.abs(migPct) < 0.05 ? "var(--slate)" : (migPct > 0 ? "var(--pos)" : "var(--neg)");
-      document.getElementById("kpiMigSub").innerHTML = `Net Flow: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr<br>vs ${baseK.toFixed(1)}k/yr LTFM Base`;
+      const impMigK = baseK + migK;
+      document.getElementById("kpiMigSub").innerHTML = `Policy &Delta;: ${migK >= 0 ? "+" : ""}${migK.toFixed(1)}k/yr (Net ${impMigK >= 0 ? "+" : ""}${impMigK.toFixed(1)}k/yr)<br>vs +${baseK.toFixed(1)}k/yr (${lCtxKpi.shortLabel} Base)`;
     }
     const lrLeftEl = document.getElementById("lrMirageLeftTxt");
     const lrRightEl = document.getElementById("lrMirageRightTxt");
@@ -2707,7 +3038,8 @@
   // --- END WAVE FG4 VIEW F ---
 
     // Dispatch View
-    document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix} (${lInfo.short})`;
+    const shortLensDyn = (activeLens === "lens1") ? `4-Yr OBEGALx Cash (${lCtxKpi.fyRange})` : lInfo.short;
+    document.getElementById("canvasHeaderSub").textContent = `[${activeProfile} · ${lCtxKpi.shortLabel}] Evaluated under ${lInfo.tag}${horizonBadgeSuffix.replace(String(YEARS[activeAuditIdx]), String(lCtxKpi.shiftYr(YEARS[activeAuditIdx])))} (${shortLensDyn})`;
     toggleConsolidatedRealityCanvas(activeView === "consolidated");
     if (activeView === "multipliers") {
       document.getElementById("canvasHeaderTitle").textContent = "View A — Individual & Logical Group Outcomes";
@@ -2716,7 +3048,7 @@
       document.getElementById("canvasHeaderTitle").textContent = "View B — Set-Algebraic Additionality Bridge & Shapley Attribution";
       renderWedgesView(activeIdx0);
     } else if (activeView === "trajectory") {
-      document.getElementById("canvasHeaderTitle").textContent = "View C — 2023–2065 LTFM Debt Crossover & Welfare Trajectory";
+      document.getElementById("canvasHeaderTitle").textContent = `View C — ${lCtxKpi.yPreStart}–${lCtxKpi.yStart} Run-Up & ${lCtxKpi.yStart}–${lCtxKpi.yEnd} ${lCtxKpi.shortLabel} Trajectory`;
       renderTrajectoryView(activeIdx0);
     } else if (activeView === "lenses") {
       document.getElementById("canvasHeaderTitle").textContent = "View D — 8-Framework Public-Finance, Actuarial & UN SDG/BODE³ Translator";
@@ -2726,7 +3058,7 @@
       document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Quadruple-Entry 4-Sector SFC (Table 46), Two-Price CGPI Cap & Mandates M1–M4 (Table 47)`;
       renderConsolidatedRealityView();
     } else {
-      document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${YEARS[activeAuditIdx]} Audit)`;
+      document.getElementById("canvasHeaderTitle").textContent = `View E — ACC Actuarial Crown Fiscal & WideGDP Valuation (${lCtxKpi.shiftYr(YEARS[activeAuditIdx])} Audit)`;
       document.getElementById("canvasHeaderSub").textContent = `[${activeProfile}] Rolling H = 25-Yr Continuation Valuation (2.0% Central vs. 8.0% Sens., 30% Attribution Haircut)`;
       renderActuarialView(activeIdx0);
     }
