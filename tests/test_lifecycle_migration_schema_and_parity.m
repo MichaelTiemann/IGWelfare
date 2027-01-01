@@ -11,10 +11,6 @@ function test_lifecycle_migration_schema_and_parity()
 Ensure_Workbench_Initialized;
 clear Load_Empirical_Profile;
 igw_root = getappdata(0, 'IGW_ROOT_DIR');
-vfi_dir  = fullfile(igw_root, 'src', 'vfi');
-if isempty(which('Resolve_Migration_Seam_Indices')) && exist(vfi_dir, 'dir') == 7
-    addpath(vfi_dir);
-end
 
 profiles = {'NZ_Dunedin1972', 'NZ_GUiNZ2009', 'NZ_Ardern2017', ...
             'FI_Peruskoulu1967', 'FI_FBC1987', 'SE_Grundskola1962'};
@@ -126,7 +122,7 @@ end
 assert(threw_err, 'Out-of-bounds Midlife_Seam_Age must throw IGWelfare:InvalidMidlifeSeamAge');
 
 %% 3. AUTOMATED ZERO-MAGIC-NUMBER LITERAL AUDIT ON RESOLVE_MIGRATION_SEAM_INDICES.M
-res_path = fullfile(igw_root, 'src', 'vfi', 'Resolve_Migration_Seam_Indices.m');
+res_path = which('Resolve_Migration_Seam_Indices');
 raw_src  = fileread(res_path);
 lines    = strsplit(raw_src, sprintf('\n'));
 clean_ln = cell(size(lines));

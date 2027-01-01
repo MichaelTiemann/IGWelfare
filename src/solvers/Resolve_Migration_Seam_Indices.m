@@ -1,4 +1,4 @@
-function SeamPlan = Resolve_Migration_Seam_Indices(Params)
+function SeamPlan = Resolve_Migration_Seam_Indices(Params, Jr_int_override)
 %% PURE DYNAMIC N-SEAM LIFECYCLE MIGRATION RESOLVER (DT-INVARIANT, ZERO MAGIC NUMBERS)
 % File: src/vfi/Resolve_Migration_Seam_Indices.m
 % Resolves semantic internal migration seams (PreParenting, Midlife, optional EmptyNest,
@@ -19,7 +19,11 @@ j_s1_start = round(double(Params.j_s1_start));
 j_s2_start = round(double(Params.j_s2_start));
 j_s2_end       = round(double(Params.j_s2_end));
 j_child_launch = round(double(Params.j_child_launch));
-Jr_int     = min(J, max(2, round(double(Params.Jr))));
+if nargin >= 2 && ~isempty(Jr_int_override)
+    Jr_int = round(double(Jr_int_override));
+else
+    Jr_int = min(J, max(2, round(double(Params.Jr))));
+end
 
 seam_order = Params.Mig_Seam_Order(:)';
 n_seams    = numel(seam_order);
@@ -98,8 +102,13 @@ for s_i = 1:n_seams
                     j_idx, j_s2_end, Jr_int);
             end
         case 'Jr'
-            j_idx      = Jr_int;
-            target_age = age_grid(j_idx);
+            j_idx = Jr_int;
+            if Jr_int > J
+                is_en      = false;
+                target_age = age_grid(J) + dt;
+            else
+                target_age = age_grid(j_idx);
+            end
         case 'Seam_Age_Yrs'
             target_age = double(Params.Mig_Seam_Age_Yrs_Vec(s_i));
             j_idx      = round((target_age - age_launch) / dt) + 1;
@@ -135,7 +144,7 @@ for s_i = 1:n_seams
     S.Pecuniary_Move_Cost_4x4 = Params.Mig_Pecuniary_Move_Cost_4x4xS(:, :, s_i);
     S.Disruption_Utility_4x4  = Params.Mig_Disruption_Utility_4x4xS(:, :, s_i);
     S.Is_PostParenting_4D     = logical(j_idx > j_s2_end);
-    S.Is_Cached_PostParenting = logical(j_idx > j_s2_end);
+    S.Is_Cached_PostParenting = logical(j_idx > (j_s2_end + 1));
     S.Is_Terminal_Retirement  = strcmp(sid, 'Retirement');
 
     cfg_seams(s_i) = S;

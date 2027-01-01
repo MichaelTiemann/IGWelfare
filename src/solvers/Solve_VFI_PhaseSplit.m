@@ -145,9 +145,32 @@ for r_idx = 1:N_reg
 end
 
 %% 4. BACKWARD PHASE HANDOFF ACROSS ALL 4 REGIONS CONCURRENTLY
-V_next_4d = struct();
-j_post    = [j_p3, j_p4];
-if reuse_post && ~isempty(j_post) && isfield(vfoptions.ReusePostParenting.V, Names_HH{1})
+mig_enabled = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+if mig_enabled
+    SeamPlan    = Resolve_Migration_Seam_Indices(Params, Jr_int);
+    mig_enabled = SeamPlan.Master_Enabled && (SeamPlan.N_Active_Internal > 0);
+end
+MigSeams = struct();
+
+V_next_4d     = struct();
+j_post        = [j_p3, j_p4];
+reuse_post_hh = reuse_post && ~isempty(j_post) && isfield(vfoptions.ReusePostParenting.V, Names_HH{1});
+if reuse_post_hh && mig_enabled
+    for k_s = 1:SeamPlan.N_Active_Internal
+        S_chk = SeamPlan.Active_Internal_Seams(k_s);
+        if S_chk.j_idx > j_post(1)
+            if ~isfield(vfoptions.ReusePostParenting, 'Policy') || ...
+               ~isfield(vfoptions.ReusePostParenting.Policy, 'MigSeams') || ...
+               ~isfield(vfoptions.ReusePostParenting.Policy.MigSeams, S_chk.Seam_ID) || ...
+               vfoptions.ReusePostParenting.Policy.MigSeams.(S_chk.Seam_ID).j_idx ~= S_chk.j_idx
+                reuse_post_hh = false;
+                break;
+            end
+        end
+    end
+end
+
+if reuse_post_hh
     for r_idx = 1:N_reg
         hh_type  = Names_HH{r_idx};
         n_a_full = n_a.(hh_type);
@@ -156,6 +179,14 @@ if reuse_post && ~isempty(j_post) && isfield(vfoptions.ReusePostParenting.V, Nam
         V.(hh_type)(:, :, :, :, j_post)         = vfoptions.ReusePostParenting.V.(hh_type)(:, :, :, :, j_post);
         Policy.(hh_type)(:, :, :, :, :, j_post) = vfoptions.ReusePostParenting.Policy.(hh_type)(:, :, :, :, :, j_post);
         V_next_4d.(hh_type) = reshape(V.(hh_type)(:, :, 1, :, j_post(1)), [n_a1, n_h, 1, N_z]);
+    end
+    if mig_enabled
+        for k_s = 1:SeamPlan.N_Active_Internal
+            S_chk = SeamPlan.Active_Internal_Seams(k_s);
+            if S_chk.j_idx > j_post(1)
+                MigSeams.(S_chk.Seam_ID) = vfoptions.ReusePostParenting.Policy.MigSeams.(S_chk.Seam_ID);
+            end
+        end
     end
 else
     % ---- PHASE 4: RETIREMENT (Jr_int : J) — 2-State [a, h] Case1, n_d = [1,1,1] ----
@@ -177,37 +208,68 @@ else
             Policy.(hh_type)(4:5, :, :, :, :, j_p4) = repmat(reshape(Pol_p4_ah, [2, n_a1, n_h, 1, N_z, len4]), [1, 1, 1, n_th, 1, 1]);
             V_next_4d.(hh_type) = reshape(V_p4.(hh_type)(:, :, :, 1), [n_a1, n_h, 1, N_z]);
         end
+
+        if mig_enabled && ~isempty(j_p3) && SeamPlan.Seam_At_Enter_Age(Jr_int) > 0
+            S_ret = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(Jr_int));
+            [V_next_4d, MigSeams.(S_ret.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+                V_next_4d, [], S_ret, n_a, n_z, a_grid, Params, Regions, Backend);
+        end
     end
 
     % ---- PHASE 3: POST-PARENTING (j_s2_end+1 : Jr_int-1) — 2-State [a, h] Case1, n_d = [4, 3, 1] ----
     if ~isempty(j_p3)
-        vfo_3 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1);
-        if ~isempty(fieldnames(V_next_4d))
-            vfo_3_vj = struct();
-            for r_idx = 1:N_reg
-                ht = Names_HH{r_idx};
-                na = na_2d.(ht); Nz = prod(n_z.(ht));
-                vfo_3_vj.(ht) = reshape(V_next_4d.(ht), [na(1), na(2), Nz]);
-            end
-            vfo_3.V_Jplus1 = vfo_3_vj;
+        if mig_enabled
+            p3_ranges = split_phase_at_seams(j_p3, SeamPlan.Seam_At_Enter_Age);
+        else
+            p3_ranges = {j_p3};
         end
-        P_p3 = slice_age_params_ptype(Params, Names_HH, j_p3, J);
-        [V_p3, Pol_p3] = ValueFnIter_MixHorz_PType(nd_p3, na_2d, n_z, nj_p3, Names_HH, ...
-            dg_p3, ag_2d, z_grid, pi_z, ReturnFn_2d, P_p3, DiscountFactorParamNames, vfo_3);
+        for sr = 1:numel(p3_ranges)
+            sub_p3  = p3_ranges{sr};
+            nj_sub3 = struct();
+            for r_idx = 1:N_reg
+                nj_sub3.(Names_HH{r_idx}) = length(sub_p3);
+            end
+            vfo_3 = struct('verbose', 0, 'experienceasset', 0, 'vectorized', 1);
+            if ~isempty(fieldnames(V_next_4d))
+                vfo_3_vj = struct();
+                for r_idx = 1:N_reg
+                    ht = Names_HH{r_idx};
+                    na = na_2d.(ht); Nz = prod(n_z.(ht));
+                    vfo_3_vj.(ht) = reshape(V_next_4d.(ht), [na(1), na(2), Nz]);
+                end
+                vfo_3.V_Jplus1 = vfo_3_vj;
+            end
+            P_p3 = slice_age_params_ptype(Params, Names_HH, sub_p3, J);
+            [V_p3, Pol_p3] = ValueFnIter_MixHorz_PType(nd_p3, na_2d, n_z, nj_sub3, Names_HH, ...
+                dg_p3, ag_2d, z_grid, pi_z, ReturnFn_2d, P_p3, DiscountFactorParamNames, vfo_3);
 
-        for r_idx = 1:N_reg
-            hh_type  = Names_HH{r_idx};
-            n_a_full = n_a.(hh_type);
-            n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
-            N_z  = prod(n_z.(hh_type));
-            len3 = length(j_p3);
+            for r_idx = 1:N_reg
+                hh_type  = Names_HH{r_idx};
+                n_a_full = n_a.(hh_type);
+                n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
+                N_z  = prod(n_z.(hh_type));
+                len3 = length(sub_p3);
 
-            V.(hh_type)(:, :, :, :, j_p3) = repmat(reshape(V_p3.(hh_type), [n_a1, n_h, 1, N_z, len3]), [1, 1, n_th, 1, 1]);
-            Pol_p3_sub = Pol_p3.(hh_type)([1, 2, 4, 5], :, :, :, :);
-            Policy.(hh_type)([1, 2, 4, 5], :, :, :, :, j_p3) = repmat(reshape(Pol_p3_sub, [4, n_a1, n_h, 1, N_z, len3]), [1, 1, 1, n_th, 1, 1]);
-            V_next_4d.(hh_type) = reshape(V_p3.(hh_type)(:, :, :, 1), [n_a1, n_h, 1, N_z]);
+                V.(hh_type)(:, :, :, :, sub_p3) = repmat(reshape(V_p3.(hh_type), [n_a1, n_h, 1, N_z, len3]), [1, 1, n_th, 1, 1]);
+                Pol_p3_sub = Pol_p3.(hh_type)([1, 2, 4, 5], :, :, :, :);
+                Policy.(hh_type)([1, 2, 4, 5], :, :, :, :, sub_p3) = repmat(reshape(Pol_p3_sub, [4, n_a1, n_h, 1, N_z, len3]), [1, 1, 1, n_th, 1, 1]);
+                V_next_4d.(hh_type) = reshape(V_p3.(hh_type)(:, :, :, 1), [n_a1, n_h, 1, N_z]);
+            end
+
+            if mig_enabled && sub_p3(1) > j_p3(1) && SeamPlan.Seam_At_Enter_Age(sub_p3(1)) > 0
+                S_p3 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p3(1)));
+                [V_next_4d, MigSeams.(S_p3.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+                    V_next_4d, [], S_p3, n_a, n_z, a_grid, Params, Regions, Backend);
+            end
         end
     end
+end
+
+% Seam at j_post(1) (e.g., default Midlife at j_s2_end + 1): runs identically on fresh and ReusePostParenting calls
+if mig_enabled && ~isempty(j_post) && ~isempty([j_p1, j_p2]) && SeamPlan.Seam_At_Enter_Age(j_post(1)) > 0
+    S_b23 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_post(1)));
+    [V_next_4d, MigSeams.(S_b23.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+        V_next_4d, [], S_b23, n_a, n_z, a_grid, Params, Regions, Backend);
 end
 
 % Broadcast 4D continuation value at j_s2_end + 1 across 9 theta_c points -> [61, 7, 9, n_z]
@@ -220,51 +282,100 @@ for r_idx = 1:N_reg
 end
 
 % ---- PHASE 2: ACTIVE PARENTING (j_s1_start : j_s2_end) — Full 5D Experience Asset ----
-vfo_2 = vfo_clean;
-vfo_2.verbose    = 0;
-vfo_2.vectorized = 1;
-vfo_2.V_Jplus1   = V_next_5d;
-P_p2 = slice_age_params_ptype(Params, Names_HH, j_p2, J);
-[V_p2, Pol_p2] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, nj_p2, Names_HH, ...
-    d_grid, a_grid, z_grid, pi_z, ReturnFn, P_p2, DiscountFactorParamNames, vfo_2);
-
-for r_idx = 1:N_reg
-    hh_type  = Names_HH{r_idx};
-    n_a_full = n_a.(hh_type);
-    n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
-    N_z  = prod(n_z.(hh_type));
-    len2 = length(j_p2);
-
-    V.(hh_type)(:, :, :, :, j_p2)      = reshape(V_p2.(hh_type),   [n_a1, n_h, n_th, N_z, len2]);
-    Policy.(hh_type)(:, :, :, :, :, j_p2) = reshape(Pol_p2.(hh_type), [5, n_a1, n_h, n_th, N_z, len2]);
-    V_next_5d.(hh_type) = reshape(V.(hh_type)(:, :, :, :, j_p2(1)), [n_a1, n_h, n_th, N_z]);
+if mig_enabled
+    p2_ranges = split_phase_at_seams(j_p2, SeamPlan.Seam_At_Enter_Age);
+else
+    p2_ranges = {j_p2};
 end
-
-% ---- PHASE 1: PRE-PARENTING YOUTH (1 : j_s1_start-1) — 5D Experience Asset, n_d = [4, 3, 1] ----
-% Must stay 5D because V_next_5d at j_s1_start depends on inherited theta_c!
-if ~isempty(j_p1)
-    vfo_1 = vfo_clean;
-    vfo_1.verbose    = 0;
-    vfo_1.vectorized = 1;
-    vfo_1.V_Jplus1   = V_next_5d;
-    P_p1 = slice_age_params_ptype(Params, Names_HH, j_p1, J);
-    [V_p1, Pol_p1] = ValueFnIter_MixHorz_PType(nd_p1, n_a, n_z, nj_p1, Names_HH, ...
-        dg_p1, a_grid, z_grid, pi_z, ReturnFn, P_p1, DiscountFactorParamNames, vfo_1);
+for sr = 1:numel(p2_ranges)
+    sub_p2  = p2_ranges{sr};
+    nj_sub2 = struct();
+    for r_idx = 1:N_reg
+        nj_sub2.(Names_HH{r_idx}) = length(sub_p2);
+    end
+    vfo_2 = vfo_clean;
+    vfo_2.verbose    = 0;
+    vfo_2.vectorized = 1;
+    vfo_2.V_Jplus1   = V_next_5d;
+    P_p2 = slice_age_params_ptype(Params, Names_HH, sub_p2, J);
+    [V_p2, Pol_p2] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, nj_sub2, Names_HH, ...
+        d_grid, a_grid, z_grid, pi_z, ReturnFn, P_p2, DiscountFactorParamNames, vfo_2);
 
     for r_idx = 1:N_reg
         hh_type  = Names_HH{r_idx};
         n_a_full = n_a.(hh_type);
         n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
         N_z  = prod(n_z.(hh_type));
-        len1 = length(j_p1);
+        len2 = length(sub_p2);
 
-        V.(hh_type)(:, :, :, :, j_p1) = reshape(V_p1.(hh_type), [n_a1, n_h, n_th, N_z, len1]);
-        if size(Pol_p1.(hh_type), 1) == 5
-            Policy.(hh_type)(:, :, :, :, :, j_p1) = reshape(Pol_p1.(hh_type), [5, n_a1, n_h, n_th, N_z, len1]);
-        else
-            Policy.(hh_type)([1, 2, 4, 5], :, :, :, :, j_p1) = reshape(Pol_p1.(hh_type), [4, n_a1, n_h, n_th, N_z, len1]);
+        V.(hh_type)(:, :, :, :, sub_p2)         = reshape(V_p2.(hh_type),   [n_a1, n_h, n_th, N_z, len2]);
+        Policy.(hh_type)(:, :, :, :, :, sub_p2) = reshape(Pol_p2.(hh_type), [5, n_a1, n_h, n_th, N_z, len2]);
+        V_next_5d.(hh_type) = reshape(V.(hh_type)(:, :, :, :, sub_p2(1)), [n_a1, n_h, n_th, N_z]);
+    end
+
+    if mig_enabled && sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
+        S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
+        [V_next_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+            V_next_5d, [], S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
+    end
+end
+
+% Seam at j_s1_start (PreParenting boundary between Phase 2 and Phase 1)
+if mig_enabled && ~isempty(j_p2) && ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
+    S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
+    [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+        V_next_5d, [], S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+end
+
+% ---- PHASE 1: PRE-PARENTING YOUTH (1 : j_s1_start-1) — 5D Experience Asset, n_d = [4, 3, 1] ----
+% Must stay 5D because V_next_5d at j_s1_start depends on inherited theta_c!
+if ~isempty(j_p1)
+    if mig_enabled
+        p1_ranges = split_phase_at_seams(j_p1, SeamPlan.Seam_At_Enter_Age);
+    else
+        p1_ranges = {j_p1};
+    end
+    for sr = 1:numel(p1_ranges)
+        sub_p1  = p1_ranges{sr};
+        nj_sub1 = struct();
+        for r_idx = 1:N_reg
+            nj_sub1.(Names_HH{r_idx}) = length(sub_p1);
+        end
+        vfo_1 = vfo_clean;
+        vfo_1.verbose    = 0;
+        vfo_1.vectorized = 1;
+        vfo_1.V_Jplus1   = V_next_5d;
+        P_p1 = slice_age_params_ptype(Params, Names_HH, sub_p1, J);
+        [V_p1, Pol_p1] = ValueFnIter_MixHorz_PType(nd_p1, n_a, n_z, nj_sub1, Names_HH, ...
+            dg_p1, a_grid, z_grid, pi_z, ReturnFn, P_p1, DiscountFactorParamNames, vfo_1);
+
+        for r_idx = 1:N_reg
+            hh_type  = Names_HH{r_idx};
+            n_a_full = n_a.(hh_type);
+            n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
+            N_z  = prod(n_z.(hh_type));
+            len1 = length(sub_p1);
+
+            V.(hh_type)(:, :, :, :, sub_p1) = reshape(V_p1.(hh_type), [n_a1, n_h, n_th, N_z, len1]);
+            if size(Pol_p1.(hh_type), 1) == 5
+                Policy.(hh_type)(:, :, :, :, :, sub_p1) = reshape(Pol_p1.(hh_type), [5, n_a1, n_h, n_th, N_z, len1]);
+            else
+                Policy.(hh_type)([1, 2, 4, 5], :, :, :, :, sub_p1) = reshape(Pol_p1.(hh_type), [4, n_a1, n_h, n_th, N_z, len1]);
+            end
+            V_next_5d.(hh_type) = reshape(V.(hh_type)(:, :, :, :, sub_p1(1)), [n_a1, n_h, n_th, N_z]);
+        end
+
+        if mig_enabled && sub_p1(1) > j_p1(1) && SeamPlan.Seam_At_Enter_Age(sub_p1(1)) > 0
+            S_p1 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p1(1)));
+            [V_next_5d, MigSeams.(S_p1.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+                V_next_5d, [], S_p1, n_a, n_z, a_grid, Params, Regions, Backend);
         end
     end
+end
+
+if mig_enabled
+    Policy.MigSeams    = MigSeams;
+    Policy.MigSeamPlan = SeamPlan;
 end
 end
 
@@ -300,4 +411,28 @@ for k = 1:length(all_flds)
 end
 
 
+end
+
+function sub_ranges = split_phase_at_seams(j_range, seam_at_enter)
+% Partitions a contiguous age vector j_lo:j_hi at any active internal seams strictly
+% inside (j_lo+1):j_hi, returning sub-ranges ordered backward (highest age to lowest age).
+if isempty(j_range)
+    sub_ranges = {};
+    return;
+end
+j_lo = j_range(1);
+j_hi = j_range(end);
+cuts = find(seam_at_enter((j_lo + 1):j_hi) > 0) + j_lo;
+if isempty(cuts)
+    sub_ranges = {j_range};
+    return;
+end
+starts     = [j_lo, cuts];
+ends       = [cuts - 1, j_hi];
+n_sub      = numel(starts);
+sub_ranges = cell(1, n_sub);
+for k = 1:n_sub
+    idx = n_sub - k + 1;
+    sub_ranges{k} = starts(idx):ends(idx);
+end
 end
