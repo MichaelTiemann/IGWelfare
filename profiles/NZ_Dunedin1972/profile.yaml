@@ -215,6 +215,33 @@ PAYE_Schedule_Overlay:
   Benchmark_Incomes_Curr: [25000.0, 45000.0, 65000.0, 95000.0, 140000.0, 220000.0]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# -----------------------------------------------------------------------------
+# Educator Workforce & OECD Education at a Glance Overlay (Option B Operator)
+# -----------------------------------------------------------------------------
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance 2026 (D2, D3, D5, B2, C6) & NZ MoE Education Counts Collective Scales"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [0.940, 1.020, 1.080]
+    Baseline_PTR_Stage1: 7.50
+    Baseline_PTR_Stage2: 14.80
+    NonWage_Overhead_Share: 0.180
+    Metro_COL_Stipend_Slope: 0.055
+    Masters_Qualified_Share_Sched_3x1: [0.220, 0.550, 0.800]
+    Educator_Female_Share: 0.780
+    Educator_Female_Share_ByStage_2x1: [0.969, 0.725]
+    Voucher_Overhead_Leak_Default: 0.000
+  Structural_Lock:
+    Enable_Educator_Supply_Wedge_Default: false
+    Housing_Supply_Exponent: 0.340
+    Spatial_Housing_Ref_Q: 1.650
+    Spatial_Housing_Floor_Q: 0.800
+    Ledger_Supply_Deflator_Cap: 1.050
+    Pedagogy_Daruich_Gain: 0.220
+    Pedagogy_Phase_Ramp_3x1: [0.000, 0.850, 1.000]
+    Elast_Retention_AHC_Wage: 0.220
+    Elast_Quality_FTE: 0.180
+    Elast_Quality_Masters: 0.200
+
 Historical_T2009:
   # Pre-Canterbury-Quake / GFC Onset / GUiNZ Recruitment Checkpoint (FY2008/09 - 2009):
   # Separates 1972->2009 structural/tax deregulation (1986/1989 GST 12.5%, 1992 Estate Duty repeal,

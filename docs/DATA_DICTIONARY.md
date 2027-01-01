@@ -34,7 +34,7 @@
 
 **Inheritance Resolution Rules:**
 * **Parent Pointer:** `Inherits_From` in `profile.yaml`.
-* **Section Merge:** Section-level shallow merge: child profile.yaml top-level scalars and section keys override parent profile.yaml; unspecified fields inherit verbatim from parent.
+* **Section Merge:** Recursive mapping merge: child profile.yaml top-level scalars, section keys, and nested subsection keys override parent profile.yaml across multi-hop Inherits_From chains; unspecified fields inherit verbatim from ancestor profiles.
 * **Companion YAML Fallback:** If policies/*, schedules/*, sectors/*, or wellbeing/* YAML is absent in profiles/<Child_ID>/, loader resolves the file from profiles/<Inherits_From>/.
 * **Allowed Currency Enums:** `NZD`, `EUR`, `SEK`, `AUD`, `GBP`, `CAD`, `USD`, `DKK`, `NOK`
 
@@ -128,6 +128,7 @@ Profile directory root: `profiles/<Profile_ID>/`.
 | `Energy_Grid_Overlay` | `required_resolved` | `12` / `0` | 2-node HVDC grid shares, split weights (0-1), and data-center schedules | `Grid_Node_Labels`, `Primary_Hydro_Export_Direction`, `Rural_North_Pop_Split`, `Rural_North_Firm_Split`, `Large_North_Energy_Share`, `HVDC_Cap_S2N_Share`, `HVDC_Cap_N2S_Share`, `HVDC_Loss_Quad`, `DC_Load_Sched_N`, `DC_Load_Sched_S`, `phi_DC_N`, `phi_DC_S` |
 | `Local_Government_Overlay` | `required_resolved` | `11` / `0` | PctGDP, shares (0-1), cost multipliers, and 5x1 regional rate vectors | `Local_Tax_Label`, `Local_Mandate_Label`, `Local_Rev_PctGDP_SS0`, `Local_PropTax_Share_Of_tau_a_SS0`, `UAGC_Fixed_Share_SS0`, `Local_HumanCap_Mandate_Share`, `Reactive_BreakFix_Cost_Mult`, `Backlog_SteadyState_Target_Pct`, `Crown_Local_RevShare_Sched`, `Regional_Rates_Intensity_5x1`, `Commercial_Rates_Share_5x1` |
 | `PAYE_Schedule_Overlay` | `required_resolved` | `10` / `0` | Native currency income thresholds & statutory marginal rates (0-1) | `Schedule_Label`, `Authority_Label`, `Taxable_Labor_Share_GDP`, `Bracket_Thresholds_Curr`, `Bracket_Marginal_Rates`, `Pre2024_Thresholds_Curr`, `Middle_Target_Max_Bracket_Idx`, `Earner_Levy_Rate`, `Earner_Levy_Cap_Curr`, `Benchmark_Incomes_Curr` |
+| `Educator_Workforce_Overlay` | `required_resolved` | `3` / `0` | OECD Education at a Glance cross-country observables (ratios, PTRs, shares 0-1) & frozen structural elasticities | `Source_Anchor`, `Observables`, `Structural_Lock` |
 | `Historical_T2009` | `required_resolved` | `43` / `0` | Historical T0 & T2009 epoch anchors (PctGDP, TFR, rates, 4-reg vectors, Sankey rows) | `Anchor_Year`, `T0_Reference_Year`, `Cohort_Birth_Year`, `Cohort_Age_In_2009`, `Cohort_Age_In_2026`, `Source_Anchor`, `T2009_Label`, `T2009_Button_Label`, `NetDebt_T0_PctGDP`, `NetDebt_PctGDP`, `TFR_T0_Nat`, `TFR_T2009_Nat`, `TFR_SS0_Observed_Nat`, `Cohort_Births_Thousands_T2009`, `Q_T2009_Vec`, `w_T2009_Vec`, `Reg_Pop_Share_T2009_4`, `Reg_Struggle_Pct_T0_4`, `Reg_Struggle_Pct_T2009_4`, `tau_l_T2009`, `tau_c_T2009`, `tau_k_T2009`, `tau_a_T2009`, `tau_b_T2009`, `tau_b_Statutory_SS0`, `G_ece_T2009`, `K_whanau_T2009_Mult`, `Base_S1_Cushion_T2009`, `Base_S2_ECE_Lift_T2009`, `Hardship_Scale_T2009`, `Psy_Share_T2009`, `Local_OwnRev_T2009_Mult`, `Renewal_Backlog_Pct_T2009`, `Slack_5_T2009`, `Emig_T2009_3`, `P_Unemp_T2009_Row1`, `P_Unemp_T2009_Row2`, `P_Unemp_T2009_Row3`, `P_Stabl_T2009_Row1`, `P_Stabl_T2009_Row2`, `P_Stabl_T2009_Row3`, `Core_Career_T2009`, `Thriving_Career_T2009` |
 
 ### Companion Profile YAMLs (`policies/`, `schedules/`, `sectors/`, `wellbeing/`)
@@ -216,7 +217,7 @@ Exported ledger directory root: `output/<Profile_ID>/`.
 | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule` | `Table23_Doc1D_13Wave_TeKahuiWaka_Schedule_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Wave_Year` | `23` | `clearinghouse` |
 | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory` | `Table24_Doc1D_TeKahuiWaka_Vs_SingleShot_Trajectory_{Anchor}.csv` | `E2` | `plots/sequencing_and_governance/Plot_Doc1D_TeKahuiWakaSequencing.m` | `Year` | `15` | — |
 | `Table25_Wedge_Additionality_Audit` | `Table25_Wedge_Additionality_Audit_{Anchor}.csv` | `E2` | `src/ledgers/Compute_Wedge_Additionality_Table.m` | `Lever_Code` | `4` | — |
-| `Table26_Teacher_Wage_Vs_FTE_Intensity` | `Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv` | `E1` | `src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m` | `Phase`, `Region_ID` | `14` | — |
+| `Table26_Teacher_Wage_Vs_FTE_Intensity` | `Table26_Teacher_Wage_Vs_FTE_Intensity_{Anchor}.csv` | `E1` | `src/ledgers/Compute_Teacher_Wage_Intensity_Ledger.m` | `Phase`, `Region_ID` | `22` | — |
 | `Table27_JobCreation_SkillAbsorption_5Regimes` | `Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `Regime_ID` | `13` | — |
 | `Table28_TwoStage_Infra_To_Tradable_HandOff` | `Table28_TwoStage_Infra_To_Tradable_HandOff_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `Year` | `10` | — |
 | `Table28B_Infra_Absorption_Frontier` | `Table28B_Infra_Absorption_Frontier_{Anchor}.csv` | `E2` | `src/ledgers/Compute_JobCreation_And_SkillAbsorption_Ledger.m` | `I_Pub_PctGDP` | `8` | — |

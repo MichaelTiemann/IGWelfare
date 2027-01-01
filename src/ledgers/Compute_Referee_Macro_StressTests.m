@@ -562,6 +562,129 @@ Literature_Band_Table = table( ...
 
 Out.SOE_Rate_Grid          = SOE_Rate_Grid;
 Out.Literature_Band_Table  = Literature_Band_Table;
+
+% Block 5: Educator Workforce Micro-Econometric Elasticity & Voucher Deregulation Sweep
+% Evaluates Eval_Educator_Workforce_Operator across SS0 -> GE SS2 regional (w_reg, Q_reg)
+P_Edu_SS0 = Params;
+P_Edu_SS2 = Params;
+P_Edu_SS2.G_ece_stage1_base = Params.G_ece1_sched(3);
+P_Edu_SS2.G_ece_stage2_base = Params.G_ece2_sched(3);
+for r_e = 1:N_reg
+    hk_e = ['HH_', Regions{r_e}];
+    fk_e = ['Firm_', Regions{r_e}];
+    P_Edu_SS2.G_ece_stage1.(hk_e) = Params.G_ece1_sched(3);
+    P_Edu_SS2.G_ece_stage2.(hk_e) = Params.G_ece2_sched(3);
+    P_Edu_SS2.G_ece.(hk_e)        = Params.G_ece1_sched(3);
+    P_Edu_SS2.w_reg.(hk_e)        = Params.w_reg.(hk_e) * GE_Base_SS2.w_mult_vec(r_e);
+    P_Edu_SS2.w_reg.(fk_e)        = Params.w_reg.(fk_e) * GE_Base_SS2.w_mult_vec(r_e);
+    P_Edu_SS2.Q_reg.(hk_e)        = Params.Q_reg.(hk_e) * GE_Base_SS2.Q_mult_vec(r_e);
+end
+
+pop_edu_col = double(Params.Pop_Weights_4(:)) / max(1e-12, sum(double(Params.Pop_Weights_4(:))));
+ep0 = Params.Edu_Elast_Retention_AHC_Wage;
+ef0 = Params.Edu_Elast_Quality_FTE;
+eq0 = Params.Edu_Elast_Quality_Masters;
+nu0 = Params.Edu_Housing_Supply_Exponent;
+qm2 = Params.Edu_Masters_Qualified_Share_Sched(3);
+
+% Columns: {Case_ID, eps_pay, eps_fte, eps_qual, nu_kaiako, voucher_leak, q_masters_ss2, is_level_shock}
+Edu_Sweep_Specs = { ...
+    'Central_OECD_Lock',           ep0,  ef0,  eq0,  nu0,  0.00, qm2,  false; ...
+    'Pay_Elast_Low',               0.10, ef0,  eq0,  nu0,  0.00, qm2,  false; ...
+    'Pay_Elast_High',              0.35, ef0,  eq0,  nu0,  0.00, qm2,  false; ...
+    'FTE_Elast_Low',               ep0,  0.08, eq0,  nu0,  0.00, qm2,  false; ...
+    'FTE_Elast_High',              ep0,  0.30, eq0,  nu0,  0.00, qm2,  false; ...
+    'Masters_Elast_Low',           ep0,  ef0,  0.10, nu0,  0.00, qm2,  false; ...
+    'Masters_Elast_High',          ep0,  ef0,  0.32, nu0,  0.00, qm2,  false; ...
+    'Housing_Nu_Low',              ep0,  ef0,  eq0,  0.22, 0.00, qm2,  false; ...
+    'Housing_Nu_High',             ep0,  ef0,  eq0,  0.46, 0.00, qm2,  false; ...
+    'Joint_Conservative_Floor',    0.10, 0.08, 0.10, 0.22, 0.00, qm2,  false; ...
+    'Joint_Upper_Envelope',        0.35, 0.30, 0.32, 0.46, 0.00, qm2,  false; ...
+    'Voucher_Decredential_Stress', ep0,  ef0,  eq0,  nu0,  0.18, 0.08, true};
+
+n_es = size(Edu_Sweep_Specs, 1);
+[~, Edu0_Cen] = Eval_Educator_Workforce_Operator(P_Edu_SS0, struct('PhaseIdx', 1, 'Workforce_Budget_Mult', 1.0));
+[~, Edu2_Cen] = Eval_Educator_Workforce_Operator(P_Edu_SS2, struct('PhaseIdx', 3, 'Workforce_Budget_Mult', 1.0, ...
+    'Ref_FTE_Per100_Vec', Edu0_Cen.FTE_Tot_Per100_Vec));
+w_mult_cen_0 = sum(pop_edu_col .* Edu0_Cen.Active_Wedge_Mult_Vec);
+w_mult_cen_2 = sum(pop_edu_col .* Edu2_Cen.Active_Wedge_Mult_Vec);
+gain_cen_rat = w_mult_cen_2 / max(1e-12, w_mult_cen_0);
+
+es_case_id   = Edu_Sweep_Specs(:, 1);
+es_ep        = cell2mat(Edu_Sweep_Specs(:, 2));
+es_ef        = cell2mat(Edu_Sweep_Specs(:, 3));
+es_eq        = cell2mat(Edu_Sweep_Specs(:, 4));
+es_nu        = cell2mat(Edu_Sweep_Specs(:, 5));
+es_vleak     = cell2mat(Edu_Sweep_Specs(:, 6));
+es_qss2      = cell2mat(Edu_Sweep_Specs(:, 7));
+es_fte_ss2   = zeros(n_es, 1);
+es_ahc_pr    = zeros(n_es, 1);
+es_lift_rat  = zeros(n_es, 1);
+es_hc_fac    = zeros(n_es, 1);
+es_ce1_nat   = zeros(n_es, 1);
+es_ce2_nat   = zeros(n_es, 1);
+es_bcr2_s1   = zeros(n_es, 1);
+es_tax_ss2   = zeros(n_es, 1);
+
+tax_cut_base_pp = tau_base_pct - req_ss2_base;
+for e_i = 1:n_es
+    opts_e0 = struct( ...
+        'PhaseIdx',                 1, ...
+        'Workforce_Budget_Mult',    1.0, ...
+        'Elast_Retention_AHC_Wage', es_ep(e_i), ...
+        'Elast_Quality_FTE',        es_ef(e_i), ...
+        'Elast_Quality_Masters',    es_eq(e_i), ...
+        'Housing_Supply_Exponent',  es_nu(e_i));
+    [~, E0_i] = Eval_Educator_Workforce_Operator(P_Edu_SS0, opts_e0);
+
+    opts_e2 = opts_e0;
+    opts_e2.PhaseIdx                = 3;
+    opts_e2.Ref_FTE_Per100_Vec      = E0_i.FTE_Tot_Per100_Vec;
+    opts_e2.Voucher_Overhead_Leak   = es_vleak(e_i);
+    opts_e2.Masters_Qualified_Share = es_qss2(e_i);
+    [~, E2_i] = Eval_Educator_Workforce_Operator(P_Edu_SS2, opts_e2);
+
+    w_m0 = sum(pop_edu_col .* E0_i.Active_Wedge_Mult_Vec);
+    w_m2 = sum(pop_edu_col .* E2_i.Active_Wedge_Mult_Vec);
+    if logical(Edu_Sweep_Specs{e_i, 8})
+        rel_lift = w_m2 / max(1e-12, w_mult_cen_2);
+    else
+        rel_lift = (w_m2 / max(1e-12, w_m0)) / max(1e-12, gain_cen_rat);
+    end
+
+    % Map relative educator instructional lift around 1.0 onto Cunha-Heckman HC realization factor
+    if abs(rel_lift - 1.0) < 1e-12
+        hc_fac = 1.0;
+    elseif rel_lift < 1.0
+        psi_eq = max(0.10, rel_lift);
+        hc_fac = 0.52 * (psi_eq ^ 0.82) + 0.48 * (psi_eq ^ 1.15);
+    else
+        hc_fac = min(1.25, 1.0 + 0.85 * (rel_lift - 1.0));
+    end
+
+    es_fte_ss2(e_i)  = sum(pop_edu_col .* E2_i.FTE_Tot_Per100_Vec);
+    es_ahc_pr(e_i)   = E2_i.Comp_Ratio_AHC_Vec(end);
+    es_lift_rat(e_i) = rel_lift;
+    es_hc_fac(e_i)   = hc_fac;
+    es_ce1_nat(e_i)  = sum(pop_w .* (nonhc_ss1_reg + hc_fac * hc_ss1_reg));
+    es_ce2_nat(e_i)  = sum(pop_w .* (nonhc_ss2_reg + hc_fac * hc_ss2_reg));
+    if hc_fac <= 1.0
+        es_bcr2_s1(e_i) = interp1(phi_hc_vec, BCR_2pct_vec, max(phi_hc_vec(1), hc_fac), 'linear', 'extrap');
+    else
+        es_bcr2_s1(e_i) = BCR_2pct_vec(end) * (1.0 + 0.75 * (hc_fac - 1.0));
+    end
+    es_tax_ss2(e_i) = tau_base_pct - tax_cut_base_pp * (0.28 + 0.72 * hc_fac) + 0.85 * max(0.0, 0.45 - hc_fac);
+end
+
+Out.Educator_Elasticity_Sweep_Table = table( ...
+    es_case_id, es_ep, es_ef, es_eq, es_nu, es_vleak, es_qss2, ...
+    es_fte_ss2, es_ahc_pr, es_lift_rat, es_hc_fac, ...
+    es_ce1_nat, es_ce2_nat, es_bcr2_s1, es_tax_ss2, ...
+    'VariableNames', {'Case_ID', 'Elast_Pay_AHC', 'Elast_FTE', 'Elast_Masters', ...
+    'Nu_Kaiako', 'Voucher_Ovh_Leak', 'Masters_Share_SS2', ...
+    'Realized_FTE_Per100_SS2', 'Primate_AHC_Comp_SS2', 'Rel_Instructional_Lift', ...
+    'Realized_HC_Factor', 'SS1_National_CE_Pct', 'SS2_National_CE_Pct', ...
+    'Pure_Stack1_BCR_2pct', 'Req_LaborTax_SS2_Pct'});
 Out.Taylor_Suite           = Taylor_Suite;
 Out.Efficacy_Sweep_Table   = Efficacy_Sweep_Table;
 Out.CBAx_Attribution_Split = CBAx_Attribution_Split;

@@ -55,7 +55,7 @@ Spatial_Shock_Incidence:
   Reg_Incidence_H1_4: [1.150, 1.100, 0.980, 0.860]      # Winter storm / grid-corridor / coastal surge exposure (low seismic)
   Reg_Incidence_H2_4: [1.500, 1.200, 0.880, 0.740]      # Nordic hydro-basin dry year + boreal heat/drought stress
   Reg_Incidence_H3_4: [1.200, 1.080, 0.960, 0.920]      # Spruce bark-beetle / avian-livestock / human pathogen vectors
-  Reg_Incidence_H4_4: [1.220, 1.160, 0.960, 0.860]      # SOTE wellbeing-county acute care & cyber/logistics bottlenecks
+  Reg_Incidence_H4_4: [1.220, 1.160, 0.960, 0.860]      # Regioner healthcare acute care & cyber/logistics bottlenecks
   Reg_Incidence_H5_4: [1.240, 1.140, 0.950, 0.880]      # Baltic Sea maritime lane & eastern-border geopolitical isolation
   Reg_Incidence_H6_4: [0.800, 0.860, 1.020, 1.180]      # Eurozone rate-property squeeze & household variable-rate debt in Stockholm
   Reg_Incidence_H7_4: [1.380, 1.220, 0.920, 0.780]      # EU LULUCF forestry sink rules & pulp/industrial tech transition

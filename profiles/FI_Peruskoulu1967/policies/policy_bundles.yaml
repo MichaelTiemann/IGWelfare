@@ -163,7 +163,7 @@ ss2_clean_base:
   C28_ss2_paye_cut_and_super64_kuia_care: 1.0
 
 solve_debt_first_super70:
-  Label: "10C. Solve-Debt-First Early Austerity Trap (Cut ECE/Kaiako & Super Age 70)"
+  Label: "10C. Solve-Debt-First Early Austerity Trap (Cut ECE/Educator & Super Age 70)"
   Legacy_Alias: "debtfirst"
   C06_early_years_and_care_pay_equity: -1.0
   C12_educator_real_remuneration_parity: -1.0

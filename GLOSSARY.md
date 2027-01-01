@@ -23,6 +23,7 @@
 8. [Five Citizens' Assemblies, Sortition, & `GREEN` / `AMBER` / `RED` Risk Governance](#8-five-citizens-assemblies-sortition--green--amber--red-risk-governance)
 9. [Navigational & Foiling Metaphors Translated into Formal Control Theory](#9-navigational--foiling-metaphors-translated-into-formal-control-theory)
 10. [International Near-Peer Statistical Abstract (`SS0` vs. `SS2` in Context)](#10-international-near-peer-statistical-abstract-ss0-vs-ss2-in-context)
+11. [Column-Name Abbreviation, Unit-Token, & TLA Decoder](#11-column-name-abbreviation-unit-token--tla-decoder)
 
 ---
 
@@ -37,7 +38,7 @@ Every quantitative claim across the monograph suite is produced by side-effect-f
 | **`Compute_Actuarial_Ledger.m`** | Computes ACC-style / Treasury `CBAx` 25-year forward **Actuarial Continuation Valuations** at `2.0%` real `SRTP` and `8.0%` real `SOC` (net of a `30%` attribution haircut), proving `3.83x` Whole-Compact fiscal ROI (`2.26x` pure Stack-1 human-capital `BCR_2` at `eng_A = 0`; `1.16x` from direct cost avoidance alone) by Year 5. | `Table16_Actuarial_Valuation_*.csv` | [Doc 1C §2](Document%201C.md), [Doc 1B](Document%201B.md), [Doc 2D §7.3](Document%202D.md) |
 | **`Compute_Synergy_And_Mirror_Ledger.m`** | Decomposes the solved 50/50 steady-state harvest (`+20.19% CE` NZ / `+20.34% CE` FI) into **7 isolated policy instruments** (`+13.80% CE` NZ) plus **4 supermodular synergy wedges** (`+6.39% CE` NZ, `31.6%` of core lift; `+22.06% CE` cumulative with Arts & Civic layers) and pairs annual outlays against welfare flows (`Mirror Ledger`). | `Table19_Constructive_Synergy_Wedges_*.csv`, `Table20_Annual_MirrorInvestments_*.csv` | [Doc 1A §4](Document%201A.md), [Doc 1D §2](Document%201D.md), [Doc 2D §7.5](Document%202D.md) |
 | **`Compute_Wedge_Additionality_Table.m`** | Audits biophysical exergy multiplication and formal supermodular wedge additionality across coupled vs. siloed policy regimes. | `Table25_*.csv`, `Table26_*.csv` | [Doc 2A §2.4](Document%202A.md), [Doc 2D §7.5](Document%202D.md) |
-| **`Compute_Teacher_Wage_Intensity_Ledger.m`** | Tracks `Sector 4A` educator salary competitiveness, regional cost-of-living relief, and instructional delivery intensity across cross-national profiles (`NZ_*`, `FI_*`). | `Table_Teacher_Wage_Intensity_*.csv` | [Doc 1D §3](Document%201D.md), [Doc 2C §6](Document%202C.md) |
+| **`Compute_Teacher_Wage_Intensity_Ledger.m`** | Decomposes `Sector 4A` educator salary competitiveness (gross & `AHC` vs. regional outside-option wages), `COL` stipends, overhead absorption, real `FTE` per 100 children, three-way instructional lift, and female pay-parity incidence across all three twins (`NZ_*`, `FI_*`, `SE_*`). | `Table26_Teacher_Wage_Vs_FTE_Intensity_*.csv` | [Doc 1D §3](Document%201D.md), [Doc 2C §6](Document%202C.md) |
 | **`Compute_Civic_Gearing_Ledger.m`** | Quantifies two-sided grassroots civic & creative gearing across the **6 Pro-Social Pillars** (`NZD 500` *Joiner Passport*, `25.5x` ROI) and tests symmetry against 2024–2026 municipal/arts retrenchments (`C10`, `C29`). | `Table19E_ArtsEnabled_Synergy_*.csv` | [Doc 1E §3](Document%201E.md), [Doc 1B](Document%201B.md) |
 | **`Compute_ThreeTier_NationalAccounts_Ledger.m`** | Reconciles **Tier 1** conventional `Y_SNA` GDP against **Tier 2** output-weighted Atkinson public quality + Marilyn Waring unpaid care/volunteering (`Y_AW`, `79,000 FTE` volunteers) and **Tier 3** household `CE%` welfare with zero double-counting—explicitly isolating the datacenter exergy wedge where unconditioned hyperscale load (`phi_DC = 0`) inflates booked `Y_SNA` while crowding out `Sector 4B` grid capacity and depressing household `CE%`. | `Table_Phase2_ThreeTier_Scorecard_*.csv` | [Doc 2A §2.5](Document%202A.md), [Doc 2C §5.6](Document%202C.md) |
 | **`Compute_Public_Asset_Stewardship_Ledger.m`** | Evaluates four governance regimes over a `NZD 50B` public network/grid block, showing Ostrom civic turnaround dominates distressed fire-sale privatization by `+NZD 176.4B` in societal NPV (`+NZD 34.8B` upfront cash vs. `-24%` monopoly markup drag). | `Table_Phase2_PublicAsset_Stewardship_*.csv` | [Doc 1C §3](Document%201C.md), [Doc 2C §5.6](Document%202C.md) |
@@ -325,3 +326,75 @@ To situate Aotearoa New Zealand's `SS0` baseline and `SS2` (`2050 Protocol`) har
 | **Poland** *(1990–26 `Aspect 3` + EU Funds, Missing `Aspect 2`)* | `36.5` | `~51,000` | `~55%` | `~10%–12%` | `~1.1–1.2` | `~20%` | Market-first half-bridge mirror to Scotland ([Doc 1A §VI](Document%201A.md)): enterprise + EU Cohesion infrastructure closed PPP GDP toward Japan, but hit a housing and fertility wall without land-value discipline or universal Ages 0–3 care. |
 | **Japan** *(1950 Deming `z_h` Boom -> 1990 Land Bubble)* | `124.0` | `~52,000` | `~155%` | `~11%` | `1.20` | `~22%` | Hirano & Toda (2025) analytical result: Deming capability compounding without `tau_a` land taxation mathematically forces a rational urban land bubble. |
 | **OECD Weighted Benchmark** | `—` | `~59,000` | `~68%` | `~15%` | `1.48` | `~28%` | Reference multilateral peer average across 38 OECD member economies. |
+
+---
+
+## 11. Column-Name Abbreviation, Unit-Token, & TLA Decoder
+
+Exported audit CSVs (`output/<Profile_ID>/Table*.csv`, registered in `schemas/data_dictionary.yaml` and `docs/DATA_DICTIONARY.md`) use standardized unit suffixes and Three-Letter Acronyms (`TLA`s) so schemas remain compact and currency-agnostic across New Zealand (`NZD`), Finland (`EUR`), and Sweden (`SEK`).
+
+### 11.1 Currency, Scale, & Dimensional Suffix Tokens
+
+| Column Token / Suffix | Meaning & Scale Convention |
+| :--- | :--- |
+| **`BCurr` / `BNZD` / `BEUR` / `BSEK`** | Billions (`10^9`) of real base-year native profile currency (`Curr`). |
+| **`MCurr` / `MNZD` / `MEUR` / `MSEK`** | Millions (`10^6`) of real base-year native profile currency. |
+| **`kCurr` / `kNZD` / `kEUR` / `kSEK`** | Thousands (`10^3`) of real base-year native profile currency (e.g., per child or annual salary). |
+| **`Curr`** | Whole units of native profile currency per household (`PerHH`) or individual earner. |
+| **`ISO` (`Currency_ISO`)** | ISO-4217 three-letter sovereign currency code (`NZD`, `EUR`, `SEK`). |
+| **`Pct` / `PctGDP`** | Percentage on a `0–100` scale (`PctGDP` = percentage of contemporary or anchor annual GDP). |
+| **`pp` / `PctPt` / `dpp`** | Arithmetic percentage-point difference on a `0–100` scale (e.g., `22.0% -> 18.25%` = `-3.75 pp`). |
+| **`bps`** | Basis points (`1 pp = 100 bps`; `10,000 bps = 100%`), used for `OCR` and sovereign yield spreads. |
+| **`FTE` / `kFTE`** | Full-Time Equivalent workforce headcount (`kFTE` = thousands of FTE workers). |
+| **`HrWk`** | Physical hours per person or household per `168.0`-hour week (ICATUS / HETUS time-use closure). |
+| **`PV` / `PV2` / `PV25` / `NPV`** | Present Value (`PV2` = discounted at `2.0%` real `SRTP`; `PV25` = 25-year actuarial window). |
+| **`SD` / `MAE` / `RMSE` / `OR` / `CI95`** | Standard Deviation, Mean Absolute Error, Root-Mean-Square Error, Odds Ratio, and 95% Confidence Interval. |
+| **`ULP`** | Unit in the Last Place (IEEE-754 double-precision bit-identity tolerance; `0-ULP` = exact binary equality). |
+
+### 11.2 Macroeconomic, Fiscal, & National-Accounts TLAs
+
+| Acronym / Token | Expanded Term & Role in Ledger Columns |
+| :--- | :--- |
+| **`ACC` / `OCL`** | Accident Compensation Corporation / Outstanding Claims Liability (`25`-year actuarial liability stock & release). |
+| **`BCR` (`BCR2`, `BCR8`)** | Benefit-Cost Ratio evaluated at `2.0%` real `SRTP` (`BCR2`) or `8.0%` real `SOC` commercial hurdle (`BCR8`). |
+| **`BEFU` / `OBEGAL`** | Budget Economic and Fiscal Update / Operating Balance Before Gains and Losses (1-to-4-year Crown cash/accrual lens). |
+| **`BERD` / `GERD` / `GOVERD` / `HERD`** | OECD Frascati Manual R&D expenditure shares (`% GDP`): Business Enterprise, Gross Domestic, Government, and Higher Education. |
+| **`BoP` / `FX` / `NFA` / `RER` / `ToT`** | Balance of Payments, Foreign Exchange, Net Foreign Assets, Real Effective Exchange Rate (`p_N`), and Terms of Trade. |
+| **`CBA` / `CBAx` / `SROI`** | Cost-Benefit Analysis / Treasury `CBAx` standardized impact model / Social Return on Investment. |
+| **`CE` (`CE_Pct`)** | Consumption-Equivalent lifetime welfare gain or loss (`%` of baseline `SS0` composite consumption). |
+| **`CGPI` / `CPI`** | Capital Goods Price Index (civil infrastructure cost drift) / Consumer Price Index (or Transparency International `CPI` in governance tables). |
+| **`CGT` / `CIT` / `GST` / `LVT` / `PAYE`** | Capital Gains Tax, Corporate Income Tax, Goods and Services Tax (`tau_c`), Land Value Tax (`tau_a`), and Pay-As-You-Earn labor tax (`tau_l`). |
+| **`FDI` / `GOS` / `MNE` / `CapEx`** | Foreign Direct Investment, Gross Operating Surplus, Multinational Enterprise, and Capital Expenditure. |
+| **`GE` / `PE` / `FP` / `OL` / `CL`** | General Equilibrium, Partial Equilibrium, Fixed Point (`OmegaFP`), Open-Loop (`OL`), and Closed-Loop (`CL`). |
+| **`GDP` / `GNI` / `SNA` / `SFC` / `NL`** | Gross Domestic Product, Gross National Income, UN System of National Accounts (`Y_SNA`), Stock-Flow Consistent (`Table 46`), and Sector Net Lending (`NL_*`). |
+| **`LTFM` / `FSM` / `SGP`** | Long-Term Fiscal Model (40-to-60-year projection), Fiscal Strategy Model, and EU Stability and Growth Pact (`60%` debt anchor). |
+| **`MIT` (`CE_MIT`)** | Massachusetts Institute of Technology unanticipated transition shock ("MIT shock" path in perfect-foresight dynamics). |
+| **`NMP` / `LQG` / `BCH`** | Non-Minimum-Phase inverse response, Linear-Quadratic-Gaussian dual control, and Baker-Campbell-Hausdorff non-commuting operator algebra. |
+| **`OCR` / `SOE`** | Official Cash Rate (central-bank Taylor-rule policy rate) / Small Open Economy. |
+| **`OLG` / `VFI` / `SMM`** | Overlapping Generations, Value Function Iteration (Bellman solver), and Simulated Method of Moments. |
+| **`RTO` / `TRL`** | Research and Technology Organisation (e.g., `VTT`, `RISE`, `CRI`s) / Technology Readiness Level (`TRL 1–4`, `5–8`, `8–9`). |
+| **`SOC` / `SRTP`** | Social Opportunity Cost of capital (`8.0%` real sensitivity rate) / Social Rate of Time Preference (`2.0%` real intergenerational rate). |
+| **`SS0` / `SS1` / `SS2` / `T0` / `T2009`** | Status-Quo Baseline (`SS0`), Phase-1 Foundation Steady State (`SS1`), Phase-2 Harvest Steady State (`SS2`), Pre-Shock Anchor (`T0`), and 2009 Historical Checkpoint (`T2009`). |
+| **`TFP` / `VA`** | Total Factor Productivity / Value Added (or municipal *Vatten och Avlopp* water utilities in Swedish profile notes). |
+| **`UAGC`** | Uniform Annual General Charge (regressive fixed per-property municipal council charge). |
+
+### 11.3 Human-Capability, Educator-Workforce, Spatial, & Resilience Tokens
+
+| Acronym / Token | Expanded Term & Role in Ledger Columns |
+| :--- | :--- |
+| **`ABM` / `KPI`** | Agent-Based Model (sortition/auction stress tests) / Key Performance Indicator. |
+| **`AHC` / `BHC` / `COL`** | After Housing Costs (`w_teach_AHC`, `PctAHC` residual income net of shelter), Before Housing Costs, and Cost of Living (`COL_Stipend_Pct`). |
+| **`BODE3` / `HALE` / `LE20` / `OOP`** | Burden of Disease Epidemiology, Equity and Economics health model / Health-Adjusted Life Expectancy / Life Expectancy at Age 20 / Out-of-Pocket household medical drag. |
+| **`CAMHS` / `DEP-17` / `IDI` / `TAWA`** | Child and Adolescent Mental Health Services, 17-item Material Deprivation Index, Stats NZ Integrated Data Infrastructure, and Tax and Welfare Analysis microsimulation. |
+| **`CBAM` / `CERF` / `ETS` / `NDC` / `MtCO2e`** | Carbon Border Adjustment Mechanism, Climate Emergency Response Fund (clean electrification), Emissions Trading Scheme, Paris Nationally Determined Contribution, and Megatonnes of `CO2`-equivalent. |
+| **`CES` / `IGE` / `LFE`** | Constant Elasticity of Substitution (Cunha-Heckman skill technology), Intergenerational Earnings Elasticity, and Lifetime Fixed Effect (`Table 6` variance decomposition). |
+| **`Comp_Ratio` (`Gross`, `AHC`)** | Educator wage competitiveness ratio `w_teach(r) / w_outside(r)` before (`Gross`) and after (`AHC`) regional shelter costs (`Table 26`). |
+| **`DC` / `HVDC` / `NT`** | Hyperscale Datacenter load (`phi_DC_N`, `phi_DC_S`), High-Voltage Direct Current inter-island link (`S2N` / `N2S`), and Non-Tradable sector (`pi_NT`). |
+| **`ECE` / `ECEC` / `PTR` / `Ovh`** | Early Childhood Education (and Care), Pupil-to-Teacher Ratio (`OECD Education at a Glance`), and Non-Wage Site/Admin/Turnover Overhead (`Ovh_Share_Pct`, `Site_Turnover_Ovh_kCurr`). |
+| **`FBC` / `GUiNZ` / `SCB` / `THL` / `SILC`** | Finnish Birth Cohort 1987, *Growing Up in New Zealand* 2009 cohort, Statistics Sweden (*Statistiska centralbyrån*), Finnish Institute for Health and Welfare, and EU Statistics on Income and Living Conditions. |
+| **`HH` / `LVR` / `TOD`** | Household Permanent Type (`HH_<Region>`), Loan-to-Value Ratio mortgage deposit gate (`20%` cliff), and Transit-Oriented Development (`250m` frequent-transit satellite). |
+| **`NEET` / `PISA` / `STEM` / `TALIS`** | Not in Education, Employment, or Training / OECD Programme for International Student Assessment / Science, Technology, Engineering, and Mathematics / OECD Teaching and Learning International Survey. |
+| **`OOS` / `PDSA`** | Out-of-Sample zero-free-parameter twin validation (`Tables 32, 33, 48, 48B`) / Deming Plan-Do-Study-Act inter-wave learning cycle. |
+| **`ROV` / `SDG` / `SEEA` (`SEEA-EA`)** | Resilience Real-Option Value (`Tables 40, 42, 47`), UN Sustainable Development Goals (`K = 16` dual ledger), and UN System of Environmental-Economic Accounting — Ecosystem Accounting (`Ring 3`). |
+| **`S1..S5` / `S4A` / `S4B` / `H1..H9`** | Five production sectors (`Sector 4A` human co-production, `Sector 4B` horizontal network trunks) or five native-unit absorptive slack stocks (`S_1..S_5` in resilience tables) tested against hazard rays `H1..H9`. |
+| **`TFR`** | Total Fertility Rate (births per woman in cooperative household fertility bargaining, `Tables 7 & 8B`). |

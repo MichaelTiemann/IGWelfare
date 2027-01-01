@@ -106,7 +106,7 @@ scaling_and_topology_contracts:
 
   inheritance_contract:
     parent_key: "Inherits_From"
-    profile_yaml_merge: "Section-level shallow merge: child profile.yaml top-level scalars and section keys override parent profile.yaml; unspecified fields inherit verbatim from parent."
+    profile_yaml_merge: "Recursive mapping merge: child profile.yaml top-level scalars, section keys, and nested subsection keys override parent profile.yaml across multi-hop Inherits_From chains; unspecified fields inherit verbatim from ancestor profiles."
     companion_file_fallback: "If policies/*, schedules/*, sectors/*, or wellbeing/* YAML is absent in profiles/<Child_ID>/, loader resolves the file from profiles/<Inherits_From>/."
 
 sovereign_capability_and_frascati_registry:
@@ -268,6 +268,17 @@ profile_layer:
           presence: "required_resolved"
           unit_basis: "Native currency income thresholds & statutory marginal rates (0-1)"
           required_fields: [Schedule_Label, Authority_Label, Taxable_Labor_Share_GDP, Bracket_Thresholds_Curr, Bracket_Marginal_Rates, Pre2024_Thresholds_Curr, Middle_Target_Max_Bracket_Idx, Earner_Levy_Rate, Earner_Levy_Cap_Curr, Benchmark_Incomes_Curr]
+        Educator_Workforce_Overlay:
+          presence: "required_resolved"
+          unit_basis: "OECD Education at a Glance cross-country observables (ratios, PTRs, shares 0-1) & frozen structural elasticities"
+          required_fields: [Source_Anchor, Observables, Structural_Lock]
+          subsections:
+            Observables:
+              unit_basis: "OECD Education at a Glance (D2, D3, D5, B2, C6) & national collective-agreement observables"
+              required_fields: [Teacher_Rel_Wage_Sched_3x1, Baseline_PTR_Stage1, Baseline_PTR_Stage2, NonWage_Overhead_Share, Metro_COL_Stipend_Slope, Masters_Qualified_Share_Sched_3x1, Educator_Female_Share, Educator_Female_Share_ByStage_2x1, Voucher_Overhead_Leak_Default]
+            Structural_Lock:
+              unit_basis: "Frozen cross-country dimensionless exponents, reference anchors & micro-econometric elasticities (0-ULP locked across NZ, FI, SE)"
+              required_fields: [Enable_Educator_Supply_Wedge_Default, Housing_Supply_Exponent, Spatial_Housing_Ref_Q, Spatial_Housing_Floor_Q, Ledger_Supply_Deflator_Cap, Pedagogy_Daruich_Gain, Pedagogy_Phase_Ramp_3x1, Elast_Retention_AHC_Wage, Elast_Quality_FTE, Elast_Quality_Masters]
         Historical_T2009:
           presence: "required_resolved"
           unit_basis: "Historical T0 & T2009 epoch anchors (PctGDP, TFR, rates, 4-reg vectors, Sankey rows)"
@@ -705,7 +716,7 @@ ledger_csv_layer:
       tier: "E1"
       pk: ["Phase", "Region_ID"]
       explorers: []
-      cols: [Phase, Region_ID, Currency_ISO, Q_Housing, "Teacher_Salary_{kCurr}", COL_Stipend_Pct, "Gross_Edu_PerChild_{kCurr}", "Direct_Salary_PerChild_{kCurr}", "Site_Turnover_Ovh_{kCurr}", Ovh_Share_Pct, Real_FTE_Per100_Children, Kaiako_Supply_Deflator, G_ECE1_Eff_Converted, G_ECE2_Eff_Converted]
+      cols: [Phase, Region_ID, Currency_ISO, Q_Housing, "Teacher_Salary_{kCurr}", COL_Stipend_Pct, "Gross_Edu_PerChild_{kCurr}", "Direct_Salary_PerChild_{kCurr}", "Site_Turnover_Ovh_{kCurr}", Ovh_Share_Pct, Real_FTE_Per100_Children, Kaiako_Supply_Deflator, G_ECE1_Eff_Converted, G_ECE2_Eff_Converted, "Outside_Wage_{kCurr}", Gross_Comp_Ratio, AHC_Comp_Ratio, Lift_Pay_Parity, Lift_FTE_Intensity, Lift_Qual_Pedagogy, Total_Instructional_Lift, Educator_Female_Pay_Parity]
 
     Table27_JobCreation_SkillAbsorption_5Regimes:
       pattern: "Table27_JobCreation_SkillAbsorption_5Regimes_{Anchor}.csv"

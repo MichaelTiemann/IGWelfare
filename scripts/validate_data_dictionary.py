@@ -49,9 +49,7 @@ def merge_profile_dicts(parent: dict[str, Any], child: dict[str, Any]) -> dict[s
     merged = dict(parent)
     for k, v in child.items():
         if isinstance(v, dict) and isinstance(merged.get(k), dict):
-            sec = dict(merged[k])
-            sec.update(v)
-            merged[k] = sec
+            merged[k] = merge_profile_dicts(merged[k], v)
         else:
             merged[k] = v
     return merged
@@ -114,6 +112,27 @@ def validate_profile_layer(
         raw_profiles[pid] = load_yaml_file(p_path)
 
     resolved_profiles: dict[str, dict[str, Any]] = {}
+
+    def resolve_chain(target_pid: str, trail: tuple[str, ...] = ()) -> dict[str, Any]:
+        if target_pid in resolved_profiles:
+            return resolved_profiles[target_pid]
+        raw_cur = raw_profiles[target_pid]
+        p_id = raw_cur.get("Inherits_From")
+        if not p_id:
+            resolved_profiles[target_pid] = dict(raw_cur)
+            return resolved_profiles[target_pid]
+        if p_id in trail or p_id == target_pid:
+            errors.append(f"[Layer 1] Circular Inherits_From chain on {target_pid}: {trail + (target_pid, p_id)}")
+            resolved_profiles[target_pid] = dict(raw_cur)
+            return resolved_profiles[target_pid]
+        if p_id not in raw_profiles:
+            errors.append(f"[Layer 1] {target_pid} Inherits_From unknown parent {p_id!r}")
+            resolved_profiles[target_pid] = dict(raw_cur)
+            return resolved_profiles[target_pid]
+        base_merged = resolve_chain(p_id, trail + (target_pid,))
+        resolved_profiles[target_pid] = merge_profile_dicts(base_merged, raw_cur)
+        return resolved_profiles[target_pid]
+
     for pid in all_pids:
         if pid not in raw_profiles:
             continue
@@ -125,18 +144,11 @@ def validate_profile_layer(
                 errors.append(
                     f"[Layer 1] {pid}/profile.yaml Inherits_From={parent_id!r} != schema {expected_parent!r}"
                 )
-        if parent_id:
-            if parent_id not in raw_profiles:
-                errors.append(f"[Layer 1] {pid} Inherits_From unknown parent {parent_id!r}")
-                resolved_profiles[pid] = dict(raw)
-            else:
-                resolved_profiles[pid] = merge_profile_dicts(raw_profiles[parent_id], raw)
-        else:
-            resolved_profiles[pid] = dict(raw)
+        resolve_chain(pid)
 
     prof_spec = p_layer["profile.yaml"]
     req_scalars = prof_spec["resolved_top_level_scalars"]["required"]
-    dim_suffix_re = re.compile(r"_([4567])x1$")
+    dim_suffix_re = re.compile(r"_([234567])x1$")
 
     for pid, merged in resolved_profiles.items():
         is_canonical = pid in canonical_reg
@@ -182,6 +194,22 @@ def validate_profile_layer(
                         errors.append(
                             f"[Layer 1] {pid}.{sec_name}.{fname} expected length {exp_len}, got {len(fval)}"
                         )
+            for sub_name, sub_spec in sec_spec.get("subsections", {}).items():
+                sub_data = sec_data.get(sub_name)
+                if not isinstance(sub_data, dict):
+                    errors.append(f"[Layer 1] {pid}.{sec_name}.{sub_name} must be a nested mapping")
+                    continue
+                for req_sf in sub_spec.get("required_fields", []):
+                    if req_sf not in sub_data:
+                        errors.append(f"[Layer 1] {pid}.{sec_name}.{sub_name} missing field '{req_sf}'")
+                for sf_name, sf_val in sub_data.items():
+                    m_sdim = dim_suffix_re.search(sf_name)
+                    if m_sdim and isinstance(sf_val, list):
+                        exp_slen = int(m_sdim.group(1))
+                        if len(sf_val) != exp_slen:
+                            errors.append(
+                                f"[Layer 1] {pid}.{sec_name}.{sub_name}.{sf_name} expected length {exp_slen}, got {len(sf_val)}"
+                            )
 
         mon = merged.get("Monetary", {})
         if isinstance(mon, dict):
