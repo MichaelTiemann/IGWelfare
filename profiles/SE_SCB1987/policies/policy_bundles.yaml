@@ -307,7 +307,7 @@ ss2_clean_base:
   C78_ss2_paye_cut_and_super64_kuia_care: 1.0
 
 solve_debt_first_super70:
-  Label: "10C. Solve-Debt-First Early Austerity Trap (Cut ECE/PayEquity/Kaiako & Super Age 70)"
+  Label: "10C. Solve-Debt-First Early Austerity Trap (Cut ECE/PayEquity/Educator & Super Age 70)"
   Legacy_Alias: "debtfirst"
   C03_ece_2yo_repeal_familyboost: -1.0
   C09_educator_kaiako_pay_squeeze: -1.0
@@ -441,18 +441,18 @@ inverted_2026_plus_ss1:
   C76_ss1_productive_zh_firm_and_foodhubs: 1.0
 
 # ==============================================================================
-# FINLAND HISTORICAL WAVE & COMPOSABLE COUNTERFACTUAL BUNDLES (1967 -> 2025+)
+# SWEDEN HISTORICAL WAVE & COMPOSABLE COUNTERFACTUAL BUNDLES (1962 -> 2025+)
 # ==============================================================================
 
-fi_wave1_peruskoulu_ecec_1970s:
-  Label: "FI-W1. 1948 Kouluruokailu + 1968-1979 Peruskoulu + 1973 Municipal ECEC Alone"
+se_wave1_grundskola_forskola_1970s:
+  Label: "SE-W1. 1946 Skolmaltid + 1962 Grundskola + 1974/2002 Maxtaxa Forskola Alone"
   C26_ka_ora_ka_ako_school_lunch_outsource: 0.50
   C71_ss1_first_2000_days_universal_ece: 0.78
   C72_ss1_adolescent_tuakana_mentoring: 1.00
   C75_ss1_income_geography_bridge: 0.65
 
-fi_wave1_to_3_with_kotihoidontuki_drag:
-  Label: "FI-W2/3. Observed 1972-2013 Buildout (Peruskoulu + ARA Housing First + Tekes, WITH 1985 Kotihoidontuki Drag)"
+se_wave1_to_3_with_housing_wedge:
+  Label: "SE-W2/3. Observed 1962-2013 Buildout (Grundskola + Maxtaxa Forskola + Vinnova, WITH Post-2008 Housing Wedge)"
   C03_ece_2yo_repeal_familyboost: -0.50
   C25_pay_equity_33_claims_urgency_repeal: -0.50
   C26_ka_ora_ka_ako_school_lunch_outsource: 0.50
@@ -462,8 +462,8 @@ fi_wave1_to_3_with_kotihoidontuki_drag:
   C75_ss1_income_geography_bridge: 1.00
   C76_ss1_productive_zh_firm_and_foodhubs: 0.65
 
-fi_wave4_disinfo_and_age18_2014_2023:
-  Label: "FI-W4. Observed 2023 Finnish Steady State (+2016 Multiliteracy/Disinfo Defense & 2021 Age-18 Schooling)"
+se_wave4_media_literacy_and_stem_2014_2023:
+  Label: "SE-W4. Observed 2023 Finnish Steady State (+2016 Multiliteracy/Disinfo Defense & 2021 Age-18 Schooling)"
   C03_ece_2yo_repeal_familyboost: -0.45
   C25_pay_equity_33_claims_urgency_repeal: -0.45
   C29_grassroots_arts_sport_civic_cuts: 1.00
@@ -472,12 +472,12 @@ fi_wave4_disinfo_and_age18_2014_2023:
   C75_ss1_income_geography_bridge: 1.00
   C76_ss1_productive_zh_firm_and_foodhubs: 0.60
 
-fi_disinfo_without_peruskoulu_test:
-  Label: "FI-CF1. Epistemic Test: 2016 Disinformation Curriculum WITHOUT Peruskoulu/ECEC Foundation"
+se_disinfo_without_grundskola_test:
+  Label: "SE-CF1. Epistemic Test: Civic Media-Literacy Curriculum WITHOUT Grundskola/Forskola Foundation"
   C29_grassroots_arts_sport_civic_cuts: 1.00
 
-fi_remove_kotihoidontuki_unlock:
-  Label: "FI-CF2. Observed Finland + Repeal 1985 Kotihoidontuki Trap (<3y ECEC -> 70%)"
+se_reverse_friskola_housing_wedge_unlock:
+  Label: "SE-CF2. Observed Sweden + Reverse Friskola Dispersion & Strengthen Forskola/Educator Parity"
   C03_ece_2yo_repeal_familyboost: 1.00
   C25_pay_equity_33_claims_urgency_repeal: 1.00
   C29_grassroots_arts_sport_civic_cuts: 1.00
@@ -486,8 +486,8 @@ fi_remove_kotihoidontuki_unlock:
   C75_ss1_income_geography_bridge: 1.00
   C76_ss1_productive_zh_firm_and_foodhubs: 0.60
 
-fi_2024_2026_austerity_plus_nato:
-  Label: "FI-CF3. 2024-2026 Orpo-Purra Cuts (ARA Freeze, Asumistuki, AdultEd, Sote) + NATO Lift"
+se_2024_2026_austerity_plus_nato:
+  Label: "SE-CF3. 2024-2026 Fiscal Consolidation (Municipal Grants, Bostadsbidrag, Regioner) + NATO Lift"
   C02_core_public_service_cuts: -1.00
   C04_tertiary_fees_free_repeal: -1.00
   C24_dunedin_hospital_clinical_freeze: -1.00
@@ -513,21 +513,21 @@ fi_full_ss2_aspect123_compact:
   C78_ss2_paye_cut_and_super64_kuia_care: 1.00
 
 # ==============================================================================
-# INCREMENTAL 2025 -> SS2 BUNDLES FOR FI_FBC1987 (Peruskoulu/Kouluruokailu Already in SS0)
+# INCREMENTAL 2025 -> SS2 BUNDLES FOR SE_SCB1987 (Grundskola/Skolmaltid Already in SS0)
 # ==============================================================================
 
-fi25_repeal_kotihoidontuki_only:
-  Label: "FI25-CF1. Repeal 1985 Kotihoidontuki Cash-for-Care Trap Alone (+C03 +C25 on 2025 Base)"
+se25_educator_forskola_parity_only:
+  Label: "SE25-CF1. Strengthen Maxtaxa Forskola & Care Pay Parity Alone (+C03 +C25 on 2025 Base)"
   C03_ece_2yo_repeal_familyboost: 1.00
   C25_pay_equity_33_claims_urgency_repeal: 1.00
 
-fi25_aspect2_land_youth_housing_only:
-  Label: "FI25-CF2. Missing Aspect 2 Alone: 1.5% LVT Rotation + Age-20 Youth Grant (+C73 +C74)"
+se25_aspect2_land_youth_housing_only:
+  Label: "SE25-CF2. Missing Aspect 2 Alone: 1.5% LVT Rotation + Age-20 Youth Grant (+C73 +C74)"
   C73_ss1_land_estate_fiscal_rebalance: 1.00
   C74_ss1_age20_youth_capital_grant: 1.00
 
-fi25_unlock_missing_aspect23_ss2:
-  Label: "FI25-SS2. Complete Finland's Missing Aspect 2+3 Harvest (No Double-Count of Peruskoulu)"
+se25_unlock_missing_aspect23_ss2:
+  Label: "SE25-SS2. Complete Sweden's Missing Aspect 2+3 Harvest (No Double-Count of Grundskola)"
   C03_ece_2yo_repeal_familyboost: 1.00
   C25_pay_equity_33_claims_urgency_repeal: 1.00
   C73_ss1_land_estate_fiscal_rebalance: 1.00
