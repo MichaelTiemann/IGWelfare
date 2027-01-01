@@ -216,6 +216,33 @@ PAYE_Schedule_Overlay:
   Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# -----------------------------------------------------------------------------
+# Educator Workforce & OECD Education at a Glance Overlay (Option B Operator)
+# -----------------------------------------------------------------------------
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance Historical Series, Tilastokeskus & OPH Pre-Peruskoulu 1967 Baseline"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [0.960, 1.020, 1.070]
+    Baseline_PTR_Stage1: 10.50
+    Baseline_PTR_Stage2: 18.50
+    NonWage_Overhead_Share: 0.170
+    Metro_COL_Stipend_Slope: 0.045
+    Masters_Qualified_Share_Sched_3x1: [0.350, 0.880, 0.940]
+    Educator_Female_Share: 0.765
+    Educator_Female_Share_ByStage_2x1: [0.955, 0.710]
+    Voucher_Overhead_Leak_Default: 0.000
+  Structural_Lock:
+    Enable_Educator_Supply_Wedge_Default: false
+    Housing_Supply_Exponent: 0.340
+    Spatial_Housing_Ref_Q: 1.650
+    Spatial_Housing_Floor_Q: 0.800
+    Ledger_Supply_Deflator_Cap: 1.050
+    Pedagogy_Daruich_Gain: 0.220
+    Pedagogy_Phase_Ramp_3x1: [0.000, 0.850, 1.000]
+    Elast_Retention_AHC_Wage: 0.220
+    Elast_Quality_FTE: 0.180
+    Elast_Quality_Masters: 0.200
+
 Historical_T2009:
   # 2009 Post-Peruskoulu / Municipal Varhaiskasvatus / Nokia Peak Checkpoint:
   # By 2009, Finland had already banked Peruskoulu + 1973/1996 subjective ECEC human-capital compression

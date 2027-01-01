@@ -3,7 +3,7 @@ function S = Read_IGW_YAML(filepath)
 % File: src/data/Read_IGW_YAML.m
 % Parses clean configuration YAML files supporting:
 %   - Top-level key: value pairs (numbers, booleans, strings, inline [a, b, c] arrays)
-%   - 1-level nested maps (Section:\n  key: value)
+%   - 1- and 2-level nested maps (Section:\n  key: value or Section:\n  SubSection:\n    key: value)
 %   - Lists of maps (Items:\n  - Key1: val1\n    SubList:\n      - SubKey: val2)
 %   - Full-line and inline '#' comments (outside quoted strings)
 
@@ -27,12 +27,14 @@ end
 raw_text = fileread(filepath);
 lines    = regexp(raw_text, '\r\n|\n|\r', 'split');
 
-S            = struct();
-curr_sec     = '';
-curr_list    = '';
-list_idx     = 0;
-curr_sublist = '';
-sublist_idx  = 0;
+S             = struct();
+curr_sec      = '';
+curr_subsec   = '';
+subsec_indent = 0;
+curr_list     = '';
+list_idx      = 0;
+curr_sublist  = '';
+sublist_idx   = 0;
 
 for ln = 1:numel(lines)
     line_clean = strip_yaml_comment(lines{ln});
@@ -45,9 +47,11 @@ for ln = 1:numel(lines)
 
     % Top-level key or section (indent == 0)
     if indent == 0
-        curr_sec     = '';
-        curr_list    = '';
-        curr_sublist = '';
+        curr_sec      = '';
+        curr_subsec   = '';
+        subsec_indent = 0;
+        curr_list     = '';
+        curr_sublist  = '';
         [k, v_str, has_val] = split_kv(trimmed, filepath, ln);
         f_k = make_valid_field(k);
         if ~has_val
@@ -92,11 +96,32 @@ for ln = 1:numel(lines)
             S.(curr_list){list_idx}.(f_k) = parse_yaml_scalar_or_vec(v_str);
         end
 
-    elseif indent < 6 && ~isempty(curr_sec)
-        % Standard 1-level nested map key: value
+    elseif ~isempty(curr_sec) && isempty(curr_list) && (indent < 6 || ~isempty(curr_subsec))
+        % 1- or 2-level nested map (preserves legacy indent >= 6 skip for wrapped strings when curr_subsec is empty)
+        if ~isempty(curr_subsec) && indent <= subsec_indent
+            curr_subsec   = '';
+            subsec_indent = 0;
+            if indent >= 6
+                continue;
+            end
+        end
+        if ~isempty(curr_subsec) && indent > subsec_indent + 2
+            % Wrapped continuation line inside a subsection value
+            continue;
+        end
         [k, v_str, has_val] = split_kv(trimmed, filepath, ln);
         f_k = make_valid_field(k);
-        if has_val
+        if ~has_val
+            if is_nested_map_header(lines, ln, indent)
+                curr_subsec   = f_k;
+                subsec_indent = indent;
+                if ~isfield(S.(curr_sec), curr_subsec)
+                    S.(curr_sec).(curr_subsec) = struct();
+                end
+            end
+        elseif ~isempty(curr_subsec) && indent > subsec_indent
+            S.(curr_sec).(curr_subsec).(f_k) = parse_yaml_scalar_or_vec(v_str);
+        else
             S.(curr_sec).(f_k) = parse_yaml_scalar_or_vec(v_str);
         end
 
@@ -126,6 +151,24 @@ igw_yaml_vals{end + 1} = S;
 end
 
 %% --- LOCAL HELPERS ---
+function tf = is_nested_map_header(lines, ln_curr, hdr_indent)
+tf = false;
+for j = (ln_curr + 1):numel(lines)
+    nxt_clean = strip_yaml_comment(lines{j});
+    nxt_trim  = strtrim(nxt_clean);
+    if isempty(nxt_trim)
+        continue;
+    end
+    nxt_indent = length(nxt_clean) - length(strtrim_left(nxt_clean));
+    if nxt_indent > hdr_indent && nxt_indent < 6 && ...
+       ~strncmp(nxt_trim, '- ', 2) && nxt_trim(1) ~= '"' && nxt_trim(1) ~= '''' && nxt_trim(1) ~= '[' && ...
+       any(nxt_trim == ':')
+        tf = true;
+    end
+    return;
+end
+end
+
 function out = strip_yaml_comment(in_str)
 in_sq = false;
 in_dq = false;

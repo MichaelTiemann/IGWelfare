@@ -172,6 +172,18 @@ PAYE_Schedule_Overlay:
   Benchmark_Incomes_Curr: [20000.0, 32000.0, 45000.0, 62000.0, 90000.0, 140000.0]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# Inherits Structural_Lock and unchanged Observables recursively from FI_Peruskoulu1967
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance 2026 (Finland D2-D5, B2, C6), OKM & Tilastokeskus OVTES Scales"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [1.010, 1.050, 1.100]
+    Baseline_PTR_Stage1: 7.80
+    Baseline_PTR_Stage2: 13.20
+    NonWage_Overhead_Share: 0.160
+    Masters_Qualified_Share_Sched_3x1: [0.880, 0.920, 0.950]
+    Educator_Female_Share: 0.785
+    Educator_Female_Share_ByStage_2x1: [0.960, 0.740]
+
 Historical_T2009:
   # Inherits synchronized 2009 Finnish institutional/macro checkpoint from FI_Peruskoulu1967;
   # FBC1987 birth cohort turned Age 22 (Gate 4 Adult Launch) in 2009 at the post-Peruskoulu peak.

@@ -160,6 +160,18 @@ PAYE_Schedule_Overlay:
   Benchmark_Incomes_Curr: [260000.0, 390000.0, 520000.0, 700000.0, 1020000.0, 1600000.0]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# Inherits Structural_Lock and unchanged Observables recursively from SE_Grundskola1962
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance 2026 (Sweden D2-D5, B2, C6), Skolverket & SCB LISA Educator Registers"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [0.930, 1.020, 1.080]
+    Baseline_PTR_Stage1: 6.20
+    Baseline_PTR_Stage2: 12.10
+    NonWage_Overhead_Share: 0.190
+    Masters_Qualified_Share_Sched_3x1: [0.620, 0.780, 0.880]
+    Educator_Female_Share: 0.760
+    Educator_Female_Share_ByStage_2x1: [0.959, 0.705]
+
 Historical_T2009:
   T0_Reference_Year: 1987
   Cohort_Birth_Year: 1987

@@ -218,6 +218,33 @@ PAYE_Schedule_Overlay:
   Benchmark_Incomes_Curr: [240000.0, 360000.0, 480000.0, 640000.0, 920000.0, 1450000.0]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# -----------------------------------------------------------------------------
+# Educator Workforce & OECD Education at a Glance Overlay (Option B Operator)
+# -----------------------------------------------------------------------------
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance Historical Series, SCB & Skolverket 1962 Grundskola Baseline"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [0.980, 1.020, 1.070]
+    Baseline_PTR_Stage1: 11.00
+    Baseline_PTR_Stage2: 17.50
+    NonWage_Overhead_Share: 0.165
+    Metro_COL_Stipend_Slope: 0.065
+    Masters_Qualified_Share_Sched_3x1: [0.420, 0.720, 0.850]
+    Educator_Female_Share: 0.745
+    Educator_Female_Share_ByStage_2x1: [0.950, 0.695]
+    Voucher_Overhead_Leak_Default: 0.000
+  Structural_Lock:
+    Enable_Educator_Supply_Wedge_Default: false
+    Housing_Supply_Exponent: 0.340
+    Spatial_Housing_Ref_Q: 1.650
+    Spatial_Housing_Floor_Q: 0.800
+    Ledger_Supply_Deflator_Cap: 1.050
+    Pedagogy_Daruich_Gain: 0.220
+    Pedagogy_Phase_Ramp_3x1: [0.000, 0.850, 1.000]
+    Elast_Retention_AHC_Wage: 0.220
+    Elast_Quality_FTE: 0.180
+    Elast_Quality_Masters: 0.200
+
 Historical_T2009:
   # 2009 Post-Maxtaxa / Post-Kronkrisen Surplus-Framework & TFR-1.89 Peak Checkpoint:
   Anchor_Year: 2009

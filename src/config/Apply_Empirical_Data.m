@@ -139,6 +139,31 @@ if ~isfield(Params, 'DC_Load_Sched_S'),          Params.DC_Load_Sched_S         
 if ~isfield(Params, 'phi_DC_N'),                 Params.phi_DC_N                 = eg.phi_DC_N;                    end
 if ~isfield(Params, 'phi_DC_S'),                 Params.phi_DC_S                 = eg.phi_DC_S;                    end
 
+% Flat Educator Workforce Overlay fields (zero non-PType structs on Params; respects caller overrides!)
+ew_obs = DataSpec.Educator_Workforce_Overlay.Observables;
+ew_lck = DataSpec.Educator_Workforce_Overlay.Structural_Lock;
+if ~isfield(Params, 'Enable_Educator_Supply_Wedge')
+    Params.Enable_Educator_Supply_Wedge = logical(ew_lck.Enable_Educator_Supply_Wedge_Default);
+end
+if ~isfield(Params, 'Edu_Teacher_Rel_Wage_Sched'),      Params.Edu_Teacher_Rel_Wage_Sched      = double(ew_obs.Teacher_Rel_Wage_Sched_3x1(:)');      end
+if ~isfield(Params, 'Edu_Baseline_PTR_Stage1'),         Params.Edu_Baseline_PTR_Stage1         = double(ew_obs.Baseline_PTR_Stage1);                 end
+if ~isfield(Params, 'Edu_Baseline_PTR_Stage2'),         Params.Edu_Baseline_PTR_Stage2         = double(ew_obs.Baseline_PTR_Stage2);                 end
+if ~isfield(Params, 'Edu_NonWage_Overhead_Share'),      Params.Edu_NonWage_Overhead_Share      = double(ew_obs.NonWage_Overhead_Share);              end
+if ~isfield(Params, 'Edu_Metro_COL_Stipend_Slope'),     Params.Edu_Metro_COL_Stipend_Slope     = double(ew_obs.Metro_COL_Stipend_Slope);             end
+if ~isfield(Params, 'Edu_Masters_Qualified_Share_Sched'),Params.Edu_Masters_Qualified_Share_Sched=double(ew_obs.Masters_Qualified_Share_Sched_3x1(:)');end
+if ~isfield(Params, 'Educator_Female_Share'),           Params.Educator_Female_Share           = double(ew_obs.Educator_Female_Share);               end
+if ~isfield(Params, 'Educator_Female_Share_ByStage'),   Params.Educator_Female_Share_ByStage   = double(ew_obs.Educator_Female_Share_ByStage_2x1(:)');end
+if ~isfield(Params, 'Edu_Voucher_Overhead_Leak'),       Params.Edu_Voucher_Overhead_Leak       = double(ew_obs.Voucher_Overhead_Leak_Default);       end
+if ~isfield(Params, 'Edu_Housing_Supply_Exponent'),     Params.Edu_Housing_Supply_Exponent     = double(ew_lck.Housing_Supply_Exponent);             end
+if ~isfield(Params, 'Edu_Spatial_Housing_Ref_Q'),       Params.Edu_Spatial_Housing_Ref_Q       = double(ew_lck.Spatial_Housing_Ref_Q);               end
+if ~isfield(Params, 'Edu_Spatial_Housing_Floor_Q'),     Params.Edu_Spatial_Housing_Floor_Q     = double(ew_lck.Spatial_Housing_Floor_Q);             end
+if ~isfield(Params, 'Edu_Ledger_Supply_Deflator_Cap'),  Params.Edu_Ledger_Supply_Deflator_Cap  = double(ew_lck.Ledger_Supply_Deflator_Cap);          end
+if ~isfield(Params, 'Edu_Pedagogy_Daruich_Gain'),       Params.Edu_Pedagogy_Daruich_Gain       = double(ew_lck.Pedagogy_Daruich_Gain);               end
+if ~isfield(Params, 'Edu_Pedagogy_Phase_Ramp_3x1'),     Params.Edu_Pedagogy_Phase_Ramp_3x1     = double(ew_lck.Pedagogy_Phase_Ramp_3x1(:)');         end
+if ~isfield(Params, 'Edu_Elast_Retention_AHC_Wage'),    Params.Edu_Elast_Retention_AHC_Wage    = double(ew_lck.Elast_Retention_AHC_Wage);            end
+if ~isfield(Params, 'Edu_Elast_Quality_FTE'),           Params.Edu_Elast_Quality_FTE           = double(ew_lck.Elast_Quality_FTE);                   end
+if ~isfield(Params, 'Edu_Elast_Quality_Masters'),       Params.Edu_Elast_Quality_Masters       = double(ew_lck.Elast_Quality_Masters);               end
+
 % Flat Local_Government_Overlay parameters (zero non-PType structs on Params; respects caller overrides!)
 lg = DataSpec.Local_Government_Overlay;
 if ~isfield(Params, 'Local_Tax_Label'),                  Params.Local_Tax_Label                  = char(lg.Local_Tax_Label);                  end

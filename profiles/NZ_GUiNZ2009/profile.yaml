@@ -55,6 +55,15 @@ Local_Government_Overlay:
   Commercial_Rates_Share_5x1: [0.330, 0.330, 0.270, 0.265, 0.275]
 
 # --- WAVE H1: SYNCHRONIZED T2009 HISTORICAL CHECKPOINT ---
+# Inherits Structural_Lock and unchanged Observables recursively from NZ_Dunedin1972
+Educator_Workforce_Overlay:
+  Source_Anchor: "OECD Education at a Glance 2026 & NZ MoE Auckland/GUiNZ 2009-2026 Metro Staffing Squeeze"
+  Observables:
+    Teacher_Rel_Wage_Sched_3x1: [0.910, 1.020, 1.080]
+    Baseline_PTR_Stage1: 8.00
+    Baseline_PTR_Stage2: 15.20
+    NonWage_Overhead_Share: 0.195
+
 Historical_T2009:
   # Inherits 2009 NZ macro/tax/housing environment from NZ_Dunedin1972 (T2009 == GUiNZ Birth Inception);
   # overrides cohort birth clock (born 2009 -> Age 17 at Gate 3/4 in 2026) and Wave-1 antenatal/9m hardship.
