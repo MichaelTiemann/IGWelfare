@@ -183,6 +183,39 @@ function test_educator_workforce_operator()
     assert(mean(V_arm3(:)) > mean(V_arm4(:)), ...
         '5D Bellman household value under equal-budget Masters/Pay upgrade must exceed Voucher/De-credentialization.');
 
+    %% 7. Referee Macro Stress-Test Educator Elasticity & Voucher Deregulation Sweep
+    for s_prof = {'NZ_Dunedin1972', 'FI_FBC1987'}
+        P_st   = Configure_Model_Params(struct('Profile_Name', s_prof{1}), 3, 5);
+        RefOut = Compute_Referee_Macro_StressTests(P_st, struct('Write_CSV', false));
+        assert(isfield(RefOut, 'Educator_Elasticity_Sweep_Table'), ...
+            'Missing Educator_Elasticity_Sweep_Table in Compute_Referee_Macro_StressTests output.');
+        T_es   = RefOut.Educator_Elasticity_Sweep_Table;
+        assert(height(T_es) == 12, 'Expected 12 rows in Educator_Elasticity_Sweep_Table.');
+
+        idx_c  = find(strcmp(T_es.Case_ID, 'Central_OECD_Lock'), 1);
+        idx_fl = find(strcmp(T_es.Case_ID, 'FTE_Elast_Low'), 1);
+        idx_fh = find(strcmp(T_es.Case_ID, 'FTE_Elast_High'), 1);
+        idx_ql = find(strcmp(T_es.Case_ID, 'Masters_Elast_Low'), 1);
+        idx_qh = find(strcmp(T_es.Case_ID, 'Masters_Elast_High'), 1);
+        idx_lo = find(strcmp(T_es.Case_ID, 'Joint_Conservative_Floor'), 1);
+        idx_hi = find(strcmp(T_es.Case_ID, 'Joint_Upper_Envelope'), 1);
+        idx_vc = find(strcmp(T_es.Case_ID, 'Voucher_Decredential_Stress'), 1);
+
+        assert(abs(T_es.Rel_Instructional_Lift(idx_c) - 1.0) < 1e-14 && ...
+               abs(T_es.SS2_National_CE_Pct(idx_c) - RefOut.SOE_Rate_Grid.Canonical_Baseline.CE_SS2_Nat_Pct) < 1e-10, ...
+            sprintf('Central_OECD_Lock must reconcile with Canonical_Baseline SS2 CE on %s.', s_prof{1}));
+        assert(T_es.SS2_National_CE_Pct(idx_fh) > T_es.SS2_National_CE_Pct(idx_fl) && ...
+               T_es.SS2_National_CE_Pct(idx_qh) > T_es.SS2_National_CE_Pct(idx_ql) && ...
+               T_es.SS2_National_CE_Pct(idx_hi) > T_es.SS2_National_CE_Pct(idx_lo), ...
+            sprintf('Monotonic educator elasticity envelope violated on %s.', s_prof{1}));
+        assert(T_es.Pure_Stack1_BCR_2pct(idx_lo) > 1.0, ...
+            sprintf('Pure Stack-1 2%% SRTP BCR must remain > 1.0 at Joint_Conservative_Floor on %s.', s_prof{1}));
+        assert(T_es.Realized_FTE_Per100_SS2(idx_vc) < T_es.Realized_FTE_Per100_SS2(idx_c) && ...
+               T_es.SS2_National_CE_Pct(idx_vc)     < T_es.SS2_National_CE_Pct(idx_c) && ...
+               T_es.Req_LaborTax_SS2_Pct(idx_vc)    > T_es.Req_LaborTax_SS2_Pct(idx_c), ...
+            sprintf('Voucher_Decredential_Stress must reduce realized FTE and SS2 CE while raising required tax on %s.', s_prof{1}));
+    end
+
     fprintf('[PASS] test_educator_workforce_operator\n');
 end
 
