@@ -230,6 +230,35 @@
 
     </div>
 
+    <!-- WAVE 3B: HISTORICAL ERA SELECTOR, MIN/MAX ENVELOPES & SWITCHING-COST LEDGER -->
+    <div class="era-explorer-card" id="pmEraExplorerCard">
+      <div class="era-bar-row">
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <strong style="color:#0d3b33; font-size:11.8px;">Historical Era &amp; 3-Step Counterfactuals:</strong>
+          <button type="button" class="era-ref-btn active" data-era="" style="padding:3px 8px; font-size:11px;" title="Standard 2023 Baseline Tri-State Mode (Shock | Off | +Reform)">Tri-State (2023 Base)</button>
+          <button type="button" class="era-ref-btn" data-era="era_key_english_2008_2017" style="padding:3px 8px; font-size:11px;" title="Fifth National Key/English Government (2008-2017: E01-E05, K01-K05) paired with NZ_GUiNZ2009">Key / English (08–17)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_2017_2023" style="padding:3px 8px; font-size:11px;" title="Sixth Labour Ardern Government (2017-2023: A01-A06 + C-mirrors, -E03/-K03..-K05) paired with NZ_Ardern2017">Ardern (17–23)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_keep2017_counterfactual" style="padding:3px 8px; font-size:11px;" title="Counterfactual 2017-2023 Ardern Portfolio Retaining English IDI/BPS (+E03) &amp; 2012-17 Guardrails (+K03..+K05)">Ardern Keep-2017 (CF)</button>
+          <button type="button" class="era-ref-btn" data-era="era_luxon_coalition_2023_2026" style="padding:3px 8px; font-size:11px;" title="Sixth National Luxon Coalition (2023-2026 Shocks + Historical Carryover E01/E04/K01..K05/A01/A02) paired with NZ_Dunedin1972">Luxon Coalition (23–26)</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Automatically switch Profile anchor to match the selected era (GUiNZ 2009 / Ardern 2017 vs Dunedin 2023); uncheck to hold a common profile fixed">
+            <input type="checkbox" id="chkEraMatchProfile" checked> Match Era Profile
+          </label>
+          <button type="button" class="era-env-btn pos-btn" data-env="max" style="padding:3px 7px; font-size:10.8px;" title="Constructive Bipartisan Historical Upper Envelope: c_sgn * max(c_sgn * U_Eras) (E01 + E03 + E04 + K01 + A01 + A04 + constructive C-mirrors)">&#9733; Max Durable Edge</button>
+          <button type="button" class="era-env-btn neg-btn" data-env="min" style="padding:3px 7px; font-size:10.8px;" title="Adverse Historical Lower Envelope: c_sgn * min(c_sgn * U_Eras)">&#9660; Min Adverse Edge</button>
+          <button type="button" class="era-env-btn pos-btn" data-env="durable_ss1" style="padding:3px 7px; font-size:10.8px;" title="Constructive Historical Upper Envelope + Statutory SS1 Compact Pillars (+C71..C76)">&#9733; Max Edge + SS1</button>
+        </div>
+      </div>
+      <div class="era-sw-strip" id="eraSwitchingTelemetryStrip">
+        <div id="eraSwStepSummaryTxt">
+          <span class="badge badge-pos" style="font-size:10.3px;">Transition &amp; Churn Ledger</span>
+          <span>Select a Reference Era above to unlock per-commitment <strong>3-Position Stepping (Prior &harr; Enacted &harr; Next/SS1)</strong> and sunk transition accounting.</span>
+        </div>
+        <div id="eraSwChainSummaryTxt" style="color:#475569; font-size:11px;"></div>
+      </div>
+    </div>
+
     <!-- 4-CARD KPI SUMMARY STRIP -->
     <div class="kpi-grid">
       <div class="kpi-box" id="kpiBox1">
@@ -303,8 +332,8 @@
       <!-- Left Sidebar: 4 Portfolio Lanes x Tri-State Toggles -->
       <div class="card">
         <h2>
-          <span>Atomic Commitments by Lane (<code>C01–11</code>, <code>C21–31</code>, <code>C41</code>, <code>C51</code> &amp; <code>C71–78</code>)</span>
-          <span style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
+          <span>Atomic Commitments by Lane (<code>C01–78</code>, <code>E01–05</code>, <code>K01–05</code>, <code>A01–06</code>)</span>
+          <span id="sidebarModeHdrBadge" style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
         </h2>
         <div class="sidebar-fold-bar" id="pmLaneFoldBar">
           <span style="font-weight:700; color:#334155;">Minimize Lanes:</span>
@@ -685,6 +714,7 @@
 
 <script id="mirage-profile-specs-data" type="application/json">{{INJECT_JSON_PM_PROFILE_SPECS}}</script>
 <script id="mirage-channel-impacts-data" type="application/json">{{INJECT_JSON_PM_CHANNEL_IMPACTS}}</script>
+<script id="mirage-era-catalog-data" type="application/json">{{INJECT_JSON_PM_ERA_CATALOG}}</script>
 <script id="mirage-rates-cap-data" type="application/json">{{INJECT_JSON_PM_RATES_CAP}}</script>
 <script id="mirage-sdg-catalog-data" type="application/json">{{INJECT_JSON_PM_SDG_CATALOG}}</script>
 <!-- BEGIN_FG4_CONSOLIDATED_DATA -->

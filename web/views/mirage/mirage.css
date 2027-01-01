@@ -313,6 +313,50 @@
   .tri-pill button.sel-shock  { background: var(--neg); color: #fff; font-weight: 700; }
   .tri-pill button.sel-off    { background: #64748b; color: #fff; font-weight: 700; }
   .tri-pill button.sel-reform { background: var(--pos); color: #fff; font-weight: 700; }
+  .tri-pill button.sel-prior  { background: #1d4ed8; color: #fff; font-weight: 700; }
+  .tri-pill button.sel-enacted{ background: #334155; color: #fff; font-weight: 700; }
+  .tri-pill button.sel-next   { background: var(--pos); color: #fff; font-weight: 700; }
+
+  .era-explorer-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 4px solid #0f705c;
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin: -4px 0 13px 0;
+    font-size: 11.5px;
+  }
+  .era-bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .era-ref-btn.active { background: #0f705c; color: #fff; border-color: #0f705c; font-weight: 700; }
+  .era-env-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 700; }
+  .era-sw-strip {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+    color: #1e293b;
+  }
+  .c-era-delta {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 10.2px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #eef2ff;
+    color: #1e40af;
+  }
 
   .view-bar {
     display: flex;

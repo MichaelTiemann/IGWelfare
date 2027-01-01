@@ -144,11 +144,17 @@ H_U_Congest   = P_Mat' * Gamma_Diag    * P_Mat;
 H_U_Topkis    = P_Mat' * Gamma_OffDiag * P_Mat;
 H_U_Net       = H_U_Congest + H_U_Topkis;
 
-% Convention-2 2024-26 shock sign (+1 on canonical C06, C07, C08, C33; -1 otherwise) & Constructive sign:
-code_nums_col  = CommitCat.Code_Nums(:);
-shk_canon_32   = -ones(M_canon, 1);
-shk_canon_32(ismember(canon_codes_32, [6; 7; 8; 33])) = +1.0;
-Shock_Orient        = sign(T_Avg' * shk_canon_32);
+% Convention-2 2024-26 shock sign (+1 on tax_and_capital_relief rows such as C06..C08, C33, E05, K04, A06; -1 otherwise):
+code_nums_col    = CommitCat.Code_Nums(:);
+tax_relief_codes = [6; 7; 8; 33];
+if isfield(CommitCat, 'Catalog_Table') && isfield(CommitCat.Catalog_Table, 'Orientation_Convention')
+    orient_strs      = cellstr(CommitCat.Catalog_Table.Orientation_Convention(:));
+    cat_relief_codes = code_nums_col(strcmp(orient_strs, 'tax_and_capital_relief'));
+    tax_relief_codes = unique([tax_relief_codes; cat_relief_codes(:)]);
+end
+shk_canon_32 = -ones(M_canon, 1);
+shk_canon_32(ismember(canon_codes_32, tax_relief_codes)) = +1.0;
+Shock_Orient = sign(T_Avg' * shk_canon_32);
 Shock_Orient(Shock_Orient == 0) = -1.0;
 Constructive_Orient = -Shock_Orient;
 

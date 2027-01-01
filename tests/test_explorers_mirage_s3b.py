@@ -122,6 +122,7 @@ class TestMirageWaveS3b(unittest.TestCase):
                     {
                         "profileSpecs": mir["profile_specs"],
                         "channelImpacts": mir["channel_impacts"],
+                        "eraCatalog": mir["era_catalog"],
                         "ratesCapSpec": mir["rates_cap_camouflage"],
                         "sdgCatalog": mir["sdg_catalog"],
                         "consolidatedReality": mir["consolidated_reality"],
@@ -150,7 +151,7 @@ class TestMirageWaveS3b(unittest.TestCase):
                     "      E.setSdgFeedback(sdgFlag); BASELINE_ENGINE.setSdgFeedback(sdgFlag);\n"
                     "      E.setDcConditionality(true, 0.40, 0.60); BASELINE_ENGINE.setDcConditionality(true, 0.40, 0.60);\n"
                     "      const L1 = E.evalVectorLedger(uV, prof, 20, 'sustained');\n"
-                    "      const L0 = BASELINE_ENGINE.evalVectorLedger(uV, prof, 20, 'sustained');\n"
+                    "      const L0 = BASELINE_ENGINE.evalVectorLedger(uV.slice(0, BASELINE_ENGINE.CATALOG.length), prof, 20, 'sustained');\n"
                     "      if (L1.pv25 !== L0.pv25 || L1.obegal4Yr !== L0.obegal4Yr || L1.sdgPV25 !== L0.sdgPV25 || L1.debtYr60Pct !== L0.debtYr60Pct) {\n"
                     "        throw new Error('0-ULP drift vs baseline on ' + prof + ' / ' + expr);\n"
                     "      }\n"

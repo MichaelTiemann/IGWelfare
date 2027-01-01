@@ -17,9 +17,11 @@ from .mirage_builder import (
     count_assembly_cleared,
     invert_square_matrix,
     load_channel_impacts_js_payload,
+    load_era_explorer_payload,
     load_fiduciary_consolidated_reality_payload,
     load_rates_cap_camouflage_payload,
     load_sdg_dual_ledger_payload,
+    parse_commitment_code_py,
 )
 from .profiles_loader import (
     ANCHOR_TO_PROFILE,
@@ -76,6 +78,7 @@ def build_all_explorer_payloads(
             "profile_specs": build_mirage_profile_specs(profs),
             "sdg_catalog": load_sdg_dual_ledger_payload(resolved_sdg),
             "channel_impacts": load_channel_impacts_js_payload(repo_root),
+            "era_catalog": load_era_explorer_payload(repo_root),
             "rates_cap_camouflage": rates_cap,
             "consolidated_reality": load_fiduciary_consolidated_reality_payload(
                 repo_root, profs, rates_cap, resolved_out
