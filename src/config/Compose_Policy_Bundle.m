@@ -54,7 +54,7 @@ CIDs    = Catalog.Commitment_IDs;
 s_direct = get_opt(Opts, 'ShockScale',  get_opt(Opts, 'DirectScale', 1.0000));
 s_core13 = get_opt(Opts, 'Core13Scale', Catalog.Default_Core13_PassThrough * s_direct);
 if logical(get_opt(Opts, 'UseBlockPassThrough', false))
-    is_core13 = (Catalog.Code_Nums <= 20);
+    is_core13 = (Catalog.Code_Nums >= 1) & (Catalog.Code_Nums <= 20);
 else
     is_core13 = strcmpi(Catalog.PassThrough_Regimes, 'core13');
 end
@@ -279,7 +279,7 @@ adol_mult = 1.0; sj_mult   = 1.0;
 % Excludes C71..C90 pillars (handled in explicit SS1/SS2 Topkis wedges below) and C29 (two-sided regional weights)
 GP = Catalog.Gate_Params;
 CI = Catalog.Channel_Impacts;
-non_compact_mask = (Catalog.Code_Nums < 70);
+non_compact_mask = ~((Catalog.Code_Nums >= 71) & (Catalog.Code_Nums <= 90));
 c29_mask         = (Catalog.Code_Nums == 29);
 v_abr_s_add = v_abr_s_add - sum(eff_u(non_compact_mask) .* Catalog.Skill_Emig_Elast(non_compact_mask));
 metro_wt_n  = proj_1x4_to_nreg([GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate], N_reg_cpb);
@@ -317,11 +317,12 @@ elseif u33 < 0
     Params_Out.Defence_PctGDP       = 0.012;
 end
 
-% Source vector [1..90 = atomic commitments C01..C90; 91..94 = Topkis wedges W1..W4]
-src_94 = zeros(94, 1);
+% Source vector [1..90 = C01..C90; 91..94 = Topkis wedges W1..W4; >=101 = K/E/A/I commitments]
+max_src = max([94; Catalog.Code_Nums(:); CI.Source_Code(:)]);
+src_94  = zeros(max_src, 1);
 for idx_c = 1:numel(Catalog.Code_Nums)
     cn_i = Catalog.Code_Nums(idx_c);
-    if cn_i >= 1 && cn_i <= 90
+    if cn_i >= 1 && (cn_i <= 90 || cn_i >= 101)
         src_94(cn_i) = eff_u(idx_c);
     end
 end
@@ -561,8 +562,19 @@ end
 function u_vec = apply_struct_dials_with_legacy_aliases(u_vec, Spec, CIDs, c2pos)
 for i = 1:numel(CIDs)
     cid = CIDs{i};
-    if isfield(Spec, cid) && ~isempty(Spec.(cid))
+    if isfield(Spec, cid) && isnumeric(Spec.(cid)) && ~isempty(Spec.(cid))
         u_vec(i) = double(Spec.(cid));
+    end
+end
+spec_fns = fieldnames(Spec);
+for f_i = 1:numel(spec_fns)
+    fn_s = spec_fns{f_i};
+    if any(strcmpi(fn_s, CIDs)) || any(strcmpi(fn_s, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
+        continue;
+    end
+    cn_s = Parse_Commitment_Code(fn_s);
+    if cn_s >= 1 && cn_s <= numel(c2pos) && c2pos(cn_s) > 0 && isnumeric(Spec.(fn_s)) && ~isempty(Spec.(fn_s))
+        u_vec(c2pos(cn_s)) = double(Spec.(fn_s));
     end
 end
 % Backward-compatible legacy Commitment_ID struct field mapping:
@@ -613,6 +625,13 @@ nC          = numel(CIDs);
 u_vec       = zeros(nC, 1);
 is_reanchor = false;
 
+if ischar(Spec) || (isstring(Spec) && isscalar(Spec))
+    s_legacy = strtrim(char(Spec));
+    if strcmpi(s_legacy, 'KeyEnglish_2008_2017') || strcmpi(s_legacy, 'era_key_english_2008_2017')
+        Spec = 'era_english_2013_2017';
+    end
+end
+
 if iscell(Spec)
     parts = cell(1, numel(Spec));
     for k = 1:numel(Spec)
@@ -627,7 +646,7 @@ elseif isstruct(Spec)
     u_vec = apply_struct_dials_with_legacy_aliases(u_vec, Spec, CIDs, c2pos);
 else
     name_in = strtrim(char(Spec));
-    if any(name_in == ',') || ~isempty(regexp(name_in, '^[+\-]?[cC]?\d+\s*(\.\.|:)', 'once'))
+    if any(name_in == ',') || ~isempty(regexp(name_in, '^[+\-]?[cCkKeEaAiI]?\d+\s*(\.\.|:)', 'once'))
         u_vec = parse_set_expression(name_in, Catalog);
         lbl   = name_in;
         return;
@@ -646,10 +665,10 @@ else
         lbl = CIDs{cid_idx};
         return;
     end
-    tok_c = regexp(b_name, '^([+\-]?)c0*(\d+)$', 'tokens', 'ignorecase', 'once');
+    tok_c = regexp(b_name, '^([+\-]?)([cCkKeEaAiI]\d+)$', 'tokens', 'once');
     if ~isempty(tok_c)
         sg_str = tok_c{1};
-        cn     = str2double(tok_c{2});
+        cn     = Parse_Commitment_Code(tok_c{2});
         if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
             pos_i = c2pos(cn);
             if strcmp(sg_str, '-')
@@ -681,13 +700,13 @@ end
 if isfield(Opts, 'ActiveCodes') && ~isempty(Opts.ActiveCodes)
     keep_mask = ismember(Catalog.Code_Nums, Opts.ActiveCodes(:));
     u_vec(~keep_mask) = 0.0;
-    active_tags = regexp(CIDs(keep_mask), '^C\d+', 'match', 'once');
+    active_tags = regexp(CIDs(keep_mask), '^[CKEAI]\d+', 'match', 'once');
     lbl = sprintf('%s [%s]', lbl, strjoin(active_tags(:)', '+'));
 elseif isfield(Opts, 'ActiveIdx') && ~isempty(Opts.ActiveIdx)
     keep_mask = false(nC, 1);
     keep_mask(Opts.ActiveIdx(:)) = true;
     u_vec(~keep_mask) = 0.0;
-    active_tags = regexp(CIDs(keep_mask), '^C\d+', 'match', 'once');
+    active_tags = regexp(CIDs(keep_mask), '^[CKEAI]\d+', 'match', 'once');
     lbl = sprintf('%s [%s]', lbl, strjoin(active_tags(:)', '+'));
 end
 end
@@ -720,27 +739,37 @@ for k = 1:numel(tokens)
     if any(strcmp(core, {'harv15','harv20','harv25','sched_a','sched_b','sched_c','ss2_15','ss2_20','ss2_25','15y','20y','25y','sustained','permanent','pilot6','pilot','sunset6','boombust','pilot3','sunset3','1term'}))
         continue;
     end
-    rng_m = regexp(core, '^c?0*(\d+)(?:\.\.|:|-)c?0*(\d+)$', 'tokens', 'once');
+    rng_m = regexp(core, '^([ckeai]?)0*(\d+)(?:\.\.|:|-)([ckeai]?)0*(\d+)$', 'tokens', 'once');
     if ~isempty(rng_m)
-        a = str2double(rng_m{1}); b = str2double(rng_m{2});
-        for cn = min(a, b):max(a, b)
-            if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
-                pi = c2pos(cn);
-                if has_plus || (posOnly(pi) && ~has_minus)
-                    u_vec(pi) = -shock_u(pi);
-                else
-                    u_vec(pi) = shock_u(pi);
+        pf1 = rng_m{1}; if isempty(pf1), pf1 = 'c'; end
+        pf2 = rng_m{3}; if isempty(pf2), pf2 = pf1; end
+        a   = Parse_Commitment_Code([pf1, rng_m{2}]);
+        b   = Parse_Commitment_Code([pf2, rng_m{4}]);
+        if a > 0 && b > 0
+            for cn = min(a, b):max(a, b)
+                if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
+                    pi = c2pos(cn);
+                    if cn >= 101
+                        if has_minus, u_vec(pi) = -1.0; else, u_vec(pi) = +1.0; end
+                    elseif has_plus || (posOnly(pi) && ~has_minus)
+                        u_vec(pi) = -shock_u(pi);
+                    else
+                        u_vec(pi) = shock_u(pi);
+                    end
                 end
             end
         end
         continue;
     end
-    num_m = regexp(core, '^c?0*(\d+)$', 'tokens', 'once');
+    num_m = regexp(core, '^([ckeai]?)0*(\d+)$', 'tokens', 'once');
     if ~isempty(num_m)
-        cn = str2double(num_m{1});
+        pf1 = num_m{1}; if isempty(pf1), pf1 = 'c'; end
+        cn  = Parse_Commitment_Code([pf1, num_m{2}]);
         if cn >= 1 && cn <= numel(c2pos) && c2pos(cn) > 0
             pi = c2pos(cn);
-            if has_plus || (posOnly(pi) && ~has_minus)
+            if cn >= 101
+                if has_minus, u_vec(pi) = -1.0; else, u_vec(pi) = +1.0; end
+            elseif has_plus || (posOnly(pi) && ~has_minus)
                 u_vec(pi) = -shock_u(pi);
             else
                 u_vec(pi) = shock_u(pi);
@@ -754,6 +783,21 @@ function b_name = map_alias_to_bundle(name_in, Bundles)
 if isfield(Bundles, name_in)
     b_name = name_in;
     return;
+end
+if isstruct(Bundles)
+    bfns = fieldnames(Bundles);
+    for bi = 1:numel(bfns)
+        bf = bfns{bi};
+        if strcmpi(bf, name_in)
+            b_name = bf;
+            return;
+        end
+        B_i = Bundles.(bf);
+        if isstruct(B_i) && isfield(B_i, 'Legacy_Alias') && strcmpi(strtrim(char(B_i.Legacy_Alias)), name_in)
+            b_name = bf;
+            return;
+        end
+    end
 end
 low = lower(name_in);
 switch low

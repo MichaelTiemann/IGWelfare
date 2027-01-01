@@ -25,16 +25,14 @@ audit_idx = get_opt(Opts, 'Audit_Idx',   6); % 1-based index into 2023:2065 -> 6
 do_shap   = get_opt(Opts, 'Compute_Lane_Shapley', false);
 
 Cat       = StaticCtx.Cat;
-uVec      = normalize_u_input(u_in, Cat);
+uVecRaw   = normalize_u_input(u_in, Cat);
 nC        = StaticCtx.nC;
 yr        = StaticCtx.yr;
-Debt_B0   = StaticCtx.Debt_B0;
-Tax_B0    = StaticCtx.Tax_B0;
-GDP_B     = StaticCtx.GDP_B;
+[uVec, Debt_B0, Tax_B0, GDP_B, Comp_Mat, Opts] = ...
+    resolve_surrogate_ltfm_vintage(uVecRaw, yr, StaticCtx, Opts);
 disc_25   = StaticCtx.disc_25;
 disc_80   = StaticCtx.disc_80;
 disc_srtp = StaticCtx.disc_srtp;
-Comp_Mat  = StaticCtx.Comp_Mat;
 
 has_dc_surr = isfield(Opts, 'Couple_DC_Exergy') || isfield(Opts, 'phi_DC_N') || isfield(Opts, 'phi_DC_S') ...
            || isfield(Opts, 'DC_Load_Sched_N')  || isfield(Opts, 'DC_Load_Sched_S');
@@ -187,9 +185,11 @@ ce_mult_surr = 2.84;
 
 % LTFM Net Migration (+/- %) Diagnostic:
 isFiProf     = strcmpi(prof_tag, 'Finland_2025') || strncmpi(prof_tag, 'FI_', 3);
-ltfmBaseK    = 30.5 + 0.7 * double(isFiProf);
+ltfmBaseK    = get_opt(Opts, 'LTFM_Net_Mig_Base_k', 30.5 + 0.7 * double(isFiProf));
 mobPoolK     = 420.0 - 30.0 * double(isFiProf);
-dEmigNat     = P1.Emig_Nat - P0.Emig_Nat;
+emigOutCap   = get_opt(Opts, 'Emig_Outflow_Rate_Cap', 0.040);
+dEmigRawNat  = P1.Emig_Nat - P0.Emig_Nat;
+dEmigNat     = double(dEmigRawNat <= 0.0) .* dEmigRawNat + double(dEmigRawNat > 0.0) .* (emigOutCap * tanh(dEmigRawNat / emigOutCap));
 u07Eff       = u_by_code(uVec, Cat, 7) * 0.5915;
 netMigDeltaK = -mobPoolK * dEmigNat + 1.20 * u07Eff;
 netMigPctLtfm= 100.0 * (netMigDeltaK / ltfmBaseK);
@@ -273,7 +273,7 @@ if ~isReanchor
     % Catalog-driven baseline skilled & metro migration elasticity vector product (zero magic numbers):
     GP = Cat.Gate_Params;
     CI = Cat.Channel_Impacts;
-    non_comp     = (Cat.CodeNum < 70);
+    non_comp     = ~((Cat.CodeNum >= 71) & (Cat.CodeNum <= 90));
     not_c29      = (Cat.CodeNum ~= 29);
     vAbrSkillAdd = vAbrSkillAdd - sum(eff(non_comp) .* Cat.SkillEmig(non_comp));
     vAbrRegAdd   = vAbrRegAdd   - sum(eff(non_comp & not_c29) .* Cat.MetroEmig(non_comp & not_c29)) * ...
@@ -284,10 +284,11 @@ if ~isReanchor
     u71 = eC(71); u72 = eC(72); u73 = eC(73); u74 = eC(74);
     u75 = eC(75); u76 = eC(76); u77 = eC(77); u78 = eC(78);
 
-    src_94 = zeros(94, 1);
+    max_src = max([94; Cat.CodeNum(:); CI.Source_Code(:)]);
+    src_94  = zeros(max_src, 1);
     for idx_c = 1:numel(Cat.CodeNum)
         cn_i = Cat.CodeNum(idx_c);
-        if cn_i >= 1 && cn_i <= 90
+        if cn_i >= 1 && (cn_i <= 90 || cn_i >= 101)
             src_94(cn_i) = eff(idx_c);
         end
     end
@@ -729,7 +730,7 @@ else
 end
 % Only asymmetric-scale proposals (C12, C34) override Claimed on +Reform in the surrogate ledger;
 % legacy core commitments retain symmetric Claimed scale for bit-for-bit historical parity:
-asym_mask = ismember(PC.Code_Nums, [12, 34]);
+asym_mask = ismember(PC.Code_Nums, [12, 34]) | (PC.Code_Nums >= 101);
 clm_pos_surr = clm_shk;
 clm_pos_surr(asym_mask) = clm_pos(asym_mask);
 
@@ -749,7 +750,9 @@ end
 
 Cat = struct();
 Cat.CodeNum         = double(PC.Code_Nums(:));
-Cat.Codes           = arrayfun(@(n) sprintf('C%02d', n), Cat.CodeNum, 'UniformOutput', false);
+Cat.Codes           = PC.Code_Tags(:);
+Cat.Commitment_IDs  = PC.Commitment_IDs(:);
+Cat.Bundles         = PC.Bundles;
 Cat.Lane            = double(PC.Portfolio_Lanes(:));
 Cat.Claimed         = clm_shk;
 Cat.ClaimedPos      = clm_pos_surr;
@@ -798,18 +801,24 @@ nC = numel(Cat.CodeNum);
 u  = zeros(nC, 1);
 if isnumeric(u_in)
     v = double(u_in(:));
+    is_c_block = (Cat.CodeNum <= 90);
     if numel(v) == nC
         u = v;
-    elseif numel(v) == nC - 1
-        u(1:(nC - 1)) = v; % Full domestic vector with bordered C33 geopolitical boundary = 0
+    elseif numel(v) == nC - 1 && nC > 36
+        u(1:(nC - 1)) = v;
+    elseif numel(v) == 36
+        u(is_c_block) = v;
+    elseif numel(v) == 35
+        keep35 = is_c_block & (Cat.CodeNum ~= 33);
+        u(keep35) = v;
     elseif numel(v) == 34
-        keep34 = ~ismember(Cat.CodeNum, [12, 34]);
+        keep34 = is_c_block & ~ismember(Cat.CodeNum, [12, 34]);
         u(keep34) = v;
     elseif numel(v) == 33
-        keep33 = ~ismember(Cat.CodeNum, [12, 33, 34]);
+        keep33 = is_c_block & ~ismember(Cat.CodeNum, [12, 33, 34]);
         u(keep33) = v;
     elseif numel(v) == 32
-        keep32 = ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
+        keep32 = is_c_block & ~ismember(Cat.CodeNum, [12, 32, 33, 34]);
         u(keep32) = v;
     elseif numel(v) == 26
         u = map_legacy_26_to_32(v, Cat);
@@ -817,7 +826,8 @@ if isnumeric(u_in)
         v26 = zeros(26, 1); v26(1:18) = v;
         u = map_legacy_26_to_32(v26, Cat);
     else
-        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', 'Expected length 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', numel(v));
+        error('Eval_Policy_Surrogate_Surface:InvalidVectorLength', ...
+            'Expected length %d, 36, 35, 34, 33, 32, 26, or 18 numeric vector, got %d.', nC, numel(v));
     end
 elseif isstruct(u_in)
     fns    = fieldnames(u_in);
@@ -825,21 +835,34 @@ elseif isstruct(u_in)
     max_cn = numel(c2p);
     for k = 1:numel(fns)
         fn = fns{k};
-        if numel(fn) >= 2 && fn(1) == 'C' && fn(2) >= '0' && fn(2) <= '9'
-            j = 2;
-            while j < numel(fn) && fn(j + 1) >= '0' && fn(j + 1) <= '9'
-                j = j + 1;
-            end
-            cn = sscanf(fn(2:j), '%d', 1);
-            if ~isempty(cn) && cn >= 1 && cn <= max_cn && c2p(cn) > 0
-                u(c2p(cn)) = double(u_in.(fn));
-            end
+        if any(strcmpi(fn, {'Label', 'Legacy_Alias', 'Reanchor_2023', 'Profile_Anchor', 'LTFM_Vintage', 'Shock_LTFM_Vintage'}))
+            continue;
+        end
+        cn = Parse_Commitment_Code(fn);
+        if cn >= 1 && cn <= max_cn && c2p(cn) > 0 && isnumeric(u_in.(fn)) && ~isempty(u_in.(fn))
+            u(c2p(cn)) = double(u_in.(fn));
         end
     end
 elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
-    s  = lower(strtrim(char(u_in)));
-    st = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
+    raw_s = strtrim(char(u_in));
+    if strcmpi(raw_s, 'KeyEnglish_2008_2017') || strcmpi(raw_s, 'era_key_english_2008_2017')
+        raw_s = 'era_english_2013_2017';
+    end
+    s     = lower(raw_s);
+    st    = zeros(nC, 1); % -1 = Shock, +1 = +Reform/SS1/SS2
     if strcmp(s, 'ss0') || strcmp(s, 'clear') || isempty(s), return; end
+    if isfield(Cat, 'Bundles') && isstruct(Cat.Bundles)
+        bfns = fieldnames(Cat.Bundles);
+        for bi = 1:numel(bfns)
+            bf = bfns{bi};
+            B_i = Cat.Bundles.(bf);
+            is_match = strcmpi(bf, raw_s) || (isstruct(B_i) && isfield(B_i, 'Legacy_Alias') && strcmpi(strtrim(char(B_i.Legacy_Alias)), raw_s));
+            if is_match && strncmpi(bf, 'era_', 4)
+                u = normalize_u_input(B_i, Cat);
+                return;
+            end
+        end
+    end
     f16_cns  = [1:11, 21:25, 27:29, 51];
     d15_cns  = [1:10, 21:25, 27:29];
     ret_cns  = [1:5, 9, 21:25, 27:28];
@@ -876,6 +899,15 @@ elseif ischar(u_in) || (isstring(u_in) && isscalar(u_in))
                 end
             end
             continue;
+        end
+        pm_kea = regexp(tok, '^([keai])0*(\d{1,2})$', 'tokens', 'once');
+        if ~isempty(pm_kea)
+            cn_kea = Parse_Commitment_Code([upper(pm_kea{1}), sprintf('%02d', str2double(pm_kea{2}))]);
+            p_kea  = find(Cat.CodeNum == cn_kea, 1);
+            if ~isempty(p_kea)
+                if Cat.PosOnly(p_kea) && ~hasMinus, st(p_kea) = +1; else, st(p_kea) = sgn; end
+                continue;
+            end
         end
         nm = regexp(tok, '^c?0*(\d+)$', 'tokens', 'once');
         if ~isempty(nm)
@@ -1407,4 +1439,78 @@ D = struct( ...
     'sRaw',    A.sRaw    - B.sRaw, ...
     'oRaw',    A.oRaw    - B.oRaw, ...
     'uRetSoc', A.uRetSoc - B.uRetSoc);
+end
+
+function [u_eff, Debt_B0, Tax_B0, GDP_B, Comp_Mat, Opts_Out] = resolve_surrogate_ltfm_vintage(uVecIn, yr, StaticCtx, Opts)
+Opts_Out = Opts;
+vid_raw  = '';
+if isstruct(Opts) && isfield(Opts, 'LTFM_Vintage_ID') && ~isempty(Opts.LTFM_Vintage_ID)
+    vid_raw = strtrim(char(Opts.LTFM_Vintage_ID));
+end
+if isempty(vid_raw) || strcmpi(vid_raw, 'LTFM_2025') || strcmpi(vid_raw, 'lock_2025')
+    u_eff    = uVecIn;
+    Debt_B0  = StaticCtx.Debt_B0;
+    Tax_B0   = StaticCtx.Tax_B0;
+    GDP_B    = StaticCtx.GDP_B;
+    Comp_Mat = StaticCtx.Comp_Mat;
+    return;
+end
+
+LtfmSpec = Load_LTFM_Vintages('NZ_Dunedin1972');
+if ~isfield(LtfmSpec.Vintages, vid_raw)
+    error('Eval_Policy_Surrogate_Surface:UnknownLTFMVintage', ...
+        'Unknown LTFM_Vintage_ID "%s".', vid_raw);
+end
+V = LtfmSpec.Vintages.(vid_raw);
+if V.Is_Canonical_2025
+    u_eff    = uVecIn;
+    Debt_B0  = StaticCtx.Debt_B0;
+    Tax_B0   = StaticCtx.Tax_B0;
+    GDP_B    = StaticCtx.GDP_B;
+    Comp_Mat = StaticCtx.Comp_Mat;
+    return;
+end
+
+% Subtract pre-vintage carryover commitments already baked into the vintage baseline:
+u_baked = zeros(numel(uVecIn), 1);
+n_copy  = min(numel(uVecIn), numel(V.u_Baked_Carryover));
+u_baked(1:n_copy) = double(V.u_Baked_Carryover(1:n_copy));
+u_eff = max(-1.0, min(1.0, uVecIn - u_baked));
+
+% Build 43-year vintage Debt_B0, Tax_B0, GDP_B, and Compounding Matrix:
+T_len   = numel(yr);
+Debt_B0 = zeros(T_len, 1);
+d_init  = double(V.Debt_Init_PctGDP);
+d_yr3   = double(V.Debt_Yr3_PctGDP);
+d_end   = double(V.Debt_Yr42_PctGDP);
+d_pow   = double(V.Debt_Power);
+y0      = yr(1);
+y3      = y0 + 3.0;
+y_end   = yr(end);
+for t = 1:T_len
+    yt = yr(t);
+    if yt <= y3
+        w3 = (yt - y0) / max(1.0, (y3 - y0));
+        Debt_B0(t) = d_init + (d_yr3 - d_init) * w3;
+    else
+        tp = (yt - y3) / max(1.0, (y_end - y3));
+        lin_slope = 0.30 * (d_end - d_yr3);
+        Debt_B0(t) = d_yr3 + lin_slope * tp + (d_end - d_yr3 - lin_slope) * (tp ^ d_pow);
+    end
+end
+
+t_span  = max(0.0, (yr - y3) / 60.0);
+Tax_B0  = double(V.Tax_Init_PctGDP) + double(V.Tax_Drift_60Yr_Pp) * (t_span .^ double(V.Tax_Power));
+GDP_B   = double(V.GDP_B0) * ((1.0 + double(V.Real_GDP_Growth_Yr)) .^ (yr - y3));
+
+r_comp   = double(V.Compound_Rate_Yr);
+Comp_Mat = zeros(T_len, T_len);
+for r_i = 1:T_len
+    for c_i = 1:r_i
+        Comp_Mat(r_i, c_i) = (1.0 + r_comp) ^ (r_i - c_i);
+    end
+end
+if isfield(V, 'LTFM_Net_Mig_Base_k') && ~isfield(Opts_Out, 'LTFM_Net_Mig_Base_k')
+    Opts_Out.LTFM_Net_Mig_Base_k = double(V.LTFM_Net_Mig_Base_k);
+end
 end

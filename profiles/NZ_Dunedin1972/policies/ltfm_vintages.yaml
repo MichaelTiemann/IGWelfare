@@ -1,0 +1,204 @@
+Metadata:
+  Schema_Version: "1.2"
+  Canonical_Lock_Vintage: "LTFM_2025"
+  Currency_Basis: "Constant_2023_NZD_Billions"
+  Vintage_Order: ["LTFM_2006", "LTFM_2009", "LTFM_2013", "LTFM_2016", "LTFM_2021", "LTFM_2025"]
+  Source_Series: "New_Zealand_Treasury_Long_Term_Fiscal_Statements_2006_2009_2013_2016_2021_2025_and_Historical_Fiscal_Indicators"
+
+LTFM_2006:
+  Label: "2006 Treasury LTFM (Pre-GFC Surplus & Cullen Fund Baseline)"
+  Short_Label: "2006 LTFM"
+  Toggle_Label: "2006 Pre-Shock"
+  Statement_Year: 2006
+  Display_Start_Year: 2008
+  Is_Canonical_2025: false
+  Is_Mid_Era_Shock: false
+  Paired_Shock_Commitment: ""
+  Source_Anchor: "NZ_Treasury_2006_LTFS_and_2002_2008_Core_Crown_Net_Debt_Track"
+  Pre6Yr_Debt_PctGDP: [20.2, 17.6, 15.1, 12.6, 10.7, 9.8, 9.5]
+  Pre6Yr_OBEGAL_PctGDP: [2.0, 2.4, 3.6, 3.9, 3.7, 3.5, 3.1]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0310
+  Debt_Init_PctGDP: 9.5
+  Debt_Yr3_PctGDP: 10.4
+  Debt_Yr42_PctGDP: 63.5
+  Debt_Yr60_PctGDP: 106.0
+  Debt_Power: 2.15
+  Tax_Init_PctGDP: 23.2
+  Tax_Drift_60Yr_Pp: 4.8
+  Tax_Power: 1.20
+  GDP_B0: 302.5
+  Real_GDP_Growth_Yr: 0.0225
+  Compound_Rate_Yr: 0.0205
+  Real_Bond_Yield_Base: 0.0275
+  Real_Bond_Yield_Threshold_PctGDP: 35.0
+  Real_Bond_Yield_Slope: 0.0072
+  Real_Bond_Yield_Gamma: 1.34
+  Real_Bond_Yield_MaxEx: 0.0500
+  LTFM_Net_Mig_Base_k: 15.0
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["NONE"]
+
+LTFM_2009:
+  Label: "2009 Treasury LTFM (Challenges & Choices — Post-GFC & Canterbury Quake Shock)"
+  Short_Label: "2009 Shock LTFM"
+  Toggle_Label: "2009 Post-GFC Shock"
+  Statement_Year: 2009
+  Display_Start_Year: 2009
+  Is_Canonical_2025: false
+  Is_Mid_Era_Shock: true
+  Paired_Shock_Commitment: ""
+  Source_Anchor: "NZ_Treasury_2009_Challenges_and_Choices_LTFS_Plus_2003_2009_GFC_Onset"
+  Pre6Yr_Debt_PctGDP: [17.6, 15.1, 12.6, 10.7, 9.5, 14.8, 21.8]
+  Pre6Yr_OBEGAL_PctGDP: [2.4, 3.6, 3.9, 3.7, 3.5, 3.1, -2.1]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0195
+  Debt_Init_PctGDP: 21.8
+  Debt_Yr3_PctGDP: 26.8
+  Debt_Yr42_PctGDP: 108.5
+  Debt_Yr60_PctGDP: 168.0
+  Debt_Power: 2.22
+  Tax_Init_PctGDP: 21.1
+  Tax_Drift_60Yr_Pp: 5.4
+  Tax_Power: 1.20
+  GDP_B0: 294.0
+  Real_GDP_Growth_Yr: 0.0205
+  Compound_Rate_Yr: 0.0200
+  Real_Bond_Yield_Base: 0.0265
+  Real_Bond_Yield_Threshold_PctGDP: 35.0
+  Real_Bond_Yield_Slope: 0.0078
+  Real_Bond_Yield_Gamma: 1.35
+  Real_Bond_Yield_MaxEx: 0.0515
+  LTFM_Net_Mig_Base_k: 12.5
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["NONE"]
+
+LTFM_2013:
+  Label: "2013 Treasury LTFM (Affording Our Future — Post-GFC & Canterbury Rebuild)"
+  Short_Label: "2013 LTFM"
+  Toggle_Label: "2013 LTFM"
+  Statement_Year: 2013
+  Display_Start_Year: 2013
+  Is_Canonical_2025: false
+  Is_Mid_Era_Shock: false
+  Paired_Shock_Commitment: ""
+  Source_Anchor: "NZ_Treasury_2013_Affording_Our_Future_LTFS_and_2007_2013_Quake_RunUp"
+  Pre6Yr_Debt_PctGDP: [9.8, 9.5, 14.8, 21.5, 24.8, 25.9, 26.2]
+  Pre6Yr_OBEGAL_PctGDP: [3.5, 3.1, -2.1, -3.3, -9.2, -4.4, -2.0]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0165
+  Debt_Init_PctGDP: 26.2
+  Debt_Yr3_PctGDP: 25.4
+  Debt_Yr42_PctGDP: 98.4
+  Debt_Yr60_PctGDP: 152.0
+  Debt_Power: 2.25
+  Tax_Init_PctGDP: 21.6
+  Tax_Drift_60Yr_Pp: 5.5
+  Tax_Power: 1.20
+  GDP_B0: 344.8
+  Real_GDP_Growth_Yr: 0.0215
+  Compound_Rate_Yr: 0.0190
+  Real_Bond_Yield_Base: 0.0250
+  Real_Bond_Yield_Threshold_PctGDP: 36.0
+  Real_Bond_Yield_Slope: 0.0076
+  Real_Bond_Yield_Gamma: 1.35
+  Real_Bond_Yield_MaxEx: 0.0510
+  LTFM_Net_Mig_Base_k: 20.0
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["E01_tax_switch_2010=1.0", "K01_ultra_fast_broadband_ufb=1.0", "K02_roads_of_national_significance=1.0", "K04_90day_employment_trials=1.0", "K05_national_standards_charter_schools=1.0"]
+
+LTFM_2016:
+  Label: "2016 Treasury LTFM (He Tirohanga Mokopuna 2016 — Pre-COVID Consolidation)"
+  Short_Label: "2016 LTFM"
+  Toggle_Label: "2016 Pre-COVID"
+  Statement_Year: 2016
+  Display_Start_Year: 2017
+  Is_Canonical_2025: false
+  Is_Mid_Era_Shock: false
+  Paired_Shock_Commitment: ""
+  Source_Anchor: "NZ_Treasury_2016_He_Tirohanga_Mokopuna_LTFS_and_2011_2017_Consolidation_Track"
+  Pre6Yr_Debt_PctGDP: [24.8, 25.9, 26.2, 25.6, 25.1, 24.6, 24.4]
+  Pre6Yr_OBEGAL_PctGDP: [-9.2, -4.4, -2.0, -1.2, 0.2, 0.7, 1.5]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0320
+  Debt_Init_PctGDP: 24.4
+  Debt_Yr3_PctGDP: 20.8
+  Debt_Yr42_PctGDP: 92.0
+  Debt_Yr60_PctGDP: 146.5
+  Debt_Power: 2.28
+  Tax_Init_PctGDP: 21.8
+  Tax_Drift_60Yr_Pp: 5.8
+  Tax_Power: 1.20
+  GDP_B0: 382.4
+  Real_GDP_Growth_Yr: 0.0205
+  Compound_Rate_Yr: 0.0180
+  Real_Bond_Yield_Base: 0.0215
+  Real_Bond_Yield_Threshold_PctGDP: 36.0
+  Real_Bond_Yield_Slope: 0.0078
+  Real_Bond_Yield_Gamma: 1.35
+  Real_Bond_Yield_MaxEx: 0.0510
+  LTFM_Net_Mig_Base_k: 25.0
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["E01_tax_switch_2010=1.0", "E02_gfc_fiscal_consolidation_mom=1.0", "E03_social_investment_idi_bps=1.0", "E04_auckland_unitary_plan_sha=1.0", "K01_ultra_fast_broadband_ufb=1.0", "K02_roads_of_national_significance=1.0", "K03_welfare_reform_work_testing=1.0", "K04_90day_employment_trials=1.0", "K05_national_standards_charter_schools=1.0"]
+
+LTFM_2021:
+  Label: "2021 Treasury LTFM (He Tirohanga Mokopuna 2021 — Post-COVID Shock Paired with A06)"
+  Short_Label: "2021 COVID LTFM"
+  Toggle_Label: "2021 Post-COVID Shock"
+  Statement_Year: 2021
+  Display_Start_Year: 2021
+  Is_Canonical_2025: false
+  Is_Mid_Era_Shock: true
+  Paired_Shock_Commitment: "A06_covid_wage_subsidy_flp_impulse"
+  Source_Anchor: "NZ_Treasury_2021_He_Tirohanga_Mokopuna_LTFS_COVID_Shock_and_2015_2021_Track"
+  Pre6Yr_Debt_PctGDP: [25.1, 24.6, 22.8, 19.9, 19.0, 26.8, 34.2]
+  Pre6Yr_OBEGAL_PctGDP: [0.2, 0.7, 1.5, 1.9, 2.4, -7.3, -1.3]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0255
+  Debt_Init_PctGDP: 34.2
+  Debt_Yr3_PctGDP: 39.5
+  Debt_Yr42_PctGDP: 118.8
+  Debt_Yr60_PctGDP: 177.5
+  Debt_Power: 2.32
+  Tax_Init_PctGDP: 22.1
+  Tax_Drift_60Yr_Pp: 6.0
+  Tax_Power: 1.20
+  GDP_B0: 428.5
+  Real_GDP_Growth_Yr: 0.0195
+  Compound_Rate_Yr: 0.0160
+  Real_Bond_Yield_Base: 0.0165
+  Real_Bond_Yield_Threshold_PctGDP: 38.0
+  Real_Bond_Yield_Slope: 0.0079
+  Real_Bond_Yield_Gamma: 1.35
+  Real_Bond_Yield_MaxEx: 0.0515
+  LTFM_Net_Mig_Base_k: 28.0
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["E01_tax_switch_2010=1.0", "E02_gfc_fiscal_consolidation_mom=1.0", "E03_social_investment_idi_bps=-1.0", "E04_auckland_unitary_plan_sha=1.0", "E05_family_incomes_package_2017=-1.0", "K01_ultra_fast_broadband_ufb=1.0", "K02_roads_of_national_significance=-0.5", "K03_welfare_reform_work_testing=-1.0", "K04_90day_employment_trials=-1.0", "K05_national_standards_charter_schools=-1.0", "A01_families_package_best_start=1.0", "A02_top_39pct_paye_bracket_2021=1.0", "A04_zero_carbon_act_ets_settings=1.0", "A06_covid_wage_subsidy_flp_impulse=1.0"]
+
+LTFM_2025:
+  Label: "2025 Treasury LTFM (He Tirohanga Mokopuna 2025 — Canonical Table 21 SS0)"
+  Short_Label: "2025 LTFM"
+  Toggle_Label: "2025 LTFM"
+  Statement_Year: 2025
+  Display_Start_Year: 2023
+  Is_Canonical_2025: true
+  Is_Mid_Era_Shock: false
+  Paired_Shock_Commitment: ""
+  Source_Anchor: "NZ_Treasury_2025_He_Tirohanga_Mokopuna_Table21_SS0_and_2017_2023_RunUp"
+  Pre6Yr_Debt_PctGDP: [22.8, 19.9, 19.0, 26.8, 30.1, 35.4, 38.8]
+  Pre6Yr_OBEGAL_PctGDP: [1.5, 1.9, 2.4, -7.3, -1.3, -2.7, -2.4]
+  Pre6Yr_RealGDP_Growth_Yr: 0.0240
+  Debt_Init_PctGDP: 38.8
+  Debt_Yr3_PctGDP: 41.3
+  Debt_Yr42_PctGDP: 127.2566
+  Debt_Yr60_PctGDP: 185.0
+  Debt_Power: 2.35
+  Tax_Init_PctGDP: 22.0
+  Tax_Drift_60Yr_Pp: 6.2
+  Tax_Power: 1.20
+  GDP_B0: 452.2
+  Real_GDP_Growth_Yr: 0.0190
+  Compound_Rate_Yr: 0.0165
+  Real_Bond_Yield_Base: 0.0235
+  Real_Bond_Yield_Threshold_PctGDP: 38.0
+  Real_Bond_Yield_Slope: 0.0080
+  Real_Bond_Yield_Gamma: 1.36
+  Real_Bond_Yield_MaxEx: 0.0520
+  LTFM_Net_Mig_Base_k: 30.5
+  Emig_Outflow_Rate_Cap: 0.040
+  Baked_Carryover_Commitments: ["NONE"]

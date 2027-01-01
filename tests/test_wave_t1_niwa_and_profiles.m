@@ -30,7 +30,7 @@ assert(D_FI87.Time_Ledger_Baseline.Active_Commute_Share_Base_4x1(4) > D_NZ.Time_
 % 2. Verify M=34 Catalog Split: Rows 1..33 = Domestic Block (C31 NIWA + C32 Cycleways), Row 34 = C33 Defence
 CatNZ = Load_SDG_Capability_Catalog('NZ_Dunedin1972', true);
 CatFI = Load_SDG_Capability_Catalog('FI_FBC1987', true);
-assert(CatNZ.M == 36 && CatNZ.M_Domestic == 35 && CatNZ.Code_Nums(end) == 33, 'Expected M=36 with C33 at bordered final row 36.');
+assert(sum(CatNZ.Code_Nums <= 90) == 36 && CatNZ.Code_Nums(36) == 33 && CatNZ.M == 52 && CatNZ.M_Domestic == 51, 'Expected 36 C-rows ending with C33 at row 36 (+16 historical era rows = M=52).');
 assert(CatFI.M == 36 && CatFI.M_Domestic == 35 && CatFI.Code_Nums(end) == 33, 'Expected FI M=36 with C33 at bordered final row 36.');
 
 c2p = CatNZ.Code_To_Pos;

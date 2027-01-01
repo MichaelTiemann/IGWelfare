@@ -35,9 +35,10 @@
     </div>
     <p>Compare 4-year operating cash budgets against 42-year general-equilibrium welfare, debt trajectories, and 8 accounting frameworks (incl. UN SDG &amp; BODE³ Lifetable and live <code>LTFM</code> migration) across NZ, Finland, and Sweden twins.</p>
   </div>
-  <div class="nav-tabs">
-    <button type="button" class="nav-tab active" data-tab="workbenchPane">1. Interactive Policy &amp; Wedge Explorer</button>
-    <button type="button" class="nav-tab" data-tab="readmePane">2. Algebraic, Shapley &amp; Accounting README</button>
+  <div class="nav-tabs" role="tablist" aria-label="Policy Mirage Explorer Pages">
+    <button type="button" class="nav-tab active" id="navTabPage1" data-page="1" data-tab="workbenchPane">1. Contemporary Policy Explorer (C01–C78 &amp; SS1/SS2)</button>
+    <button type="button" class="nav-tab" id="navTabPage2" data-page="2" data-tab="workbenchPane">2. Historical Era &amp; Whipsaw Explorer (2008–2026)</button>
+    <button type="button" class="nav-tab" id="navTabPage3" data-page="3" data-tab="readmePane">3. Policy Algebra &amp; Accounting Lessons</button>
   </div>
 </header>
 
@@ -119,7 +120,7 @@
           <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>
         </div>
         </div>
-        <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+        <div id="pmCard1BlocksHint" style="font-size:11px; color:var(--muted); margin-top:5px;">
           Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
         </div>
       </div>
@@ -172,7 +173,7 @@
         <div class="btn-row" id="viewBtnsRow">
           <button type="button" class="view-btn active" data-view="multipliers">View A: Groupings &amp; Multipliers</button>
           <button type="button" class="view-btn" data-view="wedges">View B: Additionality &amp; Shapley</button>
-          <button type="button" class="view-btn" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
+          <button type="button" class="view-btn" id="btnViewCTraj" data-view="trajectory">View C: 2023–65 LTFM Crossover</button>
           <button type="button" class="view-btn" data-view="lenses">View D: 8-Lens Translator</button>
           <button type="button" class="view-btn" data-view="actuarial">View E: ACC Actuarial &amp; WideGDP</button>
           <button type="button" class="view-btn" data-view="consolidated" title="Horizon-3 Headline Camouflage vs. Consolidated 4-Sector SFC Reality &amp; 4+1+E4 Fiduciary Mandate Scorecard (Tables 46–47)">View F: Consolidated Reality &amp; E4</button>
@@ -230,10 +231,51 @@
 
     </div>
 
+    <!-- WAVE 3B: HISTORICAL ERA SELECTOR, MIN/MAX ENVELOPES & SWITCHING-COST LEDGER (PAGE 2 ONLY) -->
+    <div class="era-explorer-card" id="pmEraExplorerCard" style="display:none;">
+      <div class="era-bar-row">
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <strong style="color:#0d3b33; font-size:11.8px;">Historical Era &amp; 3-Step Counterfactuals:</strong>
+          <button type="button" class="era-ref-btn active" data-era="" style="padding:3px 8px; font-size:11px;" title="Standard 2023 Baseline Tri-State Mode (Shock | Off | +Reform) anchored to 2025 Treasury LTFM">Tri-State (2023 Base)</button>
+          <button type="button" class="era-ref-btn" data-era="era_key_2008_2012" style="padding:3px 8px; font-size:11px;" title="Fifth National Key Government Term 1 / Early Term 2 (2008-2012: E01, K01, K02, K04, K05) anchored to 2006 Treasury LTFM &amp; NZ_GUiNZ2009">Key (08–12)</button>
+          <button type="button" class="era-ref-btn" data-era="era_english_2013_2017" style="padding:3px 8px; font-size:11px;" title="English Post-Quake Consolidation &amp; Social Investment Era (2013-2017: E02-E05, K03 + Pre-2013 Carryover) anchored to 2013 Treasury LTFM &amp; NZ_GUiNZ2009">English (13–17)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_2017_2023" style="padding:3px 8px; font-size:11px;" title="Sixth Labour Ardern Government (2017-2023: A01-A06 + C-mirrors, -E03/-K03..-K05) anchored to 2016 Treasury LTFM &amp; NZ_Ardern2017">Ardern (17–23)</button>
+          <button type="button" class="era-ref-btn" data-era="era_ardern_keep2017_counterfactual" style="padding:3px 8px; font-size:11px;" title="Counterfactual 2017-2023 Ardern Portfolio Retaining English IDI/BPS (+E03) &amp; 2012-17 Guardrails (+K03..+K05) on 2016 Treasury LTFM">Ardern Keep-2017 (CF)</button>
+          <button type="button" class="era-ref-btn" data-era="era_luxon_coalition_2023_2026" style="padding:3px 8px; font-size:11px;" title="Sixth National Luxon Coalition (2023-2026 Shocks + Historical Carryover) anchored to 2025 Treasury LTFM (He Tirohanga Mokopuna 2025) &amp; NZ_Dunedin1972">Luxon Coalition (23–26)</button>
+          <span style="color:#cbd5e1;">|</span>
+          <button type="button" id="btnEraAllOff" style="padding:3px 7px; font-size:10.8px;" title="Turn all 52 commitments Off (u = 0) while keeping active Reference Era provenance markers (Prior / Enacted / Next) visible on each row">All Off (0)</button>
+          <button type="button" id="btnEraResetEnacted" style="padding:3px 7px; font-size:10.8px; display:none;" title="Restore all 52 commitments to the active Reference Era enacted settings">&#8634; Reset Era</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Automatically switch Profile anchor to match the selected era (GUiNZ 2009 / Ardern 2017 vs Dunedin 2023); uncheck to hold a common profile fixed">
+            <input type="checkbox" id="chkEraMatchProfile" checked> Match Era Profile
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; cursor:pointer;" title="Checked: evaluate on the era's contemporary Treasury LTFM baseline (2006 / 2013 / 2016 / 2025) with pre-vintage carryover stripped against double-counting. Unchecked: Lock 2025 LTFM (He Tirohanga Mokopuna 2025) across all eras.">
+            <input type="checkbox" id="chkEraMatchLtfm" checked> <span id="lblEraMatchLtfmTxt">Match Era LTFM</span>
+          </label>
+          <span id="eraMidShockToggleWrap" style="display:none; align-items:center; gap:2px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:1px;">
+            <button type="button" class="era-ltfm-shock-btn active" id="btnEraLtfmPre" data-ltfmmode="pre" style="padding:2px 6px; font-size:10.3px; border:none; border-radius:4px;">Pre-Shock</button>
+            <button type="button" class="era-ltfm-shock-btn" id="btnEraLtfmShock" data-ltfmmode="shock" style="padding:2px 6px; font-size:10.3px; border:none; border-radius:4px;">Post-Shock</button>
+          </span>
+          <span class="badge badge-plum" id="eraActiveLtfmBadge" style="font-size:10.1px;">2025 LTFM</span>
+          <button type="button" class="era-env-btn pos-btn" data-env="max" style="padding:3px 7px; font-size:10.8px;" title="Constructive Bipartisan Historical Upper Envelope: c_sgn * max(c_sgn * U_Eras) (E01 + E03 + E04 + K01 + A01 + A04 + constructive C-mirrors)">&#9733; Max Durable Edge</button>
+          <button type="button" class="era-env-btn neg-btn" data-env="min" style="padding:3px 7px; font-size:10.8px;" title="Adverse Historical Lower Envelope: c_sgn * min(c_sgn * U_Eras)">&#9660; Min Adverse Edge</button>
+          <button type="button" class="era-env-btn pos-btn" data-env="durable_ss1" style="padding:3px 7px; font-size:10.8px;" title="Constructive Historical Upper Envelope + Statutory SS1 Compact Pillars (+C71..C76)">&#9733; Max Edge + SS1</button>
+        </div>
+      </div>
+      <div class="era-sw-strip" id="eraSwitchingTelemetryStrip">
+        <div id="eraSwStepSummaryTxt">
+          <span class="badge badge-pos" style="font-size:10.3px;">Transition &amp; Churn Ledger</span>
+          <span>Select a Reference Era above to overlay <strong>&#9664; Prior &middot; &#9679; Enacted &middot; &#9654; Next</strong> markers on each row's <strong>Shock | Off | +Reform</strong> selector.</span>
+        </div>
+        <div id="eraSwChainSummaryTxt" style="color:#475569; font-size:11px;"></div>
+      </div>
+    </div>
+
     <!-- 4-CARD KPI SUMMARY STRIP -->
     <div class="kpi-grid">
       <div class="kpi-box" id="kpiBox1">
-        <div class="kpi-title">4-Yr OBEGALx Crown Cash (FY24–27)</div>
+        <div class="kpi-title" id="kpiObegalTitle">4-Yr OBEGALx Crown Cash (FY24–27)</div>
         <div class="kpi-main" id="kpiObegalMain">-NZ$11.85B</div>
         <div class="kpi-sub" id="kpiObegalSub">4-Yr Policy Scale: NZ$35.60B</div>
       </div>
@@ -248,12 +290,12 @@
         <div class="kpi-sub" id="kpiGeSub">-NZ$8.28 per $1 scale (Lens 4 GE)</div>
       </div>
       <div class="kpi-box" id="kpiBox4">
-        <div class="kpi-title">Cross-Gate Additionality &amp; 2065 / Yr-60 Debt</div>
+        <div class="kpi-title" id="kpiWedgeTitle">Cross-Gate Additionality &amp; 2065 / Yr-60 Debt</div>
         <div class="kpi-main" id="kpiWedgeMain">-NZ$69.06B (+30.6%)</div>
         <div class="kpi-sub" id="kpiWedgeSub">2065 Net Debt: 127.3% GDP (Table 21 SS0) · Yr 60: 185.0%</div>
       </div>
       <div class="kpi-box" id="kpiBox5">
-        <div class="kpi-title">Net Migration vs. LTFM Baseline</div>
+        <div class="kpi-title" id="kpiMigTitle">Net Migration vs. 2025 LTFM Baseline</div>
         <div class="kpi-main" id="kpiMigMain">-120.8% vs LTFM</div>
         <div class="kpi-sub" id="kpiMigSub">Skilled Flow: -36.8k/yr (Base 30.5k/yr)</div>
       </div>
@@ -303,8 +345,8 @@
       <!-- Left Sidebar: 4 Portfolio Lanes x Tri-State Toggles -->
       <div class="card">
         <h2>
-          <span>Atomic Commitments by Lane (<code>C01–11</code>, <code>C21–31</code>, <code>C41</code>, <code>C51</code> &amp; <code>C71–78</code>)</span>
-          <span style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
+          <span id="sidebarCatalogHdrTitle">Atomic Commitments by Lane (<code>C01–C78</code>)</span>
+          <span id="sidebarModeHdrBadge" style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
         </h2>
         <div class="sidebar-fold-bar" id="pmLaneFoldBar">
           <span style="font-weight:700; color:#334155;">Minimize Lanes:</span>
@@ -380,10 +422,17 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TAB 2: ALGEBRAIC, SHAPLEY & PUBLIC-FINANCE ACCOUNTING README          -->
+  <!-- PAGE 3: POLICY ALGEBRA, SHAPLEY & PUBLIC-FINANCE ACCOUNTING LESSONS   -->
   <!-- ===================================================================== -->
   <div id="readmePane" class="tab-pane">
     <div class="readme-doc" id="readmeContent">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding:7px 11px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; font-size:12px;">
+        <span style="font-weight:700; color:#0d3b33;">Page 3 — Policy Algebra, Shapley &amp; Public-Finance Accounting Lessons</span>
+        <span style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="readme-return-btn" data-return-page="1" style="padding:3px 9px; font-size:11.3px; cursor:pointer; border:1px solid #0f705c; border-radius:5px; background:#ecfdf5; color:#065f46; font-weight:600;">&larr; Return to Page 1 (Contemporary Explorer)</button>
+          <button type="button" class="readme-return-btn" data-return-page="2" style="padding:3px 9px; font-size:11.3px; cursor:pointer; border:1px solid #334155; border-radius:5px; background:#ffffff; color:#0f293a; font-weight:600;">&larr; Open Page 2 (Historical Era Explorer)</button>
+        </span>
+      </div>
       <h1 style="margin-top:0; font-size:23px; color:#0d3b33;">Algebraic, Game-Theoretic &amp; Public-Finance Accounting Architecture</h1>
       <p style="color:#52606d; font-size:13.8px; margin-top:-4px;">
         <strong>Technical Reference Guide (README)</strong> — Companion to <code>Compose_Policy_Bundle.m</code>, <code>Load_Commitment_Catalog.m</code>, and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in the <code>IGWelfare</code> 4-Region Overlapping-Generations (OLG) Workbench.
@@ -685,6 +734,7 @@
 
 <script id="mirage-profile-specs-data" type="application/json">{{INJECT_JSON_PM_PROFILE_SPECS}}</script>
 <script id="mirage-channel-impacts-data" type="application/json">{{INJECT_JSON_PM_CHANNEL_IMPACTS}}</script>
+<script id="mirage-era-catalog-data" type="application/json">{{INJECT_JSON_PM_ERA_CATALOG}}</script>
 <script id="mirage-rates-cap-data" type="application/json">{{INJECT_JSON_PM_RATES_CAP}}</script>
 <script id="mirage-sdg-catalog-data" type="application/json">{{INJECT_JSON_PM_SDG_CATALOG}}</script>
 <!-- BEGIN_FG4_CONSOLIDATED_DATA -->

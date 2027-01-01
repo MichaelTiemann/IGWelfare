@@ -8,6 +8,7 @@
 
   const PROFILE_SPECS = payloads.profileSpecs;
   const CH_SPEC = payloads.channelImpacts;
+  const ERA_SPEC = payloads.eraCatalog || { eraPresetOrder: [], eras: [], historicalCatalogRows: [], switchingCostsByCodeNum: {} };
   const POP_W = [0.160, 0.240, 0.259, 0.341]; // Default 4-region weights
   const DT = 3.0, SCALE_DT = 0.6, JR = 16, J_MAX = 24;
   const YEARS = [];
@@ -166,11 +167,27 @@
       aliases: ["c33", "defence", "defense", "nato"] }
   ];
   const PERSIST_META = {"1": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.35, "hystMult": 1.0}, "2": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.12}, "3": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.1}, "4": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.08}, "5": {"arch": "EXCISE", "sustShare": 0.45, "decayRate": 0.14, "hystMult": 1.05}, "6": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.35, "hystMult": 1.0}, "7": {"arch": "STAT_TAX", "sustShare": 0.25, "decayRate": 0.25, "hystMult": 1.0}, "8": {"arch": "STAT_TAX", "sustShare": 0.55, "decayRate": 0.3, "hystMult": 1.0}, "9": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.15, "hystMult": 1.18}, "10": {"arch": "CAPEX_OM", "sustShare": 0.3, "decayRate": 0.06, "hystMult": 1.05}, "11": {"arch": "CAPEX_OM", "sustShare": 0.25, "decayRate": 0.1, "hystMult": 1.0}, "21": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.18, "hystMult": 1.22}, "22": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.25}, "23": {"arch": "CAPEX_OM", "sustShare": 0.22, "decayRate": 0.05, "hystMult": 1.15}, "24": {"arch": "CAPEX_OM", "sustShare": 0.55, "decayRate": 0.14, "hystMult": 1.2}, "25": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.15, "hystMult": 1.18}, "26": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.18, "hystMult": 1.12}, "27": {"arch": "CAPEX_OM", "sustShare": 0.35, "decayRate": 0.06, "hystMult": 1.1}, "28": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.05}, "29": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.16, "hystMult": 1.18}, "30": {"arch": "STAT_TAX", "sustShare": 0.0, "decayRate": 0.02, "hystMult": 1.0}, "31": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.3}, "41": {"arch": "CAPEX_OM", "sustShare": 0.35, "decayRate": 0.08, "hystMult": 1.08}, "51": {"arch": "CAPEX_OM", "sustShare": 0.25, "decayRate": 0.08, "hystMult": 1.05}, "71": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.15}, "72": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.15}, "73": {"arch": "STAT_TAX", "sustShare": 0.85, "decayRate": 0.3, "hystMult": 1.0}, "74": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.12, "hystMult": 1.1}, "75": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.22, "hystMult": 1.05}, "76": {"arch": "STAT_TAX", "sustShare": 0.5, "decayRate": 0.15, "hystMult": 1.1}, "77": {"arch": "SS2_SCHED", "sustShare": 1.0, "decayRate": 0.08, "hystMult": 1.0}, "78": {"arch": "SS2_SCHED", "sustShare": 1.0, "decayRate": 0.2, "hystMult": 1.0}, "12": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.14, "hystMult": 1.1}, "32": {"arch": "CAPEX_OM", "sustShare": 0.35, "decayRate": 0.06, "hystMult": 1.12}, "34": {"arch": "STAT_TAX", "sustShare": 1.0, "decayRate": 0.18, "hystMult": 1.15}, "33": {"arch": "OPEX", "sustShare": 1.0, "decayRate": 0.2, "hystMult": 1.0}};
+  const HIST_RAW_ROWS = Array.isArray(ERA_SPEC.historicalCatalogRows) ? ERA_SPEC.historicalCatalogRows : [];
+  const ALL_RAW_CATALOG = RAW_CATALOG.concat(HIST_RAW_ROWS);
+  const SW_BY_CODE = ERA_SPEC.switchingCostsByCodeNum || {};
   const CODE_TO_POS = {};
-  const CATALOG = RAW_CATALOG.map((item, pos) => {
+  const CATALOG = ALL_RAW_CATALOG.map((item, pos) => {
     CODE_TO_POS[item.codeNum] = pos;
-    const pm = PERSIST_META[String(item.codeNum)] || { arch: "OPEX", sustShare: 1.0, decayRate: 0.14, hystMult: 1.0 };
-    return Object.assign({ pos, idx: pos + 1 }, pm, item);
+    const pm = PERSIST_META[String(item.codeNum)] || {
+      arch: item.arch || "OPEX",
+      sustShare: (item.sustShare !== undefined) ? item.sustShare : 1.0,
+      decayRate: (item.decayRate !== undefined) ? item.decayRate : 0.14,
+      hystMult: (item.hystMult !== undefined) ? item.hystMult : 1.0
+    };
+    const sw = SW_BY_CODE[String(item.codeNum)] || {
+      startupSunkB: 0.0,
+      windDownSunkB: 0.0,
+      windDownFte: 0.0,
+      churnRatchet: 0.0,
+      sourceNote: ""
+    };
+    const constructiveOrient = -item.refDir;
+    return Object.assign({ pos, idx: pos + 1, constructiveOrient, switchingCost: sw }, pm, item);
   });
   function uByCode(vec, cnum) {
     const p = CODE_TO_POS[cnum];
@@ -193,7 +210,8 @@
   function reformWtCheck(uV) { let s=0, r=0; for(let i=0;i<CATALOG.length;i++){ const q=uV[i]*CATALOG[i].refDir; if(q>0) s+=Math.abs(uV[i])*CATALOG[i].claimed; else if(q<0) r+=Math.abs(uV[i])*CATALOG[i].claimed; } return r > s; }
 
   function composePolicyBundle(uVecIn, isReanchor, profileTagOpt) {
-    const eff = uVecIn.map((u, i) => (CATALOG[i].isCore13 ? u * 0.5915 : u));
+    const uPad = CATALOG.map((_, i) => (uVecIn && uVecIn[i] !== undefined ? Number(uVecIn[i]) || 0.0 : 0.0));
+    const eff = uPad.map((u, i) => (CATALOG[i].isCore13 ? u * 0.5915 : u));
     const eC = cn => uByCode(eff, cn);
 
     let debtAdd = 0.0, tauLAdd = 0.0, tauKAdd = 0.0, lamAdd = 0.0;
@@ -211,7 +229,7 @@
       const metroWt4 = [GP.Metro_Emig_Wt_Rural, GP.Metro_Emig_Wt_Small, GP.Metro_Emig_Wt_Large, GP.Metro_Emig_Wt_Primate];
       for (let i = 0; i < CATALOG.length; i++) {
         const c = CATALOG[i];
-        if (c.codeNum < 70) {
+        if (c.codeNum < 70 || c.codeNum >= 101) {
           vAbrSkillAdd -= eff[i] * c.skillEmig;
           if (c.codeNum !== 29 && c.metroEmig > 0) {
             for (let k = 0; k < 4; k++) vAbrRegAdd[k] -= eff[i] * c.metroEmig * metroWt4[k];
@@ -501,6 +519,43 @@
 
   // WAVE_H7_SDG_ENGINE_START
   let sdgFeedbackEnabled = false;
+  const LTFM_VINTAGES = ERA_SPEC.ltfmVintages || {};
+  const CANONICAL_LTFM_ID = ERA_SPEC.canonicalLockVintage || "LTFM_2025";
+  let activeLtfmVintageId = CANONICAL_LTFM_ID;
+
+  function setActiveLtfmVintage(vintageId) {
+    const vid = String(vintageId || "").trim();
+    activeLtfmVintageId = (vid && LTFM_VINTAGES[vid]) ? vid : CANONICAL_LTFM_ID;
+    return activeLtfmVintageId;
+  }
+
+  function getActiveLtfmVintage() {
+    return activeLtfmVintageId;
+  }
+
+  function getLtfmVintageSpec(vintageIdOpt) {
+    const vid = (vintageIdOpt && LTFM_VINTAGES[vintageIdOpt]) ? vintageIdOpt : activeLtfmVintageId;
+    return LTFM_VINTAGES[vid] || null;
+  }
+
+  function buildVintageLtfmCurves(vSpec) {
+    const dInit = vSpec.debtInitPct;
+    const dYr3  = vSpec.debtYr3Pct;
+    const dEnd  = vSpec.debtYr42Pct;
+    const dPow  = vSpec.debtPower;
+    const debtCurve = YEARS.map(y => {
+      if (y <= 2026) {
+        return dInit + (dYr3 - dInit) * ((y - 2023.0) / 3.0);
+      }
+      const tp = (y - 2026.0) / (2065.0 - 2026.0);
+      const lin = 0.30 * (dEnd - dYr3);
+      return dYr3 + lin * tp + (dEnd - dYr3 - lin) * Math.pow(tp, dPow);
+    });
+    const taxCurve = YEARS.map(y => vSpec.taxInitPct + vSpec.taxDrift60Pp * Math.pow(Math.max(0.0, (y - 2026.0) / 60.0), vSpec.taxPower));
+    const gdpCurve = YEARS.map(y => vSpec.gdpB0 * Math.pow(1.0 + vSpec.realGdpGrowthYr, y - 2026.0));
+    const ceSurfCurve = YEARS.map((_, i) => evalDoc3Surf(debtCurve[i], taxCurve[i]));
+    return { debtCurve, taxCurve, gdpCurve, ceSurfCurve };
+  }
   function setSdgFeedback(flag) { sdgFeedbackEnabled = !!flag; }
   function getSdgFeedback() { return sdgFeedbackEnabled; }
   const SDG_CATALOG = payloads.sdgCatalog;
@@ -575,7 +630,10 @@
     const jur = (pSpec && pSpec.jur === "FI") ? "FI" : "NZ";
     const sdgScale = (pSpec && pSpec.sdgScale) ? pSpec.sdgScale : 1.0;
     const JCat = SDG_CATALOG[jur];
-    const K = SDG_CATALOG.K, M = SDG_CATALOG.M;
+    const hasHistActive = (jur === "NZ" && Array.isArray(JCat.codeNumsAll) && CATALOG.some((c, idx) => c.codeNum >= 101 && Math.abs((uVec && uVec[idx]) || 0.0) > 1e-12));
+    const activeCodeNums = hasHistActive ? JCat.codeNumsAll : SDG_CATALOG.codeNums;
+    const activePMat = hasHistActive ? JCat.PAll : JCat.P;
+    const K = SDG_CATALOG.K, M = activeCodeNums.length;
     const popW = (pSpec && pSpec.popW) ? pSpec.popW : POP_W;
     const sumPop = popW.reduce((a, b) => a + b, 0.0);
     const wPop = popW.map(w => w / sumPop);
@@ -610,7 +668,7 @@
       const uAtT = new Array(M).fill(0.0);
       if (y >= 2024) {
         for (let m = 0; m < M; m++) {
-          const cn = SDG_CATALOG.codeNums[m];
+          const cn = activeCodeNums[m];
           const pos = CODE_TO_POS[cn];
           const ui = (pos === undefined) ? 0.0 : (uVec[pos] || 0.0);
           if (Math.abs(ui) < 1e-12) continue;
@@ -633,7 +691,7 @@
 
       const xK = new Array(K).fill(0.0);
       for (let k = 0; k < K; k++) {
-        const pk = JCat.P[k];
+        const pk = activePMat[k];
         let acc = 0.0;
         for (let m = 0; m < M; m++) acc += pk[m] * uAtT[m];
         xK[k] = acc;
@@ -822,14 +880,25 @@
   }
   // WAVE_H7_SDG_ENGINE_END
 
-  function evalVectorLedger(uVec, profileTag, harvYrsOpt, persistModeOpt) {
+  function evalVectorLedger(uVecRaw, profileTag, harvYrsOpt, persistModeOpt, ltfmVintageOpt) {
+    const pSpec   = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
+    const isNzJur = (pSpec.jur === "NZ");
+    const reqVid  = (ltfmVintageOpt !== undefined && ltfmVintageOpt !== null && ltfmVintageOpt !== "")
+      ? String(ltfmVintageOpt)
+      : activeLtfmVintageId;
+    const vSpec   = (isNzJur && LTFM_VINTAGES[reqVid] && !LTFM_VINTAGES[reqVid].isCanonical2025)
+      ? LTFM_VINTAGES[reqVid]
+      : null;
+    const uVecIn  = CATALOG.map((_, i) => (uVecRaw && uVecRaw[i] !== undefined ? Number(uVecRaw[i]) || 0.0 : 0.0));
+    const uVec    = vSpec
+      ? CATALOG.map((c, i) => Math.max(-1.0, Math.min(1.0, uVecIn[i] - (Number(vSpec.bakedByCodeNum[String(c.codeNum)]) || 0.0))))
+      : uVecIn;
     const harvYrs = (harvYrsOpt === 15 || harvYrsOpt === 20 || harvYrsOpt === 25) ? harvYrsOpt : 20;
     const yHarv   = 2024 + harvYrs;
     const persistMode = (persistModeOpt === "pilot6" || persistModeOpt === "pilot3") ? persistModeOpt : "sustained";
     const isPilot     = (persistMode !== "sustained");
     const pilotYrs    = persistMode === "pilot6" ? 6.0 : (persistMode === "pilot3" ? 3.0 : 999.0);
     const ySunset     = 2024.0 + pilotYrs;
-    const pSpec   = PROFILE_SPECS[profileTag] || PROFILE_SPECS.Dunedin_22;
     const profScale = pSpec.gdpScale * (reformWtCheck(uVec) ? pSpec.ceScale : 1.0);
     const qAct = uVec.map((u, i) => u * CATALOG[i].refDir);
     const effClaimedOf = (c, qv) => (qv < 0 && c.claimedPos !== undefined) ? c.claimedPos : c.claimed;
@@ -918,21 +987,26 @@
     const NZ_T21_DEBT_B0 = [42.0, 42.3776, 43.0316, 43.8571, 44.8184, 45.8951, 47.0738, 48.3447, 49.7001, 51.1342, 52.6418, 54.219, 55.8621, 57.5681, 59.3341, 61.158, 63.0373, 64.9704, 66.9552, 68.9904, 71.0744, 73.2058, 75.3833, 77.6059, 79.8724, 82.1818, 84.5332, 86.9256, 89.3583, 91.8303, 94.3411, 96.8897, 99.4757, 102.0983, 104.7569, 107.4509, 110.1797, 112.9429, 115.74, 118.5703, 121.4335, 124.3291, 127.2566];
     const FI_T21_DEBT_B0 = [84.5, 84.9316, 85.5776, 86.3404, 87.1905, 88.112, 89.0948, 90.1317, 91.2172, 92.3471, 93.518, 94.727, 95.9718, 97.2502, 98.5605, 99.9011, 101.2707, 102.6679, 104.0917, 105.541, 107.015, 108.5127, 110.0335, 111.5765, 113.1411, 114.7268, 116.3329, 117.9589, 119.6043, 121.2686, 122.9514, 124.6522, 126.3706, 128.1064, 129.859, 131.6283, 133.4137, 135.2152, 137.0322, 138.8647, 140.7122, 142.5746, 144.4516];
     const isFiProf = (pSpec.jur === "FI");
+    const vCurves  = vSpec ? buildVintageLtfmCurves(vSpec) : null;
+    const effTaxB0 = vCurves ? vCurves.taxCurve : TAX_B0;
+    const effGdpB0 = vCurves ? vCurves.gdpCurve : GDP_B;
+    const effCompRate = vSpec ? (1.0 + vSpec.compoundRateYr) : 1.0165;
     const profDebtB0 = isFiProf
       ? FI_T21_DEBT_B0
-      : YEARS.map((yy, ii) => (yy <= 2026) ? DEBT_B0[ii] : NZ_T21_DEBT_B0[ii]);
-    const profCeSurfB0 = YEARS.map((_, ii) => evalDoc3Surf(profDebtB0[ii], TAX_B0[ii]));
+      : (vCurves ? vCurves.debtCurve : YEARS.map((yy, ii) => (yy <= 2026) ? DEBT_B0[ii] : NZ_T21_DEBT_B0[ii]));
+    const profCeSurfB0 = vCurves ? vCurves.ceSurfCurve : YEARS.map((_, ii) => evalDoc3Surf(profDebtB0[ii], TAX_B0[ii]));
 
     // Real sovereign interest schedule r_real(d_pct) = nominal coupon minus 2% CPI target,
     // with smooth Hill saturation at extreme distress so sovereign debt service remains bounded and numerically exact.
-    const rRealBase  = isFiProf ? 0.0175 : 0.0235;
-    const rRealSlope = isFiProf ? 0.0052 : 0.0080;
-    const rRealGamma = isFiProf ? 1.28 : 1.36;
-    const rRealMaxEx = isFiProf ? 0.0480 : 0.0520;
+    const rRealBase  = isFiProf ? 0.0175 : (vSpec ? vSpec.realYieldBase : 0.0235);
+    const rRealSlope = isFiProf ? 0.0052 : (vSpec ? vSpec.realYieldSlope : 0.0080);
+    const rRealGamma = isFiProf ? 1.28 : (vSpec ? vSpec.realYieldGamma : 1.36);
+    const rRealMaxEx = isFiProf ? 0.0480 : (vSpec ? vSpec.realYieldMaxEx : 0.0520);
+    const rRealThresh = isFiProf ? 70.0 : (vSpec ? vSpec.realYieldThreshPct : 38.0);
     // Use baseRefWt (excluding scheduled C77/C78) so unbacked C77/C78 never leak a pre-harvest spread cut!
     const polSpreadProxy = 0.00025 * (shockWt - 0.65 * baseRefWt);
     function evalRealSovRate(dPct, extraSpread) {
-      const dExcess = Math.max(0.0, dPct - (isFiProf ? 70.0 : 38.0));
+      const dExcess = Math.max(0.0, dPct - rRealThresh);
       const rawEx   = rRealSlope * Math.pow(dExcess / 45.0, rRealGamma);
       const satEx   = (rRealMaxEx * rawEx) / (rRealMaxEx + rawEx);
       const boundedExtra = Math.max(-0.012, Math.min(0.025, extraSpread || 0.0));
@@ -969,7 +1043,7 @@
 
     for (let t = 0; t < T_LEN; t++) {
       const y = YEARS[t];
-      const scGdp = GDP_B[t] / 452.2;
+      const scGdp = effGdpB0[t] / 452.2;
       const wRamp4Yr = Math.exp(-Math.max(0.0, y - 2027.5) / 4.5);
 
       // 1. Phase-1 (2024+) Sustaining vs. Pilot-and-Pull Cash Ledger (excludes scheduled SS2 C77/C78)
@@ -1038,7 +1112,7 @@
 
       // WAVE_OPTB_SS2_START
       // --- OPTION B STEP 1: Bottom Half of Debt/GDP — Endogenous Real GDP Trajectory Y_t(u) ---
-      gdpBaseNormB[t] = isFiProf ? (452.2 * Math.pow(1.0112, y - 2026.0)) : GDP_B[t];
+      gdpBaseNormB[t] = isFiProf ? (452.2 * Math.pow(1.0112, y - 2026.0)) : effGdpB0[t];
       const scGdpOptB = gdpBaseNormB[t] / 452.2;
       const profGrowthRatio = scGdpOptB / Math.max(1e-9, scGdp);
       let gYPre = 0.0;
@@ -1189,9 +1263,9 @@
 
       // Keep direct commitment perturbation path for calibrated evalDoc3Surf welfare surface
       const grossDrawSurfB = gateOpen * (1.25 * u77Pos + (4.85 - 0.55 * geoRet) * u78Pos) * gStatSS2 * scGdp;
-      fiscFlowPct[t] = -(((y >= 2024 ? (preSS2ObegalB + sdgFiscAddB - grossDrawSurfB + (gateOpen * mRefSS2 * (RSS2.hRaw + RSS2.cRaw + RSS2.sRaw) * onSS2 * scGdp)) : 0.0) / GDP_B[t])) * 100.0;
+      fiscFlowPct[t] = -(((y >= 2024 ? (preSS2ObegalB + sdgFiscAddB - grossDrawSurfB + (gateOpen * mRefSS2 * (RSS2.hRaw + RSS2.cRaw + RSS2.sRaw) * onSS2 * scGdp)) : 0.0) / effGdpB0[t])) * 100.0;
       let accCommitDebt = 0.0;
-      for (let s = 0; s <= t; s++) accCommitDebt += Math.pow(1.0165, t - s) * fiscFlowPct[s];
+      for (let s = 0; s <= t; s++) accCommitDebt += Math.pow(effCompRate, t - s) * fiscFlowPct[s];
       debtCommitArr[t] = profDebtB0[t] + accCommitDebt;
 
       const clRamp    = 1.0 / (1.0 + Math.exp(-(y - 2033.0) / 3.2));
@@ -1200,10 +1274,10 @@
       const dTauLPre  = RPre.dTauL * (1.0 - 0.72 * clRamp);
       const dTauLSS2  = (RSS2.dTauL * gateOpen) * gStatSS2 * (1.0 - 0.78 * (1.0 - (twoKeyGuarded ? 1.0 : fundedShare)) * clRampSS2);
       const payeDiv   = (baseRefWt > 0) ? (0.035 * (1.0 - u78Pos * gateOpen * gStatSS2) * Math.min(0.0, dDebt) * clRamp) : 0.0;
-      const taxShk    = TAX_B0[t] + dTauLPre + dTauLSS2 + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
+      const taxShk    = effTaxB0[t] + dTauLPre + dTauLSS2 + 0.060 * Math.max(0.0, dDebt) * clRamp + payeDiv;
       const dCeSurf   = evalDoc3Surf(debtCommitArr[t], taxShk) - profCeSurfB0[t];
       // WAVE_OPTB_SS2_END
-      const macroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * GDP_B[t]) * profScale;
+      const macroSurfB = 0.28 * (dCeSurf / 100.0) * (0.58 * effGdpB0[t]) * profScale;
 
       const u13Tail = (RShk.uRetSoc * onShk + RRef1.uRetSoc * onRef1) * scGdp;
       const dirOlgPreB = (((-0.095 * RPre.dTauK) * (y >= 2025 ? 1.0 : 0.0) * scGdp)
@@ -1283,12 +1357,16 @@
 
     // LTFM Net Migration (+/- % & k/yr) Diagnostic (unfunded SS2 giveaways earn zero skilled-retention bonus):
     const isFi = (profileTag === "Finland_2025");
-    const ltfmBaseK = isFi ? 31.2 : 30.5;
-    const mobPoolK  = isFi ? 390.0 : 420.0;
-    const dEmigPre  = PPre.Emig_Nat - P0.Emig_Nat;
-    const dEmigSS2  = (P1.Emig_Nat - PPre.Emig_Nat) * ss2FundedShare + (hasSS2Pos ? 0.010 * (1.0 - ss2FundedShare) : 0.0);
-    const dEmigNat  = dEmigPre + dEmigSS2;
-    const u07Eff    = uByCode(uVec, 7) * 0.5915;
+    const ltfmBaseK = isFi ? 31.2 : (vSpec ? vSpec.ltfmNetMigBaseK : 30.5);
+    const mobPoolK   = isFi ? 390.0 : 420.0;
+    const emigOutCap = (vSpec && vSpec.emigOutflowRateCap)
+      ? Number(vSpec.emigOutflowRateCap)
+      : ((LTFM_VINTAGES.LTFM_2025 && Number(LTFM_VINTAGES.LTFM_2025.emigOutflowRateCap)) || 0.040);
+    const dEmigPre    = PPre.Emig_Nat - P0.Emig_Nat;
+    const dEmigSS2    = (P1.Emig_Nat - PPre.Emig_Nat) * ss2FundedShare + (hasSS2Pos ? 0.010 * (1.0 - ss2FundedShare) : 0.0);
+    const dEmigRawNat = dEmigPre + dEmigSS2;
+    const dEmigNat    = (dEmigRawNat > 0.0) ? (emigOutCap * Math.tanh(dEmigRawNat / emigOutCap)) : dEmigRawNat;
+    const u07Eff      = uByCode(uVec, 7) * 0.5915;
     const skilledFlowK = -mobPoolK * dEmigNat;
     const netMigDeltaK = skilledFlowK + 1.20 * u07Eff;
     const netMigPctLtfm = 100.0 * (netMigDeltaK / ltfmBaseK);
@@ -1313,8 +1391,8 @@
       cumWelfareAllB[t] = cumWelfareAllB[t - 1] + ((y >= 2024) ? welfareFlowB[t] : 0.0);
     }
     // Continue exact double-entry stock-flow law of motion 18 more years (Yr 43..60 = 2066..2083) using profile-specific LTFM real GDP growth:
-    const d0Yr60Target = isFiProf ? 180.50 : 185.00;
-    const gBaseExt     = isFiProf ? 1.0112 : 1.0190;
+    const d0Yr60Target = isFiProf ? 180.50 : (vSpec ? vSpec.debtYr60Pct : 185.00);
+    const gBaseExt     = isFiProf ? 1.0112 : (vSpec ? (1.0 + vSpec.realGdpGrowthYr) : 1.0190);
     let dBaseExt  = debtBaseNormB[T_LEN - 1];
     let dActExt   = debtActNormB[T_LEN - 1];
     let dsBaseExt = debtServBaseNormB[T_LEN - 1];
@@ -1521,22 +1599,34 @@
     return lensSeriesFromLedger(L, lensKey)[idx];
   }
 
+  function getBakedBaselineUVec(profileTagOpt) {
+    const pTag = (profileTagOpt && PROFILE_SPECS[profileTagOpt]) ? profileTagOpt : "Dunedin_22";
+    const isNzJur = ((PROFILE_SPECS[pTag] && PROFILE_SPECS[pTag].jur) || "NZ") === "NZ";
+    const vSpec = (isNzJur && LTFM_VINTAGES[activeLtfmVintageId] && !LTFM_VINTAGES[activeLtfmVintageId].isCanonical2025)
+      ? LTFM_VINTAGES[activeLtfmVintageId]
+      : null;
+    if (!vSpec || !vSpec.bakedByCodeNum) return new Array(CATALOG.length).fill(0.0);
+    return CATALOG.map(c => Number(vSpec.bakedByCodeNum[String(c.codeNum)]) || 0.0);
+  }
+
   function evalLensTrajectory(idx0List, stArr, lensKey, forceGE, profileTag, harvYrsOpt, persistModeOpt) {
     const meta = LENS_META[lensKey] || LENS_META.lens4;
     const useSilo = meta.isSilo && !forceGE;
     if (idx0List.length === 0) return new Array(YEARS.length).fill(0.0);
+    const uBase = getBakedBaselineUVec(profileTag);
     if (useSilo) {
       const sumSeries = new Array(YEARS.length).fill(0.0);
       idx0List.forEach(i0 => {
-        if (stArr[i0] === 0) return;
-        const ui = new Array(CATALOG.length).fill(0.0);
-        ui[i0] = (-stArr[i0]) * CATALOG[i0].refDir;
+        const uTarget = (-stArr[i0]) * CATALOG[i0].refDir;
+        if (Math.abs(uTarget - uBase[i0]) < 1e-12) return;
+        const ui = uBase.slice();
+        ui[i0] = uTarget;
         const sArr = lensSeriesFromLedger(evalVectorLedger(ui, profileTag, harvYrsOpt, persistModeOpt), lensKey);
         for (let t = 0; t < YEARS.length; t++) sumSeries[t] += sArr[t];
       });
       return sumSeries;
     }
-    const uSub = new Array(CATALOG.length).fill(0.0);
+    const uSub = uBase.slice();
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
     return lensSeriesFromLedger(evalVectorLedger(uSub, profileTag, harvYrsOpt, persistModeOpt), lensKey);
   }
@@ -1548,12 +1638,14 @@
     if (idx0List.length === 0) {
       return { val: 0.0, claimed: 0.0, pvScale: 0.0, obegal4: 0.0, pv25: 0.0, debt65: 200.0, ledger: null };
     }
+    const uBase = getBakedBaselineUVec(profileTag);
     if (useSilo) {
       let sumVal = 0.0, sumClm = 0.0, sumPvSc = 0.0, sumOb4 = 0.0, sumPv25 = 0.0;
       idx0List.forEach(i0 => {
-        if (stArr[i0] === 0) return;
-        const ui = new Array(CATALOG.length).fill(0.0);
-        ui[i0] = (-stArr[i0]) * CATALOG[i0].refDir;
+        const uTarget = (-stArr[i0]) * CATALOG[i0].refDir;
+        if (Math.abs(uTarget - uBase[i0]) < 1e-12) return;
+        const ui = uBase.slice();
+        ui[i0] = uTarget;
         const Li = evalVectorLedger(ui, profileTag, harvYrsOpt, persistModeOpt);
         sumVal  += lensValueFromLedger(Li, lensKey, auditIdx);
         sumClm  += Li.claimed4Yr;
@@ -1561,12 +1653,12 @@
         sumOb4  += Li.obegal4Yr;
         sumPv25 += Li.pv25;
       });
-      const uFull = new Array(CATALOG.length).fill(0.0);
+      const uFull = uBase.slice();
       idx0List.forEach(i0 => { uFull[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
       const Lge = evalVectorLedger(uFull, profileTag, harvYrsOpt, persistModeOpt);
       return { val: sumVal, claimed: sumClm, pvScale: sumPvSc, obegal4: sumOb4, pv25: sumPv25, debt65: Lge.debtShock[Lge.debtShock.length - 1], ledger: Lge };
     }
-    const uSub = new Array(CATALOG.length).fill(0.0);
+    const uSub = uBase.slice();
     idx0List.forEach(i0 => { uSub[i0] = (-stArr[i0]) * CATALOG[i0].refDir; });
     const L = evalVectorLedger(uSub, profileTag, harvYrsOpt, persistModeOpt);
     return {
@@ -1657,6 +1749,39 @@
       if (core === "ret10" || core === "retrenchment10") { RET_POS.forEach(p => { nextState[p] = signMode; }); return; }
       if (core === "cuts12") { CUTS_POS.forEach(p => { nextState[p] = signMode; }); return; }
 
+      const eraHit = resolveEraPresetMeta(core);
+      if (eraHit) {
+        const uEra = getEraUVec(eraHit.id);
+        for (let p = 0; p < CATALOG.length; p++) nextState[p] = uDialToState(uEra[p], p);
+        return;
+      }
+      if (core === "era_max_edge" || core === "historical_max_edge") {
+        const uMax = getEraEnvelopeUVec("max");
+        for (let p = 0; p < CATALOG.length; p++) nextState[p] = uDialToState(uMax[p], p);
+        return;
+      }
+      if (core === "era_min_edge" || core === "historical_min_edge") {
+        const uMin = getEraEnvelopeUVec("min");
+        for (let p = 0; p < CATALOG.length; p++) nextState[p] = uDialToState(uMin[p], p);
+        return;
+      }
+      if (core === "era_durable_ss1" || core === "durable_max_plus_ss1") {
+        const uDur = getEraEnvelopeUVec("durable_ss1");
+        for (let p = 0; p < CATALOG.length; p++) nextState[p] = uDialToState(uDur[p], p);
+        return;
+      }
+      const pfxM = core.match(/^([eka])0*(\d{1,2})$/);
+      if (pfxM) {
+        const baseOff = (pfxM[1] === "k") ? 100 : (pfxM[1] === "e" ? 200 : 300);
+        const cnP = baseOff + parseInt(pfxM[2], 10);
+        const p = CODE_TO_POS[cnP];
+        if (p !== undefined) {
+          const uTarget = hasPlus ? 1.0 : (hasMinus ? -1.0 : CATALOG[p].constructiveOrient);
+          nextState[p] = uDialToState(uTarget, p);
+        }
+        return;
+      }
+
       const rng = core.match(/^c?0*(\d+)(?:\.\.|-|:)c?0*(\d+)$/);
       if (rng) {
         const a = parseInt(rng[1], 10), b = parseInt(rng[2], 10);
@@ -1690,9 +1815,23 @@
     const shk = [], ref = [];
     stArr.forEach((s, i) => {
       const code = CATALOG[i].code.toLowerCase();
-      if (s === -1) shk.push(code);
-      else if (s === +1) ref.push("+" + code);
+      if (Math.abs(s) <= 1e-9) return;
+      const mag = Math.abs(s);
+      const scalePrefix = (Math.abs(mag - 1.0) > 1e-6) ? (Number(mag.toFixed(2)) + "*") : "";
+      if (s < -1e-9) shk.push("-" + scalePrefix + code);
+      else if (s > 1e-9) ref.push("+" + scalePrefix + code);
     });
+    const legacyShk = stArr.every(s => Math.abs(s) <= 1e-9 || Math.abs(Math.abs(s) - 1.0) <= 1e-6);
+    if (legacyShk) {
+      for (let k = 0; k < shk.length; k++) shk[k] = shk[k].replace(/^-/, "");
+    }
+    for (let ei = 0; ei < (ERA_SPEC.eras || []).length; ei++) {
+      const em = ERA_SPEC.eras[ei];
+      const uE = getEraUVec(em.id);
+      if (stArr.every((s, idx) => Math.abs(((-s) * CATALOG[idx].refDir) - uE[idx]) < 1e-9)) {
+        return em.id;
+      }
+    }
     const exactMatch = (posList, val) => posList.every(p => stArr[p] === val) && stArr.every((s, p) => posList.includes(p) || s === 0);
     if (exactMatch(C26_POS, -1)) return "coalition_2026";
     if (exactMatch(C26_POS, +1)) return "road_not_taken";
@@ -1828,8 +1967,481 @@
     };
   }
 
+  // ==========================================================================
+  // WAVE 3B: HISTORICAL ERA VECTORS, 3-POSITION STEPPER & SWITCHING-COST LEDGER
+  // ==========================================================================
+  function uDialToState(uVal, posIdx) {
+    const u = Number(uVal) || 0.0;
+    if (Math.abs(u) < 1e-12) return 0;
+    return (-u) * CATALOG[posIdx].refDir;
+  }
+
+  function uVecToStateArr(uVec) {
+    return CATALOG.map((_, i) => uDialToState(uVec[i] || 0.0, i));
+  }
+
+  function resolveEraPresetMeta(idOrAlias) {
+    if (String(idOrAlias || "").toLowerCase() === "era_key_english_2008_2017" || String(idOrAlias || "").toLowerCase() === "keyenglish_2008_2017") { idOrAlias = "era_english_2013_2017"; }
+    const key = String(idOrAlias || "").trim().toLowerCase();
+    if (!key || !Array.isArray(ERA_SPEC.eras)) return null;
+    return ERA_SPEC.eras.find(
+      e => e.id.toLowerCase() === key || (e.legacyAlias && e.legacyAlias.toLowerCase() === key)
+    ) || null;
+  }
+
+  function getEraUVec(idOrAlias) {
+    const meta = resolveEraPresetMeta(idOrAlias);
+    const u = new Array(CATALOG.length).fill(0.0);
+    if (!meta || !meta.dialsByCodeNum) return u;
+    Object.keys(meta.dialsByCodeNum).forEach(cnStr => {
+      const p = CODE_TO_POS[parseInt(cnStr, 10)];
+      if (p !== undefined) u[p] = Number(meta.dialsByCodeNum[cnStr]) || 0.0;
+    });
+    return u;
+  }
+
+  function getEraEnvelopeUVec(mode) {
+    const erasList = (ERA_SPEC.eras || []).filter(e => !e.isCounterfactual);
+    const cols = erasList.map(e => getEraUVec(e.id));
+    const uOut = new Array(CATALOG.length).fill(0.0);
+    if (cols.length === 0) return uOut;
+    for (let i = 0; i < CATALOG.length; i++) {
+      const cSgn = CATALOG[i].constructiveOrient;
+      let best = cSgn * cols[0][i];
+      for (let e = 1; e < cols.length; e++) {
+        const score = cSgn * cols[e][i];
+        best = (mode === "min") ? Math.min(best, score) : Math.max(best, score);
+      }
+      uOut[i] = CATALOG[i].posOnly ? Math.max(0.0, cSgn * best) : (cSgn * best);
+    }
+    if (mode === "durable_ss1") {
+      PRESET_POS.SS1_POS.forEach(p => { uOut[p] = CATALOG[p].constructiveOrient; });
+    }
+    return uOut;
+  }
+
+  function getEraStepperTargets(idOrAlias) {
+    const erasAll = ERA_SPEC.eras || [];
+    const meta = resolveEraPresetMeta(idOrAlias);
+    if (!meta) return null;
+    const eRef = erasAll.findIndex(e => e.id === meta.id);
+    const histIdx = erasAll.map((e, idx) => (e.isCounterfactual ? -1 : idx)).filter(idx => idx >= 0);
+
+    let uPrior = new Array(CATALOG.length).fill(0.0);
+    let priorId = "baseline_pre_2008";
+    let priorLabel = "Pre-2008 Base (0)";
+
+    if (meta.isCounterfactual) {
+      const prevHist = histIdx.filter(ix => ix < eRef);
+      if (prevHist.length >= 2) {
+        const pIx = prevHist[prevHist.length - 2];
+        uPrior = getEraUVec(erasAll[pIx].id);
+        priorId = erasAll[pIx].id;
+        priorLabel = erasAll[pIx].shortLabel;
+      } else if (prevHist.length === 1) {
+        const pIx = prevHist[0];
+        uPrior = getEraUVec(erasAll[pIx].id);
+        priorId = erasAll[pIx].id;
+        priorLabel = erasAll[pIx].shortLabel;
+      }
+    } else {
+      const posH = histIdx.indexOf(eRef);
+      if (posH > 0) {
+        const pIx = histIdx[posH - 1];
+        uPrior = getEraUVec(erasAll[pIx].id);
+        priorId = erasAll[pIx].id;
+        priorLabel = erasAll[pIx].shortLabel;
+      }
+    }
+
+    const uEnacted = getEraUVec(meta.id);
+    const uNextSS1 = CATALOG.map(c => (c.posOnly ? Math.max(0.0, c.constructiveOrient) : c.constructiveOrient));
+
+    let uNextChron = uNextSS1.slice();
+    let nextChronId = "constructive_ss1_frontier";
+    if (meta.isCounterfactual) {
+      const nextHist = histIdx.filter(ix => ix > eRef);
+      if (nextHist.length > 0) {
+        uNextChron = getEraUVec(erasAll[nextHist[0]].id);
+        nextChronId = erasAll[nextHist[0]].id;
+      }
+    } else {
+      const posH = histIdx.indexOf(eRef);
+      if (posH >= 0 && posH < histIdx.length - 1) {
+        uNextChron = getEraUVec(erasAll[histIdx[posH + 1]].id);
+        nextChronId = erasAll[histIdx[posH + 1]].id;
+      }
+    }
+
+    return {
+      eraId: meta.id,
+      shortLabel: meta.shortLabel,
+      profileAnchor: meta.profileAnchor,
+      ltfmVintage: meta.ltfmVintage || CANONICAL_LTFM_ID,
+      shockLtfmVintage: meta.shockLtfmVintage || "",
+      explorerProfileTag: meta.explorerProfileTag,
+      priorId,
+      priorLabel,
+      nextChronId,
+      uPrior,
+      uEnacted,
+      uNextChron,
+      uNextSS1
+    };
+  }
+
+  function applyEraStepperPositions(idOrAlias, stepPosArr) {
+    const T = getEraStepperTargets(idOrAlias);
+    if (!T) return new Array(CATALOG.length).fill(0.0);
+    return CATALOG.map((_, i) => {
+      const sp = stepPosArr ? (stepPosArr[i] || 0) : 0;
+      if (sp < 0) return T.uPrior[i];
+      if (sp > 0) return T.uNextSS1[i];
+      return T.uEnacted[i];
+    });
+  }
+
+  function getRowPolarityOptions(posIdx, eraTargets, currentStateVal) {
+    const c = CATALOG[posIdx];
+    const curS = Number(currentStateVal) || 0.0;
+    const baseVals = c.posOnly ? [0.0, 1.0] : [-1.0, 0.0, 1.0];
+    const extraVals = [];
+    if (!c.posOnly) {
+      if (Math.abs(Math.abs(curS) - 0.5) < 1e-6) extraVals.push(curS > 0 ? 0.5 : -0.5);
+      if (eraTargets) {
+        [eraTargets.uPrior[posIdx], eraTargets.uEnacted[posIdx], eraTargets.uNextChron[posIdx]].forEach(uV => {
+          const sV = uDialToState(uV, posIdx);
+          if (Math.abs(Math.abs(sV) - 0.5) < 1e-6) extraVals.push(sV > 0 ? 0.5 : -0.5);
+        });
+      }
+    }
+    const merged = baseVals.concat(extraVals);
+    const uniq = [];
+    merged.sort((a, b) => a - b).forEach(v => {
+      if (!uniq.some(x => Math.abs(x - v) < 1e-6)) uniq.push(v);
+    });
+
+    const sPrior = eraTargets ? uDialToState(eraTargets.uPrior[posIdx], posIdx) : null;
+    const sEnact = eraTargets ? uDialToState(eraTargets.uEnacted[posIdx], posIdx) : null;
+    const sNext  = eraTargets ? uDialToState(eraTargets.uNextChron[posIdx], posIdx) : null;
+
+    return uniq.map(sVal => {
+      const uVal = (Math.abs(sVal) < 1e-12) ? 0.0 : ((-sVal) * c.refDir);
+      let baseLbl = "Off";
+      if (c.posOnly) {
+        baseLbl = (sVal > 1e-9) ? ("+On (" + (c.codeNum <= 76 ? "SS1" : "SS2") + ")") : "Off";
+      } else if (Math.abs(sVal + 0.5) < 1e-6) {
+        baseLbl = "-1/2";
+      } else if (Math.abs(sVal - 0.5) < 1e-6) {
+        baseLbl = "+1/2";
+      } else if (sVal < -1e-9) {
+        baseLbl = eraTargets ? "Shock" : "Shock";
+      } else if (sVal > 1e-9) {
+        baseLbl = eraTargets ? "+Ref" : "+Reform";
+      }
+      const isPrior = (sPrior !== null && Math.abs(sVal - sPrior) < 1e-6);
+      const isEnact = (sEnact !== null && Math.abs(sVal - sEnact) < 1e-6);
+      const isNext  = (sNext  !== null && Math.abs(sVal - sNext)  < 1e-6);
+      return {
+        sVal,
+        uVal,
+        baseLbl,
+        isPrior,
+        isEnact,
+        isNext
+      };
+    });
+  }
+
+  function evaluateSwitchingChain(uWaypoints, labelsOpt) {
+    const nC = CATALOG.length;
+    const nW = Array.isArray(uWaypoints) ? uWaypoints.length : 0;
+    if (nW < 2) {
+      return {
+        totalStartupSunkB: 0.0,
+        totalWindDownSunkB: 0.0,
+        totalSunkFiscalB: 0.0,
+        totalWhipsawExcessB: 0.0,
+        totalJobLossFte: 0.0,
+        totalChurnRatchet: 0.0,
+        steps: []
+      };
+    }
+    const priorCumDown = new Array(nC).fill(0.0);
+    const byCommitSunk = new Array(nC).fill(0.0);
+    const byCommitFte = new Array(nC).fill(0.0);
+    const byCommitChurn = new Array(nC).fill(0.0);
+    const steps = [];
+
+    let totalStartup = 0.0, totalWindDown = 0.0, totalFte = 0.0, totalChurn = 0.0;
+    for (let s = 0; s < nW - 1; s++) {
+      const uPrev = uWaypoints[s];
+      const uNext = uWaypoints[s + 1];
+      let stUp = 0.0, stDown = 0.0, stFte = 0.0, stChurn = 0.0;
+      for (let i = 0; i < nC; i++) {
+        const du = (uNext[i] || 0.0) - (uPrev[i] || 0.0);
+        if (Math.abs(du) < 1e-15) continue;
+        const dCon = CATALOG[i].constructiveOrient * du;
+        const upImp = Math.max(0.0, dCon);
+        const dnImp = Math.max(0.0, -dCon);
+        const flipOverlap = Math.min(upImp, priorCumDown[i]);
+        const sw = CATALOG[i].switchingCost;
+
+        const cUp = sw.startupSunkB * upImp;
+        const cDn = sw.windDownSunkB * dnImp;
+        const cFte = sw.windDownFte * dnImp;
+        const cRat = sw.churnRatchet * (dnImp + flipOverlap);
+
+        priorCumDown[i] += dnImp;
+        byCommitSunk[i] += cUp + cDn;
+        byCommitFte[i] += cFte;
+        byCommitChurn[i] += cRat;
+
+        stUp += cUp;
+        stDown += cDn;
+        stFte += cFte;
+        stChurn += cRat;
+      }
+      totalStartup += stUp;
+      totalWindDown += stDown;
+      totalFte += stFte;
+      totalChurn += stChurn;
+      const lblA = (labelsOpt && labelsOpt[s]) ? labelsOpt[s] : ("w" + s);
+      const lblB = (labelsOpt && labelsOpt[s + 1]) ? labelsOpt[s + 1] : ("w" + (s + 1));
+      steps.push({
+        label: lblA + " -> " + lblB,
+        startupSunkB: stUp,
+        windDownSunkB: stDown,
+        totalSunkB: stUp + stDown,
+        jobLossFte: stFte,
+        churnRatchet: stChurn
+      });
+    }
+
+    let directSunk = 0.0;
+    const u0 = uWaypoints[0], uEnd = uWaypoints[nW - 1];
+    for (let i = 0; i < nC; i++) {
+      const dNet = CATALOG[i].constructiveOrient * ((uEnd[i] || 0.0) - (u0[i] || 0.0));
+      const sw = CATALOG[i].switchingCost;
+      directSunk += sw.startupSunkB * Math.max(0.0, dNet) + sw.windDownSunkB * Math.max(0.0, -dNet);
+    }
+
+    return {
+      totalStartupSunkB: totalStartup,
+      totalWindDownSunkB: totalWindDown,
+      totalSunkFiscalB: totalStartup + totalWindDown,
+      totalWhipsawExcessB: (totalStartup + totalWindDown) - directSunk,
+      totalJobLossFte: totalFte,
+      totalChurnRatchet: totalChurn,
+      byCommitSunk,
+      byCommitFte,
+      byCommitChurn,
+      steps
+    };
+  }
+
+  function evaluateCanonicalHistoricalChains() {
+    const z0 = new Array(CATALOG.length).fill(0.0);
+    const erasAll = ERA_SPEC.eras || [];
+    const histEras = erasAll.filter(e => !e.isCounterfactual);
+    const cfIdx = erasAll.findIndex(e => e.isCounterfactual);
+    const cfEra = (cfIdx >= 0) ? erasAll[cfIdx] : null;
+    const uDurSS1 = getEraEnvelopeUVec("durable_ss1");
+
+    const enactedWaypoints = [z0].concat(histEras.map(e => getEraUVec(e.id)));
+    const enactedLabels = ["baseline_pre_2008"].concat(histEras.map(e => e.id));
+    const enactedChain = evaluateSwitchingChain(enactedWaypoints, enactedLabels);
+
+    const enactedRebuildChain = evaluateSwitchingChain(
+      enactedWaypoints.concat([uDurSS1]),
+      enactedLabels.concat(["durable_max_plus_ss1"])
+    );
+
+    let durableWaypoints;
+    let durableLabels;
+    if (histEras.length > 0 && cfEra) {
+      const prevHistBeforeCf = erasAll.slice(0, cfIdx).filter(e => !e.isCounterfactual);
+      const durablePrefix = (prevHistBeforeCf.length >= 2)
+        ? prevHistBeforeCf.slice(0, prevHistBeforeCf.length - 1)
+        : [histEras[0]];
+      durableWaypoints = [z0]
+        .concat(durablePrefix.map(e => getEraUVec(e.id)))
+        .concat([getEraUVec(cfEra.id), uDurSS1]);
+      durableLabels = ["baseline_pre_2008"]
+        .concat(durablePrefix.map(e => e.id))
+        .concat([cfEra.id, "durable_max_plus_ss1"]);
+    } else {
+      durableWaypoints = [z0, getEraEnvelopeUVec("max"), uDurSS1];
+      durableLabels = ["baseline_pre_2008", "historical_max_edge", "durable_max_plus_ss1"];
+    }
+    const durableChain = evaluateSwitchingChain(durableWaypoints, durableLabels);
+
+    return {
+      enactedChain,
+      enactedRebuildChain,
+      durableChain,
+      avoidableSunkB: enactedRebuildChain.totalSunkFiscalB - durableChain.totalSunkFiscalB,
+      avoidableFte: enactedRebuildChain.totalJobLossFte - durableChain.totalJobLossFte,
+      avoidableChurnRatchet: enactedRebuildChain.totalChurnRatchet - durableChain.totalChurnRatchet
+    };
+  }
+
+  function evaluateLiveEraSwitchingTelemetry(activeEraId, uActiveIn) {
+    const nC = CATALOG.length;
+    const z0 = new Array(nC).fill(0.0);
+    const uAct = Array.isArray(uActiveIn)
+      ? CATALOG.map((_, i) => Number(uActiveIn[i]) || 0.0)
+      : z0.slice();
+    const canon = evaluateCanonicalHistoricalChains();
+    const erasAll = ERA_SPEC.eras || [];
+    const histEras = erasAll.filter(e => !e.isCounterfactual);
+    const cfIdx = erasAll.findIndex(e => e.isCounterfactual);
+    const uDurSS1 = getEraEnvelopeUVec("durable_ss1");
+    const directMonotoneChain = evaluateSwitchingChain(
+      [z0, uDurSS1],
+      ["baseline_pre_2008", "durable_max_plus_ss1"]
+    );
+
+    const meta = activeEraId ? resolveEraPresetMeta(activeEraId) : null;
+    if (!meta) {
+      const activeStep = evaluateSwitchingChain([z0, uAct], ["ss0_2023", "active_selection"]);
+      const enactedStep = evaluateSwitchingChain([z0, z0], ["ss0_2023", "ss0_2023"]);
+      let liveWaypoints;
+      let liveLabels;
+      let pathShortLabels;
+      if (histEras.length > 0) {
+        const lastHist = histEras[histEras.length - 1];
+        const uLastEnacted = getEraUVec(lastHist.id);
+        const uMerged = CATALOG.map((c, i) => {
+          const isHistPrefix = (c.codeNum >= 100);
+          if (isHistPrefix && Math.abs(uAct[i]) < 1e-12) {
+            return uLastEnacted[i];
+          }
+          return uAct[i];
+        });
+        const prefixEras = histEras.slice(0, histEras.length - 1);
+        liveWaypoints = [z0]
+          .concat(prefixEras.map(e => getEraUVec(e.id)))
+          .concat([uMerged, uDurSS1]);
+        liveLabels = ["baseline_pre_2008"]
+          .concat(prefixEras.map(e => e.id))
+          .concat(["active_2023_2026_selection", "durable_max_plus_ss1"]);
+        pathShortLabels = ["Pre-2008"]
+          .concat(prefixEras.map(e => e.shortLabel))
+          .concat(["Active Selection", "SS1"]);
+      } else {
+        liveWaypoints = [z0, uAct, uDurSS1];
+        liveLabels = ["baseline_pre_2008", "active_selection", "durable_max_plus_ss1"];
+        pathShortLabels = ["Pre-2008", "Active Selection", "SS1"];
+      }
+      const liveRebuildChain = evaluateSwitchingChain(liveWaypoints, liveLabels);
+      const refDurable = canon.durableChain;
+      return {
+        hasReferenceEra: false,
+        eraId: "",
+        eraShortLabel: "Active Selection",
+        profileAnchor: "NZ_Dunedin1972",
+        priorId: "ss0_2023",
+        priorLabel: "SS0 2023 Base",
+        isModifiedFromEnacted: CATALOG.some((_, i) => Math.abs(uAct[i]) > 1e-9),
+        activeStep,
+        enactedStep,
+        deltaVsEnacted: {
+          startupSunkB: activeStep.totalStartupSunkB,
+          windDownSunkB: activeStep.totalWindDownSunkB,
+          totalSunkB: activeStep.totalSunkFiscalB,
+          jobLossFte: activeStep.totalJobLossFte,
+          churnRatchet: activeStep.totalChurnRatchet
+        },
+        pathShortLabels,
+        liveRebuildChain,
+        eraEnactedToSS1Chain: canon.enactedRebuildChain,
+        durableChain: refDurable,
+        durableLabel: "Durable Keep-2017 Path",
+        liveAvoidableSunkB: liveRebuildChain.totalSunkFiscalB - refDurable.totalSunkFiscalB,
+        liveAvoidableFte: liveRebuildChain.totalJobLossFte - refDurable.totalJobLossFte,
+        liveAvoidableChurnRatchet: liveRebuildChain.totalChurnRatchet - refDurable.totalChurnRatchet,
+        deltaChainWhipsawVsEraEnactedB: liveRebuildChain.totalWhipsawExcessB - canon.enactedRebuildChain.totalWhipsawExcessB,
+        deltaChainSunkVsEraEnactedB: liveRebuildChain.totalSunkFiscalB - canon.enactedRebuildChain.totalSunkFiscalB
+      };
+    }
+
+    const T = getEraStepperTargets(meta.id);
+    const priorMeta = resolveEraPresetMeta(T.priorId);
+    const priorShortLabel = priorMeta ? priorMeta.shortLabel : "Pre-2008 Base";
+    const activeStep = evaluateSwitchingChain([T.uPrior, uAct], [T.priorId, "active_selection"]);
+    const enactedStep = evaluateSwitchingChain([T.uPrior, T.uEnacted], [T.priorId, meta.id]);
+    const isModifiedFromEnacted = CATALOG.some((_, i) => Math.abs(uAct[i] - (T.uEnacted[i] || 0.0)) > 1e-9);
+
+    const deltaVsEnacted = {
+      startupSunkB: activeStep.totalStartupSunkB - enactedStep.totalStartupSunkB,
+      windDownSunkB: activeStep.totalWindDownSunkB - enactedStep.totalWindDownSunkB,
+      totalSunkB: activeStep.totalSunkFiscalB - enactedStep.totalSunkFiscalB,
+      jobLossFte: activeStep.totalJobLossFte - enactedStep.totalJobLossFte,
+      churnRatchet: activeStep.totalChurnRatchet - enactedStep.totalChurnRatchet
+    };
+
+    const idxAll = erasAll.findIndex(e => e.id === meta.id);
+    let prefixHist = [];
+    if (meta.isCounterfactual) {
+      const prevHistAll = erasAll.slice(0, idxAll).filter(e => !e.isCounterfactual);
+      prefixHist = (prevHistAll.length >= 2) ? prevHistAll.slice(0, prevHistAll.length - 1) : [];
+    } else {
+      const posH = histEras.findIndex(e => e.id === meta.id);
+      prefixHist = (posH > 0) ? histEras.slice(0, posH) : [];
+    }
+
+    const liveWaypoints = [z0]
+      .concat(prefixHist.map(e => getEraUVec(e.id)))
+      .concat([uAct, uDurSS1]);
+    const liveLabels = ["baseline_pre_2008"]
+      .concat(prefixHist.map(e => e.id))
+      .concat([meta.id + (isModifiedFromEnacted ? "_active" : ""), "durable_max_plus_ss1"]);
+    const pathShortLabels = ["Pre-2008"]
+      .concat(prefixHist.map(e => e.shortLabel))
+      .concat([meta.shortLabel + (isModifiedFromEnacted ? "*" : ""), "SS1"]);
+    const liveRebuildChain = evaluateSwitchingChain(liveWaypoints, liveLabels);
+
+    const eraEnactedWaypoints = [z0]
+      .concat(prefixHist.map(e => getEraUVec(e.id)))
+      .concat([T.uEnacted, uDurSS1]);
+    const eraEnactedLabels = ["baseline_pre_2008"]
+      .concat(prefixHist.map(e => e.id))
+      .concat([meta.id, "durable_max_plus_ss1"]);
+    const eraEnactedToSS1Chain = evaluateSwitchingChain(eraEnactedWaypoints, eraEnactedLabels);
+
+    const ardernSiblingIdx = (cfIdx >= 1) ? (cfIdx - 1) : 0;
+    const useKeep2017Durable = (cfIdx >= 0 && idxAll >= ardernSiblingIdx);
+    const refDurable = useKeep2017Durable ? canon.durableChain : directMonotoneChain;
+    const durableLabel = useKeep2017Durable ? "Durable Keep-2017 Path" : "Direct Durable SS1 Build";
+
+    return {
+      hasReferenceEra: true,
+      eraId: meta.id,
+      eraShortLabel: meta.shortLabel,
+      profileAnchor: meta.profileAnchor,
+      priorId: T.priorId,
+      priorLabel: priorShortLabel,
+      isModifiedFromEnacted,
+      activeStep,
+      enactedStep,
+      deltaVsEnacted,
+      pathShortLabels,
+      liveRebuildChain,
+      eraEnactedToSS1Chain,
+      durableChain: refDurable,
+      durableLabel,
+      liveAvoidableSunkB: liveRebuildChain.totalSunkFiscalB - refDurable.totalSunkFiscalB,
+      liveAvoidableFte: liveRebuildChain.totalJobLossFte - refDurable.totalJobLossFte,
+      liveAvoidableChurnRatchet: liveRebuildChain.totalChurnRatchet - refDurable.totalChurnRatchet,
+      deltaChainWhipsawVsEraEnactedB: liveRebuildChain.totalWhipsawExcessB - eraEnactedToSS1Chain.totalWhipsawExcessB,
+      deltaChainSunkVsEraEnactedB: liveRebuildChain.totalSunkFiscalB - eraEnactedToSS1Chain.totalSunkFiscalB
+    };
+  }
+
     return {
       CATALOG,
+      ERA_SPEC,
       CODE_TO_POS,
       PRESET_POS,
       PROFILE_SPECS,
@@ -1853,6 +2465,11 @@
       getDcConditionality,
       setRatesCapCamouflage,
       getRatesCapCamouflage,
+      LTFM_VINTAGES,
+      CANONICAL_LTFM_ID,
+      setActiveLtfmVintage,
+      getActiveLtfmVintage,
+      getLtfmVintageSpec,
       stateToUVec,
       lensSeriesFromLedger,
       lensValueFromLedger,
@@ -1864,7 +2481,18 @@
       evalCulpritSplit,
       computeLocalRatesAndCamouflageMetrics,
       computePayeArmMetrics,
-      computeConsolidatedRealityMetrics
+      computeConsolidatedRealityMetrics,
+      uDialToState,
+      uVecToStateArr,
+      resolveEraPresetMeta,
+      getEraUVec,
+      getEraEnvelopeUVec,
+      getEraStepperTargets,
+      applyEraStepperPositions,
+      getRowPolarityOptions,
+      evaluateSwitchingChain,
+      evaluateCanonicalHistoricalChains,
+      evaluateLiveEraSwitchingTelemetry
     };
   }
 

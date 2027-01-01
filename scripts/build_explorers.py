@@ -29,6 +29,7 @@ from scripts.explorers import (  # noqa: E402
     build_sankey_embedded_db,
     extract_sankey_seed_db,
     load_channel_impacts_js_payload,
+    load_era_explorer_payload,
     load_fiduciary_consolidated_reality_payload,
     load_observable_profiles,
     load_rates_cap_camouflage_payload,
@@ -147,8 +148,12 @@ def verify_mirage_html_contracts(html_text: str) -> None:
         "IGW_MIRAGE_CORE",
         "mirage-profile-specs-data",
         "mirage-channel-impacts-data",
+        "mirage-era-catalog-data",
         "mirage-rates-cap-data",
         "mirage-sdg-catalog-data",
+        "pmEraExplorerCard",
+        "eraSwitchingTelemetryStrip",
+        "evaluateSwitchingChain",
         "fg4-consolidated-reality-data",
         "sans-serif",
         'getElementById("trajGuideToggleBtn")',
@@ -344,6 +349,7 @@ def build_mirage_explorer_html(
 
     prof_specs = build_mirage_profile_specs(profs)
     ch_impacts = load_channel_impacts_js_payload(repo_root)
+    era_catalog = load_era_explorer_payload(repo_root)
     cr_payload = load_fiduciary_consolidated_reality_payload(
         repo_root, profs, rates_cap_payload, output_dir
     )
@@ -356,6 +362,7 @@ def build_mirage_explorer_html(
             "INJECT_CSS_MIRAGE": css_path.read_text(encoding="utf-8").rstrip("\n"),
             "INJECT_JSON_PM_PROFILE_SPECS": dump_safe(prof_specs),
             "INJECT_JSON_PM_CHANNEL_IMPACTS": dump_safe(ch_impacts),
+            "INJECT_JSON_PM_ERA_CATALOG": dump_safe(era_catalog),
             "INJECT_JSON_PM_RATES_CAP": dump_safe(rates_cap_payload),
             "INJECT_JSON_PM_SDG_CATALOG": dump_safe(sdg_payload),
             "INJECT_JSON_PM_CONSOLIDATED_REALITY": dump_safe(cr_payload),

@@ -1,0 +1,61 @@
+# Empirical Data & Country Profile Contract: Sixth Labour Government Initial Conditions (2017-2018)
+Profile_ID: NZ_Ardern2017
+Inherits_From: NZ_GUiNZ2009
+Legacy_Alias: Ardern_2017
+Cohort_Label: "Synthetic 2017-2018 NZ Baseline (2018 Census Demography, PREFU 2017 Fiscal & Auckland Housing Peak)"
+Country_Name: "New Zealand"
+External_Dest_Label: "Abroad"
+Primate_Region_ID: "Auckland"
+Representative_Urban_ID: "Large"
+
+Monetary:
+  # Real 2025$ scaling retained for apples-to-apples comparisons; GDP scaled to 2017/18 real output
+  GDP_Base_Billions: 385.0
+
+Institutions:
+  # Pre-2021 4-bracket PAYE (top 33%) & 2014-2019 pre-COVID migration regime
+  tau_l: 0.215
+  Target_NetMig_Rate: 0.032
+
+Fiscal_Baseline:
+  # Treasury PREFU 2017 / FSGNZ 30 June 2017 Net Core Crown Debt (21.7% GDP) & 2016 LTFS trajectory
+  Debt0_PctGDP: 21.7
+  Debt60_Delta_PctGDP: 98.0
+  Fiscal_Baseline_Label: "PREFU 2017 / LTFS 2016"
+
+Actuarial:
+  Sav_Multiplier: 1.18
+  GDP_Wave_Multiplier: 1.08
+  H_Window_Yrs: 25
+  Attribution_Haircut: 0.30
+  Real_Cost_Growth: 0.015
+  Discount_Central: 0.020
+  Discount_Sensitivity: 0.080
+
+Files:
+  Regions_CSV: "regions.csv"
+  Demography_CSV: "demography_5yr.csv"
+  Moments_CSV: "target_moments.csv"
+  Regions_5Reg_CSV: "regions_5reg.csv"
+
+Sankey_Priors:
+  Log_H_Intercept: -0.075
+  Log_H_Corner_Rent_Slope: 0.16
+
+Local_Government_Overlay:
+  # Pre-2024 LTP double-digit rates surge (Stats NZ Local Authority Financial Statistics 2017/18)
+  Local_Rev_PctGDP_SS0: 1.98
+  Local_PropTax_Share_Of_tau_a_SS0: 0.720
+  UAGC_Fixed_Share_SS0: 0.240
+
+PAYE_Schedule_Overlay:
+  # Statutory IRD 2010-2020 4-Bracket PAYE Schedule & 2017/18 ACC Earners' Levy
+  Schedule_Label: "NZ IRD 4-Bracket PAYE (2010-2020 Pre-39pct Schedule)"
+  Authority_Label: "Inland Revenue (IRD) & ACC Earners' Account (2017/18)"
+  Taxable_Labor_Share_GDP: 0.515
+  Bracket_Thresholds_Curr: [0.0, 14000.0, 48000.0, 70000.0]
+  Bracket_Marginal_Rates: [0.105, 0.175, 0.300, 0.330]
+  Middle_Target_Max_Bracket_Idx: 3
+  Earner_Levy_Rate: 0.0139
+  Earner_Levy_Cap_Curr: 124053.0
+  Benchmark_Incomes_Curr: [25000.0, 45000.0, 65000.0, 95000.0, 140000.0, 220000.0]

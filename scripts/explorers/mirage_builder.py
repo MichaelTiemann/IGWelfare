@@ -16,6 +16,33 @@ from .profiles_loader import (
 )
 
 
+def parse_commitment_code_py(raw_id: str) -> int:
+    """Mirror src/data/Parse_Commitment_Code.m disjoint integer namespace."""
+    s = (raw_id or "").strip()
+    if not s:
+        return 0
+    head = s.split("_")[0].upper()
+    m = re.match(r"^([CWKEAI])(\d{1,2})$", head)
+    if not m:
+        return 0
+    pfx, slot = m.group(1), int(m.group(2))
+    if slot < 1:
+        return 0
+    if pfx == "C":
+        return slot if slot <= 90 else 0
+    if pfx == "W":
+        return (90 + slot) if slot <= 4 else 0
+    if pfx == "K":
+        return (100 + slot) if slot <= 99 else 0
+    if pfx == "E":
+        return (200 + slot) if slot <= 99 else 0
+    if pfx == "A":
+        return (300 + slot) if slot <= 99 else 0
+    if pfx == "I":
+        return (400 + slot) if slot <= 99 else 0
+    return 0
+
+
 def invert_square_matrix(mat: List[List[float]]) -> List[List[float]]:
     n = len(mat)
     aug = [
@@ -81,12 +108,17 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
     ), "Incidence SDG_ID mismatch"
     assert [r["SDG_ID"] for r in gamma_rows] == sdg_ids, "Gamma SDG_ID mismatch"
 
-    commit_ids = [r["Commitment_ID"] for r in fisc_nz]
+    all_nz_cids = [r["Commitment_ID"] for r in fisc_nz]
+    all_nz_codes = [parse_commitment_code_py(cid) for cid in all_nz_cids]
+    assert all(cn > 0 for cn in all_nz_codes), "Invalid Commitment_ID in sdg_commitment_fiscal_NZ.csv"
+
+    stat_indices = [i for i, cn in enumerate(all_nz_codes) if cn <= 90]
+    commit_ids = [all_nz_cids[i] for i in stat_indices]
     M = len(commit_ids)
-    assert M == 36, f"Expected M = 36 canonical commitments (35 domestic + C33 boundary), got {M}"
-    assert [r["Commitment_ID"] for r in fisc_fi] == commit_ids, "NZ/FI Commitment_ID mismatch"
-    assert [r["Commitment_ID"] for r in fisc_se] == commit_ids, "NZ/SE Commitment_ID mismatch"
-    code_nums = [int(cid.split("_")[0][1:]) for cid in commit_ids]
+    assert M == 36, f"Expected M = 36 statutory C commitments (35 domestic + C33 boundary), got {M}"
+    assert [r["Commitment_ID"] for r in fisc_fi] == commit_ids, "NZ/FI statutory Commitment_ID mismatch"
+    assert [r["Commitment_ID"] for r in fisc_se] == commit_ids, "NZ/SE statutory Commitment_ID mismatch"
+    code_nums = [all_nz_codes[i] for i in stat_indices]
 
     gamma_s = [[round(float(r[sid]), 6) for sid in sdg_ids] for r in gamma_rows]
     gamma_off = [[0.0 if i == j else gamma_s[i][j] for j in range(K)] for i in range(K)]
@@ -127,7 +159,8 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
         inv_reg = invert_square_matrix(reg_mat)
         pi_tikh_blind = [[round(tikh_kappa * inv_reg[i][j], 6) for j in range(K)] for i in range(K)]
 
-        return {
+        stat_fisc_rows = [fr for fr in fisc_rows if parse_commitment_code_py(fr["Commitment_ID"]) <= 90]
+        out_jur: Dict[str, Any] = {
             "shortLabels": [r["Short_Label"] for r in spec_rows],
             "halfLife": [round(float(r["Half_Life_Yrs"]), 4) for r in spec_rows],
             "ageOnset": [round(float(r["Age_Onset_Yrs"]), 4) for r in spec_rows],
@@ -145,8 +178,29 @@ def load_sdg_dual_ledger_payload(sdg_dir: Path) -> Dict[str, Any]:
             "P": p_mat,
             "tikhKappa": round(tikh_kappa, 6),
             "PiTikhBlind": pi_tikh_blind,
-            "tauOnset": [round(float(fr["Tau_Onset_Yrs"]), 4) for fr in fisc_rows],
+            "tauOnset": [round(float(fr["Tau_Onset_Yrs"]), 4) for fr in stat_fisc_rows],
         }
+        if len(fisc_rows) > M:
+            all_cids_j = [fr["Commitment_ID"] for fr in fisc_rows]
+            p_all = [[round(float(r[cid]), 6) for cid in all_cids_j] for r in inc_rows]
+            m_all = len(all_cids_j)
+            g_all = [
+                [sum(p_all[i][m] * p_all[j][m] for m in range(m_all)) for j in range(K)]
+                for i in range(K)
+            ]
+            tk_all = sum(g_all[i][i] for i in range(K)) / float(K)
+            reg_all = [
+                [g_all[i][j] + (tk_all if i == j else 0.0) for j in range(K)]
+                for i in range(K)
+            ]
+            inv_all = invert_square_matrix(reg_all)
+            out_jur["MAll"] = m_all
+            out_jur["codeNumsAll"] = [parse_commitment_code_py(cid) for cid in all_cids_j]
+            out_jur["PAll"] = p_all
+            out_jur["tauOnsetAll"] = [round(float(fr["Tau_Onset_Yrs"]), 4) for fr in fisc_rows]
+            out_jur["tikhKappaAll"] = round(tk_all, 6)
+            out_jur["PiTikhBlindAll"] = [[round(tk_all * inv_all[i][j], 6) for j in range(K)] for i in range(K)]
+        return out_jur
 
     return {
         "K": K,
@@ -258,16 +312,8 @@ def load_channel_impacts_js_payload(repo_root: Path) -> Dict[str, Any]:
         if r["Engine_Scope"].strip() not in js_scopes:
             continue
         sid = r["Source_ID"].strip()
-        if sid.startswith("W1_"):
-            scode = 91
-        elif sid.startswith("W2_"):
-            scode = 92
-        elif sid.startswith("W3_"):
-            scode = 93
-        elif sid.startswith("W4_"):
-            scode = 94
-        else:
-            scode = int(sid[1:])
+        scode = parse_commitment_code_py(sid)
+        assert scode > 0, f"Unrecognized Source_ID {sid!r} in commitment_channel_impacts.csv"
         sb = 0 if r["Sign_Branch"] == "signed" else (1 if r["Sign_Branch"] == "pos" else -1)
         op = 1 if r["Op"] == "add" else (2 if r["Op"] == "mult" else 3)
         fl = None if r["Floor"].strip() == "-Inf" else float(r["Floor"])
@@ -279,6 +325,264 @@ def load_channel_impacts_js_payload(repo_root: Path) -> Dict[str, Any]:
         ]
         rows_compact.append([scode, sb, r["Target_Channel"].strip(), op, fl, c4, r["Gate_Rule"].strip()])
     return {"gates": gates, "rows": rows_compact}
+
+
+def load_era_explorer_payload(repo_root: Path) -> Dict[str, Any]:
+    """Load Wave 3 multi-era presets, prefixed historical commitments (E/K/A), and switching costs."""
+    pol_dir = repo_root / "profiles" / "NZ_Dunedin1972" / "policies"
+    cat_rows = read_csv_rows(pol_dir / "commitment_catalog.csv")
+    sw_rows = read_csv_rows(pol_dir / "commitment_switching_costs.csv")
+    bundles_txt = (pol_dir / "policy_bundles.yaml").read_text(encoding="utf-8")
+
+    grp_by_prefix = {
+        "E": "English 10-17",
+        "K": "Key 08-13",
+        "A": "Ardern 17-23",
+    }
+    short_era_labels = {
+        "era_key_2008_2012": "Key (2008-12)",
+        "era_english_2013_2017": "English (2013-17)",
+        "era_ardern_2017_2023": "Ardern (2017-23)",
+        "era_ardern_keep2017_counterfactual": "Ardern Keep-2017 (CF)",
+        "era_luxon_coalition_2023_2026": "Luxon Coalition (2023-26)",
+    }
+    profile_to_explorer_tag = {
+        "NZ_Dunedin1972": "Dunedin_22",
+        "NZ_GUiNZ2009": "MetroSqueeze_GUiNZ",
+        "NZ_Ardern2017": "MetroSqueeze_GUiNZ",
+    }
+
+    cid_to_code: Dict[str, int] = {}
+    hist_rows_js: List[Dict[str, Any]] = []
+    for r in cat_rows:
+        cid = r["Commitment_ID"].strip()
+        cn = parse_commitment_code_py(cid)
+        assert cn > 0, f"Invalid Commitment_ID {cid!r}"
+        cid_to_code[cid] = cn
+        if cn <= 90:
+            continue
+        code_tag = cid.split("_")[0].upper()
+        pfx = code_tag[0]
+        orient = r["Orientation_Convention"].strip()
+        ref_dir = 1 if orient == "tax_and_capital_relief" else -1
+        slug_parts = [p for p in cid.lower().split("_")[1:] if len(p) >= 3]
+        aliases = [code_tag.lower(), cid.lower()] + slug_parts[:3]
+        hist_rows_js.append(
+            {
+                "codeNum": cn,
+                "code": code_tag,
+                "cid": cid,
+                "grp": grp_by_prefix.get(pfx, "Historical"),
+                "lane": int(float(r["Portfolio_Lane"])),
+                "cat": int(float(r["Mirage_Category"])),
+                "claimed": round(float(r["Claimed_4Yr_BCurr"]), 4),
+                "claimedPos": round(float(r["Claimed_Pos_4Yr_BCurr"]), 4),
+                "mirageSign": round(float(r["Fiscal_Mirage_Sign"]), 4),
+                "miragePosSign": round(float(r["Mirage_Pos_Sign"]), 4),
+                "tau": round(float(r["Tau_Onset_Yrs"]), 4),
+                "tauPos": round(float(r["Tau_Pos_Yrs"]), 4),
+                "refDir": ref_dir,
+                "posOnly": bool(int(float(r["Is_Positive_Only"]))),
+                "isCore13": r["PassThrough_Regime"].strip().lower() == "core13",
+                "skillEmig": round(float(r["Skill_Emig_Elast"]), 6),
+                "metroEmig": round(float(r["Metro_Emig_Elast"]), 6),
+                "pairScale": 1.0,
+                "shockLbl": r["Short_Label"].strip(),
+                "reformLbl": r["Reform_Label"].strip(),
+                "arch": r["Persistence_Archetype"].strip(),
+                "sustShare": round(float(r["Sustained_Share"]), 4),
+                "decayRate": round(float(r["Decay_Rate_Yr"]), 4),
+                "hystMult": round(float(r["Hysteresis_Mult"]), 4),
+                "aliases": list(dict.fromkeys(aliases)),
+            }
+        )
+
+    sw_by_code: Dict[str, Dict[str, Any]] = {}
+    for r in sw_rows:
+        cid = r["Commitment_ID"].strip()
+        cn = cid_to_code.get(cid) or parse_commitment_code_py(cid)
+        if cn > 0:
+            sw_by_code[str(cn)] = {
+                "startupSunkB": round(float(r["Startup_Sunk_BCurr"]), 4),
+                "windDownSunkB": round(float(r["WindDown_Sunk_BCurr"]), 4),
+                "windDownFte": round(float(r["WindDown_JobLoss_FTE"]), 1),
+                "churnRatchet": round(float(r["Churn_Emig_Ratchet"]), 6),
+                "sourceNote": r["Source_Note"].strip(),
+            }
+
+    order_m = re.search(r"Era_Preset_Order:\s*\[([^\]]+)\]", bundles_txt)
+    assert order_m, "Missing Metadata.Era_Preset_Order in policy_bundles.yaml"
+    era_order = [tok.strip().strip('"').strip("'") for tok in order_m.group(1).split(",") if tok.strip()]
+
+    blocks: Dict[str, Dict[str, str]] = {}
+    cur_block: str | None = None
+    for raw_ln in bundles_txt.splitlines():
+        ln = raw_ln.split("#", 1)[0].rstrip()
+        if not ln.strip():
+            continue
+        top_m = re.match(r"^([A-Za-z0-9_]+):\s*$", ln)
+        if top_m:
+            cur_block = top_m.group(1)
+            blocks[cur_block] = {}
+            continue
+        if cur_block is not None:
+            kv_m = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*(.+?)\s*$", ln)
+            if kv_m:
+                blocks[cur_block][kv_m.group(1)] = kv_m.group(2).strip().strip('"').strip("'")
+
+    eras_payload: List[Dict[str, Any]] = []
+    for eid in era_order:
+        assert eid in blocks, f"Era preset {eid!r} missing from policy_bundles.yaml"
+        blk = blocks[eid]
+        prof_anc = blk.get("Profile_Anchor", "NZ_Dunedin1972")
+        alias = blk.get("Legacy_Alias", eid)
+        dials: Dict[str, float] = {}
+        for k, v in blk.items():
+            if k in ("Label", "Legacy_Alias", "Reanchor_2023", "Profile_Anchor", "LTFM_Vintage", "Shock_LTFM_Vintage"):
+                continue
+            cn = cid_to_code.get(k) or parse_commitment_code_py(k)
+            if cn > 0:
+                dials[str(cn)] = round(float(v), 4)
+        ltfm_vin = blk.get("LTFM_Vintage", "LTFM_2025").strip().strip('"').strip("'")
+        shk_vin = blk.get("Shock_LTFM_Vintage", "").strip().strip('"').strip("'")
+        eras_payload.append(
+            {
+                "id": eid,
+                "label": blk.get("Label", eid),
+                "shortLabel": short_era_labels.get(eid, alias),
+                "legacyAlias": alias,
+                "profileAnchor": prof_anc,
+                "ltfmVintage": ltfm_vin,
+                "shockLtfmVintage": shk_vin,
+                "explorerProfileTag": profile_to_explorer_tag.get(prof_anc, "Dunedin_22"),
+                "isCounterfactual": ("counterfactual" in eid.lower()) or ("counterfactual" in alias.lower()),
+                "dialsByCodeNum": dials,
+            }
+        )
+
+    ltfm_payload = load_ltfm_vintages_js_payload(pol_dir / "ltfm_vintages.yaml", cid_to_code)
+
+    return {
+        "eraPresetOrder": era_order,
+        "eras": eras_payload,
+        "historicalCatalogRows": hist_rows_js,
+        "switchingCostsByCodeNum": sw_by_code,
+        "ltfmVintageOrder": ltfm_payload["vintageOrder"],
+        "canonicalLockVintage": ltfm_payload["canonicalLockVintage"],
+        "ltfmVintages": ltfm_payload["vintages"],
+    }
+
+
+def load_ltfm_vintages_js_payload(ltfm_yaml_path: Path, cid_to_code: Dict[str, int]) -> Dict[str, Any]:
+    """Parse declarative 2-level ltfm_vintages.yaml (including 6-yr pre-era run-up & shock vintages)."""
+    assert ltfm_yaml_path.is_file(), f"Missing declarative vintage LTFM spec: {ltfm_yaml_path}"
+    raw_txt = ltfm_yaml_path.read_text(encoding="utf-8")
+    ord_m = re.search(r"Vintage_Order:\s*\[([^\]]+)\]", raw_txt)
+    assert ord_m, "Missing Metadata.Vintage_Order in ltfm_vintages.yaml"
+    v_order = [t.strip().strip('"').strip("'") for t in ord_m.group(1).split(",") if t.strip()]
+    lock_m = re.search(r'Canonical_Lock_Vintage:\s*"?([A-Za-z0-9_]+)"?', raw_txt)
+    canon_lock = lock_m.group(1) if lock_m else "LTFM_2025"
+
+    v_blocks: Dict[str, Dict[str, Any]] = {}
+    cur_top: str | None = None
+    for raw_ln in raw_txt.splitlines():
+        ln = raw_ln.split("#", 1)[0].rstrip()
+        if not ln.strip():
+            continue
+        m_top = re.match(r"^([A-Za-z0-9_]+):\s*$", ln)
+        if m_top:
+            cur_top = m_top.group(1)
+            if cur_top != "Metadata":
+                v_blocks[cur_top] = {"bakedByCodeNum": {}, "pre6YrDebtPct": [], "pre6YrObegalPct": []}
+            continue
+        if not cur_top or cur_top == "Metadata":
+            continue
+        m_bc = re.match(r"^\s{2}Baked_Carryover_Commitments:\s*\[(.*)\]\s*$", ln)
+        if m_bc:
+            inner = m_bc.group(1).strip()
+            if inner:
+                for tok in inner.split(","):
+                    item = tok.strip().strip('"').strip("'")
+                    if not item or item.upper() == "NONE":
+                        continue
+                    if "=" in item:
+                        ck, cv_s = item.split("=", 1)
+                        val = float(cv_s.strip())
+                    else:
+                        ck, val = item, 1.0
+                    ck = ck.strip()
+                    cn = cid_to_code.get(ck) or parse_commitment_code_py(ck)
+                    assert cn > 0, f"Unknown Baked_Carryover_Commitments key {ck} in {cur_top}"
+                    v_blocks[cur_top]["bakedByCodeNum"][str(cn)] = round(val, 4)
+            continue
+        m_p6 = re.match(r"^\s{2}Pre6Yr_Debt_PctGDP:\s*\[(.*)\]\s*$", ln)
+        if m_p6:
+            v_blocks[cur_top]["pre6YrDebtPct"] = [round(float(x.strip()), 2) for x in m_p6.group(1).split(",") if x.strip()]
+            continue
+        m_ob6 = re.match(r"^\s{2}Pre6Yr_OBEGAL_PctGDP:\s*\[(.*)\]\s*$", ln)
+        if m_ob6:
+            v_blocks[cur_top]["pre6YrObegalPct"] = [round(float(x.strip()), 2) for x in m_ob6.group(1).split(",") if x.strip()]
+            continue
+        m_ecap = re.match(r"^\s{2}Emig_Outflow_Rate_Cap:\s*([0-9.+-eE]+)\s*$", ln)
+        if m_ecap:
+            v_blocks[cur_top]["emigOutflowRateCap"] = round(float(m_ecap.group(1)), 4)
+            continue
+        m_kv = re.match(r"^\s{2}([A-Za-z0-9_]+):\s*(.*?)\s*$", ln)
+        if m_kv:
+            k, v_str = m_kv.group(1), m_kv.group(2).strip().strip('"').strip("'")
+            v_blocks[cur_top][k] = v_str
+
+    vintages_out: Dict[str, Any] = {}
+    for vid in v_order:
+        assert vid in v_blocks, f"Vintage {vid} missing from ltfm_vintages.yaml"
+        b = v_blocks[vid]
+        paired_cid = b.get("Paired_Shock_Commitment", "").strip()
+        paired_code = (cid_to_code.get(paired_cid) or parse_commitment_code_py(paired_cid)) if paired_cid else 0
+        d_init = float(b["Debt_Init_PctGDP"])
+        pre6 = b["pre6YrDebtPct"]
+        assert len(pre6) == 7 and abs(pre6[-1] - d_init) < 1e-6, (
+            f"Pre6Yr_Debt_PctGDP in {vid} must have 7 annual points ending at Debt_Init_PctGDP ({d_init}), got {pre6}"
+        )
+        vintages_out[vid] = {
+            "id": vid,
+            "label": b["Label"],
+            "shortLabel": b["Short_Label"],
+            "toggleLabel": b.get("Toggle_Label", b["Short_Label"]),
+            "statementYear": int(float(b["Statement_Year"])),
+            "displayStartYear": int(float(b.get("Display_Start_Year", "2023"))),
+            "sourceAnchor": b["Source_Anchor"],
+            "isCanonical2025": str(b.get("Is_Canonical_2025", "false")).lower() == "true",
+            "isMidEraShock": str(b.get("Is_Mid_Era_Shock", "false")).lower() == "true",
+            "pairedShockCommitment": paired_cid,
+            "pairedShockCodeNum": paired_code,
+            "pre6YrDebtPct": pre6,
+            "pre6YrObegalPct": b["pre6YrObegalPct"],
+            "emigOutflowRateCap": float(b.get("emigOutflowRateCap", 0.04)),
+            "pre6YrGdpGrowthYr": float(b.get("Pre6Yr_RealGDP_Growth_Yr", b["Real_GDP_Growth_Yr"])),
+            "debtInitPct": d_init,
+            "debtYr3Pct": float(b["Debt_Yr3_PctGDP"]),
+            "debtYr42Pct": float(b["Debt_Yr42_PctGDP"]),
+            "debtYr60Pct": float(b["Debt_Yr60_PctGDP"]),
+            "debtPower": float(b["Debt_Power"]),
+            "taxInitPct": float(b["Tax_Init_PctGDP"]),
+            "taxDrift60Pp": float(b["Tax_Drift_60Yr_Pp"]),
+            "taxPower": float(b["Tax_Power"]),
+            "gdpB0": float(b["GDP_B0"]),
+            "realGdpGrowthYr": float(b["Real_GDP_Growth_Yr"]),
+            "compoundRateYr": float(b["Compound_Rate_Yr"]),
+            "realYieldBase": float(b["Real_Bond_Yield_Base"]),
+            "realYieldThreshPct": float(b["Real_Bond_Yield_Threshold_PctGDP"]),
+            "realYieldSlope": float(b["Real_Bond_Yield_Slope"]),
+            "realYieldGamma": float(b["Real_Bond_Yield_Gamma"]),
+            "realYieldMaxEx": float(b["Real_Bond_Yield_MaxEx"]),
+            "ltfmNetMigBaseK": float(b["LTFM_Net_Mig_Base_k"]),
+            "bakedByCodeNum": b["bakedByCodeNum"],
+        }
+    return {
+        "vintageOrder": v_order,
+        "canonicalLockVintage": canon_lock,
+        "vintages": vintages_out,
+    }
 
 
 def load_rates_cap_camouflage_payload(

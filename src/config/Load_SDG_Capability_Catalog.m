@@ -144,11 +144,17 @@ H_U_Congest   = P_Mat' * Gamma_Diag    * P_Mat;
 H_U_Topkis    = P_Mat' * Gamma_OffDiag * P_Mat;
 H_U_Net       = H_U_Congest + H_U_Topkis;
 
-% Convention-2 2024-26 shock sign (+1 on canonical C06, C07, C08, C33; -1 otherwise) & Constructive sign:
-code_nums_col  = CommitCat.Code_Nums(:);
-shk_canon_32   = -ones(M_canon, 1);
-shk_canon_32(ismember(canon_codes_32, [6; 7; 8; 33])) = +1.0;
-Shock_Orient        = sign(T_Avg' * shk_canon_32);
+% Convention-2 2024-26 shock sign (+1 on tax_and_capital_relief rows such as C06..C08, C33, E05, K04, A06; -1 otherwise):
+code_nums_col    = CommitCat.Code_Nums(:);
+tax_relief_codes = [6; 7; 8; 33];
+if isfield(CommitCat, 'Catalog_Table') && isfield(CommitCat.Catalog_Table, 'Orientation_Convention')
+    orient_strs      = cellstr(CommitCat.Catalog_Table.Orientation_Convention(:));
+    cat_relief_codes = code_nums_col(strcmp(orient_strs, 'tax_and_capital_relief'));
+    tax_relief_codes = unique([tax_relief_codes; cat_relief_codes(:)]);
+end
+shk_canon_32 = -ones(M_canon, 1);
+shk_canon_32(ismember(canon_codes_32, tax_relief_codes)) = +1.0;
+Shock_Orient = sign(T_Avg' * shk_canon_32);
 Shock_Orient(Shock_Orient == 0) = -1.0;
 Constructive_Orient = -Shock_Orient;
 
@@ -165,10 +171,15 @@ H_Con_Net      = H_Con_Congest + H_Con_Topkis;
 Pi_Spanned    = P_Mat * pinv(P_Mat);
 Pi_BlindSpot  = eye(K) - Pi_Spanned;
 
-G_Reach       = P_Mat * P_Mat';
-Tikh_Kappa    = trace(G_Reach) / K;
-Pi_Tikh_Blind = Tikh_Kappa * ((G_Reach + Tikh_Kappa * eye(K)) \ eye(K));
-Pi_Tikh_Reach = eye(K) - Pi_Tikh_Blind;
+c_stat_mask          = (code_nums_col <= 90);
+P_Stat_C             = P_Mat(:, c_stat_mask);
+G_Reach              = P_Stat_C * P_Stat_C';
+Tikh_Kappa           = trace(G_Reach) / K;
+Pi_Tikh_Blind        = Tikh_Kappa * ((G_Reach + Tikh_Kappa * eye(K)) \ eye(K));
+Pi_Tikh_Reach        = eye(K) - Pi_Tikh_Blind;
+G_Reach_All          = P_Mat * P_Mat';
+Tikh_Kappa_All       = trace(G_Reach_All) / K;
+Pi_Tikh_Blind_AllEra = Tikh_Kappa_All * ((G_Reach_All + Tikh_Kappa_All * eye(K)) \ eye(K));
 
 sing_vals       = svd(P_Mat);
 Half_Life_Yrs   = num_spec(:, 1);
@@ -252,6 +263,8 @@ SDGCat.Pi_BlindSpot           = Pi_BlindSpot;
 SDGCat.Tikh_Kappa             = Tikh_Kappa;
 SDGCat.Pi_Tikh_Reach          = Pi_Tikh_Reach;
 SDGCat.Pi_Tikh_Blind          = Pi_Tikh_Blind;
+SDGCat.Pi_Tikh_Blind_AllEra   = Pi_Tikh_Blind_AllEra;
+SDGCat.Is_Statutory_C         = c_stat_mask;
 SDGCat.LensMasks              = LensMasks;
 
 CacheMap.(cache_key) = SDGCat;
@@ -261,13 +274,16 @@ function [T_Map, canon_codes, is_legacy] = resolve_commitment_basis(inc_cids, ac
 M_canon     = numel(inc_cids);
 M_act       = numel(active_cids);
 canon_codes = zeros(M_canon, 1);
-c32_to_pos  = zeros(1, 90);
 for i = 1:M_canon
-    tok = regexp(inc_cids{i}, '^C0*(\d+)', 'tokens', 'once');
-    cn  = str2double(tok{1});
+    cn = Parse_Commitment_Code(inc_cids{i});
+    if cn <= 0
+        error('IGWelfare:SDGIncidenceMismatch', ...
+            'Invalid Commitment_ID "%s" in sdg_incidence_%s.csv.', inc_cids{i}, jur_code);
+    end
     canon_codes(i) = cn;
-    c32_to_pos(cn) = i;
 end
+c32_to_pos = zeros(1, max([94; canon_codes(:)]));
+c32_to_pos(canon_codes) = 1:M_canon;
 
 if isequal(inc_cids(:), active_cids(:))
     T_Map     = eye(M_canon);

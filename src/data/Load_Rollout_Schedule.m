@@ -144,15 +144,10 @@ end
 
 %% --- LOCAL HELPERS ---
 function fpath = resolve_sched_file(fname, DataSpec)
-p1 = fullfile(DataSpec.Profile_Dir, 'schedules', fname);
-if exist(p1, 'file') == 2
-    fpath = p1;
-    return;
-end
-if ~isempty(DataSpec.Parent_Profile_Dir)
-    p2 = fullfile(DataSpec.Parent_Profile_Dir, 'schedules', fname);
-    if exist(p2, 'file') == 2
-        fpath = p2;
+for k = 1:numel(DataSpec.Profile_Dir_Chain)
+    cand = fullfile(DataSpec.Profile_Dir_Chain{k}, 'schedules', fname);
+    if exist(cand, 'file') == 2
+        fpath = cand;
         return;
     end
 end

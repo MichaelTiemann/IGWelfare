@@ -3,6 +3,7 @@ Metadata:
   Catalog_File: "commitment_catalog.csv"
   Convention: "Convention_2_Atomic_Commitments_C01_C90"
   Default_Core13_PassThrough: 0.5915
+  Era_Preset_Order: ["era_key_2008_2012", "era_english_2013_2017", "era_ardern_2017_2023", "era_ardern_keep2017_counterfactual", "era_luxon_coalition_2023_2026"]
 
 baseline_2023:
   Label: "0. Pre-Shock 2023 Baseline Anchor (SS0_2023)"
@@ -439,3 +440,145 @@ inverted_2026_plus_ss1:
   C74_ss1_age20_youth_capital_grant: 1.0
   C75_ss1_income_geography_bridge: 1.0
   C76_ss1_productive_zh_firm_and_foodhubs: 1.0
+
+# ==============================================================================
+# 5. HISTORICAL ERA PRESETS (2008-2012 KEY, 2013-2017 ENGLISH, 2017-2023 ARDERN, 2023-2026 LUXON)
+# ==============================================================================
+
+era_key_2008_2012:
+  Label: "12A. Key Fifth National Government Term 1 / Early Term 2 (2008-2012 Enacted Portfolio)"
+  Legacy_Alias: "Key_2008_2012"
+  Profile_Anchor: "NZ_GUiNZ2009"
+  LTFM_Vintage: "LTFM_2006"
+  Shock_LTFM_Vintage: "LTFM_2009"
+  E01_tax_switch_2010: 1.0
+  K01_ultra_fast_broadband_ufb: 1.0
+  K02_roads_of_national_significance: 1.0
+  K04_90day_employment_trials: 1.0
+  K05_national_standards_charter_schools: 1.0
+
+era_english_2013_2017:
+  Label: "12B. English Post-Quake Consolidation & Social Investment Era (2013-2017 Enacted + Carryover)"
+  Legacy_Alias: "English_2013_2017"
+  Profile_Anchor: "NZ_GUiNZ2009"
+  LTFM_Vintage: "LTFM_2013"
+  E01_tax_switch_2010: 1.0
+  E02_gfc_fiscal_consolidation_mom: 1.0
+  E03_social_investment_idi_bps: 1.0
+  E04_auckland_unitary_plan_sha: 1.0
+  E05_family_incomes_package_2017: 1.0
+  K01_ultra_fast_broadband_ufb: 1.0
+  K02_roads_of_national_significance: 1.0
+  K03_welfare_reform_work_testing: 1.0
+  K04_90day_employment_trials: 1.0
+  K05_national_standards_charter_schools: 1.0
+
+era_ardern_2017_2023:
+  Label: "12C. Ardern Sixth Labour Government (2017-2023 Enacted Portfolio + 2018 Repeals)"
+  Legacy_Alias: "Ardern_2017_2023"
+  Profile_Anchor: "NZ_Ardern2017"
+  LTFM_Vintage: "LTFM_2016"
+  Shock_LTFM_Vintage: "LTFM_2021"
+  E01_tax_switch_2010: 1.0
+  E03_social_investment_idi_bps: -1.0
+  E04_auckland_unitary_plan_sha: 1.0
+  E05_family_incomes_package_2017: -1.0
+  K01_ultra_fast_broadband_ufb: 1.0
+  K02_roads_of_national_significance: -0.5
+  K03_welfare_reform_work_testing: -1.0
+  K04_90day_employment_trials: -1.0
+  K05_national_standards_charter_schools: -1.0
+  A01_families_package_best_start: 1.0
+  A02_top_39pct_paye_bracket_2021: 1.0
+  A03_minimum_wage_lift_and_fpa: 1.0
+  A04_zero_carbon_act_ets_settings: 1.0
+  A05_kiwibuild_and_nps_ud_mdrs: 1.0
+  A06_covid_wage_subsidy_flp_impulse: 1.0
+  C01_landlord_interest_deductibility: 1.0
+  C03_ece_2yo_repeal_familyboost: 1.0
+  C04_tertiary_fees_free_repeal: 1.0
+  C05_smokefree_repeal_tobacco_cut: 1.0
+  C09_educator_kaiako_pay_squeeze: 1.0
+  C10_three_waters_repeal_rates_cap: 1.0
+  C11_clean_car_ev_discount_repeal: 1.0
+  C25_pay_equity_33_claims_urgency_repeal: 1.0
+  C26_ka_ora_ka_ako_school_lunch_outsource: 1.0
+  C27_kainga_ora_public_housing_freeze: 1.0
+  C32_active_transport_cycleway_cuts: 1.0
+  C51_paris_ndc_offshore_liability_and_cerf: 1.0
+
+era_ardern_keep2017_counterfactual:
+  Label: "12D. Counterfactual Ardern (2017-2023) Retaining English IDI/BPS & 2012-17 Guardrails"
+  Legacy_Alias: "Ardern_Keep2017Reforms_Counterfactual"
+  Profile_Anchor: "NZ_Ardern2017"
+  LTFM_Vintage: "LTFM_2016"
+  Shock_LTFM_Vintage: "LTFM_2021"
+  E01_tax_switch_2010: 1.0
+  E03_social_investment_idi_bps: 1.0
+  E04_auckland_unitary_plan_sha: 1.0
+  E05_family_incomes_package_2017: -1.0
+  K01_ultra_fast_broadband_ufb: 1.0
+  K02_roads_of_national_significance: -0.5
+  K03_welfare_reform_work_testing: 1.0
+  K04_90day_employment_trials: 1.0
+  K05_national_standards_charter_schools: 1.0
+  A01_families_package_best_start: 1.0
+  A02_top_39pct_paye_bracket_2021: 1.0
+  A03_minimum_wage_lift_and_fpa: 1.0
+  A04_zero_carbon_act_ets_settings: 1.0
+  A05_kiwibuild_and_nps_ud_mdrs: 1.0
+  A06_covid_wage_subsidy_flp_impulse: 1.0
+  C01_landlord_interest_deductibility: 1.0
+  C03_ece_2yo_repeal_familyboost: 1.0
+  C04_tertiary_fees_free_repeal: 1.0
+  C05_smokefree_repeal_tobacco_cut: 1.0
+  C09_educator_kaiako_pay_squeeze: 1.0
+  C10_three_waters_repeal_rates_cap: 1.0
+  C11_clean_car_ev_discount_repeal: 1.0
+  C25_pay_equity_33_claims_urgency_repeal: 1.0
+  C26_ka_ora_ka_ako_school_lunch_outsource: 1.0
+  C27_kainga_ora_public_housing_freeze: 1.0
+  C32_active_transport_cycleway_cuts: 1.0
+  C51_paris_ndc_offshore_liability_and_cerf: 1.0
+
+era_luxon_coalition_2023_2026:
+  Label: "12E. Luxon Sixth National Coalition (2023-2026 Enacted Portfolio + Historical Carryover)"
+  Legacy_Alias: "Luxon_2023_2026"
+  Profile_Anchor: "NZ_Dunedin1972"
+  LTFM_Vintage: "LTFM_2025"
+  E01_tax_switch_2010: 1.0
+  E03_social_investment_idi_bps: 0.5
+  E04_auckland_unitary_plan_sha: 1.0
+  K01_ultra_fast_broadband_ufb: 1.0
+  K02_roads_of_national_significance: 1.0
+  K03_welfare_reform_work_testing: 1.0
+  K04_90day_employment_trials: 1.0
+  K05_national_standards_charter_schools: 1.0
+  A01_families_package_best_start: 1.0
+  A02_top_39pct_paye_bracket_2021: 1.0
+  A03_minimum_wage_lift_and_fpa: -0.5
+  A04_zero_carbon_act_ets_settings: -0.5
+  A05_kiwibuild_and_nps_ud_mdrs: -0.5
+  C01_landlord_interest_deductibility: -1.0
+  C02_core_public_service_cuts: -1.0
+  C03_ece_2yo_repeal_familyboost: -1.0
+  C04_tertiary_fees_free_repeal: -1.0
+  C05_smokefree_repeal_tobacco_cut: -1.0
+  C06_income_tax_bracket_relief: 1.0
+  C07_active_investor_plus_visa: 1.0
+  C08_immediate_asset_expensing_20pct: 1.0
+  C09_educator_kaiako_pay_squeeze: -1.0
+  C10_three_waters_repeal_rates_cap: -1.0
+  C11_clean_car_ev_discount_repeal: -1.0
+  C21_callaghan_commercialization_abolition: -1.0
+  C22_marsden_endeavour_science_cuts: -1.0
+  C23_irex_ferry_port_cancellation: -1.0
+  C24_dunedin_hospital_clinical_freeze: -1.0
+  C25_pay_equity_33_claims_urgency_repeal: -1.0
+  C26_ka_ora_ka_ako_school_lunch_outsource: -1.0
+  C27_kainga_ora_public_housing_freeze: -1.0
+  C28_kiwisaver_govt_match_halving: -1.0
+  C29_grassroots_arts_sport_civic_cuts: -1.0
+  C31_niwa_earth_telemetry_restructuring: -1.0
+  C32_active_transport_cycleway_cuts: -1.0
+  C51_paris_ndc_offshore_liability_and_cerf: -1.0
