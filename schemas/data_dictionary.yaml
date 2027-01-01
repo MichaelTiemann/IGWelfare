@@ -1384,8 +1384,8 @@ explorer_payload_layer:
     mirage:
       builder_module: "scripts/explorers/mirage_builder.py"
       target_html: "docs/igwelfare_policy_mirage_explorer.html"
-      embedded_script_ids: [mirage-profile-specs-data, mirage-channel-impacts-data, mirage-rates-cap-data, mirage-sdg-catalog-data, fg4-consolidated-reality-data]
-      required_top_keys: [profile_specs, sdg_catalog, channel_impacts, rates_cap_camouflage, consolidated_reality]
+      embedded_script_ids: [mirage-profile-specs-data, mirage-channel-impacts-data, mirage-era-catalog-data, mirage-rates-cap-data, mirage-sdg-catalog-data, fg4-consolidated-reality-data]
+      required_top_keys: [profile_specs, sdg_catalog, channel_impacts, era_catalog, rates_cap_camouflage, consolidated_reality]
       profile_specs:
         keying: "canonical_legacy_aliases"
         min_keys_per_entry: 16
@@ -1401,6 +1401,17 @@ explorer_payload_layer:
         required_gate_keys: [C06_C73_TaxPersist_Offset, C06_SunkDebt_BaseShare, C75_SS2_GeoRetire_Share, W2_C75_Boost_Coeff, C78_GeoRetire_PAYE_Bonus, C33_CleanExergy_FX_Shield, C33_CleanExergy_Tax_Offset, Metro_Emig_Wt_Rural]
         row_tuple_len: 7
         min_row_count: 170
+      era_catalog:
+        required_keys: [eraPresetOrder, eras, historicalCatalogRows, switchingCostsByCodeNum, ltfmVintageOrder, canonicalLockVintage, ltfmVintages]
+        expected_era_count: 5
+        expected_historical_row_count: 16
+        min_switching_cost_entries: 36
+        expected_ltfm_vintages: [LTFM_2006, LTFM_2009, LTFM_2013, LTFM_2016, LTFM_2021, LTFM_2025]
+        canonical_lock_vintage: "LTFM_2025"
+        era_entry_required_keys: [id, label, shortLabel, profileAnchor, ltfmVintage, explorerProfileTag, isCounterfactual, dialsByCodeNum]
+        historical_row_required_keys: [codeNum, code, cid, grp, lane, cat, claimed, refDir, shockLbl, reformLbl, arch]
+        switching_cost_required_keys: [startupSunkB, windDownSunkB, windDownFte, churnRatchet, sourceNote]
+        ltfm_vintage_required_keys: [id, label, shortLabel, statementYear, displayStartYear, sourceAnchor, isCanonical2025, pre6YrDebtPct, pre6YrObegalPct, debtInitPct, debtYr42Pct, debtYr60Pct, gdpB0, bakedByCodeNum]
       rates_cap_camouflage:
         keying: "canonical_legacy_aliases"
         min_keys_per_entry: 30

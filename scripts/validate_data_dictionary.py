@@ -549,6 +549,7 @@ def load_layer1_explorer_bundles(repo_root: Path, preloaded_seed_db: dict[str, A
         build_sankey_embedded_db,
         extract_sankey_seed_db,
         load_channel_impacts_js_payload,
+        load_era_explorer_payload,
         load_fiduciary_consolidated_reality_payload,
         load_observable_profiles,
         load_rates_cap_camouflage_payload,
@@ -573,6 +574,7 @@ def load_layer1_explorer_bundles(repo_root: Path, preloaded_seed_db: dict[str, A
         "profile_specs": build_mirage_profile_specs(profs),
         "sdg_catalog": load_sdg_dual_ledger_payload(sdg_dir),
         "channel_impacts": load_channel_impacts_js_payload(repo_root),
+        "era_catalog": load_era_explorer_payload(repo_root),
         "rates_cap_camouflage": rates_cap_payload,
         "consolidated_reality": load_fiduciary_consolidated_reality_payload(
             repo_root, profs, rates_cap_payload, output_dir
@@ -753,6 +755,51 @@ def validate_explorer_payload_layer(
         if any(not isinstance(r, (list, tuple)) or len(r) != tup_len for r in crows):
             errors.append(f"[Layer 3] mirage.channel_impacts.rows must be {tup_len}-tuples")
 
+        ec = m_data.get("era_catalog", {})
+        ec_spec = m_spec.get("era_catalog", {})
+        if not isinstance(ec, dict):
+            errors.append("[Layer 3] mirage.era_catalog must be a dict")
+        elif ec_spec:
+            for rk in ec_spec["required_keys"]:
+                if rk not in ec:
+                    errors.append(f"[Layer 3] mirage.era_catalog missing '{rk}'")
+            exp_eras = ec_spec["expected_era_count"]
+            eras_list = ec.get("eras", [])
+            if len(ec.get("eraPresetOrder", [])) != exp_eras or len(eras_list) != exp_eras:
+                errors.append(f"[Layer 3] mirage.era_catalog eraPresetOrder/eras count != {exp_eras}")
+            for e_idx, e_ent in enumerate(eras_list):
+                for rk in ec_spec["era_entry_required_keys"]:
+                    if not isinstance(e_ent, dict) or rk not in e_ent:
+                        errors.append(f"[Layer 3] mirage.era_catalog.eras[{e_idx}] missing '{rk}'")
+            hrows = ec.get("historicalCatalogRows", [])
+            exp_hrows = ec_spec["expected_historical_row_count"]
+            if len(hrows) != exp_hrows:
+                errors.append(f"[Layer 3] mirage.era_catalog.historicalCatalogRows count {len(hrows)} != {exp_hrows}")
+            for h_idx, h_ent in enumerate(hrows):
+                for rk in ec_spec["historical_row_required_keys"]:
+                    if not isinstance(h_ent, dict) or rk not in h_ent:
+                        errors.append(f"[Layer 3] mirage.era_catalog.historicalCatalogRows[{h_idx}] missing '{rk}'")
+            sw_map = ec.get("switchingCostsByCodeNum", {})
+            if not isinstance(sw_map, dict) or len(sw_map) < ec_spec["min_switching_cost_entries"]:
+                errors.append("[Layer 3] mirage.era_catalog.switchingCostsByCodeNum count below minimum")
+            else:
+                for cnum, sw_ent in sw_map.items():
+                    for rk in ec_spec["switching_cost_required_keys"]:
+                        if not isinstance(sw_ent, dict) or rk not in sw_ent:
+                            errors.append(f"[Layer 3] mirage.era_catalog.switchingCostsByCodeNum[{cnum}] missing '{rk}'")
+            if ec.get("canonicalLockVintage") != ec_spec["canonical_lock_vintage"]:
+                errors.append("[Layer 3] mirage.era_catalog.canonicalLockVintage != 'LTFM_2025'")
+            exp_vins = list(ec_spec["expected_ltfm_vintages"])
+            vins_map = ec.get("ltfmVintages", {})
+            if list(ec.get("ltfmVintageOrder", [])) != exp_vins or not isinstance(vins_map, dict) or set(vins_map.keys()) != set(exp_vins):
+                errors.append(f"[Layer 3] mirage.era_catalog LTFM vintages != {exp_vins}")
+            elif isinstance(vins_map, dict):
+                for vid in exp_vins:
+                    v_ent = vins_map.get(vid, {})
+                    for rk in ec_spec["ltfm_vintage_required_keys"]:
+                        if not isinstance(v_ent, dict) or rk not in v_ent:
+                            errors.append(f"[Layer 3] mirage.era_catalog.ltfmVintages[{vid}] missing '{rk}'")
+
         rcc = m_data.get("rates_cap_camouflage", {})
         if set(rcc.keys()) != set(canonical_aliases):
             errors.append("[Layer 3] mirage.rates_cap_camouflage keys != canonical_legacy_aliases")
@@ -855,6 +902,9 @@ def main() -> int:
     elapsed = time.perf_counter() - t0
     n_canon = len(schema["profiles_registry"]["canonical_profiles"])
     n_tables = len(schema["ledger_csv_layer"]["tables"])
+    exp_bundles = schema["explorer_payload_layer"]["bundles"]
+    n_exp_bundles = len(exp_bundles)
+    exp_html_blocks = sum(len(bs.get("embedded_script_ids", [])) for bs in exp_bundles.values())
 
     print("=== IGWelfare Canonical Data Dictionary Audit ===")
     print(f"  Schema version       : {schema.get('schema_version')}")
@@ -864,7 +914,10 @@ def main() -> int:
         f"  Layer 2 (Ledger CSV) : {csv_count} canonical CSVs validated across {n_tables} table schemas "
         f"({skipped_tables} deferred for unbuilt profile dirs, {aux_count} non-Table sidecars)"
     )
-    print(f"  Layer 3 (Explorers)  : 4/4 Layer 1 payload bundles + {html_json_blocks}/9 HTML JSON blocks checked")
+    print(
+        f"  Layer 3 (Explorers)  : {n_exp_bundles}/{n_exp_bundles} Layer 1 payload bundles + "
+        f"{html_json_blocks}/{exp_html_blocks} HTML JSON blocks checked"
+    )
     print(f"  Zero-Drift Markdown  : docs/DATA_DICTIONARY.md -> {md_sync_status}")
     print(f"  Elapsed time         : {elapsed:.3f}s")
 

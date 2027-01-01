@@ -35,9 +35,10 @@
     </div>
     <p>Compare 4-year operating cash budgets against 42-year general-equilibrium welfare, debt trajectories, and 8 accounting frameworks (incl. UN SDG &amp; BODE³ Lifetable and live <code>LTFM</code> migration) across NZ, Finland, and Sweden twins.</p>
   </div>
-  <div class="nav-tabs">
-    <button type="button" class="nav-tab active" data-tab="workbenchPane">1. Interactive Policy &amp; Wedge Explorer</button>
-    <button type="button" class="nav-tab" data-tab="readmePane">2. Algebraic, Shapley &amp; Accounting README</button>
+  <div class="nav-tabs" role="tablist" aria-label="Policy Mirage Explorer Pages">
+    <button type="button" class="nav-tab active" id="navTabPage1" data-page="1" data-tab="workbenchPane">1. Contemporary Policy Explorer (C01–C78 &amp; SS1/SS2)</button>
+    <button type="button" class="nav-tab" id="navTabPage2" data-page="2" data-tab="workbenchPane">2. Historical Era &amp; Whipsaw Explorer (2008–2026)</button>
+    <button type="button" class="nav-tab" id="navTabPage3" data-page="3" data-tab="readmePane">3. Policy Algebra &amp; Accounting Lessons</button>
   </div>
 </header>
 
@@ -119,7 +120,7 @@
           <span id="sdgFbBadge" class="badge badge-plum" style="font-size:10.5px;">Lenses 1–7 Floor</span>
         </div>
         </div>
-        <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+        <div id="pmCard1BlocksHint" style="font-size:11px; color:var(--muted); margin-top:5px;">
           Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).
         </div>
       </div>
@@ -230,8 +231,8 @@
 
     </div>
 
-    <!-- WAVE 3B: HISTORICAL ERA SELECTOR, MIN/MAX ENVELOPES & SWITCHING-COST LEDGER -->
-    <div class="era-explorer-card" id="pmEraExplorerCard">
+    <!-- WAVE 3B: HISTORICAL ERA SELECTOR, MIN/MAX ENVELOPES & SWITCHING-COST LEDGER (PAGE 2 ONLY) -->
+    <div class="era-explorer-card" id="pmEraExplorerCard" style="display:none;">
       <div class="era-bar-row">
         <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
           <strong style="color:#0d3b33; font-size:11.8px;">Historical Era &amp; 3-Step Counterfactuals:</strong>
@@ -344,7 +345,7 @@
       <!-- Left Sidebar: 4 Portfolio Lanes x Tri-State Toggles -->
       <div class="card">
         <h2>
-          <span>Atomic Commitments by Lane (<code>C01–78</code>, <code>E01–05</code>, <code>K01–05</code>, <code>A01–06</code>)</span>
+          <span id="sidebarCatalogHdrTitle">Atomic Commitments by Lane (<code>C01–C78</code>)</span>
           <span id="sidebarModeHdrBadge" style="font-size:11px; color:var(--muted); font-weight:600;">Shock | Off | +Reform</span>
         </h2>
         <div class="sidebar-fold-bar" id="pmLaneFoldBar">
@@ -421,10 +422,17 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TAB 2: ALGEBRAIC, SHAPLEY & PUBLIC-FINANCE ACCOUNTING README          -->
+  <!-- PAGE 3: POLICY ALGEBRA, SHAPLEY & PUBLIC-FINANCE ACCOUNTING LESSONS   -->
   <!-- ===================================================================== -->
   <div id="readmePane" class="tab-pane">
     <div class="readme-doc" id="readmeContent">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding:7px 11px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; font-size:12px;">
+        <span style="font-weight:700; color:#0d3b33;">Page 3 — Policy Algebra, Shapley &amp; Public-Finance Accounting Lessons</span>
+        <span style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="readme-return-btn" data-return-page="1" style="padding:3px 9px; font-size:11.3px; cursor:pointer; border:1px solid #0f705c; border-radius:5px; background:#ecfdf5; color:#065f46; font-weight:600;">&larr; Return to Page 1 (Contemporary Explorer)</button>
+          <button type="button" class="readme-return-btn" data-return-page="2" style="padding:3px 9px; font-size:11.3px; cursor:pointer; border:1px solid #334155; border-radius:5px; background:#ffffff; color:#0f293a; font-weight:600;">&larr; Open Page 2 (Historical Era Explorer)</button>
+        </span>
+      </div>
       <h1 style="margin-top:0; font-size:23px; color:#0d3b33;">Algebraic, Game-Theoretic &amp; Public-Finance Accounting Architecture</h1>
       <p style="color:#52606d; font-size:13.8px; margin-top:-4px;">
         <strong>Technical Reference Guide (README)</strong> — Companion to <code>Compose_Policy_Bundle.m</code>, <code>Load_Commitment_Catalog.m</code>, and <code>Plot_LTFM_Coalition_Shock_Mirage.m</code> in the <code>IGWelfare</code> 4-Region Overlapping-Generations (OLG) Workbench.

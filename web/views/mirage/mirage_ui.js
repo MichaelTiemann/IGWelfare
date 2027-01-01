@@ -35,12 +35,63 @@
   let activeView     = "multipliers";
   let activeTrajRefMode = "level";
   let activePayeArm  = 2;
+  let activePage = 1; // 1 = Contemporary Policy Explorer (Cxx), 2 = Historical Era & Whipsaw (52-row), 3 = Policy Algebra Lessons
+  let lastExplorerPage = 1;
   let activeReferenceEra = "";
+  let activeMidEraShockMode = "pre"; // "pre" | "shock"
+  let activeLtfmVintageId = IGW_ENGINE.CANONICAL_LTFM_ID || "LTFM_2025";
   let eraRefUVec = new Array(CAT.length).fill(0.0);
+  let sidebarDelegatedBound = false;
   const HIST_CHAINS_SUMMARY = IGW_ENGINE.evaluateCanonicalHistoricalChains();
   const collapsedLanes = new Set(); // multipliers | wedges | trajectory | lenses | actuarial
   let lastExportCSV = "";
   let lastExportName = "IGWelfare_Policy_Mirage_Export.csv";
+
+  function isRowVisibleOnPage(c, pageOpt) {
+    const pg = (pageOpt === undefined) ? activePage : pageOpt;
+    return pg === 1 ? (c.codeNum < 100) : true;
+  }
+
+  const DEFAULT_HIST_ERA_ID = (IGW_ENGINE.resolveEraPresetMeta && IGW_ENGINE.resolveEraPresetMeta("era_key_2008_2012"))
+    ? "era_key_2008_2012"
+    : "";
+  const DEFAULT_HIST_META = DEFAULT_HIST_ERA_ID ? IGW_ENGINE.resolveEraPresetMeta(DEFAULT_HIST_ERA_ID) : null;
+  const DEFAULT_HIST_UVEC = DEFAULT_HIST_ERA_ID ? IGW_ENGINE.getEraUVec(DEFAULT_HIST_ERA_ID) : new Array(CAT.length).fill(0.0);
+
+  const pageSnapshots = {
+    contemporary: {
+      itemState: CAT.map(c => (c.codeNum < 100 && INIT_2026_CODES.includes(c.codeNum) ? -1 : 0)),
+      activeProfile: "Dunedin_22",
+      activeLens: "lens4",
+      activeAuditIdx: 42,
+      activeHarvYrs: 20,
+      activePersistMode: "sustained",
+      activeView: "multipliers",
+      activePresetExpr: "coalition_2026"
+    },
+    historical: {
+      itemState: DEFAULT_HIST_ERA_ID
+        ? IGW_ENGINE.uVecToStateArr(DEFAULT_HIST_UVEC)
+        : CAT.map(c => (INIT_2026_CODES.includes(c.codeNum) ? -1 : 0)),
+      activeEraId: DEFAULT_HIST_ERA_ID,
+      midEraShockMode: "pre",
+      activeEnvMode: "",
+      matchEraProfile: true,
+      matchEraLtfm: true,
+      activeLtfmVintageId: (DEFAULT_HIST_META && DEFAULT_HIST_META.ltfmVintage)
+        ? DEFAULT_HIST_META.ltfmVintage
+        : (IGW_ENGINE.CANONICAL_LTFM_ID || "LTFM_2025"),
+      activeProfile: (DEFAULT_HIST_META && DEFAULT_HIST_META.explorerProfileTag)
+        ? DEFAULT_HIST_META.explorerProfileTag
+        : "Dunedin_22",
+      activeLens: "lens4",
+      activeAuditIdx: 42,
+      activeHarvYrs: 20,
+      activePersistMode: "sustained",
+      activeView: "multipliers",
+      activePresetExpr: DEFAULT_HIST_ERA_ID ? "" : "coalition_2026"
+    }
+  };
 
   const LENS_INFO = {
     lens1: { tag: "Lens 1: 4-Yr OBEGALx", short: "4-Yr OBEGALx Cash (FY24–27)", isSilo: false,
@@ -87,8 +138,47 @@
     return IGW_ENGINE.codesToPos(codeNums);
   }
 
+  function hasExplicitHistoricalToken(exprRaw) {
+    const s = String(exprRaw || "").trim().toLowerCase();
+    if (!s) return false;
+    if (/\bera_[a-z0-9_]+\b/.test(s)) return true;
+    if (/(?:^|[\s,;+|&()-])(?:[kea]0?[1-9]\d*|c[1-9]\d{2})(?=$|[\s,;+|&).-])/.test(s)) return true;
+    return false;
+  }
+
   function applyExpressionString(exprRaw) {
-    const parsed = IGW_ENGINE.parsePolicyExpression(exprRaw, itemState, activeHarvYrs, activePersistMode);
+    const parsedProbe = IGW_ENGINE.parsePolicyExpression(exprRaw, itemState, activeHarvYrs, activePersistMode);
+    const activatesHistRows = !parsedProbe.onlyScheduleChanged &&
+      parsedProbe.itemState.some((s, i) => CAT[i].codeNum >= 100 && Math.abs(s) > 1e-9);
+    const isHistExpr = hasExplicitHistoricalToken(exprRaw) || activatesHistRows;
+    let switchedFromPage1 = false;
+
+    if (activePage === 1 && isHistExpr) {
+      switchedFromPage1 = true;
+      switchToPage(2, true);
+    }
+
+    const cleanTok = String(exprRaw || "").trim().toLowerCase();
+    if (activePage === 2 && /^[a-z0-9_]+$/.test(cleanTok) && IGW_ENGINE.resolveEraPresetMeta) {
+      const eraMeta = IGW_ENGINE.resolveEraPresetMeta(cleanTok);
+      if (eraMeta && eraMeta.eraId) {
+        setReferenceEraMode(eraMeta.eraId);
+        return;
+      }
+    }
+
+    if (switchedFromPage1 && activeReferenceEra) {
+      activeReferenceEra = "";
+      activeMidEraShockMode = "pre";
+      eraRefUVec = new Array(CAT.length).fill(0.0);
+      document.querySelectorAll(".era-ref-btn").forEach(b => b.classList.toggle("active", (b.dataset.era || "") === ""));
+      syncEraLtfmSelection(false);
+      buildSidebar();
+    }
+
+    const parsed = switchedFromPage1
+      ? IGW_ENGINE.parsePolicyExpression(exprRaw, itemState, activeHarvYrs, activePersistMode)
+      : parsedProbe;
     activeHarvYrs = parsed.harvYrs;
     activePersistMode = parsed.persistMode;
     if (parsed.onlyScheduleChanged) {
@@ -96,7 +186,12 @@
       document.querySelectorAll(".persist-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.pmode === activePersistMode));
       return;
     }
-    itemState = parsed.itemState;
+    itemState = (activePage === 1)
+      ? parsed.itemState.map((s, i) => (CAT[i].codeNum >= 100 ? 0 : s))
+      : parsed.itemState;
+    if (activePage === 2) {
+      document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+    }
   }
 
   function stateToCanonicalExpr(stArr) {
@@ -107,8 +202,9 @@
   function buildSidebar() {
     const container = document.getElementById("lanesSidebarContainer");
     container.innerHTML = "";
+    const showEraUi = (activePage === 2 && Boolean(activeReferenceEra));
     [1, 2, 3, 4].forEach(laneId => {
-      const members = CAT.filter(c => c.lane === laneId);
+      const members = CAT.filter(c => c.lane === laneId && isRowVisibleOnPage(c));
       const grp = document.createElement("div");
       grp.className = "lane-group" + (collapsedLanes.has(laneId) ? " collapsed" : "");
       grp.id = `laneGrp_${laneId}`;
@@ -120,7 +216,7 @@
             <span class="lane-cnt-pill" id="laneCnt_${laneId}">0/${members.length}</span>
           </span>
           <span style="display:flex; gap:4px;">
-            ${activeReferenceEra ? `<button type="button" class="lane-era-restore" data-lane="${laneId}" title="Restore commitments in this lane to the active Reference Era enacted settings" style="padding:2px 5px;font-size:10px;">&#9679; Era</button>` : ""}
+            ${showEraUi ? `<button type="button" class="lane-era-restore" data-lane="${laneId}" title="Restore commitments in this lane to the active Reference Era enacted settings" style="padding:2px 5px;font-size:10px;">&#9679; Era</button>` : ""}
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="-1" title="Set all non-pillar commitments in this lane to Shock (-)" style="padding:2px 5px;font-size:10px;">Shocks</button>
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="0"  title="Turn all commitments in this lane Off (u = 0)" style="padding:2px 5px;font-size:10px;">Off</button>
             <button type="button" class="lane-bulk" data-lane="${laneId}" data-s="1"  title="Activate all +Reforms & SS1/SS2 Pillars in this lane" style="padding:2px 5px;font-size:10px;">All +On</button>
@@ -132,7 +228,7 @@
         const row = document.createElement("div");
         row.className = "c-row";
         row.id = `crow_${i0}`;
-        const stepTargetsForBuild = activeReferenceEra ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
+        const stepTargetsForBuild = showEraUi ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
         const rowOpts = IGW_ENGINE.getRowPolarityOptions(i0, stepTargetsForBuild, itemState[i0]);
         const btnsHtml = rowOpts.map(opt => {
           const pips = (opt.isPrior ? "&#9664;" : "") + (opt.isEnact ? "&#9679;" : "") + (opt.isNext ? "&#9654;" : "");
@@ -152,19 +248,23 @@
       container.appendChild(grp);
     });
 
-    container.addEventListener("click", e => {
-      const btn = e.target.closest(".tri-pill button");
-      if (!btn || !container.contains(btn)) return;
-      const pill = btn.closest(".tri-pill");
-      if (!pill) return;
-      const i0 = parseInt(pill.dataset.i0, 10);
-      const v  = parseFloat(btn.dataset.v);
-      if (Number.isNaN(i0) || Number.isNaN(v)) return;
-      itemState[i0] = v;
-      document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
-      syncUIAndRender();
-    });
+    if (!sidebarDelegatedBound) {
+      sidebarDelegatedBound = true;
+      container.addEventListener("click", e => {
+        const btn = e.target.closest(".tri-pill button");
+        if (!btn || !container.contains(btn)) return;
+        const pill = btn.closest(".tri-pill");
+        if (!pill) return;
+        const i0 = parseInt(pill.dataset.i0, 10);
+        const v  = parseFloat(btn.dataset.v);
+        if (Number.isNaN(i0) || Number.isNaN(v)) return;
+        if (activePage === 1 && CAT[i0].codeNum >= 100) return;
+        itemState[i0] = v;
+        document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
+        syncUIAndRender();
+      });
+    }
 
     container.querySelectorAll(".lane-collapse-btn").forEach(hdrEl => {
       hdrEl.addEventListener("click", () => {
@@ -181,7 +281,11 @@
         const ln = parseInt(e.target.dataset.lane, 10);
         const s  = parseFloat(e.target.dataset.s);
         CAT.forEach((c, i0) => {
-          if (c.lane === ln) itemState[i0] = (s < 0 && c.posOnly) ? 0 : s;
+          if (c.lane === ln && isRowVisibleOnPage(c)) {
+            itemState[i0] = (s < 0 && c.posOnly) ? 0 : s;
+          } else if (activePage === 1 && c.codeNum >= 100) {
+            itemState[i0] = 0;
+          }
         });
         document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
@@ -204,7 +308,7 @@
   }
 
   function syncSidebarVisuals() {
-    const stepTargets = activeReferenceEra ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
+    const stepTargets = (activePage === 2 && activeReferenceEra) ? IGW_ENGINE.getEraStepperTargets(activeReferenceEra) : null;
     const hdrBadge = document.getElementById("sidebarModeHdrBadge");
     if (hdrBadge) {
       hdrBadge.textContent = stepTargets
@@ -294,8 +398,8 @@
       }
     });
     [1, 2, 3, 4].forEach(ln => {
-      const members = CAT.filter(c => c.lane === ln);
-      const nActLn  = members.filter(c => itemState[c.pos] !== 0).length;
+      const members = CAT.filter(c => c.lane === ln && isRowVisibleOnPage(c));
+      const nActLn  = members.filter(c => Math.abs(itemState[c.pos]) > 1e-9).length;
       const pillEl  = document.getElementById(`laneCnt_${ln}`);
       if (pillEl) {
         pillEl.textContent = `${nActLn}/${members.length}`;
@@ -2550,6 +2654,19 @@
 
   // Master Sync & Render
   function syncUIAndRender() {
+    if (activePage === 1) {
+      if (activeReferenceEra) {
+        activeReferenceEra = "";
+        eraRefUVec = new Array(CAT.length).fill(0.0);
+      }
+      if (IGW_ENGINE.setActiveLtfmVintage) {
+        IGW_ENGINE.setActiveLtfmVintage("LTFM_2025");
+        activeLtfmVintageId = "LTFM_2025";
+      }
+      for (let i0 = 0; i0 < CAT.length; i0++) {
+        if (CAT[i0].codeNum >= 100 && itemState[i0] !== 0) itemState[i0] = 0;
+      }
+    }
     syncSidebarVisuals();
     const pSpecAct = (IGW_ENGINE.PROFILE_SPECS && IGW_ENGINE.PROFILE_SPECS[activeProfile]) || null;
     const isNzAct  = !pSpecAct || !pSpecAct.jur || pSpecAct.jur === "NZ";
@@ -3066,7 +3183,9 @@
     if (trajSub) trajSub.style.display = (activeView === "trajectory") ? "block" : "none";
     const actSub = document.getElementById("actuarialSubBar");
     if (actSub) actSub.style.display = (activeView === "actuarial") ? "block" : "none";
-    renderEraSwitchingTelemetry();
+    if (activePage === 2) {
+      renderEraSwitchingTelemetry();
+    }
   }
 
   function renderEraSwitchingTelemetry() {
@@ -3141,15 +3260,169 @@
       `(Ratchet ${avRat >= 0 ? "+" : ""}${avRat.toFixed(3)})`;
   }
 
+  const CONTEMP_BLOCKS_HINT_HTML =
+    'Blocks: <code>C01–11</code> Announced | <code>C21–31</code> Unannounced/Urgency | <code>C41</code> Hyperbolic | <code>C51</code> NDC | <code>+C71–78</code> <code>SS1</code>/<code>SS2</code> (<code>harv15</code>/<code>20</code>/<code>25</code>).';
+  const HIST_BLOCKS_HINT_HTML =
+    CONTEMP_BLOCKS_HINT_HTML.slice(0, -1) +
+    ' | Historical: <code>K01–05</code>, <code>E01–05</code>, <code>A01–06</code> &amp; <code>era_*</code>.';
+
+  function getActivePresetExprFromDom() {
+    const actBtn = document.querySelector(".preset-set-btn.active");
+    return actBtn ? (actBtn.dataset.expr || "") : "";
+  }
+
+  function getActiveEnvModeFromDom() {
+    const actEnv = document.querySelector(".era-env-btn.active");
+    return actEnv ? (actEnv.dataset.env || "") : "";
+  }
+
+  function savePageSnapshot(pageNum) {
+    if (pageNum === 1) {
+      pageSnapshots.contemporary = {
+        itemState: itemState.map((s, i) => (CAT[i].codeNum >= 100 ? 0 : s)),
+        activeProfile,
+        activeLens,
+        activeAuditIdx,
+        activeHarvYrs,
+        activePersistMode,
+        activeView,
+        activePresetExpr: getActivePresetExprFromDom()
+      };
+    } else if (pageNum === 2) {
+      const chkProf = document.getElementById("chkEraMatchProfile");
+      const chkLtfm = document.getElementById("chkEraMatchLtfm");
+      pageSnapshots.historical = {
+        itemState: itemState.slice(),
+        activeEraId: activeReferenceEra || "",
+        midEraShockMode: activeMidEraShockMode || "pre",
+        activeEnvMode: getActiveEnvModeFromDom(),
+        matchEraProfile: chkProf ? Boolean(chkProf.checked) : true,
+        matchEraLtfm: chkLtfm ? Boolean(chkLtfm.checked) : true,
+        activeLtfmVintageId: activeLtfmVintageId || (IGW_ENGINE.CANONICAL_LTFM_ID || "LTFM_2025"),
+        activeProfile,
+        activeLens,
+        activeAuditIdx,
+        activeHarvYrs,
+        activePersistMode,
+        activeView,
+        activePresetExpr: getActivePresetExprFromDom()
+      };
+    }
+  }
+
+  function syncSharedControlButtonsToState(presetExpr, envMode) {
+    document.querySelectorAll(".prof-lens-btn").forEach(b => b.classList.toggle("active", b.dataset.prof === activeProfile));
+    const lensSel = document.getElementById("lensSelect");
+    if (lensSel) lensSel.value = activeLens;
+    document.querySelectorAll(".audit-yr-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.idx, 10) === activeAuditIdx));
+    document.querySelectorAll(".harv-sched-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.yrs, 10) === activeHarvYrs));
+    document.querySelectorAll(".persist-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.pmode === activePersistMode));
+    document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === activeView));
+    document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.toggle("active", Boolean(presetExpr) && b.dataset.expr === presetExpr));
+    document.querySelectorAll(".era-env-btn").forEach(b => b.classList.toggle("active", Boolean(envMode) && b.dataset.env === envMode));
+  }
+
+  function restorePageSnapshot(pageNum) {
+    if (pageNum === 1) {
+      const s = pageSnapshots.contemporary;
+      itemState = s.itemState.map((v, i) => (CAT[i].codeNum >= 100 ? 0 : v));
+      activeProfile = s.activeProfile;
+      activeLens = s.activeLens;
+      activeAuditIdx = s.activeAuditIdx;
+      activeHarvYrs = s.activeHarvYrs;
+      activePersistMode = s.activePersistMode;
+      activeView = s.activeView;
+      activeReferenceEra = "";
+      activeMidEraShockMode = "pre";
+      eraRefUVec = new Array(CAT.length).fill(0.0);
+      activeLtfmVintageId = "LTFM_2025";
+      if (IGW_ENGINE.setActiveLtfmVintage) {
+        IGW_ENGINE.setActiveLtfmVintage("LTFM_2025");
+      }
+      syncSharedControlButtonsToState(s.activePresetExpr, "");
+    } else if (pageNum === 2) {
+      const s = pageSnapshots.historical;
+      itemState = s.itemState.slice();
+      activeReferenceEra = s.activeEraId || "";
+      activeMidEraShockMode = s.midEraShockMode || "pre";
+      eraRefUVec = activeReferenceEra ? IGW_ENGINE.getEraUVec(activeReferenceEra) : new Array(CAT.length).fill(0.0);
+      activeProfile = s.activeProfile;
+      activeLens = s.activeLens;
+      activeAuditIdx = s.activeAuditIdx;
+      activeHarvYrs = s.activeHarvYrs;
+      activePersistMode = s.activePersistMode;
+      activeView = s.activeView;
+      const chkProf = document.getElementById("chkEraMatchProfile");
+      if (chkProf) chkProf.checked = Boolean(s.matchEraProfile);
+      const chkLtfm = document.getElementById("chkEraMatchLtfm");
+      if (chkLtfm) chkLtfm.checked = Boolean(s.matchEraLtfm);
+      document.querySelectorAll(".era-ref-btn").forEach(b => b.classList.toggle("active", (b.dataset.era || "") === activeReferenceEra));
+      syncEraLtfmSelection(false);
+      syncSharedControlButtonsToState(s.activePresetExpr, s.activeEnvMode);
+    }
+  }
+
+  function applyPageVisibilityAndHeaders() {
+    document.querySelectorAll(".nav-tab").forEach(t => {
+      const p = parseInt(t.dataset.page || "1", 10);
+      t.classList.toggle("active", p === activePage);
+    });
+    const wbPane = document.getElementById("workbenchPane");
+    const rmPane = document.getElementById("readmePane");
+    if (wbPane) wbPane.classList.toggle("active", activePage === 1 || activePage === 2);
+    if (rmPane) rmPane.classList.toggle("active", activePage === 3);
+
+    const eraCard = document.getElementById("pmEraExplorerCard");
+    if (eraCard) eraCard.style.display = (activePage === 2) ? "" : "none";
+
+    const sbTitle = document.getElementById("sidebarCatalogHdrTitle");
+    if (sbTitle) {
+      sbTitle.innerHTML = (activePage === 2)
+        ? 'Accumulated Era Catalog by Lane (<code>C01–78</code>, <code>K01–05</code>, <code>E01–05</code>, <code>A01–06</code>)'
+        : 'Atomic Commitments by Lane (<code>C01–C78</code>)';
+    }
+    const blkHint = document.getElementById("pmCard1BlocksHint");
+    if (blkHint) {
+      blkHint.innerHTML = (activePage === 2) ? HIST_BLOCKS_HINT_HTML : CONTEMP_BLOCKS_HINT_HTML;
+    }
+  }
+
+  function switchToPage(targetPage, skipRender) {
+    const nextPg = (targetPage === 2 || targetPage === 3) ? targetPage : 1;
+    if (nextPg === activePage) {
+      applyPageVisibilityAndHeaders();
+      if (nextPg !== 3 && !skipRender) syncUIAndRender();
+      return;
+    }
+    if (activePage === 1 || activePage === 2) {
+      savePageSnapshot(activePage);
+      lastExplorerPage = activePage;
+    }
+    activePage = nextPg;
+    if (activePage === 1 || activePage === 2) {
+      lastExplorerPage = activePage;
+      restorePageSnapshot(activePage);
+      applyPageVisibilityAndHeaders();
+      buildSidebar();
+      if (!skipRender) syncUIAndRender();
+    } else {
+      applyPageVisibilityAndHeaders();
+      if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+    }
+  }
+
   // Event Listeners
   document.querySelectorAll(".nav-tab").forEach(tab => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-      tab.classList.add("active");
-      document.getElementById(tab.dataset.tab).classList.add("active");
-      if (tab.dataset.tab === "workbenchPane") syncUIAndRender();
-      else if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+      const targetPg = parseInt(tab.dataset.page || (tab.dataset.tab === "readmePane" ? "3" : "1"), 10);
+      switchToPage(targetPg, false);
+    });
+  });
+
+  document.querySelectorAll(".readme-return-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetPg = parseInt(btn.dataset.returnPage || String(lastExplorerPage || 1), 10);
+      switchToPage(targetPg, false);
     });
   });
 
@@ -3178,8 +3451,13 @@
   });
 
   document.getElementById("btnInvertSigns").addEventListener("click", () => {
-    itemState = itemState.map((s, i) => CAT[i].posOnly ? (s !== 0 ? +1 : 0) : -s);
+    itemState = itemState.map((s, i) => {
+      if (!isRowVisibleOnPage(CAT[i])) return 0;
+      if (CAT[i].posOnly) return Math.abs(s) > 1e-9 ? +1 : 0;
+      return Math.abs(s) < 1e-9 ? 0 : -s;
+    });
     document.querySelectorAll(".preset-set-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".era-env-btn").forEach(b => b.classList.remove("active"));
     syncUIAndRender();
   });
 
@@ -3357,8 +3635,6 @@
       syncUIAndRender();
     });
   }
-    let activeMidEraShockMode = "pre"; // "pre" | "shock"
-
     function syncEraLtfmSelection(pairCommitmentOnShock) {
       const chkLtfm = document.getElementById("chkEraMatchLtfm");
       const lblLtfm = document.getElementById("lblEraMatchLtfmTxt");
@@ -3392,10 +3668,16 @@
         }
       }
       if (!IGW_ENGINE.setActiveLtfmVintage) return;
+      if (activePage === 1) {
+        activeLtfmVintageId = "LTFM_2025";
+        IGW_ENGINE.setActiveLtfmVintage("LTFM_2025");
+        return;
+      }
       if (activeReferenceEra && matchOn && meta) {
         const chosenVid = (hasShockVin && activeMidEraShockMode === "shock")
           ? meta.shockLtfmVintage
           : (meta.ltfmVintage || IGW_ENGINE.CANONICAL_LTFM_ID);
+        activeLtfmVintageId = chosenVid;
         IGW_ENGINE.setActiveLtfmVintage(chosenVid);
         if (pairCommitmentOnShock && hasShockVin && activeMidEraShockMode === "shock") {
           const vShk = IGW_ENGINE.LTFM_VINTAGES[chosenVid];
@@ -3408,7 +3690,8 @@
           }
         }
       } else {
-        IGW_ENGINE.setActiveLtfmVintage(IGW_ENGINE.CANONICAL_LTFM_ID);
+        activeLtfmVintageId = IGW_ENGINE.CANONICAL_LTFM_ID || "LTFM_2025";
+        IGW_ENGINE.setActiveLtfmVintage(activeLtfmVintageId);
       }
     }
 
@@ -3508,6 +3791,11 @@
       });
     });
 
+    if (IGW_ENGINE.setActiveLtfmVintage) {
+      IGW_ENGINE.setActiveLtfmVintage("LTFM_2025");
+      activeLtfmVintageId = "LTFM_2025";
+    }
+    applyPageVisibilityAndHeaders();
     buildSidebar();
 
   // Wave 8: 5-Lens Kaupapa Guide Drawer & Deep-Link Router (?kaupapa=...)
@@ -3588,7 +3876,7 @@
       bullets: [
         "<strong>Isolate Topkis Complementarity Wedges (Cards 2 &amp; 3):</strong> Switch between <code>Lens 3 (Siloed CBAx, zero cross-lane wedges)</code> and <code>Lens 4 (Full GE + Synergy Wedges)</code> in the <em>Synergy Wedges</em> view.",
         "<strong>Out-of-Sample Twin &amp; Housing-Squeeze Profiles (Card 2):</strong> Toggle <code>NZ: Dunedin_22</code>, <code>NZ: MetroSqueeze_GUiNZ</code>, and <code>FI: FBC1987</code> (Finland register twin) under frozen structural parameters.",
-        "<strong>Couple K=16 Epidemiological Lifetables:</strong> Enable <code>SDG / BODE&sup3; (+On)</code> and select <code>Lens 8</code> to inspect <code>#sdgTelemetryStrip</code> shadow-price blind spots, or open Tab 2 for the algebraic README."
+        "<strong>Couple K=16 Epidemiological Lifetables:</strong> Enable <code>SDG / BODE&sup3; (+On)</code> and select <code>Lens 8</code> to inspect <code>#sdgTelemetryStrip</code> shadow-price blind spots, or open Page 3 for the Policy Algebra &amp; Accounting lessons."
       ],
       apply: () => {
         clickPmSel('.nav-tab[data-tab="workbenchPane"]');
@@ -3649,7 +3937,7 @@
   const clsPmKp = document.getElementById("btnCloseKaupapa");
   if (btnPmKp && drwPmKp) {
     btnPmKp.addEventListener("click", () => {
-      clickPmSel('.nav-tab[data-tab="workbenchPane"]');
+      if (activePage === 3) switchToPage(lastExplorerPage || 1, false);
       drwPmKp.classList.toggle("open");
       renderPmKaupapaTab(activePmKaupapa);
     });

@@ -318,5 +318,63 @@ class TestMirageWaveS3b(unittest.TestCase):
             self.assertIn(f"HEADLESS_MIRAGE_CORE_OK:{kind}", proc.stdout)
 
 
+    def test_three_page_presentation_tabs_and_state_isolation(self) -> None:
+        import re as _re
+
+        profs = self.bundle["profiles"]
+        mir = self.bundle["mirage"]
+        html = build_mirage_explorer_html(
+            REPO_ROOT,
+            profs,
+            mir["sdg_catalog"],
+            mir["rates_cap_camouflage"],
+            REPO_ROOT / "output",
+        )
+        nav_btns = _re.findall(
+            r'<button[^>]*class="nav-tab(?:\s+active)?"[^>]*>(.*?)</button>',
+            html,
+            flags=_re.S,
+        )
+        self.assertEqual(len(nav_btns), 3)
+        self.assertIn("Contemporary Policy Explorer", nav_btns[0])
+        self.assertIn("Historical Era &amp; Whipsaw Explorer", nav_btns[1])
+        self.assertIn("Policy Algebra", nav_btns[2])
+        for pg in (1, 2, 3):
+            self.assertIn(f'data-page="{pg}"', html)
+
+        self.assertEqual(html.count('id="workbenchPane"'), 1)
+        self.assertEqual(html.count('id="readmePane"'), 1)
+        self.assertEqual(html.count('id="mainVizCanvas"'), 1)
+        self.assertEqual(html.count('id="lanesSidebarContainer"'), 1)
+        self.assertEqual(html.count('id="pmEraExplorerCard"'), 1)
+        self.assertIn('id="pmEraExplorerCard" style="display:none;"', html)
+
+        ui_js_path = REPO_ROOT / "web" / "views" / "mirage" / "mirage_ui.js"
+        ui_src = ui_js_path.read_text(encoding="utf-8")
+        for token in (
+            "const pageSnapshots =",
+            "contemporary:",
+            "historical:",
+            "function switchToPage(",
+            "c.codeNum < 100",
+            'IGW_ENGINE.setActiveLtfmVintage("LTFM_2025")',
+        ):
+            self.assertIn(token, ui_src)
+
+        node_bin = shutil.which("node")
+        if node_bin:
+            proc = subprocess.run(
+                [node_bin, "--check", str(ui_js_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(
+                proc.returncode,
+                0,
+                msg=f"node --check failed on mirage_ui.js:\n{proc.stdout}\n{proc.stderr}",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
