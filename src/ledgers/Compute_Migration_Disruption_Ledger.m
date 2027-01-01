@@ -1,0 +1,567 @@
+function Ledger = Compute_Migration_Disruption_Ledger(PolState, BaseState, Opts)
+%% READ-ONLY FORCED vs. OPPORTUNITY LIFECYCLE MIGRATION TELEMETRY LEDGER (WAVE M4)
+% File: src/ledgers/Compute_Migration_Disruption_Ledger.m
+% Pure downstream telemetry adapter keyed by semantic seam_id ('Launch', 'PreParenting',
+% 'Midlife', optional 'EmptyNest', and terminal 'Retirement'):
+%   - Zero mutation of Params, V, Policy, StationaryDist, or jequaloneDist
+%   - Zero magic numbers (100% YAML / Params / solved-state routed)
+%   - Exact Push (Forced / Displacement) + Pull (Opportunity) == Incremental Movers (< 1e-14)
+%   - Dynamic Retirement (Jr_int) tracking across C78 sweeps with matched-age stay valuation
+
+if nargin < 2 || isempty(BaseState)
+    BaseState = PolState;
+end
+if nargin < 3 || isempty(Opts)
+    Opts = struct();
+end
+
+P_pol   = PolState.Params;
+P_ss0   = BaseState.Params;
+Regions = P_pol.Regions;
+N_reg   = numel(Regions);
+off_reg = ~eye(N_reg);
+
+y_gdp_ann_ss0 = compute_annual_gdp_per_adult(BaseState);
+gdp_bcurr     = double(P_pol.GDP_Base_Billions);
+ce_bcurr_sc   = double(P_pol.CE_Monetary_Scale_Nat);
+
+% Resolve union of active semantic seams across PolState and BaseState in canonical lifecycle order
+pol_plan = resolve_state_seam_plan(PolState);
+ss0_plan = resolve_state_seam_plan(BaseState);
+
+inc_launch = pol_plan.Launch_Mass_Flow_Enabled || ss0_plan.Launch_Mass_Flow_Enabled ...
+    || (isfield(Opts, 'Include_Launch') && logical(Opts.Include_Launch));
+
+int_ids = {};
+for k = 1:numel(P_pol.Mig_Seam_Order)
+    sid = P_pol.Mig_Seam_Order{k};
+    in_pol = any(strcmp(pol_plan.Active_Seam_IDs, sid));
+    in_ss0 = any(strcmp(ss0_plan.Active_Seam_IDs, sid));
+    if in_pol || in_ss0
+        int_ids{end + 1} = sid; %#ok<AGROW>
+    end
+end
+
+if inc_launch
+    seam_ids = [{'Launch'}, int_ids];
+else
+    seam_ids = int_ids;
+end
+n_seams = numel(seam_ids);
+
+BySeam      = struct();
+j_ss0_col   = zeros(n_seams, 1);
+j_pol_col   = zeros(n_seams, 1);
+age_ss0_col = zeros(n_seams, 1);
+age_pol_col = zeros(n_seams, 1);
+mov_ss0_col = zeros(n_seams, 1);
+mov_pol_col = zeros(n_seams, 1);
+d_mov_col   = zeros(n_seams, 1);
+net_psh_col = zeros(n_seams, 1);
+net_pll_col = zeros(n_seams, 1);
+ind_tot_col = zeros(n_seams, 1);
+ind_psh_col = zeros(n_seams, 1);
+ind_pll_col = zeros(n_seams, 1);
+pec_pct_col = zeros(n_seams, 1);
+pec_bcr_col = zeros(n_seams, 1);
+dis_ce_col  = zeros(n_seams, 1);
+opt_ce_col  = zeros(n_seams, 1);
+qh_reg_col  = zeros(n_seams, 1);
+haz_trp_col = zeros(n_seams, 1);
+
+for s_idx = 1:n_seams
+    sid = seam_ids{s_idx};
+    if strcmp(sid, 'Launch')
+        S_out = eval_launch_seam_telemetry(PolState, BaseState, Regions, N_reg, off_reg, gdp_bcurr, ce_bcurr_sc);
+    else
+        S_out = eval_internal_seam_telemetry(sid, PolState, BaseState, Regions, N_reg, off_reg, ...
+            y_gdp_ann_ss0, gdp_bcurr, ce_bcurr_sc);
+    end
+    BySeam.(sid) = S_out;
+
+    j_ss0_col(s_idx)   = S_out.j_idx_SS0;
+    j_pol_col(s_idx)   = S_out.j_idx_Pol;
+    age_ss0_col(s_idx) = S_out.Grid_Age_Yrs_SS0;
+    age_pol_col(s_idx) = S_out.Grid_Age_Yrs_Pol;
+    mov_ss0_col(s_idx) = 100.0 * S_out.Gross_Mover_Share_Cohort_SS0;
+    mov_pol_col(s_idx) = 100.0 * S_out.Gross_Mover_Share_Cohort_Pol;
+    d_mov_col(s_idx)   = 100.0 * S_out.Delta_Mover_Share_Cohort;
+    net_psh_col(s_idx) = 100.0 * S_out.Net_Push_Wedge_Cohort;
+    net_pll_col(s_idx) = 100.0 * S_out.Net_Pull_Wedge_Cohort;
+    ind_tot_col(s_idx) = 100.0 * S_out.Gross_Induced_Movers_Cohort;
+    ind_psh_col(s_idx) = 100.0 * S_out.Induced_Push_Cohort;
+    ind_pll_col(s_idx) = 100.0 * S_out.Induced_Pull_Cohort;
+    pec_pct_col(s_idx) = S_out.Pecuniary_Friction_PctGDP;
+    pec_bcr_col(s_idx) = S_out.Pecuniary_Friction_BCurr_Yr;
+    dis_ce_col(s_idx)  = S_out.Disruption_Cost_Pop_CE_Pct;
+    opt_ce_col(s_idx)  = S_out.Option_Value_Lift_Pop_CE_Pct;
+    qh_reg_col(s_idx)  = S_out.Present_Bias_Regret_CE_Pct;
+    haz_trp_col(s_idx) = 100.0 * S_out.Trapped_Hazard_Share;
+end
+
+num_mat = [j_ss0_col, j_pol_col, age_ss0_col, age_pol_col, ...
+           mov_ss0_col, mov_pol_col, d_mov_col, net_psh_col, net_pll_col, ...
+           ind_tot_col, ind_psh_col, ind_pll_col, ...
+           pec_pct_col, pec_bcr_col, dis_ce_col, opt_ce_col, qh_reg_col, haz_trp_col];
+
+var_names = {'j_SS0', 'j_Pol', 'Age_SS0_Yrs', 'Age_Pol_Yrs', ...
+             'Gross_Movers_SS0_Pct', 'Gross_Movers_Pol_Pct', 'Delta_Movers_pp', ...
+             'Net_Push_Wedge_pp', 'Net_Pull_Wedge_pp', ...
+             'Induced_Movers_Pct', 'Induced_Push_Pct', 'Induced_Pull_Pct', ...
+             'Pecuniary_Friction_PctGDP', 'Pecuniary_Friction_BCurr_Yr', ...
+             'Disruption_Pop_CE_Pct', 'Option_Lift_Pop_CE_Pct', ...
+             'QH_Regret_CE_Pct', 'Trapped_Hazard_Pct'};
+
+if n_seams > 0
+    T_Summary = array2table(num_mat, 'RowNames', seam_ids(:), 'VariableNames', var_names);
+else
+    T_Summary = array2table(zeros(0, numel(var_names)), 'VariableNames', var_names);
+end
+
+sh_ss0 = Resolve_Effective_HH_Pop_Shares(P_ss0, BaseState.StationaryDist);
+sh_pol = Resolve_Effective_HH_Pop_Shares(P_pol, PolState.StationaryDist);
+
+Aggregate = struct( ...
+    'HH_Pop_Shares_SS0',                sh_ss0(:)', ...
+    'HH_Pop_Shares_Pol',                sh_pol(:)', ...
+    'Delta_HH_Pop_Shares',              (sh_pol(:) - sh_ss0(:))', ...
+    'Total_Pecuniary_Friction_PctGDP',  sum(pec_pct_col), ...
+    'Total_Pecuniary_Friction_BCurr_Yr',sum(pec_bcr_col), ...
+    'Total_Disruption_Pop_CE_Pct',      sum(dis_ce_col), ...
+    'Total_Disruption_BCurr_Yr',        ce_bcurr_sc * sum(dis_ce_col), ...
+    'Total_Option_Lift_Pop_CE_Pct',     sum(opt_ce_col), ...
+    'Total_Option_Lift_BCurr_Yr',       ce_bcurr_sc * sum(opt_ce_col), ...
+    'Total_Induced_Push_pp_Sum',        sum(ind_psh_col), ...
+    'Total_Induced_Pull_pp_Sum',        sum(ind_pll_col), ...
+    'Total_Induced_Movers_pp_Sum',      sum(ind_tot_col));
+
+Ledger = struct( ...
+    'Profile_ID',        P_pol.Profile_ID, ...
+    'Currency_ISO',      P_pol.Currency_ISO, ...
+    'Regions',           {Regions}, ...
+    'Seam_IDs',          {seam_ids}, ...
+    'Annual_Model_GDP0', y_gdp_ann_ss0, ...
+    'BySeam',            BySeam, ...
+    'Aggregate',         Aggregate, ...
+    'Table_SeamSummary', T_Summary);
+end
+
+%% ========================================================================
+%  INTERNAL PURE TELEMETRY HELPERS (ZERO MUTATION, ZERO MAGIC NUMBERS)
+%% ========================================================================
+function Plan = resolve_state_seam_plan(State)
+if isfield(State, 'Policy') && isstruct(State.Policy) && isfield(State.Policy, 'MigSeamPlan')
+    Plan = State.Policy.MigSeamPlan;
+else
+    Plan = Resolve_Migration_Seam_Indices(State.Params);
+end
+end
+
+function S_out = eval_launch_seam_telemetry(PolState, BaseState, Regions, N_reg, off_reg, gdp_bcurr, ce_bcurr_sc)
+P_pol = PolState.Params;
+P_ss0 = BaseState.Params;
+
+[F_full_pol, M_dom_pol, w_par_pol] = extract_launch_flows(PolState, N_reg);
+[F_full_ss0, M_dom_ss0, ~]         = extract_launch_flows(BaseState, N_reg);
+
+mewj_1_pol  = double(gather(P_pol.mewj(1)));
+ann_fac_pol = mewj_1_pol / double(P_pol.dt);
+
+% Off-diagonal domestic + Abroad emigration (column N_reg + 1)
+off_full = [off_reg, true(N_reg, 1)];
+mov_pol  = sum(F_full_pol(off_full));
+mov_ss0  = sum(F_full_ss0(off_full));
+dF_full  = F_full_pol - F_full_ss0;
+dM_dom   = M_dom_pol  - M_dom_ss0;
+
+% Matched-newborn expected value change in origin region r classifies Push vs. Pull
+ev1_pol = zeros(N_reg, 1);
+ev1_ss0 = zeros(N_reg, 1);
+for r = 1:N_reg
+    ht   = ['HH_', Regions{r}];
+    v_p  = double(gather(PolState.V.(ht)(:, :, :, :, 1)));
+    v_0  = double(gather(BaseState.V.(ht)(:, :, :, :, 1)));
+    jd_0 = double(gather(BaseState.jequaloneDist.(ht)));
+    fin  = isfinite(v_p) & isfinite(v_0);
+    wt   = jd_0(fin);
+    den  = max(1e-15, sum(wt));
+    ev1_pol(r) = sum(v_p(fin) .* wt) / den;
+    ev1_ss0(r) = sum(v_0(fin) .* wt) / den;
+end
+
+is_push_r = ((ev1_pol - ev1_ss0) < -1e-12);
+push_mask = repmat(is_push_r, [1, N_reg + 1]) & off_full;
+pull_mask = (~repmat(is_push_r, [1, N_reg + 1])) & off_full;
+
+dF_pos  = max(0.0, dF_full);
+ind_psh = sum(dF_pos(push_mask));
+ind_pll = sum(dF_pos(pull_mask));
+ind_tot = ind_psh + ind_pll;
+
+net_psh = sum(dF_full(push_mask));
+net_pll = sum(dF_full(pull_mask));
+d_mov   = mov_pol - mov_ss0;
+
+net_in_pol = (sum(M_dom_pol, 1)' - sum(M_dom_pol, 2))';
+net_in_ss0 = (sum(M_dom_ss0, 1)' - sum(M_dom_ss0, 2))';
+
+S_out = struct( ...
+    'Seam_ID',                      'Launch', ...
+    'j_idx_SS0',                    1, ...
+    'j_idx_Pol',                    1, ...
+    'Grid_Age_Yrs_SS0',             double(P_ss0.Adult_Launch_Age_Yrs), ...
+    'Grid_Age_Yrs_Pol',             double(P_pol.Adult_Launch_Age_Yrs), ...
+    'Cohort_Flow_Dom_SS0',          M_dom_ss0, ...
+    'Cohort_Flow_Dom_Pol',          M_dom_pol, ...
+    'Delta_Cohort_Flow_Dom',        dM_dom, ...
+    'Full_Launch_Flow_SS0',         F_full_ss0, ...
+    'Full_Launch_Flow_Pol',         F_full_pol, ...
+    'Delta_Full_Launch_Flow',       dF_full, ...
+    'Annual_Pop_Flow_Dom_Pol',      ann_fac_pol .* M_dom_pol, ...
+    'Origin_Parent_Shares_Pol',     w_par_pol(:)', ...
+    'Abroad_Emig_Share_SS0',        sum(F_full_ss0(:, N_reg + 1)), ...
+    'Abroad_Emig_Share_Pol',        sum(F_full_pol(:, N_reg + 1)), ...
+    'Net_Inflow_Dom_SS0',           net_in_ss0, ...
+    'Net_Inflow_Dom_Pol',           net_in_pol, ...
+    'Delta_Net_Inflow_Dom',         net_in_pol - net_in_ss0, ...
+    'Gross_Mover_Share_Cohort_SS0', mov_ss0, ...
+    'Gross_Mover_Share_Cohort_Pol', mov_pol, ...
+    'Delta_Mover_Share_Cohort',     d_mov, ...
+    'Net_Push_Wedge_Cohort',        net_psh, ...
+    'Net_Pull_Wedge_Cohort',        net_pll, ...
+    'Gross_Induced_Movers_Cohort',  ind_tot, ...
+    'Induced_Push_Cohort',          ind_psh, ...
+    'Induced_Pull_Cohort',          ind_pll, ...
+    'Induced_Push_Share',           ind_psh / max(1e-15, ind_tot), ...
+    'Induced_Pull_Share',           ind_pll / max(1e-15, ind_tot), ...
+    'Pecuniary_Friction_Model_Ann', 0.0, ...
+    'Pecuniary_Friction_PctGDP',    0.0, ...
+    'Pecuniary_Friction_BCurr_Yr',  0.0 * gdp_bcurr, ...
+    'Disruption_Cost_Cohort_CE_Pct',0.0, ...
+    'Disruption_Cost_Pop_CE_Pct',   0.0, ...
+    'Disruption_Cost_BCurr_Yr',     0.0 * ce_bcurr_sc, ...
+    'Option_Value_Lift_Cohort_CE_Pct', 0.0, ...
+    'Option_Value_Lift_Pop_CE_Pct', 0.0, ...
+    'Present_Bias_Regret_CE_Pct',   0.0, ...
+    'Trapped_Hazard_Share',         0.0, ...
+    'OE_Return_Inflow_Share',       0.0);
+end
+
+function [F_full, M_dom, w_par] = extract_launch_flows(State, N_reg)
+IG = State.IG_Diagnostics;
+if isfield(IG, 'Origin_Parent_Shares') && numel(IG.Origin_Parent_Shares) == N_reg
+    w_par = double(gather(IG.Origin_Parent_Shares(:)));
+else
+    w_par = Resolve_Effective_HH_Pop_Shares(State.Params, State.StationaryDist);
+end
+w_par = w_par / max(1e-15, sum(w_par));
+
+if isfield(IG, 'Launch_Flow_Full') && isequal(size(IG.Launch_Flow_Full), [N_reg, N_reg + 1])
+    F_full = double(gather(IG.Launch_Flow_Full));
+else
+    Pi_ext = double(gather(IG.MigrationMatrix_DomExt));
+    F_full = w_par .* Pi_ext;
+end
+F_full = F_full / max(1e-15, sum(F_full(:)));
+
+if isfield(IG, 'Launch_Flow_Dom_Reg') && isequal(size(IG.Launch_Flow_Dom_Reg), [N_reg, N_reg])
+    M_dom = double(gather(IG.Launch_Flow_Dom_Reg));
+else
+    F_dom = F_full(:, 1:N_reg);
+    M_dom = F_dom / max(1e-15, sum(F_dom(:)));
+end
+end
+
+function S_out = eval_internal_seam_telemetry(sid, PolState, BaseState, Regions, N_reg, off_reg, ...
+    y_gdp_ann_ss0, gdp_bcurr, ce_bcurr_sc)
+
+[has_pol, Meta_pol, pre_pol, j_pol, age_pol] = get_seam_state_bundle(sid, PolState, Regions, N_reg);
+[has_ss0, Meta_ss0, pre_ss0, j_ss0, age_ss0] = get_seam_state_bundle(sid, BaseState, Regions, N_reg);
+
+if ~has_pol
+    j_pol   = j_ss0;
+    age_pol = age_ss0;
+end
+if ~has_ss0
+    j_ss0   = j_pol;
+    age_ss0 = age_pol;
+end
+
+ref_hh   = ['HH_', Regions{1}];
+n_a_vec  = PolState.n_a.(ref_hh);
+n_a1     = n_a_vec(1);
+n_h      = n_a_vec(2);
+n_th     = n_a_vec(3);
+N_z      = prod(PolState.n_z.(ref_hh));
+a_all    = double(gather(PolState.a_grid.(ref_hh)));
+h_vec    = reshape(a_all((n_a1 + 1):(n_a1 + n_h)), [1, n_h, 1, 1]);
+
+if has_pol
+    n_th_sl = Meta_pol.n_th_slice;
+elseif has_ss0
+    n_th_sl = Meta_ss0.n_th_slice;
+else
+    n_th_sl = 1;
+end
+
+M_coh_pol  = zeros(N_reg, N_reg);
+M_coh_ss0  = zeros(N_reg, N_reg);
+pec_coh    = 0.0;
+dis_coh    = 0.0;
+ev_stay_p  = 0.0;
+ev_mig_p   = 0.0;
+ind_psh    = 0.0;
+ind_pll    = 0.0;
+net_psh    = 0.0;
+net_pll    = 0.0;
+
+j_ref = min(PolState.Params.J, max(1, j_ss0));
+
+for r_orig = 1:N_reg
+    ht = ['HH_', Regions{r_orig}];
+    w_p_4d = collapse_th_slice(pre_pol{r_orig}, n_a1, n_h, n_th, N_z, n_th_sl);
+    w_0_4d = collapse_th_slice(pre_ss0{r_orig}, n_a1, n_h, n_th, N_z, n_th_sl);
+
+    if has_pol
+        OM_p   = Meta_pol.Origin.(ht);
+        P_p_5d = OM_p.Choice_Prob;
+        ev_stay_p = ev_stay_p + sum(w_p_4d(:) .* OM_p.V_Stay_Origin(:));
+        ev_mig_p  = ev_mig_p  + sum(w_p_4d(:) .* OM_p.V_Mig_Origin(:));
+        tau_tx    = Meta_pol.Housing_Tx_Cost_Rate;
+        Q_orig    = Meta_pol.Q_vec(r_orig);
+        K_pec     = Meta_pol.Pecuniary_Move_Cost_Reg;
+        Psi_dis   = Meta_pol.Disruption_Utility_Reg;
+    else
+        P_p_5d  = build_identity_choice_prob(n_a1, n_h, n_th_sl, N_z, N_reg, r_orig);
+        V_st_fb = extract_v_slice_at_age(PolState.V.(ht), n_a1, n_h, n_th_sl, N_z, j_pol);
+        ev_stay_p = ev_stay_p + sum(w_p_4d(:) .* V_st_fb(:));
+        ev_mig_p  = ev_mig_p  + sum(w_p_4d(:) .* V_st_fb(:));
+        tau_tx    = 0.0;
+        Q_orig    = 0.0;
+        K_pec     = zeros(N_reg, N_reg);
+        Psi_dis   = zeros(N_reg, N_reg);
+    end
+
+    if has_ss0
+        P_0_5d = Meta_ss0.Origin.(ht).Choice_Prob;
+    else
+        P_0_5d = build_identity_choice_prob(n_a1, n_h, n_th_sl, N_z, N_reg, r_orig);
+    end
+
+    % Matched-age stay continuation value comparison (handles C78 Jr_int shifts cleanly)
+    if has_pol && has_ss0 && (j_pol == j_ss0) && (Meta_ss0.n_th_slice == n_th_sl)
+        V_stay_pol_ref = Meta_pol.Origin.(ht).V_Stay_Origin;
+        V_stay_ss0_ref = Meta_ss0.Origin.(ht).V_Stay_Origin;
+    else
+        V_stay_pol_ref = extract_v_slice_at_age(PolState.V.(ht),  n_a1, n_h, n_th_sl, N_z, j_ref);
+        V_stay_ss0_ref = extract_v_slice_at_age(BaseState.V.(ht), n_a1, n_h, n_th_sl, N_z, j_ref);
+    end
+    is_push_x = ((V_stay_pol_ref - V_stay_ss0_ref) < -1e-12);
+    is_pull_x = ~is_push_x;
+
+    for r_dest = 1:N_reg
+        m_p_x = w_p_4d .* reshape(P_p_5d(:, :, :, :, r_dest), [n_a1, n_h, n_th_sl, N_z]);
+        m_0_x = w_0_4d .* reshape(P_0_5d(:, :, :, :, r_dest), [n_a1, n_h, n_th_sl, N_z]);
+        m_p_s = sum(m_p_x(:));
+        m_0_s = sum(m_0_x(:));
+        M_coh_pol(r_orig, r_dest) = m_p_s;
+        M_coh_ss0(r_orig, r_dest) = m_0_s;
+
+        if r_dest ~= r_orig
+            pec_unit = (tau_tx * Q_orig) .* h_vec + K_pec(r_orig, r_dest);
+            pec_coh  = pec_coh + sum(reshape(m_p_x .* pec_unit, [], 1));
+            dis_coh  = dis_coh + Psi_dis(r_orig, r_dest) * m_p_s;
+
+            dm_x    = m_p_x - m_0_x;
+            dm_pos  = max(0.0, dm_x);
+            ind_psh = ind_psh + sum(dm_pos(is_push_x));
+            ind_pll = ind_pll + sum(dm_pos(is_pull_x));
+            net_psh = net_psh + sum(dm_x(is_push_x));
+            net_pll = net_pll + sum(dm_x(is_pull_x));
+        end
+    end
+end
+
+mewj_s  = double(gather(PolState.Params.mewj(min(PolState.Params.J, max(1, j_pol)))));
+ann_fac = mewj_s / double(PolState.Params.dt);
+pec_ann = ann_fac * pec_coh;
+pec_pct = 100.0 * (pec_ann / max(1e-12, y_gdp_ann_ss0));
+pec_bcr = gdp_bcurr * (pec_ann / max(1e-12, y_gdp_ann_ss0));
+
+dis_ce_coh = 100.0 * (dis_coh / max(1e-12, abs(ev_stay_p)));
+dis_ce_pop = mewj_s * dis_ce_coh;
+
+if ev_stay_p < 0.0 && ev_mig_p < 0.0
+    opt_ce_coh = 100.0 * ((ev_stay_p / ev_mig_p) - 1.0);
+else
+    opt_ce_coh = 100.0 * ((ev_mig_p - ev_stay_p) / max(1e-12, abs(ev_stay_p)));
+end
+opt_ce_pop = mewj_s * opt_ce_coh;
+
+mov_pol = sum(M_coh_pol(off_reg));
+mov_ss0 = sum(M_coh_ss0(off_reg));
+ind_tot = ind_psh + ind_pll;
+
+net_in_pol = (sum(M_coh_pol, 1)' - sum(M_coh_pol, 2))';
+net_in_ss0 = (sum(M_coh_ss0, 1)' - sum(M_coh_ss0, 2))';
+
+S_out = struct( ...
+    'Seam_ID',                         sid, ...
+    'j_idx_SS0',                       j_ss0, ...
+    'j_idx_Pol',                       j_pol, ...
+    'Grid_Age_Yrs_SS0',                age_ss0, ...
+    'Grid_Age_Yrs_Pol',                age_pol, ...
+    'Cohort_Flow_Dom_SS0',             M_coh_ss0, ...
+    'Cohort_Flow_Dom_Pol',             M_coh_pol, ...
+    'Delta_Cohort_Flow_Dom',           M_coh_pol - M_coh_ss0, ...
+    'Pop_Flow_Dom_Pol',                mewj_s .* M_coh_pol, ...
+    'Annual_Pop_Flow_Dom_Pol',         ann_fac .* M_coh_pol, ...
+    'Net_Inflow_Dom_SS0',              net_in_ss0, ...
+    'Net_Inflow_Dom_Pol',              net_in_pol, ...
+    'Delta_Net_Inflow_Dom',            net_in_pol - net_in_ss0, ...
+    'Gross_Mover_Share_Cohort_SS0',    mov_ss0, ...
+    'Gross_Mover_Share_Cohort_Pol',    mov_pol, ...
+    'Delta_Mover_Share_Cohort',        mov_pol - mov_ss0, ...
+    'Net_Push_Wedge_Cohort',           net_psh, ...
+    'Net_Pull_Wedge_Cohort',           net_pll, ...
+    'Gross_Induced_Movers_Cohort',     ind_tot, ...
+    'Induced_Push_Cohort',             ind_psh, ...
+    'Induced_Pull_Cohort',             ind_pll, ...
+    'Induced_Push_Share',              ind_psh / max(1e-15, ind_tot), ...
+    'Induced_Pull_Share',              ind_pll / max(1e-15, ind_tot), ...
+    'Pecuniary_Friction_Model_Cohort', pec_coh, ...
+    'Pecuniary_Friction_Model_Ann',    pec_ann, ...
+    'Pecuniary_Friction_PctGDP',       pec_pct, ...
+    'Pecuniary_Friction_BCurr_Yr',     pec_bcr, ...
+    'Disruption_Utility_Cohort',       dis_coh, ...
+    'Disruption_Cost_Cohort_CE_Pct',   dis_ce_coh, ...
+    'Disruption_Cost_Pop_CE_Pct',      dis_ce_pop, ...
+    'Disruption_Cost_BCurr_Yr',        ce_bcurr_sc * dis_ce_pop, ...
+    'Option_Value_Lift_Cohort_CE_Pct', opt_ce_coh, ...
+    'Option_Value_Lift_Pop_CE_Pct',    opt_ce_pop, ...
+    'Present_Bias_Regret_CE_Pct',      0.0, ...
+    'Trapped_Hazard_Share',            0.0, ...
+    'OE_Return_Inflow_Share',          0.0);
+end
+
+function [has_seam, Meta, pre_cell, j_idx, grid_age] = get_seam_state_bundle(sid, State, Regions, N_reg)
+has_seam = isfield(State, 'Policy') && isstruct(State.Policy) && ...
+           isfield(State.Policy, 'MigSeams') && isfield(State.Policy.MigSeams, sid);
+Plan     = resolve_state_seam_plan(State);
+cfg_idx  = find(strcmp({Plan.Configured_Internal_Seams.Seam_ID}, sid), 1);
+
+if has_seam
+    Meta     = State.Policy.MigSeams.(sid);
+    j_idx    = Meta.j_idx;
+    grid_age = Meta.Grid_Age_Yrs;
+else
+    Meta = struct();
+    if ~isempty(cfg_idx)
+        j_idx    = Plan.Configured_Internal_Seams(cfg_idx).j_idx;
+        grid_age = Plan.Configured_Internal_Seams(cfg_idx).Grid_Age_Yrs;
+    else
+        j_idx    = 2;
+        grid_age = double(State.Params.Adult_Launch_Age_Yrs) + double(State.Params.dt);
+    end
+end
+
+% Extract exact Pre_Cohort_Dist when attached by PushForward_HH_Dist; otherwise reconstruct from age j_prev
+if isfield(State, 'MigMass') && isstruct(State.MigMass) && ...
+   isfield(State.MigMass, 'Seam_Flow_Matrices') && isfield(State.MigMass.Seam_Flow_Matrices, sid) && ...
+   isfield(State.MigMass.Seam_Flow_Matrices.(sid), 'Pre_Cohort_Dist')
+    pre_cell = State.MigMass.Seam_Flow_Matrices.(sid).Pre_Cohort_Dist;
+    return;
+end
+if isfield(State, 'IG_Diagnostics') && isstruct(State.IG_Diagnostics) && ...
+   isfield(State.IG_Diagnostics, 'MigMass') && isfield(State.IG_Diagnostics.MigMass, 'Seam_Flow_Matrices') && ...
+   isfield(State.IG_Diagnostics.MigMass.Seam_Flow_Matrices, sid) && ...
+   isfield(State.IG_Diagnostics.MigMass.Seam_Flow_Matrices.(sid), 'Pre_Cohort_Dist')
+    pre_cell = State.IG_Diagnostics.MigMass.Seam_Flow_Matrices.(sid).Pre_Cohort_Dist;
+    return;
+end
+
+w_hh     = Resolve_Effective_HH_Pop_Shares(State.Params, State.StationaryDist);
+j_use    = min(State.Params.J, max(1, j_idx - 1));
+pre_cell = cell(1, N_reg);
+tot_mass = 0.0;
+for r = 1:N_reg
+    ht  = ['HH_', Regions{r}];
+    sl  = double(gather(State.StationaryDist.(ht)(:, :, :, :, j_use)));
+    vec = w_hh(r) .* sl(:);
+    pre_cell{r} = vec;
+    tot_mass    = tot_mass + sum(vec);
+end
+for r = 1:N_reg
+    pre_cell{r} = pre_cell{r} / max(1e-15, tot_mass);
+end
+end
+
+function w_4d = collapse_th_slice(pre_vec, n_a1, n_h, n_th, N_z, n_th_sl)
+full_4d = reshape(double(gather(pre_vec)), [n_a1, n_h, n_th, N_z]);
+if n_th_sl == 1 && n_th > 1
+    w_4d = reshape(sum(full_4d, 3), [n_a1, n_h, 1, N_z]);
+else
+    w_4d = full_4d;
+end
+end
+
+function P_id = build_identity_choice_prob(n_a1, n_h, n_th_sl, N_z, N_reg, r_orig)
+P_id = zeros(n_a1, n_h, n_th_sl, N_z, N_reg);
+P_id(:, :, :, :, r_orig) = 1.0;
+end
+
+function V_sl = extract_v_slice_at_age(V_reg, n_a1, n_h, n_th_sl, N_z, j_age)
+V_cpu = double(gather(V_reg));
+if n_th_sl == 1
+    V_sl = reshape(V_cpu(:, :, 1, :, j_age), [n_a1, n_h, 1, N_z]);
+else
+    V_sl = reshape(V_cpu(:, :, 1:n_th_sl, :, j_age), [n_a1, n_h, n_th_sl, N_z]);
+end
+end
+
+function y_gdp_ann = compute_annual_gdp_per_adult(State)
+P       = State.Params;
+Regions = P.Regions;
+N_reg   = numel(Regions);
+w_hh    = Resolve_Effective_HH_Pop_Shares(P, State.StationaryDist);
+ref_hh  = ['HH_', Regions{1}];
+n_a_vec = State.n_a.(ref_hh);
+n_a1    = n_a_vec(1);
+n_h     = n_a_vec(2);
+n_th    = n_a_vec(3);
+N_z     = prod(State.n_z.(ref_hh));
+J       = P.J;
+
+a_all = double(gather(State.a_grid.(ref_hh)));
+h_row = reshape(a_all((n_a1 + 1):(n_a1 + n_h)), [1, n_h, 1, 1, 1]);
+
+has_l_pol = isfield(State, 'd_grid') && isstruct(State.d_grid) && isfield(State.d_grid, ref_hh) && ...
+            isfield(State, 'Policy') && isstruct(State.Policy) && isfield(State.Policy, ref_hh);
+
+work_mask = reshape(double((1:J) < round(double(P.Jr))), [1, 1, 1, 1, J]);
+lab_inc   = 0.0;
+
+for r = 1:N_reg
+    ht  = ['HH_', Regions{r}];
+    D_r = reshape(double(gather(State.StationaryDist.(ht))), [n_a1, n_h, n_th, N_z, J]);
+    w_r = double(P.w_reg.(ht));
+    if isfield(State, 'z_grid') && isstruct(State.z_grid) && isfield(State.z_grid, ht)
+        z_v = reshape(double(gather(State.z_grid.(ht))), [1, 1, 1, N_z, 1]);
+    else
+        z_v = ones(1, 1, 1, N_z, 1);
+    end
+    if has_l_pol
+        Pol_r  = reshape(double(gather(State.Policy.(ht))), [size(State.Policy.(ht), 1), n_a1, n_h, n_th, N_z, J]);
+        d_all  = double(gather(State.d_grid.(ht)));
+        il_idx = reshape(Pol_r(1, :, :, :, :, :), [n_a1, n_h, n_th, N_z, J]);
+        l_val  = reshape(d_all(il_idx), [n_a1, n_h, n_th, N_z, J]);
+    else
+        l_val = work_mask;
+    end
+    earn_r  = w_r .* h_row .* z_v .* l_val .* work_mask;
+    lab_inc = lab_inc + w_hh(r) * sum(D_r(:) .* earn_r(:));
+end
+
+lab_share = 1.0 - double(P.alpha_k);
+y_gdp_ann = max(1e-12, lab_inc / max(1e-12, lab_share));
+end

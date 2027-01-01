@@ -216,11 +216,9 @@ for r_orig = 1:N_reg
         V_out_shape = [n_a1, n_h, n_th_sl, N_z];
     end
     V_mig_cpu = reshape(V_mig_3d, V_out_shape);
-    if isa(V_stay_by_reg.(orig_hh), 'gpuArray')
-        V_mig_by_reg.(orig_hh) = gpuArray(V_mig_cpu);
-    else
-        V_mig_by_reg.(orig_hh) = V_mig_cpu;
-    end
+    V_out = V_stay_by_reg.(orig_hh);
+    V_out(:) = V_mig_cpu(:);
+    V_mig_by_reg.(orig_hh) = V_out;
 
     Origin_Meta.(orig_hh).Choice_Prob   = reshape(Prob_4d,   [n_a1, n_h, n_th_sl, N_z, N_reg]);
     Origin_Meta.(orig_hh).Dest_H_Idx    = reshape(h_opt_idx, [n_a1, n_h, n_th_sl, N_z, N_reg]);

@@ -8,7 +8,6 @@ function test_vfi_phasesplit_migration_seams()
 %   4. ReusePostParenting reproduces fresh V, Policy, and MigSeams to < 1e-14 across both 4-seam and 5-seam runs.
 
 Ensure_Workbench_Initialized;
-vfi_vectorized_registry('add', {'local_mini_hh_return', 'local_mini_firm_return'});
 
 P = Configure_TimeGrid_Params(struct('Profile_ID', 'NZ_Dunedin1972'), 3);
 Regions = P.Regions;
@@ -41,11 +40,16 @@ if ~isfield(P, 'beta_hh'), P.beta_hh = 0.94; end
 
 apFn = @(ic, theta_c, dt) min(1.30, max(0.75, theta_c + 0.04 * ic * dt));
 ret_hh_5d = @(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt) ...
-    local_mini_hh_return(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt);
+    log(max(1e-12, (1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z)) ...
+    + 0.25 .* log(max(0.1, h)) + 0.20 .* log(max(0.5, theta_c)) - 0.35 .* (l .^ 2) ...
+    + log(double(((1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z) > 1e-6));
 ret_hh_2d = @(l, Ih, ic, aprime, hprime, a, h, z, w_reg, r, Q_reg, p_super, agej, Jr, dt) ...
-    local_mini_hh_return(l, Ih, ic, aprime, hprime, a, h, 1.0, z, w_reg, r, Q_reg, p_super, agej, Jr, dt);
+    log(max(1e-12, (1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* z)) ...
+    + 0.25 .* log(max(0.1, h)) - 0.35 .* (l .^ 2) ...
+    + log(double(((1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* z) > 1e-6));
 ret_firm  = @(aprime, a, z, w_reg, r) ...
-    local_mini_firm_return(aprime, a, z, w_reg, r);
+    (z .* (a .^ 0.45) - 0.10 .* w_reg .* a + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z) ...
+    + log(double((z .* (a .^ 0.45) - 0.10 .* w_reg .* a + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z) > 1e-6));
 
 P.agej = 1:J;
 
@@ -164,19 +168,4 @@ assert(~Pol_p2s.MigSeams.Midlife.Is_PostParenting_4D && Pol_p2s.MigSeams.Midlife
     'Midlife=36 must execute on full 5D theta_c slice inside Phase 2');
 
 fprintf('PASS: test_vfi_phasesplit_migration_seams (0-ULP disabled, zero-mobility limit, 4/5-seam splits, 5D Phase-2 split & ReusePostParenting).\n');
-end
-
-function F = local_mini_hh_return(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt)
-is_ret = (agej >= Jr);
-earn   = (~is_ret) .* (w_reg .* z .* h .* l) + is_ret .* p_super;
-c      = (1.0 + r) .* a + earn - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) ...
-       - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z;
-F      = log(max(1e-12, c)) + 0.25 .* log(max(0.1, h)) + 0.20 .* log(max(0.5, theta_c)) - 0.35 .* (l .^ 2);
-F(c <= 1e-6) = -Inf;
-end
-
-function F = local_mini_firm_return(aprime, a, z, w_reg, r)
-y  = z .* (a .^ 0.45) - 0.10 .* w_reg .* a;
-F  = y + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z;
-F(F <= 1e-6) = -Inf;
 end

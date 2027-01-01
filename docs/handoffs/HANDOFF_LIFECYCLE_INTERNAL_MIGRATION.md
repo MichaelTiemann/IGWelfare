@@ -2,7 +2,7 @@
 
 **Target Branch:** `feat/lifecycle-internal-migration`
 **Date:** 2027-01-02
-**Status:** Master Architectural Handoff (Wave M0 Complete; Wave M1 Scoped into Subwaves M1.1–M1.3)
+**Status:** Tier 1 Complete (Waves M0–M4 Committed & Verified; Ready for Wave M5 Tier-2 `Anchored`/`Newcomer` Handoff)
 **Prerequisite Completed (Wave M0):**
 - `Educator_Workforce_Overlay` live across NZ, Finland, and Sweden profiles (128 tests green).
 - `Eval_Educator_Workforce_Operator.m` now exposes `Opts.Pupil_Cohort_Mass` and `Params.Pupil_Cohort_Mass_Vec`, ready to couple directly with `PreParenting` (Stage-1 ECE) and `Midlife` (Stage-2 school) relocation.
@@ -129,3 +129,19 @@ Add a `Lifecycle_Migration` block to root profiles (`NZ_Dunedin1972`, `FI_Perusk
 - **Separate 7D/8D Tracking:** Keep the `phi1_ces`/`phi2_ces` fix (`ReturnFn_SpatialHH_SemiExo7D.m` / `SemiExo8D.m`) on its own commit/PR so Wave M1 baselines stay clean.
 - **Golden Master Protection:** Never delete or overwrite `tests/output/`; place temporary unit-test files strictly in `tempname()`.
 - **Shell Hygiene:** Write all code/patches via single-quoted heredocs (`cat <<'EOF'`) or standalone `.py` scripts—never nested `python3 -c '...'`, never `!` inside double quotes, and never unescaped `\n` interpolation.
+
+---
+
+## 7. Wave M5 (Tier 2) Kickoff Checklist for Next Chat
+
+- **Tier-1 Baseline Ready (`feat/lifecycle-internal-migration`):**
+  - Declarative `Lifecycle_Migration` schema & validation in `src/data/Load_Empirical_Profile.m` and flat `Params` routing in `src/config/Apply_Empirical_Data.m`.
+  - Dynamic `dt`-invariant seam resolver (`src/solvers/Resolve_Migration_Seam_Indices.m`) and vectorized boundary operator (`src/solvers/Apply_PhaseSeam_Migration_VFI.m`) wired into `src/solvers/Solve_VFI_PhaseSplit.m`.
+  - Sparse age-outer cross-region mixing (`src/solvers/Precompute_HH_StationaryCache.m`, `src/solvers/PushForward_HH_Dist.m`), `Launch` mass propagation (`src/solvers/Build_IntergenTransitionMatrix.m`), and `Pupil_Cohort_Mass_Vec` / fiscal mass coupling (`src/solvers/Resolve_Effective_HH_Pop_Shares.m`, `pipelines/Solve_IGW_Baseline_SteadyState.m`, `src/models/Compute_FiscalSolvency_And_Fertility.m`).
+  - Read-only Push vs. Pull telemetry ledger (`src/ledgers/Compute_Migration_Disruption_Ledger.m`) and 5 new unit/integration test suites (`test_lifecycle_migration_schema_and_parity`, `test_phase_seam_migration_operator`, `test_vfi_phasesplit_migration_seams`, `test_forward_dist_migration_mixing`, `test_steadystate_ge_migration_closure`, `test_migration_disruption_ledger_and_sweeps` — 6 test files).
+- **Files to Attach for Wave M5 (Switch to Carbon Before Coding):**
+  1. `docs/handoffs/HANDOFF_LIFECYCLE_INTERNAL_MIGRATION.md`
+  2. `src/solvers/Solve_VFI_PhaseSplit.m` and `src/solvers/Apply_PhaseSeam_Migration_VFI.m`
+  3. `src/solvers/Precompute_HH_StationaryCache.m` and `src/solvers/PushForward_HH_Dist.m`
+- **Wave M5 Scope (`Enable_Newcomer_Whanau_Ramp`):**
+  - Split Phase-2 household `PType`s into `HH_<Reg>_Anchored` (stayers) and `HH_<Reg>_Newcomer` (movers at `PreParenting` or `Midlife` inside Phase 2) with age-indexed `K_whanau_newcomer(j)` exponential recovery ramp, passing `(V_p2_Anchored, V_p2_Newcomer)` into `Apply_PhaseSeam_Migration_VFI` and merging back to 4 `PType`s at `j_s2_end + 1` (`rho_init == 1.0` reproduces Tier 1 to `< 1e-13`).

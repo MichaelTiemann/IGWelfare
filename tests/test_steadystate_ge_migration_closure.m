@@ -1,7 +1,6 @@
 function test_steadystate_ge_migration_closure()
 %% WAVE M3.2 INTEGRATION TEST: MULTI-TWIN GE/FISCAL CLOSURE, 4-ARG LOOP EQUIVALENCE & EDUCATOR FIXED POINT
 Ensure_Workbench_Initialized;
-vfi_vectorized_registry('add', {'local_hh_ret', 'local_firm_ret'});
 
 twins = { ...
     struct('Profile_ID', 'NZ_Dunedin1972',   'dt', 3), ...
@@ -38,10 +37,16 @@ for tc = 1:numel(twins)
 
     apFn = @(ic, theta_c, dt) min(1.35, max(0.70, theta_c + 0.04 * ic * dt));
     ret_hh_5d = @(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt) ...
-        local_hh_ret(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt);
+        log(max(1e-12, (1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z)) ...
+        + 0.25 .* log(max(0.1, h)) + 0.20 .* log(max(0.5, theta_c)) - 0.35 .* (l .^ 2) ...
+        + log(double(((1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z) > 1e-6));
     ret_hh_2d = @(l, Ih, ic, aprime, hprime, a, h, z, w_reg, r, Q_reg, p_super, agej, Jr, dt) ...
-        local_hh_ret(l, Ih, ic, aprime, hprime, a, h, 1.0, z, w_reg, r, Q_reg, p_super, agej, Jr, dt);
-    ret_firm  = @(aprime, a, z, w_reg, r) local_firm_ret(aprime, a, z, w_reg, r);
+        log(max(1e-12, (1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* z)) ...
+        + 0.25 .* log(max(0.1, h)) - 0.35 .* (l .^ 2) ...
+        + log(double(((1.0 + r) .* a + ((~(agej >= Jr)) .* (w_reg .* z .* h .* l) + (agej >= Jr) .* p_super) - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) - 0.15 .* Ih - 0.10 .* ic + 0.0 .* z) > 1e-6));
+    ret_firm  = @(aprime, a, z, w_reg, r) ...
+        (z .* (a .^ 0.45) - 0.10 .* w_reg .* a + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z) ...
+        + log(double((z .* (a .^ 0.45) - 0.10 .* w_reg .* a + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z) > 1e-6));
 
     jd_init = struct();
     for r_i = 1:N_reg
@@ -194,19 +199,4 @@ assert(isempty(unapproved), ...
     'Unapproved numeric literal(s) in Resolve_Effective_HH_Pop_Shares.m: %s', strjoin(unapproved, ', '));
 
 fprintf('PASS: test_steadystate_ge_migration_closure (NZD/EUR/SEK twins, 4-arg equivalence, firm ptweights guard, fiscal/educator closure & literal audit).\n');
-end
-
-function F = local_hh_ret(l, Ih, ic, aprime, hprime, a, h, theta_c, z, w_reg, r, Q_reg, p_super, agej, Jr, dt)
-is_ret = (agej >= Jr);
-earn   = (~is_ret) .* (w_reg .* z .* h .* l) + is_ret .* p_super;
-c      = (1.0 + r) .* a + earn - aprime - Q_reg .* (hprime - (1.0 - 0.04 * dt) .* h) ...
-       - 0.15 .* Ih - 0.10 .* ic + 0.0 .* theta_c + 0.0 .* z;
-F      = log(max(1e-12, c)) + 0.25 .* log(max(0.1, h)) + 0.20 .* log(max(0.5, theta_c)) - 0.35 .* (l .^ 2);
-F(c <= 1e-6) = -Inf;
-end
-
-function F = local_firm_ret(aprime, a, z, w_reg, r)
-y  = z .* (a .^ 0.45) - 0.10 .* w_reg .* a;
-F  = y + (1.0 - 0.08) .* a - aprime - (r * 0.05) .* a + 0.0 .* z;
-F(F <= 1e-6) = -Inf;
 end
