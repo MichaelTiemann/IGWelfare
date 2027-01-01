@@ -164,6 +164,105 @@ if ~isfield(Params, 'Edu_Elast_Retention_AHC_Wage'),    Params.Edu_Elast_Retenti
 if ~isfield(Params, 'Edu_Elast_Quality_FTE'),           Params.Edu_Elast_Quality_FTE           = double(ew_lck.Elast_Quality_FTE);                   end
 if ~isfield(Params, 'Edu_Elast_Quality_Masters'),       Params.Edu_Elast_Quality_Masters       = double(ew_lck.Elast_Quality_Masters);               end
 
+% Flat Lifecycle_Migration Overlay fields (zero non-PType structs on Params; respects caller overrides!)
+lm          = DataSpec.Lifecycle_Migration;
+lm_obs      = lm.Observables;
+lm_lck      = lm.Structural_Lock;
+age_5yr_ref = DataSpec.Demography_5yr.Age_Mid(:)';
+if ~isfield(Params, 'Adult_Launch_Age_Yrs')
+    Params.Adult_Launch_Age_Yrs = double(age_5yr_ref(1) - (age_5yr_ref(2) - age_5yr_ref(1)) / 2);
+end
+if ~isfield(Params, 'Enable_Lifecycle_Internal_Migration')
+    Params.Enable_Lifecycle_Internal_Migration = logical(lm_lck.Enable_Lifecycle_Internal_Migration);
+end
+if ~isfield(Params, 'Enable_Launch_Domestic_Mass_Flow')
+    Params.Enable_Launch_Domestic_Mass_Flow = logical(lm_lck.Enable_Launch_Domestic_Mass_Flow);
+end
+if ~isfield(Params, 'Enable_Newcomer_Whanau_Ramp')
+    Params.Enable_Newcomer_Whanau_Ramp = logical(lm_lck.Enable_Newcomer_Whanau_Ramp);
+end
+if ~isfield(Params, 'Newcomer_Whanau_Init_Retention')
+    Params.Newcomer_Whanau_Init_Retention = double(lm_lck.Newcomer_Whanau_Init_Retention);
+end
+if ~isfield(Params, 'Newcomer_Whanau_Rebuild_HalfLife_Yrs')
+    Params.Newcomer_Whanau_Rebuild_HalfLife_Yrs = double(lm_lck.Newcomer_Whanau_Rebuild_HalfLife_Yrs);
+end
+if ~isfield(Params, 'Enable_Seam1_QuasiHyperbolic_Bias')
+    Params.Enable_Seam1_QuasiHyperbolic_Bias = logical(lm_lck.Enable_Seam1_QuasiHyperbolic_Bias);
+end
+if ~isfield(Params, 'Seam1_QuasiHyperbolic_Beta')
+    Params.Seam1_QuasiHyperbolic_Beta = double(lm_lck.Seam1_QuasiHyperbolic_Beta);
+end
+if ~isfield(Params, 'Enable_Hazard_Retreat_Migration')
+    Params.Enable_Hazard_Retreat_Migration = logical(lm_lck.Enable_Hazard_Retreat_Migration);
+end
+if ~isfield(Params, 'Hazard_Buyout_Recovery_Share')
+    Params.Hazard_Buyout_Recovery_Share = double(lm_lck.Hazard_Buyout_Recovery_Share);
+end
+if ~isfield(Params, 'Enable_OE_Return_Migration')
+    Params.Enable_OE_Return_Migration = logical(lm_lck.Enable_OE_Return_Migration);
+end
+if ~isfield(Params, 'Mig_Housing_Tx_Cost_Rate'),     Params.Mig_Housing_Tx_Cost_Rate     = double(lm_obs.Housing_Tx_Cost_Rate);     end
+if ~isfield(Params, 'Midlife_Seam_Age'),             Params.Midlife_Seam_Age             = double(lm_obs.Midlife_Seam_Age);         end
+if ~isfield(Params, 'EmptyNest_Seam_Age'),           Params.EmptyNest_Seam_Age           = double(lm_obs.EmptyNest_Seam_Age);       end
+if ~isfield(Params, 'Mig_Intra_Echelon_Move_Scale'), Params.Mig_Intra_Echelon_Move_Scale = double(lm_obs.Intra_Echelon_Move_Scale); end
+
+mig_order  = lm.Seam_Order(:)';
+n_mig_s    = numel(mig_order);
+n_ech4     = size(lm.Seams.(mig_order{1}).Pecuniary_Move_Cost_4x4, 1);
+Params.Mig_Seam_Order = mig_order;
+mig_en_v   = false(1, n_mig_s);
+mig_bind_c = cell(1, n_mig_s);
+mig_age_v  = nan(1, n_mig_s);
+mig_t5_v   = zeros(1, n_mig_s);
+mig_sig_v  = zeros(1, n_mig_s);
+mig_k4_3d  = zeros(n_ech4, n_ech4, n_mig_s);
+mig_d4_3d  = zeros(n_ech4, n_ech4, n_mig_s);
+mig_kr_3d  = zeros(N_reg_ds, N_reg_ds, n_mig_s);
+mig_dr_3d  = zeros(N_reg_ds, N_reg_ds, n_mig_s);
+for s_i = 1:n_mig_s
+    sid_i  = mig_order{s_i};
+    S_i    = lm.Seams.(sid_i);
+    en_fld = ['Enable_MigSeam_', sid_i];
+    if ~isfield(Params, en_fld)
+        Params.(en_fld) = logical(S_i.Enabled);
+    end
+    mig_en_v(s_i)        = logical(Params.(en_fld));
+    mig_bind_c{s_i}      = S_i.Anchor_Binding;
+    if isfield(S_i, 'Seam_Age_Yrs') && ~isempty(S_i.Seam_Age_Yrs)
+        mig_age_v(s_i) = double(S_i.Seam_Age_Yrs);
+    end
+    mig_t5_v(s_i)        = double(S_i.Target_5Yr_Move_Rate);
+    mig_sig_v(s_i)       = double(S_i.Logit_Dispersion);
+    mig_k4_3d(:, :, s_i) = S_i.Pecuniary_Move_Cost_4x4;
+    mig_d4_3d(:, :, s_i) = S_i.Disruption_Utility_4x4;
+    mig_kr_3d(:, :, s_i) = S_i.Pecuniary_Move_Cost_Reg;
+    mig_dr_3d(:, :, s_i) = S_i.Disruption_Utility_Reg;
+end
+Params.Mig_Seam_Enabled_Vec     = mig_en_v;
+Params.Mig_Seam_Anchor_Bindings = mig_bind_c;
+if ~isfield(Params, 'Mig_Seam_Age_Yrs_Vec') || numel(Params.Mig_Seam_Age_Yrs_Vec) ~= n_mig_s
+    Params.Mig_Seam_Age_Yrs_Vec = mig_age_v;
+end
+if ~isfield(Params, 'Mig_Target_5Yr_Move_Rate_Vec') || numel(Params.Mig_Target_5Yr_Move_Rate_Vec) ~= n_mig_s
+    Params.Mig_Target_5Yr_Move_Rate_Vec = mig_t5_v;
+end
+if ~isfield(Params, 'Mig_Logit_Dispersion_Vec') || numel(Params.Mig_Logit_Dispersion_Vec) ~= n_mig_s
+    Params.Mig_Logit_Dispersion_Vec = mig_sig_v;
+end
+if ~isfield(Params, 'Mig_Pecuniary_Move_Cost_4x4xS') || ~isequal(size(Params.Mig_Pecuniary_Move_Cost_4x4xS), [n_ech4, n_ech4, n_mig_s])
+    Params.Mig_Pecuniary_Move_Cost_4x4xS = mig_k4_3d;
+end
+if ~isfield(Params, 'Mig_Disruption_Utility_4x4xS') || ~isequal(size(Params.Mig_Disruption_Utility_4x4xS), [n_ech4, n_ech4, n_mig_s])
+    Params.Mig_Disruption_Utility_4x4xS = mig_d4_3d;
+end
+if ~isfield(Params, 'Mig_Pecuniary_Move_Cost_Reg_3D') || ~isequal(size(Params.Mig_Pecuniary_Move_Cost_Reg_3D), [N_reg_ds, N_reg_ds, n_mig_s])
+    Params.Mig_Pecuniary_Move_Cost_Reg_3D = mig_kr_3d;
+end
+if ~isfield(Params, 'Mig_Disruption_Utility_Reg_3D') || ~isequal(size(Params.Mig_Disruption_Utility_Reg_3D), [N_reg_ds, N_reg_ds, n_mig_s])
+    Params.Mig_Disruption_Utility_Reg_3D = mig_dr_3d;
+end
+
 % Flat Local_Government_Overlay parameters (zero non-PType structs on Params; respects caller overrides!)
 lg = DataSpec.Local_Government_Overlay;
 if ~isfield(Params, 'Local_Tax_Label'),                  Params.Local_Tax_Label                  = char(lg.Local_Tax_Label);                  end

@@ -79,3 +79,15 @@ Historical_T2009:
   Reg_Struggle_Pct_T0_4: [20.2, 21.8, 25.4, 27.6]
   Reg_Struggle_Pct_T2009_4: [20.2, 21.8, 25.4, 27.6]
   Hardship_Scale_T2009: [0.76, 0.80]
+
+# Inherits Seam matrices & Structural_Lock recursively from NZ_Dunedin1972
+Lifecycle_Migration:
+  Source_Anchor: "Growing Up in New Zealand (Morton et al. 2010-2026 Residential Mobility Waves) & Stats NZ 2023 Census Metro Rental-Squeeze Out-Migration"
+  Observables:
+    Housing_Tx_Cost_Rate: 0.038
+    Midlife_Seam_Age: 42.0
+    EmptyNest_Seam_Age: 51.0
+  Seam_PreParenting:
+    Target_5Yr_Move_Rate: 0.205
+  Seam_Midlife:
+    Target_5Yr_Move_Rate: 0.118

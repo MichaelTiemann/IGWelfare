@@ -292,3 +292,78 @@ Historical_T2009:
   P_Stabl_T2009_Row3: [0.03, 0.44, 0.53]
   Core_Career_T2009: [0.04, 0.80, 0.05, 0.11]
   Thriving_Career_T2009: [0.00, 0.15, 0.20, 0.65]
+
+# -----------------------------------------------------------------------------
+# Generalized N-Seam Endogenous Lifecycle Internal Migration Overlay (Wave M1)
+# -----------------------------------------------------------------------------
+Lifecycle_Migration:
+  Source_Anchor: "Statistics Finland StatFin 11a6 / muutl Interregional Migration by 5-Yr Age Group; Verohallinto Varainsiirtovero & KVKL Brokerage Costs"
+  Observables:
+    Housing_Tx_Cost_Rate: 0.045
+    Midlife_Seam_Age: 42.0
+    EmptyNest_Seam_Age: 51.0
+    Intra_Echelon_Move_Scale: 0.720
+    Seam_Order: ["PreParenting", "Midlife", "EmptyNest", "Retirement"]
+  Seam_PreParenting:
+    Enabled: true
+    Anchor_Binding: "j_s1_start"
+    Target_5Yr_Move_Rate: 0.165
+    Logit_Dispersion: 0.205
+    Pecuniary_Move_Cost_Row1: [0.000, 0.028, 0.038, 0.048]
+    Pecuniary_Move_Cost_Row2: [0.028, 0.000, 0.030, 0.040]
+    Pecuniary_Move_Cost_Row3: [0.038, 0.030, 0.000, 0.032]
+    Pecuniary_Move_Cost_Row4: [0.048, 0.040, 0.032, 0.000]
+    Disruption_Utility_Row1: [0.000, 0.052, 0.076, 0.100]
+    Disruption_Utility_Row2: [0.052, 0.000, 0.048, 0.072]
+    Disruption_Utility_Row3: [0.076, 0.048, 0.000, 0.052]
+    Disruption_Utility_Row4: [0.100, 0.072, 0.052, 0.000]
+  Seam_Midlife:
+    Enabled: true
+    Anchor_Binding: "Midlife_Seam_Age"
+    Target_5Yr_Move_Rate: 0.090
+    Logit_Dispersion: 0.170
+    Pecuniary_Move_Cost_Row1: [0.000, 0.036, 0.050, 0.062]
+    Pecuniary_Move_Cost_Row2: [0.036, 0.000, 0.038, 0.050]
+    Pecuniary_Move_Cost_Row3: [0.050, 0.038, 0.000, 0.042]
+    Pecuniary_Move_Cost_Row4: [0.062, 0.050, 0.042, 0.000]
+    Disruption_Utility_Row1: [0.000, 0.090, 0.125, 0.158]
+    Disruption_Utility_Row2: [0.090, 0.000, 0.082, 0.115]
+    Disruption_Utility_Row3: [0.125, 0.082, 0.000, 0.086]
+    Disruption_Utility_Row4: [0.158, 0.115, 0.086, 0.000]
+  Seam_EmptyNest:
+    Enabled: false
+    Anchor_Binding: "EmptyNest_Seam_Age"
+    Target_5Yr_Move_Rate: 0.072
+    Logit_Dispersion: 0.155
+    Pecuniary_Move_Cost_Row1: [0.000, 0.034, 0.048, 0.058]
+    Pecuniary_Move_Cost_Row2: [0.034, 0.000, 0.036, 0.048]
+    Pecuniary_Move_Cost_Row3: [0.048, 0.036, 0.000, 0.038]
+    Pecuniary_Move_Cost_Row4: [0.058, 0.048, 0.038, 0.000]
+    Disruption_Utility_Row1: [0.000, 0.072, 0.100, 0.128]
+    Disruption_Utility_Row2: [0.072, 0.000, 0.066, 0.092]
+    Disruption_Utility_Row3: [0.100, 0.066, 0.000, 0.068]
+    Disruption_Utility_Row4: [0.128, 0.092, 0.068, 0.000]
+  Seam_Retirement:
+    Enabled: true
+    Anchor_Binding: "Jr"
+    Target_5Yr_Move_Rate: 0.062
+    Logit_Dispersion: 0.150
+    Pecuniary_Move_Cost_Row1: [0.000, 0.032, 0.045, 0.056]
+    Pecuniary_Move_Cost_Row2: [0.032, 0.000, 0.034, 0.045]
+    Pecuniary_Move_Cost_Row3: [0.045, 0.034, 0.000, 0.036]
+    Pecuniary_Move_Cost_Row4: [0.056, 0.045, 0.036, 0.000]
+    Disruption_Utility_Row1: [0.000, 0.082, 0.110, 0.138]
+    Disruption_Utility_Row2: [0.082, 0.000, 0.074, 0.102]
+    Disruption_Utility_Row3: [0.110, 0.074, 0.000, 0.076]
+    Disruption_Utility_Row4: [0.138, 0.102, 0.076, 0.000]
+  Structural_Lock:
+    Enable_Lifecycle_Internal_Migration: false
+    Enable_Launch_Domestic_Mass_Flow: true
+    Enable_Newcomer_Whanau_Ramp: false
+    Newcomer_Whanau_Init_Retention: 0.480
+    Newcomer_Whanau_Rebuild_HalfLife_Yrs: 7.00
+    Enable_Seam1_QuasiHyperbolic_Bias: false
+    Seam1_QuasiHyperbolic_Beta: 0.850
+    Enable_Hazard_Retreat_Migration: false
+    Hazard_Buyout_Recovery_Share: 0.800
+    Enable_OE_Return_Migration: false

@@ -194,3 +194,15 @@ Historical_T2009:
   NetDebt_T0_PctGDP: 16.2
   TFR_T0_Nat: 1.59
   Reg_Struggle_Pct_T0_4: [10.4, 11.2, 8.0, 7.6]
+
+# Inherits Seam matrices & Structural_Lock recursively from FI_Peruskoulu1967
+Lifecycle_Migration:
+  Source_Anchor: "Statistics Finland StatFin 11a6 Interregional Migration (2025 Release) & Post-2024 Verohallinto Unified Varainsiirtovero Schedule"
+  Observables:
+    Housing_Tx_Cost_Rate: 0.040
+    Midlife_Seam_Age: 42.0
+    EmptyNest_Seam_Age: 51.0
+  Seam_PreParenting:
+    Target_5Yr_Move_Rate: 0.175
+  Seam_Midlife:
+    Target_5Yr_Move_Rate: 0.095
