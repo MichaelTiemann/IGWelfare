@@ -180,3 +180,16 @@ Historical_T2009:
   NetDebt_T0_PctGDP: 48.5
   TFR_T0_Nat: 1.86
   Reg_Struggle_Pct_T0_4: [9.8, 10.6, 8.2, 7.4]
+
+# -----------------------------------------------------------------------------
+# Pattern C Gender PType & Wave G5 Phase-4 Couples/Widowhood Overlay (Wave G1)
+# -----------------------------------------------------------------------------
+# Inherits control gates, sex shares, ICATUS/HETUS care weights & statutory pension ratio from SE_Grundskola1962
+Gender_PType:
+  Source_Anchor: "SCB 2025-2026 Life Tables (~2.05-yr e65 gap), SCB LISA 2025-2026 Age-Gender Earnings Trajectory & Age-65 Partnership/Sambo Register Shares"
+  sj_F: [0.9976, 0.9976, 0.9967, 0.9958, 0.9932, 0.9897, 0.9836, 0.9743, 0.9591, 0.9341, 0.8908, 0.8183, 0.7034, 0.5404, 0.3347, 0.0000]
+  sj_M: [0.9964, 0.9964, 0.9953, 0.9942, 0.9909, 0.9864, 0.9785, 0.9659, 0.9452, 0.9104, 0.8540, 0.7629, 0.6283, 0.4516, 0.2374, 0.0000]
+  eta_age_F: [0.9940, 0.9810, 0.9660, 0.9640, 0.9710, 0.9770, 0.9810, 0.9840, 0.9870, 0.9890, 0.9890, 0.9890, 0.9890, 0.9890, 0.9890, 0.9890]
+  eta_age_M: [1.0057, 1.0182, 1.0325, 1.0345, 1.0278, 1.0220, 1.0182, 1.0153, 1.0124, 1.0105, 1.0105, 1.0105, 1.0105, 1.0105, 1.0105, 1.0105]
+  Share_Coupled_At_Jr_F: 0.630
+  Share_Coupled_At_Jr_M: 0.720

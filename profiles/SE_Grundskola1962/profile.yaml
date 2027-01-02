@@ -374,3 +374,23 @@ Lifecycle_Migration:
     OE_Return_Home_Attachment: 0.250
     OE_Return_ECE_School_Elasticity: 2.400
     OE_Return_Logit_Dispersion: 0.450
+
+# -----------------------------------------------------------------------------
+# Pattern C Gender PType & Wave G5 Phase-4 Couples/Widowhood Overlay (Wave G1)
+# -----------------------------------------------------------------------------
+Gender_PType:
+  Source_Anchor: "SCB Historical Life Tables (1962 Grundskola cohort anchor); SCB LISA Earnings Structure & SCB Tid for vardagsliv (HETUS); Pensionsmyndigheten Garantipension & Bostadstillagg single-to-couple statutory replacement anchor"
+  Enable_Gender_PType: false
+  Gender_Pop_Share_F: 0.489
+  Gender_Pop_Share_M: 0.511
+  GE_Predictor_Tol: 0.0010
+  sj_F: [0.9962, 0.9954, 0.9938, 0.9921, 0.9878, 0.9819, 0.9720, 0.9575, 0.9350, 0.9022, 0.8498, 0.7683, 0.6457, 0.4867, 0.3029, 0.0000]
+  sj_M: [0.9939, 0.9927, 0.9903, 0.9880, 0.9823, 0.9743, 0.9603, 0.9389, 0.9056, 0.8548, 0.7817, 0.6738, 0.5269, 0.3562, 0.1700, 0.0000]
+  eta_age_F: [0.9880, 0.9680, 0.9480, 0.9450, 0.9540, 0.9630, 0.9700, 0.9750, 0.9790, 0.9820, 0.9820, 0.9820, 0.9820, 0.9820, 0.9820, 0.9820]
+  eta_age_M: [1.0115, 1.0306, 1.0498, 1.0526, 1.0440, 1.0354, 1.0287, 1.0239, 1.0201, 1.0172, 1.0172, 1.0172, 1.0172, 1.0172, 1.0172, 1.0172]
+  omega_ic_mult_F: 1.150
+  omega_ic_mult_M: 0.856
+  Enable_Phase4_Couples_Widowhood: false
+  Super_Single_To_Couple_Ratio: 0.595
+  Share_Coupled_At_Jr_F: 0.645
+  Share_Coupled_At_Jr_M: 0.740

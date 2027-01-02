@@ -161,9 +161,10 @@ if ~isfield(cfg_yaml, 'Monetary') || ~isfield(cfg_yaml, 'Institutions') || ...
    ~isfield(cfg_yaml, 'Fiscal_Baseline') || ~isfield(cfg_yaml, 'Regime_Schedules') || ...
    ~isfield(cfg_yaml, 'Actuarial') || ~isfield(cfg_yaml, 'Energy_Grid_Overlay') || ...
    ~isfield(cfg_yaml, 'Local_Government_Overlay') || ~isfield(cfg_yaml, 'PAYE_Schedule_Overlay') || ...
-   ~isfield(cfg_yaml, 'Educator_Workforce_Overlay') || ~isfield(cfg_yaml, 'Lifecycle_Migration')
+   ~isfield(cfg_yaml, 'Educator_Workforce_Overlay') || ~isfield(cfg_yaml, 'Lifecycle_Migration') || ...
+   ~isfield(cfg_yaml, 'Gender_PType')
     error('IGWelfare:IncompleteProfileSchema', ...
-        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, Energy_Grid_Overlay, Local_Government_Overlay, PAYE_Schedule_Overlay, Educator_Workforce_Overlay, and Lifecycle_Migration sections in profile.yaml.', ...
+        'Profile "%s" must define Monetary, Institutions, Fiscal_Baseline, Regime_Schedules, Actuarial, Energy_Grid_Overlay, Local_Government_Overlay, PAYE_Schedule_Overlay, Educator_Workforce_Overlay, Lifecycle_Migration, and Gender_PType sections in profile.yaml.', ...
         DataSpec.Profile_ID);
 end
 DataSpec.Spatial_Mode             = Spatial_Mode;
@@ -177,6 +178,7 @@ DataSpec.Local_Government_Overlay = cfg_yaml.Local_Government_Overlay;
 DataSpec.PAYE_Schedule_Overlay       = cfg_yaml.PAYE_Schedule_Overlay;
 DataSpec.Educator_Workforce_Overlay  = cfg_yaml.Educator_Workforce_Overlay;
 DataSpec.Lifecycle_Migration         = cfg_yaml.Lifecycle_Migration;
+DataSpec.Gender_PType                = cfg_yaml.Gender_PType;
 DataSpec.Infrastructure_Baseline = get_field_def(cfg_yaml, 'Infrastructure_Baseline', struct());
 DataSpec.Headline_Targets        = get_field_def(cfg_yaml, 'Headline_Targets', struct());
 DataSpec.Sankey_Priors           = get_field_def(cfg_yaml, 'Sankey_Priors', struct());
@@ -184,8 +186,9 @@ DataSpec.Time_Ledger_Baseline       = get_field_def(cfg_yaml, 'Time_Ledger_Basel
 DataSpec.Nature_Ledger_Baseline     = get_field_def(cfg_yaml, 'Nature_Ledger_Baseline', struct());
 DataSpec.Innovation_Ledger_Baseline = get_field_def(cfg_yaml, 'Innovation_Ledger_Baseline', struct());
 DataSpec.Historical_T2009           = get_field_def(cfg_yaml, 'Historical_T2009', struct());
-validate_dataspec_schema(DataSpec);
+validate_dataspec_schema(DataSpec, numel(Demo_CSV.sj));
 DataSpec.Lifecycle_Migration         = assemble_lifecycle_migration_matrices(DataSpec.Lifecycle_Migration, DataSpec);
+DataSpec.Gender_PType                = normalize_gender_ptype_overlay(DataSpec.Gender_PType);
 
 % Regional cross-section vectors (stored as clean [1 x N_reg] row vectors to match Configure_TimeGrid_Params)
 Pop_Shares  = Reg_CSV.Pop_Share(:)'  / sum(Reg_CSV.Pop_Share(:));
@@ -277,7 +280,7 @@ DataSpec.Spatial_4Reg = struct( ...
 
 % Compute deterministic MD5 digest over data payload (excluding local filesystem paths & auxiliary overlay structs in 4reg mode)
 exclude_hash_fields = {'Profile_Dir', 'Parent_Profile_Dir', 'Inheritance_Chain', 'Profile_Dir_Chain', 'Spatial_Mode', 'Energy_Grid_Overlay', ...
-    'Local_Government_Overlay', 'PAYE_Schedule_Overlay', 'Educator_Workforce_Overlay', 'Lifecycle_Migration', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
+    'Local_Government_Overlay', 'PAYE_Schedule_Overlay', 'Educator_Workforce_Overlay', 'Lifecycle_Migration', 'Gender_PType', 'Spatial_5Reg', 'Spatial_4Reg', 'Infrastructure_Baseline', 'Headline_Targets', ...
     'Sankey_Priors', 'Time_Ledger_Baseline', 'Nature_Ledger_Baseline', 'Innovation_Ledger_Baseline', ...
     'Historical_T2009'};
 hash_payload = rmfield(DataSpec, exclude_hash_fields);
@@ -371,7 +374,7 @@ else
 end
 end
 
-function validate_dataspec_schema(DS)
+function validate_dataspec_schema(DS, n_demo)
 req_mon = {'Currency_ISO', 'Currency_Symbol', 'Currency_Unit_Billions', 'Base_Year', ...
            'Currency_Base_Scale', 'CE_Monetary_Scale_Nat', 'GDP_Base_Billions'};
 req_ins = {'tau_l', 'tau_c', 'tau_k', 'tau_a', 'tau_b', 'p_super', 'p_super_whanau_ref', 's_sub', ...
@@ -460,6 +463,7 @@ end
 
 validate_educator_workforce_overlay(DS);
 validate_lifecycle_migration_overlay(DS);
+validate_gender_ptype_overlay(DS, n_demo);
 
 if isfield(DS, 'Historical_T2009') && isstruct(DS.Historical_T2009) && ~isempty(fieldnames(DS.Historical_T2009))
     validate_historical_t2009_schema(DS);
@@ -757,6 +761,94 @@ lm_out.Structural_Lock.Enable_Newcomer_Whanau_Ramp         = logical(double(lm_i
 lm_out.Structural_Lock.Enable_Seam1_QuasiHyperbolic_Bias   = logical(double(lm_in.Structural_Lock.Enable_Seam1_QuasiHyperbolic_Bias) ~= 0);
 lm_out.Structural_Lock.Enable_Hazard_Retreat_Migration     = logical(double(lm_in.Structural_Lock.Enable_Hazard_Retreat_Migration) ~= 0);
 lm_out.Structural_Lock.Enable_OE_Return_Migration          = logical(double(lm_in.Structural_Lock.Enable_OE_Return_Migration) ~= 0);
+end
+
+function validate_gender_ptype_overlay(DS, n_demo)
+gp = DS.Gender_PType;
+req_gp = {'Source_Anchor', 'Enable_Gender_PType', 'Gender_Pop_Share_F', 'Gender_Pop_Share_M', ...
+          'GE_Predictor_Tol', 'sj_F', 'sj_M', 'eta_age_F', 'eta_age_M', ...
+          'omega_ic_mult_F', 'omega_ic_mult_M', 'Enable_Phase4_Couples_Widowhood', ...
+          'Super_Single_To_Couple_Ratio', 'Share_Coupled_At_Jr_F', 'Share_Coupled_At_Jr_M'};
+assert_section_complete(gp, 'Gender_PType', req_gp, DS.Profile_ID);
+
+if ~(ischar(gp.Source_Anchor) || isstring(gp.Source_Anchor)) || isempty(strtrim(char(gp.Source_Anchor)))
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" Gender_PType.Source_Anchor must be a non-empty string.', DS.Profile_ID);
+end
+if ~is_bool_scalar(gp.Enable_Gender_PType) || ~is_bool_scalar(gp.Enable_Phase4_Couples_Widowhood)
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" Gender_PType boolean gates must be logical or 0/1 scalars.', DS.Profile_ID);
+end
+
+w_f   = double(gp.Gender_Pop_Share_F);
+w_m   = double(gp.Gender_Pop_Share_M);
+tol_p = double(gp.GE_Predictor_Tol);
+om_f  = double(gp.omega_ic_mult_F);
+om_m  = double(gp.omega_ic_mult_M);
+rho_w = double(gp.Super_Single_To_Couple_Ratio);
+cpl_f = double(gp.Share_Coupled_At_Jr_F);
+cpl_m = double(gp.Share_Coupled_At_Jr_M);
+
+if ~isscalar(w_f) || ~isscalar(w_m) || ~isfinite(w_f) || ~isfinite(w_m) || ...
+   ~(w_f > 0 && w_f < 1) || ~(w_m > 0 && w_m < 1) || abs((w_f + w_m) - 1) > 1e-12
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" Gender_Pop_Share_F and Gender_Pop_Share_M must lie in (0, 1) and sum to 1.', DS.Profile_ID);
+end
+if ~isscalar(tol_p) || ~isfinite(tol_p) || ~(tol_p > 0 && tol_p < 1)
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" GE_Predictor_Tol must be finite and lie strictly in (0, 1).', DS.Profile_ID);
+end
+if ~isscalar(om_f) || ~isscalar(om_m) || ~isfinite(om_f) || ~isfinite(om_m) || ...
+   ~(om_f > 0 && om_f < 10) || ~(om_m > 0 && om_m < 10)
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" omega_ic_mult_F and omega_ic_mult_M must be finite and positive.', DS.Profile_ID);
+end
+if ~isscalar(rho_w) || ~isfinite(rho_w) || ~(rho_w > 0 && rho_w <= 1) || ...
+   ~isscalar(cpl_f) || ~isfinite(cpl_f) || ~(cpl_f >= 0 && cpl_f <= 1) || ...
+   ~isscalar(cpl_m) || ~isfinite(cpl_m) || ~(cpl_m >= 0 && cpl_m <= 1)
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" Wave G5 survivor ratio or age-Jr coupled shares out of bounds.', DS.Profile_ID);
+end
+
+sj_f  = double(gp.sj_F(:)');
+sj_m  = double(gp.sj_M(:)');
+eta_f = double(gp.eta_age_F(:)');
+eta_m = double(gp.eta_age_M(:)');
+if numel(sj_f) ~= n_demo || numel(sj_m) ~= n_demo || ...
+   any(~isfinite(sj_f)) || any(~isfinite(sj_m)) || ...
+   any(sj_f(1:end-1) <= 0) || any(sj_f(1:end-1) >= 1) || ...
+   any(sj_m(1:end-1) <= 0) || any(sj_m(1:end-1) >= 1) || ...
+   abs(sj_f(end)) > 1e-12 || abs(sj_m(end)) > 1e-12
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" sj_F and sj_M must match Demography_CSV length (%d), lie in (0, 1) on non-terminal bins, and terminate at 0.', ...
+        DS.Profile_ID, n_demo);
+end
+if numel(eta_f) ~= n_demo || numel(eta_m) ~= n_demo || ...
+   any(~isfinite(eta_f)) || any(~isfinite(eta_m)) || ...
+   any(eta_f <= 0) || any(eta_f >= 2) || any(eta_m <= 0) || any(eta_m >= 2)
+    error('IGWelfare:InvalidGenderPType', ...
+        'Profile "%s" eta_age_F and eta_age_M must match Demography_CSV length (%d) and lie strictly in (0, 2).', ...
+        DS.Profile_ID, n_demo);
+end
+end
+
+function gp_out = normalize_gender_ptype_overlay(gp_in)
+gp_out = gp_in;
+gp_out.Source_Anchor                   = strtrim(char(gp_in.Source_Anchor));
+gp_out.Enable_Gender_PType             = logical(double(gp_in.Enable_Gender_PType) ~= 0);
+gp_out.Gender_Pop_Share_F              = double(gp_in.Gender_Pop_Share_F);
+gp_out.Gender_Pop_Share_M              = double(gp_in.Gender_Pop_Share_M);
+gp_out.GE_Predictor_Tol                = double(gp_in.GE_Predictor_Tol);
+gp_out.sj_F                            = double(gp_in.sj_F(:)');
+gp_out.sj_M                            = double(gp_in.sj_M(:)');
+gp_out.eta_age_F                       = double(gp_in.eta_age_F(:)');
+gp_out.eta_age_M                       = double(gp_in.eta_age_M(:)');
+gp_out.omega_ic_mult_F                 = double(gp_in.omega_ic_mult_F);
+gp_out.omega_ic_mult_M                 = double(gp_in.omega_ic_mult_M);
+gp_out.Enable_Phase4_Couples_Widowhood = logical(double(gp_in.Enable_Phase4_Couples_Widowhood) ~= 0);
+gp_out.Super_Single_To_Couple_Ratio    = double(gp_in.Super_Single_To_Couple_Ratio);
+gp_out.Share_Coupled_At_Jr_F           = double(gp_in.Share_Coupled_At_Jr_F);
+gp_out.Share_Coupled_At_Jr_M           = double(gp_in.Share_Coupled_At_Jr_M);
 end
 
 function tf = is_bool_scalar(x)

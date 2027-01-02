@@ -272,6 +272,63 @@ if ~isfield(Params, 'Mig_Disruption_Utility_Reg_3D') || ~isequal(size(Params.Mig
     Params.Mig_Disruption_Utility_Reg_3D = mig_dr_3d;
 end
 
+% Flat Gender_PType Overlay fields (zero non-PType structs on Params; respects caller overrides & dt scaling!)
+gp          = DataSpec.Gender_PType;
+sj_F_5yr    = double(gp.sj_F(:)');
+sj_M_5yr    = double(gp.sj_M(:)');
+eta_F_5yr   = double(gp.eta_age_F(:)');
+eta_M_5yr   = double(gp.eta_age_M(:)');
+Params.sj_F_5yr_ref      = sj_F_5yr;
+Params.sj_M_5yr_ref      = sj_M_5yr;
+Params.eta_age_F_5yr_ref = eta_F_5yr;
+Params.eta_age_M_5yr_ref = eta_M_5yr;
+
+if dt == 5 && numel(sj_F_5yr) == Params.J
+    sj_F_dt  = sj_F_5yr;
+    sj_M_dt  = sj_M_5yr;
+    eta_F_dt = eta_F_5yr;
+    eta_M_dt = eta_M_5yr;
+else
+    age_gp_5yr   = DataSpec.Demography_5yr.Age_Mid(:)';
+    age_gp_dt    = linspace(Params.Adult_Launch_Age_Yrs + dt / 2, ...
+                            Params.Adult_Launch_Age_Yrs + Params.J * dt - dt / 2, Params.J);
+    age_surv_5yr = age_gp_5yr(1:end-1);
+    age_surv_q   = max(age_surv_5yr(1), min(age_surv_5yr(end), age_gp_dt));
+    haz_F_5yr    = -log(sj_F_5yr(1:end-1));
+    haz_M_5yr    = -log(sj_M_5yr(1:end-1));
+    sj_F_dt      = exp(-max(1e-12, interp1(age_surv_5yr, haz_F_5yr, age_surv_q, 'pchip')) .* scale_dt);
+    sj_M_dt      = exp(-max(1e-12, interp1(age_surv_5yr, haz_M_5yr, age_surv_q, 'pchip')) .* scale_dt);
+    sj_F_dt(end) = 0;
+    sj_M_dt(end) = 0;
+    age_eta_q    = max(age_gp_5yr(1), min(age_gp_5yr(end), age_gp_dt));
+    eta_F_dt     = max(1e-6, interp1(age_gp_5yr, eta_F_5yr, age_eta_q, 'pchip'));
+    eta_M_dt     = max(1e-6, interp1(age_gp_5yr, eta_M_5yr, age_eta_q, 'pchip'));
+end
+
+if ~isfield(Params, 'Gender_PType_Source_Anchor'),        Params.Gender_PType_Source_Anchor        = char(gp.Source_Anchor);                     end
+if ~isfield(Params, 'Enable_Gender_PType'),               Params.Enable_Gender_PType               = logical(gp.Enable_Gender_PType);            end
+if ~isfield(Params, 'Gender_Pop_Share_F'),                Params.Gender_Pop_Share_F                = double(gp.Gender_Pop_Share_F);              end
+if ~isfield(Params, 'Gender_Pop_Share_M'),                Params.Gender_Pop_Share_M                = double(gp.Gender_Pop_Share_M);              end
+if ~isfield(Params, 'GE_Predictor_Tol'),                  Params.GE_Predictor_Tol                  = double(gp.GE_Predictor_Tol);                end
+if ~isfield(Params, 'sj_F') || numel(Params.sj_F) ~= Params.J
+    Params.sj_F = sj_F_dt;
+end
+if ~isfield(Params, 'sj_M') || numel(Params.sj_M) ~= Params.J
+    Params.sj_M = sj_M_dt;
+end
+if ~isfield(Params, 'eta_age_F') || numel(Params.eta_age_F) ~= Params.J
+    Params.eta_age_F = eta_F_dt;
+end
+if ~isfield(Params, 'eta_age_M') || numel(Params.eta_age_M) ~= Params.J
+    Params.eta_age_M = eta_M_dt;
+end
+if ~isfield(Params, 'omega_ic_mult_F'),                   Params.omega_ic_mult_F                   = double(gp.omega_ic_mult_F);                 end
+if ~isfield(Params, 'omega_ic_mult_M'),                   Params.omega_ic_mult_M                   = double(gp.omega_ic_mult_M);                 end
+if ~isfield(Params, 'Enable_Phase4_Couples_Widowhood'),   Params.Enable_Phase4_Couples_Widowhood   = logical(gp.Enable_Phase4_Couples_Widowhood);end
+if ~isfield(Params, 'Super_Single_To_Couple_Ratio'),      Params.Super_Single_To_Couple_Ratio      = double(gp.Super_Single_To_Couple_Ratio);    end
+if ~isfield(Params, 'Share_Coupled_At_Jr_F'),             Params.Share_Coupled_At_Jr_F             = double(gp.Share_Coupled_At_Jr_F);           end
+if ~isfield(Params, 'Share_Coupled_At_Jr_M'),             Params.Share_Coupled_At_Jr_M             = double(gp.Share_Coupled_At_Jr_M);           end
+
 % Flat Local_Government_Overlay parameters (zero non-PType structs on Params; respects caller overrides!)
 lg = DataSpec.Local_Government_Overlay;
 if ~isfield(Params, 'Local_Tax_Label'),                  Params.Local_Tax_Label                  = char(lg.Local_Tax_Label);                  end
