@@ -172,6 +172,45 @@ With all four native-unit planes co-registered, the next instrument tests the op
 
 *Figure 4.7: What happens when a once-per-decade shock hits a stretched balance sheet versus a resilient one. On the status-quo path, each decade's crisis ratchets sovereign debt permanently higher (`228.3%` -> `394.1%` of GDP); on the high-slack `SS2` path, the economy absorbs shocks and recovers with zero terminal ratchet.*
 
+### 5.1 Operational Telemetry: The Two-Clock Probabilistic `GREEN` / `AMBER` / `RED` Law
+
+In live fiscal and infrastructure stewardship, `GREEN`, `AMBER`, and `RED` are not arbitrary traffic-light labels—they measure **the probability that standard operating procedures (`SOP`) implemented to spec will restore or hold the system inside its safe operating envelope $`\mathcal{E}`$** before a structural failure occurs:
+
+$$
+p_{\mathrm{SOP}}\left(x_t; \tau_{\mathrm{SOP}}\right) = \exp\!\left(-\int_t^{t + \tau_{\mathrm{SOP}}} h_{\mathrm{fail}}\left(x_s\right)\,ds\right) \cdot \mathbb{P}\!\left(x_{t + \tau_{\mathrm{SOP}}} \in \mathcal{E} \,\middle|\, x_t, u_{\mathrm{SOP}}, \mathrm{no~failure}\right)
+$$
+
+* **`GREEN` (Inside Envelope):** Operating fully within $`\mathcal{E}`$ with positive margin; routine execution continues undisturbed.
+* **`AMBER` (`>= 85%` SOP Recovery Margin):** The system has shifted outside $`\mathcal{E}`$, but pre-agreed `SOP` executed to spec restores `GREEN` at least **`85%` of the time**. If `SOP` mechanisms visibly lose traction or deterioration accelerates faster than expected, $`p_{\mathrm{SOP}}`$ degrades across the `15%–85%` escalation zone, signaling that routine adjustments are losing authority.
+* **`RED` (`< 15%` Inverse Russian Roulette Failure):** Less than a **`15%` chance** remains of staying inside the envelope under `SOP`. The subsystem has failed and **will get worse before it gets better**—requiring plenary reconvening and a structural regime reset rather than incremental cash tweaks.
+
+Because $`p_{\mathrm{SOP}}`$ is a **race between actuator response lag ($`\tau_{\mathrm{SOP}}`$) and remaining time-to-failure ($`\tau_{\mathrm{fail}}`$)**, practitioners must distinguish two physically different clocks on the same dashboard:
+
+| Telemetry Regime | Concrete Operational Example | Clock Physics ($`\tau_{\mathrm{SOP}}`$ vs. $`\tau_{\mathrm{fail}}`$) | Practical Fiduciary Rule |
+| :--- | :--- | :--- | :--- |
+| **Dispatchable Maintenance** | `Sector 4B` water, road, and grid trunks with known service lives and repair cadences | Mobilization lag (`1–3 yr`) is initially shorter than asset life (`10–30 yr`), but each year of deferred service raises $`h_{\mathrm{fail}}`$ and shrinks $`\tau_{\mathrm{fail}}`$ | Deferring maintenance past schedule shifts the trunk into `AMBER`; scheduling renewal while $`p_{\mathrm{SOP}} \ge 0.85`$ avoids `2.75x` reactive break-fix and catastrophic loss. |
+| **Non-Dispatchable Pipeline** | Fertility feeding Age-20 `Launch` and long-run NZ Superannuation solvency | Irreducible **`20`-year** biological maturation lag ($`\tau_{\mathrm{SOP,fert}} \ge 20\text{ yr}`$) cannot be shortened by an emergency service call | Composite solvency gauges rely on both **fast actuators** (productivity, $`z_h`$ enterprise upgrading, youth retention) and **slow actuators** (fertility). Once fertility misses the window for a near-term crunch, solvency stays out of `RED` only if fast actuators have enough headroom to carry the 20-year bridge while fertility and *whānau* support are repaired for the next cohort. |
+
+### 5.2 The Operational Kinematic Cockpit: Mass, Momentum, Stored Potential, & Turbo Lag vs. Turbo Power
+
+Section `5.1` defines *when* a gauge shifts across `GREEN`, `AMBER`, and `RED`; **Economic Kinematics** defines *what* those gauges read across the lifecycle circuit. Treating today's real GDP as a **mass–momentum–force** system separates what a three-year cash budget sees from what is actually accelerating or stalling the economy:
+
+* **Active Mass & Kinetic Momentum:** Working-age headcount and regional placement across the five lifecycle seams supply economic mass; people matched into upgraded $`z_h`$ enterprises supply kinetic velocity and momentum.
+* **Propulsion vs. Drag Forces:** Ben-Porath adult training, freshly launched cohorts, OE returners, and clean-exergy capital deepening push momentum forward against morbidity depreciation, shelter/energy subsistence overhead, and `Push`-driven displacement friction.
+* **Stored Potential Energy (Why Children Register Zero Instantaneous GDP):** Children ages 0–17 contribute zero immediate kinetic output prior to Age-20 `Launch`. To a three-year `OBEGAL` horizon, underfunding early childhood or educator parity looks costless. Running the **backward linear adjoint** ([Document 2B §4.6](Document%202B.md)) over the solved transition and seam kernels values that stored potential in real time—giving decision-makers five cockpit gauges tagged with their characteristic closing clocks ($`\tau`$):
+
+| Kinematic Gauge | What It Measures | Closing Clock ($`\tau`$) | Operational Signal (Invest / Tighten / Loosen / Let Run) |
+| :--- | :--- | :--- | :--- |
+| **1. Coil Charge Rate ($`\dot{U}_{\mathrm{child}}`$)** | Net `Stage 1` & `Stage 2` skill accumulation (vs. scarring) weighted by backward shadow-GDP | Clock 1 (`3–5 yr` Year-5 ACC readout) predicting Clock 2 (`15–25 yr` harvest) | Protect educator instructional lift (`Pay * FTE * Qual`), *whānau* care buffers ($`K_{\mathrm{wh\bar{a}nau}}`$), and low early hardship. |
+| **2. Launch Wastegate Efficiency ($`\eta_{\mathrm{launch}}`$)** | Share of accumulated childhood potential retained onshore and matched above $`z_l`$ underemployment at Age 20 | Clock 1–2 (`3–10 yr`) | Tighten urban housing cooling ($`Q_r`$), `YouthGrant` deposit access, and regional $`z_h`$ job density to plug brain-drain leaks. |
+| **3. Mid-Career Kinetic Health ($`p_{\mathrm{mid}}`$)** | Provenance of Age 35–54 output plus net Ben-Porath / morbidity / seam-sorting force | Clock 1 (`1–5 yr`) + `20 yr` look-back | Cut `BODE³` morbidity drag, lower incompressible energy bills, and keep midlife mobility `Pull`-dominated. |
+| **4. Turbo Lag ($`\tau_{\mathrm{lag}}`$)** | Years from enactment to positive kinetic $`\Delta Y(t) > 0`$ | Policy-specific (`1–3 yr` housing/OE/exergy vs. `15–20 yr` ECE/teachers) | Sequence fast-spooling Act II levers alongside slow-spooling Act I coils so `OBEGAL` pressure never triggers premature repeal. |
+| **5. Turbo Power ($`G_{\mathrm{boost}}`$)** | Discounted kinetic output per unit public outlay ($`\Delta \mathrm{PV}_{2\%}(Y) / \Delta \mathrm{PV}_{2\%}(\mathrm{Outlay})`$) | Clock 2 (`25 yr` `PV2%`) | Separate high-compounding structural investments from low-leverage passive subsidies. |
+
+**Pair, Triad, & Quad Weakest-Link Gate Scoring:** In a supermodular chain, overall conversion efficiency is bounded by the weakest open valve. Investing in children and teachers alone spools massive coil potential, yet vents most of its long-run return through the `Launch` emigration and $`z_l`$ wastegate (`RED` on wastegate efficiency); cooling land and upgrading firms without the youth pipeline spools quickly (`AMBER` talent ceiling). Scoring **Pairs**, **Triads** (`Capability x Housing/Seams x z_h Builders`), and **Quads** (`+ Clean Exergy`) under the `§5.1` SOP-recovery thresholds tells Cabinet *which specific valve* is throttling the circuit.
+
+**From GDP Kinematics (Case A) to Wellbeing Adjoints (Case B):** Running the exact same backward adjoint with household utility and native-unit four-ring flows (`Time`, `Nature`, `BODE³`) immediately exposes **GDP Mirages**—showing why maximizing kinetic GDP is not the same KPI as maximizing wellbeing. Raising the pension age to `70` (`-C78`), reactive break-fix spending, or unconditioned hyperscale datacenter load can flash `GREEN` on near-term kinetic GDP while draining `-36.2%` of *kuia/koroua* caregiving buffers and pushing lifetime wellbeing (`% CE`) into `RED`—the exact divergence mapped across all 76 *Ngā Tūtohu Aotearoa* indicators in `Section 6` below.
+
 ---
 
 ## 6. Disconnected Dashboards & Shadow Dollars vs. `1 + 3 + 1` Five-Ring Wellbeing Tomography

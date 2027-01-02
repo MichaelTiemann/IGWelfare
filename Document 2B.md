@@ -318,6 +318,45 @@ $$
 * **3. Intertemporal Wave Convolution into Phase 2 (`SS2` Generational Echo):** Because each regional echelon $`w \in \lbrace 1, \dots, 13 \rbrace`$ enters treatment at calendar year $`t = w`$ with incremental national share $`\Delta s_m(w) = s_m(w) - s_m(w - 1)`$, the second-generation dynastic skill and enterprise-sorting harvest (`Jump 2` in `Run_Welfare_Decomposition.m` and `Traj_11` in `Plot_Counterfactuals_And_MirrorInvestments.m`) is governed not by a single step-function exponential at $`t = 25`$, but by the discrete convolution of the `SS1` wave increments $`\Delta s_m(w)`$ with the cohort maturation kernel $`K_{\mathrm{mat}}(t - w - T_{\mathrm{gen},m})`$. This preserves exact phase continuity between the `SS1` rollout (`Years 1–13`) and the `SS2` dynastic harvest (`Years 21.5–35`).
 
 
+### 4.5 Opt-In Tier-1 N-Seam Lifecycle Internal Migration & Forced vs. Opportunity Telemetry
+
+To capture mid-lifecycle inter-regional sorting without adding a permanent migration-history state variable to the canonical 5D household tensor, an opt-in Tier-1 N-seam architecture (`Enable_Lifecycle_Internal_Migration = false` by default, guaranteeing `0-ULP` baseline invariance) inserts discrete Gumbel relocation seams across `Solve_VFI_PhaseSplit.m`, `Precompute_HH_StationaryCache.m`, `PushForward_HH_Dist.m`, and `Build_IntergenTransitionMatrix.m`.
+
+* **1. Dynamic $`\Delta t`$-Invariant Seam Resolution (`Resolve_Migration_Seam_Indices.m`):** Maps declarative YAML seam parameters (`Lifecycle_Migration` in `profile.yaml`) onto exact cohort indices $`j_s`$ across both $`\Delta t = 3`$ and $`\Delta t = 5`$ grids (`PreParenting` at $`j_{s1,\mathrm{start}}`$, `Midlife` at default $`j_{s2,\mathrm{end}} + 1`$ or sensitivity-swept Phase-2 ages, optional `EmptyNest`, and dynamic `Retirement` tracking $`J_r`$ across pension-age reforms) while preserving `ReusePostParenting` cache boundaries.
+* **2. Housing-Liquidation Seam Bellman Operator (`Apply_PhaseSeam_Migration_VFI.m`):** At each active internal seam $`s`$ entering age $`j_s`$, a household in origin region $`r`$ with state $`(a, h, \theta_c, z)`$ either stays in $`r`$ or liquidates regional housing $`Q_r h`$ net of transaction rate $`\tau_{\mathrm{tx}}`$ and pecuniary moving cost $`\kappa_{r \to r^{\prime}}^{(s)}`$, selects discrete destination housing $`h^{\prime}`$ at $`Q_{r^{\prime}}`$ subject to borrowing/liquidity feasibility, and interpolates liquid assets $`a_{\mathrm{conv}}`$ on the destination continuation surface while holding child skill $`\theta_c`$ and productivity rank $`i_z`$ fixed:
+
+$$
+a_{\mathrm{conv}}\left(a, h, h^{\prime}; r \to r^{\prime}, s\right) = a + \left(1 - \tau_{\mathrm{tx}}\right) Q_r h - Q_{r^{\prime}} h^{\prime} - \kappa_{r \to r^{\prime}}^{(s)}
+$$
+
+$$
+V_r^{\mathrm{mig}}(x, j_s) = \varrho_s \ln \left( \exp\!\left(\frac{V_r^{\mathrm{stay}}(x, j_s)}{\varrho_s}\right) + \sum_{r^{\prime} \neq r} \exp\!\left(\frac{\max_{h^{\prime} \in \mathcal{F}} V_{r^{\prime}}\left(a_{\mathrm{conv}}, h^{\prime}, \theta_c, z, j_s\right) - \psi_{r \to r^{\prime}}^{(s)}}{\varrho_s}\right) \right)
+$$
+
+  In the zero-mobility limit ($`\kappa^{(s)}, \psi^{(s)} \to +\infty`$ for $`r^{\prime} \neq r`$), the inclusive-value surface collapses cleanly to the disabled baseline value function (`< 1e-13`) and identical discrete policies.
+* **3. Sparse Age-Outer Forward Mixing & Unit-Mass PType Factorization (`Precompute_HH_StationaryCache.m` & `PushForward_HH_Dist.m`):** Sparse cross-region transition blocks $`\lbrace \mathbf{M}_{r \to r^{\prime}}^{(s)} \rbrace`$ are pre-assembled once per VFI solve so forward distribution propagation steps age $`j = 1, \dots, J - 1`$ as the outer loop and conserves national cohort mass across all regions to `< 1e-13` at every age. Tracking unconditional joint mass $`M_r(x, j) = m_j \tilde{\mu}_{r,j}(x)`$ with endogenous regional household shares $`W_r^{\mathrm{HH}} = \sum_{x,j} M_r(x, j)`$ stores unit-normalized `StationaryDist.(HH_r)` $`= M_r / W_r^{\mathrm{HH}}`$ paired with `ptweights(1:N_reg)` $`= w_{\mathrm{HH,tot}} W^{\mathrm{HH}}`$, preserving exact VFI Toolkit PType aggregation (`Resolve_Effective_HH_Pop_Shares.m`), propagating post-`Launch` regional shares from `Build_IntergenTransitionMatrix.m`, and feeding post-migration Stage-1 and Stage-2 `Pupil_Cohort_Mass_Vec` directly into `Eval_Educator_Workforce_Operator.m`.
+* **4. Read-Only Forced (`Push`) vs. Opportunity (`Pull`) Telemetry (`Compute_Migration_Disruption_Ledger.m`):** Evaluates gross and net inter-regional flow matrices $`M_{r \to r^{\prime}}^{(s)}`$, pecuniary transaction/moving frictions (`% GDP` and `BCurr/yr`), non-pecuniary disruption (`% CE`), and option-value lifts across all active seams with zero mutation of solved states. Using matched-age stay continuation values $`\Delta V_r^{\mathrm{stay}}(x, j_{\mathrm{ref}})`$ (preventing horizon distortion when pension-age sweeps shift $`J_r`$), every incremental mover is partitioned additively into **Forced (`Push`, $`\Delta V_r^{\mathrm{stay}} < 0`$)** versus **Opportunity (`Pull`, $`\Delta V_r^{\mathrm{stay}} \ge 0`$)** with `< 1e-14` balance closure.
+
+### 4.6 Read-Only Backward Linear Adjoint (Feynman–Kac) Kinematic & Wellbeing Telemetry
+
+Because `Precompute_HH_StationaryCache.m` and `Build_IntergenTransitionMatrix.m` already assemble the sparse within-phase Tan transition operators $`\mathbf{\Gamma}_{r,j}^{\top}`$, cross-region seam operators $`\lbrace \mathbf{M}_{r \to r^{\prime}}^{(s)} \rbrace`$, and the Age-20 `Launch` Jacobian $`\mathcal{J}_{\mathrm{dynastic}}`$, `IGWelfare` supports a **strictly read-only downstream backward linear adjoint** (zero mutation of solved states and **zero extra Bellman solves**) that attributes today's cross-sectional GDP and lifetime wellbeing back to the cohort potentials that formed them.
+
+* **1. Kinetic SNA Output Integral (Mass $`\times`$ Velocity):** In the solved cross-section, annual SNA output $`Y(t)`$ aggregates working-age headcount (**active mass** $`M_{\mathrm{work}, r, j} = W_r m_j`$) times regional firm TFP and effective labor supply (**velocity** $`Z_r(\Gamma_{f,r}) h z \ell`$):
+
+$$
+Y(t) = \sum_{r=1}^{N_{\mathrm{reg}}} W_r(t) \sum_{j=1}^{J_r - 1} m_j \int \underbrace{Z_r\!\left(\Gamma_{f,r}(t)\right)}_{\mathrm{Firm~TFP~Field}} \cdot \underbrace{h \, z \, \ell(x, r, j)}_{\mathrm{Effective~Labor~Velocity}} \, d\mu_{r,j}(x, t)
+$$
+
+  Changes in regional kinetic momentum $`p_r = M_{\mathrm{work}, r} \bar{v}_r`$ separate **propulsion forces** (Ben-Porath training $`I_h`$, freshly launched Age-20 skill $`h_1 = \psi(\theta_{c,\mathrm{launch}})`$, onshore OE returners, and Guvenen $`z_l \to z_h`$ capital deepening) from **drag forces** (skill depreciation $`\delta_{hc}`$ amplified by `BODE³` morbidity, subsistence shelter/energy overhead $`Q_r, \bar{e}_r`$, and `Push`-driven seam liquidity cliffs).
+* **2. Backward Feynman–Kac Shadow-GDP & Shadow-Wellbeing Adjoint:** Prior to Age-20 `Launch`, childhood skill $`\theta_c`$ produces zero instantaneous kinetic output ($`y_{\mathrm{kinetic},r} = 0`$ on child states) while accumulating **stored potential energy**. Stepping backward from $`j = J`$ to $`j = 1`$ via pure sparse transpose matrix-vector products evaluates the shadow-GDP surface $`Y_r^{\mathrm{shadow}}(x, j)`$:
+
+$$
+Y_r^{\mathrm{shadow}}(x, j) = y_{\mathrm{kinetic}, r}(x, j) + \beta_{\mathrm{disc}} s_j \sum_{r^{\prime}} \mathbb{E}\!\left\lbrack Y_{r^{\prime}}^{\mathrm{shadow}}(x^{\prime}, j+1) \,\middle\vert\, x, r, j \right\rbrack + \mathbf{1}_{\lbrace j = j_{\mathrm{launch}} \rbrace} \, \mathcal{J}_{\mathrm{dynastic}}\!\left(\theta_c \to h_1, \, 1 - \pi_{r \to \mathrm{Abroad}}\right)
+$$
+
+  At $`\beta_{\mathrm{disc}} = 1`$, exact linear duality requires $`\langle \mu_1, Y^{\mathrm{shadow}}(\cdot, 1) \rangle = \sum_{r,j} \langle M_{r,j}, y_{\mathrm{kinetic},r,j} \rangle`$ to machine precision (`< 1e-13`). Replacing $`y_{\mathrm{kinetic},r}(x, j)`$ on the identical backward operator with household flow utility plus native-unit four-ring (`Time`, `Nature`, `BODE³`) felicity flows yields the companion **Shadow-Wellbeing** surface $`W_r^{\mathrm{shadow}}(x, j)`$, isolating **GDP Mirages** where near-term kinetic output rises while dynastic `% CE` and *whānau* capacity erode.
+* **3. Policy Turbo Lag ($`\tau_{\mathrm{lag}}`$) & Turbo Power ($`G_{\mathrm{boost}}`$):** Along any transition path perturbation $`\mathbf{u}`$, **Turbo Lag** measures the elapsed years until net kinetic output turns persistently positive ($`\tau_{\mathrm{lag}}(\mathbf{u}) = \inf \lbrace t \ge 0 : \Delta Y(t; \mathbf{u}) > 0 \rbrace`$, typically `1–3 yr` for housing/OE/exergy levers vs. `15–20 yr` for early-years/educator coils), while **Turbo Power** measures discounted cumulative kinetic output per unit of discounted public outlay ($`G_{\mathrm{boost}}(\mathbf{u}) = \Delta \mathrm{PV}_{2\%}(Y) / \Delta \mathrm{PV}_{2\%}(\mathrm{Outlay})`$).
+
 ---
 
 ### Navigation to Part A, Part C, & Companion Volumes
