@@ -1,7 +1,7 @@
 function [V_mig_by_reg, SeamMeta] = Apply_PhaseSeam_Migration_VFI( ...
     V_stay_by_reg, V_move_by_reg, SeamSpec, n_a, n_z, a_grid, Params, Regions, Backend)
 %% VECTORIZED BOUNDARY MIGRATION OPERATOR FOR PHASE-SPLIT BACKWARD INDUCTION
-% File: src/vfi/Apply_PhaseSeam_Migration_VFI.m
+% File: src/solvers/Apply_PhaseSeam_Migration_VFI.m
 % Evaluates endogenous cross-region sorting, housing liquidation, optimal destination
 % housing re-entry h'*, and stabilized Extreme-Value Type-I log-sum-exp inclusive value
 % across either 4D post-parenting slices [n_a1, n_h, 1, N_z] or 5D parenting slices
@@ -17,7 +17,8 @@ function [V_mig_by_reg, SeamMeta] = Apply_PhaseSeam_Migration_VFI( ...
 %     at every grid node even when liquid equity after transaction costs falls below a_min
 %     in high-Q destination regions.
 
-if isempty(V_move_by_reg)
+has_distinct_move = (nargin >= 2) && ~isempty(V_move_by_reg);
+if ~has_distinct_move
     V_move_by_reg = V_stay_by_reg;
 end
 if nargin < 9
@@ -89,6 +90,9 @@ for r_orig = 1:N_reg
     a_lo_idx  = zeros(n_a1, n_h, N_reg);
     a_lo_wgt  = zeros(n_a1, n_h, N_reg);
     feas_h_3d = false(n_a1, n_h, n_h, N_reg);
+    if has_distinct_move
+        V_cand_anc = -inf(n_a1, n_h, n_rest, N_reg);
+    end
 
     % Precompute identity stayer bracket weights on [n_a1 x n_h]
     id_lo = repmat((1:n_a1)', [1, n_h]);
@@ -105,6 +109,9 @@ for r_orig = 1:N_reg
     for r_dest = 1:N_reg
         if r_dest == r_orig
             V_cand(:, :, :, r_dest)    = V_stay_cpu{r_orig};
+            if has_distinct_move
+                V_cand_anc(:, :, :, r_dest) = V_stay_cpu{r_orig};
+            end
             h_grid_idx                 = repmat(1:n_h, [n_a1, 1, n_rest]);
             h_opt_idx(:, :, :, r_dest) = h_grid_idx;
             a_lo_idx(:, :, r_dest)     = id_lo;
@@ -119,6 +126,10 @@ for r_orig = 1:N_reg
         kap_od  = K_pec(r_orig, r_dest);
         psi_od  = Psi_dis(r_orig, r_dest);
         V_dest  = V_move_cpu{r_dest}; % [n_a1, n_h, n_rest]
+        if has_distinct_move
+            V_dest_anc   = V_stay_cpu{r_dest};
+            best_val_anc = -inf(n_a1, n_h, n_rest);
+        end
 
         % Liquid net worth after selling origin housing h net of tau_tx and moving cost kap_od: [n_a1 x n_h]
         W_liq = a_vec + ((1.0 - tau_tx) * Q_orig) .* h_vec - kap_od;
@@ -176,15 +187,32 @@ for r_orig = 1:N_reg
             V_interp(ex_lo) = V_lo(ex_lo);
             V_interp(ex_hi) = V_hi(ex_hi);
             V_interp = V_interp - psi_od;
-            V_interp(repmat(~feas, [1, 1, n_rest])) = -inf;
+            infeas_3 = repmat(~feas, [1, 1, n_rest]);
+            V_interp(infeas_3) = -inf;
 
             better          = (V_interp > best_val);
             best_val(better) = V_interp(better);
             best_hp(better)  = hp;
+
+            if has_distinct_move
+                V_anc_2d = reshape(V_dest_anc(:, hp, :), [n_a1, n_rest]);
+                Va_lo    = V_anc_2d(lin_lo);
+                Va_hi    = V_anc_2d(lin_hi);
+                Va_int   = w_mat .* Va_lo + (1.0 - w_mat) .* Va_hi;
+                Va_int(ex_lo)    = Va_lo(ex_lo);
+                Va_int(ex_hi)    = Va_hi(ex_hi);
+                Va_int           = Va_int - psi_od;
+                Va_int(infeas_3) = -inf;
+                better_anc               = (Va_int > best_val_anc);
+                best_val_anc(better_anc) = Va_int(better_anc);
+            end
         end
 
         V_cand(:, :, :, r_dest)    = best_val;
         h_opt_idx(:, :, :, r_dest) = best_hp;
+        if has_distinct_move
+            V_cand_anc(:, :, :, r_dest) = best_val_anc;
+        end
 
         % Also record modal/state-specific bracket lookup table per hp so forward push is exact for every (th, z)
         Origin_Meta.(orig_hh).Dest_Bracket_Lo{r_dest}  = lo_by_hp;
@@ -226,23 +254,42 @@ for r_orig = 1:N_reg
     Origin_Meta.(orig_hh).V_Stay_Origin = reshape(V_stay_cpu{r_orig}, [n_a1, n_h, n_th_sl, N_z]);
     Origin_Meta.(orig_hh).V_Mig_Origin  = reshape(V_mig_3d,           [n_a1, n_h, n_th_sl, N_z]);
     Origin_Meta.(orig_hh).Feasible_Dest = reshape(any(feas_h_3d, 3), [n_a1, n_h, N_reg]); % [n_a1, n_h, N_reg]
+
+    if has_distinct_move
+        V_bar_anc     = max(V_cand_anc, [], 4);
+        exp_shift_anc = exp((V_cand_anc - V_bar_anc) ./ sigma_s);
+        bad_bar_anc   = ~isfinite(V_bar_anc);
+        if any(bad_bar_anc(:))
+            for rd = 1:N_reg
+                sl_exp_anc = exp_shift_anc(:, :, :, rd);
+                sl_exp_anc(bad_bar_anc) = double(rd == r_orig);
+                exp_shift_anc(:, :, :, rd) = sl_exp_anc;
+            end
+        end
+        V_mig_anc_3d = V_bar_anc + sigma_s .* log(sum(exp_shift_anc, 4));
+        V_mig_anc_3d(bad_bar_anc) = V_bar_anc(bad_bar_anc);
+
+        Origin_Meta.(orig_hh).Dest_V_Tilde_NoWhanauLoss = reshape(V_cand_anc,   [n_a1, n_h, n_th_sl, N_z, N_reg]);
+        Origin_Meta.(orig_hh).V_Mig_NoWhanauLoss        = reshape(V_mig_anc_3d, [n_a1, n_h, n_th_sl, N_z]);
+    end
 end
 
 SeamMeta = struct( ...
-    'Seam_ID',                 SeamSpec.Seam_ID, ...
-    'j_idx',                   SeamSpec.j_idx, ...
-    'j_prev',                  SeamSpec.j_prev, ...
-    'Grid_Age_Yrs',            SeamSpec.Grid_Age_Yrs, ...
-    'Is_PostParenting_4D',     SeamSpec.Is_PostParenting_4D, ...
-    'Logit_Dispersion',        sigma_s, ...
-    'Housing_Tx_Cost_Rate',    tau_tx, ...
-    'Pecuniary_Move_Cost_Reg', K_pec, ...
-    'Disruption_Utility_Reg',  Psi_dis, ...
-    'Regions',                 {Regions}, ...
-    'Q_vec',                   Q_vec, ...
-    'n_a1',                    n_a1, ...
-    'n_h',                     n_h, ...
-    'n_th_slice',              n_th_sl, ...
-    'N_z',                     N_z, ...
-    'Origin',                  Origin_Meta);
+    'Seam_ID',                   SeamSpec.Seam_ID, ...
+    'j_idx',                     SeamSpec.j_idx, ...
+    'j_prev',                    SeamSpec.j_prev, ...
+    'Grid_Age_Yrs',              SeamSpec.Grid_Age_Yrs, ...
+    'Is_PostParenting_4D',       SeamSpec.Is_PostParenting_4D, ...
+    'Has_Newcomer_Whanau_Wedge', has_distinct_move, ...
+    'Logit_Dispersion',          sigma_s, ...
+    'Housing_Tx_Cost_Rate',      tau_tx, ...
+    'Pecuniary_Move_Cost_Reg',   K_pec, ...
+    'Disruption_Utility_Reg',    Psi_dis, ...
+    'Regions',                   {Regions}, ...
+    'Q_vec',                     Q_vec, ...
+    'n_a1',                      n_a1, ...
+    'n_h',                       n_h, ...
+    'n_th_slice',                n_th_sl, ...
+    'N_z',                       N_z, ...
+    'Origin',                    Origin_Meta);
 end

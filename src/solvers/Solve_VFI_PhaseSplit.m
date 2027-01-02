@@ -5,7 +5,7 @@ function [V, Policy] = Solve_VFI_PhaseSplit( ...
 % regions x N_z shocks into a single batch per phase (saturating all CPU workers & using compiled .oct/.ptx kernels):
 %   - Phase 4 (Jr : J)              : Retirees      -> 4D Case1, n_d = [1,1,1]     (756x smaller, compiled ReturnFn_SpatialHH)
 %   - Phase 3 (j_s2_end+1 : Jr-1)   : Post-Parent   -> 4D Case1, n_d = [4,3,1]     ( 63x smaller, compiled ReturnFn_SpatialHH)
-%   - Phase 2 (j_s1_start : j_s2_end): Parenting     -> 5D ExpAsset, full grids     (  1x exact)
+%   - Phase 2 (j_s1_start : j_s2_end): Parenting     -> 5D ExpAsset, full grids     (  1x Tier 1 / 2x Tier-2 Anchored+Newcomer)
 %   - Phase 1 (1 : j_s1_start-1)    : Pre-Parenting -> 5D ExpAsset, n_d = [4,3,1]   (  7x smaller)
 
 N_reg  = length(Regions);
@@ -38,8 +38,10 @@ if reuse_post && isfield(vfoptions.ReusePostParenting.V, Names_Firm{1})
         Policy.(ft) = vfoptions.ReusePostParenting.Policy.(ft);
     end
 else
+    vfo_firm            = vfo_clean;
+    vfo_firm.vectorized = 1;
     [V_firm, Pol_firm] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, N_j, Names_Firm, ...
-        d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfo_clean);
+        d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfo_firm);
     for r_idx = 1:N_reg
         ft = Names_Firm{r_idx};
         V.(ft)      = V_firm.(ft);
@@ -150,6 +152,9 @@ if mig_enabled
     SeamPlan    = Resolve_Migration_Seam_Indices(Params, Jr_int);
     mig_enabled = SeamPlan.Master_Enabled && (SeamPlan.N_Active_Internal > 0);
 end
+newcomer_p2_on = mig_enabled && ~isempty(j_p2) ...
+    && isfield(Params, 'Enable_Newcomer_Whanau_Ramp') ...
+    && logical(Params.Enable_Newcomer_Whanau_Ramp);
 MigSeams = struct();
 
 V_next_4d     = struct();
@@ -265,7 +270,8 @@ else
     end
 end
 
-% Seam at j_post(1) (e.g., default Midlife at j_s2_end + 1): runs identically on fresh and ReusePostParenting calls
+% Seam at j_post(1) (boundary entering Phase 3, where K_whanau no longer enters the 2-state Bellman):
+% runs identically on fresh and ReusePostParenting calls
 if mig_enabled && ~isempty(j_post) && ~isempty([j_p1, j_p2]) && SeamPlan.Seam_At_Enter_Age(j_post(1)) > 0
     S_b23 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_post(1)));
     [V_next_4d, MigSeams.(S_b23.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
@@ -287,44 +293,166 @@ if mig_enabled
 else
     p2_ranges = {j_p2};
 end
-for sr = 1:numel(p2_ranges)
-    sub_p2  = p2_ranges{sr};
-    nj_sub2 = struct();
+
+if ~newcomer_p2_on
+    % Tier-1 / baseline 4-PType Phase-2 backward induction (0-ULP identity when Tier 2 disabled)
+    for sr = 1:numel(p2_ranges)
+        sub_p2  = p2_ranges{sr};
+        nj_sub2 = struct();
+        for r_idx = 1:N_reg
+            nj_sub2.(Names_HH{r_idx}) = length(sub_p2);
+        end
+        vfo_2 = vfo_clean;
+        vfo_2.verbose    = 0;
+        vfo_2.vectorized = 1;
+        vfo_2.V_Jplus1   = V_next_5d;
+        P_p2 = slice_age_params_ptype(Params, Names_HH, sub_p2, J);
+        [V_p2, Pol_p2] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, nj_sub2, Names_HH, ...
+            d_grid, a_grid, z_grid, pi_z, ReturnFn, P_p2, DiscountFactorParamNames, vfo_2);
+
+        for r_idx = 1:N_reg
+            hh_type  = Names_HH{r_idx};
+            n_a_full = n_a.(hh_type);
+            n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
+            N_z  = prod(n_z.(hh_type));
+            len2 = length(sub_p2);
+
+            V.(hh_type)(:, :, :, :, sub_p2)         = reshape(V_p2.(hh_type),   [n_a1, n_h, n_th, N_z, len2]);
+            Policy.(hh_type)(:, :, :, :, :, sub_p2) = reshape(Pol_p2.(hh_type), [5, n_a1, n_h, n_th, N_z, len2]);
+            V_next_5d.(hh_type) = reshape(V.(hh_type)(:, :, :, :, sub_p2(1)), [n_a1, n_h, n_th, N_z]);
+        end
+
+        if mig_enabled && sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
+            S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
+            [V_next_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+                V_next_5d, [], S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
+        end
+    end
+
+    % Seam at j_s1_start (PreParenting boundary between Phase 2 and Phase 1)
+    if mig_enabled && ~isempty(j_p2) && ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
+        S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
+        [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+            V_next_5d, [], S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+    end
+else
+    % Tier-2 (Wave M5): 8-PType Phase-2 split across HH_<Reg>_Anchored & HH_<Reg>_Newcomer
+    [rho_init, halflife_yrs, k_base_by_reg] = resolve_newcomer_whanau_params(Params, Names_HH, J);
+
+    Names_Anc = cell(1, N_reg);
+    Names_New = cell(1, N_reg);
     for r_idx = 1:N_reg
-        nj_sub2.(Names_HH{r_idx}) = length(sub_p2);
+        Names_Anc{r_idx} = ['HH_', Regions{r_idx}, '_Anchored'];
+        Names_New{r_idx} = ['HH_', Regions{r_idx}, '_Newcomer'];
     end
-    vfo_2 = vfo_clean;
-    vfo_2.verbose    = 0;
-    vfo_2.vectorized = 1;
-    vfo_2.V_Jplus1   = V_next_5d;
-    P_p2 = slice_age_params_ptype(Params, Names_HH, sub_p2, J);
-    [V_p2, Pol_p2] = ValueFnIter_MixHorz_PType(n_d, n_a, n_z, nj_sub2, Names_HH, ...
-        d_grid, a_grid, z_grid, pi_z, ReturnFn, P_p2, DiscountFactorParamNames, vfo_2);
+    Names_P2 = [Names_Anc, Names_New];
 
+    nd_p2_8  = clone_struct_fields_to_p2(n_d,      Names_HH, Names_Anc, Names_New);
+    na_p2_8  = clone_struct_fields_to_p2(n_a,      Names_HH, Names_Anc, Names_New);
+    nz_p2_8  = clone_struct_fields_to_p2(n_z,      Names_HH, Names_Anc, Names_New);
+    dg_p2_8  = clone_struct_fields_to_p2(d_grid,   Names_HH, Names_Anc, Names_New);
+    ag_p2_8  = clone_struct_fields_to_p2(a_grid,   Names_HH, Names_Anc, Names_New);
+    zg_p2_8  = clone_struct_fields_to_p2(z_grid,   Names_HH, Names_Anc, Names_New);
+    piz_p2_8 = clone_struct_fields_to_p2(pi_z,                     Names_HH, Names_Anc, Names_New);
+    ret_p2_8 = clone_struct_fields_to_p2(ReturnFn,                 Names_HH, Names_Anc, Names_New);
+    dfp_p2_8 = clone_struct_fields_to_p2(DiscountFactorParamNames, Names_HH, Names_Anc, Names_New);
+    vfo_p2_8 = clone_vfo_to_p2(vfo_clean,                          Names_HH, Names_Anc, Names_New);
+
+    % Both Anchored and Newcomer branches share V_next_5d entering Phase 3 at j_s2_end + 1
+    V_next_5d_anc = V_next_5d;
+    V_next_5d_new = V_next_5d;
+
+    V_new_p2      = struct();
+    Pol_new_p2    = struct();
+    K_anc_sched   = struct();
+    K_new_sched   = struct();
+    ret_by_j      = ones(1, J);
     for r_idx = 1:N_reg
-        hh_type  = Names_HH{r_idx};
-        n_a_full = n_a.(hh_type);
-        n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
-        N_z  = prod(n_z.(hh_type));
-        len2 = length(sub_p2);
-
-        V.(hh_type)(:, :, :, :, sub_p2)         = reshape(V_p2.(hh_type),   [n_a1, n_h, n_th, N_z, len2]);
-        Policy.(hh_type)(:, :, :, :, :, sub_p2) = reshape(Pol_p2.(hh_type), [5, n_a1, n_h, n_th, N_z, len2]);
-        V_next_5d.(hh_type) = reshape(V.(hh_type)(:, :, :, :, sub_p2(1)), [n_a1, n_h, n_th, N_z]);
+        ht       = Names_HH{r_idx};
+        n_a_full = n_a.(ht);
+        Nz       = prod(n_z.(ht));
+        V_new_p2.(ht)    = Backend.Zeros(n_a_full(1), n_a_full(2), n_a_full(3), Nz, length(j_p2));
+        Pol_new_p2.(ht)  = Backend.Ones(5, n_a_full(1), n_a_full(2), n_a_full(3), Nz, length(j_p2));
+        K_anc_sched.(ht) = k_base_by_reg{r_idx};
+        K_new_sched.(ht) = k_base_by_reg{r_idx};
     end
 
-    if mig_enabled && sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
-        S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
-        [V_next_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-            V_next_5d, [], S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
-    end
-end
+    for sr = 1:numel(p2_ranges)
+        sub_p2  = p2_ranges{sr};
+        len2    = length(sub_p2);
+        nj_sub2 = struct();
+        vj_sub2 = struct();
+        for r_idx = 1:N_reg
+            ht   = Names_HH{r_idx};
+            anc  = Names_Anc{r_idx};
+            newc = Names_New{r_idx};
+            nj_sub2.(anc)  = len2;
+            nj_sub2.(newc) = len2;
+            vj_sub2.(anc)  = V_next_5d_anc.(ht);
+            vj_sub2.(newc) = V_next_5d_new.(ht);
+        end
 
-% Seam at j_s1_start (PreParenting boundary between Phase 2 and Phase 1)
-if mig_enabled && ~isempty(j_p2) && ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
-    S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
-    [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-        V_next_5d, [], S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+        elapsed_yrs = (sub_p2 - sub_p2(1)) .* double(dt);
+        rho_sub     = 1.0 - (1.0 - rho_init) .* (2.0 .^ (-elapsed_yrs ./ halflife_yrs));
+        ret_by_j(sub_p2) = rho_sub;
+
+        P_base_8 = build_phase2_8ptype_params( ...
+            Params, Names_HH, Names_Anc, Names_New, k_base_by_reg, sub_p2, rho_sub);
+        P_p2_8   = slice_age_params_ptype(P_base_8, Names_P2, sub_p2, J);
+
+        vfo_2            = vfo_p2_8;
+        vfo_2.verbose    = 0;
+        vfo_2.vectorized = 1;
+        vfo_2.V_Jplus1   = vj_sub2;
+
+        [V_p2_8, Pol_p2_8] = ValueFnIter_MixHorz_PType( ...
+            nd_p2_8, na_p2_8, nz_p2_8, nj_sub2, Names_P2, ...
+            dg_p2_8, ag_p2_8, zg_p2_8, piz_p2_8, ret_p2_8, P_p2_8, dfp_p2_8, vfo_2);
+
+        rel_p2 = sub_p2 - j_p2(1) + 1;
+        for r_idx = 1:N_reg
+            ht       = Names_HH{r_idx};
+            anc      = Names_Anc{r_idx};
+            newc     = Names_New{r_idx};
+            n_a_full = n_a.(ht);
+            n_a1 = n_a_full(1); n_h = n_a_full(2); n_th = n_a_full(3);
+            N_z  = prod(n_z.(ht));
+
+            V_anc_sub   = reshape(V_p2_8.(anc),    [n_a1, n_h, n_th, N_z, len2]);
+            Pol_anc_sub = reshape(Pol_p2_8.(anc),  [5, n_a1, n_h, n_th, N_z, len2]);
+            V_new_sub   = reshape(V_p2_8.(newc),   [n_a1, n_h, n_th, N_z, len2]);
+            Pol_new_sub = reshape(Pol_p2_8.(newc), [5, n_a1, n_h, n_th, N_z, len2]);
+
+            V.(ht)(:, :, :, :, sub_p2)             = V_anc_sub;
+            Policy.(ht)(:, :, :, :, :, sub_p2)     = Pol_anc_sub;
+            V_new_p2.(ht)(:, :, :, :, rel_p2)      = V_new_sub;
+            Pol_new_p2.(ht)(:, :, :, :, :, rel_p2) = Pol_new_sub;
+
+            K_new_sched.(ht)(sub_p2) = k_base_by_reg{r_idx}(sub_p2) .* rho_sub;
+
+            V_next_5d_anc.(ht) = reshape(V_anc_sub(:, :, :, :, 1), [n_a1, n_h, n_th, N_z]);
+            V_next_5d_new.(ht) = reshape(V_new_sub(:, :, :, :, 1), [n_a1, n_h, n_th, N_z]);
+        end
+
+        % Intra-Phase-2 seam (e.g. Midlife strictly inside (j_s1_start, j_s2_end]):
+        % stayers continue along Anchored, cross-region movers reset onto Newcomer
+        if sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
+            S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
+            [V_seam_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+                V_next_5d_anc, V_next_5d_new, S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
+            V_next_5d_anc = V_seam_5d;
+            V_next_5d_new = V_seam_5d;
+        end
+    end
+
+    % Seam at j_s1_start (PreParenting boundary between Phase 2 and Phase 1)
+    if ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
+        S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
+        [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
+            V_next_5d_anc, V_next_5d_new, S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+    else
+        V_next_5d = V_next_5d_anc;
+    end
 end
 
 % ---- PHASE 1: PRE-PARENTING YOUTH (1 : j_s1_start-1) — 5D Experience Asset, n_d = [4, 3, 1] ----
@@ -376,6 +504,25 @@ end
 if mig_enabled
     Policy.MigSeams    = MigSeams;
     Policy.MigSeamPlan = SeamPlan;
+    if newcomer_p2_on
+        Pol_new_full = struct();
+        for r_idx = 1:N_reg
+            ht = Names_HH{r_idx};
+            Pol_new_full.(ht) = Policy.(ht);
+            Pol_new_full.(ht)(:, :, :, :, :, j_p2) = Pol_new_p2.(ht);
+        end
+        Policy.MigNewcomer = struct( ...
+            'Enabled',              true, ...
+            'Init_Retention',       rho_init, ...
+            'Rebuild_HalfLife_Yrs', halflife_yrs, ...
+            'j_p2',                 j_p2, ...
+            'p2_ranges',            {p2_ranges}, ...
+            'Retention_By_J',       ret_by_j, ...
+            'K_Whanau_Anchored',    K_anc_sched, ...
+            'K_Whanau_Newcomer',    K_new_sched, ...
+            'V_Phase2',             V_new_p2, ...
+            'Policy_Full',          Pol_new_full);
+    end
 end
 end
 
@@ -409,8 +556,6 @@ for k = 1:length(all_flds)
         P_sub.(fn) = s_sliced;
     end
 end
-
-
 end
 
 function sub_ranges = split_phase_at_seams(j_range, seam_at_enter)
@@ -435,4 +580,108 @@ for k = 1:n_sub
     idx = n_sub - k + 1;
     sub_ranges{k} = starts(idx):ends(idx);
 end
+end
+
+function [rho_init, halflife_yrs, k_base_by_reg] = resolve_newcomer_whanau_params(Params, Names_HH, J)
+if isfield(Params, 'Newcomer_Whanau_Init_Retention')
+    rho_init = double(Params.Newcomer_Whanau_Init_Retention);
+elseif isfield(Params, 'Mig_Newcomer_Whanau_Init_Retention')
+    rho_init = double(Params.Mig_Newcomer_Whanau_Init_Retention);
+else
+    error('IGWelfare:MissingNewcomerWhanauParam', ...
+        'Params.Newcomer_Whanau_Init_Retention is required when Enable_Newcomer_Whanau_Ramp is true.');
+end
+if isfield(Params, 'Newcomer_Whanau_Rebuild_HalfLife_Yrs')
+    halflife_yrs = double(Params.Newcomer_Whanau_Rebuild_HalfLife_Yrs);
+elseif isfield(Params, 'Mig_Newcomer_Whanau_Rebuild_HalfLife_Yrs')
+    halflife_yrs = double(Params.Mig_Newcomer_Whanau_Rebuild_HalfLife_Yrs);
+else
+    error('IGWelfare:MissingNewcomerWhanauParam', ...
+        'Params.Newcomer_Whanau_Rebuild_HalfLife_Yrs is required when Enable_Newcomer_Whanau_Ramp is true.');
+end
+assert(isfinite(rho_init) && rho_init >= 0.0 && rho_init <= 1.0, ...
+    'IGWelfare:InvalidNewcomerRetention', 'Newcomer_Whanau_Init_Retention must lie in [0, 1].');
+assert(isfinite(halflife_yrs) && halflife_yrs > 0.0, ...
+    'IGWelfare:InvalidNewcomerHalfLife', 'Newcomer_Whanau_Rebuild_HalfLife_Yrs must be finite and positive.');
+assert(isfield(Params, 'K_whanau'), ...
+    'IGWelfare:MissingKWhanau', 'Params.K_whanau is required when Enable_Newcomer_Whanau_Ramp is true.');
+
+N_reg         = numel(Names_HH);
+k_base_by_reg = cell(1, N_reg);
+for r = 1:N_reg
+    ht = Names_HH{r};
+    if isstruct(Params.K_whanau) && isfield(Params.K_whanau, ht)
+        kb = double(Params.K_whanau.(ht));
+    elseif isnumeric(Params.K_whanau) && isscalar(Params.K_whanau)
+        kb = double(Params.K_whanau);
+    else
+        error('IGWelfare:MissingRegionalKWhanau', 'Params.K_whanau is missing regional entry %s.', ht);
+    end
+    if isscalar(kb)
+        k_base_by_reg{r} = kb .* ones(1, J);
+    else
+        assert(numel(kb) == J, 'IGWelfare:InvalidKWhanauLength', ...
+            'Params.K_whanau.%s must be scalar or length J.', ht);
+        k_base_by_reg{r} = reshape(kb, [1, J]);
+    end
+end
+end
+
+function S_out = clone_struct_fields_to_p2(S_in, Names_HH, Names_Anc, Names_New)
+if ~isstruct(S_in) || ~isfield(S_in, Names_HH{1})
+    S_out = S_in;
+    return;
+end
+S_out = struct();
+for r = 1:numel(Names_HH)
+    ht = Names_HH{r};
+    S_out.(Names_Anc{r}) = S_in.(ht);
+    S_out.(Names_New{r}) = S_in.(ht);
+end
+end
+
+function vfo_out = clone_vfo_to_p2(vfo_in, Names_HH, Names_Anc, Names_New)
+vfo_out = vfo_in;
+if ~isstruct(vfo_in)
+    return;
+end
+flds = fieldnames(vfo_in);
+for k = 1:numel(flds)
+    fn  = flds{k};
+    val = vfo_in.(fn);
+    if isstruct(val) && isfield(val, Names_HH{1})
+        vfo_out.(fn) = clone_struct_fields_to_p2(val, Names_HH, Names_Anc, Names_New);
+    end
+end
+end
+
+function P_out = build_phase2_8ptype_params( ...
+    Params, Names_HH, Names_Anc, Names_New, k_base_by_reg, sub_p2, rho_sub)
+P_out = Params;
+flds  = fieldnames(P_out);
+N_reg = numel(Names_HH);
+for k = 1:numel(flds)
+    fn  = flds{k};
+    val = P_out.(fn);
+    if isstruct(val) && isfield(val, Names_HH{1})
+        for r = 1:N_reg
+            ht = Names_HH{r};
+            val.(Names_Anc{r}) = val.(ht);
+            val.(Names_New{r}) = val.(ht);
+        end
+        P_out.(fn) = val;
+    end
+end
+K_struct = struct();
+if isstruct(P_out.K_whanau)
+    K_struct = P_out.K_whanau;
+end
+for r = 1:N_reg
+    k_anc = k_base_by_reg{r};
+    k_new = k_base_by_reg{r};
+    k_new(sub_p2) = k_base_by_reg{r}(sub_p2) .* rho_sub;
+    K_struct.(Names_Anc{r}) = k_anc;
+    K_struct.(Names_New{r}) = k_new;
+end
+P_out.K_whanau = K_struct;
 end

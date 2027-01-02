@@ -2,7 +2,7 @@
 
 **Target Branch:** `feat/lifecycle-internal-migration`
 **Date:** 2027-01-02
-**Status:** Tier 1 Complete (Waves M0–M4 Committed & Verified; Ready for Wave M5 Tier-2 `Anchored`/`Newcomer` Handoff)
+**Status:** Tier 1 & Tier 2 Complete (Waves M0–M5 Committed & Verified; Ready for Wave M6 `Launch` Quasi-Hyperbolic Bias)
 **Prerequisite Completed (Wave M0):**
 - `Educator_Workforce_Overlay` live across NZ, Finland, and Sweden profiles (128 tests green).
 - `Eval_Educator_Workforce_Operator.m` now exposes `Opts.Pupil_Cohort_Mass` and `Params.Pupil_Cohort_Mass_Vec`, ready to couple directly with `PreParenting` (Stage-1 ECE) and `Midlife` (Stage-2 school) relocation.
@@ -145,3 +145,16 @@ Add a `Lifecycle_Migration` block to root profiles (`NZ_Dunedin1972`, `FI_Perusk
   3. `src/solvers/Precompute_HH_StationaryCache.m` and `src/solvers/PushForward_HH_Dist.m`
 - **Wave M5 Scope (`Enable_Newcomer_Whanau_Ramp`):**
   - Split Phase-2 household `PType`s into `HH_<Reg>_Anchored` (stayers) and `HH_<Reg>_Newcomer` (movers at `PreParenting` or `Midlife` inside Phase 2) with age-indexed `K_whanau_newcomer(j)` exponential recovery ramp, passing `(V_p2_Anchored, V_p2_Newcomer)` into `Apply_PhaseSeam_Migration_VFI` and merging back to 4 `PType`s at `j_s2_end + 1` (`rho_init == 1.0` reproduces Tier 1 to `< 1e-13`).
+
+---
+
+## 8. Wave M5 (Tier 2) Completion & Wave M6 Kickoff Checklist
+
+- **Wave M5 (Tier 2 `Enable_Newcomer_Whanau_Ramp`) Completed:**
+  - `src/solvers/Solve_VFI_PhaseSplit.m` & `src/solvers/Apply_PhaseSeam_Migration_VFI.m`: 8-`PType` Phase-2 split (`HH_<Reg>_Anchored` vs. `HH_<Reg>_Newcomer`) with `dt`-invariant exponential `K_whanau(j)` recovery ramp, mover reset at both `PreParenting` and intra-Phase-2 `Midlife`, counterfactual `V_Mig_NoWhanauLoss` wedge capture, and `ReusePostParenting` parity.
+  - `src/solvers/Precompute_HH_StationaryCache.m` & `src/solvers/PushForward_HH_Dist.m`: Dual-channel Phase-2 sparse forwarding (`GammaT` / `GammaT_Newcomer`), clean Phase-3 re-merge into canonical 4-region `StationaryDist.(HH_<Reg>)` (zero non-PType struct pollution), and `Newcomer_Share_Phase2_Reg` mass telemetry.
+  - `src/ledgers/Compute_Migration_Disruption_Ledger.m`: Added `Newcomer_Share_Phase2_Reg` and `Whanau_Buffer_Penalty_CE_Pct` telemetry plus 4D/5D cross-boundary `Midlife` slice broadcasting.
+  - `src/utils/enable_vfi_cpu_accel.m`: Added `onCleanup`-scoped `FORCE_VECTORIZED` guard (32x speedup on synthetic-handle GE closure test).
+  - Unit & integration suites added: `tests/test_wave_m5_newcomer_whanau_vfi.m` and `tests/test_wave_m5_forward_and_ledger.m` (0-ULP disabled parity, `< 1e-13` parity at `rho_init == 1.0`, Phase-3 re-merge, `Midlife=36` reset, Educator/Fiscal closure, and ledger monotonicity).
+- **Next Wave (Wave M6 — `Enable_Seam1_QuasiHyperbolic_Bias`):**
+  - Wire `Seam1_QuasiHyperbolic_Beta` ($eta_{	ext{qh}} < 1$) on post-Phase-1 continuation at `Launch` (`Build_IntergenTransitionMatrix.m`) and populate `Present_Bias_Regret_CE_Pct` in `Compute_Migration_Disruption_Ledger.m` ($eta_{	ext{qh}} = 1.0$ matches time-consistent `Launch` to `< 1e-14`).

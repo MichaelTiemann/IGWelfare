@@ -1,6 +1,7 @@
 function test_steadystate_ge_migration_closure()
 %% WAVE M3.2 INTEGRATION TEST: MULTI-TWIN GE/FISCAL CLOSURE, 4-ARG LOOP EQUIVALENCE & EDUCATOR FIXED POINT
 Ensure_Workbench_Initialized;
+[~, vec_guard] = enable_vfi_cpu_accel('', {'FORCE_VECTORIZED'}); %#ok<NASGU>
 
 twins = { ...
     struct('Profile_ID', 'NZ_Dunedin1972',   'dt', 3), ...
