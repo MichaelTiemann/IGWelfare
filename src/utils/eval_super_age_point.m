@@ -68,7 +68,9 @@ for r_idx = 1:N_reg
 
     avg_fert_h     = fert_by_h ./ max(1e-12, mass_by_h);
     tfr_row(r_idx) = sum(fert_by_h) / max(1e-12, sum(mass_by_h));
-    diff_row(r_idx)= mean(avg_fert_h(1:2)) - mean(avg_fert_h(6:7));
+    lo_h_idx       = 1:min(2, n_h);
+    hi_h_idx       = max(1, n_h - 1):n_h;
+    diff_row(r_idx)= mean(avg_fert_h(lo_h_idx)) - mean(avg_fert_h(hi_h_idx));
 
     reg_weight         = 0.75 + 0.10 * r_idx;
     ece_relief         = 115.0 * (g1_r - g1_0) * reg_weight ...

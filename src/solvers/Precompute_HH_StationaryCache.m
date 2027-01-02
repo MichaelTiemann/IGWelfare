@@ -7,6 +7,17 @@ function Cache = Precompute_HH_StationaryCache(Policy, n_d, n_a, n_z, N_j, d_gri
 N_reg = length(Regions);
 Cache = struct();
 
+gender_on = (isstruct(Policy) && isfield(Policy, 'GenderPType') && isstruct(Policy.GenderPType) && ...
+             isfield(Policy.GenderPType, 'Enabled') && logical(Policy.GenderPType.Enabled)) || ...
+            (isfield(Params, 'Enable_Gender_PType') && logical(Params.Enable_Gender_PType) && ...
+             isfield(Policy, ['HH_', Regions{1}, '_F']));
+if gender_on
+    Cache = build_gender_stationary_cache( ...
+        Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions);
+    return;
+end
+Cache.Gender_Enabled = false;
+
 mig_on = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
 newcomer_on = mig_on ...
     && isfield(Params, 'Enable_Newcomer_Whanau_Ramp') && logical(Params.Enable_Newcomer_Whanau_Ramp) ...
@@ -449,9 +460,9 @@ for r = 1:N_reg
     else
         Q_base_vec(r) = Q_vec(r);
     end
-    w_vec(r) = double(Params.w_reg.(ht));
+    w_vec(r) = mean(double(gather(Params.w_reg.(ht)(:))));
     if isfield(Params, 'w_reg_base') && isfield(Params.w_reg_base, ht)
-        w_base_vec(r) = double(Params.w_reg_base.(ht));
+        w_base_vec(r) = mean(double(gather(Params.w_reg_base.(ht)(:))));
     else
         w_base_vec(r) = w_vec(r);
     end
@@ -663,4 +674,167 @@ OECache = struct( ...
     'Default_Rel_Dom_Mass', rel_mass_fb, ...
     'Fallback_Skill_W',     h_fb_w, ...
     'ReturnOps',            ReturnOps);
+end
+
+
+function Cache = build_gender_stationary_cache( ...
+    Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions)
+N_reg = numel(Regions);
+Names_Base = cell(1, N_reg);
+Names_F    = cell(1, N_reg);
+Names_M    = cell(1, N_reg);
+for r = 1:N_reg
+    Names_Base{r} = ['HH_', Regions{r}];
+    Names_F{r}    = ['HH_', Regions{r}, '_F'];
+    Names_M{r}    = ['HH_', Regions{r}, '_M'];
+end
+
+if isfield(Policy, 'GenderPType') && isfield(Policy.GenderPType, 'Pop_Share_F')
+    w_F = double(Policy.GenderPType.Pop_Share_F);
+    w_M = double(Policy.GenderPType.Pop_Share_M);
+else
+    w_F = double(Params.Gender_Pop_Share_F);
+    w_M = double(Params.Gender_Pop_Share_M);
+end
+
+[Pol_F, nd_F, na_F, nz_F, Nj_F, dg_F, ag_F, piz_F, sim_F, P_F] = ...
+    project_sex_cache_inputs('F', Names_Base, Names_F, Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, simoptions, Params);
+[Pol_M, nd_M, na_M, nz_M, Nj_M, dg_M, ag_M, piz_M, sim_M, P_M] = ...
+    project_sex_cache_inputs('M', Names_Base, Names_M, Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, simoptions, Params);
+
+Cache_F = Precompute_HH_StationaryCache(Pol_F, nd_F, na_F, nz_F, Nj_F, dg_F, ag_F, piz_F, P_F, sim_F, Regions);
+Cache_M = Precompute_HH_StationaryCache(Pol_M, nd_M, na_M, nz_M, Nj_M, dg_M, ag_M, piz_M, P_M, sim_M, Regions);
+
+Cache = struct();
+Cache.Gender_Enabled = true;
+Cache.Pop_Share_F    = w_F;
+Cache.Pop_Share_M    = w_M;
+Cache.Names_HH_Base  = Names_Base;
+Cache.Names_HH_F     = Names_F;
+Cache.Names_HH_M     = Names_M;
+Cache.BySex          = struct('F', Cache_F, 'M', Cache_M);
+Cache.Base_HH_Shares   = Cache_F.Base_HH_Shares;
+Cache.Phase2_Indices   = Cache_F.Phase2_Indices;
+Cache.Mig_Enabled      = Cache_F.Mig_Enabled;
+Cache.Newcomer_Enabled = Cache_F.Newcomer_Enabled;
+Cache.OE_Return_Enabled = Cache_F.OE_Return_Enabled;
+if isfield(Cache_F, 'MigSeamPlan')
+    Cache.MigSeamPlan = Cache_F.MigSeamPlan;
+end
+if Cache.Newcomer_Enabled
+    Cache.Newcomer_j_p2           = Cache_F.Newcomer_j_p2;
+    Cache.Newcomer_Retention_By_J = Cache_F.Newcomer_Retention_By_J;
+end
+for r = 1:N_reg
+    hb = Names_Base{r};
+    Cache.(Names_F{r}) = Cache_F.(hb);
+    Cache.(Names_M{r}) = Cache_M.(hb);
+end
+end
+
+
+function [Pol_s, nd_s, na_s, nz_s, Nj_s, dg_s, ag_s, piz_s, sim_s, P_s] = ...
+    project_sex_cache_inputs(sex_tag, Names_Base, Names_Sex, Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, simoptions, Params)
+N_reg = numel(Names_Base);
+Pol_s = struct();
+for r = 1:N_reg
+    Pol_s.(Names_Base{r}) = Policy.(Names_Sex{r});
+end
+if isfield(Policy, 'MigSeamPlan')
+    Pol_s.MigSeamPlan = Policy.MigSeamPlan;
+end
+if isfield(Policy, 'MigSeams_BySex') && isfield(Policy.MigSeams_BySex, sex_tag)
+    Pol_s.MigSeams = Policy.MigSeams_BySex.(sex_tag);
+elseif isfield(Policy, 'MigSeams')
+    Pol_s.MigSeams = Policy.MigSeams;
+end
+if isfield(Policy, 'MigNewcomer') && isstruct(Policy.MigNewcomer)
+    MN = Policy.MigNewcomer;
+    for fn_c = {'K_Whanau_Anchored', 'K_Whanau_Newcomer', 'V_Phase2', 'Policy_Full'}
+        fn = fn_c{1};
+        if isfield(MN, fn) && isstruct(MN.(fn))
+            MN.(fn) = map_sex_fields_to_base(MN.(fn), Names_Base, Names_Sex);
+        end
+    end
+    Pol_s.MigNewcomer = MN;
+end
+
+nd_s  = map_sex_fields_to_base(n_d,    Names_Base, Names_Sex);
+na_s  = map_sex_fields_to_base(n_a,    Names_Base, Names_Sex);
+nz_s  = map_sex_fields_to_base(n_z,    Names_Base, Names_Sex);
+Nj_s  = map_sex_fields_to_base(N_j,    Names_Base, Names_Sex);
+dg_s  = map_sex_fields_to_base(d_grid, Names_Base, Names_Sex);
+ag_s  = map_sex_fields_to_base(a_grid, Names_Base, Names_Sex);
+piz_s = map_sex_fields_to_base(pi_z,   Names_Base, Names_Sex);
+
+sim_s = simoptions;
+if isstruct(sim_s)
+    sf = fieldnames(sim_s);
+    for k = 1:numel(sf)
+        if isstruct(sim_s.(sf{k}))
+            sim_s.(sf{k}) = map_sex_fields_to_base(sim_s.(sf{k}), Names_Base, Names_Sex);
+        end
+    end
+end
+
+P_s = Params;
+P_s.Enable_Gender_PType = false;
+pf = fieldnames(P_s);
+for k = 1:numel(pf)
+    fn = pf{k};
+    if isstruct(P_s.(fn))
+        P_s.(fn) = map_sex_fields_to_base(P_s.(fn), Names_Base, Names_Sex);
+    end
+end
+
+% Sex-specific survival & cohort age weights mewj (0-ULP match to Params.mewj when sj_sex == sj)
+J = Nj_s.(Names_Base{1});
+sj_fld = ['sj_', sex_tag];
+if isfield(P_s, sj_fld) && numel(P_s.(sj_fld)) == J
+    sj_sex = reshape(double(gather(P_s.(sj_fld))), [1, J]);
+    P_s.sj = sj_sex;
+    if isfield(Params, 'sj') && isnumeric(Params.sj) && numel(Params.sj) == J && ...
+       max(abs(sj_sex - reshape(double(gather(Params.sj)), [1, J]))) <= 1e-15 && ...
+       isfield(Params, 'mewj') && numel(Params.mewj) == J
+        P_s.mewj = reshape(double(gather(Params.mewj)), [1, J]);
+    elseif isfield(P_s, 'fj') && isfield(P_s, 'mig_rate_j') && numel(P_s.fj) == J && numel(P_s.mig_rate_j) == J
+        T_demo       = diag(sj_sex(1:end-1), -1);
+        T_demo(1, :) = reshape(double(gather(P_s.fj)), [1, J]) ./ 2;
+        N_pop        = ones(J, 1) ./ J;
+        mig_col      = reshape(double(gather(P_s.mig_rate_j)), [J, 1]);
+        for it_d = 1:(2 * J)
+            N_pop = max(0, T_demo * N_pop + mig_col .* N_pop);
+            N_pop = N_pop ./ max(1e-15, sum(N_pop));
+        end
+        P_s.mewj = N_pop';
+    end
+end
+
+% Sex-specific effective regional wage trajectory w_reg * eta_age_{F,M}
+eta_fld = ['eta_age_', sex_tag];
+if isfield(P_s, 'w_reg') && isstruct(P_s.w_reg) && isfield(P_s, eta_fld) && numel(P_s.(eta_fld)) == J
+    eta_sex = reshape(double(gather(P_s.(eta_fld))), [1, J]);
+    for r = 1:N_reg
+        hb = Names_Base{r};
+        if ~(isstruct(Params.w_reg) && isfield(Params.w_reg, Names_Sex{r})) && isfield(P_s.w_reg, hb)
+            wb = double(gather(P_s.w_reg.(hb)));
+            if isscalar(wb)
+                P_s.w_reg.(hb) = wb .* eta_sex;
+            end
+        end
+    end
+end
+end
+
+
+function S_out = map_sex_fields_to_base(S_in, Names_Base, Names_Sex)
+S_out = S_in;
+if ~isstruct(S_in)
+    return;
+end
+for r = 1:numel(Names_Base)
+    if isfield(S_in, Names_Sex{r})
+        S_out.(Names_Base{r}) = S_in.(Names_Sex{r});
+    end
+end
 end

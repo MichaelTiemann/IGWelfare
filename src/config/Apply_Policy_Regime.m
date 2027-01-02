@@ -146,7 +146,8 @@ elseif isstruct(RegimeSpec) && ~isempty(RegimeSpec)
     if isfield(RegimeSpec, 'Code') && strcmpi(RegimeSpec.Code, 'SS2') && phase_idx < 2
         phase_idx = 2;
     end
-    [Params, z_grid_out, pi_z_out] = apply_phase_spec_internal(Params, RegimeSpec, phase_idx, stage_mode, z_grid_out, pi_z_out);
+    ge_loop_opts = get_opt(Opts, 'GE_Opts', struct());
+    [Params, z_grid_out, pi_z_out] = apply_phase_spec_internal(Params, RegimeSpec, phase_idx, stage_mode, z_grid_out, pi_z_out, ge_loop_opts);
     return;
 end
 
@@ -168,7 +169,7 @@ end
 %% ========================================================================
 %  INTERNAL HELPERS
 %% ========================================================================
-function [P_Out, z_grid_m, pi_z_m] = apply_phase_spec_internal(Params_SS0, spec, m_idx, stage_mode, z_grid_in, pi_z_in)
+function [P_Out, z_grid_m, pi_z_m] = apply_phase_spec_internal(Params_SS0, spec, m_idx, stage_mode, z_grid_in, pi_z_in, ge_opts_in)
 Reg_Names = Params_SS0.Regions;
 N_reg     = numel(Reg_Names);
 z_grid_m  = z_grid_in;
@@ -277,7 +278,18 @@ end
 P_GE = sync_regional_policy_structs(P_GE);
 
 % Solve endogenous regional wages w_k, housing user-cost capitalization Q_k, firm taxes, & competition drift:
-GE_sol = Solve_Spatial_GE_Loop(Params_SS0, spec, struct('PhaseIdx', m_idx));
+if nargin < 7 || ~isstruct(ge_opts_in)
+    ge_opts_use = struct();
+else
+    ge_opts_use = ge_opts_in;
+end
+ge_opts_use.PhaseIdx = m_idx;
+GE_sol = Solve_Spatial_GE_Loop(Params_SS0, spec, ge_opts_use);
+if isfield(ge_opts_use, 'Endog_HH_GE') && isstruct(ge_opts_use.Endog_HH_GE) && ...
+   isfield(ge_opts_use.Endog_HH_GE, 'Active') && logical(ge_opts_use.Endog_HH_GE.Active) && ...
+   isfield(GE_sol, 'r_period_m')
+    P_GE.r = GE_sol.r_period_m;
+end
 if isfield(spec, 'w_mult_vs_SS0') && ~isempty(spec.w_mult_vs_SS0)
     w_mult_use = spec.w_mult_vs_SS0;
 else

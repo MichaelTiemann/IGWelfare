@@ -135,6 +135,24 @@ arrow_eta         = get_val(Params_SS0, 'eta_arrow_s2',        0.140);
 land_dH_slope     = get_val(Params_SS0, 'kappa_land_dH_slope', 2.450);
 en_tr_ge_loop     = isfield(Opts, 'Enable_Transit250m_GE_Feedback') && logical(Opts.Enable_Transit250m_GE_Feedback);
 en_gpg_ge_loop    = isfield(Opts, 'Enable_GenderGap_GE_Feedback')   && logical(Opts.Enable_GenderGap_GE_Feedback);
+en_hh_ge_loop     = isfield(Opts, 'Endog_HH_GE') && isstruct(Opts.Endog_HH_GE) && ...
+                    isfield(Opts.Endog_HH_GE, 'Active') && logical(Opts.Endog_HH_GE.Active);
+hh_K_rel          = 1.0;
+hh_L_rel_vec      = ones(1, N_reg);
+hh_H_rel_vec      = ones(1, N_reg);
+if en_hh_ge_loop
+    if isfield(Opts.Endog_HH_GE, 'K_rel') && ~isempty(Opts.Endog_HH_GE.K_rel)
+        hh_K_rel = min(2.50, max(0.40, double(Opts.Endog_HH_GE.K_rel)));
+    end
+    if isfield(Opts.Endog_HH_GE, 'L_rel_vec') && numel(Opts.Endog_HH_GE.L_rel_vec) == N_reg
+        hh_L_rel_vec = min(2.50, max(0.40, reshape(double(Opts.Endog_HH_GE.L_rel_vec), 1, N_reg)));
+    end
+    if isfield(Opts.Endog_HH_GE, 'H_rel_vec') && numel(Opts.Endog_HH_GE.H_rel_vec) == N_reg
+        hh_H_rel_vec = min(2.50, max(0.40, reshape(double(Opts.Endog_HH_GE.H_rel_vec), 1, N_reg)));
+    end
+    % Domestic household savings K_rel moderates SOE borrowing spread around r_ann_m
+    r_ann_m = max(0.005, r_ann_m - 0.0025 * log(hh_K_rel));
+end
 s1_loop           = double(m_idx >= 1) * double(~(isfield(spec, 'Code') && strcmpi(spec.Code, 'SS0')));
 s2_loop           = double(m_idx >= 2) * s1_loop;
 eta_G_lp          = get_val(Params_SS0, 'eta_G_pub', 0.080);
@@ -205,6 +223,9 @@ for k = 1:N_reg
         if en_gpg_ge_loop
             wm_target = wm_target * (max(1e-4, GpgFB_Loop.L_rel_mult_TxN(1, k)) ^ (-alpha_eff));
         end
+        if en_hh_ge_loop
+            wm_target = wm_target * (hh_L_rel_vec(k) ^ (-0.25 * alpha_eff));
+        end
         if abs(wm_target - wm_k) < fp_tol
             wm_k = wm_target;
             break;
@@ -233,6 +254,9 @@ for k = 1:N_reg
     if en_tr_ge_loop
         Q_mult_vec(k) = Q_mult_vec(k) / TrFB_Loop.Q_supply_div_TxN(1, k);
     end
+    if en_hh_ge_loop
+        Q_mult_vec(k) = Q_mult_vec(k) * (hh_H_rel_vec(k) ^ (0.20 * theta_land_k / (1.0 + 1.80 * delta_H_vec(k))));
+    end
 
     % 4. Household z_l -> z_h Rouwenhorst Drift from Monopsony/Duopoly Compression:
     monop_phase_wt   = 0.65 * (m_idx == 1) + 0.85 * (m_idx >= 2);
@@ -257,6 +281,8 @@ if isfield(Opts, 'AllowScheduleOverride') && logical(Opts.AllowScheduleOverride)
 end
 
 GE = struct();
+GE.r_ann_m           = r_ann_m;
+GE.r_period_m        = (1.0 + r_ann_m) ^ dt - 1.0;
 GE.w_mult_vec        = w_mult_vec;
 GE.Q_mult_vec        = Q_mult_vec;
 GE.d_mu_z_vec        = d_mu_z_vec;

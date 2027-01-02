@@ -60,23 +60,33 @@ else
     Q_base_col = Q_reg_col;
 end
 
-% 1. Pluggable Hook A: Regional Outside-Option Wage w_outside(r)
+% 1. Pluggable Hook A: Regional Outside-Option Wage w_outside(r) (Issue #73 + Pattern C Gender Baumol Hook)
 sF_blend   = double(Params_In.Educator_Female_Share);
 sF_stage_2 = double(Params_In.Educator_Female_Share_ByStage(:)');
+gender_baumol_on = false;
+wF_col           = w_reg_col;
+wM_col           = w_reg_col;
 if isfield(Opts, 'w_outside_vec') && ~isempty(Opts.w_outside_vec)
     w_outside_col = expand_to_col(Opts.w_outside_vec, N_reg);
 elseif isfield(Opts, 'w_reg_F_vec') && ~isempty(Opts.w_reg_F_vec) && ...
        isfield(Opts, 'w_reg_M_vec') && ~isempty(Opts.w_reg_M_vec)
-    wF_col        = expand_to_col(Opts.w_reg_F_vec, N_reg);
-    wM_col        = expand_to_col(Opts.w_reg_M_vec, N_reg);
-    w_outside_col = sF_blend .* wF_col + (1.0 - sF_blend) .* wM_col;
+    wF_col           = expand_to_col(Opts.w_reg_F_vec, N_reg);
+    wM_col           = expand_to_col(Opts.w_reg_M_vec, N_reg);
+    w_outside_col    = sF_blend .* wF_col + (1.0 - sF_blend) .* wM_col;
+    gender_baumol_on = true;
 elseif isfield(Params_In, 'w_outside_vec') && numel(Params_In.w_outside_vec) == N_reg
     w_outside_col = double(Params_In.w_outside_vec(:));
 elseif isfield(Params_In, 'w_reg_F_vec') && numel(Params_In.w_reg_F_vec) == N_reg && ...
        isfield(Params_In, 'w_reg_M_vec') && numel(Params_In.w_reg_M_vec) == N_reg
-    wF_col        = double(Params_In.w_reg_F_vec(:));
-    wM_col        = double(Params_In.w_reg_M_vec(:));
-    w_outside_col = sF_blend .* wF_col + (1.0 - sF_blend) .* wM_col;
+    wF_col           = double(Params_In.w_reg_F_vec(:));
+    wM_col           = double(Params_In.w_reg_M_vec(:));
+    w_outside_col    = sF_blend .* wF_col + (1.0 - sF_blend) .* wM_col;
+    gender_baumol_on = true;
+elseif (isfield(Opts, 'Enable_Gender_PType') && logical(Opts.Enable_Gender_PType)) || ...
+       (isfield(Params_In, 'Enable_Gender_PType') && logical(Params_In.Enable_Gender_PType))
+    [wF_col, wM_col] = resolve_gender_private_wages(Params_In, HH_Names, w_reg_col);
+    w_outside_col    = sF_blend .* wF_col + (1.0 - sF_blend) .* wM_col;
+    gender_baumol_on = true;
 else
     w_outside_col = w_reg_col;
 end
@@ -234,10 +244,24 @@ if wedge_on
     Params_Out.Edu_G1_Prog_Vec = G1_prog_col(:)';
     Params_Out.Edu_G2_Prog_Vec = G2_prog_col(:)';
     for r_i = 1:N_reg
-        hk = HH_Names{r_i};
+        hk  = HH_Names{r_i};
+        hkF = [hk, '_F'];
+        hkM = [hk, '_M'];
         Params_Out.G_ece_stage1.(hk) = G1_bellman_col(r_i);
         Params_Out.G_ece_stage2.(hk) = G2_bellman_col(r_i);
         Params_Out.G_ece.(hk)        = G1_bellman_col(r_i);
+        if isstruct(Params_Out.G_ece_stage1) && isfield(Params_Out.G_ece_stage1, hkF)
+            Params_Out.G_ece_stage1.(hkF) = G1_bellman_col(r_i);
+            Params_Out.G_ece_stage1.(hkM) = G1_bellman_col(r_i);
+        end
+        if isstruct(Params_Out.G_ece_stage2) && isfield(Params_Out.G_ece_stage2, hkF)
+            Params_Out.G_ece_stage2.(hkF) = G2_bellman_col(r_i);
+            Params_Out.G_ece_stage2.(hkM) = G2_bellman_col(r_i);
+        end
+        if isstruct(Params_Out.G_ece) && isfield(Params_Out.G_ece, hkF)
+            Params_Out.G_ece.(hkF) = G1_bellman_col(r_i);
+            Params_Out.G_ece.(hkM) = G1_bellman_col(r_i);
+        end
     end
 else
     Bellman_Mult_col = ones(N_reg, 1);
@@ -300,6 +324,9 @@ Out = struct( ...
     'G2_Eff_Legacy_Vec',              G2_Eff_Leg_col, ...
     'G1_Eff_Converted_Vec',           G1_Eff_Conv_col, ...
     'G2_Eff_Converted_Vec',           G2_Eff_Conv_col, ...
+    'Gender_Baumol_Hook_Active',      gender_baumol_on, ...
+    'w_reg_F_Vec',                    wF_col, ...
+    'w_reg_M_Vec',                    wM_col, ...
     'Educator_Female_Share_Eff_Vec',  sF_eff_col, ...
     'Educator_Female_Pay_Parity_Vec', Female_Pay_Parity_col);
 end
@@ -308,9 +335,55 @@ end
 function col = extract_hh_col(S_or_v, HH_Names)
 n = numel(HH_Names);
 if isstruct(S_or_v)
-    col = reshape(cellfun(@(f) double(S_or_v.(f)), HH_Names), [n, 1]);
+    col = reshape(cellfun(@(f) mean(double(S_or_v.(f)(:))), HH_Names), [n, 1]);
 else
     col = expand_to_col(S_or_v, n);
+end
+end
+
+function [wF_col, wM_col] = resolve_gender_private_wages(P, HH_Names, w_reg_col)
+n   = numel(HH_Names);
+J   = P.J;
+j_w = 1:max(1, min(J, floor(double(P.Jr)) - 1));
+if isfield(P, 'mewj') && numel(P.mewj) >= max(j_w)
+    wt_j = reshape(double(P.mewj(j_w)), [1, numel(j_w)]);
+else
+    wt_j = ones(1, numel(j_w));
+end
+wt_j = wt_j ./ max(1e-12, sum(wt_j));
+
+if isfield(P, 'eta_age_F') && numel(P.eta_age_F) >= max(j_w) && ...
+   isfield(P, 'eta_age_M') && numel(P.eta_age_M) >= max(j_w)
+    etaF_bar = sum(wt_j .* reshape(double(P.eta_age_F(j_w)), [1, numel(j_w)]));
+    etaM_bar = sum(wt_j .* reshape(double(P.eta_age_M(j_w)), [1, numel(j_w)]));
+else
+    etaF_bar = 1.0;
+    etaM_bar = 1.0;
+end
+
+wF_col = w_reg_col .* etaF_bar;
+wM_col = w_reg_col .* etaM_bar;
+if isfield(P, 'w_reg') && isstruct(P.w_reg)
+    for r = 1:n
+        hkF = [HH_Names{r}, '_F'];
+        hkM = [HH_Names{r}, '_M'];
+        if isfield(P.w_reg, hkF)
+            vF = double(P.w_reg.(hkF)(:));
+            if isscalar(vF)
+                wF_col(r) = vF;
+            elseif numel(vF) >= max(j_w)
+                wF_col(r) = sum(wt_j .* reshape(vF(j_w), [1, numel(j_w)]));
+            end
+        end
+        if isfield(P.w_reg, hkM)
+            vM = double(P.w_reg.(hkM)(:));
+            if isscalar(vM)
+                wM_col(r) = vM;
+            elseif numel(vM) >= max(j_w)
+                wM_col(r) = sum(wt_j .* reshape(vM(j_w), [1, numel(j_w)]));
+            end
+        end
+    end
 end
 end
 

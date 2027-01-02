@@ -21,6 +21,15 @@ if nargin < 13 || isempty(Params_Mig)
 end
 
 N_reg    = length(Regions);
+gender_igen_on = (isstruct(Policy) && isfield(Policy, 'GenderPType') && isstruct(Policy.GenderPType) && ...
+                  isfield(Policy.GenderPType, 'Enabled') && logical(Policy.GenderPType.Enabled)) || ...
+                 (isfield(Params, 'Enable_Gender_PType') && logical(Params.Enable_Gender_PType) && ...
+                  isfield(V, ['HH_', Regions{1}, '_F']) && isfield(Policy, ['HH_', Regions{1}, '_F']));
+if gender_igen_on
+    [jequaloneDist_new, Diag] = build_intergen_gender_dispatch( ...
+        StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions, Params_Mig);
+    return;
+end
 ref_type = ['HH_', Regions{1}];
 n_a_vec  = n_a.(ref_type);
 assert(numel(n_a_vec) == 3, ...
@@ -382,7 +391,7 @@ if isfield(Params, 'Q_reg_base') && isfield(Params.Q_reg_base, prim_hh)
 else
     Q_prim_base = 3.100;
 end
-w_prim_ratio = Params.w_reg.(prim_hh) / w_prim_base;
+w_prim_ratio = mean(double(gather(Params.w_reg.(prim_hh)(:)))) / mean(double(gather(w_prim_base(:))));
 Q_prim_ratio = Params.Q_reg.(prim_hh) / Q_prim_base;
 reform_pull  = 3.20 * (w_prim_ratio - 1.0) - 2.40 * (Q_prim_ratio - 1.0) ...
     + 2.50 * (Params.YouthGrant - Params.YouthGrant_sched(1));
@@ -713,4 +722,182 @@ if N_reg == 5
         'Emig_By_Region_4',  Aggregate_Rural_Regions(emig_5,     src_ig, 'mean4'));
 end
 
+end
+
+
+function [jequaloneDist_new, Diag] = build_intergen_gender_dispatch( ...
+    StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions, Params_Mig)
+N_reg      = numel(Regions);
+Names_Base = cell(1, N_reg);
+Names_F    = cell(1, N_reg);
+Names_M    = cell(1, N_reg);
+for r = 1:N_reg
+    Names_Base{r} = ['HH_', Regions{r}];
+    Names_F{r}    = ['HH_', Regions{r}, '_F'];
+    Names_M{r}    = ['HH_', Regions{r}, '_M'];
+end
+if isfield(Policy, 'GenderPType') && isfield(Policy.GenderPType, 'Pop_Share_F')
+    w_F = double(Policy.GenderPType.Pop_Share_F);
+    w_M = double(Policy.GenderPType.Pop_Share_M);
+else
+    w_F = double(Params.Gender_Pop_Share_F);
+    w_M = double(Params.Gender_Pop_Share_M);
+end
+
+[SD_F, Pol_F, V_F, nd_F, na_F, nz_F, dg_F, ag_F, zg_F, piz_F, P_F] = ...
+    project_intergen_sex('F', Names_Base, Names_F, StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params);
+[SD_M, Pol_M, V_M, nd_M, na_M, nz_M, dg_M, ag_M, zg_M, piz_M, P_M] = ...
+    project_intergen_sex('M', Names_Base, Names_M, StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params);
+
+[jd_F, Diag_F] = Build_IntergenTransitionMatrix( ...
+    SD_F, Pol_F, V_F, nd_F, na_F, nz_F, dg_F, ag_F, zg_F, piz_F, P_F, Regions, Params_Mig);
+[jd_M, Diag_M] = Build_IntergenTransitionMatrix( ...
+    SD_M, Pol_M, V_M, nd_M, na_M, nz_M, dg_M, ag_M, zg_M, piz_M, P_M, Regions, Params_Mig);
+
+jequaloneDist_new = struct();
+for r = 1:N_reg
+    hb = Names_Base{r};
+    hf = Names_F{r};
+    hm = Names_M{r};
+    jequaloneDist_new.(hf) = jd_F.(hb);
+    jequaloneDist_new.(hm) = jd_M.(hb);
+    d_mix = w_F .* jd_F.(hb) + w_M .* jd_M.(hb);
+    jequaloneDist_new.(hb) = d_mix ./ max(1e-12, sum(d_mix(:)));
+end
+if isfield(jd_F, 'Launch_Reg_Shares') && isfield(jd_M, 'Launch_Reg_Shares')
+    lsh_mix = w_F .* jd_F.Launch_Reg_Shares + w_M .* jd_M.Launch_Reg_Shares;
+    jequaloneDist_new.Launch_Reg_Shares = lsh_mix ./ max(1e-15, sum(lsh_mix));
+    jequaloneDist_new.Launch_Reg_Shares_BySex = struct( ...
+        'F', jd_F.Launch_Reg_Shares, ...
+        'M', jd_M.Launch_Reg_Shares);
+end
+if isfield(jd_F, 'OE_Diaspora_Dist_3D') && isfield(jd_M, 'OE_Diaspora_Dist_3D')
+    rel_F  = jd_F.OE_Relative_Dom_Mass;
+    rel_M  = jd_M.OE_Relative_Dom_Mass;
+    oe_mix = (w_F * rel_F) .* jd_F.OE_Diaspora_Dist_3D + (w_M * rel_M) .* jd_M.OE_Diaspora_Dist_3D;
+    if sum(oe_mix(:)) > 1e-15
+        jequaloneDist_new.OE_Diaspora_Dist_3D = oe_mix ./ sum(oe_mix(:));
+    else
+        jequaloneDist_new.OE_Diaspora_Dist_3D = w_F .* jd_F.OE_Diaspora_Dist_3D + w_M .* jd_M.OE_Diaspora_Dist_3D;
+    end
+    jequaloneDist_new.OE_Relative_Dom_Mass = w_F * rel_F + w_M * rel_M;
+    if isfield(jd_F, 'OE_Emig_Cohort_Share') && isfield(jd_M, 'OE_Emig_Cohort_Share')
+        jequaloneDist_new.OE_Emig_Cohort_Share = w_F * jd_F.OE_Emig_Cohort_Share + w_M * jd_M.OE_Emig_Cohort_Share;
+    end
+    jequaloneDist_new.OE_BySex = struct('F', jd_F, 'M', jd_M);
+end
+
+Diag = blend_intergen_diag(Diag_F, Diag_M, w_F, w_M);
+Diag.BySex = struct('F', Diag_F, 'M', Diag_M);
+end
+
+
+function [SD_s, Pol_s, V_s, nd_s, na_s, nz_s, dg_s, ag_s, zg_s, piz_s, P_s] = ...
+    project_intergen_sex(sex_tag, Names_Base, Names_Sex, StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params)
+N_reg = numel(Names_Base);
+SD_s  = struct();
+Pol_s = struct();
+V_s   = struct();
+for r = 1:N_reg
+    hb = Names_Base{r};
+    hs = Names_Sex{r};
+    if isfield(StationaryDist, hs)
+        SD_s.(hb) = StationaryDist.(hs);
+    else
+        SD_s.(hb) = StationaryDist.(hb);
+    end
+    Pol_s.(hb) = Policy.(hs);
+    V_s.(hb)   = V.(hs);
+end
+if isfield(StationaryDist, 'Gender_HH_Pop_Shares') && numel(StationaryDist.Gender_HH_Pop_Shares) == 2 * N_reg
+    if strcmp(sex_tag, 'F')
+        w_sex = StationaryDist.Gender_HH_Pop_Shares(1:N_reg);
+    else
+        w_sex = StationaryDist.Gender_HH_Pop_Shares((N_reg + 1):(2 * N_reg));
+    end
+    SD_s.ptweights = w_sex(:) ./ max(1e-15, sum(w_sex(:)));
+elseif isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
+    ptw = double(gather(StationaryDist.ptweights(:)));
+    if numel(ptw) >= 2 * N_reg && isfield(StationaryDist, Names_Sex{1}) && numel(ptw) >= 2 * N_reg + N_reg
+        if strcmp(sex_tag, 'F')
+            w_sex = ptw(1:N_reg);
+        else
+            w_sex = ptw((N_reg + 1):(2 * N_reg));
+        end
+        SD_s.ptweights = w_sex ./ max(1e-15, sum(w_sex));
+    else
+        SD_s.ptweights = ptw(1:min(N_reg, numel(ptw)));
+    end
+end
+
+if isfield(Policy, 'MigSeams_BySex') && isfield(Policy.MigSeams_BySex, sex_tag)
+    Pol_s.MigSeams = Policy.MigSeams_BySex.(sex_tag);
+elseif isfield(Policy, 'MigSeams')
+    Pol_s.MigSeams = Policy.MigSeams;
+end
+
+nd_s  = map_intergen_fields(n_d,    Names_Base, Names_Sex);
+na_s  = map_intergen_fields(n_a,    Names_Base, Names_Sex);
+nz_s  = map_intergen_fields(n_z,    Names_Base, Names_Sex);
+dg_s  = map_intergen_fields(d_grid, Names_Base, Names_Sex);
+ag_s  = map_intergen_fields(a_grid, Names_Base, Names_Sex);
+zg_s  = map_intergen_fields(z_grid, Names_Base, Names_Sex);
+piz_s = map_intergen_fields(pi_z,   Names_Base, Names_Sex);
+
+P_s = Params;
+P_s.Enable_Gender_PType = false;
+pf = fieldnames(P_s);
+for k = 1:numel(pf)
+    fn = pf{k};
+    if isstruct(P_s.(fn))
+        P_s.(fn) = map_intergen_fields(P_s.(fn), Names_Base, Names_Sex);
+    end
+end
+sj_fld = ['sj_', sex_tag];
+if isfield(P_s, sj_fld) && numel(P_s.(sj_fld)) == P_s.J
+    P_s.sj = reshape(double(gather(P_s.(sj_fld))), [1, P_s.J]);
+end
+if isfield(P_s, 'PTypeWeights') && numel(P_s.PTypeWeights) >= 2 * N_reg + N_reg
+    if strcmp(sex_tag, 'F')
+        w_p = P_s.PTypeWeights(1:N_reg);
+    else
+        w_p = P_s.PTypeWeights((N_reg + 1):(2 * N_reg));
+    end
+    P_s.PTypeWeights = w_p(:) ./ max(1e-15, sum(w_p(:)));
+end
+end
+
+
+function S_out = map_intergen_fields(S_in, Names_Base, Names_Sex)
+S_out = S_in;
+if ~isstruct(S_in)
+    return;
+end
+for r = 1:numel(Names_Base)
+    if isfield(S_in, Names_Sex{r})
+        S_out.(Names_Base{r}) = S_in.(Names_Sex{r});
+    end
+end
+end
+
+
+function D_out = blend_intergen_diag(D_F, D_M, w_F, w_M)
+D_out = D_F;
+if ~isstruct(D_F) || ~isstruct(D_M)
+    return;
+end
+fn = fieldnames(D_F);
+for k = 1:numel(fn)
+    f = fn{k};
+    if ~isfield(D_M, f)
+        continue;
+    end
+    vf = D_F.(f);
+    vm = D_M.(f);
+    if isnumeric(vf) && isnumeric(vm) && isequal(size(vf), size(vm))
+        D_out.(f) = w_F .* vf + w_M .* vm;
+    elseif isstruct(vf) && isstruct(vm) && numel(vf) == 1 && numel(vm) == 1
+        D_out.(f) = blend_intergen_diag(vf, vm, w_F, w_M);
+    end
+end
 end

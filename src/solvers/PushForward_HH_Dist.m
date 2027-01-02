@@ -8,6 +8,14 @@ function [StationaryDist, MigMass] = PushForward_HH_Dist(StationaryDist, jequalo
 % channel, re-merging cleanly upon entering Phase 3 with zero non-PType struct pollution.
 
 N_reg  = length(Regions);
+if isfield(Cache, 'Gender_Enabled') && logical(Cache.Gender_Enabled)
+    if nargin < 5
+        Launch_Reg_Shares = [];
+    end
+    [StationaryDist, MigMass] = push_forward_gender_dist( ...
+        StationaryDist, jequaloneDist, Cache, Regions, Launch_Reg_Shares);
+    return;
+end
 mig_on = isfield(Cache, 'Mig_Enabled') && logical(Cache.Mig_Enabled);
 
 if ~mig_on
@@ -528,4 +536,171 @@ else
     emig_sh  = rel_mass / max(1e-15, 1.0 + rel_mass);
 end
 oe_vec = rel_mass .* d3;
+end
+
+
+function [StationaryDist, MigMass] = push_forward_gender_dist( ...
+    StationaryDist, jequaloneDist, Cache, Regions, Launch_Reg_Shares)
+N_reg      = numel(Regions);
+Names_Base = Cache.Names_HH_Base;
+Names_F    = Cache.Names_HH_F;
+Names_M    = Cache.Names_HH_M;
+w_F        = Cache.Pop_Share_F;
+w_M        = Cache.Pop_Share_M;
+
+jd_F = extract_sex_jequalone(jequaloneDist, 'F', Names_Base, Names_F);
+jd_M = extract_sex_jequalone(jequaloneDist, 'M', Names_Base, Names_M);
+
+lsh_F = Launch_Reg_Shares;
+lsh_M = Launch_Reg_Shares;
+if isempty(Launch_Reg_Shares) && isstruct(jequaloneDist) && isfield(jequaloneDist, 'Launch_Reg_Shares_BySex')
+    if isfield(jequaloneDist.Launch_Reg_Shares_BySex, 'F')
+        lsh_F = jequaloneDist.Launch_Reg_Shares_BySex.F;
+    end
+    if isfield(jequaloneDist.Launch_Reg_Shares_BySex, 'M')
+        lsh_M = jequaloneDist.Launch_Reg_Shares_BySex.M;
+    end
+end
+
+[SD_F, MM_F] = PushForward_HH_Dist(struct(), jd_F, Cache.BySex.F, Regions, lsh_F);
+[SD_M, MM_M] = PushForward_HH_Dist(struct(), jd_M, Cache.BySex.M, Regions, lsh_M);
+
+sh_F = reshape(double(MM_F.HH_Pop_Shares), [N_reg, 1]);
+sh_M = reshape(double(MM_M.HH_Pop_Shares), [N_reg, 1]);
+w_reg_F   = w_F .* sh_F;
+w_reg_M   = w_M .* sh_M;
+w_reg_agg = w_reg_F + w_reg_M;
+w_reg_agg = w_reg_agg ./ max(1e-15, sum(w_reg_agg));
+
+for r = 1:N_reg
+    hb = Names_Base{r};
+    hf = Names_F{r};
+    hm = Names_M{r};
+    DF = SD_F.(hb);
+    DM = SD_M.(hb);
+    StationaryDist.(hf) = DF;
+    StationaryDist.(hm) = DM;
+    denom_r = w_reg_F(r) + w_reg_M(r);
+    if denom_r > 1e-15
+        StationaryDist.(hb) = (w_reg_F(r) .* DF + w_reg_M(r) .* DM) ./ denom_r;
+    else
+        StationaryDist.(hb) = w_F .* DF + w_M .* DM;
+    end
+end
+
+w_hh_8 = [w_reg_F; w_reg_M];
+w_hh_8 = w_hh_8 ./ max(1e-15, sum(w_hh_8));
+StationaryDist.Gender_HH_Pop_Shares = w_hh_8;
+StationaryDist.Reg_HH_Pop_Shares    = w_reg_agg;
+
+has_firms = isfield(StationaryDist, ['Firm_', Regions{1}]);
+if isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
+    n_pt = numel(StationaryDist.ptweights);
+    if n_pt == 3 * N_reg || (n_pt > 2 * N_reg && has_firms)
+        hh_tot_pt = sum(StationaryDist.ptweights(1:(2 * N_reg)));
+        StationaryDist.ptweights(1:(2 * N_reg)) = hh_tot_pt .* w_hh_8;
+    elseif n_pt == 2 * N_reg && ~has_firms
+        hh_tot_pt = sum(StationaryDist.ptweights);
+        StationaryDist.ptweights = hh_tot_pt .* w_hh_8;
+    elseif n_pt == 2 * N_reg && has_firms
+        hh_tot_pt = sum(StationaryDist.ptweights(1:N_reg));
+        StationaryDist.ptweights(1:N_reg) = hh_tot_pt .* w_reg_agg;
+    elseif n_pt == N_reg && ~has_firms
+        hh_tot_pt = sum(StationaryDist.ptweights);
+        StationaryDist.ptweights = hh_tot_pt .* w_reg_agg;
+    end
+elseif ~has_firms
+    StationaryDist.ptweights = w_hh_8;
+end
+
+Joint_Agg = w_F .* MM_F.Joint_Age_Reg_Mass    + w_M .* MM_M.Joint_Age_Reg_Mass;
+Anc_Agg   = w_F .* MM_F.Anchored_Age_Reg_Mass + w_M .* MM_M.Anchored_Age_Reg_Mass;
+New_Agg   = w_F .* MM_F.Newcomer_Age_Reg_Mass + w_M .* MM_M.Newcomer_Age_Reg_Mass;
+
+MigMass = MM_F;
+MigMass.Gender_Enabled            = true;
+MigMass.Pop_Share_F               = w_F;
+MigMass.Pop_Share_M               = w_M;
+MigMass.Gender_HH_Pop_Shares      = w_hh_8;
+MigMass.Launch_Reg_Shares         = w_F .* MM_F.Launch_Reg_Shares + w_M .* MM_M.Launch_Reg_Shares;
+MigMass.HH_Pop_Shares             = w_reg_agg;
+MigMass.Age_Reg_Shares            = w_F .* MM_F.Age_Reg_Shares    + w_M .* MM_M.Age_Reg_Shares;
+MigMass.Joint_Age_Reg_Mass        = Joint_Agg;
+MigMass.Anchored_Age_Reg_Mass     = Anc_Agg;
+MigMass.Newcomer_Age_Reg_Mass     = New_Agg;
+MigMass.Newcomer_Age_Reg_Shares   = New_Agg ./ max(1e-15, Joint_Agg);
+if isfield(MM_F, 'Phase2_Indices') && ~isempty(MM_F.Phase2_Indices)
+    jp2 = MM_F.Phase2_Indices;
+    p2_tot = sum(Joint_Agg(:, jp2), 2);
+    p2_new = sum(New_Agg(:, jp2), 2);
+    MigMass.Newcomer_Share_Phase2_Reg = p2_new ./ max(1e-15, p2_tot);
+    MigMass.Newcomer_Share_Phase2_Nat = sum(p2_new) / max(1e-15, sum(p2_tot));
+    for r = 1:N_reg
+        hb = Names_Base{r};
+        hf = Names_F{r};
+        hm = Names_M{r};
+        MigMass.Phase2_Anchored_Mass.(hf) = w_F .* MM_F.Phase2_Anchored_Mass.(hb);
+        MigMass.Phase2_Anchored_Mass.(hm) = w_M .* MM_M.Phase2_Anchored_Mass.(hb);
+        MigMass.Phase2_Anchored_Mass.(hb) = MigMass.Phase2_Anchored_Mass.(hf) + MigMass.Phase2_Anchored_Mass.(hm);
+        MigMass.Phase2_Newcomer_Mass.(hf) = w_F .* MM_F.Phase2_Newcomer_Mass.(hb);
+        MigMass.Phase2_Newcomer_Mass.(hm) = w_M .* MM_M.Phase2_Newcomer_Mass.(hb);
+        MigMass.Phase2_Newcomer_Mass.(hb) = MigMass.Phase2_Newcomer_Mass.(hf) + MigMass.Phase2_Newcomer_Mass.(hm);
+    end
+end
+if isfield(Cache, 'MigSeamPlan')
+    SP = Cache.MigSeamPlan;
+    MigMass.Stage1_Pupil_Shares      = normalize_stage_shares(Joint_Agg, SP.Stage1_ECE_Indices,        w_reg_agg);
+    MigMass.Stage2_Primary_Shares    = normalize_stage_shares(Joint_Agg, SP.Stage2_Primary_Indices,    w_reg_agg);
+    MigMass.Stage2_Adolescent_Shares = normalize_stage_shares(Joint_Agg, SP.Stage2_Adolescent_Indices, w_reg_agg);
+    MigMass.Stage2_School_Shares     = normalize_stage_shares(Joint_Agg, SP.Stage2_School_Indices,     w_reg_agg);
+    MigMass.Pupil_Cohort_Mass_Vec    = normalize_stage_shares(Joint_Agg, unique([SP.Stage1_ECE_Indices, SP.Stage2_School_Indices]), w_reg_agg)';
+end
+if isfield(MM_F, 'Seam_Flow_Matrices') && isfield(MM_M, 'Seam_Flow_Matrices')
+    s_ids = fieldnames(MM_F.Seam_Flow_Matrices);
+    for ks = 1:numel(s_ids)
+        sid = s_ids{ks};
+        if isfield(MM_M.Seam_Flow_Matrices, sid)
+            SF = MM_F.Seam_Flow_Matrices.(sid);
+            SM = MM_M.Seam_Flow_Matrices.(sid);
+            SA = SF;
+            SA.Cohort_Flow_Reg = w_F .* SF.Cohort_Flow_Reg + w_M .* SM.Cohort_Flow_Reg;
+            SA.Pop_Flow_Reg    = w_F .* SF.Pop_Flow_Reg    + w_M .* SM.Pop_Flow_Reg;
+            if isfield(SF, 'Cohort_Flow_FromAnchored')
+                SA.Cohort_Flow_FromAnchored = w_F .* SF.Cohort_Flow_FromAnchored + w_M .* SM.Cohort_Flow_FromAnchored;
+                SA.Cohort_Flow_FromNewcomer = w_F .* SF.Cohort_Flow_FromNewcomer + w_M .* SM.Cohort_Flow_FromNewcomer;
+            end
+            MigMass.Seam_Flow_Matrices.(sid) = SA;
+        end
+    end
+end
+MigMass.BySex = struct('F', MM_F, 'M', MM_M);
+end
+
+
+function jd_sex = extract_sex_jequalone(jequaloneDist, sex_tag, Names_Base, Names_Sex)
+jd_sex = struct();
+for r = 1:numel(Names_Base)
+    hb = Names_Base{r};
+    hs = Names_Sex{r};
+    if isfield(jequaloneDist, hs)
+        jd_sex.(hb) = jequaloneDist.(hs);
+    else
+        jd_sex.(hb) = jequaloneDist.(hb);
+    end
+end
+if isfield(jequaloneDist, 'Launch_Reg_Shares_BySex') && isfield(jequaloneDist.Launch_Reg_Shares_BySex, sex_tag)
+    jd_sex.Launch_Reg_Shares = jequaloneDist.Launch_Reg_Shares_BySex.(sex_tag);
+elseif isfield(jequaloneDist, 'Launch_Reg_Shares')
+    jd_sex.Launch_Reg_Shares = jequaloneDist.Launch_Reg_Shares;
+end
+if isfield(jequaloneDist, 'OE_BySex') && isfield(jequaloneDist.OE_BySex, sex_tag)
+    OEs = jequaloneDist.OE_BySex.(sex_tag);
+    if isfield(OEs, 'OE_Diaspora_Dist_3D'),  jd_sex.OE_Diaspora_Dist_3D  = OEs.OE_Diaspora_Dist_3D;  end
+    if isfield(OEs, 'OE_Relative_Dom_Mass'), jd_sex.OE_Relative_Dom_Mass = OEs.OE_Relative_Dom_Mass; end
+    if isfield(OEs, 'OE_Emig_Cohort_Share'), jd_sex.OE_Emig_Cohort_Share = OEs.OE_Emig_Cohort_Share; end
+else
+    if isfield(jequaloneDist, 'OE_Diaspora_Dist_3D'),  jd_sex.OE_Diaspora_Dist_3D  = jequaloneDist.OE_Diaspora_Dist_3D;  end
+    if isfield(jequaloneDist, 'OE_Relative_Dom_Mass'), jd_sex.OE_Relative_Dom_Mass = jequaloneDist.OE_Relative_Dom_Mass; end
+    if isfield(jequaloneDist, 'OE_Emig_Cohort_Share'), jd_sex.OE_Emig_Cohort_Share = jequaloneDist.OE_Emig_Cohort_Share; end
+end
 end

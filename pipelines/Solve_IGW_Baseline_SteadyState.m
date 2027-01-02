@@ -189,8 +189,13 @@ if isfield(Params, 'Benchmark_PhaseSplit') && Params.Benchmark_PhaseSplit
     fprintf('VFI Speedup: %.2fs -> %.2fs (%.2fx) | Max |V - V_ref| = %.3e\n', ...
         t_orig, t_split, t_orig / t_split, double(gather(max_V_diff)));
 else
+    vfo_init_ss = vfoptions;
+    if isfield(Params, 'Enable_Gender_PType') && logical(Params.Enable_Gender_PType) && ...
+       (~isfield(vfoptions, 'GenderCollapsePhases') || isempty(vfoptions.GenderCollapsePhases))
+        vfo_init_ss.GenderCollapsePhases = [1, 2];
+    end
     [V, Policy] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, ...
-        d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfoptions, Regions);
+        d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfo_init_ss, Regions);
 end
 
 % 2. Solve Infinite-Horizon Firms ONCE (jequaloneDist never affects firms)
@@ -257,6 +262,32 @@ for edu_outer_it = 1:max_edu_outer
         if ~edu_pipe_on || max(abs(Params.Pupil_Cohort_Mass_Vec(:) - prev_pupil_vec(:))) < 1e-6
             break;
         end
+    end
+end
+% Pattern C Stage-2 Exact Polish when Stage-1 predictor used GenderCollapsePhases = [1, 2]:
+if isfield(Policy, 'GenderPType') && ~isempty(Policy.GenderPType.CollapsedPhases)
+    if isfield(Params, 'Educator_Female_Share') && isfield(Params, 'Enable_Educator_Supply_Wedge') && logical(Params.Enable_Educator_Supply_Wedge)
+        Params = Eval_Educator_Workforce_Operator(Params);
+    end
+    vfo_s2_ss = vfoptions;
+    vfo_s2_ss.GenderCollapsePhases = [];
+    vfo_s2_ss.ReusePostParenting   = struct('V', V, 'Policy', Policy);
+    [V, Policy] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, ...
+        d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, vfo_s2_ss, Regions);
+    HH_TransCache = Precompute_HH_StationaryCache( ...
+        Policy, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params, simoptions, Regions);
+    for ig_s2 = 1:30
+        if mig_pipe_on
+            [StationaryDist, MigMass_SS] = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
+            Params.PTypeWeights(1:N_reg) = 0.90 * MigMass_SS.HH_Pop_Shares(:);
+        else
+            StationaryDist = PushForward_HH_Dist(StationaryDist, jequaloneDist, HH_TransCache, Regions);
+        end
+        [jequaloneDist_new, IG_Diagnostics] = Build_IntergenTransitionMatrix( ...
+            StationaryDist, Policy, V, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params, Regions);
+        diff_ig = max(cellfun(@(r) sum(abs(jequaloneDist_new.(['HH_', r])(:) - jequaloneDist.(['HH_', r])(:))), Regions));
+        jequaloneDist = jequaloneDist_new;
+        if diff_ig < 1e-6; break; end
     end
 end
 StationaryDist.ptweights = reshape(Params.PTypeWeights, [], 1);

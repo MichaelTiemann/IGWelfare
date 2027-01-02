@@ -14,12 +14,27 @@ if ~mig_on
     return;
 end
 
-if nargin >= 2 && isstruct(StationaryDist) && isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
-    ptw       = double(gather(StationaryDist.ptweights(:)));
-    has_firms = isfield(StationaryDist, ['Firm_', Params.Regions{1}]);
-    if numel(ptw) >= 2 * N_reg || (numel(ptw) == N_reg && ~has_firms)
-        w_hh = ptw(1:N_reg);
+if nargin >= 2 && isstruct(StationaryDist)
+    if isfield(StationaryDist, 'Reg_HH_Pop_Shares') && numel(StationaryDist.Reg_HH_Pop_Shares) == N_reg
+        w_hh = double(gather(StationaryDist.Reg_HH_Pop_Shares(:)));
         if sum(w_hh) > 1e-15
+            Reg_HH_Shares = w_hh / sum(w_hh);
+            Is_Endog      = true;
+            return;
+        end
+    end
+    if isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
+        ptw        = double(gather(StationaryDist.ptweights(:)));
+        has_firms  = isfield(StationaryDist, ['Firm_', Params.Regions{1}]);
+        has_gender = isfield(StationaryDist, ['HH_', Params.Regions{1}, '_F']);
+        if has_gender && (numel(ptw) == (2 + 1) * N_reg || (numel(ptw) == 2 * N_reg && ~has_firms))
+            w_hh = ptw(1:N_reg) + ptw((N_reg + 1):(2 * N_reg));
+        elseif numel(ptw) >= 2 * N_reg || (numel(ptw) == N_reg && ~has_firms)
+            w_hh = ptw(1:N_reg);
+        else
+            w_hh = [];
+        end
+        if ~isempty(w_hh) && sum(w_hh) > 1e-15
             Reg_HH_Shares = w_hh / sum(w_hh);
             Is_Endog      = true;
             return;

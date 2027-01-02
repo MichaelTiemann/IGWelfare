@@ -66,26 +66,35 @@ if isfield(Opts, 'Precomputed_SS0') && isstruct(Opts.Precomputed_SS0) && isfield
         fprintf('  [DIAG Step6] Reusing precomputed Step 1 5D SS0 baseline (n_a=%s)\n', mat2str(n_a.(ref_hh_0)));
     end
 else
+    gender_decomp_on = isfield(Params_SS0_Solve, 'Enable_Gender_PType') && logical(Params_SS0_Solve.Enable_Gender_PType);
+    pc_ge_mode_on    = gender_decomp_on || (isfield(Opts, 'Enable_PredictorCorrector_GE') && logical(Opts.Enable_PredictorCorrector_GE));
+    skip_s1_pred     = (~gender_decomp_on) || (isfield(Opts, 'SkipStage1Predictor') && logical(Opts.SkipStage1Predictor));
     t_w0 = tic;
-    [V_SS0, Policy_SS0] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ...
-        ReturnFn, Params_SS0_Solve, DiscountFactorParamNames, vfoptions, Regions);
-    if verbose_log
-        fprintf('  [DIAG Step6] SS0 VFI (n_a=%s): %.2fs\n', mat2str(n_a.(ref_hh_0)), toc(t_w0));
-    end
+    if pc_ge_mode_on
+        [Params_SS0_Solve, V_SS0, Policy_SS0, StatDist_SS0, jDist_SS0, IG_Diag_SS0_solved, ig0_it, ig0_resid] = ...
+            solve_ss0_gender_two_stage(Params_SS0_Solve, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ...
+                ReturnFn, DiscountFactorParamNames, vfoptions, simoptions, Regions, jDist_Init, n_ig0_iters, skip_s1_pred);
+    else
+        [V_SS0, Policy_SS0] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ...
+            ReturnFn, Params_SS0_Solve, DiscountFactorParamNames, vfoptions, Regions);
+        if verbose_log
+            fprintf('  [DIAG Step6] SS0 VFI (n_a=%s): %.2fs\n', mat2str(n_a.(ref_hh_0)), toc(t_w0));
+        end
 
-    t_w0       = tic;
-    HH_Cache_0 = Precompute_HH_StationaryCache(Policy_SS0, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params_SS0_Solve, simoptions, Regions);
-    jDist_SS0  = jDist_Init;
-    StatDist_SS0 = struct();
-    ig0_resid  = Inf;
-    for ig0_it = 1:n_ig0_iters
-        StatDist_SS0 = PushForward_HH_Dist(StatDist_SS0, jDist_SS0, HH_Cache_0, Regions);
-        [jDist_SS0_new, IG_Diag_SS0_solved] = Build_IntergenTransitionMatrix(StatDist_SS0, Policy_SS0, V_SS0, ...
-            n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params_SS0_Solve, Regions);
-        ig0_resid = max(cellfun(@(r) max(abs(jDist_SS0_new.(['HH_', r])(:) - jDist_SS0.(['HH_', r])(:))), Regions));
-        jDist_SS0 = jDist_SS0_new;
-        if ig0_resid < 1e-5
-            break;
+        t_w0       = tic;
+        HH_Cache_0 = Precompute_HH_StationaryCache(Policy_SS0, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, Params_SS0_Solve, simoptions, Regions);
+        jDist_SS0  = jDist_Init;
+        StatDist_SS0 = struct();
+        ig0_resid  = Inf;
+        for ig0_it = 1:n_ig0_iters
+            StatDist_SS0 = PushForward_HH_Dist(StatDist_SS0, jDist_SS0, HH_Cache_0, Regions);
+            [jDist_SS0_new, IG_Diag_SS0_solved] = Build_IntergenTransitionMatrix(StatDist_SS0, Policy_SS0, V_SS0, ...
+                n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, Params_SS0_Solve, Regions);
+            ig0_resid = max(cellfun(@(r) max(abs(jDist_SS0_new.(['HH_', r])(:) - jDist_SS0.(['HH_', r])(:))), Regions));
+            jDist_SS0 = jDist_SS0_new;
+            if ig0_resid < 1e-5
+                break;
+            end
         end
     end
     if verbose_log
@@ -96,7 +105,18 @@ else
             ig0_it, double(gather(ig0_resid)));
     end
 end
-Params_SS0 = Params;
+pc_ge_active = (isfield(Params, 'Enable_Gender_PType') && logical(Params.Enable_Gender_PType)) || ...
+               (isfield(Opts, 'Enable_PredictorCorrector_GE') && logical(Opts.Enable_PredictorCorrector_GE));
+if pc_ge_active
+    Params_SS0 = Params_SS0_Solve;
+else
+    Params_SS0 = Params;
+end
+Agg_SS0_Gender = struct();
+if pc_ge_active
+    Agg_SS0_Gender = compute_decomp_hh_factor_aggregates( ...
+        StatDist_SS0, Policy_SS0, n_d, n_a, n_z, d_grid, a_grid, z_grid, Params_SS0, Regions);
+end
 if isfield(Opts, 'IG_Diagnostics_SS0') && ~isempty(Opts.IG_Diagnostics_SS0)
     IG_Diag_SS0 = Opts.IG_Diagnostics_SS0;
 else
@@ -166,79 +186,88 @@ for m = 1:M_reforms
         fprintf('  [DIAG Step6 %s] PE VFI: %.2fs\n', p_code, toc(t_wm));
     end
 
-    % 3B. Stage B: Long-Run GE with Exogenous Skills via Single-Source-of-Truth Apply_Policy_Regime
-    [P_GE, z_grid_m, pi_z_m] = Apply_Policy_Regime(Params_SS0, spec, ...
-        struct('Stage', 'GE', 'PhaseIdx', m, 'z_grid', z_grid, 'pi_z', pi_z));
-    if super_age_m >= 65
-        elder_time_mult = exp(-Params_SS0.eta_elder_whanau * (super_age_m - 65));
+    PC_Diag_m = struct('Enabled', false);
+    if pc_ge_active
+        [P_GE, P_IG, z_grid_m, pi_z_m, V_GE_Exo_m, Policy_GE_Exo_m, V_m, Policy_m, StatDist_m, jDist_m, IG_Diag_m, ig_resid, PC_Diag_m] = ...
+            solve_reform_gender_predictor_corrector( ...
+                Params_SS0, spec, m, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ...
+                ReturnFn, DiscountFactorParamNames, vfoptions, simoptions, Regions, ...
+                jDist_prev, h_fert_SS0, Agg_SS0_Gender, n_igm_iters, Opts, verbose_log, p_code);
     else
-        elder_time_mult = 1 + 0.16 * tanh((65 - super_age_m) / 1.8);
-    end
-
-    t_wm = tic;
-    [V_GE_Exo_m, Policy_GE_Exo_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
-        ReturnFn, P_GE, DiscountFactorParamNames, vfoptions, Regions);
-    if verbose_log
-        fprintf('  [DIAG Step6 %s] GE VFI: %.2fs\n', p_code, toc(t_wm));
-    end
-
-    % 3C. Stage C: Endogenous 4x5 Intergenerational & Dynastic h_par_mean Fixed Point (jDist_SSm, V_m)
-    P_IG       = P_GE;
-    V_m        = V_GE_Exo_m;
-    Policy_m   = Policy_GE_Exo_m;
-    HH_Cache_m = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z_m, P_IG, simoptions, Regions);
-    jDist_m    = jDist_prev;
-    StatDist_m = struct();
-    ig_resid   = Inf;
-
-    % Pass 1: Converge newborn distribution jDist_m on initial GE policy:
-    for ig_it = 1:max(60, n_igm_iters)
-        StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
-        [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
-            n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
-        ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
-        jDist_m  = jDist_m_new;
-        if ig_resid < 1e-5
-            break;
+        % 3B. Stage B: Long-Run GE with Exogenous Skills via Single-Source-of-Truth Apply_Policy_Regime
+        [P_GE, z_grid_m, pi_z_m] = Apply_Policy_Regime(Params_SS0, spec, ...
+            struct('Stage', 'GE', 'PhaseIdx', m, 'z_grid', z_grid, 'pi_z', pi_z));
+        if super_age_m >= 65
+            elder_time_mult = exp(-Params_SS0.eta_elder_whanau * (super_age_m - 65));
+        else
+            elder_time_mult = 1 + 0.16 * tanh((65 - super_age_m) / 1.8);
         end
-    end
 
-    % Pass 2: Harvest endogenous dynastic parental skill h_par_mean.(hh_type) in aprimeFn (Phases 1 & 2):
-    if n_igm_iters >= 3
-        h_fert_m  = compute_fertile_skill_means(StatDist_m, n_a, n_z, a_grid, P_IG, Regions);
-        hpar_base = P_IG.h_par_mean;
-        P_IG.h_par_mean = struct();
-        max_dhpar = 0.0;
-        for r_hp = 1:N_reg
-            ht_hp = ['HH_', Regions{r_hp}];
-            hp0_r = 1.0;
-            if isstruct(hpar_base) && isfield(hpar_base, ht_hp), hp0_r = hpar_base.(ht_hp);
-            elseif isnumeric(hpar_base) && isscalar(hpar_base),  hp0_r = double(hpar_base); end
-            hp_new = hp0_r * (h_fert_m(r_hp) / max(1e-8, h_fert_SS0(r_hp)));
-            P_IG.h_par_mean.(ht_hp) = hp_new;
-            max_dhpar = max(max_dhpar, abs(hp_new - hp0_r));
+        t_wm = tic;
+        [V_GE_Exo_m, Policy_GE_Exo_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
+            ReturnFn, P_GE, DiscountFactorParamNames, vfoptions, Regions);
+        if verbose_log
+            fprintf('  [DIAG Step6 %s] GE VFI: %.2fs\n', p_code, toc(t_wm));
         end
-        if max_dhpar > 1e-4
-            t_wdyn = tic;
-            vfo_dyn = vfoptions;
-            vfo_dyn.ReusePostParenting = struct('V', V_GE_Exo_m, 'Policy', Policy_GE_Exo_m);
-            [V_m, Policy_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
-                ReturnFn, P_IG, DiscountFactorParamNames, vfo_dyn, Regions);
-            HH_Cache_m = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z_m, P_IG, simoptions, Regions);
-            n_it2_cap = max(2, ceil(0.5 * n_igm_iters));
-            if n_igm_iters >= 6, n_it2_cap = max(60, n_igm_iters); end
-            for ig_it2 = 1:n_it2_cap
-                StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
-                [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
-                    n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
-                ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
-                jDist_m  = jDist_m_new;
-                if ig_resid < 1e-5
-                    break;
-                end
+
+        % 3C. Stage C: Endogenous 4x5 Intergenerational & Dynastic h_par_mean Fixed Point (jDist_SSm, V_m)
+        P_IG       = P_GE;
+        V_m        = V_GE_Exo_m;
+        Policy_m   = Policy_GE_Exo_m;
+        HH_Cache_m = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z_m, P_IG, simoptions, Regions);
+        jDist_m    = jDist_prev;
+        StatDist_m = struct();
+        ig_resid   = Inf;
+
+        % Pass 1: Converge newborn distribution jDist_m on initial GE policy:
+        for ig_it = 1:max(60, n_igm_iters)
+            StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
+            [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
+                n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
+            ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
+            jDist_m  = jDist_m_new;
+            if ig_resid < 1e-5
+                break;
             end
-            if verbose_log
-                fprintf('  [DIAG Step6 %s] Dynastic h_par_mean VFI+IG (max dh=%.4f): %.2fs\n', p_code, max_dhpar, toc(t_wdyn));
+        end
+
+        % Pass 2: Harvest endogenous dynastic parental skill h_par_mean.(hh_type) in aprimeFn (Phases 1 & 2):
+        if n_igm_iters >= 3
+            h_fert_m  = compute_fertile_skill_means(StatDist_m, n_a, n_z, a_grid, P_IG, Regions);
+            hpar_base = P_IG.h_par_mean;
+            P_IG.h_par_mean = struct();
+            max_dhpar = 0.0;
+            for r_hp = 1:N_reg
+                ht_hp = ['HH_', Regions{r_hp}];
+                hp0_r = 1.0;
+                if isstruct(hpar_base) && isfield(hpar_base, ht_hp), hp0_r = hpar_base.(ht_hp);
+                elseif isnumeric(hpar_base) && isscalar(hpar_base),  hp0_r = double(hpar_base); end
+                hp_new = hp0_r * (h_fert_m(r_hp) / max(1e-8, h_fert_SS0(r_hp)));
+                P_IG.h_par_mean.(ht_hp) = hp_new;
+                max_dhpar = max(max_dhpar, abs(hp_new - hp0_r));
+            end
+            if max_dhpar > 1e-4
+                t_wdyn = tic;
+                vfo_dyn = vfoptions;
+                vfo_dyn.ReusePostParenting = struct('V', V_GE_Exo_m, 'Policy', Policy_GE_Exo_m);
+                [V_m, Policy_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
+                    ReturnFn, P_IG, DiscountFactorParamNames, vfo_dyn, Regions);
+                HH_Cache_m = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z_m, P_IG, simoptions, Regions);
+                n_it2_cap = max(2, ceil(0.5 * n_igm_iters));
+                if n_igm_iters >= 6, n_it2_cap = max(60, n_igm_iters); end
+                for ig_it2 = 1:n_it2_cap
+                    StatDist_m = PushForward_HH_Dist(StatDist_m, jDist_m, HH_Cache_m, Regions);
+                    [jDist_m_new, IG_Diag_m] = Build_IntergenTransitionMatrix(StatDist_m, Policy_m, V_m, ...
+                        n_d, n_a, n_z, d_grid, a_grid, z_grid_m, pi_z_m, P_IG, Regions);
+                    ig_resid = max(cellfun(@(r) sum(abs(jDist_m_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
+                    jDist_m  = jDist_m_new;
+                    if ig_resid < 1e-5
+                        break;
+                    end
+                end
+                if verbose_log
+                    fprintf('  [DIAG Step6 %s] Dynastic h_par_mean VFI+IG (max dh=%.4f): %.2fs\n', p_code, max_dhpar, toc(t_wdyn));
+                end
             end
         end
     end
@@ -258,8 +287,9 @@ for m = 1:M_reforms
         'IG_Diag',      IG_Diag_m, ...
         'V_PE',         V_PE_m, ...
         'Policy_PE',    Policy_PE_m, ...
-        'V_GE_Exo',     V_GE_Exo_m, ...
-        'Policy_GE_Exo',Policy_GE_Exo_m);
+        'V_GE_Exo',              V_GE_Exo_m, ...
+        'Policy_GE_Exo',         Policy_GE_Exo_m, ...
+        'PredictorCorrector_GE', PC_Diag_m);
 
     PhaseSnap.(sprintf('V_%s', p_code))        = V_m;
     PhaseSnap.(sprintf('Policy_%s', p_code))   = Policy_m;
@@ -280,10 +310,10 @@ for m = 1:M_reforms
         dm_j1   = double(gather(jDist_m.(hh_type)(:)));
         N_st    = numel(d0_j1);
 
-        V0_mat  = reshape(double(gather(V_SS0.(hh_type))),      N_st, Params_SS0.J);
-        Vpe_mat = reshape(double(gather(V_PE_m.(hh_type))),     N_st, Params_SS0.J);
-        Vge_mat = reshape(double(gather(V_GE_Exo_m.(hh_type))), N_st, Params_SS0.J);
-        Vm_mat  = reshape(double(gather(V_m.(hh_type))),        N_st, Params_SS0.J);
+        V0_mat  = reshape(resolve_regional_v_array(V_SS0,      hh_type, Params_SS0), N_st, Params_SS0.J);
+        Vpe_mat = reshape(resolve_regional_v_array(V_PE_m,     hh_type, P_PE),       N_st, Params_SS0.J);
+        Vge_mat = reshape(resolve_regional_v_array(V_GE_Exo_m, hh_type, P_GE),       N_st, Params_SS0.J);
+        Vm_mat  = reshape(resolve_regional_v_array(V_m,        hh_type, P_IG),       N_st, Params_SS0.J);
 
         V0_j1  = V0_mat(:, 1);
         Vpe_j1 = Vpe_mat(:, 1);
@@ -359,6 +389,7 @@ DecompOut.StatDist_SS0       = StatDist_SS0;
 DecompOut.jDist_SS0          = jDist_SS0;
 DecompOut.Params_SS0         = Params_SS0;
 DecompOut.IG_Diag_SS0        = IG_Diag_SS0;
+DecompOut.Agg_SS0_Gender     = Agg_SS0_Gender;
 DecompOut.Reform_Phase_Specs = Reform_Phase_Specs;
 DecompOut.PhaseObjects       = PhaseObjects;
 DecompOut.PhaseSnap          = PhaseSnap;
@@ -599,3 +630,513 @@ else
 end
 end
 
+
+function V_arr = resolve_regional_v_array(V_struct, hh_type, P)
+if isfield(V_struct, hh_type)
+    V_arr = double(gather(V_struct.(hh_type)));
+    return;
+end
+hf = [hh_type, '_F'];
+hm = [hh_type, '_M'];
+wF = double(P.Gender_Pop_Share_F);
+wM = double(P.Gender_Pop_Share_M);
+V_arr = wF .* double(gather(V_struct.(hf))) + wM .* double(gather(V_struct.(hm)));
+end
+
+%% ---- PATTERN C TWO-STAGE PREDICTOR-CORRECTOR GE HELPERS (WAVE G3 | G3.3-R4) ----
+function [P_Out, V_0, Pol_0, SD_0, jD_0, IG_0, ig_it, ig_res] = solve_ss0_gender_two_stage( ...
+    P_In, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ReturnFn, DFP, vfoptions, simoptions, Regions, jDist_Init, n_ig0_iters, skip_s1)
+
+P_Out     = P_In;
+jD_0      = jDist_Init;
+SD_0      = struct();
+ig_cap    = max(45, n_ig0_iters);
+edu_on    = isfield(P_Out, 'Enable_Educator_Supply_Wedge') && logical(P_Out.Enable_Educator_Supply_Wedge);
+gender_on = isfield(P_Out, 'Enable_Gender_PType') && logical(P_Out.Enable_Gender_PType);
+mig_on    = isfield(P_Out, 'Enable_Lifecycle_Internal_Migration') && logical(P_Out.Enable_Lifecycle_Internal_Migration);
+
+if ~skip_s1 && gender_on
+    vfo_s1 = vfoptions;
+    vfo_s1.GenderCollapsePhases = [1, 2];
+    if edu_on
+        P_Out = Eval_Educator_Workforce_Operator(P_Out, struct('PhaseIdx', 1));
+    end
+    [V_s1, Pol_s1] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ReturnFn, P_Out, DFP, vfo_s1, Regions);
+    Cache_s1 = Precompute_HH_StationaryCache(Pol_s1, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, P_Out, simoptions, Regions);
+    for it1 = 1:ig_cap
+        [SD_0, MM_0] = PushForward_HH_Dist(SD_0, jD_0, Cache_s1, Regions);
+        [jD_new, ~]  = Build_IntergenTransitionMatrix(SD_0, Pol_s1, V_s1, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, P_Out, Regions);
+        r1   = max(cellfun(@(r) max(abs(jD_new.(['HH_', r])(:) - jD_0.(['HH_', r])(:))), Regions));
+        jD_0 = jD_new;
+        if r1 < 1e-7, break; end
+    end
+    if isfield(MM_0, 'Pupil_Cohort_Mass_Vec')
+        P_Out.Pupil_Cohort_Mass_Vec   = MM_0.Pupil_Cohort_Mass_Vec;
+        P_Out.Endog_HH_Pop_Shares_Vec = MM_0.HH_Pop_Shares(:)';
+    end
+    vfo_s2 = vfoptions;
+    vfo_s2.GenderCollapsePhases = [];
+    vfo_s2.ReusePostParenting   = struct('V', V_s1, 'Policy', Pol_s1);
+else
+    vfo_s2 = vfoptions;
+    if gender_on
+        vfo_s2.GenderCollapsePhases = [];
+    end
+end
+
+max_edu_s2 = 1 + 14 * double(edu_on && mig_on);
+ig_it      = 1;
+ig_res     = Inf;
+for ep = 1:max_edu_s2
+    if edu_on
+        P_Out = Eval_Educator_Workforce_Operator(P_Out, struct('PhaseIdx', 1));
+    end
+    g1_used = extract_g1_col(P_Out, Regions);
+
+    [V_0, Pol_0] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ReturnFn, P_Out, DFP, vfo_s2, Regions);
+    vfo_s2.ReusePostParenting = struct('V', V_0, 'Policy', Pol_0);
+    Cache_0 = Precompute_HH_StationaryCache(Pol_0, n_d, n_a, n_z, N_j, d_grid, a_grid, pi_z, P_Out, simoptions, Regions);
+    for ig_it = 1:max(90, ig_cap)
+        [SD_0, MM_0] = PushForward_HH_Dist(SD_0, jD_0, Cache_0, Regions);
+        [jD_new, IG_0] = Build_IntergenTransitionMatrix(SD_0, Pol_0, V_0, n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, P_Out, Regions);
+        ig_res = max(cellfun(@(r) max(abs(jD_new.(['HH_', r])(:) - jD_0.(['HH_', r])(:))), Regions));
+        jD_0   = jD_new;
+        if ig_res < 1e-13, break; end
+    end
+    [SD_0, MM_0] = PushForward_HH_Dist(SD_0, jD_0, Cache_0, Regions);
+    if isfield(MM_0, 'Pupil_Cohort_Mass_Vec')
+        P_Out.Pupil_Cohort_Mass_Vec   = MM_0.Pupil_Cohort_Mass_Vec;
+        P_Out.Endog_HH_Pop_Shares_Vec = MM_0.HH_Pop_Shares(:)';
+    end
+    if edu_on && mig_on
+        P_chk  = Eval_Educator_Workforce_Operator(P_Out, struct('PhaseIdx', 1));
+        g1_nxt = extract_g1_col(P_chk, Regions);
+        if max(abs(g1_nxt - g1_used)) < 1e-13
+            P_Out = P_chk;
+            break;
+        end
+    end
+end
+P_Out.G_ece = P_Out.G_ece_stage1;
+end
+
+
+function g1_col = extract_g1_col(P, Regions)
+N_reg  = numel(Regions);
+g1_col = zeros(N_reg, 1);
+for r = 1:N_reg
+    ht = ['HH_', Regions{r}];
+    if isstruct(P.G_ece_stage1) && isfield(P.G_ece_stage1, ht)
+        g1_col(r) = double(P.G_ece_stage1.(ht));
+    else
+        g1_col(r) = double(P.G_ece_stage1);
+    end
+end
+end
+
+
+function [P_GE, P_IG, z_grid_m, pi_z_m, V_GE_Exo_m, Policy_GE_Exo_m, V_m, Policy_m, StatDist_m, jDist_m, IG_Diag_m, ig_resid, PC_Diag] = ...
+    solve_reform_gender_predictor_corrector( ...
+        Params_SS0, spec, m_idx, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, ...
+        ReturnFn, DFP, vfoptions, simoptions, Regions, ...
+        jDist_prev, h_fert_SS0, Agg_SS0, n_igm_iters, Opts, verbose_log, p_code)
+
+tol_pred  = get_decomp_opt(Opts, 'GE_Predictor_Tol', get_decomp_opt(Params_SS0, 'GE_Predictor_Tol', 1e-3));
+tol_final = get_decomp_opt(Opts, 'GE_Final_Tol',     1e-6);
+max_s1    = round(get_decomp_opt(Opts, 'MaxGEIter_Stage1', 6));
+max_s2    = round(get_decomp_opt(Opts, 'MaxGEIter_Stage2', 8));
+gender_on = isfield(Params_SS0, 'Enable_Gender_PType') && logical(Params_SS0.Enable_Gender_PType);
+skip_s1   = (~gender_on) || (isfield(Opts, 'SkipStage1Predictor') && logical(Opts.SkipStage1Predictor));
+endog_hh  = isfield(Opts, 'Enable_Endog_HH_Factor_GE') && logical(Opts.Enable_Endog_HH_Factor_GE);
+
+ge_opts_cur = struct();
+if isfield(Opts, 'Enable_GenderGap_GE_Feedback')
+    ge_opts_cur.Enable_GenderGap_GE_Feedback = Opts.Enable_GenderGap_GE_Feedback;
+end
+if isfield(Opts, 'Enable_Transit250m_GE_Feedback')
+    ge_opts_cur.Enable_Transit250m_GE_Feedback = Opts.Enable_Transit250m_GE_Feedback;
+end
+[P_GE, z_grid_m, pi_z_m] = Apply_Policy_Regime(Params_SS0, spec, ...
+    struct('Stage', 'GE', 'PhaseIdx', m_idx, 'z_grid', z_grid, 'pi_z', pi_z, 'GE_Opts', ge_opts_cur));
+
+vfo_exo = vfoptions;
+if gender_on
+    vfo_exo.GenderCollapsePhases = [];
+end
+[V_GE_Exo_m, Policy_GE_Exo_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid_m, pi_z_m, ...
+    ReturnFn, P_GE, DFP, vfo_exo, Regions);
+
+% ---- STAGE 1: PATTERN C COLLAPSED-PHASE-1/2 PREDICTOR (GenderCollapsePhases = [1, 2]) ----
+P_cur      = P_GE;
+zg_cur     = z_grid_m;
+pz_cur     = pi_z_m;
+jDist_m    = jDist_prev;
+StatDist_m = struct();
+V_m        = V_GE_Exo_m;
+Policy_m   = Policy_GE_Exo_m;
+IG_Diag_m  = struct();
+Agg_m      = Agg_SS0;
+ig_resid   = Inf;
+p_cur      = pack_decomp_ge_vector(P_cur, Regions);
+p_init     = p_cur;
+s1_iters   = 0;
+s1_resid   = 0;
+
+if ~skip_s1 && max_s1 > 0
+    vfo_s1  = vfoptions;
+    vfo_s1.GenderCollapsePhases = [1, 2];
+    p_prev1 = [];
+    f_prev1 = [];
+    r_prev1 = Inf;
+    w_damp1 = 1.0;
+    for it1 = 1:max_s1
+        s1_iters = it1;
+        [P_raw1, zg_cur, pz_cur, V_m, Policy_m, StatDist_m, jDist_m, IG_Diag_m, Agg_m, ig_resid] = ...
+            eval_decomp_ge_fixedpoint_step(Params_SS0, P_cur, spec, m_idx, ge_opts_cur, endog_hh, Agg_SS0, ...
+                h_fert_SS0, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, zg_cur, pz_cur, ...
+                ReturnFn, DFP, vfo_s1, simoptions, Regions, jDist_m, n_igm_iters);
+        p_tgt1   = pack_decomp_ge_vector(P_raw1, Regions);
+        f_cur1   = p_tgt1 - p_cur;
+        s1_resid = max(abs(f_cur1) ./ max(1, abs(p_cur)));
+        if it1 > 1 && s1_resid > 1.05 * r_prev1
+            w_damp1 = max(0.35, 0.70 * w_damp1);
+        elseif it1 > 1 && s1_resid < 0.70 * r_prev1
+            w_damp1 = min(1.0, 1.20 * w_damp1);
+        end
+        r_prev1 = s1_resid;
+        p_next1 = safeguarded_secant_ge_step(p_cur, f_cur1, p_prev1, f_prev1, w_damp1);
+        p_prev1 = p_cur;
+        f_prev1 = f_cur1;
+        p_cur   = p_next1;
+        P_cur   = unpack_decomp_ge_vector(P_raw1, Params_SS0, Regions, p_cur);
+        if s1_resid < tol_pred
+            break;
+        end
+    end
+end
+p_stage1 = p_cur;
+
+% ---- STAGE 2: FULL GENDERED EXACT CORRECTOR (GenderCollapsePhases = []) ----
+vfo_s2 = vfoptions;
+if gender_on
+    vfo_s2.GenderCollapsePhases = [];
+end
+s2_iters   = 0;
+s2_resid   = Inf;
+p_prev2    = [];
+f_prev2    = [];
+r_prev2    = Inf;
+w_damp2    = 1.0;
+max_s2_eff = max(1, max_s2 + max_s1 * double(skip_s1));
+for it2 = 1:max_s2_eff
+    s2_iters = it2;
+    [P_raw2, zg_cur, pz_cur, V_m, Policy_m, StatDist_m, jDist_m, IG_Diag_m, Agg_m, ig_resid] = ...
+        eval_decomp_ge_fixedpoint_step(Params_SS0, P_cur, spec, m_idx, ge_opts_cur, endog_hh, Agg_SS0, ...
+            h_fert_SS0, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid, pi_z, zg_cur, pz_cur, ...
+            ReturnFn, DFP, vfo_s2, simoptions, Regions, jDist_m, max(60, n_igm_iters));
+    p_tgt2   = pack_decomp_ge_vector(P_raw2, Regions);
+    f_cur2   = p_tgt2 - p_cur;
+    s2_resid = max(abs(f_cur2) ./ max(1, abs(p_cur)));
+    if s2_resid < tol_final
+        break;
+    end
+    if it2 > 1 && s2_resid > 1.05 * r_prev2
+        w_damp2 = max(0.35, 0.70 * w_damp2);
+    elseif it2 > 1 && s2_resid < 0.70 * r_prev2
+        w_damp2 = min(1.0, 1.20 * w_damp2);
+    end
+    r_prev2 = s2_resid;
+    p_next2 = safeguarded_secant_ge_step(p_cur, f_cur2, p_prev2, f_prev2, w_damp2);
+    p_prev2 = p_cur;
+    f_prev2 = f_cur2;
+    p_cur   = p_next2;
+    P_cur   = unpack_decomp_ge_vector(P_raw2, Params_SS0, Regions, p_cur);
+end
+
+P_IG       = P_cur;
+z_grid_m   = zg_cur;
+pi_z_m     = pz_cur;
+p_stage2   = p_cur;
+delta_p_p2 = max(abs(p_stage2 - p_stage1) ./ max(1, abs(p_stage1)));
+
+if verbose_log
+    fprintf('  [DIAG Step6 %s] Pattern C GE: S1=%d (res=%.2e) -> S2=%d (res=%.2e, dp_P2=%.2e)\n', ...
+        p_code, s1_iters, s1_resid, s2_iters, s2_resid, delta_p_p2);
+end
+
+PC_Diag = struct( ...
+    'Enabled',            true, ...
+    'SkipStage1',         skip_s1, ...
+    'Endog_HH_Factor_GE', endog_hh, ...
+    'Prices_Init',        p_init, ...
+    'Prices_Stage1',      p_stage1, ...
+    'Prices_Stage2',      p_stage2, ...
+    'Delta_p_P2_InfNorm', delta_p_p2, ...
+    'Stage1_Iters',       s1_iters, ...
+    'Stage2_Iters',       s2_iters, ...
+    'Stage1_Residual',    s1_resid, ...
+    'Stage2_Residual',    s2_resid, ...
+    'GE_Predictor_Tol',   tol_pred, ...
+    'GE_Final_Tol',       tol_final, ...
+    'Aggregates',         Agg_m);
+end
+
+
+function [P_out, zg_out, pz_out, V_m, Policy_m, SD_m, jDist_m, IG_Diag_m, Agg_m, ig_resid] = ...
+    eval_decomp_ge_fixedpoint_step(Params_SS0, P_in, spec, m_idx, ge_opts_base, endog_hh, Agg_SS0, ...
+        h_fert_SS0, n_d, n_a, n_z, N_j, d_grid, a_grid, z_grid0, pi_z0, zg_in, pz_in, ...
+        ReturnFn, DFP, vfo_step, simoptions, Regions, jDist_in, n_ig_cap)
+
+N_reg  = numel(Regions);
+P_use  = P_in;
+zg_out = zg_in;
+pz_out = pz_in;
+
+[V_m, Policy_m] = Solve_VFI_PhaseSplit(n_d, n_a, n_z, N_j, d_grid, a_grid, zg_out, pz_out, ...
+    ReturnFn, P_use, DFP, vfo_step, Regions);
+
+HH_Cache = Precompute_HH_StationaryCache(Policy_m, n_d, n_a, n_z, N_j, d_grid, a_grid, pz_out, P_use, simoptions, Regions);
+SD_m     = struct();
+jDist_m  = jDist_in;
+ig_resid = Inf;
+for ig_it = 1:max(90, n_ig_cap)
+    [SD_m, MM_m] = PushForward_HH_Dist(SD_m, jDist_m, HH_Cache, Regions);
+    [jD_new, IG_Diag_m] = Build_IntergenTransitionMatrix(SD_m, Policy_m, V_m, ...
+        n_d, n_a, n_z, d_grid, a_grid, zg_out, pz_out, P_use, Regions);
+    ig_resid = max(cellfun(@(r) sum(abs(jD_new.(['HH_', r])(:) - jDist_m.(['HH_', r])(:))), Regions));
+    jDist_m  = jD_new;
+    if ig_resid < 1e-13
+        break;
+    end
+end
+[SD_m, MM_m] = PushForward_HH_Dist(SD_m, jDist_m, HH_Cache, Regions);
+
+Agg_m = compute_decomp_hh_factor_aggregates(SD_m, Policy_m, n_d, n_a, n_z, d_grid, a_grid, zg_out, P_use, Regions);
+
+P_ss0_step = Params_SS0;
+if isfield(MM_m, 'Pupil_Cohort_Mass_Vec')
+    P_ss0_step.Pupil_Cohort_Mass_Vec   = MM_m.Pupil_Cohort_Mass_Vec;
+    P_ss0_step.Endog_HH_Pop_Shares_Vec = MM_m.HH_Pop_Shares(:)';
+end
+
+ge_opts = ge_opts_base;
+if endog_hh && isstruct(Agg_SS0) && isfield(Agg_SS0, 'K_HH_Total')
+    ge_opts.Endog_HH_GE = struct( ...
+        'Active',    true, ...
+        'K_rel',     Agg_m.K_HH_Total / max(1e-8, Agg_SS0.K_HH_Total), ...
+        'L_rel_vec', (Agg_m.L_Cap_PerCap_Reg_Vec ./ max(1e-8, Agg_SS0.L_Cap_PerCap_Reg_Vec))', ...
+        'H_rel_vec', (Agg_m.H_PerCap_Reg_Vec ./ max(1e-8, Agg_SS0.H_PerCap_Reg_Vec))');
+end
+
+[P_out, zg_out, pz_out] = Apply_Policy_Regime(P_ss0_step, spec, ...
+    struct('Stage', 'GE', 'PhaseIdx', m_idx, 'z_grid', z_grid0, 'pi_z', pi_z0, 'GE_Opts', ge_opts));
+
+h_fert_m  = compute_fertile_skill_means(SD_m, n_a, n_z, a_grid, P_use, Regions);
+hpar_base = Params_SS0.h_par_mean;
+P_out.h_par_mean = struct();
+for r = 1:N_reg
+    ht    = ['HH_', Regions{r}];
+    hp0_r = 1.0;
+    if isstruct(hpar_base) && isfield(hpar_base, ht), hp0_r = double(hpar_base.(ht));
+    elseif isnumeric(hpar_base) && isscalar(hpar_base), hp0_r = double(hpar_base); end
+    if n_ig_cap >= 3
+        P_out.h_par_mean.(ht) = hp0_r * (h_fert_m(r) / max(1e-8, h_fert_SS0(r)));
+    else
+        P_out.h_par_mean.(ht) = hp0_r;
+    end
+end
+if isfield(P_ss0_step, 'Enable_Educator_Supply_Wedge') && logical(P_ss0_step.Enable_Educator_Supply_Wedge)
+    [P_out, Edu_Out]   = Eval_Educator_Workforce_Operator(P_out, struct('PhaseIdx', min(3, m_idx + 1)));
+    Agg_m.Educator_Out = Edu_Out;
+end
+end
+
+
+function p_next = safeguarded_secant_ge_step(p_cur, f_cur, p_prev, f_prev, w_damp)
+if nargin < 5 || isempty(w_damp)
+    w_damp = 1.0;
+end
+if isempty(p_prev) || isempty(f_prev)
+    p_next = p_cur + w_damp .* f_cur;
+    return;
+end
+df   = f_cur - f_prev;
+dp   = p_cur - p_prev;
+lam  = repmat(w_damp, size(p_cur));
+mask = abs(df) > 1e-14 & abs(dp) > 1e-14;
+lam_sec   = -dp(mask) ./ df(mask);
+lam(mask) = min(1.25 * w_damp, max(0.25, lam_sec));
+p_next    = p_cur + lam .* f_cur;
+end
+
+
+function p_vec = pack_decomp_ge_vector(P, Regions)
+N_reg = numel(Regions);
+w_v   = zeros(N_reg, 1);
+Q_v   = zeros(N_reg, 1);
+g1_v  = zeros(N_reg, 1);
+g2_v  = zeros(N_reg, 1);
+hp_v  = ones(N_reg, 1);
+for r = 1:N_reg
+    ht      = ['HH_', Regions{r}];
+    w_v(r)  = mean(double(P.w_reg.(ht)(:)));
+    Q_v(r)  = mean(double(P.Q_reg.(ht)(:)));
+    g1_v(r) = double(P.G_ece_stage1.(ht));
+    g2_v(r) = double(P.G_ece_stage2.(ht));
+    if isfield(P, 'h_par_mean') && isstruct(P.h_par_mean) && isfield(P.h_par_mean, ht)
+        hp_v(r) = double(P.h_par_mean.(ht));
+    end
+end
+p_vec = [double(P.r); w_v; Q_v; g1_v; g2_v; hp_v];
+end
+
+
+function P = unpack_decomp_ge_vector(P_base, Params_SS0, Regions, p_vec)
+P     = P_base;
+N_reg = numel(Regions);
+P.r   = double(p_vec(1));
+super_age_m = 65.0;
+if isfield(P, 'super_age') && ~isempty(P.super_age)
+    super_age_m = double(P.super_age);
+end
+if super_age_m >= 65.0
+    elder_time_mult = exp(-double(Params_SS0.eta_elder_whanau) * (super_age_m - 65.0));
+else
+    elder_time_mult = 1.0 + 0.16 * tanh((65.0 - super_age_m) / 1.8);
+end
+psup_mult_0 = min(1.15, max(0.50, double(P.p_super) / double(Params_SS0.p_super_whanau_ref)));
+
+for r = 1:N_reg
+    ht = ['HH_',   Regions{r}];
+    ft = ['Firm_', Regions{r}];
+    w_r  = double(p_vec(1 + r));
+    Q_r  = double(p_vec(1 + N_reg + r));
+    g1_r = double(p_vec(1 + 2 * N_reg + r));
+    g2_r = double(p_vec(1 + 3 * N_reg + r));
+    hp_r = double(p_vec(1 + 4 * N_reg + r));
+    P.w_reg.(ht)        = w_r;
+    P.w_reg.(ft)        = w_r;
+    P.Q_reg.(ht)        = Q_r;
+    P.G_ece_stage1.(ht) = g1_r;
+    P.G_ece_stage2.(ht) = g2_r;
+    P.G_ece.(ht)        = g1_r;
+    P.h_par_mean.(ht)   = hp_r;
+
+    Q_mult_r          = Q_r / max(1e-12, double(Params_SS0.Q_reg.(ht)));
+    elder_home_mult   = min(1.35, max(0.50, psup_mult_0 * ((1.0 / max(1e-12, Q_mult_r)) ^ 0.35)));
+    P.K_whanau.(ht)   = double(Params_SS0.K_whanau_base.(ht)) * elder_home_mult * elder_time_mult;
+end
+end
+
+
+function Agg = compute_decomp_hh_factor_aggregates(SD, Policy, n_d, n_a, n_z, d_grid, a_grid, z_grid, Params, Regions)
+N_reg     = numel(Regions);
+J         = Params.J;
+Jr_i      = min(J + 1, max(1, round(double(Params.Jr))));
+j_wrk     = 1:max(1, Jr_i - 1);
+gender_on = isfield(SD, ['HH_', Regions{1}, '_F']) && isfield(Policy, ['HH_', Regions{1}, '_F']);
+
+reg_sh = Resolve_Effective_HH_Pop_Shares(Params, SD);
+reg_sh = reshape(double(reg_sh), [N_reg, 1]);
+
+K_F  = zeros(N_reg, 1); K_M  = zeros(N_reg, 1);
+L_F  = zeros(N_reg, 1); L_M  = zeros(N_reg, 1);
+LC_F = zeros(N_reg, 1); LC_M = zeros(N_reg, 1);
+H_F  = zeros(N_reg, 1); H_M  = zeros(N_reg, 1);
+
+if gender_on
+    w_hh8 = reshape(double(SD.Gender_HH_Pop_Shares), [2 * N_reg, 1]);
+    wF_r  = w_hh8(1:N_reg);
+    wM_r  = w_hh8((N_reg + 1):(2 * N_reg));
+    for r = 1:N_reg
+        hb = ['HH_', Regions{r}];
+        hf = [hb, '_F'];
+        hm = [hb, '_M'];
+        [K_F(r), L_F(r), H_F(r), LC_F(r)] = decomp_moments_one_type( ...
+            SD.(hf), Policy.(hf), n_d.(hb), n_a.(hb), n_z.(hb), d_grid.(hb), a_grid.(hb), z_grid.(hb), Params.eta_age_F, j_wrk, J);
+        [K_M(r), L_M(r), H_M(r), LC_M(r)] = decomp_moments_one_type( ...
+            SD.(hm), Policy.(hm), n_d.(hb), n_a.(hb), n_z.(hb), d_grid.(hb), a_grid.(hb), z_grid.(hb), Params.eta_age_M, j_wrk, J);
+    end
+    denom_r   = max(1e-15, wF_r + wM_r);
+    K_percap  = (wF_r .* K_F  + wM_r .* K_M)  ./ denom_r;
+    L_percap  = (wF_r .* L_F  + wM_r .* L_M)  ./ denom_r;
+    LC_percap = (wF_r .* LC_F + wM_r .* LC_M) ./ denom_r;
+    H_percap  = (wF_r .* H_F  + wM_r .* H_M)  ./ denom_r;
+    K_reg     = wF_r .* K_F + wM_r .* K_M;
+    L_reg     = wF_r .* L_F + wM_r .* L_M;
+    H_reg     = wF_r .* H_F + wM_r .* H_M;
+else
+    wF_r = reg_sh;
+    wM_r = zeros(N_reg, 1);
+    K_percap = zeros(N_reg, 1); L_percap = zeros(N_reg, 1); LC_percap = zeros(N_reg, 1); H_percap = zeros(N_reg, 1);
+    for r = 1:N_reg
+        hb = ['HH_', Regions{r}];
+        [K_percap(r), L_percap(r), H_percap(r), LC_percap(r)] = decomp_moments_one_type( ...
+            SD.(hb), Policy.(hb), n_d.(hb), n_a.(hb), n_z.(hb), d_grid.(hb), a_grid.(hb), z_grid.(hb), ones(1, J), j_wrk, J);
+    end
+    K_reg = reg_sh .* K_percap;
+    L_reg = reg_sh .* L_percap;
+    H_reg = reg_sh .* H_percap;
+    K_F   = K_percap; L_F = L_percap; H_F = H_percap;
+end
+
+Agg = struct( ...
+    'K_HH_Total',           sum(K_reg), ...
+    'L_Eff_Total',          sum(L_reg), ...
+    'H_Total',              sum(H_reg), ...
+    'K_Reg_Vec',            K_reg, ...
+    'L_Eff_Reg_Vec',        L_reg, ...
+    'H_Reg_Vec',            H_reg, ...
+    'K_PerCap_Reg_Vec',     K_percap, ...
+    'L_PerCap_Reg_Vec',     L_percap, ...
+    'L_Cap_PerCap_Reg_Vec', LC_percap, ...
+    'H_PerCap_Reg_Vec',     H_percap, ...
+    'Mean_Assets_F_ByReg',  K_F, ...
+    'Mean_Assets_M_ByReg',  K_M, ...
+    'Mean_Assets_F_Nat',    sum(wF_r .* K_F) / max(1e-15, sum(wF_r)), ...
+    'Mean_Assets_M_Nat',    sum(wM_r .* K_M) / max(1e-15, sum(wM_r)), ...
+    'Mean_EffLab_F_ByReg',  L_F, ...
+    'Mean_EffLab_M_ByReg',  L_M, ...
+    'Mean_Housing_F_ByReg', H_F, ...
+    'Mean_Housing_M_ByReg', H_M);
+end
+
+
+function [K_mean, L_mean, H_mean, L_cap_mean] = decomp_moments_one_type(D_raw, Pol_raw, nd_v, na_v, nz_v, dg_raw, ag_raw, zg_raw, eta_vec, j_wrk, J)
+n_a1 = na_v(1); n_h = na_v(2); n_th = na_v(3);
+Nz   = prod(nz_v);
+D5   = reshape(double(gather(D_raw)),   [n_a1, n_h, n_th, Nz, J]);
+P6   = reshape(double(gather(Pol_raw)), [size(Pol_raw, 1), n_a1, n_h, n_th, Nz, J]);
+
+ag   = double(gather(ag_raw));
+a_v  = reshape(ag(1:n_a1), [n_a1, 1, 1, 1, 1]);
+h_v  = reshape(ag((n_a1 + 1):(n_a1 + n_h)), [1, n_h, 1, 1, 1]);
+dg   = double(gather(dg_raw));
+l_v  = dg(1:nd_v(1));
+z_v  = abs(reshape(double(gather(zg_raw)), [1, 1, 1, Nz, 1]));
+
+K_mean = sum(D5 .* a_v, 'all');
+H_mean = sum(D5 .* h_v, 'all');
+L_acc  = 0;
+LC_acc = 0;
+eta_r  = reshape(double(eta_vec), [1, J]);
+hz_4d  = reshape(h_v, [1, n_h, 1, 1]) .* reshape(z_v, [1, 1, 1, Nz]);
+for jj = j_wrk
+    l_idx  = max(1, min(nd_v(1), round(reshape(P6(1, :, :, :, :, jj), [n_a1, n_h, n_th, Nz]))));
+    l_val  = reshape(l_v(l_idx), [n_a1, n_h, n_th, Nz]);
+    Dj     = reshape(D5(:, :, :, :, jj), [n_a1, n_h, n_th, Nz]);
+    L_acc  = L_acc  + eta_r(jj) * sum(Dj .* l_val .* hz_4d, 'all');
+    LC_acc = LC_acc + eta_r(jj) * sum(Dj .* hz_4d, 'all');
+end
+L_mean     = L_acc;
+L_cap_mean = LC_acc;
+end
+
+
+function v = get_decomp_opt(S, fn, def_v)
+if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
+    v = double(S.(fn));
+else
+    v = def_v;
+end
+end
