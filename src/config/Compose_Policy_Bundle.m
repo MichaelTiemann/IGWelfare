@@ -1176,6 +1176,12 @@ P.gbar_ECE        = P.gbar_ece;
 P.G_ece_stage1    = row_to_ptype(repmat(G1_base, 1, numel(Regions)), HH_Names);
 P.G_ece_stage2    = row_to_ptype(repmat(G2_base, 1, numel(Regions)), HH_Names);
 P.G_ece           = P.G_ece_stage1;
+if isfield(P, 'Edu_G1_Prog_Vec')
+    P.Edu_G1_Prog_Vec = repmat(G1_base, 1, numel(Regions));
+end
+if isfield(P, 'Edu_G2_Prog_Vec')
+    P.Edu_G2_Prog_Vec = repmat(G2_base, 1, numel(Regions));
+end
 P.G_ECE_1_eff     = row_to_ptype(G1_base * k_defl, HH_Names);
 P.G_ECE_2_eff     = row_to_ptype(G2_base * k_defl, HH_Names);
 

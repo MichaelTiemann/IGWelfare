@@ -281,8 +281,8 @@ profile_layer:
               required_fields: [Enable_Educator_Supply_Wedge_Default, Housing_Supply_Exponent, Spatial_Housing_Ref_Q, Spatial_Housing_Floor_Q, Ledger_Supply_Deflator_Cap, Pedagogy_Daruich_Gain, Pedagogy_Phase_Ramp_3x1, Elast_Retention_AHC_Wage, Elast_Quality_FTE, Elast_Quality_Masters]
         Gender_PType:
           presence: "required_resolved"
-          unit_basis: "Pattern C gendered PType controls, 16-bin 5-yr survival & age-earnings profiles, ICATUS/HETUS care weights & Wave G5 Phase-4 survivor anchors"
-          required_fields: [Source_Anchor, Enable_Gender_PType, Gender_Pop_Share_F, Gender_Pop_Share_M, GE_Predictor_Tol, sj_F, sj_M, eta_age_F, eta_age_M, omega_ic_mult_F, omega_ic_mult_M, Enable_Phase4_Couples_Widowhood, Super_Single_To_Couple_Ratio, Share_Coupled_At_Jr_F, Share_Coupled_At_Jr_M]
+          unit_basis: "Pattern C gendered PType controls, 16-bin 5-yr survival & age-earnings profiles, ICATUS/HETUS 168-hr care weights, retirement-entry KiwiSaver/DC asset gap bounds & Wave G5 Phase-4 survivor anchors"
+          required_fields: [Source_Anchor, Enable_Gender_PType, Gender_Pop_Share_F, Gender_Pop_Share_M, GE_Predictor_Tol, sj_F, sj_M, eta_age_F, eta_age_M, omega_ic_mult_F, omega_ic_mult_M, Weekly_Hours_Endowment, Parenting_Care_Max_HrWk, DC_Contribution_Rate, Retirement_Asset_Gap_Target_Pct, Retirement_Asset_Gap_Bounds_2x1, Enable_Phase4_Couples_Widowhood, Super_Single_To_Couple_Ratio, Share_Coupled_At_Jr_F, Share_Coupled_At_Jr_M]
         Historical_T2009:
           presence: "required_resolved"
           unit_basis: "Historical T0 & T2009 epoch anchors (PctGDP, TFR, rates, 4-reg vectors, Sankey rows)"

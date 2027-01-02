@@ -392,6 +392,11 @@ Gender_PType:
   eta_age_M: [1.0135, 1.0347, 1.0559, 1.0598, 1.0502, 1.0405, 1.0328, 1.0270, 1.0232, 1.0193, 1.0193, 1.0193, 1.0193, 1.0193, 1.0193, 1.0193]
   omega_ic_mult_F: 1.195
   omega_ic_mult_M: 0.812
+  Weekly_Hours_Endowment: 168.0
+  Parenting_Care_Max_HrWk: 26.0
+  DC_Contribution_Rate: 0.244
+  Retirement_Asset_Gap_Target_Pct: 21.0
+  Retirement_Asset_Gap_Bounds_2x1: [6.0, 38.0]
   Enable_Phase4_Couples_Widowhood: false
   Super_Single_To_Couple_Ratio: 0.585
   Share_Coupled_At_Jr_F: 0.640

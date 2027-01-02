@@ -324,6 +324,11 @@ if ~isfield(Params, 'eta_age_M') || numel(Params.eta_age_M) ~= Params.J
 end
 if ~isfield(Params, 'omega_ic_mult_F'),                   Params.omega_ic_mult_F                   = double(gp.omega_ic_mult_F);                 end
 if ~isfield(Params, 'omega_ic_mult_M'),                   Params.omega_ic_mult_M                   = double(gp.omega_ic_mult_M);                 end
+if ~isfield(Params, 'Weekly_Hours_Endowment'),            Params.Weekly_Hours_Endowment            = double(gp.Weekly_Hours_Endowment);          end
+if ~isfield(Params, 'Parenting_Care_Max_HrWk'),           Params.Parenting_Care_Max_HrWk           = double(gp.Parenting_Care_Max_HrWk);         end
+if ~isfield(Params, 'DC_Contribution_Rate'),              Params.DC_Contribution_Rate              = double(gp.DC_Contribution_Rate);            end
+if ~isfield(Params, 'Retirement_Asset_Gap_Target_Pct'),   Params.Retirement_Asset_Gap_Target_Pct   = double(gp.Retirement_Asset_Gap_Target_Pct); end
+if ~isfield(Params, 'Retirement_Asset_Gap_Bounds_2x1'),   Params.Retirement_Asset_Gap_Bounds_2x1   = double(gp.Retirement_Asset_Gap_Bounds_2x1(:)'); end
 if ~isfield(Params, 'Enable_Phase4_Couples_Widowhood'),   Params.Enable_Phase4_Couples_Widowhood   = logical(gp.Enable_Phase4_Couples_Widowhood);end
 if ~isfield(Params, 'Super_Single_To_Couple_Ratio'),      Params.Super_Single_To_Couple_Ratio      = double(gp.Super_Single_To_Couple_Ratio);    end
 if ~isfield(Params, 'Share_Coupled_At_Jr_F'),             Params.Share_Coupled_At_Jr_F             = double(gp.Share_Coupled_At_Jr_F);           end

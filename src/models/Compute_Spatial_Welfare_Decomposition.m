@@ -146,6 +146,14 @@ if isfield(Params_SS0, 'eta_c'), eta_c_val = Params_SS0.eta_c; end
 exp_ce = 1 / (Params_SS0.phi_nd * (1 - eta_c_val));
 
 CE_Stage_All   = zeros(3 * M_reforms, N_reg);
+gender_cew_on  = isfield(Params_SS0, 'Enable_Gender_PType') && logical(Params_SS0.Enable_Gender_PType) ...
+                 && isfield(V_SS0, [ref_hh_0, '_F']) && isfield(V_SS0, [ref_hh_0, '_M']);
+if gender_cew_on
+    CE_Stage_All_F = zeros(3 * M_reforms, N_reg);
+    CE_Stage_All_M = zeros(3 * M_reforms, N_reg);
+    D_eff_j_F      = compute_horizon_discount_weights(Params_SS0, Params_SS0.sj_F);
+    D_eff_j_M      = compute_horizon_discount_weights(Params_SS0, Params_SS0.sj_M);
+end
 Stage_RowNames = cell(3 * M_reforms, 1);
 WelfareResults = struct();
 PhaseObjects   = struct();
@@ -347,12 +355,31 @@ for m = 1:M_reforms
             Params_SS0, P_IG, hh_type, D_eff_j, exp_ce, dyn_mult, du_rel_r);
     end
 
+    if gender_cew_on
+        [CE_Stage_F_m, CE_Quint_F_m, CE_Ten_F_m] = compute_gender_slice_ce_matrices( ...
+            'F', D_eff_j_F, V_SS0, V_PE_m, V_GE_Exo_m, V_m, ...
+            StatDist_SS0, StatDist_m, jDist_SS0, jDist_m, IG_Diag_SS0, IG_Diag_m, ...
+            n_a, n_z, a_grid, z_grid, Params_SS0, P_IG, Regions, exp_ce, s_post_rel);
+        [CE_Stage_M_m, CE_Quint_M_m, CE_Ten_M_m] = compute_gender_slice_ce_matrices( ...
+            'M', D_eff_j_M, V_SS0, V_PE_m, V_GE_Exo_m, V_m, ...
+            StatDist_SS0, StatDist_m, jDist_SS0, jDist_m, IG_Diag_SS0, IG_Diag_m, ...
+            n_a, n_z, a_grid, z_grid, Params_SS0, P_IG, Regions, exp_ce, s_post_rel);
+    end
+
     if M_reforms == 1
         Stage_RowNames = {'1_ShortRun_PE'; '2_LongRun_GE_ExoSkills'; '3_LongRun_GE_EndoIntergen'};
         CE_Stage_All   = CE_Stage_m;
+        if gender_cew_on
+            CE_Stage_All_F = CE_Stage_F_m;
+            CE_Stage_All_M = CE_Stage_M_m;
+        end
     else
         rows_m = (3*(m-1)+1) : (3*m);
         CE_Stage_All(rows_m, :)   = CE_Stage_m;
+        if gender_cew_on
+            CE_Stage_All_F(rows_m, :) = CE_Stage_F_m;
+            CE_Stage_All_M(rows_m, :) = CE_Stage_M_m;
+        end
         Stage_RowNames{rows_m(1)} = sprintf('%s_1_ShortRun_PE', p_code);
         Stage_RowNames{rows_m(2)} = sprintf('%s_2_LongRun_GE_ExoSkills', p_code);
         Stage_RowNames{rows_m(3)} = sprintf('%s_3_LongRun_GE_EndoIntergen', p_code);
@@ -368,6 +395,13 @@ for m = 1:M_reforms
     WelfareResults.(p_code).T3_Tenure = array2table(CE_Ten_m, ...
         'RowNames', {'Young_Renters_Under65', 'Young_Homeowners_Under65', 'Older_Retirees_65Plus'}, ...
         'VariableNames', ce_reg_cols);
+    if gender_cew_on
+        WelfareResults.(p_code).ByGender = struct( ...
+            'Female', build_gender_ce_subresult(CE_Stage_F_m, CE_Quint_F_m, CE_Ten_F_m, ce_reg_cols), ...
+            'Male',   build_gender_ce_subresult(CE_Stage_M_m, CE_Quint_M_m, CE_Ten_M_m, ce_reg_cols), ...
+            'Gap_F_Minus_M', build_gender_ce_subresult( ...
+                CE_Stage_F_m - CE_Stage_M_m, CE_Quint_F_m - CE_Quint_M_m, CE_Ten_F_m - CE_Ten_M_m, ce_reg_cols));
+    end
 
     jDist_prev = jDist_m;
 end
@@ -400,6 +434,22 @@ DecompOut.T3                 = T3;
 DecompOut.CE_Stage           = CE_Stage_All;
 DecompOut.CE_Quint           = CE_Quint_m;
 DecompOut.CE_Ten             = CE_Ten_m;
+if gender_cew_on
+    DecompOut.CE_Stage_F     = CE_Stage_All_F;
+    DecompOut.CE_Stage_M     = CE_Stage_All_M;
+    DecompOut.CE_Quint_F     = CE_Quint_F_m;
+    DecompOut.CE_Quint_M     = CE_Quint_M_m;
+    DecompOut.CE_Tenure_F    = CE_Ten_F_m;
+    DecompOut.CE_Tenure_M    = CE_Ten_M_m;
+    DecompOut.CE_Ten_F       = CE_Ten_F_m;
+    DecompOut.CE_Ten_M       = CE_Ten_M_m;
+    DecompOut.T1_F           = array2table(CE_Stage_All_F, 'RowNames', Stage_RowNames, 'VariableNames', ce_reg_cols);
+    DecompOut.T1_M           = array2table(CE_Stage_All_M, 'RowNames', Stage_RowNames, 'VariableNames', ce_reg_cols);
+    DecompOut.T2_F           = WelfareResults.(Reform_Phase_Specs(end).Code).ByGender.Female.T2_Quintile;
+    DecompOut.T2_M           = WelfareResults.(Reform_Phase_Specs(end).Code).ByGender.Male.T2_Quintile;
+    DecompOut.T3_F           = WelfareResults.(Reform_Phase_Specs(end).Code).ByGender.Female.T3_Tenure;
+    DecompOut.T3_M           = WelfareResults.(Reform_Phase_Specs(end).Code).ByGender.Male.T3_Tenure;
+end
 DecompOut.Active_Phases      = Active_Phases;
 DecompOut.Phases             = Phases;
 
@@ -439,12 +489,16 @@ for r = 1:N_reg
 end
 end
 
-function D_eff = compute_horizon_discount_weights(P)
+function D_eff = compute_horizon_discount_weights(P, sj_override)
 J      = P.J;
 dt     = P.dt;
 sc_dt  = dt / 5.0;
 beta_p = double(P.beta_hh);
-sj_v   = double(gather(P.sj(:)'));
+if nargin >= 2 && ~isempty(sj_override)
+    sj_v = double(gather(sj_override(:)'));
+else
+    sj_v = double(gather(P.sj(:)'));
+end
 D_eff  = zeros(1, J);
 D_eff(J) = sc_dt;
 for j = (J - 1):-1:1
@@ -1138,5 +1192,95 @@ if isstruct(S) && isfield(S, fn) && ~isempty(S.(fn))
     v = double(S.(fn));
 else
     v = def_v;
+end
+end
+
+
+function Sub = build_gender_ce_subresult(ce_stage, ce_quint, ce_ten, ce_reg_cols)
+Sub = struct( ...
+    'CE_Stage',    ce_stage, ...
+    'CE_Quint',    ce_quint, ...
+    'CE_Tenure',   ce_ten, ...
+    'CE_Ten',      ce_ten, ...
+    'T1_Stage',    array2table(ce_stage, ...
+        'RowNames', {'1_ShortRun_PE', '2_LongRun_GE_ExoSkills', '3_LongRun_GE_EndoIntergen'}, ...
+        'VariableNames', ce_reg_cols), ...
+    'T2_Quintile', array2table(ce_quint, ...
+        'RowNames', {'Q1_Bottom20', 'Q2_LowMid', 'Q3_Middle', 'Q4_UpperMid', 'Q5_Top20'}, ...
+        'VariableNames', ce_reg_cols), ...
+    'T3_Tenure',   array2table(ce_ten, ...
+        'RowNames', {'Young_Renters_Under65', 'Young_Homeowners_Under65', 'Older_Retirees_65Plus'}, ...
+        'VariableNames', ce_reg_cols));
+end
+
+
+function [CE_Stage_s, CE_Quint_s, CE_Ten_s] = compute_gender_slice_ce_matrices( ...
+    sex_tag, D_eff_s, V_SS0, V_PE_m, V_GE_Exo_m, V_m, ...
+    StatDist_SS0, StatDist_m, jDist_SS0, jDist_m, IG_Diag_SS0, IG_Diag_m, ...
+    n_a, n_z, a_grid, z_grid, Params_SS0, P_IG, Regions, exp_ce, s_post_rel)
+
+N_reg      = numel(Regions);
+CE_Stage_s = zeros(3, N_reg);
+CE_Quint_s = zeros(5, N_reg);
+CE_Ten_s   = zeros(3, N_reg);
+
+IG0_s = IG_Diag_SS0;
+if isfield(IG_Diag_SS0, 'BySex') && isfield(IG_Diag_SS0.BySex, sex_tag)
+    IG0_s = IG_Diag_SS0.BySex.(sex_tag);
+end
+IGm_s = IG_Diag_m;
+if isfield(IG_Diag_m, 'BySex') && isfield(IG_Diag_m.BySex, sex_tag)
+    IGm_s = IG_Diag_m.BySex.(sex_tag);
+end
+
+for r_idx = 1:N_reg
+    reg     = Regions{r_idx};
+    hh_base = ['HH_', reg];
+    hh_sex  = [hh_base, '_', sex_tag];
+
+    if isfield(jDist_SS0, hh_sex)
+        d0_j1 = double(gather(jDist_SS0.(hh_sex)(:)));
+    else
+        d0_j1 = double(gather(jDist_SS0.(hh_base)(:)));
+    end
+    if isfield(jDist_m, hh_sex)
+        dm_j1 = double(gather(jDist_m.(hh_sex)(:)));
+    else
+        dm_j1 = double(gather(jDist_m.(hh_base)(:)));
+    end
+    N_st = numel(d0_j1);
+
+    V0_mat  = reshape(double(gather(V_SS0.(hh_sex))),      N_st, Params_SS0.J);
+    Vpe_mat = reshape(double(gather(V_PE_m.(hh_sex))),     N_st, Params_SS0.J);
+    Vge_mat = reshape(double(gather(V_GE_Exo_m.(hh_sex))), N_st, Params_SS0.J);
+    Vm_mat  = reshape(double(gather(V_m.(hh_sex))),        N_st, Params_SS0.J);
+
+    V0_j1  = V0_mat(:, 1);
+    Vpe_j1 = Vpe_mat(:, 1);
+    Vge_j1 = Vge_mat(:, 1);
+    Vm_j1  = Vm_mat(:, 1);
+
+    m_v = isfinite(V0_j1) & isfinite(Vpe_j1) & isfinite(Vge_j1) & isfinite(Vm_j1);
+    m0  = m_v & (d0_j1 > 0);
+    mm  = m_v & (dm_j1 > 0);
+
+    ev0     = sum(V0_j1(m0)  .* d0_j1(m0)) / sum(d0_j1(m0));
+    ev_pe   = sum(Vpe_j1(m0) .* d0_j1(m0)) / sum(d0_j1(m0));
+    ev_ge   = sum(Vge_j1(m0) .* d0_j1(m0)) / sum(d0_j1(m0));
+    ev_ig_p = sum(Vm_j1(mm)  .* dm_j1(mm)) / sum(dm_j1(mm));
+
+    priv_step = max(0.95, ((ev_ig_p / ev0) ^ exp_ce) / max(1e-8, (ev_ge / ev0) ^ exp_ce));
+    dyn_mult  = priv_step;
+    du_rel_r  = compute_regional_relational_surplus(IG0_s, IGm_s, Params_SS0, P_IG, reg, s_post_rel);
+    rel_mult  = exp(du_rel_r);
+
+    CE_Stage_s(1, r_idx) = 100.0 * (((ev_pe / ev0) ^ exp_ce) - 1.0);
+    CE_Stage_s(2, r_idx) = 100.0 * (((ev_ge / ev0) ^ exp_ce) - 1.0);
+    CE_Stage_s(3, r_idx) = 100.0 * ((((ev_ig_p / ev0) ^ exp_ce) * rel_mult) - 1.0);
+
+    [CE_Quint_s(:, r_idx), CE_Ten_s(:, r_idx)] = compute_5d_quintile_and_tenure_ce( ...
+        V0_mat, Vm_mat, StatDist_SS0.(hh_sex), StatDist_m.(hh_sex), ...
+        n_a.(hh_base), n_z.(hh_base), a_grid.(hh_base), z_grid.(hh_base), ...
+        Params_SS0, P_IG, hh_base, D_eff_s, exp_ce, dyn_mult, du_rel_r);
 end
 end
