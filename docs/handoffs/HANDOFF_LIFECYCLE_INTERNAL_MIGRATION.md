@@ -2,7 +2,7 @@
 
 **Target Branch:** `feat/lifecycle-internal-migration`
 **Date:** 2027-01-02
-**Status:** Tier 1 & Tier 2 Complete (Waves M0–M5 Committed & Verified; Ready for Wave M6 `Launch` Quasi-Hyperbolic Bias)
+**Status:** Tier 1, Tier 2 & Wave M6 Complete (Waves M0–M6 Verified; Ready for Wave M7 Hazard-Zone Managed Retreat)
 **Prerequisite Completed (Wave M0):**
 - `Educator_Workforce_Overlay` live across NZ, Finland, and Sweden profiles (128 tests green).
 - `Eval_Educator_Workforce_Operator.m` now exposes `Opts.Pupil_Cohort_Mass` and `Params.Pupil_Cohort_Mass_Vec`, ready to couple directly with `PreParenting` (Stage-1 ECE) and `Midlife` (Stage-2 school) relocation.
@@ -76,6 +76,21 @@ $$V^{\text{mig}}_{s, r}(x) = \bar{V}_{s, r}(x) + \sigma_s \log \sum_{r'=1}^{N_{\
   $$\mu^{\text{post}}_{s, r'}(a', h', \theta_c, z) = \sum_{r=1}^{N_{\text{reg}}} \sum_{a, h} \mu^{\text{pre}}_{s, r}(a, h, \theta_c, z) \, P_s(r' \mid r, a, h, \theta_c, z) \, W_{\text{interp}}(a', h' \mid a_{\text{conv}}, h'^*)$$
 - **Hard Mass Conservation:** Total national cohort mass across all regions is conserved to `< 1e-13` at every seam.
 - **Wave M0 Coupling:** Post-migration regional cohort masses across `j_s1_start : j_s1_end` and `j_s2_start : j_s2_end` feed directly into `Params.Pupil_Cohort_Mass_Vec` for `Eval_Educator_Workforce_Operator.m`.
+
+### 3.4 Wave M6 Specification: Quasi-Hyperbolic `Launch` Present Bias & Ex-Post Logit Regret
+
+When `Enable_Lifecycle_Internal_Migration && Enable_Seam1_QuasiHyperbolic_Bias` is active (`Seam1_QuasiHyperbolic_Beta` $\beta_{\text{qh}} \in (0.10, 1.0]$), `Build_IntergenTransitionMatrix.m` decomposes regional expected lifetime value at `Launch` ($j = 1$) into Phase-1 pre-parenting flow utility and discounted post-Phase-1 continuation ($j \ge j_{\text{p2}} = j_{\text{s1\_start}}$) subject to four structural invariants:
+
+1. **Master-Gate Composition & Household Discount Routing (`dt`-Invariant):**
+   `qh_bias_on` composes `Enable_Lifecycle_Internal_Migration && Enable_Seam1_QuasiHyperbolic_Bias` (matching `Resolve_Migration_Seam_Indices.m`), and computes cumulative period discount factors $D_{1 \to t} = \prod_{k=1}^{t-1} (\beta_{\text{hh}} s_k)$ directly from `Params.beta_hh` and `Params.sj` (`dt = 3` and `dt = 5` invariant).
+2. **Optimal-Path Phase-1 Cohort Forwarding (`1 -> j_s1_start`):**
+   Rather than integrating Phase-2 continuation against post-mixing `StationaryDist(:, :, :, :, j_s1_start)`, Stage 3 pushes the launching `NewbornDist_PreMig.(reg)` distribution forward across Phase 1 ($j = 1, \dots, j_{\text{p2}} - 1$, where $i_c = 0$ on slice `mid_th`) via Phase-1 optimal policy `(aprime, hprime)` (`accumarray` + BLAS `D_mid * pi_z`) and evaluates $C^{\text{post}}_r = D_{1 \to j_{\text{p2}}} \mathbb{E}[V_{r, j_{\text{p2}}}(x_{j_{\text{p2}}}) \mid x_1]$ against inclusive `Policy.MigSeams.PreParenting.Origin.(HH_r).V_Mig_Origin` (when `PreParenting` is active), matching the exact cohort trajectory of $\bar{V}_{r, 1} = U^{\text{P1}}_r + C^{\text{post}}_r$.
+3. **Horizon-Normalized Perceived Value Scale (Preventing `0.50`-Floor Variance Attenuation):**
+   With Phase-1 and post-Phase-1 cumulative discount weights $W_{\text{P1}, r} = \sum_{t=1}^{j_{\text{p2}}-1} D_{1 \to t}$ and $W_{\text{post}, r} = \sum_{t=j_{\text{p2}}}^{J} D_{1 \to t}$, the raw present-biased perception $V^{\text{qh, raw}}_{r, 1} = \bar{V}_{r, 1} - (1 - \beta_{\text{qh}}) C^{\text{post}}_r$ spans a shorter effective discount horizon $W_{\text{P1}, r} + \beta_{\text{qh}} W_{\text{post}, r} < W_{\text{P1}, r} + W_{\text{post}, r}$. Rescaling back to full-lifecycle units before normalizing by time-consistent dispersion $V_{\text{scale}}$:
+   $$\tilde{V}^{\text{qh}}_{r, 1}(\beta_{\text{qh}}) = \left(1 + \frac{(1 - \beta_{\text{qh}}) W_{\text{post}, r}}{W_{\text{P1}, r} + \beta_{\text{qh}} W_{\text{post}, r}}\right)\!\left(\bar{V}_{r, 1} - (1 - \beta_{\text{qh}}) C^{\text{post}}_r\right)$$
+   preserves exact 0-ULP parity at $\beta_{\text{qh}} = 1.0$ while preventing variance shrinkage toward the `0.50` dispersion floor when Primate Metro exhibits both a strong Phase-1 wage advantage and mildly above-mean post-Phase-1 continuation.
+4. **Non-Double-Counted McFadden / Small-Rosen Ex-Post Logit Regret & `PreParenting` Squeeze:**
+   Under Extreme-Value Type-I taste shocks, the ex-post time-consistent expected utility loss from choosing under misperceived `u_row_qh` rather than true `u_row_tc` (including calibrated home-attachment `u_target_4x5` and `whanau_stay_pull`) equals the Kullback-Leibler divergence $D_{\text{KL}}(P^{\text{QH}}_{r, :} \,\|\, P^{\text{TC}}_{r, :}) \ge 0$ scaled by $\frac{\mathrm{d}V_1}{\mathrm{d}u} = \frac{V_{\text{scale}}}{0.18 \, \sigma_{\text{mig}}}$. Because $V_{r, 1}$ already embeds discounted `PreParenting` continuation, `Compute_Migration_Disruption_Ledger.m` records `Present_Bias_Regret_CE_Pct` strictly on Seam 1 (`Launch`) and `0.0` on time-consistent internal seams (zero `Aggregate` double-counting), while exposing `QH_Arrival_Stay_Squeeze_Pop_CE_Pct` ($-\sum_r \Delta s_{\text{Launch}}(r) \bar{V}^{\text{stay}}_r$) on `BySeam.PreParenting` alongside corrective outbound flows, pecuniary friction, disruption, and Tier-2 `Newcomer` whanau buffer loss.
 
 ---
 
@@ -156,5 +171,21 @@ Add a `Lifecycle_Migration` block to root profiles (`NZ_Dunedin1972`, `FI_Perusk
   - `src/ledgers/Compute_Migration_Disruption_Ledger.m`: Added `Newcomer_Share_Phase2_Reg` and `Whanau_Buffer_Penalty_CE_Pct` telemetry plus 4D/5D cross-boundary `Midlife` slice broadcasting.
   - `src/utils/enable_vfi_cpu_accel.m`: Added `onCleanup`-scoped `FORCE_VECTORIZED` guard (32x speedup on synthetic-handle GE closure test).
   - Unit & integration suites added: `tests/test_wave_m5_newcomer_whanau_vfi.m` and `tests/test_wave_m5_forward_and_ledger.m` (0-ULP disabled parity, `< 1e-13` parity at `rho_init == 1.0`, Phase-3 re-merge, `Midlife=36` reset, Educator/Fiscal closure, and ledger monotonicity).
-- **Next Wave (Wave M6 — `Enable_Seam1_QuasiHyperbolic_Bias`):**
-  - Wire `Seam1_QuasiHyperbolic_Beta` ($eta_{	ext{qh}} < 1$) on post-Phase-1 continuation at `Launch` (`Build_IntergenTransitionMatrix.m`) and populate `Present_Bias_Regret_CE_Pct` in `Compute_Migration_Disruption_Ledger.m` ($eta_{	ext{qh}} = 1.0$ matches time-consistent `Launch` to `< 1e-14`).
+- **Next Wave Completed Below (Wave M6 — `Enable_Seam1_QuasiHyperbolic_Bias`):**
+  - Wired `Seam1_QuasiHyperbolic_Beta` ($\beta_{\text{qh}} < 1$) on post-Phase-1 continuation at `Launch` (`Build_IntergenTransitionMatrix.m`) and populated `Present_Bias_Regret_CE_Pct` in `Compute_Migration_Disruption_Ledger.m` ($\beta_{\text{qh}} = 1.0$ matches time-consistent `Launch` to `< 1e-14`).
+
+---
+
+## 9. Wave M6 Completion & Wave M7 Kickoff Checklist
+
+- **Wave M6 (`Enable_Seam1_QuasiHyperbolic_Bias`) Completed:**
+  - `src/solvers/Build_IntergenTransitionMatrix.m`: Master-gated YAML `Seam1_QuasiHyperbolic_Beta` ($\beta_{\text{qh}} \in (0.10, 1.0]$), optimal-path Phase-1 cohort forwarding (`1 -> j_s1_start`), horizon-normalized perceived `Launch` continuation $\tilde{V}^{\text{qh}}_{r, 1}$, and `IG_Diagnostics.Launch_QH` decomposition (time-consistent vs. present-biased matrices, regional shares, and McFadden KL ex-post decision regret).
+  - `src/ledgers/Compute_Migration_Disruption_Ledger.m`: Populated non-double-counted `Present_Bias_Regret_CE_Pct` (and `_Cohort_CE_Pct` / `_BCurr_Yr`) on Seam 1 (`Launch`), `QH_Arrival_Stay_Squeeze_Pop_CE_Pct` on `PreParenting`, and aggregate Wave M6 telemetry on `Ledger.Aggregate` (zero magic numbers, literal audit clean).
+  - `tests/test_wave_m6_launch_qh_bias.m`: Verified schema defaults across NZ/FI/SE twins, 0-ULP disabled and master-gate parity, `< 1e-14` parity at $\beta_{\text{qh}} = 1.0$, strict Primate Metro over-migration monotonicity across `dt = 3`, `dt = 5`, and Tier-2 `Newcomer` splits, and `PreParenting` arrival regret / corrective outbound churn.
+- **Files to Attach for Wave M7 (`Enable_Hazard_Retreat_Migration`):**
+  1. `docs/handoffs/HANDOFF_LIFECYCLE_INTERNAL_MIGRATION.md`
+  2. `src/solvers/Apply_PhaseSeam_Migration_VFI.m` and `src/solvers/Solve_VFI_PhaseSplit.m`
+  3. `src/solvers/Precompute_HH_StationaryCache.m` and `src/solvers/PushForward_HH_Dist.m`
+  4. `src/models/ReturnFn_SpatialHH_HazardRetreat.m` (or hazard `z_enc < 0` overlay helper) and `src/ledgers/Compute_Migration_Disruption_Ledger.m`
+- **Wave M7 Scope (`Enable_Hazard_Retreat_Migration`):**
+  - Connect absorbing hazard-zone states (`z_enc < 0`) to active internal seams (`PreParenting`, `Midlife`, `Retirement`): movers relocating out of hazard parcels reset onto clean parcels (`+abs(z_enc)`) subject to YAML-owned buyout/haircut liquidation `Hazard_Buyout_Recovery_Share` ($\lambda_{\text{buyout}}$), and populate `Trapped_Hazard_Share` in `Compute_Migration_Disruption_Ledger.m` (clean parcels `z_enc > 0` remain 0-ULP invariant).

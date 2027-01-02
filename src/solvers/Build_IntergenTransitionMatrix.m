@@ -257,6 +257,103 @@ else
     V_norm  = (V_mean_j1 - mean(V_mean_j1)) / V_scale;
 end
 
+% Wave M6: Optional YAML-owned quasi-hyperbolic present bias (beta_qh in (0.10, 1.0]) on post-Phase-1 continuation
+mig_master_gate = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+qh_bias_on      = mig_master_gate && isfield(Params, 'Enable_Seam1_QuasiHyperbolic_Bias') && logical(Params.Enable_Seam1_QuasiHyperbolic_Bias);
+if qh_bias_on
+    beta_qh = double(Params.Seam1_QuasiHyperbolic_Beta);
+    assert(isfinite(beta_qh) && beta_qh > 0.10 && beta_qh <= 1.0, ...
+        'IGWelfare:InvalidSeam1QHBeta', ...
+        'Params.Seam1_QuasiHyperbolic_Beta must lie in (0.10, 1.0].');
+
+    j_p2          = min(Params.J, max(2, round(double(Params.j_s1_start))));
+    V_mean_jp2    = zeros(N_reg, 1);
+    disc_p1_to_p2 = zeros(N_reg, 1);
+    W_p1_vec      = zeros(N_reg, 1);
+    W_post_vec    = zeros(N_reg, 1);
+
+    has_pp_mig = isstruct(Policy) && isfield(Policy, 'MigSeams') && ...
+                 isstruct(Policy.MigSeams) && isfield(Policy.MigSeams, 'PreParenting') && ...
+                 isfield(Policy.MigSeams.PreParenting, 'Origin');
+    z_blk_off  = (0:(n_z1 - 1)) * (n_a1 * n_h);
+
+    for r_d = 1:N_reg
+        reg     = Regions{r_d};
+        hh_type = ['HH_', reg];
+
+        if isfield(Params, 'beta_hh')
+            if isstruct(Params.beta_hh) && isfield(Params.beta_hh, hh_type)
+                beta_r = double(Params.beta_hh.(hh_type));
+            else
+                beta_r = double(Params.beta_hh);
+            end
+        else
+            beta_r = double(Params.beta);
+        end
+        if isstruct(Params.sj) && isfield(Params.sj, hh_type)
+            sj_r = reshape(double(gather(Params.sj.(hh_type)(1:Params.J))), [Params.J, 1]);
+        else
+            sj_r = reshape(double(gather(Params.sj(1:Params.J))), [Params.J, 1]);
+        end
+        disc_cum           = [1.0; cumprod(beta_r .* sj_r(1:(Params.J - 1)))];
+        disc_p1_to_p2(r_d) = disc_cum(j_p2);
+        W_p1_vec(r_d)      = sum(disc_cum(1:(j_p2 - 1)));
+        W_post_vec(r_d)    = sum(disc_cum(j_p2:Params.J));
+
+        % Push launching NewbornDist_PreMig.(reg) across Phase-1 optimal policy (1 : j_p2 - 1) on mid_th
+        Pol_r_raw = Policy.(hh_type);
+        if ndims(Pol_r_raw) == 6 && size(Pol_r_raw, 1) >= 5 && size(Pol_r_raw, 6) == Params.J
+            Pol_r_6d = Pol_r_raw;
+        else
+            Pol_r_6d = reshape(Pol_r_raw, [size(Pol_r_raw, 1), n_a1, n_h, n_th, n_z1, Params.J]);
+        end
+        D_p1_ahz = reshape(NewbornDist_PreMig.(reg), [n_a1 * n_h, n_z1]);
+        D_p1_ahz = D_p1_ahz / max(1e-15, sum(D_p1_ahz(:)));
+        pi_z_reg = double(gather(pi_z.(hh_type)));
+        for jj_p1 = 1:(j_p2 - 1)
+            ap_p1 = max(1, min(n_a1, round(reshape(double(gather(Pol_r_6d(4, :, :, mid_th, :, jj_p1))), [n_a1 * n_h, n_z1]))));
+            hp_p1 = max(1, min(n_h,  round(reshape(double(gather(Pol_r_6d(5, :, :, mid_th, :, jj_p1))), [n_a1 * n_h, n_z1]))));
+            lin_next  = ap_p1 + (hp_p1 - 1) * n_a1 + z_blk_off;
+            D_mid_ahz = reshape(accumarray(lin_next(:), D_p1_ahz(:), [n_a1 * n_h * n_z1, 1]), [n_a1 * n_h, n_z1]);
+            D_p1_ahz  = D_mid_ahz * pi_z_reg;
+        end
+        D_p2_3d = reshape(D_p1_ahz, [n_a1, n_h, n_z1]);
+
+        % Evaluate exact Phase-2 entry continuation (inclusive V_Mig_Origin when PreParenting seam active)
+        if has_pp_mig && isfield(Policy.MigSeams.PreParenting.Origin, hh_type) && ...
+           isfield(Policy.MigSeams.PreParenting.Origin.(hh_type), 'V_Mig_Origin')
+            V_p2_raw = double(gather(Policy.MigSeams.PreParenting.Origin.(hh_type).V_Mig_Origin));
+            th_p2    = min(size(V_p2_raw, 3), mid_th);
+            V_p2_3d  = reshape(V_p2_raw(:, :, th_p2, :), [n_a1, n_h, n_z1]);
+        else
+            V_ref = V.(hh_type);
+            if ndims(V_ref) == 5 && size(V_ref, 3) == n_th && size(V_ref, 5) == Params.J
+                V_p2_3d = reshape(double(gather(V_ref(:, :, mid_th, :, j_p2))), [n_a1, n_h, n_z1]);
+            else
+                V_raw   = reshape(double(gather(V_ref)), [n_a1, n_h, n_th, n_z1, Params.J]);
+                V_p2_3d = reshape(V_raw(:, :, mid_th, :, j_p2), [n_a1, n_h, n_z1]);
+            end
+        end
+
+        fin_p2 = isfinite(V_p2_3d);
+        V_mean_jp2(r_d) = sum(V_p2_3d(fin_p2) .* D_p2_3d(fin_p2)) ...
+            / max(1e-12, sum(D_p2_3d(fin_p2)));
+    end
+
+    C_post_p1   = disc_p1_to_p2 .* V_mean_jp2;
+    U_phase1    = V_mean_j1 - C_post_p1;
+    V_qh_raw    = V_mean_j1 - (1.0 - beta_qh) .* C_post_p1;
+    horiz_scale = 1.0 + ((1.0 - beta_qh) .* W_post_vec) ./ max(1e-12, W_p1_vec + beta_qh .* W_post_vec);
+    V_qh_j1     = horiz_scale .* V_qh_raw;
+
+    if N_reg == 5
+        V_qh_ref_4 = Aggregate_Rural_Regions(V_qh_j1, src_v4, 'mean4');
+        V_norm_qh  = (V_qh_j1 - mean(V_qh_ref_4)) / V_scale;
+    else
+        V_norm_qh  = (V_qh_j1 - mean(V_qh_j1)) / V_scale;
+    end
+end
+
 % Ensure immutable SS0 baseline K_whanau_base and active K_whanau exist in Params
 if ~isfield(Params, 'K_whanau_base')
     for r_kb = 1:N_reg
@@ -299,6 +396,10 @@ else
 end
 
 Pi_mig_4x5     = zeros(N_reg, N_reg + 1);
+if qh_bias_on
+    Pi_mig_tc_4x5 = zeros(N_reg, N_reg + 1);
+    dV_du_by_orig = zeros(N_reg, 1);
+end
 skill_emig_w   = linspace(0.45, 1.65, n_h)'; % Positive selection on skill h_1
 Emig_By_Skill_Num = zeros(n_h, 1);
 Emig_By_Skill_Den = zeros(n_h, 1);
@@ -353,8 +454,20 @@ for r_orig = 1:N_reg
     u_row(r_orig)  = u_row(r_orig)  + 0.65 * mig_el_scale * whanau_stay_pull;                      % Anchors youth in home region
     u_row(N_reg+1) = u_row(N_reg+1) - mig_el_scale * (reform_pull + whanau_stay_pull - v_abr_push);% Brain drain closes when pull > 0
 
-    exp_u = exp(u_row - max(u_row));
-    Pi_mig_4x5(r_orig, :) = exp_u / sum(exp_u);
+    if qh_bias_on
+        exp_u_tc = exp(u_row - max(u_row));
+        Pi_mig_tc_4x5(r_orig, :) = exp_u_tc / sum(exp_u_tc);
+
+        u_row_qh          = u_row;
+        u_row_qh(1:N_reg) = u_target_4x5(r_orig, 1:N_reg) + 0.18 * mig_el_scale * (V_norm_qh' - V_norm_qh(r_orig));
+        u_row_qh(r_orig)  = u_row_qh(r_orig) + 0.65 * mig_el_scale * whanau_stay_pull;
+        exp_u_qh = exp(u_row_qh - max(u_row_qh));
+        Pi_mig_4x5(r_orig, :) = exp_u_qh / sum(exp_u_qh);
+        dV_du_by_orig(r_orig) = V_scale / max(1e-12, 0.18 * mig_el_scale);
+    else
+        exp_u = exp(u_row - max(u_row));
+        Pi_mig_4x5(r_orig, :) = exp_u / sum(exp_u);
+    end
 
     Dist_orig = NewbornDist_PreMig.(Regions{r_orig}); % [n_a1, n_h, n_z1]
     h_marg    = reshape(sum(Dist_orig, [1, 3]), [n_h, 1]);
@@ -452,6 +565,70 @@ if mig_master_on
     Diag.Launch_Reg_Shares    = Launch_Reg_Shares;
     Diag.Launch_Flow_Dom_Reg  = F_launch_dom / max(1e-15, sum(F_launch_dom(:)));
     Diag.Launch_Flow_Full     = parent_weights .* Pi_mig_4x5;
+end
+
+if qh_bias_on
+    Pi_dom_tc    = Pi_mig_tc_4x5(:, 1:N_reg) ./ max(1e-12, sum(Pi_mig_tc_4x5(:, 1:N_reg), 2));
+    F_full_tc    = parent_weights .* Pi_mig_tc_4x5;
+    F_dom_tc_raw = parent_weights .* Pi_mig_tc_4x5(:, 1:N_reg);
+    F_dom_tc     = F_dom_tc_raw / max(1e-15, sum(F_dom_tc_raw(:)));
+    dest_tc_raw  = sum(F_dom_tc_raw, 1)';
+    sh_launch_tc = dest_tc_raw / max(1e-15, sum(dest_tc_raw));
+
+    F_full_qh    = parent_weights .* Pi_mig_4x5;
+    F_dom_qh_raw = parent_weights .* Pi_mig_4x5(:, 1:N_reg);
+    F_dom_qh     = F_dom_qh_raw / max(1e-15, sum(F_dom_qh_raw(:)));
+    dest_qh_raw  = sum(F_dom_qh_raw, 1)';
+    sh_launch_qh = dest_qh_raw / max(1e-15, sum(dest_qh_raw));
+
+    % Exact McFadden/Small-Rosen ex-post logit decision regret: D_KL(P_QH || P_TC) >= 0
+    kl_by_orig       = max(0.0, sum(Pi_mig_4x5 .* log(max(1e-15, Pi_mig_4x5) ./ max(1e-15, Pi_mig_tc_4x5)), 2));
+    kl_mean          = sum(parent_weights .* kl_by_orig);
+    regret_v_by_orig = dV_du_by_orig .* kl_by_orig;
+    ev_regret_v      = sum(parent_weights .* regret_v_by_orig);
+    ev_orig_tc       = sum(parent_weights .* V_mean_j1);
+
+    W_tc_vec  = W_p1_vec + W_post_vec;
+    u_ann_p1  = (W_tc_vec ./ max(1e-12, W_p1_vec))   .* U_phase1;
+    v_ann_p2p = (W_tc_vec ./ max(1e-12, W_post_vec)) .* C_post_p1;
+
+    Diag.Launch_QH = struct( ...
+        'Enabled',                 true, ...
+        'Beta_QH',                 beta_qh, ...
+        'j_Phase2_Start',          j_p2, ...
+        'Disc_Phase1_To_Phase2',   disc_p1_to_p2, ...
+        'Horizon_Weight_Phase1',   W_p1_vec, ...
+        'Horizon_Weight_PostP1',   W_post_vec, ...
+        'Horizon_Rescale_Factor',  horiz_scale, ...
+        'V_Mean_j1_TC',            V_mean_j1, ...
+        'V_Mean_jP2',              V_mean_jp2, ...
+        'U_Phase1_Flow',           U_phase1, ...
+        'C_PostPhase1_Cont',       C_post_p1, ...
+        'U_Phase1_Equiv_Full',     u_ann_p1, ...
+        'C_PostP1_Equiv_Full',     v_ann_p2p, ...
+        'V_Mean_j1_QH_Raw',        V_qh_raw, ...
+        'V_Mean_j1_QH',            V_qh_j1, ...
+        'V_Scale_TC',              V_scale, ...
+        'Logit_Scale_dV_du',       dV_du_by_orig, ...
+        'V_Norm_TC',               V_norm, ...
+        'V_Norm_QH',               V_norm_qh, ...
+        'Pi_Mig_TC_DomExt',        Pi_mig_tc_4x5, ...
+        'Pi_Mig_QH_DomExt',        Pi_mig_4x5, ...
+        'Delta_Pi_Mig_DomExt',     Pi_mig_4x5 - Pi_mig_tc_4x5, ...
+        'Pi_Dom_TC',               Pi_dom_tc, ...
+        'Pi_Dom_QH',               Pi_dom, ...
+        'Launch_Flow_Full_TC',     F_full_tc, ...
+        'Launch_Flow_Full_QH',     F_full_qh, ...
+        'Launch_Flow_Dom_Reg_TC',  F_dom_tc, ...
+        'Launch_Flow_Dom_Reg_QH',  F_dom_qh, ...
+        'Launch_Reg_Shares_TC',    sh_launch_tc, ...
+        'Launch_Reg_Shares_QH',    sh_launch_qh, ...
+        'Delta_Launch_Reg_Shares', sh_launch_qh - sh_launch_tc, ...
+        'EV_Origin_Mean_j1_TC',    ev_orig_tc, ...
+        'KL_Div_By_Origin',        kl_by_orig, ...
+        'KL_Div_Cohort_Mean',      kl_mean, ...
+        'Regret_V_By_Origin',      regret_v_by_orig, ...
+        'EV_Launch_Regret_V',      ev_regret_v);
 end
 
 nat_struggling = 0;
