@@ -171,6 +171,22 @@ if reuse_post_hh && mig_enabled
                 reuse_post_hh = false;
                 break;
             end
+            M_prev = vfoptions.ReusePostParenting.Policy.MigSeams.(S_chk.Seam_ID);
+            prev_haz_on  = isfield(M_prev, 'Has_Hazard_Retreat') && logical(M_prev.Has_Hazard_Retreat);
+            prev_haz_lam = 1.0;
+            if isfield(M_prev, 'Hazard_Buyout_Recovery_Share')
+                prev_haz_lam = double(M_prev.Hazard_Buyout_Recovery_Share);
+            end
+            cur_haz_lam = 1.0;
+            if SeamPlan.Hazard_Retreat_Enabled && isfield(Params, 'Hazard_Buyout_Recovery_Share')
+                cur_haz_lam = double(Params.Hazard_Buyout_Recovery_Share);
+            end
+            if (prev_haz_on ~= any(cellfun(@(h) any(double(gather(z_grid.(h)(:))) < 0.0), Names_HH)) && SeamPlan.Hazard_Retreat_Enabled) || ...
+               (prev_haz_on && ~SeamPlan.Hazard_Retreat_Enabled) || ...
+               (SeamPlan.Hazard_Retreat_Enabled && abs(prev_haz_lam - cur_haz_lam) > 1e-15)
+                reuse_post_hh = false;
+                break;
+            end
         end
     end
 end
@@ -217,7 +233,7 @@ else
         if mig_enabled && ~isempty(j_p3) && SeamPlan.Seam_At_Enter_Age(Jr_int) > 0
             S_ret = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(Jr_int));
             [V_next_4d, MigSeams.(S_ret.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-                V_next_4d, [], S_ret, n_a, n_z, a_grid, Params, Regions, Backend);
+                V_next_4d, [], S_ret, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
         end
     end
 
@@ -264,7 +280,7 @@ else
             if mig_enabled && sub_p3(1) > j_p3(1) && SeamPlan.Seam_At_Enter_Age(sub_p3(1)) > 0
                 S_p3 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p3(1)));
                 [V_next_4d, MigSeams.(S_p3.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-                    V_next_4d, [], S_p3, n_a, n_z, a_grid, Params, Regions, Backend);
+                    V_next_4d, [], S_p3, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
             end
         end
     end
@@ -275,7 +291,7 @@ end
 if mig_enabled && ~isempty(j_post) && ~isempty([j_p1, j_p2]) && SeamPlan.Seam_At_Enter_Age(j_post(1)) > 0
     S_b23 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_post(1)));
     [V_next_4d, MigSeams.(S_b23.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-        V_next_4d, [], S_b23, n_a, n_z, a_grid, Params, Regions, Backend);
+        V_next_4d, [], S_b23, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
 end
 
 % Broadcast 4D continuation value at j_s2_end + 1 across 9 theta_c points -> [61, 7, 9, n_z]
@@ -325,7 +341,7 @@ if ~newcomer_p2_on
         if mig_enabled && sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
             S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
             [V_next_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-                V_next_5d, [], S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
+                V_next_5d, [], S_p2, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
         end
     end
 
@@ -333,7 +349,7 @@ if ~newcomer_p2_on
     if mig_enabled && ~isempty(j_p2) && ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
         S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
         [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-            V_next_5d, [], S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+            V_next_5d, [], S_b12, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
     end
 else
     % Tier-2 (Wave M5): 8-PType Phase-2 split across HH_<Reg>_Anchored & HH_<Reg>_Newcomer
@@ -439,7 +455,7 @@ else
         if sub_p2(1) > j_p2(1) && SeamPlan.Seam_At_Enter_Age(sub_p2(1)) > 0
             S_p2 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p2(1)));
             [V_seam_5d, MigSeams.(S_p2.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-                V_next_5d_anc, V_next_5d_new, S_p2, n_a, n_z, a_grid, Params, Regions, Backend);
+                V_next_5d_anc, V_next_5d_new, S_p2, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
             V_next_5d_anc = V_seam_5d;
             V_next_5d_new = V_seam_5d;
         end
@@ -449,7 +465,7 @@ else
     if ~isempty(j_p1) && SeamPlan.Seam_At_Enter_Age(j_p2(1)) > 0
         S_b12 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(j_p2(1)));
         [V_next_5d, MigSeams.(S_b12.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-            V_next_5d_anc, V_next_5d_new, S_b12, n_a, n_z, a_grid, Params, Regions, Backend);
+            V_next_5d_anc, V_next_5d_new, S_b12, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
     else
         V_next_5d = V_next_5d_anc;
     end
@@ -496,7 +512,7 @@ if ~isempty(j_p1)
         if mig_enabled && sub_p1(1) > j_p1(1) && SeamPlan.Seam_At_Enter_Age(sub_p1(1)) > 0
             S_p1 = SeamPlan.Active_Internal_Seams(SeamPlan.Seam_At_Enter_Age(sub_p1(1)));
             [V_next_5d, MigSeams.(S_p1.Seam_ID)] = Apply_PhaseSeam_Migration_VFI( ...
-                V_next_5d, [], S_p1, n_a, n_z, a_grid, Params, Regions, Backend);
+                V_next_5d, [], S_p1, n_a, n_z, a_grid, Params, Regions, Backend, z_grid);
         end
     end
 end

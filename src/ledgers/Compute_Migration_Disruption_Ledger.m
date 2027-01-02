@@ -69,6 +69,9 @@ opt_ce_col  = zeros(n_seams, 1);
 qh_reg_col  = zeros(n_seams, 1);
 qh_sqz_col  = zeros(n_seams, 1);
 haz_trp_col = zeros(n_seams, 1);
+haz_ret_col = zeros(n_seams, 1);
+haz_hrc_pct = zeros(n_seams, 1);
+haz_hrc_bcr = zeros(n_seams, 1);
 wh_pen_col  = zeros(n_seams, 1);
 
 for s_idx = 1:n_seams
@@ -100,6 +103,9 @@ for s_idx = 1:n_seams
     qh_reg_col(s_idx)  = S_out.Present_Bias_Regret_CE_Pct;
     qh_sqz_col(s_idx)  = S_out.QH_Arrival_Stay_Squeeze_Pop_CE_Pct;
     haz_trp_col(s_idx) = 100.0 * S_out.Trapped_Hazard_Share;
+    haz_ret_col(s_idx) = S_out.Hazard_Retreat_Mover_Pop_Share;
+    haz_hrc_pct(s_idx) = S_out.Hazard_Exit_Haircut_PctGDP;
+    haz_hrc_bcr(s_idx) = S_out.Hazard_Exit_Haircut_BCurr_Yr;
     wh_pen_col(s_idx)  = S_out.Whanau_Buffer_Penalty_CE_Pct;
 end
 
@@ -128,6 +134,8 @@ sh_pol = Resolve_Effective_HH_Pop_Shares(P_pol, PolState.StationaryDist);
 [nc_sh_pol, nc_nat_pol, nc_on_pol] = extract_newcomer_phase2_shares(PolState,  N_reg);
 [qh_on_ss0, qh_beta_ss0] = extract_launch_qh_bundle(BaseState, sh_ss0, zeros(N_reg, 1));
 [qh_on_pol, qh_beta_pol] = extract_launch_qh_bundle(PolState,  sh_pol, zeros(N_reg, 1));
+[hz_on_ss0, hz_lam_ss0, hz_reg_ss0, hz_nat_ss0] = extract_hazard_retreat_population_stats(BaseState, Regions, N_reg, sh_ss0);
+[hz_on_pol, hz_lam_pol, hz_reg_pol, hz_nat_pol] = extract_hazard_retreat_population_stats(PolState,  Regions, N_reg, sh_pol);
 
 Aggregate = struct( ...
     'HH_Pop_Shares_SS0',                      sh_ss0(:)', ...
@@ -144,6 +152,17 @@ Aggregate = struct( ...
     'Seam1_QH_Bias_Enabled_Pol',              qh_on_pol, ...
     'Seam1_QH_Beta_SS0',                      qh_beta_ss0, ...
     'Seam1_QH_Beta_Pol',                      qh_beta_pol, ...
+    'Hazard_Retreat_Enabled_SS0',             hz_on_ss0, ...
+    'Hazard_Retreat_Enabled_Pol',             hz_on_pol, ...
+    'Hazard_Buyout_Recovery_Share_SS0',       hz_lam_ss0, ...
+    'Hazard_Buyout_Recovery_Share_Pol',       hz_lam_pol, ...
+    'Trapped_Hazard_Pop_Share_Reg_SS0',       hz_reg_ss0(:)', ...
+    'Trapped_Hazard_Pop_Share_Reg_Pol',       hz_reg_pol(:)', ...
+    'Trapped_Hazard_Pop_Share_Nat_SS0',       hz_nat_ss0, ...
+    'Trapped_Hazard_Pop_Share_Nat_Pol',       hz_nat_pol, ...
+    'Total_Hazard_Retreat_Movers_Pop_Share',  sum(haz_ret_col), ...
+    'Total_Hazard_Exit_Haircut_PctGDP',       sum(haz_hrc_pct), ...
+    'Total_Hazard_Exit_Haircut_BCurr_Yr',     sum(haz_hrc_bcr), ...
     'Total_Pecuniary_Friction_PctGDP',        sum(pec_pct_col), ...
     'Total_Pecuniary_Friction_BCurr_Yr',      sum(pec_bcr_col), ...
     'Total_Disruption_Pop_CE_Pct',            sum(dis_ce_col), ...
@@ -289,6 +308,13 @@ S_out = struct( ...
     'QH_Arrival_Stay_Squeeze_Cohort_CE_Pct',  0.0, ...
     'QH_Arrival_Stay_Squeeze_Pop_CE_Pct',     0.0, ...
     'Trapped_Hazard_Share',                   0.0, ...
+    'Trapped_Hazard_Cond_Share',              0.0, ...
+    'Hazard_PreSeam_Cohort_Share',            0.0, ...
+    'Hazard_Retreat_Mover_Share_Cohort',      0.0, ...
+    'Hazard_Retreat_Mover_Pop_Share',         0.0, ...
+    'Stranded_Infeasible_Hazard_Share',       0.0, ...
+    'Hazard_Exit_Haircut_PctGDP',             0.0, ...
+    'Hazard_Exit_Haircut_BCurr_Yr',           0.0 * gdp_bcurr, ...
     'OE_Return_Inflow_Share',                 0.0);
 end
 
@@ -360,6 +386,16 @@ ev_mig_p       = 0.0;
 ev_mig_nw_p    = 0.0;
 m_orig_p_vec   = zeros(N_reg, 1);
 ev_stay_orig_p = zeros(N_reg, 1);
+haz_pre_coh    = 0.0;
+haz_trp_coh    = 0.0;
+haz_ret_coh    = 0.0;
+haz_str_coh    = 0.0;
+haz_hair_coh   = 0.0;
+retreat_pol_on = has_pol && isfield(Meta_pol, 'Has_Hazard_Retreat') && logical(Meta_pol.Has_Hazard_Retreat);
+lam_pol        = 1.0;
+if retreat_pol_on && isfield(Meta_pol, 'Hazard_Buyout_Recovery_Share')
+    lam_pol = double(Meta_pol.Hazard_Buyout_Recovery_Share);
+end
 ind_psh    = 0.0;
 ind_pll    = 0.0;
 net_psh    = 0.0;
@@ -436,6 +472,42 @@ for r_orig = 1:N_reg
     is_push_x = ((V_stay_pol_ref - V_stay_ss0_ref) < -1e-12);
     is_pull_x = ~is_push_x;
 
+    is_haz_z = resolve_region_hazard_mask(PolState, Meta_pol, has_pol, ht, N_z);
+    orig_has_haz = any(is_haz_z);
+    if orig_has_haz
+        haz_mask_4d = repmat(reshape(double(is_haz_z), [1, 1, 1, N_z]), [n_a1, n_h, n_th_sl, 1]);
+        w_haz_4d    = w_p_4d .* haz_mask_4d;
+        m_haz_orig  = sum(w_haz_4d(:));
+        haz_pre_coh = haz_pre_coh + m_haz_orig;
+        if retreat_pol_on
+            p_stay_4d   = reshape(P_p_5d(:, :, :, :, r_orig), [n_a1, n_h, n_th_sl, N_z]);
+            trp_orig    = sum(reshape(w_haz_4d .* p_stay_4d, [], 1));
+            haz_trp_coh = haz_trp_coh + trp_orig;
+            haz_ret_coh = haz_ret_coh + max(0.0, m_haz_orig - trp_orig);
+        else
+            haz_trp_coh = haz_trp_coh + m_haz_orig;
+        end
+
+        feas_tbl = [];
+        if retreat_pol_on && isfield(Meta_pol.Origin.(ht), 'Feasible_Dest_Haz')
+            feas_tbl = Meta_pol.Origin.(ht).Feasible_Dest_Haz;
+        elseif has_pol && isfield(Meta_pol.Origin.(ht), 'Feasible_Dest')
+            feas_tbl = Meta_pol.Origin.(ht).Feasible_Dest;
+        end
+        if ~isempty(feas_tbl)
+            can_move_ah = false(n_a1, n_h);
+            for rd_chk = 1:N_reg
+                if rd_chk ~= r_orig
+                    can_move_ah = can_move_ah | reshape(logical(feas_tbl(:, :, rd_chk)), [n_a1, n_h]);
+                end
+            end
+            infeas_4d   = repmat(double(~can_move_ah), [1, 1, n_th_sl, N_z]);
+            haz_str_coh = haz_str_coh + sum(reshape(w_haz_4d .* infeas_4d, [], 1));
+        elseif ~retreat_pol_on
+            haz_str_coh = haz_str_coh + m_haz_orig;
+        end
+    end
+
     for r_dest = 1:N_reg
         m_p_x = w_p_4d .* reshape(P_p_5d(:, :, :, :, r_dest), [n_a1, n_h, n_th_sl, N_z]);
         m_0_x = w_0_4d .* reshape(P_0_5d(:, :, :, :, r_dest), [n_a1, n_h, n_th_sl, N_z]);
@@ -448,6 +520,11 @@ for r_orig = 1:N_reg
             pec_unit = (tau_tx * Q_orig) .* h_vec + K_pec(r_orig, r_dest);
             pec_coh  = pec_coh + sum(reshape(m_p_x .* pec_unit, [], 1));
             dis_coh  = dis_coh + Psi_dis(r_orig, r_dest) * m_p_s;
+            if retreat_pol_on && orig_has_haz
+                m_p_haz      = m_p_x .* haz_mask_4d;
+                hair_unit    = ((1.0 - lam_pol) * Q_orig) .* h_vec;
+                haz_hair_coh = haz_hair_coh + sum(reshape(m_p_haz .* hair_unit, [], 1));
+            end
 
             dm_x    = m_p_x - m_0_x;
             dm_pos  = max(0.0, dm_x);
@@ -461,9 +538,17 @@ end
 
 mewj_s  = double(gather(PolState.Params.mewj(min(PolState.Params.J, max(1, j_pol)))));
 ann_fac = mewj_s / double(PolState.Params.dt);
-pec_ann = ann_fac * pec_coh;
-pec_pct = 100.0 * (pec_ann / max(1e-12, y_gdp_ann_ss0));
-pec_bcr = gdp_bcurr * (pec_ann / max(1e-12, y_gdp_ann_ss0));
+pec_ann      = ann_fac * pec_coh;
+pec_pct      = 100.0 * (pec_ann / max(1e-12, y_gdp_ann_ss0));
+pec_bcr      = gdp_bcurr * (pec_ann / max(1e-12, y_gdp_ann_ss0));
+haz_hair_ann = ann_fac * haz_hair_coh;
+haz_hair_pct = 100.0 * (haz_hair_ann / max(1e-12, y_gdp_ann_ss0));
+haz_hair_bcr = gdp_bcurr * (haz_hair_ann / max(1e-12, y_gdp_ann_ss0));
+if haz_pre_coh > 0.0
+    haz_trp_cond = haz_trp_coh / max(1e-15, haz_pre_coh);
+else
+    haz_trp_cond = 0.0;
+end
 
 dis_ce_coh = 100.0 * (dis_coh / max(1e-12, abs(ev_stay_p)));
 dis_ce_pop = mewj_s * dis_ce_coh;
@@ -537,7 +622,14 @@ S_out = struct( ...
     'Present_Bias_Regret_BCurr_Yr',          0.0 * ce_bcurr_sc, ...
     'QH_Arrival_Stay_Squeeze_Cohort_CE_Pct', qh_sqz_coh, ...
     'QH_Arrival_Stay_Squeeze_Pop_CE_Pct',    qh_sqz_pop, ...
-    'Trapped_Hazard_Share',                  0.0, ...
+    'Trapped_Hazard_Share',                  haz_trp_coh, ...
+    'Trapped_Hazard_Cond_Share',             haz_trp_cond, ...
+    'Hazard_PreSeam_Cohort_Share',           haz_pre_coh, ...
+    'Hazard_Retreat_Mover_Share_Cohort',     haz_ret_coh, ...
+    'Hazard_Retreat_Mover_Pop_Share',        mewj_s * haz_ret_coh, ...
+    'Stranded_Infeasible_Hazard_Share',      haz_str_coh, ...
+    'Hazard_Exit_Haircut_PctGDP',            haz_hair_pct, ...
+    'Hazard_Exit_Haircut_BCurr_Yr',          haz_hair_bcr, ...
     'OE_Return_Inflow_Share',                0.0);
 end
 
@@ -729,4 +821,53 @@ if isfield(State, 'IG_Diagnostics') && isstruct(State.IG_Diagnostics) && ...
         end
     end
 end
+end
+
+function is_haz_z = resolve_region_hazard_mask(State, Meta, has_meta, ht, N_z)
+is_haz_z = false(N_z, 1);
+if has_meta && isfield(Meta, 'Origin') && isfield(Meta.Origin, ht) && ...
+   isfield(Meta.Origin.(ht), 'Is_Hazard_Z') && numel(Meta.Origin.(ht).Is_Hazard_Z) == N_z
+    is_haz_z = reshape(logical(Meta.Origin.(ht).Is_Hazard_Z), [N_z, 1]);
+elseif isfield(State, 'z_grid') && isstruct(State.z_grid) && ...
+       isfield(State.z_grid, ht) && numel(State.z_grid.(ht)) == N_z
+    zv       = reshape(double(gather(State.z_grid.(ht))), [N_z, 1]);
+    is_haz_z = (zv < 0.0);
+end
+end
+
+function [haz_on, lam_buyout, haz_pop_reg, haz_pop_nat] = extract_hazard_retreat_population_stats(State, Regions, N_reg, w_hh)
+haz_on      = false;
+lam_buyout  = 1.0;
+haz_pop_reg = zeros(N_reg, 1);
+haz_pop_nat = 0.0;
+
+if isfield(State, 'Params') && isstruct(State.Params)
+    P = State.Params;
+    haz_on = isfield(P, 'Enable_Lifecycle_Internal_Migration') && logical(P.Enable_Lifecycle_Internal_Migration) && ...
+             isfield(P, 'Enable_Hazard_Retreat_Migration') && logical(P.Enable_Hazard_Retreat_Migration);
+    if isfield(P, 'Hazard_Buyout_Recovery_Share')
+        lam_buyout = double(gather(P.Hazard_Buyout_Recovery_Share));
+    end
+end
+
+ref_hh = ['HH_', Regions{1}];
+if ~isfield(State, 'n_a') || ~isfield(State.n_a, ref_hh) || ~isfield(State, 'n_z') || ~isfield(State.n_z, ref_hh)
+    return;
+end
+n_a_vec = State.n_a.(ref_hh);
+N_a     = prod(n_a_vec);
+N_z     = prod(State.n_z.(ref_hh));
+J       = State.Params.J;
+
+for r = 1:N_reg
+    ht = ['HH_', Regions{r}];
+    is_haz_r = resolve_region_hazard_mask(State, struct(), false, ht, N_z);
+    if any(is_haz_r) && isfield(State, 'StationaryDist') && isfield(State.StationaryDist, ht)
+        D_r   = reshape(double(gather(State.StationaryDist.(ht))), [N_a, N_z, J]);
+        z_byj = reshape(sum(D_r, 1), [N_z, J]);
+        z_tot = sum(z_byj, 2);
+        haz_pop_reg(r) = sum(z_tot(is_haz_r));
+    end
+end
+haz_pop_nat = sum(w_hh(:) .* haz_pop_reg(:));
 end

@@ -2,7 +2,7 @@
 
 **Target Branch:** `feat/lifecycle-internal-migration`
 **Date:** 2027-01-02
-**Status:** Tier 1, Tier 2 & Wave M6 Complete (Waves M0–M6 Verified; Ready for Wave M7 Hazard-Zone Managed Retreat)
+**Status:** Tier 1, Tier 2, Wave M6 & Wave M7 Complete (Waves M0–M7 Verified; Ready for Wave M8 OE Diaspora Returners)
 **Prerequisite Completed (Wave M0):**
 - `Educator_Workforce_Overlay` live across NZ, Finland, and Sweden profiles (128 tests green).
 - `Eval_Educator_Workforce_Operator.m` now exposes `Opts.Pupil_Cohort_Mass` and `Params.Pupil_Cohort_Mass_Vec`, ready to couple directly with `PreParenting` (Stage-1 ECE) and `Midlife` (Stage-2 school) relocation.
@@ -91,6 +91,21 @@ When `Enable_Lifecycle_Internal_Migration && Enable_Seam1_QuasiHyperbolic_Bias` 
    preserves exact 0-ULP parity at $\beta_{\text{qh}} = 1.0$ while preventing variance shrinkage toward the `0.50` dispersion floor when Primate Metro exhibits both a strong Phase-1 wage advantage and mildly above-mean post-Phase-1 continuation.
 4. **Non-Double-Counted McFadden / Small-Rosen Ex-Post Logit Regret & `PreParenting` Squeeze:**
    Under Extreme-Value Type-I taste shocks, the ex-post time-consistent expected utility loss from choosing under misperceived `u_row_qh` rather than true `u_row_tc` (including calibrated home-attachment `u_target_4x5` and `whanau_stay_pull`) equals the Kullback-Leibler divergence $D_{\text{KL}}(P^{\text{QH}}_{r, :} \,\|\, P^{\text{TC}}_{r, :}) \ge 0$ scaled by $\frac{\mathrm{d}V_1}{\mathrm{d}u} = \frac{V_{\text{scale}}}{0.18 \, \sigma_{\text{mig}}}$. Because $V_{r, 1}$ already embeds discounted `PreParenting` continuation, `Compute_Migration_Disruption_Ledger.m` records `Present_Bias_Regret_CE_Pct` strictly on Seam 1 (`Launch`) and `0.0` on time-consistent internal seams (zero `Aggregate` double-counting), while exposing `QH_Arrival_Stay_Squeeze_Pop_CE_Pct` ($-\sum_r \Delta s_{\text{Launch}}(r) \bar{V}^{\text{stay}}_r$) on `BySeam.PreParenting` alongside corrective outbound flows, pecuniary friction, disruption, and Tier-2 `Newcomer` whanau buffer loss.
+
+### 3.5 Wave M7 Specification: Hazard-Zone Managed Retreat (`z_enc < 0 -> +abs(z_enc)`) & Stranded Equity
+
+When `Enable_Lifecycle_Internal_Migration && Enable_Hazard_Retreat_Migration` is active (`Hazard_Buyout_Recovery_Share` $\lambda_{\text{buyout}} \in [0.0, 1.0]$) on signed productivity-parcel grids (`ReturnFn_SpatialHH_HazardRetreat.m`, where $z_{\text{enc}} > 0$ denotes clean ground and $z_{\text{enc}} < 0$ denotes an absorbing uninsured/floodplain parcel with productivity $z_{\text{act}} = |z_{\text{enc}}|$), active internal seams (`PreParenting`, `Midlife`, optional `EmptyNest`, `Retirement`) enforce four invariants:
+
+1. **0-ULP Clean-Parcel & Disabled Invariance:**
+   Clean states ($z_{\text{enc}} > 0$) execute the unmodified liquidation loop and diagonal-$z$ sparse seam blocks; enabling Wave M7 on purely positive `z_grid` profiles or evaluating $z_{\text{enc}} > 0$ slices across any $\lambda_{\text{buyout}} \in [0, 1]$ is bit-for-bit (`0-ULP`) invariant.
+2. **Buyout/Haircut Liquidation & Clean-Parcel State Reset ($z_{\text{enc}} < 0 \to +|z_{\text{enc}}|$):**
+   Stayers ($r' = r$) on $z_{\text{enc}} < 0$ incur zero transaction fee and remain in their absorbing hazard state. Cross-region movers ($r' \ne r$) liquidate compromised origin housing at recovery share $\lambda_{\text{buyout}}$:
+   $$W^{\text{liq, haz}}_{s, r \to r'}(a, h) = a + \lambda_{\text{buyout}} (1 - \tau_{\text{tx}}) Q_r h - \kappa^{\text{pec}}_{s, r \to r'}$$
+   and reset onto matched clean productivity $i_z^{\text{clean}} = \arg\min_k |z_r(k) - |z_r(i_z)||$ (`Clean_Z_Map`), evaluating $V^{\text{dest}}_{s, r'}(a^{\text{haz}}_{\text{conv}}(h'), h', \theta_c, z_{i_z^{\text{clean}}}) - \psi^{\text{dis}}_{s, r \to r'}$ across both Tier-1 and Tier-2 (`Anchored`/`Newcomer`) continuation surfaces.
+3. **Adjoint Sparse Forward Mixing & `ReusePostParenting` Cache Guard:**
+   `Precompute_HH_StationaryCache.m` routes off-diagonal hazard movers onto destination clean rows `(lo_a_haz / hi_a_haz, h'^*, theta_c, iz_clean)` via `Dest_Bracket_Lo_Haz` and `Dest_Bracket_WLo_Haz` (`< 1e-14` Markov column conservation), while `Solve_VFI_PhaseSplit.m` automatically invalidates `ReusePostParenting` seam caches whenever `Has_Hazard_Retreat` or $\lambda_{\text{buyout}}$ changes.
+4. **Stranded-Equity & Trapped-Hazard Ledger Decomposition:**
+   `Compute_Migration_Disruption_Ledger.m` decomposes arriving pre-seam hazard cohort mass (`Hazard_PreSeam_Cohort_Share`) into post-seam trapped hazard mass (`Trapped_Hazard_Share` $= \sum_{r, z<0} w_{s,r}(x) P_s(r \mid r, x)$) plus managed-retreat movers (`Hazard_Retreat_Mover_Share_Cohort`), alongside balance-sheet-infeasible lock-in (`Stranded_Infeasible_Hazard_Share`), uncompensated equity haircut (`Hazard_Exit_Haircut_PctGDP`), and whole-population hazard residence (`Trapped_Hazard_Pop_Share_Nat_Pol`).
 
 ---
 
@@ -189,3 +204,14 @@ Add a `Lifecycle_Migration` block to root profiles (`NZ_Dunedin1972`, `FI_Perusk
   4. `src/models/ReturnFn_SpatialHH_HazardRetreat.m` (or hazard `z_enc < 0` overlay helper) and `src/ledgers/Compute_Migration_Disruption_Ledger.m`
 - **Wave M7 Scope (`Enable_Hazard_Retreat_Migration`):**
   - Connect absorbing hazard-zone states (`z_enc < 0`) to active internal seams (`PreParenting`, `Midlife`, `Retirement`): movers relocating out of hazard parcels reset onto clean parcels (`+abs(z_enc)`) subject to YAML-owned buyout/haircut liquidation `Hazard_Buyout_Recovery_Share` ($\lambda_{\text{buyout}}$), and populate `Trapped_Hazard_Share` in `Compute_Migration_Disruption_Ledger.m` (clean parcels `z_enc > 0` remain 0-ULP invariant).
+
+---
+
+## 10. Wave M7 Completion & Wave M8 Kickoff Checklist
+
+- **Wave M7 (`Enable_Hazard_Retreat_Migration`) Completed:**
+  - `src/solvers/Apply_PhaseSeam_Migration_VFI.m`, `src/solvers/Solve_VFI_PhaseSplit.m`, & `src/solvers/Precompute_HH_StationaryCache.m`: Wired YAML-owned `Hazard_Buyout_Recovery_Share` ($\lambda_{\text{buyout}} \in [0, 1]$) liquidation and off-diagonal $z_{\text{enc}} < 0 \to +|z_{\text{enc}}|$ clean-parcel reset across all active internal seams (0-ULP clean-parcel & disabled invariance, literal-audit clean, `ReusePostParenting` cache-safe, and Tier-2 `Newcomer` compatible).
+  - `src/ledgers/Compute_Migration_Disruption_Ledger.m`: Populated `Trapped_Hazard_Share`, `Trapped_Hazard_Cond_Share`, `Stranded_Infeasible_Hazard_Share`, `Hazard_Retreat_Mover_Share_Cohort`, `Hazard_Exit_Haircut_PctGDP`, and `Aggregate.Trapped_Hazard_Pop_Share_*` (zero magic numbers, literal audit clean).
+  - `tests/test_wave_m7_hazard_retreat_migration.m`: Verified schema defaults across NZ/FI/SE twins, 0-ULP clean & disabled parity, sparse off-diagonal `z_enc` reset & interleaved grid permutation invariance, pointwise and equilibrium $\lambda_{\text{buyout}}$ monotonicity, `ReusePostParenting` cache guard, and Tier-2 composition.
+- **Wave M8 Scope (`Enable_OE_Return_Migration` — Final Roadmap Wave):**
+  - Track skill-selected `Launch` emigrants in an auxiliary forward-pass `DiasporaPool` evolving at external benchmarks (`w_External`, `Q_External`), with endogenous boomerang return logits into `{R1..R4, Stay_Abroad}` at `PreParenting` and `Midlife` behind `Enable_OE_Return_Migration` (zero extra VFI cost), and populate `OE_Return_Inflow_Share` in `Compute_Migration_Disruption_Ledger.m`.

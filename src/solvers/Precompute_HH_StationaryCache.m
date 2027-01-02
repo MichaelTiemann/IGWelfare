@@ -233,6 +233,15 @@ for r_orig = 1:N_reg
         H_full = H_raw;
     end
 
+    orig_haz_on = isfield(SeamMeta, 'Has_Hazard_Retreat') && logical(SeamMeta.Has_Hazard_Retreat) && ...
+                  isfield(OM, 'Is_Hazard_Z') && any(OM.Is_Hazard_Z) && ...
+                  isfield(OM, 'Clean_Z_Map') && isfield(OM, 'Dest_Bracket_Lo_Haz');
+    if orig_haz_on
+        is_haz_az     = logical(OM.Is_Hazard_Z(IZ(:)));
+        iz_dest_vec   = double(OM.Clean_Z_Map(IZ(:)));
+        th_z_dest_off = (n_a1 * n_h) * (ITH(:) - 1) + N_a * (iz_dest_vec - 1);
+    end
+
     for r_dest = 1:N_reg
         p_vec = reshape(P_full(:, :, :, :, r_dest), [N_az, 1]);
         if r_dest == r_orig
@@ -249,8 +258,17 @@ for r_orig = 1:N_reg
         lin_3d = IA(:) + n_a1 * (IH(:) - 1) + (n_a1 * n_h) * (hp_vec - 1);
         lo_a   = lo_tbl(lin_3d);
         w_lo   = wl_tbl(lin_3d);
+        if orig_haz_on
+            lo_tbl_h       = OM.Dest_Bracket_Lo_Haz{r_dest};
+            wl_tbl_h       = OM.Dest_Bracket_WLo_Haz{r_dest};
+            lin_3d_h       = lin_3d(is_haz_az);
+            lo_a(is_haz_az) = lo_tbl_h(lin_3d_h);
+            w_lo(is_haz_az) = wl_tbl_h(lin_3d_h);
+            hp_off         = n_a1 * (hp_vec - 1) + th_z_dest_off;
+        else
+            hp_off         = n_a1 * (hp_vec - 1) + th_z_offset;
+        end
         hi_a   = min(n_a1, lo_a + 1);
-        hp_off = n_a1 * (hp_vec - 1) + th_z_offset;
         rows   = [lo_a + hp_off; hi_a + hp_off];
         cols   = [col_vec; col_vec];
         vals   = [p_vec .* w_lo; p_vec .* (1.0 - w_lo)];

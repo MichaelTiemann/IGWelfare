@@ -1,5 +1,5 @@
 function [V_mig_by_reg, SeamMeta] = Apply_PhaseSeam_Migration_VFI( ...
-    V_stay_by_reg, V_move_by_reg, SeamSpec, n_a, n_z, a_grid, Params, Regions, Backend)
+    V_stay_by_reg, V_move_by_reg, SeamSpec, n_a, n_z, a_grid, Params, Regions, Backend, varargin)
 %% VECTORIZED BOUNDARY MIGRATION OPERATOR FOR PHASE-SPLIT BACKWARD INDUCTION
 % File: src/solvers/Apply_PhaseSeam_Migration_VFI.m
 % Evaluates endogenous cross-region sorting, housing liquidation, optimal destination
@@ -23,6 +23,10 @@ if ~has_distinct_move
 end
 if nargin < 9
     Backend = []; %#ok<NASGU>
+end
+z_grid_in = struct();
+if ~isempty(varargin) && isstruct(varargin{1})
+    z_grid_in = varargin{1};
 end
 
 N_reg    = numel(Regions);
@@ -66,6 +70,29 @@ sigma_s  = double(SeamSpec.Logit_Dispersion);
 K_pec    = double(SeamSpec.Pecuniary_Move_Cost_Reg);
 Psi_dis  = double(SeamSpec.Disruption_Utility_Reg);
 
+mig_master_on = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
+haz_gate_on   = mig_master_on && isfield(Params, 'Enable_Hazard_Retreat_Migration') && logical(Params.Enable_Hazard_Retreat_Migration);
+lam_buyout    = 1.0;
+if haz_gate_on && isfield(Params, 'Hazard_Buyout_Recovery_Share')
+    lam_buyout = double(Params.Hazard_Buyout_Recovery_Share);
+    assert(isfinite(lam_buyout) && lam_buyout >= 0.0 && lam_buyout <= 1.0, ...
+        'IGWelfare:InvalidHazardBuyoutShare', ...
+        'Params.Hazard_Buyout_Recovery_Share must lie in [0, 1].');
+end
+z_by_reg     = cell(1, N_reg);
+has_haz_by_r = false(1, N_reg);
+if haz_gate_on
+    for r = 1:N_reg
+        ht = Names_HH{r};
+        if isfield(z_grid_in, ht) && numel(z_grid_in.(ht)) == N_z
+            zv = reshape(double(gather(z_grid_in.(ht))), [N_z, 1]);
+            z_by_reg{r}     = zv;
+            has_haz_by_r(r) = any(zv < 0.0);
+        end
+    end
+end
+haz_active = haz_gate_on && any(has_haz_by_r);
+
 % Gather continuation value surfaces once on CPU in [n_a1, n_h * n_rest] layout for O(1) vectorized bracket lookup
 V_stay_cpu = cell(1, N_reg);
 V_move_cpu = cell(1, N_reg);
@@ -84,12 +111,39 @@ for r_orig = 1:N_reg
     orig_hh = Names_HH{r_orig};
     Q_orig  = Q_vec(r_orig);
 
+    orig_has_haz = haz_active && has_haz_by_r(r_orig);
+    is_haz_z     = false(N_z, 1);
+    z_clean_map  = (1:N_z)';
+    haz_cols     = zeros(1, 0);
+    clean_cols_h = zeros(1, 0);
+    if orig_has_haz
+        zv_orig  = z_by_reg{r_orig};
+        is_haz_z = (zv_orig < 0.0);
+        for iz = 1:N_z
+            if is_haz_z(iz)
+                [~, icl] = min(abs(zv_orig - abs(zv_orig(iz))));
+                z_clean_map(iz) = icl;
+            end
+        end
+        th_idx_mat    = repmat((1:n_th_sl)', [1, N_z]);
+        clean_z_mat   = repmat(reshape(z_clean_map, [1, N_z]), [n_th_sl, 1]);
+        clean_rest_mp = reshape(th_idx_mat + n_th_sl * (clean_z_mat - 1), [1, n_rest]);
+        is_haz_rest   = reshape(repmat(reshape(is_haz_z, [1, N_z]), [n_th_sl, 1]), [1, n_rest]);
+        haz_cols      = find(is_haz_rest);
+        clean_cols_h  = clean_rest_mp(haz_cols);
+    end
+
     % Candidate destination values V_cand: [n_a1, n_h, n_rest, N_reg]
     V_cand    = -inf(n_a1, n_h, n_rest, N_reg);
     h_opt_idx = ones(n_a1, n_h, n_rest, N_reg);
     a_lo_idx  = zeros(n_a1, n_h, N_reg);
     a_lo_wgt  = zeros(n_a1, n_h, N_reg);
     feas_h_3d = false(n_a1, n_h, n_h, N_reg);
+    if orig_has_haz
+        feas_h_haz_3d = false(n_a1, n_h, n_h, N_reg);
+        lo_by_hp_haz  = ones(n_a1, n_h, n_h);
+        wg_by_hp_haz  = ones(n_a1, n_h, n_h);
+    end
     if has_distinct_move
         V_cand_anc = -inf(n_a1, n_h, n_rest, N_reg);
     end
@@ -118,6 +172,9 @@ for r_orig = 1:N_reg
             a_lo_wgt(:, :, r_dest)     = id_w;
             for hp = 1:n_h
                 feas_h_3d(:, hp, hp, r_dest) = true;
+                if orig_has_haz
+                    feas_h_haz_3d(:, hp, hp, r_dest) = true;
+                end
             end
             continue;
         end
@@ -217,9 +274,101 @@ for r_orig = 1:N_reg
         % Also record modal/state-specific bracket lookup table per hp so forward push is exact for every (th, z)
         Origin_Meta.(orig_hh).Dest_Bracket_Lo{r_dest}  = lo_by_hp;
         Origin_Meta.(orig_hh).Dest_Bracket_WLo{r_dest} = wg_by_hp;
+
+        % Wave M7: Hazard-parcel movers (z_enc < 0) liquidate at lam_buyout and reset onto clean +abs(z_enc)
+        if orig_has_haz && ~isempty(haz_cols)
+            n_haz_r      = numel(haz_cols);
+            col_haz      = reshape(1:n_haz_r, [1, 1, n_haz_r]);
+            W_liq_haz    = a_vec + (lam_buyout * (1.0 - tau_tx) * Q_orig) .* h_vec - kap_od;
+            best_val_haz = -inf(n_a1, n_h, n_haz_r);
+            best_hp_haz  = ones(n_a1, n_h, n_haz_r);
+            if has_distinct_move
+                best_anc_haz = -inf(n_a1, n_h, n_haz_r);
+            end
+            lo_by_hp_haz(:) = 1;
+            wg_by_hp_haz(:) = 1.0;
+
+            for hp = 1:n_h
+                a_conv_h = W_liq_haz - Q_dest * h_vec(hp);
+                feas_h   = (a_conv_h >= a_min);
+                feas_h_haz_3d(:, :, hp, r_dest) = feas_h;
+                if ~any(feas_h(:))
+                    continue;
+                end
+
+                a_clamp_h = min(a_max, max(a_min, a_conv_h));
+                a_flat_h  = a_clamp_h(:);
+
+                [~, up_h] = max(a_vec > a_flat_h', [], 1);
+                lo_h      = max(1, up_h(:) - 1);
+                bot_h     = (a_flat_h <= a_min);
+                top_h     = (a_flat_h >= a_max);
+                lo_h(bot_h) = 1;
+                lo_h(top_h) = max(1, n_a1 - 1);
+
+                if n_a1 > 1
+                    w_lo_h = 1.0 - (a_flat_h - a_vec(lo_h)) ./ da_vec(lo_h);
+                    w_lo_h(bot_h) = 1.0;
+                    w_lo_h(top_h) = 0.0;
+                    hi_h = lo_h + 1;
+                else
+                    w_lo_h = ones(size(lo_h));
+                    hi_h   = lo_h;
+                end
+
+                lo_mat_h = reshape(lo_h,   [n_a1, n_h]);
+                hi_mat_h = reshape(hi_h,   [n_a1, n_h]);
+                w_mat_h  = reshape(w_lo_h, [n_a1, n_h]);
+                lo_by_hp_haz(:, :, hp) = lo_mat_h;
+                wg_by_hp_haz(:, :, hp) = w_mat_h;
+
+                V_hp_haz_2d = reshape(V_dest(:, hp, clean_cols_h), [n_a1, n_haz_r]);
+                lin_lo_h    = lo_mat_h + n_a1 * (col_haz - 1);
+                lin_hi_h    = hi_mat_h + n_a1 * (col_haz - 1);
+                Vh_lo       = V_hp_haz_2d(lin_lo_h);
+                Vh_hi       = V_hp_haz_2d(lin_hi_h);
+                Vh_int      = w_mat_h .* Vh_lo + (1.0 - w_mat_h) .* Vh_hi;
+                ex_lo_h     = repmat(w_mat_h == 1.0, [1, 1, n_haz_r]);
+                ex_hi_h     = repmat(w_mat_h == 0.0, [1, 1, n_haz_r]);
+                Vh_int(ex_lo_h) = Vh_lo(ex_lo_h);
+                Vh_int(ex_hi_h) = Vh_hi(ex_hi_h);
+                Vh_int          = Vh_int - psi_od;
+                infeas_h3       = repmat(~feas_h, [1, 1, n_haz_r]);
+                Vh_int(infeas_h3) = -inf;
+
+                bet_h               = (Vh_int > best_val_haz);
+                best_val_haz(bet_h) = Vh_int(bet_h);
+                best_hp_haz(bet_h)  = hp;
+
+                if has_distinct_move
+                    Va_haz_2d = reshape(V_dest_anc(:, hp, clean_cols_h), [n_a1, n_haz_r]);
+                    Vah_lo    = Va_haz_2d(lin_lo_h);
+                    Vah_hi    = Va_haz_2d(lin_hi_h);
+                    Vah_int   = w_mat_h .* Vah_lo + (1.0 - w_mat_h) .* Vah_hi;
+                    Vah_int(ex_lo_h)   = Vah_lo(ex_lo_h);
+                    Vah_int(ex_hi_h)   = Vah_hi(ex_hi_h);
+                    Vah_int            = Vah_int - psi_od;
+                    Vah_int(infeas_h3) = -inf;
+                    bet_ah                = (Vah_int > best_anc_haz);
+                    best_anc_haz(bet_ah)  = Vah_int(bet_ah);
+                end
+            end
+
+            V_cand(:, :, haz_cols, r_dest)    = best_val_haz;
+            h_opt_idx(:, :, haz_cols, r_dest) = best_hp_haz;
+            if has_distinct_move
+                V_cand_anc(:, :, haz_cols, r_dest) = best_anc_haz;
+            end
+            Origin_Meta.(orig_hh).Dest_Bracket_Lo_Haz{r_dest}  = lo_by_hp_haz;
+            Origin_Meta.(orig_hh).Dest_Bracket_WLo_Haz{r_dest} = wg_by_hp_haz;
+        end
     end
     Origin_Meta.(orig_hh).Dest_Bracket_Lo{r_orig}  = repmat(id_lo, [1, 1, n_h]);
     Origin_Meta.(orig_hh).Dest_Bracket_WLo{r_orig} = repmat(id_w,  [1, 1, n_h]);
+    if orig_has_haz
+        Origin_Meta.(orig_hh).Dest_Bracket_Lo_Haz{r_orig}  = repmat(id_lo, [1, 1, n_h]);
+        Origin_Meta.(orig_hh).Dest_Bracket_WLo_Haz{r_orig} = repmat(id_w,  [1, 1, n_h]);
+    end
 
     % Stabilized Extreme-Value Type-I Log-Sum-Exp across destinations r_dest = 1..N_reg
     V_bar     = max(V_cand, [], 4);                                % [n_a1, n_h, n_rest]
@@ -254,6 +403,11 @@ for r_orig = 1:N_reg
     Origin_Meta.(orig_hh).V_Stay_Origin = reshape(V_stay_cpu{r_orig}, [n_a1, n_h, n_th_sl, N_z]);
     Origin_Meta.(orig_hh).V_Mig_Origin  = reshape(V_mig_3d,           [n_a1, n_h, n_th_sl, N_z]);
     Origin_Meta.(orig_hh).Feasible_Dest = reshape(any(feas_h_3d, 3), [n_a1, n_h, N_reg]); % [n_a1, n_h, N_reg]
+    Origin_Meta.(orig_hh).Is_Hazard_Z   = is_haz_z;
+    Origin_Meta.(orig_hh).Clean_Z_Map   = z_clean_map;
+    if orig_has_haz
+        Origin_Meta.(orig_hh).Feasible_Dest_Haz = reshape(any(feas_h_haz_3d, 3), [n_a1, n_h, N_reg]);
+    end
 
     if has_distinct_move
         V_bar_anc     = max(V_cand_anc, [], 4);
@@ -280,8 +434,10 @@ SeamMeta = struct( ...
     'j_prev',                    SeamSpec.j_prev, ...
     'Grid_Age_Yrs',              SeamSpec.Grid_Age_Yrs, ...
     'Is_PostParenting_4D',       SeamSpec.Is_PostParenting_4D, ...
-    'Has_Newcomer_Whanau_Wedge', has_distinct_move, ...
-    'Logit_Dispersion',          sigma_s, ...
+    'Has_Newcomer_Whanau_Wedge',    has_distinct_move, ...
+    'Has_Hazard_Retreat',           haz_active, ...
+    'Hazard_Buyout_Recovery_Share', lam_buyout, ...
+    'Logit_Dispersion',             sigma_s, ...
     'Housing_Tx_Cost_Rate',      tau_tx, ...
     'Pecuniary_Move_Cost_Reg',   K_pec, ...
     'Disruption_Utility_Reg',    Psi_dis, ...
