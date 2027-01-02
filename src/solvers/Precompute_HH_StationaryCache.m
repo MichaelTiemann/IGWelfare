@@ -90,6 +90,8 @@ if mig_on
     else
         SeamPlan = Resolve_Migration_Seam_Indices(Params);
     end
+    SeamPlan.Launch_Mass_Flow_Enabled    = mig_on && (~isfield(Params, 'Enable_Launch_Domestic_Mass_Flow') || logical(Params.Enable_Launch_Domestic_Mass_Flow));
+    SeamPlan.OE_Return_Migration_Enabled = mig_on && isfield(Params, 'Enable_OE_Return_Migration') && logical(Params.Enable_OE_Return_Migration);
     Cache.MigSeamPlan = SeamPlan;
     ref_hh   = ['HH_', Regions{1}];
     n_a_ref  = Cache.(ref_hh).n_a_vec;
@@ -110,6 +112,15 @@ if mig_on
         end
     end
     Cache.MigSeamOps = SeamOps;
+
+    oe_on = SeamPlan.Launch_Mass_Flow_Enabled && SeamPlan.OE_Return_Migration_Enabled;
+    Cache.OE_Return_Enabled = oe_on;
+    if oe_on
+        Cache.OE_Diaspora = build_oe_diaspora_cache( ...
+            Policy, a_grid, pi_z, Params, Regions, SeamPlan, newcomer_on, j_p2_new, base_w);
+    end
+else
+    Cache.OE_Return_Enabled = false;
 end
 end
 
@@ -276,4 +287,380 @@ for r_orig = 1:N_reg
         Blocks{r_orig, r_dest} = sparse(rows(nz), cols(nz), vals(nz), N_az, N_az);
     end
 end
+end
+
+
+function OECache = build_oe_diaspora_cache(Policy, a_grid, pi_z, Params, Regions, SeamPlan, newcomer_on, j_p2_new, base_w)
+N_reg   = numel(Regions);
+ref_hh  = ['HH_', Regions{1}];
+a_all   = double(gather(a_grid.(ref_hh)));
+n_a_vec = size(Policy.(ref_hh));
+if numel(n_a_vec) == 4
+    % Guard unused reshaped branch; extract true dimensions from MigSeams or Policy
+    n_a1 = size(Policy.(ref_hh), 2);
+end
+if isfield(Policy, 'MigSeams') && isstruct(Policy.MigSeams) && ~isempty(fieldnames(Policy.MigSeams))
+    ms_f = fieldnames(Policy.MigSeams);
+    M0   = Policy.MigSeams.(ms_f{1});
+    n_a1 = M0.n_a1;
+    n_h  = M0.n_h;
+    N_z  = M0.N_z;
+else
+    n_a1 = size(Policy.(ref_hh), 2);
+    n_h  = size(Policy.(ref_hh), 3);
+    N_z  = size(Policy.(ref_hh), 5);
+end
+n_th  = numel(a_all) - n_a1 - n_h;
+N_a   = n_a1 * n_h * n_th;
+N_ah  = n_a1 * n_h;
+N_ahz = N_ah * N_z;
+
+a_vec  = reshape(a_all(1:n_a1), [n_a1, 1]);
+h_vec  = reshape(a_all((n_a1 + 1):(n_a1 + n_h)), [n_h, 1]);
+a_min  = a_vec(1);
+a_max  = a_vec(end);
+da_vec = a_vec(2:end) - a_vec(1:(end - 1));
+
+pi_raw = double(gather(pi_z.(ref_hh)));
+z_abs  = ones(N_z, 1);
+clean_z_map = (1:N_z)';
+is_clean_z  = true(N_z, 1);
+if isfield(Policy, 'MigSeams') && isstruct(Policy.MigSeams) && ~isempty(fieldnames(Policy.MigSeams))
+    ms_f = fieldnames(Policy.MigSeams);
+    OM0  = Policy.MigSeams.(ms_f{1}).Origin.(ref_hh);
+    if isfield(OM0, 'Is_Hazard_Z') && numel(OM0.Is_Hazard_Z) == N_z && any(OM0.Is_Hazard_Z)
+        is_clean_z  = ~logical(OM0.Is_Hazard_Z(:));
+        clean_z_map = double(OM0.Clean_Z_Map(:));
+    end
+end
+pi_clean = zeros(N_z, N_z);
+for iz_r = 1:N_z
+    src_r = clean_z_map(iz_r);
+    for iz_c = 1:N_z
+        dst_c = clean_z_map(iz_c);
+        pi_clean(iz_r, dst_c) = pi_clean(iz_r, dst_c) + pi_raw(src_r, iz_c);
+    end
+    rs = sum(pi_clean(iz_r, :));
+    if rs > 1e-15
+        pi_clean(iz_r, :) = pi_clean(iz_r, :) / rs;
+    else
+        pi_clean(iz_r, src_r) = 1.0;
+    end
+end
+
+if isstruct(Params.r) && isfield(Params.r, ref_hh)
+    r_val = double(Params.r.(ref_hh));
+else
+    r_val = double(Params.r);
+end
+dt_val   = double(Params.dt);
+w_ext    = double(Params.w_External);
+Q_ext    = double(Params.Q_External);
+sav_oe   = double(Params.OE_Savings_Rate_External);
+rent_oe  = double(Params.OE_Rent_Cost_Rate_External);
+p_up_5yr = min(1.0, max(0.0, double(Params.OE_Skill_Upgrade_Prob_5Yr)));
+p_up     = 1.0 - ((1.0 - p_up_5yr) ^ (dt_val / 5));
+
+% Build sparse [N_ahz x N_ahz] overseas asset-savings + career skill-upgrade Markov operator
+[IA3, IH3, IZ3] = ndgrid(1:n_a1, 1:n_h, 1:N_z);
+a_cur    = a_vec(IA3(:));
+h_cur    = h_vec(IH3(:));
+z_cur    = z_abs(IZ3(:));
+net_flow = max(0.0, sav_oe .* w_ext .* h_cur .* z_cur - rent_oe * Q_ext);
+a_next   = min(a_max, max(a_min, (1.0 + r_val) .* a_cur + dt_val .* net_flow));
+
+[~, up_ix] = max(a_vec > a_next', [], 1);
+lo_ix      = max(1, up_ix(:) - 1);
+off_bot    = (a_next <= a_min);
+off_top    = (a_next >= a_max);
+lo_ix(off_bot) = 1;
+lo_ix(off_top) = max(1, n_a1 - 1);
+if n_a1 > 1
+    w_lo_a = 1.0 - (a_next - a_vec(lo_ix)) ./ da_vec(lo_ix);
+    w_lo_a(off_bot) = 1.0;
+    w_lo_a(off_top) = 0.0;
+    hi_ix = lo_ix + 1;
+else
+    w_lo_a = ones(N_ahz, 1);
+    hi_ix  = lo_ix;
+end
+
+ih_stay = IH3(:);
+ih_up   = min(n_h, ih_stay + 1);
+iz_dest = clean_z_map(IZ3(:));
+z_off3  = N_ah * (iz_dest - 1);
+col3    = (1:N_ahz)';
+
+r_ll = lo_ix + n_a1 * (ih_stay - 1) + z_off3;
+r_hl = hi_ix + n_a1 * (ih_stay - 1) + z_off3;
+r_lu = lo_ix + n_a1 * (ih_up   - 1) + z_off3;
+r_hu = hi_ix + n_a1 * (ih_up   - 1) + z_off3;
+
+v_ll = (1.0 - p_up) .* w_lo_a;
+v_hl = (1.0 - p_up) .* (1.0 - w_lo_a);
+v_lu = p_up .* w_lo_a;
+v_hu = p_up .* (1.0 - w_lo_a);
+
+rows_oe = [r_ll; r_hl; r_lu; r_hu];
+cols_oe = [col3; col3; col3; col3];
+vals_oe = [v_ll; v_hl; v_lu; v_hu];
+nz_oe   = (vals_oe > 0.0);
+GammaT_OE = sparse(rows_oe(nz_oe), cols_oe(nz_oe), vals_oe(nz_oe), N_ahz, N_ahz);
+
+% Default Launch relative diaspora mass fallback from u_target_4x5 when PushForward_HH_Dist runs standalone
+rel_mass_fb = 0.0;
+if isfield(Params, 'u_target_4x5') && size(Params.u_target_4x5, 1) == N_reg && size(Params.u_target_4x5, 2) == (N_reg + 1)
+    u_fb   = double(Params.u_target_4x5);
+    exp_fb = exp(u_fb - max(u_fb, [], 2));
+    pi_fb  = exp_fb ./ max(1e-15, sum(exp_fb, 2));
+    e_fb   = sum(base_w(:) .* pi_fb(:, N_reg + 1));
+    rel_mass_fb = e_fb / max(1e-15, 1.0 - e_fb);
+end
+h_fb_w = h_vec / max(1e-12, sum(h_vec));
+
+% Precompute endogenous boomerang return operators at PreParenting and Midlife (zero extra VFI solves)
+tau_tx   = double(Params.Mig_Housing_Tx_Cost_Rate);
+kap_oe   = double(Params.OE_Return_Pecuniary_Cost);
+gam_home = double(Params.OE_Return_Home_Attachment);
+eta_ece  = double(Params.OE_Return_ECE_School_Elasticity);
+sig_oe   = double(Params.OE_Return_Logit_Dispersion);
+
+Q_vec      = zeros(N_reg, 1);
+Q_base_vec = zeros(N_reg, 1);
+w_vec      = zeros(N_reg, 1);
+w_base_vec = zeros(N_reg, 1);
+K_wh_vec   = zeros(N_reg, 1);
+g1_vec     = zeros(N_reg, 1);
+g2_vec     = zeros(N_reg, 1);
+g1_base    = 0.0;
+g2_base    = 0.0;
+if isfield(Params, 'G_ece1_sched') && ~isempty(Params.G_ece1_sched)
+    g1_base = double(Params.G_ece1_sched(1));
+end
+if isfield(Params, 'G_ece2_sched') && ~isempty(Params.G_ece2_sched)
+    g2_base = double(Params.G_ece2_sched(1));
+end
+
+for r = 1:N_reg
+    ht = ['HH_', Regions{r}];
+    Q_vec(r) = double(Params.Q_reg.(ht));
+    if isfield(Params, 'Q_reg_base') && isfield(Params.Q_reg_base, ht)
+        Q_base_vec(r) = double(Params.Q_reg_base.(ht));
+    else
+        Q_base_vec(r) = Q_vec(r);
+    end
+    w_vec(r) = double(Params.w_reg.(ht));
+    if isfield(Params, 'w_reg_base') && isfield(Params.w_reg_base, ht)
+        w_base_vec(r) = double(Params.w_reg_base.(ht));
+    else
+        w_base_vec(r) = w_vec(r);
+    end
+    if isfield(Params, 'K_whanau') && isstruct(Params.K_whanau) && isfield(Params.K_whanau, ht)
+        K_wh_vec(r) = mean(double(gather(Params.K_whanau.(ht)(:))));
+    elseif isfield(Params, 'K_whanau_base_vec') && numel(Params.K_whanau_base_vec) >= r
+        K_wh_vec(r) = double(Params.K_whanau_base_vec(r));
+    end
+    if isfield(Params, 'G_ece_stage1')
+        if isstruct(Params.G_ece_stage1) && isfield(Params.G_ece_stage1, ht)
+            g1_vec(r) = double(Params.G_ece_stage1.(ht));
+        else
+            g1_vec(r) = double(Params.G_ece_stage1);
+        end
+    else
+        g1_vec(r) = g1_base;
+    end
+    if isfield(Params, 'G_ece_stage2')
+        if isstruct(Params.G_ece_stage2) && isfield(Params.G_ece_stage2, ht)
+            g2_vec(r) = double(Params.G_ece_stage2.(ht));
+        else
+            g2_vec(r) = double(Params.G_ece_stage2);
+        end
+    else
+        g2_vec(r) = g2_base;
+    end
+end
+
+h_mean     = sum(h_vec) / max(1, n_h);
+K_wh_mean  = sum(K_wh_vec) / max(1, N_reg);
+ith_by_ih  = min(max(1, n_th), max(1, (1:n_h)' + 1));
+ReturnOps  = struct();
+
+for ks = 1:SeamPlan.N_Active_Internal
+    S_k = SeamPlan.Active_Internal_Seams(ks);
+    sid = S_k.Seam_ID;
+    if strcmp(sid, 'PreParenting')
+        p0_s = double(Params.OE_Return_Base_Hazard_PreParenting);
+    elseif strcmp(sid, 'Midlife')
+        p0_s = double(Params.OE_Return_Base_Hazard_Midlife);
+    else
+        continue;
+    end
+
+    if ~(isfield(Policy, 'MigSeams') && isfield(Policy.MigSeams, sid))
+        continue;
+    end
+    Meta_s = Policy.MigSeams.(sid);
+
+    % Extract solved destination continuation surfaces at seam age j_idx (Newcomer surface when Tier 2 active)
+    V_surf_4d = zeros(n_a1, n_h, N_z, N_reg);
+    rel_p2_ix = find(j_p2_new == S_k.j_idx, 1);
+    use_new_v = newcomer_on && ~isempty(rel_p2_ix) && isfield(Policy, 'MigNewcomer') && ...
+                isfield(Policy.MigNewcomer, 'V_Phase2');
+
+    for r = 1:N_reg
+        ht = ['HH_', Regions{r}];
+        if use_new_v && isfield(Policy.MigNewcomer.V_Phase2, ht)
+            V_raw = double(gather(Policy.MigNewcomer.V_Phase2.(ht)(:, :, :, :, rel_p2_ix)));
+            n_ths = size(V_raw, 3);
+        else
+            V_raw = double(gather(Meta_s.Origin.(ht).V_Stay_Origin));
+            n_ths = size(V_raw, 3);
+        end
+        for ih = 1:n_h
+            th_ix = min(n_ths, ith_by_ih(ih));
+            for iz = 1:N_z
+                iz_cl = clean_z_map(iz);
+                V_surf_4d(:, ih, iz, r) = reshape(V_raw(:, ih, th_ix, iz_cl), [n_a1, 1]);
+            end
+        end
+    end
+
+    P_dom_4d   = zeros(n_a1, n_h, N_z, N_reg);
+    P_stay_3d  = ones(n_a1, n_h, N_z);
+    Ret_Blocks = cell(1, N_reg);
+    lo_ret_3d  = ones(n_a1, n_h, N_reg);
+    wl_ret_3d  = ones(n_a1, n_h, N_reg);
+    pec_unit   = zeros(n_a1, n_h, N_reg);
+
+    for r = 1:N_reg
+        pec_unit(:, :, r) = repmat(reshape(kap_oe + (tau_tx * Q_vec(r)) .* h_vec, [1, n_h]), [n_a1, 1]);
+    end
+
+    if p0_s > 0.0
+        clean_mask_4d = repmat(reshape(is_clean_z, [1, 1, N_z, 1]), [n_a1, n_h, 1, N_reg]);
+        fin_v         = isfinite(V_surf_4d) & clean_mask_4d;
+        if any(fin_v(:))
+            v_vals = V_surf_4d(fin_v);
+            v_anch = sum(v_vals) / max(1, numel(v_vals));
+            v_std  = max(1e-12, std(v_vals));
+        else
+            v_anch = 0.0;
+            v_std  = 1.0;
+        end
+        u0_base = log(max(1e-15, p0_s) / max(1e-15, (1.0 - p0_s) * N_reg));
+        U_dom   = -inf(n_a1, n_h, N_z, N_reg);
+
+        for r = 1:N_reg
+            q_cool_pull = (Q_base_vec(r) - Q_vec(r)) / max(1e-12, Q_ext);
+            w_gain_pull = (w_vec(r) - w_base_vec(r)) / max(1e-12, w_ext);
+            ece_denom   = max(1.0, Q_vec(r) / max(1e-12, Q_ext));
+            ece_gain    = ((g1_vec(r) - g1_base) + (g2_vec(r) - g2_base)) / ece_denom;
+            home_pull   = gam_home * (K_wh_vec(r) - K_wh_mean);
+
+            for ih = 1:n_h
+                hv    = h_vec(ih);
+                a_ret = a_vec - kap_oe - (tau_tx * Q_vec(r) * hv);
+                feas  = (a_ret >= a_min);
+                if ~any(feas)
+                    continue;
+                end
+                a_cl  = min(a_max, max(a_min, a_ret));
+                [~, up_r] = max(a_vec > a_cl', [], 1);
+                lo_r      = max(1, up_r(:) - 1);
+                bot_r     = (a_cl <= a_min);
+                top_r     = (a_cl >= a_max);
+                lo_r(bot_r) = 1;
+                lo_r(top_r) = max(1, n_a1 - 1);
+                if n_a1 > 1
+                    w_lo_r = 1.0 - (a_cl - a_vec(lo_r)) ./ da_vec(lo_r);
+                    w_lo_r(bot_r) = 1.0;
+                    w_lo_r(top_r) = 0.0;
+                    hi_r = lo_r + 1;
+                else
+                    w_lo_r = ones(n_a1, 1);
+                    hi_r   = lo_r;
+                end
+                lo_ret_3d(:, ih, r) = lo_r;
+                wl_ret_3d(:, ih, r) = w_lo_r;
+
+                dep_ratio = min(1.0, max(0.0, a_ret ./ max(1e-12, Q_vec(r) * hv)));
+                skill_rel = hv / max(1e-12, h_mean);
+
+                for iz = 1:N_z
+                    v_col = V_surf_4d(:, ih, iz, r);
+                    v_lo  = v_col(lo_r);
+                    v_hi  = v_col(hi_r);
+                    v_int = w_lo_r .* v_lo + (1.0 - w_lo_r) .* v_hi;
+                    v_int(w_lo_r == 1.0) = v_lo(w_lo_r == 1.0);
+                    v_int(w_lo_r == 0.0) = v_hi(w_lo_r == 0.0);
+
+                    v_z   = (v_int - v_anch) ./ v_std;
+                    u_col = u0_base + (v_z + home_pull + skill_rel * (w_gain_pull + eta_ece * ece_gain) + ...
+                            (1.0 + dep_ratio) .* q_cool_pull) ./ max(1e-12, sig_oe);
+                    u_col(~feas) = -inf;
+                    U_dom(:, ih, iz, r) = u_col;
+                end
+            end
+        end
+
+        U_all     = cat(4, U_dom, zeros(n_a1, n_h, N_z, 1));
+        u_max     = max(U_all, [], 4);
+        exp_u     = exp(U_all - u_max);
+        P_all     = exp_u ./ max(1e-15, sum(exp_u, 4));
+        P_dom_4d  = P_all(:, :, :, 1:N_reg);
+        P_stay_3d = P_all(:, :, :, N_reg + 1);
+    end
+
+    Stay_Block = sparse(col3, col3, reshape(P_stay_3d, [N_ahz, 1]), N_ahz, N_ahz);
+    th_ret_vec = ith_by_ih(IH3(:));
+    iz_cl_vec  = clean_z_map(IZ3(:));
+    thz_off_4d = (n_a1 * n_h) * (th_ret_vec - 1) + N_a * (iz_cl_vec - 1);
+
+    for r = 1:N_reg
+        p_r_vec = reshape(P_dom_4d(:, :, :, r), [N_ahz, 1]);
+        if ~any(p_r_vec > 0.0)
+            Ret_Blocks{r} = sparse(N_a * N_z, N_ahz);
+            continue;
+        end
+        lin_ah = IA3(:) + n_a1 * (IH3(:) - 1);
+        lo_tbl = reshape(lo_ret_3d(:, :, r), [N_ah, 1]);
+        wl_tbl = reshape(wl_ret_3d(:, :, r), [N_ah, 1]);
+        lo_a_r = lo_tbl(lin_ah);
+        w_lo_r = wl_tbl(lin_ah);
+        hi_a_r = min(n_a1, lo_a_r + 1);
+        h_off4 = n_a1 * (IH3(:) - 1) + thz_off_4d;
+
+        rows_r = [lo_a_r + h_off4; hi_a_r + h_off4];
+        cols_r = [col3; col3];
+        vals_r = [p_r_vec .* w_lo_r; p_r_vec .* (1.0 - w_lo_r)];
+        nz_r   = (vals_r > 0.0);
+        Ret_Blocks{r} = sparse(rows_r(nz_r), cols_r(nz_r), vals_r(nz_r), N_a * N_z, N_ahz);
+    end
+
+    ReturnOps.(sid) = struct( ...
+        'Seam_ID',             sid, ...
+        'j_idx',               S_k.j_idx, ...
+        'Base_Hazard',         p0_s, ...
+        'Choice_Prob_Dom',     P_dom_4d, ...
+        'Stay_Abroad_Prob',    P_stay_3d, ...
+        'Stay_Block',          Stay_Block, ...
+        'Return_Blocks',       {Ret_Blocks}, ...
+        'Pecuniary_Cost_Unit', pec_unit);
+end
+
+OECache = struct( ...
+    'n_a1',                 n_a1, ...
+    'n_h',                  n_h, ...
+    'n_th',                 n_th, ...
+    'N_z',                  N_z, ...
+    'N_ah',                 N_ah, ...
+    'N_ahz',                N_ahz, ...
+    'a_vec',                a_vec, ...
+    'h_vec',                h_vec, ...
+    'Clean_Z_Map',          clean_z_map, ...
+    'GammaT_OE',            GammaT_OE, ...
+    'pi_z_OE',              pi_clean, ...
+    'Default_Rel_Dom_Mass', rel_mass_fb, ...
+    'Fallback_Skill_W',     h_fb_w, ...
+    'ReturnOps',            ReturnOps);
 end

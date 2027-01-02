@@ -2,7 +2,7 @@
 
 **Target Branch:** `feat/lifecycle-internal-migration`
 **Date:** 2027-01-02
-**Status:** Tier 1, Tier 2, Wave M6 & Wave M7 Complete (Waves M0–M7 Verified; Ready for Wave M8 OE Diaspora Returners)
+**Status:** Roadmap Complete — Tier 1, Tier 2, & Tier 2/3 Extensions Verified (Waves M0–M8 Complete; 139/139 Tests)
 **Prerequisite Completed (Wave M0):**
 - `Educator_Workforce_Overlay` live across NZ, Finland, and Sweden profiles (128 tests green).
 - `Eval_Educator_Workforce_Operator.m` now exposes `Opts.Pupil_Cohort_Mass` and `Params.Pupil_Cohort_Mass_Vec`, ready to couple directly with `PreParenting` (Stage-1 ECE) and `Midlife` (Stage-2 school) relocation.
@@ -106,6 +106,19 @@ When `Enable_Lifecycle_Internal_Migration && Enable_Hazard_Retreat_Migration` is
    `Precompute_HH_StationaryCache.m` routes off-diagonal hazard movers onto destination clean rows `(lo_a_haz / hi_a_haz, h'^*, theta_c, iz_clean)` via `Dest_Bracket_Lo_Haz` and `Dest_Bracket_WLo_Haz` (`< 1e-14` Markov column conservation), while `Solve_VFI_PhaseSplit.m` automatically invalidates `ReusePostParenting` seam caches whenever `Has_Hazard_Retreat` or $\lambda_{\text{buyout}}$ changes.
 4. **Stranded-Equity & Trapped-Hazard Ledger Decomposition:**
    `Compute_Migration_Disruption_Ledger.m` decomposes arriving pre-seam hazard cohort mass (`Hazard_PreSeam_Cohort_Share`) into post-seam trapped hazard mass (`Trapped_Hazard_Share` $= \sum_{r, z<0} w_{s,r}(x) P_s(r \mid r, x)$) plus managed-retreat movers (`Hazard_Retreat_Mover_Share_Cohort`), alongside balance-sheet-infeasible lock-in (`Stranded_Infeasible_Hazard_Share`), uncompensated equity haircut (`Hazard_Exit_Haircut_PctGDP`), and whole-population hazard residence (`Trapped_Hazard_Pop_Share_Nat_Pol`).
+
+### 3.6 Wave M8 Specification: Overseas Experience (`OE`) Diaspora Pool & Boomerang Return (`Enable_OE_Return_Migration`)
+
+When `Enable_Lifecycle_Internal_Migration && Enable_Launch_Domestic_Mass_Flow && Enable_OE_Return_Migration` is active, youth emigrants choosing the external `Abroad` option (`column N_reg + 1` of `Pi_mig_4x5` at `Launch`) enter an auxiliary 3D forward-pass `DiasporaPool` (`[n_a1, n_h, N_z]`):
+
+1. **0-ULP Disabled & Zero-Return Closed-Exit Parity:**
+   Domestic `Launch` regional shares keep unit normalization ($\sum_r w_{j=1}(r) = 1$) while `Build_IntergenTransitionMatrix.m` emits skill-selected `OE_Diaspora_Dist_3D` with relative native-cohort mass $M^{\text{OE}}_1 = e_{\text{youth}} / (1 - e_{\text{youth}})$. Disabling `Enable_OE_Return_Migration` is `0-ULP` (`isequaln`) invariant; zero return hazards reproduce the closed-exit domestic steady state (`0.0` return shares).
+2. **Overseas Deposit & Career Skill Evolution (`w_External`, `Q_External`):**
+   `Precompute_HH_StationaryCache.m` evolves the overseas pool via sparse `[N_ahz x N_ahz]` Markov operator $\Gamma^{\text{OE}}$ combining deposit accumulation $a'_{\text{OE}} = (1 + r) a + \Delta t \max(0,\, s_{\text{OE}} w_{\text{External}} h |z| - \rho^{\text{rent}}_{\text{OE}} Q_{\text{External}})$, `dt`-invariant skill upgrading $p^{\text{up}}_{\text{step}} = 1 - (1 - p^{\text{up}}_{5\text{yr}})^{\Delta t / 5}$, and clean-parcel transitions ($z_{\text{enc}} > 0$).
+3. **Endogenous Boomerang Return at `PreParenting` & `Midlife` (Zero Extra VFI Cost):**
+   Overseas cohorts evaluate `{R1..RN, Stay_Abroad}` against solved continuation surfaces (`Policy.MigNewcomer.V_Phase2` under Tier 2, or `V_Stay_Origin` under Tier 1) at repatriated equity $a_{\text{ret}, r'}(a, h) = a - \kappa^{\text{OE}}_{\text{ret}} - \tau_{\text{tx}} Q_{r'} h$, entering Phase-2 `Newcomer` channels on clean parcels and conserving native cohort mass $\sum_r M^{\text{dom}}_j(r) + M^{\text{OE}}_j = 1 + M^{\text{OE}}_1$ across ages $1 \dots J$.
+4. **Two-Margin Dynasty Telemetry (`Compute_Migration_Disruption_Ledger.m`):**
+   Reports `BySeam.(sid).OE_Return_Inflow_Share`, `Delta_OE_Return_Inflow_Share`, `OE_Conditional_Return_Share_*`, and `Aggregate.OE_*` cumulative return and terminal domestic retention metrics.
 
 ---
 
@@ -215,3 +228,13 @@ Add a `Lifecycle_Migration` block to root profiles (`NZ_Dunedin1972`, `FI_Perusk
   - `tests/test_wave_m7_hazard_retreat_migration.m`: Verified schema defaults across NZ/FI/SE twins, 0-ULP clean & disabled parity, sparse off-diagonal `z_enc` reset & interleaved grid permutation invariance, pointwise and equilibrium $\lambda_{\text{buyout}}$ monotonicity, `ReusePostParenting` cache guard, and Tier-2 composition.
 - **Wave M8 Scope (`Enable_OE_Return_Migration` — Final Roadmap Wave):**
   - Track skill-selected `Launch` emigrants in an auxiliary forward-pass `DiasporaPool` evolving at external benchmarks (`w_External`, `Q_External`), with endogenous boomerang return logits into `{R1..R4, Stay_Abroad}` at `PreParenting` and `Midlife` behind `Enable_OE_Return_Migration` (zero extra VFI cost), and populate `OE_Return_Inflow_Share` in `Compute_Migration_Disruption_Ledger.m`.
+
+---
+
+## 11. Wave M8 Completion & Full Roadmap Sign-Off (Waves M0-M8)
+
+- **Wave M8 (`Enable_OE_Return_Migration`) Completed:**
+  - `profiles/{NZ_Dunedin1972,FI_Peruskoulu1967,SE_Grundskola1962,TEMPLATE_Profile}/profile.yaml`, `src/data/Load_Empirical_Profile.m`, & `src/config/Apply_Empirical_Data.m`: Added and validated 9 declarative `OE_*` parameters under `Lifecycle_Migration.Structural_Lock` (`Enable_OE_Return_Migration: false` by default across NZ, FI, and SE twins; `DataSpec.Digest` `0-ULP` invariant).
+  - `src/solvers/Build_IntergenTransitionMatrix.m`, `src/solvers/Precompute_HH_StationaryCache.m`, & `src/solvers/PushForward_HH_Dist.m`: Wired skill-selected `OE_Diaspora_Dist_3D` launch tracking, sparse overseas deposit/skill evolution $\Gamma^{\text{OE}}$, `{R1..RN, Stay_Abroad}` boomerang return operators at `PreParenting` and `Midlife` (zero extra VFI cost, literal-audit clean, Tier-2 `Newcomer` & Wave M7 clean-parcel compatible), and exact `sum(OE_Ret_By_Reg_Tot)` cumulative return accounting.
+  - `src/ledgers/Compute_Migration_Disruption_Ledger.m`: Populated `OE_Return_Inflow_Share`, `Delta_OE_Return_Inflow_Share`, `OE_Conditional_Return_Share_*`, `OE_Return_Flow_Reg_*`, and `Aggregate.OE_*` diaspora metrics.
+  - `tests/test_wave_m8_oe_diaspora_return.m`: Verified multi-twin schema defaults, 0-ULP disabled isolation, exact zero-return closed-exit parity, overseas deposit/skill accumulation, positive `(h, a)` return selection, fixed-diaspora and dynasty `SS1`/`SS2` boomerang lift, Tier-2/Wave-M7/`dt = 5` composition, and ledger telemetry (`139/139` repository contract tests).

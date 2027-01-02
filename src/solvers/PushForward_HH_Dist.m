@@ -80,6 +80,13 @@ j_p2 = resolve_phase2_indices(Cache, SeamPlan, J);
 
 Seam_Flows = struct();
 has_ops    = isfield(Cache, 'MigSeamOps') && ~isempty(Cache.MigSeamOps);
+oe_on      = isfield(Cache, 'OE_Return_Enabled') && logical(Cache.OE_Return_Enabled) && isfield(Cache, 'OE_Diaspora');
+if oe_on
+    [oe_cur, oe_rel_mass0, oe_emig_sh0] = init_oe_diaspora_pool(jequaloneDist, Cache, Regions, w_j1);
+    OE_Mass_By_Age    = zeros(1, J);
+    OE_Mass_By_Age(1) = sum(oe_cur);
+    OE_Ret_By_Reg_Tot = zeros(N_reg, 1);
+end
 
 if ~newcomer_on
     % Tier-1 single-channel age-outer mixing (0-ULP identity when Enable_Newcomer_Whanau_Ramp is false)
@@ -103,6 +110,12 @@ if ~newcomer_on
             dist_pre{r_idx} = reshape(dist_mid * C.pi_z, [C.N_a * C.N_z, 1]);
         end
 
+        if oe_on
+            OEC    = Cache.OE_Diaspora;
+            oe_mid = reshape(OEC.GammaT_OE * oe_cur, [OEC.N_ah, OEC.N_z]);
+            oe_pre = reshape(oe_mid * OEC.pi_z_OE, [OEC.N_ahz, 1]);
+        end
+
         k_s = SeamPlan.Seam_After_Step(jj);
         if has_ops && k_s > 0 && k_s <= numel(Cache.MigSeamOps) && ~isempty(Cache.MigSeamOps{k_s})
             Op        = Cache.MigSeamOps{k_s};
@@ -117,14 +130,49 @@ if ~newcomer_on
                 end
                 dist_post{r_dest} = acc;
             end
+
+            oe_in_reg = zeros(1, N_reg);
+            if oe_on && isfield(Cache.OE_Diaspora.ReturnOps, Op.Seam_ID)
+                ROp = Cache.OE_Diaspora.ReturnOps.(Op.Seam_ID);
+                for r_dest = 1:N_reg
+                    ret_vec = ROp.Return_Blocks{r_dest} * oe_pre;
+                    oe_in_reg(r_dest) = sum(ret_vec);
+                    if oe_in_reg(r_dest) > 0.0
+                        dist_post{r_dest} = dist_post{r_dest} + ret_vec;
+                    end
+                end
+                oe_cur = ROp.Stay_Block * oe_pre;
+                OE_Ret_By_Reg_Tot = OE_Ret_By_Reg_Tot + oe_in_reg(:);
+            elseif oe_on
+                oe_cur = oe_pre;
+            end
+
             dist_cur = dist_post;
-            Seam_Flows.(Op.Seam_ID) = struct( ...
+            sf_entry = struct( ...
                 'j_idx',           Op.j_idx, ...
                 'Cohort_Flow_Reg', F_cohort, ...
                 'Pop_Flow_Reg',    mewj_ref(jj + 1) .* F_cohort, ...
                 'Pre_Cohort_Dist', {dist_pre});
+            if oe_on
+                dom_post_m = sum(F_cohort(:)) + sum(oe_in_reg);
+                oe_pre_m   = sum(oe_pre);
+                sf_entry.OE_Pre_Diaspora_Dist        = oe_pre;
+                sf_entry.OE_Pre_Diaspora_Mass        = oe_pre_m;
+                sf_entry.OE_Post_Diaspora_Mass       = sum(oe_cur);
+                sf_entry.OE_Return_Flow_Reg          = oe_in_reg;
+                sf_entry.OE_Return_Pop_Flow_Reg      = mewj_ref(jj + 1) .* oe_in_reg;
+                sf_entry.OE_Conditional_Return_Share = sum(oe_in_reg) / max(1e-15, oe_pre_m);
+                sf_entry.OE_Return_Inflow_Share      = sum(oe_in_reg) / max(1e-15, dom_post_m);
+            end
+            Seam_Flows.(Op.Seam_ID) = sf_entry;
         else
             dist_cur = dist_pre;
+            if oe_on
+                oe_cur = oe_pre;
+            end
+        end
+        if oe_on
+            OE_Mass_By_Age(jj + 1) = sum(oe_cur);
         end
 
         for r_idx = 1:N_reg
@@ -194,6 +242,12 @@ else
             dist_pre_tot{r_idx} = dist_pre_anc{r_idx} + dist_pre_new{r_idx};
         end
 
+        if oe_on
+            OEC    = Cache.OE_Diaspora;
+            oe_mid = reshape(OEC.GammaT_OE * oe_cur, [OEC.N_ah, OEC.N_z]);
+            oe_pre = reshape(oe_mid * OEC.pi_z_OE, [OEC.N_ahz, 1]);
+        end
+
         k_s = SeamPlan.Seam_After_Step(jj);
         if has_ops && k_s > 0 && k_s <= numel(Cache.MigSeamOps) && ~isempty(Cache.MigSeamOps{k_s})
             Op            = Cache.MigSeamOps{k_s};
@@ -241,9 +295,29 @@ else
                 F_cohort_anc = F_cohort;
             end
 
+            oe_in_reg = zeros(1, N_reg);
+            if oe_on && isfield(Cache.OE_Diaspora.ReturnOps, Op.Seam_ID)
+                ROp = Cache.OE_Diaspora.ReturnOps.(Op.Seam_ID);
+                for r_dest = 1:N_reg
+                    ret_vec = ROp.Return_Blocks{r_dest} * oe_pre;
+                    oe_in_reg(r_dest) = sum(ret_vec);
+                    if oe_in_reg(r_dest) > 0.0
+                        if is_p2_age(jj + 1)
+                            dist_post_new{r_dest} = dist_post_new{r_dest} + ret_vec;
+                        else
+                            dist_post_anc{r_dest} = dist_post_anc{r_dest} + ret_vec;
+                        end
+                    end
+                end
+                oe_cur = ROp.Stay_Block * oe_pre;
+                OE_Ret_By_Reg_Tot = OE_Ret_By_Reg_Tot + oe_in_reg(:);
+            elseif oe_on
+                oe_cur = oe_pre;
+            end
+
             dist_anc = dist_post_anc;
             dist_new = dist_post_new;
-            Seam_Flows.(Op.Seam_ID) = struct( ...
+            sf_entry = struct( ...
                 'j_idx',                    Op.j_idx, ...
                 'Cohort_Flow_Reg',          F_cohort, ...
                 'Cohort_Flow_FromAnchored', F_cohort_anc, ...
@@ -252,9 +326,27 @@ else
                 'Pre_Cohort_Dist',          {dist_pre_tot}, ...
                 'Pre_Anchored_Cohort_Dist', {dist_pre_anc}, ...
                 'Pre_Newcomer_Cohort_Dist', {dist_pre_new});
+            if oe_on
+                dom_post_m = sum(F_cohort(:)) + sum(oe_in_reg);
+                oe_pre_m   = sum(oe_pre);
+                sf_entry.OE_Pre_Diaspora_Dist        = oe_pre;
+                sf_entry.OE_Pre_Diaspora_Mass        = oe_pre_m;
+                sf_entry.OE_Post_Diaspora_Mass       = sum(oe_cur);
+                sf_entry.OE_Return_Flow_Reg          = oe_in_reg;
+                sf_entry.OE_Return_Pop_Flow_Reg      = mewj_ref(jj + 1) .* oe_in_reg;
+                sf_entry.OE_Conditional_Return_Share = sum(oe_in_reg) / max(1e-15, oe_pre_m);
+                sf_entry.OE_Return_Inflow_Share      = sum(oe_in_reg) / max(1e-15, dom_post_m);
+            end
+            Seam_Flows.(Op.Seam_ID) = sf_entry;
         else
             dist_anc = dist_pre_anc;
             dist_new = dist_pre_new;
+            if oe_on
+                oe_cur = oe_pre;
+            end
+        end
+        if oe_on
+            OE_Mass_By_Age(jj + 1) = sum(oe_cur);
         end
 
         for r_idx = 1:N_reg
@@ -352,6 +444,24 @@ MigMass = struct( ...
     'Stage2_School_Shares',      s2_sh, ...
     'Pupil_Cohort_Mass_Vec',     pup_sh', ...
     'Seam_Flow_Matrices',        Seam_Flows);
+
+if oe_on
+    tot_native_0 = 1.0 + oe_rel_mass0;
+    dom_by_age   = sum(Age_Reg_Shares, 1);
+    cum_ret_m    = sum(OE_Ret_By_Reg_Tot);
+    MigMass.OE_Return_Enabled = true;
+    MigMass.Diaspora = struct( ...
+        'Init_Emig_Cohort_Share',              oe_emig_sh0, ...
+        'Init_Relative_Dom_Mass',              oe_rel_mass0, ...
+        'Diaspora_Rel_Mass_By_Age',            OE_Mass_By_Age, ...
+        'Domestic_Rel_Mass_By_Age',            dom_by_age, ...
+        'Total_Rel_Cohort_By_Age',             dom_by_age + OE_Mass_By_Age, ...
+        'Native_Cohort_Dom_Share_By_Age',      dom_by_age ./ max(1e-15, tot_native_0), ...
+        'Native_Cohort_Diaspora_Share_By_Age', OE_Mass_By_Age ./ max(1e-15, tot_native_0), ...
+        'Cumulative_Return_Rel_Mass',          cum_ret_m, ...
+        'Cumulative_Return_Share_Of_Emig',     cum_ret_m / max(1e-15, oe_rel_mass0), ...
+        'Cumulative_Return_By_Reg',            OE_Ret_By_Reg_Tot(:)');
+end
 end
 
 function j_p2 = resolve_phase2_indices(Cache, SeamPlan, J)
@@ -382,4 +492,40 @@ if tot > 1e-15
 else
     sh = fallback_sh;
 end
+end
+
+function [oe_vec, rel_mass, emig_sh] = init_oe_diaspora_pool(jequaloneDist, Cache, Regions, w_j1)
+OEC   = Cache.OE_Diaspora;
+N_reg = numel(Regions);
+if isstruct(jequaloneDist) && isfield(jequaloneDist, 'OE_Diaspora_Dist_3D') && ...
+   numel(jequaloneDist.OE_Diaspora_Dist_3D) == OEC.N_ahz
+    d3 = double(gather(jequaloneDist.OE_Diaspora_Dist_3D));
+    d3 = d3(:) / max(1e-15, sum(d3(:)));
+    if isfield(jequaloneDist, 'OE_Relative_Dom_Mass')
+        rel_mass = max(0.0, double(gather(jequaloneDist.OE_Relative_Dom_Mass)));
+    else
+        rel_mass = OEC.Default_Rel_Dom_Mass;
+    end
+    if isfield(jequaloneDist, 'OE_Emig_Cohort_Share')
+        emig_sh = max(0.0, double(gather(jequaloneDist.OE_Emig_Cohort_Share)));
+    else
+        emig_sh = rel_mass / max(1e-15, 1.0 + rel_mass);
+    end
+else
+    acc_3d = zeros(OEC.n_a1, OEC.n_h, OEC.N_z);
+    for r = 1:N_reg
+        ht  = ['HH_', Regions{r}];
+        d4  = reshape(double(gather(jequaloneDist.(ht))), [OEC.n_a1, OEC.n_h, OEC.n_th, OEC.N_z]);
+        d3r = reshape(sum(d4, 3), [OEC.n_a1, OEC.n_h, OEC.N_z]);
+        for iz = 1:OEC.N_z
+            iz_cl = OEC.Clean_Z_Map(iz);
+            acc_3d(:, :, iz_cl) = acc_3d(:, :, iz_cl) + w_j1(r) .* d3r(:, :, iz);
+        end
+    end
+    acc_3d   = acc_3d .* reshape(OEC.Fallback_Skill_W, [1, OEC.n_h, 1]);
+    d3       = acc_3d(:) / max(1e-15, sum(acc_3d(:)));
+    rel_mass = OEC.Default_Rel_Dom_Mass;
+    emig_sh  = rel_mass / max(1e-15, 1.0 + rel_mass);
+end
+oe_vec = rel_mass .* d3;
 end

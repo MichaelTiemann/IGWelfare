@@ -69,10 +69,12 @@ opt_ce_col  = zeros(n_seams, 1);
 qh_reg_col  = zeros(n_seams, 1);
 qh_sqz_col  = zeros(n_seams, 1);
 haz_trp_col = zeros(n_seams, 1);
-haz_ret_col = zeros(n_seams, 1);
-haz_hrc_pct = zeros(n_seams, 1);
-haz_hrc_bcr = zeros(n_seams, 1);
-wh_pen_col  = zeros(n_seams, 1);
+haz_ret_col    = zeros(n_seams, 1);
+haz_hrc_pct    = zeros(n_seams, 1);
+haz_hrc_bcr    = zeros(n_seams, 1);
+oe_pop_ss0_col = zeros(n_seams, 1);
+oe_pop_pol_col = zeros(n_seams, 1);
+wh_pen_col     = zeros(n_seams, 1);
 
 for s_idx = 1:n_seams
     sid = seam_ids{s_idx};
@@ -103,10 +105,12 @@ for s_idx = 1:n_seams
     qh_reg_col(s_idx)  = S_out.Present_Bias_Regret_CE_Pct;
     qh_sqz_col(s_idx)  = S_out.QH_Arrival_Stay_Squeeze_Pop_CE_Pct;
     haz_trp_col(s_idx) = 100.0 * S_out.Trapped_Hazard_Share;
-    haz_ret_col(s_idx) = S_out.Hazard_Retreat_Mover_Pop_Share;
-    haz_hrc_pct(s_idx) = S_out.Hazard_Exit_Haircut_PctGDP;
-    haz_hrc_bcr(s_idx) = S_out.Hazard_Exit_Haircut_BCurr_Yr;
-    wh_pen_col(s_idx)  = S_out.Whanau_Buffer_Penalty_CE_Pct;
+    haz_ret_col(s_idx)    = S_out.Hazard_Retreat_Mover_Pop_Share;
+    haz_hrc_pct(s_idx)    = S_out.Hazard_Exit_Haircut_PctGDP;
+    haz_hrc_bcr(s_idx)    = S_out.Hazard_Exit_Haircut_BCurr_Yr;
+    oe_pop_ss0_col(s_idx) = S_out.OE_Return_Pop_Flow_SS0;
+    oe_pop_pol_col(s_idx) = S_out.OE_Return_Pop_Flow_Pol;
+    wh_pen_col(s_idx)     = S_out.Whanau_Buffer_Penalty_CE_Pct;
 end
 
 num_mat = [j_ss0_col, j_pol_col, age_ss0_col, age_pol_col, ...
@@ -136,6 +140,8 @@ sh_pol = Resolve_Effective_HH_Pop_Shares(P_pol, PolState.StationaryDist);
 [qh_on_pol, qh_beta_pol] = extract_launch_qh_bundle(PolState,  sh_pol, zeros(N_reg, 1));
 [hz_on_ss0, hz_lam_ss0, hz_reg_ss0, hz_nat_ss0] = extract_hazard_retreat_population_stats(BaseState, Regions, N_reg, sh_ss0);
 [hz_on_pol, hz_lam_pol, hz_reg_pol, hz_nat_pol] = extract_hazard_retreat_population_stats(PolState,  Regions, N_reg, sh_pol);
+[oe_on_ss0, oe_em0_ss0, oe_cum_ss0, oe_reg_ss0, oe_domT_ss0] = extract_oe_diaspora_aggregate_stats(BaseState, N_reg);
+[oe_on_pol, oe_em0_pol, oe_cum_pol, oe_reg_pol, oe_domT_pol] = extract_oe_diaspora_aggregate_stats(PolState,  N_reg);
 
 Aggregate = struct( ...
     'HH_Pop_Shares_SS0',                      sh_ss0(:)', ...
@@ -163,6 +169,18 @@ Aggregate = struct( ...
     'Total_Hazard_Retreat_Movers_Pop_Share',  sum(haz_ret_col), ...
     'Total_Hazard_Exit_Haircut_PctGDP',       sum(haz_hrc_pct), ...
     'Total_Hazard_Exit_Haircut_BCurr_Yr',     sum(haz_hrc_bcr), ...
+    'OE_Return_Migration_Enabled_SS0',        oe_on_ss0, ...
+    'OE_Return_Migration_Enabled_Pol',        oe_on_pol, ...
+    'OE_Init_Emig_Cohort_Share_SS0',          oe_em0_ss0, ...
+    'OE_Init_Emig_Cohort_Share_Pol',          oe_em0_pol, ...
+    'OE_Cumulative_Return_Share_Of_Emig_SS0', oe_cum_ss0, ...
+    'OE_Cumulative_Return_Share_Of_Emig_Pol', oe_cum_pol, ...
+    'OE_Cumulative_Return_By_Reg_SS0',        oe_reg_ss0(:)', ...
+    'OE_Cumulative_Return_By_Reg_Pol',        oe_reg_pol(:)', ...
+    'OE_Native_Dom_Share_Terminal_SS0',       oe_domT_ss0, ...
+    'OE_Native_Dom_Share_Terminal_Pol',       oe_domT_pol, ...
+    'Total_OE_Return_Pop_Share_SS0',          sum(oe_pop_ss0_col), ...
+    'Total_OE_Return_Pop_Share_Pol',          sum(oe_pop_pol_col), ...
     'Total_Pecuniary_Friction_PctGDP',        sum(pec_pct_col), ...
     'Total_Pecuniary_Friction_BCurr_Yr',      sum(pec_bcr_col), ...
     'Total_Disruption_Pop_CE_Pct',            sum(dis_ce_col), ...
@@ -315,7 +333,15 @@ S_out = struct( ...
     'Stranded_Infeasible_Hazard_Share',       0.0, ...
     'Hazard_Exit_Haircut_PctGDP',             0.0, ...
     'Hazard_Exit_Haircut_BCurr_Yr',           0.0 * gdp_bcurr, ...
-    'OE_Return_Inflow_Share',                 0.0);
+    'OE_Return_Inflow_Share',                 0.0, ...
+    'OE_Return_Inflow_Share_SS0',             0.0, ...
+    'Delta_OE_Return_Inflow_Share',           0.0, ...
+    'OE_Conditional_Return_Share_Pol',        0.0, ...
+    'OE_Conditional_Return_Share_SS0',        0.0, ...
+    'OE_Return_Flow_Reg_Pol',                 zeros(1, N_reg), ...
+    'OE_Return_Flow_Reg_SS0',                 zeros(1, N_reg), ...
+    'OE_Return_Pop_Flow_Pol',                 0.0, ...
+    'OE_Return_Pop_Flow_SS0',                 0.0);
 end
 
 function [F_full, M_dom, w_par] = extract_launch_flows(State, N_reg)
@@ -549,6 +575,8 @@ if haz_pre_coh > 0.0
 else
     haz_trp_cond = 0.0;
 end
+[oe_in_pol, oe_cnd_pol, oe_flw_pol, oe_pop_pol] = extract_seam_oe_return_stats(PolState,  sid, N_reg, mewj_s);
+[oe_in_ss0, oe_cnd_ss0, oe_flw_ss0, oe_pop_ss0] = extract_seam_oe_return_stats(BaseState, sid, N_reg, mewj_s);
 
 dis_ce_coh = 100.0 * (dis_coh / max(1e-12, abs(ev_stay_p)));
 dis_ce_pop = mewj_s * dis_ce_coh;
@@ -630,7 +658,15 @@ S_out = struct( ...
     'Stranded_Infeasible_Hazard_Share',      haz_str_coh, ...
     'Hazard_Exit_Haircut_PctGDP',            haz_hair_pct, ...
     'Hazard_Exit_Haircut_BCurr_Yr',          haz_hair_bcr, ...
-    'OE_Return_Inflow_Share',                0.0);
+    'OE_Return_Inflow_Share',                oe_in_pol, ...
+    'OE_Return_Inflow_Share_SS0',            oe_in_ss0, ...
+    'Delta_OE_Return_Inflow_Share',          oe_in_pol - oe_in_ss0, ...
+    'OE_Conditional_Return_Share_Pol',       oe_cnd_pol, ...
+    'OE_Conditional_Return_Share_SS0',       oe_cnd_ss0, ...
+    'OE_Return_Flow_Reg_Pol',                oe_flw_pol(:)', ...
+    'OE_Return_Flow_Reg_SS0',                oe_flw_ss0(:)', ...
+    'OE_Return_Pop_Flow_Pol',                oe_pop_pol, ...
+    'OE_Return_Pop_Flow_SS0',                oe_pop_ss0);
 end
 
 function [has_seam, Meta, pre_cell, j_idx, grid_age] = get_seam_state_bundle(sid, State, Regions, N_reg)
@@ -870,4 +906,71 @@ for r = 1:N_reg
     end
 end
 haz_pop_nat = sum(w_hh(:) .* haz_pop_reg(:));
+end
+
+function [in_sh, cond_sh, flow_reg, pop_flow] = extract_seam_oe_return_stats(State, sid, N_reg, mewj_s)
+in_sh    = 0.0;
+cond_sh  = 0.0;
+flow_reg = zeros(1, N_reg);
+pop_flow = 0.0;
+
+if ~(isfield(State, 'MigMass') && isstruct(State.MigMass) && ...
+     isfield(State.MigMass, 'Seam_Flow_Matrices') && isstruct(State.MigMass.Seam_Flow_Matrices) && ...
+     isfield(State.MigMass.Seam_Flow_Matrices, sid))
+    return;
+end
+SF = State.MigMass.Seam_Flow_Matrices.(sid);
+if isfield(SF, 'OE_Return_Inflow_Share')
+    in_sh = double(gather(SF.OE_Return_Inflow_Share));
+end
+if isfield(SF, 'OE_Return_Flow_Reg') && numel(SF.OE_Return_Flow_Reg) == N_reg
+    flow_reg = reshape(double(gather(SF.OE_Return_Flow_Reg)), [1, N_reg]);
+end
+if isfield(SF, 'OE_Conditional_Return_Share')
+    cond_sh = double(gather(SF.OE_Conditional_Return_Share));
+elseif isfield(SF, 'OE_Pre_Diaspora_Mass') && double(gather(SF.OE_Pre_Diaspora_Mass)) > 0.0
+    cond_sh = sum(flow_reg) / max(1e-15, double(gather(SF.OE_Pre_Diaspora_Mass)));
+elseif isfield(SF, 'OE_Pre_Diaspora_Dist')
+    pre_m = sum(double(gather(SF.OE_Pre_Diaspora_Dist(:))));
+    if pre_m > 0.0
+        cond_sh = sum(flow_reg) / max(1e-15, pre_m);
+    end
+end
+if isfield(SF, 'OE_Return_Pop_Flow_Reg') && numel(SF.OE_Return_Pop_Flow_Reg) == N_reg
+    pop_flow = sum(double(gather(SF.OE_Return_Pop_Flow_Reg(:))));
+else
+    pop_flow = mewj_s * sum(flow_reg);
+end
+end
+
+function [oe_on, emig_sh0, cum_ret_sh, cum_ret_reg, dom_sh_end] = extract_oe_diaspora_aggregate_stats(State, N_reg)
+oe_on       = false;
+emig_sh0    = 0.0;
+cum_ret_sh  = 0.0;
+cum_ret_reg = zeros(1, N_reg);
+dom_sh_end  = 1.0;
+
+if isfield(State, 'Params') && isstruct(State.Params)
+    P = State.Params;
+    mig_l_on = ~isfield(P, 'Enable_Launch_Domestic_Mass_Flow') || logical(P.Enable_Launch_Domestic_Mass_Flow);
+    oe_on    = isfield(P, 'Enable_Lifecycle_Internal_Migration') && logical(P.Enable_Lifecycle_Internal_Migration) && ...
+               mig_l_on && isfield(P, 'Enable_OE_Return_Migration') && logical(P.Enable_OE_Return_Migration);
+end
+
+if isfield(State, 'MigMass') && isstruct(State.MigMass) && isfield(State.MigMass, 'Diaspora') && isstruct(State.MigMass.Diaspora)
+    D = State.MigMass.Diaspora;
+    if isfield(D, 'Init_Emig_Cohort_Share')
+        emig_sh0 = double(gather(D.Init_Emig_Cohort_Share));
+    end
+    if isfield(D, 'Cumulative_Return_Share_Of_Emig')
+        cum_ret_sh = double(gather(D.Cumulative_Return_Share_Of_Emig));
+    end
+    if isfield(D, 'Cumulative_Return_By_Reg') && numel(D.Cumulative_Return_By_Reg) == N_reg
+        cum_ret_reg = reshape(double(gather(D.Cumulative_Return_By_Reg)), [1, N_reg]);
+    end
+    if isfield(D, 'Native_Cohort_Dom_Share_By_Age') && ~isempty(D.Native_Cohort_Dom_Share_By_Age)
+        v_dom = double(gather(D.Native_Cohort_Dom_Share_By_Age(:)));
+        dom_sh_end = v_dom(end);
+    end
+end
 end

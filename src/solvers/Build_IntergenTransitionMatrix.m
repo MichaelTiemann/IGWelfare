@@ -407,6 +407,10 @@ pop_weights       = double(gather(Params.PTypeWeights(1:N_reg)));
 pop_weights       = pop_weights(:) / sum(pop_weights);
 mig_master_on     = isfield(Params, 'Enable_Lifecycle_Internal_Migration') && logical(Params.Enable_Lifecycle_Internal_Migration);
 mig_launch_on     = mig_master_on && (~isfield(Params, 'Enable_Launch_Domestic_Mass_Flow') || logical(Params.Enable_Launch_Domestic_Mass_Flow));
+oe_return_on      = mig_master_on && isfield(Params, 'Enable_OE_Return_Migration') && logical(Params.Enable_OE_Return_Migration);
+if oe_return_on
+    Diaspora_Num_3D = zeros(n_a1, n_h, n_z1);
+end
 if mig_master_on
     has_firms_sd = isfield(StationaryDist, ['Firm_', Regions{1}]);
     if isfield(StationaryDist, 'ptweights') && ~isempty(StationaryDist.ptweights)
@@ -476,6 +480,30 @@ for r_orig = 1:N_reg
 
     Emig_By_Skill_Num = Emig_By_Skill_Num + parent_weights(r_orig) * emig_h;
     Emig_By_Skill_Den = Emig_By_Skill_Den + parent_weights(r_orig) * h_marg;
+
+    if oe_return_on
+        emig_prob_r = Pi_mig_4x5(r_orig, N_reg + 1);
+        if emig_prob_r > 0.0
+            dist_emig_r = Dist_orig .* reshape(skill_emig_w, [1, n_h, 1]);
+            if isstruct(z_grid) && isfield(z_grid, orig_hh) && numel(z_grid.(orig_hh)) == n_z1
+                zv_r = reshape(double(gather(z_grid.(orig_hh))), [n_z1, 1]);
+                if any(zv_r < 0.0)
+                    dist_clean_r = zeros(n_a1, n_h, n_z1);
+                    for iz_e = 1:n_z1
+                        if zv_r(iz_e) < 0.0
+                            [~, icl_e] = min(abs(zv_r - abs(zv_r(iz_e))));
+                        else
+                            icl_e = iz_e;
+                        end
+                        dist_clean_r(:, :, icl_e) = dist_clean_r(:, :, icl_e) + dist_emig_r(:, :, iz_e);
+                    end
+                    dist_emig_r = dist_clean_r;
+                end
+            end
+            dist_emig_r     = dist_emig_r / max(1e-15, sum(dist_emig_r(:)));
+            Diaspora_Num_3D = Diaspora_Num_3D + (parent_weights(r_orig) * emig_prob_r) .* dist_emig_r;
+        end
+    end
 end
 
 Pi_dom = Pi_mig_4x5(:, 1:N_reg) ./ max(1e-12, sum(Pi_mig_4x5(:, 1:N_reg), 2));
@@ -536,6 +564,23 @@ end
 if mig_master_on
     jequaloneDist_new.Launch_Reg_Shares = Launch_Reg_Shares;
 end
+if oe_return_on
+    oe_emig_sh  = sum(Diaspora_Num_3D(:));
+    oe_dom_sh   = max(1e-15, sum(parent_weights .* sum(Pi_mig_4x5(:, 1:N_reg), 2)));
+    if mig_launch_on
+        oe_rel_mass = oe_emig_sh / oe_dom_sh;
+    else
+        oe_rel_mass = 0.0;
+    end
+    if oe_emig_sh > 1e-15
+        OE_Diaspora_3D = Diaspora_Num_3D / oe_emig_sh;
+    else
+        OE_Diaspora_3D = ones(n_a1, n_h, n_z1) / max(1, n_a1 * n_h * n_z1);
+    end
+    jequaloneDist_new.OE_Diaspora_Dist_3D  = OE_Diaspora_3D;
+    jequaloneDist_new.OE_Emig_Cohort_Share = oe_emig_sh;
+    jequaloneDist_new.OE_Relative_Dom_Mass = oe_rel_mass;
+end
 
 %% STORE DIAGNOSTICS
 Diag.MigrationMatrix_3x4    = Pi_mig_4x5;
@@ -565,6 +610,17 @@ if mig_master_on
     Diag.Launch_Reg_Shares    = Launch_Reg_Shares;
     Diag.Launch_Flow_Dom_Reg  = F_launch_dom / max(1e-15, sum(F_launch_dom(:)));
     Diag.Launch_Flow_Full     = parent_weights .* Pi_mig_4x5;
+end
+if oe_return_on
+    h_emig_marg = reshape(sum(OE_Diaspora_3D, [1, 3]), [n_h, 1]);
+    a_emig_marg = reshape(sum(OE_Diaspora_3D, [2, 3]), [n_a1, 1]);
+    Diag.OE_Diaspora_Launch = struct( ...
+        'Enabled',              true, ...
+        'Emig_Cohort_Share',    oe_emig_sh, ...
+        'Relative_Dom_Mass',    oe_rel_mass, ...
+        'Mean_Skill_h_Emig',    sum(h_emig_marg .* h_vec(:)), ...
+        'Mean_Asset_a_Emig',    sum(a_emig_marg .* a_vec(:)), ...
+        'Skill_Marginal_Emig',  h_emig_marg);
 end
 
 if qh_bias_on

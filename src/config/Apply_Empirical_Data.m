@@ -202,6 +202,15 @@ end
 if ~isfield(Params, 'Enable_OE_Return_Migration')
     Params.Enable_OE_Return_Migration = logical(lm_lck.Enable_OE_Return_Migration);
 end
+if ~isfield(Params, 'OE_Savings_Rate_External'),           Params.OE_Savings_Rate_External           = double(lm_lck.OE_Savings_Rate_External);           end
+if ~isfield(Params, 'OE_Rent_Cost_Rate_External'),         Params.OE_Rent_Cost_Rate_External         = double(lm_lck.OE_Rent_Cost_Rate_External);         end
+if ~isfield(Params, 'OE_Skill_Upgrade_Prob_5Yr'),          Params.OE_Skill_Upgrade_Prob_5Yr          = double(lm_lck.OE_Skill_Upgrade_Prob_5Yr);          end
+if ~isfield(Params, 'OE_Return_Base_Hazard_PreParenting'), Params.OE_Return_Base_Hazard_PreParenting = double(lm_lck.OE_Return_Base_Hazard_PreParenting); end
+if ~isfield(Params, 'OE_Return_Base_Hazard_Midlife'),      Params.OE_Return_Base_Hazard_Midlife      = double(lm_lck.OE_Return_Base_Hazard_Midlife);      end
+if ~isfield(Params, 'OE_Return_Pecuniary_Cost'),           Params.OE_Return_Pecuniary_Cost           = double(lm_lck.OE_Return_Pecuniary_Cost);           end
+if ~isfield(Params, 'OE_Return_Home_Attachment'),          Params.OE_Return_Home_Attachment          = double(lm_lck.OE_Return_Home_Attachment);          end
+if ~isfield(Params, 'OE_Return_ECE_School_Elasticity'),    Params.OE_Return_ECE_School_Elasticity    = double(lm_lck.OE_Return_ECE_School_Elasticity);    end
+if ~isfield(Params, 'OE_Return_Logit_Dispersion'),         Params.OE_Return_Logit_Dispersion         = double(lm_lck.OE_Return_Logit_Dispersion);         end
 if ~isfield(Params, 'Mig_Housing_Tx_Cost_Rate'),     Params.Mig_Housing_Tx_Cost_Rate     = double(lm_obs.Housing_Tx_Cost_Rate);     end
 if ~isfield(Params, 'Midlife_Seam_Age'),             Params.Midlife_Seam_Age             = double(lm_obs.Midlife_Seam_Age);         end
 if ~isfield(Params, 'EmptyNest_Seam_Age'),           Params.EmptyNest_Seam_Age           = double(lm_obs.EmptyNest_Seam_Age);       end

@@ -331,3 +331,12 @@ Lifecycle_Migration:
     Enable_Hazard_Retreat_Migration: false
     Hazard_Buyout_Recovery_Share: 0.800
     Enable_OE_Return_Migration: false
+    OE_Savings_Rate_External: 0.220
+    OE_Rent_Cost_Rate_External: 0.045
+    OE_Skill_Upgrade_Prob_5Yr: 0.250
+    OE_Return_Base_Hazard_PreParenting: 0.180
+    OE_Return_Base_Hazard_Midlife: 0.090
+    OE_Return_Pecuniary_Cost: 0.055
+    OE_Return_Home_Attachment: 0.250
+    OE_Return_ECE_School_Elasticity: 2.400
+    OE_Return_Logit_Dispersion: 0.450
